@@ -5,7 +5,7 @@
 // Preferencias (idioma, mercado y subtítulos por defecto) se quitó: el idioma y el mercado salen de la ficha de cada
 // producto y los subtítulos se cambian en el editor (Diego, 2026-10-26: "si no se va a usar, hay que quitarlo").
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Cloud, Send, Cpu, Info, SunMoon, PlugZap, SlidersHorizontal, Sparkles, Wallet } from 'lucide-react';
+import { Bot, Cloud, Send, Cpu, Info, ShieldCheck, SunMoon, PlugZap, SlidersHorizontal, Sparkles, Wallet } from 'lucide-react';
 import { Boton, CabeceraPagina, PuntoEstado, useAvisos } from '../../componentes/index.js';
 import { useEstado } from '../../datos/api.js';
 import { ir, rutas } from '../../datos/rutas.js';
@@ -20,6 +20,7 @@ import { Apariencia } from './Apariencia.jsx';
 import { Guardado } from './Guardado.jsx';
 import { Conector } from './Conector.jsx';
 import { Telegram } from './Telegram.jsx';
+import { Cuentas } from './Cuentas.jsx';
 import { Bienvenida } from './Bienvenida.jsx';
 import { ESTILOS_SUBTITULOS } from './Subtitulos.jsx';
 import './ajustes.css';
@@ -32,6 +33,7 @@ const SECCIONES = [
   { id: 'inversion', texto: 'Inversión', icono: Wallet },
   { id: 'telegram', texto: 'Telegram', icono: Send },
   { id: 'conector', texto: 'Conector para Claude', icono: Bot },
+  { id: 'cuentas', texto: 'Cuentas y accesos', icono: ShieldCheck },
   { id: 'apariencia', texto: 'Apariencia', icono: SunMoon },
   { id: 'acerca', texto: 'Acerca de', icono: Info },
 ];
@@ -250,6 +252,7 @@ export default function Ajustes({ consulta }) {
           {activa === 'inversion' ? <Inversion /> : null}
           {activa === 'telegram' ? <Telegram estado={estado} recargar={recargarEstado} /> : null}
           {activa === 'conector' ? <Conector /> : null}
+          {activa === 'cuentas' ? <Cuentas /> : null}
           {activa === 'apariencia' ? <Apariencia /> : null}
           {activa === 'acerca' ? <AcercaDe ajustes={ajustes} alVerBienvenida={abrirBienvenida} /> : null}
         </div>

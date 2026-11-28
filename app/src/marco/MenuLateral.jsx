@@ -6,7 +6,7 @@ import { Tooltip } from '../componentes/Tooltip.jsx';
 import { VistaPrevia } from '../componentes/VistaPrevia.jsx';
 import { BarraDeProgreso } from '../componentes/BarraDeProgreso.jsx';
 import { PuntoEstado } from '../componentes/Insignia.jsx';
-import { miniatura, useEstado } from '../datos/api.js';
+import { miniatura, pedirNuevo, useDatos, useEstado } from '../datos/api.js';
 import { useEnProduccion } from '../datos/produccion.js';
 import { enlace } from '../datos/rutas.js';
 import { dolares, useSaldo, vozLibre } from '../datos/saldo.js';
@@ -204,7 +204,10 @@ function Conexion({ ok, nombre, para, falta = 'Falta', plegado }) {
 }
 
 /** (2026-11-25a) La cuenta, en la app en un servidor con ingreso (lib/acceso.js): { activo, correo, nombre, rol }. */
-function BloqueCuenta({ cuenta, plegado }) {
+function BloqueCuenta({ cuenta, plegado, activo }) {
+  // (2026-11-28d) el administrador ve cuántas cuentas esperan su aprobación
+  const { datos: lista } = useDatos(`usuarios-lista-${cuenta.rol === 'owner' ? 1 : 0}`, () => (cuenta.rol === 'owner' ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 60000 });
+  const pendientes = (lista?.usuarios || []).filter((u) => u.rol === 'pendiente').length;
   const salir = async () => {
     try {
       await fetch('/api/acceso/salir', { method: 'POST', headers: { Accept: 'application/json' } });
@@ -215,7 +218,7 @@ function BloqueCuenta({ cuenta, plegado }) {
   return (
     <div className="nav__grupo">
       {!plegado ? <span className="nav__grupo-titulo">Tu cuenta</span> : null}
-      {cuenta.rol === 'owner' ? <ItemMenu item={{ id: 'usuarios', texto: 'Usuarios', icono: Users, href: '/usuarios' }} plegado={plegado} /> : null}
+      {cuenta.rol === 'owner' ? <ItemMenu item={{ id: 'usuarios', texto: 'Usuarios', icono: Users, href: '#/usuarios' }} activo={activo === 'usuarios'} plegado={plegado} extra={pendientes ? <span className="nav__cuenta" title={`${pendientes} ${pendientes === 1 ? 'cuenta espera' : 'cuentas esperan'} tu aprobación`}>{pendientes}</span> : null} /> : null}
       <button type="button" className="nav__item" onClick={salir} title={cuenta.correo || ''} style={{ background: 'none', border: 0, width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
         <span className="nav__icono" aria-hidden="true">
           <LogOut size={18} strokeWidth={2} />
@@ -299,7 +302,7 @@ export function MenuLateral({ activo, plegado, onPlegar }) {
             ))}
           </div>
         ))}
-        {cuenta?.activo ? <BloqueCuenta cuenta={cuenta} plegado={plegado} /> : null}
+        {cuenta?.activo ? <BloqueCuenta cuenta={cuenta} plegado={plegado} activo={activo} /> : null}
       </nav>
 
       {necesitan.length ? (

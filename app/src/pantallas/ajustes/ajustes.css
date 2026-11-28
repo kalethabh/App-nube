@@ -2184,3 +2184,34 @@
 .apariencia__op--claro .apariencia__barra { background: linear-gradient(100deg, #b46136, #ac2468 60%, #7142a0); }
 .apariencia__op--claro .apariencia__linea { background: #dac7e3; }
 .apariencia__op--claro .apariencia__boton { background: #ff8ec6; border-radius: 3px; }
+
+/* (2026-11-28d) Cuentas y accesos */
+.cuentas { display: flex; flex-direction: column; gap: 16px; }
+.cuentas__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto-3); }
+.cuentas__estado > div:not(.cuentas__acciones) { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 200px; }
+.cuentas__estado > div:not(.cuentas__acciones) strong { color: var(--texto-1); font-size: 14.5px; }
+.cuentas__estado > div:not(.cuentas__acciones) span { font-size: 13px; color: var(--texto-2); }
+.cuentas__estado--on { border-color: var(--ok-borde); background: var(--ok-suave); }
+.cuentas__estado--on > svg { color: var(--ok); }
+.cuentas__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.cuentas__acciones form { margin: 0; }
+.cuentas__aviso { margin: 0; padding: 10px 12px; border-radius: var(--r-m, 6px); border: 1px solid var(--aviso-borde); background: var(--aviso-suave); color: var(--texto-1); font-size: 13px; }
+.cuentas__pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cuentas__paso { display: flex; gap: 14px; padding: 16px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); }
+.cuentas__paso--listo { border-color: var(--ok-borde); }
+.cuentas__paso--pendiente { opacity: 0.78; }
+.cuentas__n { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--superficie-3); color: var(--texto-1); }
+.cuentas__paso--listo .cuentas__n { background: var(--ok); color: var(--superficie-1); }
+.cuentas__paso--falta .cuentas__n { background: var(--acento-suave-2); color: var(--acento); box-shadow: inset 0 0 0 1.5px var(--acento); }
+.cuentas__cuerpo { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
+.cuentas__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cuentas__titulo h3 { margin: 0; font-family: var(--fuente-titulo); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+.cuentas__texto, .cuentas__ayuda { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.cuentas__ayuda { font-size: 12.5px; color: var(--texto-3); }
+.cuentas__texto code, .cuentas__ayuda code { padding: 1px 6px; border-radius: 4px; background: var(--superficie-2); font-size: 12px; overflow-wrap: anywhere; }
+.cuentas__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .cuentas__campos { grid-template-columns: 1fr; } .cuentas__paso { padding: 12px; gap: 10px; } }
+.cuentas__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cuentas__fila .conector__url { min-width: 220px; }
+.cuentas__mal { font-size: 13px; font-weight: 600; color: var(--error); }
+.cuentas__bien { font-size: 13px; font-weight: 600; color: var(--ok); }
