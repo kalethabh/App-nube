@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ENV } from './rutas.js';
+import { ENV, PUERTO_DE_PRUEBA } from './rutas.js';
 import { ocupadaDesde } from './ocupada.js';
 import { fallaReportada } from './estado-servicios.js';
 
@@ -47,7 +47,8 @@ const ESPERA_MS = 30000;
 
 // Para las pruebas sin tocar el .env de verdad: otro archivo y otros servidores (p. ej. el kie
 // simulado). La app nunca llama a esto.
-let archivoEnv = ENV;
+// (2026-11-28d) una app de prueba (otro puerto) puede usar su propio .env con KADS_ENV_PRUEBA (probar-cuentas.mjs)
+let archivoEnv = PUERTO_DE_PRUEBA && process.env.KADS_ENV_PRUEBA ? process.env.KADS_ENV_PRUEBA : ENV;
 let bases = { ...BASES };
 export function _paraPruebas({ archivo, kie, elevenlabs } = {}) {
   if (archivo) archivoEnv = archivo;
@@ -99,6 +100,15 @@ export function leerClave(variable) {
     break;
   }
   return String(process.env[variable] || '').trim() || null;
+}
+
+/** (2026-11-28d) El valor de una variable SOLO en el .env (sin mirar el entorno del sistema). Solo para el servidor. */
+export function leerDelEnv(variable) {
+  for (const linea of leerEnv().texto.split(/\r?\n/)) {
+    const l = valorDeLinea(linea);
+    if (l?.nombre === variable) return l.valor || null;
+  }
+  return null;
 }
 
 const sirve = (v) => typeof v === 'string' && v.length >= 8 && !PARECE_EJEMPLO.test(v);
@@ -211,6 +221,39 @@ export function guardarClaves(nuevas) {
     const texto = lineas.join(env.eol) + env.eol;
     await escribirSeguro(archivoEnv, Buffer.from(texto, 'utf8'));
     return clavesGuardadas();
+  });
+  fila = tarea.catch(() => {});
+  return tarea;
+}
+
+/**
+ * (2026-11-28d) Pone o quita variables del .env ({ NOMBRE: valor | null }), con la misma escritura segura y en la
+ * misma fila que guardarClaves. Lo usa «Cuentas y accesos» (lib/cuentas-config.js) para KADS_SUPABASE_URL/ANON.
+ * Los valores ya vienen validados (sin espacios, comillas, «#» ni saltos de línea).
+ */
+export function guardarVariables(cambios) {
+  const tarea = fila.then(async () => {
+    const env = leerEnv();
+    const lineas = env.existe ? env.texto.split(/\r?\n/) : [];
+    const terminaEnSalto = lineas.length > 0 && lineas[lineas.length - 1] === '';
+    if (terminaEnSalto) lineas.pop();
+    for (const [variable, valor] of Object.entries(cambios)) {
+      if (!/^[A-Z0-9_]+$/.test(variable)) continue;
+      if (valor !== null && !/^[^\s"'#]{1,4000}$/.test(String(valor))) throw new Error(`Valor inválido para ${variable}.`);
+      let puesta = false;
+      for (let i = 0; i < lineas.length; i++) {
+        if (valorDeLinea(lineas[i])?.nombre !== variable) continue;
+        if (valor !== null && !puesta) {
+          lineas[i] = `${variable}=${valor}`;
+          puesta = true;
+        } else {
+          lineas.splice(i, 1);
+          i--;
+        }
+      }
+      if (valor !== null && !puesta) lineas.push(`${variable}=${valor}`);
+    }
+    await escribirSeguro(archivoEnv, Buffer.from(lineas.join(env.eol) + env.eol, 'utf8'));
   });
   fila = tarea.catch(() => {});
   return tarea;

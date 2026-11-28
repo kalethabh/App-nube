@@ -178,7 +178,7 @@ async function principal() {
   r = await pedir('/api/productos');
   check('Sin sesión, la API dice 401', r.st === 401 && /entrar/.test(r.datos?.error || ''), r.datos);
   r = await pedir('/entrar', { accept: 'text/html' });
-  check('La página para entrar se ve sin sesión', r.st === 200 && /Entrar/.test(r.texto) && /cuenta de Kads Studio/.test(r.texto) && !/Centro de Control/.test(r.texto));
+  check('La página para entrar se ve sin sesión (2026-11-28d: con el diseño de la app y Google primero)', r.st === 200 && /Entrar/.test(r.texto) && /Entra a tu cuenta/.test(r.texto) && /Continuar con Google/.test(r.texto) && !/Centro de Control/.test(r.texto));
   r = await pedir('/mcp/clave-que-no-existe', { metodo: 'POST', json: {} });
   check('El conector /mcp sigue con su propia llave (404, no pide ingreso)', r.st === 404, r);
 
@@ -206,7 +206,7 @@ async function principal() {
   check('Pendiente: no ve los usuarios', r.st === 403);
 
   r = await pedir('/usuarios', { galleta: dueno, accept: 'text/html' });
-  check('El dueño abre /usuarios', r.st === 200 && /Usuarios/.test(r.texto));
+  check('El dueño abre /usuarios (2026-11-28d: es la pantalla de la app)', r.st === 302 && r.donde === '/#/usuarios', r);
   r = await pedir('/api/acceso/usuarios', { galleta: dueno });
   const idAna = r.datos?.usuarios?.find((x) => x.correo === 'ana@x.co')?.id;
   check('Y ve a los dos con su rol', r.st === 200 && r.datos.usuarios.length === 2 && idAna, r.datos);
@@ -307,6 +307,13 @@ async function principal() {
     await pedir(`/api/acceso/usuarios/${idAna}`,{metodo:'PUT',json:{rol:'empleado',secciones:['productos']},galleta:dueno});
    }finally{await browser.close();}
   }
+  // (2026-11-28d) configurado por el servidor: Ajustes lo muestra pero no lo cambia, y no hay salida de emergencia
+  r = await pedir('/api/cuentas/estado', { galleta: dueno });
+  check('En un servidor, el estado dice que lo configuró la instalación', r.datos?.activo === true && r.datos.origen === 'servidor' && r.datos.puedeCambiar === false && r.datos.local === false, r.datos);
+  r = await pedir('/api/cuentas', { metodo: 'DELETE', json: {}, galleta: dueno });
+  check('…y ni el administrador lo apaga desde la app', r.st === 409, r);
+  r = await pedir('/api/acceso/apagar-local', { json: {} });
+  check('…ni hay salida de emergencia', r.st === 403, r.st);
   r = await pedir('/api/acceso/salir', { metodo: 'POST', json: {}, galleta: dueno });
   check('Salir borra las cookies', r.st === 200 && (r.galleta === ''), r);
   r = await pedir('/api/acceso/entrar', { json: { correo: 'dueno@x.co', clave: 'clave-dueno' } });

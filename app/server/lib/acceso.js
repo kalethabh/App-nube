@@ -21,19 +21,52 @@ import {RAIZ} from './rutas.js';
 import { SECCIONES, IDS_SECCIONES,normalizarSecciones } from '../../compartido/permisos.js';
 import { puedeSolicitud } from './permisos.js';
 import { registrarGoogle,volverSeguro,origenAcceso } from './acceso-google.js';
+import { leerDelEnv } from './claves.js';
+import { DOMINIO, PUERTA } from './servidor.js';
 
-const URL_SB = String(process.env.KADS_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-const ANON = String(process.env.KADS_SUPABASE_ANON || '').trim();
-export const ACCESO_ACTIVO = Boolean(URL_SB && ANON);
+// (2026-11-28d) También se prende desde Ajustes › Cuentas y accesos (lib/cuentas-config.js), que guarda las dos en el
+// .env: en tu Mac el servidor no carga el .env en su entorno, así que aquí se lee aparte. Lo del entorno (systemd,
+// Vercel) manda y no se cambia desde la app. Se aplica en vivo (recargarConfigAcceso), sin reiniciar.
+let URL_SB = '';
+let ANON = '';
+let ORIGEN = null; // 'servidor' | 'ajustes' | null
+const limpiarUrl = (u) => String(u || '').trim().replace(/\/+$/, '');
+export function recargarConfigAcceso() {
+  const delServidor = Boolean(String(process.env.KADS_SUPABASE_URL || '').trim() && String(process.env.KADS_SUPABASE_ANON || '').trim());
+  URL_SB = limpiarUrl(delServidor ? process.env.KADS_SUPABASE_URL : leerDelEnv('KADS_SUPABASE_URL'));
+  ANON = String((delServidor ? process.env.KADS_SUPABASE_ANON : leerDelEnv('KADS_SUPABASE_ANON')) || '').trim();
+  ORIGEN = URL_SB && ANON ? (delServidor ? 'servidor' : 'ajustes') : null;
+  if (!ORIGEN) URL_SB = ANON = '';
+  usuarios?.clear?.();
+  rolesCache?.clear?.();
+}
+export const accesoActivo = () => Boolean(URL_SB && ANON);
+/** La clave pública en uso, SOLO para lib/cuentas-config.js (probar Supabase); nunca sale hacia el navegador. */
+export const leerClaveAcceso = () => ANON;
+/** De dónde sale la configuración ('servidor' | 'ajustes' | null) y la dirección (la clave nunca sale de aquí). */
+export const configAcceso = () => ({ activo: accesoActivo(), origen: ORIGEN, url: URL_SB || null });
+
+/**
+ * (2026-11-28d) ¿Es la propia app en este computador? (no un servidor, ni un pedido que llega por un proxy). Solo así
+ * /entrar ofrece «Apagar el ingreso en este computador», para no quedar afuera si Supabase falla.
+ */
+export function esLocal(req) {
+  if (DOMINIO || PUERTA || process.env.KADS_URL_PUBLICA || process.env.KADS_BIND_HOST === '0.0.0.0') return false;
+  if (req.headers['x-forwarded-for'] || req.headers['x-forwarded-host'] || req.headers.forwarded) return false;
+  const host = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+  const ip = String(req.socket?.remoteAddress || '');
+  return ['127.0.0.1', 'localhost'].includes(host) && /^(127\.|::1$|::ffff:127\.)/.test(ip);
+}
+const apagableAqui = (req) => ORIGEN === 'ajustes' && esLocal(req);
 
 export const ROLES = ['owner', 'socio', 'empleado', 'pendiente', 'rechazado'];
 const CON_ACCESO = new Set(['owner', 'socio', 'empleado']);
 
 // lo que solo CAMBIA el dueño (leerlo, sí: la interfaz lo consulta al abrir, y nunca trae el valor de una clave):
 // ajustes, claves, la IA conectada, actualizar, guardado, GitHub, el conector, Telegram y conectar o quitar tiendas
-const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
+const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github|cuentas)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
 // lo que no pide ingreso: la página de entrar y sus pedidos
-const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|google(?:\/callback)?)$/, /^\/favicon\.(ico|svg|png)$/];
+const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/];
 
 const C_SESION = 'kads_sesion';
 const C_REFRESCO = 'kads_refresco';
@@ -78,6 +111,7 @@ async function sb(ruta, { metodo = 'GET', token = null, cuerpo } = {}) {
 const hashDe = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
 const usuarios = new Map(); // hash(token) -> { usuario, hasta }
 const rolesCache = new Map(); // id -> { rol, nombre, hasta }
+recargarConfigAcceso();
 const venceEn = (token) => {
   try {
     return JSON.parse(Buffer.from(String(token).split('.')[1], 'base64url').toString()).exp * 1000;
@@ -140,13 +174,13 @@ const esApi = (req) => req.path.startsWith('/api/') || req.path.startsWith('/arc
 
 /** El portero: va después del chequeo de host y antes de todas las rutas. */
 export async function porteroAcceso(req, res, next) {
-  if (!ACCESO_ACTIVO) return next();
+  if (!accesoActivo()) return next();
   if (LIBRES.some((r) => r.test(req.path)) || req.desdeExtension === true || req.path.startsWith('/mcp/')) return next();
   let s;
   try {
     s = await sesionDe(req, res);
   } catch (e) {
-    return esApi(req) ? res.status(e.status || 503).json({ error: e.message }) : res.status(e.status || 503).type('html').send(pagina('Kads Studio', `<p>${esc(e.message)}</p>`));
+    return esApi(req) ? res.status(e.status || 503).json({ error: e.message }) : res.status(e.status || 503).type('html').send(pagina('Kads Studio', `<p>${esc(e.message)}</p>`, { req }));
   }
   if (!s) {
     if (esApi(req)) return res.status(401).json({ error: 'Tu sesión terminó: vuelve a entrar.', entrar: '/entrar' });
@@ -157,7 +191,7 @@ export async function porteroAcceso(req, res, next) {
   if (!CON_ACCESO.has(s.rol)) {
     const msg = s.rol === 'rechazado' ? 'Tu cuenta no tiene acceso a Kads Studio.' : 'Tu cuenta está esperando que el dueño la apruebe.';
     if (esApi(req)) return res.status(403).json({ error: msg });
-    return res.status(403).type('html').send(pagina('Esperando aprobación', `<p>${esc(msg)}</p><p class="suave">Entraste como ${esc(s.usuario.correo)}.</p><form method="post" action="/api/acceso/salir"><button>Salir</button></form>`));
+    return res.status(403).type('html').send(pagina('Esperando aprobación', `<p>${esc(msg)}</p><p class="suave">Entraste como ${esc(s.usuario.correo)}.</p><form method="post" action="/api/acceso/salir"><button>Salir</button></form>`, { req }));
   }
   if (s.rol !== 'owner') {
     const escribe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
@@ -173,30 +207,38 @@ export async function porteroAcceso(req, res, next) {
 
 // ---------------------------------------------------------------- las páginas (sin la interfaz: se ven sin sesión)
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-function pagina(titulo, cuerpo) {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title>
-<style>:root{--bg:#f6f4fb;--fg:#1c1726;--suave:#6c6479;--linea:#e2dcec;--acento:#6b3fd1;--tarjeta:#fff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#14111b;--fg:#eee9f6;--suave:#a69eb4;--linea:#2f2840;--acento:#a183ff;--tarjeta:#1d1828;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px max(16px,env(safe-area-inset-left))}
-main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:440px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;padding:28px}
-h1{font-size:22px;margin:0 0 4px}.suave{color:var(--suave);font-size:13.5px}label{display:grid;gap:4px;margin-top:12px;font-size:13.5px;font-weight:600}
-input,select{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:9px;background:var(--bg);color:var(--fg)}
-button{font:inherit;font-weight:700;margin-top:16px;width:100%;padding:11px;border:0;border-radius:9px;background:var(--acento);color:#fff;cursor:pointer}
-button.sec{background:transparent;color:var(--acento);border:1px solid var(--linea);margin-top:8px}a{color:var(--acento)}
-.error{color:#c0392b;font-size:13.5px;min-height:1.2em;margin:10px 0 0}table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
-td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--linea);vertical-align:middle}td select{padding:6px;width:100%}.ancho{max-width:1000px}.google{display:block;text-align:center;padding:12px;border:1px solid var(--linea);border-radius:9px;text-decoration:none;font-weight:700;margin:18px 0 8px}.permisos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;max-height:300px;overflow:auto;padding:10px}.permisos label{display:flex;align-items:center;font-weight:400;margin:0}.permisos input{width:auto}.btn-guardar{min-width:100px}@media(max-width:640px){.ancho table,.ancho tbody,.ancho tr,.ancho td{display:block;width:100%}.ancho thead{display:none}.ancho tr{padding:14px 0;border-bottom:1px solid var(--linea)}.ancho td{border:0;padding:6px 0;overflow-wrap:break-word;word-break:normal}.ancho td:nth-child(2)::before{content:"Rol";display:block;color:var(--suave);font-size:13px;margin-bottom:4px}.ancho .permisos{grid-template-columns:minmax(0,1fr)}.ancho .btn-guardar{width:100%}}[hidden]{display:none!important}</style></head>
-<body><main${titulo === 'Usuarios' ? ' class="ancho"' : ''}><h1>${esc(titulo)}</h1>${cuerpo}</main></body></html>`;
+function pagina(titulo, cuerpo, { req = null } = {}) {
+  // (2026-11-28d) con el diseño de la app («Ciudad creativa»): tinta violeta, rosa, sombra corrida y el logo de Kads
+  const apagar = req && apagableAqui(req)
+    ? `<form class="local" method="post" action="/api/acceso/apagar-local" onsubmit="return confirm('¿Apagar el ingreso con cuenta en este computador? La app vuelve a abrir sin pedir cuenta.')"><p class="suave">¿No puedes entrar? Esto solo aparece en tu propio computador.</p><button class="sec">Apagar el ingreso en este computador</button></form>`
+    : '';
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">
+<style>:root{--bg:#100b18;--fg:#fff3fb;--suave:#bdadce;--linea:#9a71b158;--acento:#ff73b8;--sobre:#1c0b1a;--tinta:#090610;--tarjeta:#1a1128;--campo:#110e19;--cian:#69eadb;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f5eff8;--fg:#291930;--suave:#735c7a;--linea:#a07bac55;--acento:#ff8ec6;--sobre:#291930;--tinta:#b79ac2;--tarjeta:#fff9fd;--campo:#fffaff;--cian:#087c79;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:radial-gradient(ellipse at 100% 0%,#ff73b81f,transparent 55%),var(--bg);color:var(--fg);font:15px/1.5 'Inter Variable',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:440px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:6px;padding:28px;box-shadow:5px 5px 0 var(--tinta)}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:14px}.marca img{width:44px;height:44px;border-radius:8px}.marca span{font:500 10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--cian)}
+h1{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',Inter,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:0}.suave{color:var(--suave);font-size:13.5px}
+label{display:grid;gap:4px;margin-top:12px;font-size:13.5px;font-weight:600}input,select{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:4px;background:var(--campo);color:var(--fg)}
+button,.google{font:800 13px/1 inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.025em;margin-top:16px;width:100%;padding:13px;border:2px solid var(--tinta);border-radius:4px;background:var(--acento);color:var(--sobre);cursor:pointer;box-shadow:3px 3px 0 var(--tinta)}
+button:hover,.google:hover{filter:brightness(1.08)}button.sec{background:transparent;color:var(--fg);border:1px solid var(--linea);box-shadow:none;text-transform:none;font-weight:700;margin-top:8px}a{color:var(--acento)}
+.google{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:800}.google svg{flex:none;background:#fff;border-radius:50%;padding:2px}
+.o{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--suave);font-size:12.5px}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
+.error{color:#ff5d7a;font-size:13.5px;min-height:1.2em;margin:10px 0 0}.local{margin-top:22px;padding-top:12px;border-top:1px dashed var(--linea)}</style></head>
+<body><main><div class="marca"><img src="/kads-icono.svg" alt=""><span>Kads Studio</span></div><h1>${esc(titulo)}</h1>${cuerpo}${apagar}</main></body></html>`;
 }
 
-const PAGINA_ENTRAR = (volver) =>
+const LOGO_GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+const PAGINA_ENTRAR = (volver, req = null) =>
   pagina(
-    'Kads Studio',
-    `<p class="suave">Entra con tu cuenta de Kads Studio.</p>
-<a class="google" href="/api/acceso/google?volver=${encodeURIComponent(volver)}">Continuar con Google</a><p class="suave">o entra con tu correo</p>
+    'Entra a tu cuenta',
+    `<p class="suave">Usa tu cuenta de Google o tu correo. Si eres nuevo, el administrador aprueba tu cuenta y elige qué secciones puedes usar.</p>
+<a class="google" href="/api/acceso/google?volver=${encodeURIComponent(volver)}">${LOGO_GOOGLE}<span>Continuar con Google</span></a><p class="o">o con tu correo</p>
 <form id="f"><div id="soloRegistro" hidden><label>Nombre<input id="nombre" autocomplete="name"></label></div>
 <label>Correo<input id="correo" type="email" autocomplete="email" required></label>
 <label>Clave<input id="clave" type="password" autocomplete="current-password" required minlength="6"></label>
-<p class="error" id="err" role="alert"></p><button id="b">Entrar</button><button type="button" class="sec" id="cambiar">No tengo cuenta: crear una</button></form>
+<p class="error" id="err" role="alert"></p><button class="sec" id="b">Entrar</button><button type="button" class="sec" id="cambiar">No tengo cuenta: crear una</button></form>
 <script>
 let registro=false;const $=(i)=>document.getElementById(i);
 $('cambiar').onclick=()=>{registro=!registro;$('soloRegistro').hidden=!registro;$('b').textContent=registro?'Crear mi cuenta':'Entrar';$('cambiar').textContent=registro?'Ya tengo cuenta: entrar':'No tengo cuenta: crear una';$('err').textContent='';};
@@ -206,34 +248,29 @@ const d=await r.json().catch(()=>({}));if(!r.ok){$('err').textContent=d.error||'
 if(d.aviso){$('err').textContent=d.aviso;return;}location.href=${JSON.stringify(volver).replace(/</g,'\\u003c')};}
 catch{$('err').textContent='Sin conexión con la app.';}finally{$('b').disabled=false;}};
 </script>`,
+    { req },
   );
 
-const PAGINA_USUARIOS = pagina(
- 'Usuarios',
- `<p class="suave">Aprueba cada cuenta y marca las secciones que puede usar. Google también deja las cuentas nuevas pendientes. Las claves, conexiones, actualizaciones y administración de usuarios siguen reservadas al administrador; Oficina virtual se comparte en modo consulta.</p>
- <p class="error" id="err" role="alert"></p><p id="aviso" role="status"></p><div style="overflow-x:auto"><table><thead><tr><th>Persona</th><th>Rol</th><th>Secciones permitidas</th><th></th></tr></thead><tbody id="t"></tbody></table></div>
- <details><summary>Preparar Google y permisos</summary><p>En el Supabase propio de Kads, ejecuta deploy/supabase-permisos-google.sql. Activa Google en Authentication → Providers y configura las credenciales de Google allí, nunca en el chat. Consulta deploy/GOOGLE-Y-PERMISOS.md.</p><p id="configGoogle"></p><a href="/api/acceso/permisos.sql" download="kads-permisos.sql">Descargar actualización de permisos</a><br><a href="https://supabase.com/docs/guides/auth/social-sign-in/auth-google" target="_blank" rel="noopener noreferrer">Guía oficial de Google en Supabase</a></details><p><a href="/">Volver a la app</a></p>
- <script>
- const MODULOS=${JSON.stringify(SECCIONES)},NOM={owner:'Administrador',socio:'Socio',empleado:'Empleado',pendiente:'Pendiente',rechazado:'Rechazado'};
- const esc=(t)=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
- const mensaje=(t)=>document.getElementById('err').textContent=t;
- async function cargar(){try{const r=await fetch('/api/acceso/usuarios'),d=await r.json();if(!r.ok){mensaje(d.error||'No pude cargar.');return;}
- if(d.permisosPreparados===false)mensaje('Falta ejecutar la actualización de permisos en Supabase. Hasta aplicarla se conserva el acceso anterior de las cuentas aprobadas. Después debes asignar sus secciones.');
- document.getElementById('t').innerHTML=d.usuarios.map(u=>'<tr data-usuario="'+esc(u.id)+'"><td><b>'+esc(u.nombre)+'</b><br>'+esc(u.correo)+'</td><td>'+(u.rol==='owner'?'Administrador':'<select aria-label="Rol de '+esc(u.correo)+'">'+['socio','empleado','pendiente','rechazado'].map(x=>'<option value="'+x+'"'+(x===u.rol?' selected':'')+'>'+NOM[x]+'</option>').join('')+'</select>')+'</td><td>'+(u.rol==='owner'?'Acceso completo':'<details><summary>Elegir secciones</summary><div class="permisos">'+MODULOS.map(m=>'<label><input type="checkbox" value="'+m.id+'"'+((u.secciones||[]).includes(m.id)?' checked':'')+'>'+m.nombre+'</label>').join('')+'</div></details>')+'</td><td>'+(u.rol==='owner'?'':'<button class="btn-guardar" data-guardar>Guardar acceso</button>')+'</td></tr>').join('');}catch{mensaje('Sin conexión con la app.');}}
- document.addEventListener('click',async(e)=>{const boton=e.target.closest('[data-guardar]');if(!boton)return;const fila=boton.closest('[data-usuario]');boton.disabled=true;mensaje('');document.getElementById('aviso').textContent='';try{const r=await fetch('/api/acceso/usuarios/'+encodeURIComponent(fila.dataset.usuario),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rol:fila.querySelector('select').value,secciones:[...fila.querySelectorAll('input:checked')].map(i=>i.value)})}),d=await r.json();if(!r.ok){mensaje(d.error||'No pude guardar.');return;}document.getElementById('aviso').textContent='Acceso guardado. La persona verá sus secciones al actualizar la pantalla.';}catch{mensaje('Sin conexión con la app.');}finally{boton.disabled=false;}});
- cargar();fetch('/api/acceso/configuracion').then(r=>r.json()).then(d=>{document.getElementById('configGoogle').textContent='Dirección de retorno: '+(d.callback||'configura KADS_URL_PUBLICA')+'. Google: '+(d.googleHabilitado?'activado':'pendiente de activar en Supabase')+'.';}).catch(()=>{});
- </script>`);
-
 /** Las rutas del ingreso (rutas/acceso.js). */
-export function rutasAcceso(app, json) {
-  if (!ACCESO_ACTIVO) {
-    app.get('/api/acceso/yo', (req, res) => res.json({ activo: false }));
-    return;
-  }
-  registrarGoogle(app,{url:URL_SB,sb,ponerCookies,pagina});
+export function rutasAcceso(appBase, json) {
+  // (2026-11-28d) las rutas quedan registradas siempre y responden solo con el ingreso prendido (se prende o apaga en
+  // vivo desde Ajustes › Cuentas y accesos)
+  const activo = (req, res, next) => (accesoActivo() ? next() : esApi(req) ? res.status(404).json({ error: 'El ingreso con cuenta está apagado.' }) : res.redirect(302, '/'));
+  const app = Object.fromEntries(['get', 'post', 'put', 'delete'].map((m) => [m, (ruta, ...h) => appBase[m](ruta, activo, ...h)]));
+  appBase.get('/api/acceso/yo', (req, res, next) => (accesoActivo() ? next() : res.json({ activo: false })));
+  // la salida de emergencia en tu propio computador: apaga el ingreso guardado desde Ajustes (nunca el de un servidor)
+  appBase.post('/api/acceso/apagar-local', async (req, res) => {
+    if (!apagableAqui(req)) return res.status(403).json({ error: 'Esto solo se puede hacer en la app de tu propio computador.' });
+    const { apagarCuentas } = await import('./cuentas-config.js');
+    await apagarCuentas();
+    borrarCookies(req, res);
+    if (String(req.headers.accept || '').includes('text/html') || req.is('application/x-www-form-urlencoded')) return res.redirect(303, '/');
+    res.json({ ok: true });
+  });
+  registrarGoogle(app,{url:()=>URL_SB,sb,ponerCookies,pagina});
   app.get('/entrar', (req, res) => {
     const volver = volverSeguro(req.query.volver);
-    res.set('Cache-Control', 'no-store').type('html').send(PAGINA_ENTRAR(volver));
+    res.set('Cache-Control', 'no-store').type('html').send(PAGINA_ENTRAR(volver, req));
   });
   app.post('/api/acceso/entrar', json, async (req, res) => {
     const correo = String(req.body?.correo || '').trim().toLowerCase();
@@ -266,9 +303,10 @@ export function rutasAcceso(app, json) {
     const s = req.cuenta;
     res.json({ activo: true, correo: s?.usuario?.correo || null, nombre: s?.nombre || null, rol: s?.rol || null,secciones:s?.secciones || [],permisosPreparados:s?.permisosPreparados });
   });
-  app.get('/api/acceso/permisos.sql',(req,res)=>res.type('application/sql').attachment('kads-permisos.sql').send(['supabase-kads.sql','supabase-permisos-google.sql'].map(f=>fs.readFileSync(path.join(RAIZ,'deploy',f),'utf8')).join('\n\n')));
+  appBase.get('/api/acceso/permisos.sql',(req,res)=>res.type('application/sql').attachment('kads-permisos.sql').send(['supabase-kads.sql','supabase-permisos-google.sql'].map(f=>fs.readFileSync(path.join(RAIZ,'deploy',f),'utf8')).join('\n\n')));
   app.get('/api/acceso/configuracion',async(req,res)=>{const r=await sb('/auth/v1/settings').catch(()=>({}));res.json({callback:`${origenAcceso(req)}/api/acceso/google/callback`,googleHabilitado:r.datos?.external?.google===true});});
-  app.get('/usuarios', (req, res) => res.set('Cache-Control', 'no-store').type('html').send(PAGINA_USUARIOS));
+  // (2026-11-28d) el panel de Usuarios ahora es una pantalla de la app (pantallas/usuarios)
+  app.get('/usuarios', (req, res) => res.redirect(302, '/#/usuarios'));
   app.get('/api/acceso/usuarios', async (req, res) => {
     let r = await sb('/rest/v1/rpc/kads_lista_accesos', { metodo: 'POST', token: req.cuenta.token, cuerpo: {} });
     const permisosPreparados=r.status!==404;if(!permisosPreparados)r=await sb('/rest/v1/rpc/kads_lista_usuarios',{metodo:'POST',token:req.cuenta.token,cuerpo:{}});

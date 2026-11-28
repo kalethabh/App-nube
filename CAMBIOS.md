@@ -2,6 +2,18 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-28d · Cuentas con Google y Usuarios, ahora a la vista y desde Ajustes
+
+- **Nuevo en Ajustes: «Cuentas y accesos».** El ingreso con Google y el panel de Usuarios existían, pero venían apagados y sin ningún aviso: solo se prendían en un servidor. Ahora se prenden desde la app, en tu computador o en el servidor, en cuatro pasos con su estado:
+  1. pegas la dirección y la clave pública de tu Supabase de Kads y pulsas «Probar» (la clave secreta se rechaza);
+  2. descargas el SQL y lo corres en Supabase;
+  3. activas Google en Supabase (opcional) con la dirección de retorno que te muestra la app;
+  4. «Prender el ingreso»: la app pide entrar al momento, sin reiniciar. El primero que entra queda de administrador.
+- **«Usuarios» ahora es una pantalla de la app**, con su diseño. Cada persona aparece en una tarjeta con su estado, «Aprobar» y «Rechazar», su rol y las casillas de las secciones que puede usar («Todas» o «Ninguna»). El menú muestra cuántas cuentas esperan tu aprobación.
+- **La página de entrar tiene el diseño de la app**, con «Continuar con Google» como botón principal.
+- **Si en tu computador algo falla y no puedes entrar**, la página de entrar trae «Apagar el ingreso en este computador». Ese botón nunca aparece en un servidor.
+- Lo que configura la instalación de un servidor no se cambia desde la app. Los permisos por sección y las reglas del administrador siguen igual.
+
 ## 2026-11-28c · Preparación para Vercel + Supabase y respaldo Contabo
 
 - Motor completo empaquetado con sus programas nativos para Vercel Daemons, conservando generadores, modelos y prompts.

@@ -19,7 +19,7 @@ export function registrarGoogle(app,{url,sb,ponerCookies,pagina}) {
    const id=crypto.randomBytes(32).toString('hex'),verifier=crypto.randomBytes(64).toString('base64url');
    const callback=new URL('/api/acceso/google/callback',origenAcceso(req));callback.searchParams.set('flujo',id);
    flujos.set(id,{verifier,volver:volverSeguro(req.query.volver),fecha:Date.now()});cookie(req,res,id);
-   const destino=new URL(`${url}/auth/v1/authorize`);
+   const destino=new URL(`${typeof url==='function'?url():url}/auth/v1/authorize`);
    destino.searchParams.set('provider','google');destino.searchParams.set('redirect_to',callback.href);
    destino.searchParams.set('code_challenge',crypto.createHash('sha256').update(verifier).digest('base64url'));destino.searchParams.set('code_challenge_method','s256');
    res.set({'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}).redirect(302,destino.href);

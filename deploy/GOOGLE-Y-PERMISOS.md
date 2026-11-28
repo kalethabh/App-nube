@@ -4,10 +4,25 @@ Esta función usa el Supabase **propio de Kads**, que ya gestiona sus cuentas. N
 La app local sigue sin pedir cuenta si no tiene `KADS_SUPABASE_URL` y `KADS_SUPABASE_ANON` configurados. No se incluyen
 credenciales de Google ni nuevas dependencias en el código de la app.
 
+## El camino fácil: desde la app (2026-11-28d)
+
+En **Ajustes → Cuentas y accesos** (en tu Mac o en el servidor) están los cuatro pasos con su estado:
+
+1. Pega la **Project URL** y la clave **anon public** de tu proyecto de Supabase (Project Settings → API) y pulsa
+   **Probar**. La clave secreta (`service_role` o `sb_secret_…`) se rechaza. Probar no cambia nada.
+2. **Descargar el SQL** → en Supabase, SQL Editor → pegar → Run → **Ya lo corrí: revisar**.
+3. Google (opcional): actívalo en Supabase y copia la **dirección de retorno** que muestra la app en URL Configuration.
+4. **Prender el ingreso**: se guardan esas dos líneas en el `.env` y la app pide entrar en el momento, sin reiniciar.
+   Entra tú primero: el primero queda administrador. Después apruebas a cada persona en **Usuarios** (menú «Tu cuenta»).
+
+Si en tu propio computador algo falla y no puedes entrar, la página de entrar muestra **«Apagar el ingreso en este
+computador»** (solo en la app local, nunca a través de un servidor o proxy). Lo configurado por el entorno de un servidor
+(`systemd`, Vercel) manda y no se cambia desde la app.
+
 ## Activar los permisos
 
 1. Actualiza Kads y entra con tu cuenta de administrador (rol `owner`). Tu rol se conserva.
-2. En **Usuarios → Preparar Google y permisos**, descarga la actualización SQL. También puedes ejecutar primero
+2. En **Ajustes → Cuentas y accesos** (o en **Usuarios**, si falta), descarga la actualización SQL. También puedes ejecutar primero
    `deploy/supabase-kads.sql` y después `deploy/supabase-permisos-google.sql` en el SQL Editor del proyecto de Kads.
    Son repetibles y no borran cuentas, productos ni generaciones.
 3. Las cuentas nuevas quedan pendientes. En **Usuarios**, elige su rol, abre **Elegir secciones**, marca lo que puede usar

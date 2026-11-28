@@ -790,3 +790,5 @@
   font-size: 13px;
   letter-spacing: -0.01em;
 }
+/* (2026-11-28d) las cuentas que esperan aprobación, en «Usuarios» */
+.nav__cuenta { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--necesita, var(--error)); color: #fff; }
