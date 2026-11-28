@@ -39,6 +39,7 @@ const Produccion = lazy(() => import('./pantallas/produccion/index.jsx'));
 const Editor = lazy(() => import('./pantallas/editor/index.jsx'));
 const Estilos = lazy(() => import('./pantallas/estilos/index.jsx'));
 const Ajustes = lazy(() => import('./pantallas/ajustes/index.jsx'));
+const Usuarios = lazy(() => import('./pantallas/usuarios/index.jsx'));
 const Biblioteca = lazy(() => import('./pantallas/biblioteca/index.jsx'));
 const Anuncios = lazy(() => import('./pantallas/anuncios/index.jsx'));
 const EditorVideos = lazy(() => import('./pantallas/editor-videos/index.jsx'));
@@ -115,6 +116,8 @@ export const RUTAS = [
   { patron: '/saldo', Pantalla: Saldo, menu: 'saldo', titulo: 'Saldo y costos', migas: () => [{ texto: 'Saldo y costos' }] },
   { patron: '/biblioteca', Pantalla: Biblioteca, menu: 'biblioteca', titulo: 'Biblioteca', migas: () => [{ texto: 'Biblioteca' }] },
   { patron: '/ajustes', Pantalla: Ajustes, menu: 'ajustes', titulo: 'Ajustes', migas: () => [{ texto: 'Ajustes' }] },
+  // (2026-11-28d) el panel del administrador: cuentas, roles y secciones (solo el administrador; seccionesDePantalla = [])
+  { patron: '/usuarios', Pantalla: Usuarios, menu: 'usuarios', titulo: 'Usuarios', migas: () => [{ texto: 'Usuarios' }] },
   // Investigación de mercado: tus productos y el informe de cada uno
   { patron: '/investigacion', Pantalla: Investigaciones, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado' }] },
   {
