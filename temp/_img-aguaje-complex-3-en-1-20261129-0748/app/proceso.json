@@ -1,0 +1,15 @@
+{
+  "pid": 50412,
+  "paso": "anuncios",
+  "script": "generar-imagen-ads.js",
+  "args": [
+    "temp/_img-aguaje-complex-3-en-1-20261129-0748",
+    "--motor",
+    "flow",
+    "--concurrencia",
+    "1"
+  ],
+  "comando": "node produccion/generar-imagen-ads.js temp/_img-aguaje-complex-3-en-1-20261129-0748 --motor flow --concurrencia 1",
+  "inicio": "2026-11-29T12:54:42.084Z",
+  "app": 49337
+}

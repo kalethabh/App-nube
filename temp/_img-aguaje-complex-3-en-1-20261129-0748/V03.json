@@ -1,0 +1,79 @@
+{
+  "prompt_type": "ad_creative_generation",
+  "ad_info": {
+    "variation_id": "V03",
+    "structure_source": "library format F59 (top-down homemade still life: what did not work next to the bottles), from structure mv-29",
+    "reference_style": "UGC-style native phone photo: flat lay on a wooden table seen from above",
+    "angle_used": "Beneficio sin sacrificio: squats, shakes and girdles alone were not enough; the 3-month plan is the support that was missing",
+    "ad_format": "Native UGC-style static ad (flat lay)",
+    "platform_goal": "High-CTR Facebook/Instagram/TikTok image ad"
+  },
+  "technical_specs": {
+    "dimensions": "1080x1080 px",
+    "aspect_ratio": "1:1 Square",
+    "output_goal": "Native-looking homemade phone photo that stops the scroll"
+  },
+  "global_identity": {
+    "color_palette": "background #FDF1F6 for the thin bottom strip only (the photo itself is a real light wooden table); headline text #111111; brand fuchsia #E6177F for the highlight bar and borders; bottle black #0E0E10; white #FFFFFF for the headline pill and the registration plate; offer red #E0242F and gold #D4A437 not used here.",
+    "visual_style": "Casual, real phone photo taken from above at home, slightly imperfect, natural window light.",
+    "visual_atmosphere": "Everyday, honest, homemade; feels like a post from a real woman, not an ad.",
+    "graphic_language": "Only two graphic overlays: a white rounded headline pill at the top and a thin soft-blush strip at the bottom with the white INVIMA plate and 'Pagas al recibir'. No other graphics.",
+    "text_typography": "Montserrat Black look, uppercase #111111 in the headline pill with the key words in white bold italic inside a small fuchsia bar."
+  },
+  "creative_objective": "Show without a body-focused image that the things she already tried (dumbbell, protein shake, waist girdle) were not enough on their own, with the three real bottles on the other side of the table and a phone that shows her before and her month 3, so the 3-month plan reads as the missing support.",
+  "art_direction": {
+    "design_quality": "Native, believable, sharp phone photo; casual but clean",
+    "visual_hierarchy": "1) the headline pill; 2) the three bottles on the right; 3) the failed objects and the phone on the left; 4) the bottom strip.",
+    "composition_style": "Like the reference: flat lay from directly above on a light wooden table; left side the things that did not work, a straight white tape running vertically down the center as a divider, right side the bottles lying label-up in a row.",
+    "spacing_and_structure": "Objects at least 7% from every edge; clear empty wood between groups; the three bottles same size, same height, 4% gaps.",
+    "lighting_and_depth": "Soft natural window light from the upper left, gentle real shadows to the lower right, visible wood grain, small crumbs and scratches.",
+    "conversion_feel": "The ad must feel honest, relatable and credible, like a real customer's photo"
+  },
+  "reference_structure_analysis": {
+    "layout_summary": "Reference: a worn light wooden table seen from directly above filling the whole frame; on the left a grey dumbbell, a white cream jar and a bowl of salad; a long white lace or tape running vertically down the center as a divider; on the right three dropper bottles of the product lying label-up; no text. Translated: same table and divider; on the left a dumbbell, a protein shaker and a folded beige waist girdle, plus a phone showing her before and month 3; on the right three real bottles lying label-up in a row; the app's native overlays: a short headline pill on top and a thin bottom strip with the seal and 'Pagas al recibir'.",
+    "detected_visual_blocks": [
+      { "block_id": "block_01", "block_type": "background", "position": "full frame", "visual_function": "Homemade real context", "adaptation_rule": "Light worn wooden table seen from above with window light", "present_in_reference": true },
+      { "block_id": "block_02", "block_type": "failed objects group", "position": "left, 7%-42% of width, 20%-52% of height", "visual_function": "What she already tried without results", "adaptation_rule": "A grey neoprene dumbbell, a closed plastic protein shaker and a folded beige waist girdle", "present_in_reference": true },
+      { "block_id": "block_03", "block_type": "phone with photo (pain scene + result)", "position": "lower left, 7%-42% of width, 55%-83% of height", "visual_function": "Shows the problem and the result in one glance", "adaptation_rule": "Smartphone lying flat, screen showing a split photo of the same woman: before with loose jeans at the hips, month 3 with jeans that fit", "present_in_reference": false },
+      { "block_id": "block_04", "block_type": "divider", "position": "center, vertical, 20%-83% of height", "visual_function": "Separates before and solution", "adaptation_rule": "A plain white fabric measuring tape stretched straight, no legible numbers", "present_in_reference": true },
+      { "block_id": "block_05", "block_type": "product", "position": "right, 46%-93% of width, 34%-62% of height", "visual_function": "The 3-month treatment", "adaptation_rule": "Three identical real closed bottles lying label-up in a row, same size, 4% gaps", "present_in_reference": true },
+      { "block_id": "block_06", "block_type": "headline pill", "position": "top center, 7%-17%", "visual_function": "Native short headline required by the app", "adaptation_rule": "White rounded pill with the 6-word headline", "present_in_reference": false },
+      { "block_id": "block_07", "block_type": "bottom trust strip", "position": "bottom, 86%-93%", "visual_function": "Seal and pay on delivery, without the offer", "adaptation_rule": "Thin soft-blush strip with a white pill 'Pagas al recibir' and the white INVIMA plate", "present_in_reference": false }
+    ],
+    "forbidden_additions": [
+      "Food, salad, cream jars or any object not listed",
+      "Prices, treatment offer, discounts, stars or reviews",
+      "Any text on the phone screen, on the shaker or on the girdle",
+      "Loose capsules, pills or an open bottle",
+      "Hands or people in the scene"
+    ]
+  },
+  "visual_prompt": "Square 1:1 native photo, shot on a smartphone from directly above (top-down flat lay, camera about 1 meter above the table), of a worn light-oak wooden kitchen table filling the whole frame, with visible wood grain, small scratches and a few crumbs; soft natural window light from the upper left, gentle real shadows falling to the lower right, slightly warm white balance, realistic phone sharpness, no studio look. Keep every object and overlay at least 7% from every edge. TOP OVERLAY (7%-17% of height): a white rounded pill centered, with Montserrat Black uppercase text about 5% of the canvas height: 'SENTADILLAS, BATIDOS Y FAJAS' in #111111 followed by 'NO ALCANZARON' in white #FFFFFF bold italic inside a small rounded fuchsia #E6177F bar; the highlighted words are 'NO ALCANZARON' in white on #E6177F. No outlines, glow or shadows on the letters. LEFT SIDE, upper (7%-42% of width, 20%-52% of height): a grey neoprene hexagonal dumbbell lying diagonally, a closed translucent plastic protein shaker bottle with a black lid lying on its side, and a folded beige latex waist girdle with hook closures; no text or brands on any of them. LEFT SIDE, lower (7%-42% of width, 55%-83% of height): a black smartphone lying flat, screen on, about as long as the dumbbell, showing a split photo of the same adult Colombian woman, about 34 years old, medium-brown skin, framed from the chest to the knees, three-quarter front view facing the camera, taken on different days: left half 'before' in her bathroom with cold morning light, hair in a low bun, grey t-shirt and loose light-blue jeans, one hand pulling the waistband a fist away from her hip showing the empty gap, straight hips the same width as her waist; right half 'month 3' in her bedroom with warm lamp light at night, hair loose, fuchsia blouse tucked into dark jeans, smiling, hips clearly wider and rounded below a small waist, the jeans fitting snugly at the hips and thighs; no text on the screen. CENTER: a plain white fabric measuring tape stretched perfectly straight from top to bottom (20%-83% of height) at 44% of the width, its tiny marks not legible, acting as a divider. RIGHT SIDE (46%-93% of width, 34%-62% of height): three identical real bottles lying on their backs label-up, side by side in one straight row, caps pointing to the top of the image, the same size and the same height, each about 23% of the canvas height, with a visible gap of at least 4% of the width between them, none overlapping or covering another's label. Use the attached product image as the only source of truth for the product, do not redesign or reinterpret it: each is a matte black cylindrical plastic supplement bottle about 1.6 times taller than wide, straight sides, no neck, wide-mouth glossy hot-pink screw cap almost as wide as the body with a small white 'VITALABH' pattern, a hot-pink band on the bottom fifth, black label with the huge white word 'AGUAJE', 'COMPLEX 3 EN 1' with '3 EN 1' in pink-red, the pink banner, 'TRIPLE ACCIÓN' in italic hot pink and three pink-outlined boxes '200mg AGUAJE', '400mg FENOGRECO', '200mg MACA NEGRA'; labels readable, never mirrored, closed with caps on, matte, no rainbow, no prism light, no lens flare; not slim bottles and not squat jars. BOTTOM OVERLAY (86%-93% of height): a thin soft-blush #FDF1F6 strip across the width inside the margins, with a white rounded pill on the left with fuchsia #E6177F Montserrat Black text 'Pagas al recibir', and on the right a white rounded plate with a thin fuchsia #E6177F border with 'REGISTRO INVIMA' in bold #111111 and the number 'RSA-0030271-2024', large and legible.",
+  "text_layers": [
+    { "block_id": "text_block_01", "reference_function": "main headline", "reference_position": "top center, inside a white rounded pill", "text_style": "Montserrat Black uppercase, about 5% of canvas height; 'SENTADILLAS, BATIDOS Y FAJAS' in #111111; the highlighted words 'NO ALCANZARON' in white #FFFFFF bold italic inside a rounded fuchsia #E6177F bar", "text": "SENTADILLAS, BATIDOS Y FAJAS NO ALCANZARON" },
+    { "block_id": "text_block_02", "reference_function": "trust item", "reference_position": "bottom strip, left", "text_style": "Montserrat Black, fuchsia #E6177F on a white rounded pill", "text": "Pagas al recibir" },
+    { "block_id": "text_block_03", "reference_function": "badge", "reference_position": "bottom strip, right, white rounded plate with thin fuchsia border", "text_style": "Montserrat Black #111111, 'REGISTRO INVIMA' and the number, large and legible", "text": "REGISTRO INVIMA RSA-0030271-2024" }
+  ],
+  "mandatory_visual_elements": [
+    "Top-down light wooden table filling the frame, natural window light",
+    "Grey dumbbell, closed protein shaker and folded beige waist girdle on the left",
+    "Smartphone lying flat showing the same woman before (loose jeans, gap at the waistband) and at month 3 (jeans that fit at the hips), three-quarter front view",
+    "Straight white tape as a vertical divider in the center",
+    "Three identical real closed bottles in one row on the right, same size and height, with visible gaps, labels readable",
+    "White headline pill at the top and thin bottom strip with 'Pagas al recibir' and the INVIMA plate"
+  ],
+  "final_generation_exclusions": [
+    "No overlapping bottles: each label complete and visible, same size and same height, gaps between them.",
+    "No poses from behind and no close-up focus on body zones in the phone photo.",
+    "No loose capsules, no pills, no open bottle.",
+    "No hands, no people in the scene other than the photo on the phone screen.",
+    "No text on the phone screen, the shaker, the girdle or the dumbbell.",
+    "No prices, treatment offer, stars, reviews or customer numbers.",
+    "Do not add any visual module that is not described in this prompt.",
+    "Do not add any text that is not listed in the EXACT VISIBLE TEXT section.",
+    "Do not add CTA buttons, prices, badges, benefits, icons, trust seals, ratings, testimonials, discount labels or extra claims unless they are explicitly listed in detected_visual_blocks or text_layers.",
+    "Preserve the translated structure exactly. Do not complete or improve the layout with additional advertising elements."
+  ],
+  "meta_policy_check": "All visible text has been sanitized for Facebook/Instagram Ads compliance. No prohibited claims, no false guarantees and no direct personal attribute callouts.",
+  "language_rule": "All visible text inside the generated image must be written in Spanish."
+}

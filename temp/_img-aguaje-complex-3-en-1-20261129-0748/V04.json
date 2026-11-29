@@ -1,0 +1,83 @@
+{
+  "prompt_type": "ad_creative_generation",
+  "ad_info": {
+    "variation_id": "V04",
+    "structure_source": "library format F77 (one crossed-out bottle versus the full pack, with a bottom strip), from structure mv-47",
+    "reference_style": "Premium product comparison ad: split layout, single bottle crossed out on the left, three bottles on the right, big numbers and a bottom strip",
+    "angle_used": "Romper expectativas: the myth is that one bottle is enough; the real plan is 3 months",
+    "ad_format": "Comparison Product Ad",
+    "platform_goal": "High-CTR Facebook/Instagram/TikTok image ad"
+  },
+  "technical_specs": {
+    "dimensions": "1080x1080 px",
+    "aspect_ratio": "1:1 Square",
+    "output_goal": "High-conversion premium e-commerce image ad"
+  },
+  "global_identity": {
+    "color_palette": "background #FDF1F6 (one flat soft blush color, the same for the whole batch); headline text #111111; brand fuchsia #E6177F for the highlight bar, the thin divider and the bottom block; offer red #E0242F ONLY for the X and the '1 MES' pill; gold #D4A437 ONLY for the big '3 MESES'; bottle black #0E0E10; white #FFFFFF for the photo card border and the registration plate.",
+    "visual_style": "Clean premium still life of the real bottles with one real-photo card; bold comparison.",
+    "visual_atmosphere": "Clear, confident, honest; soft studio daylight.",
+    "graphic_language": "Flat blush background, a thin vertical fuchsia divider, a red hand-drawn X over one bottle, a rounded photo card with a small round result inset, a fuchsia bottom block and a white INVIMA plate. No outlines, glows, shadows, 3D, metallic or gradient lettering.",
+    "text_typography": "One very heavy sans-serif (Montserrat Black look); headline uppercase #111111 with the key words in white bold italic inside a fuchsia bar."
+  },
+  "creative_objective": "Break the belief of the young woman who expects a change in one month: one bottle alone falls short, the full plan is 3 months; show her flat 'before' and her month-3 result so the 3-bottle treatment feels like the logical choice, without prices.",
+  "art_direction": {
+    "design_quality": "Premium, polished, modern, scroll-stopping, professionally designed, commercially strong",
+    "visual_hierarchy": "1) headline with 'SON TRES.' in the fuchsia bar; 2) the three bottles and the gold '3 MESES'; 3) the left before card with the crossed bottle and '1 MES'; 4) the bottom offer block and INVIMA plate.",
+    "composition_style": "Like the reference: a vertical split, the single crossed-out bottle on the left with its red label underneath, three bottles on the right with the big number underneath, and a full-width strip at the bottom. The headline sits on top across both columns.",
+    "spacing_and_structure": "Everything at least 7% from every edge; the three bottles in one row, same size and height, with gaps of at least 4% of the width.",
+    "lighting_and_depth": "Soft daylight from the upper left on all bottles with small contact shadows; the photo card keeps its own natural light.",
+    "conversion_feel": "The ad must feel persuasive, eye-catching, emotionally engaging, credible, elegant and commercially strong"
+  },
+  "reference_structure_analysis": {
+    "layout_summary": "Reference: white background split by a thin vertical line; left: one bottle with a big red X, a red crossed-out price and 'without the offer' in red; right: three bottles with a '2+1 free' scalloped seal on the top left, a huge price per bottle, the total and 'with the offer tonight'; full-width dark strip at the bottom with savings, free shipping and guarantee. Translated without prices or invented offers: headline on top; left a before photo card with one bottle crossed with a red X and a red '1 MES' pill; right three bottles in a row and a huge gold '3 MESES'; the bottom strip carries the treatment offer, 'Pagas al recibir' and the INVIMA plate. The '2+1 free' seal is removed.",
+    "detected_visual_blocks": [
+      { "block_id": "block_01", "block_type": "headline", "position": "top center, 7%-22% of height", "visual_function": "Breaks the myth", "adaptation_rule": "'NO ES UN MES.' in #111111 and 'SON TRES.' in white bold italic inside a fuchsia bar", "present_in_reference": false },
+      { "block_id": "block_02", "block_type": "value proposition line", "position": "under the headline, 23%-28%", "visual_function": "Desire + time + core desire", "adaptation_rule": "One line Montserrat Bold #111111", "present_in_reference": false },
+      { "block_id": "block_03", "block_type": "left column: before card with crossed bottle", "position": "left, 7%-40% of width, 31%-80% of height", "visual_function": "The option that falls short + the pain scene", "adaptation_rule": "Rounded photo card of the woman before, one real bottle in front of its lower right with a red X, a red '1 MES' pill at the bottom, a small round inset of her month 3 at the top right corner", "present_in_reference": true },
+      { "block_id": "block_04", "block_type": "divider", "position": "vertical at 42% of width, 31%-80% of height", "visual_function": "Separates the two options", "adaptation_rule": "Thin fuchsia line", "present_in_reference": true },
+      { "block_id": "block_05", "block_type": "right column: three bottles and big number", "position": "right, 45%-93% of width, 31%-80% of height", "visual_function": "The full plan as the winner", "adaptation_rule": "Three real bottles in a row and a huge gold '3 MESES' under them (replaces the price per bottle)", "present_in_reference": true },
+      { "block_id": "block_06", "block_type": "bottom strip", "position": "bottom, 83%-93%", "visual_function": "Offer and trust", "adaptation_rule": "Fuchsia block with the treatment offer and a white 'Pagas al recibir' pill, plus the white INVIMA plate", "present_in_reference": true }
+    ],
+    "forbidden_additions": [
+      "Prices, crossed-out prices, savings amounts, '2+1 gratis' or any discount seal",
+      "'Envío gratis' or guarantee claims",
+      "'Esta noche' or any deadline",
+      "Stars, ratings, reviews or customer numbers",
+      "Loose capsules, pills or an open bottle"
+    ]
+  },
+  "visual_prompt": "Square 1:1 image ad on a flat, clean soft blush background #FDF1F6, no patterns, no sparkles. Keep every text, card and bottle at least 7% away from every edge. TOP ZONE (7%-28% of height): centered headline in Montserrat Black uppercase about 8% of the canvas height: 'NO ES UN MES.' in near-black #111111 followed by 'SON TRES.' in white #FFFFFF bold italic inside a rounded fuchsia #E6177F highlight bar; the highlighted words are 'SON TRES.' in white on #E6177F. Under it, one centered line in Montserrat Bold #111111 about 3.3% of canvas height: 'Más curvas en glúteos y piernas en 3 meses para verte proporcionada y segura'. No outlines, glow or letter shadows. MIDDLE ZONE (31%-80% of height), split by a thin vertical fuchsia #E6177F line at 42% of the width. LEFT COLUMN (7%-40% of width): a tall rounded photo card with a white border, an ultra-realistic phone photo of an adult Colombian woman, about 24 years old, slim, light-olive skin with real pores and a few freckles, long straight brown hair in a low ponytail, framed from the chest to the knees, three-quarter front view facing the camera, standing in a small bedroom with cool morning window light, wearing an oversized white t-shirt and light-blue jeans one size too big; with one hand she pulls the waistband away from her hip leaving a fist-wide empty gap, a baggy fold of extra denim at the hips, thin straight thighs with air inside the jean legs, flat straight silhouette, hips the same width as her waist, slightly frustrated look. At the top right corner of that card, a small round inset (about 12% of the canvas width) with a thin fuchsia border showing the SAME woman at month 3 on another day: golden late-afternoon light on a balcony, hair loose and wavy, wearing a black fitted top and dark high-waisted jeans, smiling, three-quarter front view from the chest to the hips, curvier hourglass shape with hips clearly wider than her small waist, the jeans fitting snugly. In front of the lower right part of the card, ONE real bottle standing upright, about 24% of the canvas height, front facing, with a big hand-drawn red #E0242F X across it (the X crosses only this bottle). Under the card, centered, a rounded red #E0242F pill with white Montserrat Black text 'UN FRASCO: 1 MES'. RIGHT COLUMN (45%-93% of width): three identical real bottles standing upright in one straight row at 33%-57% of height, the same size and the same height, each about 23% of the canvas height, with a visible gap of at least 4% of the width between them, none in front of another and none covering another's label, all centered in the column. Under them, a huge gold #D4A437 Montserrat Black '3 MESES' about 10% of the canvas height, and under it in Montserrat Black #111111 about 3.5%: 'EL PLAN COMPLETO'. ALL BOTTLES: use the attached product image as the only source of truth for the product, do not redesign or reinterpret it: matte black cylindrical plastic supplement bottle about 1.6 times taller than wide, straight sides, no neck, wide-mouth glossy hot-pink screw cap almost as wide as the body with a small white 'VITALABH' pattern, hot-pink band on the bottom fifth, black label with the huge white word 'AGUAJE', 'COMPLEX 3 EN 1' with '3 EN 1' in pink-red, the pink banner, 'TRIPLE ACCIÓN' in italic hot pink and three pink-outlined boxes '200mg AGUAJE', '400mg FENOGRECO', '200mg MACA NEGRA'; front facing, labels readable and never mirrored, closed with caps on, matte, no rainbow, no prism light, no lens flare, soft daylight from the upper left with small contact shadows; not slim bottles and not squat jars. BOTTOM ZONE (83%-93% of height): a rounded fuchsia #E6177F block from 7% to 64% of width with white Montserrat Black text about 3.3% of canvas height 'Tratamiento completo: 3 frascos para 3 meses' and a white rounded pill inside it on the right with fuchsia text 'Pagas al recibir'; to the right, from 67% to 93% of width, a white rounded plate with a thin fuchsia #E6177F border with 'REGISTRO INVIMA' in bold #111111 and the number 'RSA-0030271-2024' below, large and legible.",
+  "text_layers": [
+    { "block_id": "text_block_01", "reference_function": "main headline", "reference_position": "top center", "text_style": "Montserrat Black uppercase, about 8% of canvas height; 'NO ES UN MES.' in #111111; the highlighted words 'SON TRES.' in white #FFFFFF bold italic inside a rounded fuchsia #E6177F bar", "text": "NO ES UN MES. SON TRES." },
+    { "block_id": "text_block_02", "reference_function": "value proposition", "reference_position": "under the headline, centered", "text_style": "Montserrat Bold, about 3.3% of canvas height, #111111", "text": "Más curvas en glúteos y piernas en 3 meses para verte proporcionada y segura" },
+    { "block_id": "text_block_03", "reference_function": "label", "reference_position": "left column, under the before card (replaces the crossed-out price)", "text_style": "Montserrat Black uppercase, white on a rounded red #E0242F pill", "text": "UN FRASCO: 1 MES" },
+    { "block_id": "text_block_04", "reference_function": "other", "reference_position": "right column, under the three bottles (replaces the price per bottle)", "text_style": "Montserrat Black, huge, gold #D4A437, about 10% of canvas height", "text": "3 MESES" },
+    { "block_id": "text_block_05", "reference_function": "subtitle", "reference_position": "right column, under '3 MESES'", "text_style": "Montserrat Black uppercase, #111111, about 3.5% of canvas height", "text": "EL PLAN COMPLETO" },
+    { "block_id": "text_block_06", "reference_function": "offer", "reference_position": "bottom left, inside the fuchsia block", "text_style": "Montserrat Black, white #FFFFFF on fuchsia #E6177F, about 3.3% of canvas height", "text": "Tratamiento completo: 3 frascos para 3 meses" },
+    { "block_id": "text_block_07", "reference_function": "trust item", "reference_position": "white pill inside the fuchsia block", "text_style": "Montserrat Black, fuchsia #E6177F on a white rounded pill", "text": "Pagas al recibir" },
+    { "block_id": "text_block_08", "reference_function": "badge", "reference_position": "bottom right, white rounded plate with thin fuchsia border", "text_style": "Montserrat Black #111111, 'REGISTRO INVIMA' on top and the number below, large and legible", "text": "REGISTRO INVIMA RSA-0030271-2024" }
+  ],
+  "mandatory_visual_elements": [
+    "Thin vertical fuchsia divider splitting the middle zone",
+    "Left: photo card of the woman before (loose jeans, visible gap at the waistband), three-quarter front view, with a small round inset of her month 3 on another day",
+    "Left: one real bottle with a red X across it",
+    "Right: three identical real bottles in one row, same size and height, with visible gaps, labels readable",
+    "Huge gold '3 MESES'",
+    "Fuchsia bottom offer block with the white 'Pagas al recibir' pill and the white INVIMA plate"
+  ],
+  "final_generation_exclusions": [
+    "No overlapping bottles: each label complete and visible, same size and height, with gaps between them.",
+    "No poses from behind and no close-up focus on body zones.",
+    "No underwear, no bikini, no shorts: jeans only.",
+    "No loose capsules, no pills, no open bottle, nothing else in her hands.",
+    "No prices, no crossed-out prices, no '2+1', no free shipping, no guarantee, no 'tonight', no stars or reviews.",
+    "No dark, purple or neon background, no patterns, no sparkles, no letter effects.",
+    "Do not add any visual module that is not described in this prompt.",
+    "Do not add any text that is not listed in the EXACT VISIBLE TEXT section.",
+    "Do not add CTA buttons, prices, badges, benefits, icons, trust seals, ratings, testimonials, discount labels or extra claims unless they are explicitly listed in detected_visual_blocks or text_layers.",
+    "Preserve the translated structure exactly. Do not complete or improve the layout with additional advertising elements."
+  ],
+  "meta_policy_check": "All visible text has been sanitized for Facebook/Instagram Ads compliance. No prohibited claims, no false guarantees and no direct personal attribute callouts.",
+  "language_rule": "All visible text inside the generated image must be written in Spanish."
+}
