@@ -3,17 +3,25 @@
   "piezas": {
     "V01_1x1": {
       "orden": "g",
+      "estado": "lista",
+      "intentosApi": 1,
+      "version": 1,
+      "intentoAbierto": false,
+      "taskId": "01a2275f-3da4-70c2-bf98-0dfa969863b0",
+      "aspecto": "1:1",
+      "firma": "1959293-1795957009030",
+      "motivo": null,
+      "mensaje": null,
+      "creditos": 0,
+      "modeloReal": "gpt-image (ChatGPT)"
+    },
+    "V02_1x1": {
+      "orden": "g",
       "estado": "generando",
       "intentosApi": 1,
       "version": 1,
       "intentoAbierto": true,
       "taskId": null
-    },
-    "V02_1x1": {
-      "orden": "g",
-      "estado": "en-cola",
-      "intentosApi": 0,
-      "version": 1
     },
     "V03_1x1": {
       "orden": "g",
@@ -28,6 +36,6 @@
       "version": 1
     }
   },
-  "actualizado": "2026-11-29T12:54:42.201Z",
+  "actualizado": "2026-11-29T12:56:49.033Z",
   "terminado": false
 }
