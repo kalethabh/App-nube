@@ -12,8 +12,10 @@ export function registrarGoogle(app,{url,sb,ponerCookies,pagina}) {
  const nombreCookie=req=>req.secure || String(req.headers['x-forwarded-proto'] || '').includes('https')?'__Host-kads_google':'kads_google';
  const cookie=(req,res,valor,max=600)=>res.append('Set-Cookie',`${nombreCookie(req)}=${valor}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${max}${req.secure || String(req.headers['x-forwarded-proto'] || '').includes('https')?'; Secure':''}`);
  const fallar=(res)=>res.status(400).set('Cache-Control','no-store').type('html').send(pagina('No se pudo entrar con Google','<p>El acceso no se completó o venció. Intenta de nuevo desde Kads.</p><p>Si se repite, el administrador debe activar Google y autorizar la dirección de Kads en Supabase.</p><a href="/entrar">Volver a entrar</a>'));
- app.get('/api/acceso/google', (req,res)=>{
+ app.get('/api/acceso/google', async(req,res)=>{
   try {
+   const ajustes=await sb('/auth/v1/settings');
+   if(!ajustes.ok || ajustes.datos?.external?.google!==true)return res.status(503).set('Cache-Control','no-store').type('html').send(pagina('Google no está disponible','<p>El administrador debe activar Google en el Supabase de Kads. Puedes entrar con tu correo y clave si ya tienes cuenta.</p><a href="/entrar">Volver a entrar</a>'));
    for(const [id,f] of flujos)if(Date.now()-f.fecha>duracion)flujos.delete(id);
    if(flujos.size>=256)flujos.delete(flujos.keys().next().value);
    const id=crypto.randomBytes(32).toString('hex'),verifier=crypto.randomBytes(64).toString('base64url');

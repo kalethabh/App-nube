@@ -45,7 +45,7 @@ async function pedir(url, anon, ruta, metodo = 'GET') {
   try {
     const r = await fetch(`${url}${ruta}`, {
       method: metodo,
-      headers: { apikey: anon, Authorization: `Bearer ${anon}`, ...(metodo === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { apikey: anon, ...(metodo === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
       body: metodo === 'POST' ? '{}' : undefined,
       signal: AbortSignal.timeout(12000),
     });
@@ -74,12 +74,16 @@ export async function probarSupabase(urlCruda, anonCruda) {
   // las funciones de la base de Kads solo las puede usar alguien con sesión: con la clave pública responden 401/403 si
   // existen y 404 si falta correr el SQL. Ninguna de las dos consultas cambia nada.
   const [base, permisos] = await Promise.all([pedir(url, anon.valor, '/rest/v1/rpc/kads_mi_rol', 'POST'), pedir(url, anon.valor, '/rest/v1/rpc/kads_mi_acceso', 'POST')]);
+  if([base,permisos].some(r=>![401,403,404].includes(r.status)))return {ok:false,motivo:'No pude comprobar los permisos de la base. Supabase respondió con un error; no se activaron las cuentas.'};
+  const admin=await pedir(url,anon.valor,'/rest/v1/rpc/kads_estado_acceso','POST');
   return {
     ok: true,
+    administradorPreparado:admin.status===200 && admin.datos?.[0]?.administrador_preparado===true,
+    administradorCreado:admin.status===200 && admin.datos?.[0]?.administrador_creado===true,
     url,
     google: ajustes.datos?.external?.google === true,
-    base: base.status !== 404 && base.status !== 0,
-    permisos: permisos.status !== 404 && permisos.status !== 0,
+    base: [401,403].includes(base.status),
+    permisos: [401,403].includes(permisos.status),
   };
 }
 
@@ -92,11 +96,11 @@ export async function estadoCuentas(req) {
   } catch {
     callback = null;
   }
-  const out = { activo: c.activo, origen: c.origen, url: c.url, puedeCambiar: c.origen !== 'servidor', local: esLocal(req), callback, google: null, base: null, permisos: null };
+  const out = { activo: c.activo, origen: c.origen, url: c.url, puedeCambiar: c.origen !== 'servidor', local: esLocal(req), puedeApagar:c.origen==='ajustes' && esLocal(req), callback, google: null, base: null, permisos: null };
   if (c.activo) {
     const { leerClaveAcceso } = await import('./acceso.js');
     const p = await probarSupabase(c.url, leerClaveAcceso());
-    if (p.ok) Object.assign(out, { google: p.google, base: p.base, permisos: p.permisos });
+    if (p.ok) Object.assign(out, { google: p.google, base: p.base, permisos: p.permisos, administradorPreparado:p.administradorPreparado, administradorCreado:p.administradorCreado });
     else out.problema = p.motivo;
   }
   return out;
@@ -107,14 +111,16 @@ export async function encenderCuentas(urlCruda, anonCruda) {
   if (configAcceso().origen === 'servidor') return { ok: false, status: 409, motivo: 'En este servidor la configura su instalación: no se cambia desde la app.' };
   const p = await probarSupabase(urlCruda, anonCruda);
   if (!p.ok) return { ...p, status: 400 };
-  if (!p.base) return { ...p, ok: false, status: 409, motivo: 'Falta preparar la base de Kads: descarga el SQL, pégalo en el SQL Editor de Supabase y pulsa «Run».' };
+  if (!p.base || !p.permisos || !p.administradorPreparado) return { ...p, ok: false, status: 409, motivo: 'Falta preparar los accesos: descarga el SQL con el correo de Google del administrador, ejecútalo en Supabase y vuelve a revisar.' };
+  if(!p.administradorCreado && !p.google)return {...p,ok:false,status:409,motivo:'Activa Google antes de prender las cuentas: el primer administrador debe verificar su correo con Google.'};
   await guardarVariables({ KADS_SUPABASE_URL: p.url, KADS_SUPABASE_ANON: revisarAnon(anonCruda).valor });
   recargarConfigAcceso();
   return { ...p, ok: true };
 }
 
 /** Apaga el ingreso guardado desde la app (el de un servidor no se toca). */
-export async function apagarCuentas() {
+export async function apagarCuentas(req) {
+  if(!req || !esLocal(req))return {ok:false,status:409,motivo:'El ingreso solo se apaga desde la app en su propio computador. En un servidor se mantiene la protección de acceso.'};
   if (configAcceso().origen === 'servidor') return { ok: false, status: 409, motivo: 'En este servidor la configura su instalación: no se cambia desde la app.' };
   await guardarVariables({ KADS_SUPABASE_URL: null, KADS_SUPABASE_ANON: null });
   recargarConfigAcceso();

@@ -2,6 +2,14 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-29c · Google y accesos con administrador reservado
+
+- **Tu correo de Google queda reservado para el primer administrador.** Entrar primero ya no permite tomar la administración. Las demás personas quedan pendientes y tú apruebas sus secciones.
+- **Preparación desde Ajustes:** escribe el correo del administrador y descarga un SQL personalizado. Conserva al administrador existente y no admite otro correo para reemplazarlo.
+- **Comprobaciones antes de activar:** deben estar listos los permisos, la reserva y Google para el primer administrador. Los errores de Supabase ya no aparecen como una base preparada.
+- **Google sin activar:** muestra una explicación para volver al ingreso. Compatibilidad con las nuevas claves públicas de Supabase.
+- **Acceso protegido en servidor:** no se puede apagar el ingreso desde la app remota. Se conserva la salida de emergencia solo en el computador local.
+
 ## 2026-11-29b · Solicitudes de acceso: solo tú eres administrador
 
 - **Solo hay un administrador:** el primero que entra. Nadie más puede serlo.

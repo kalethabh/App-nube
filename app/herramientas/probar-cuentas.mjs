@@ -28,7 +28,7 @@ const check = (que, ok, detalle) => {
 };
 
 // ------------------------------------------------------------ el Supabase falso
-const ANON = 'anon-publica-falsa-0123456789';
+const ANON = 'sb_publishable_falsa_0123456789';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (o) => `${b64({ alg: 'none' })}.${b64(o)}.firma`;
 const SECRETA = jwt({ role: 'service_role', iss: 'supabase' });
@@ -37,8 +37,8 @@ const cuentas = new Map([
   ['ana@x.co', { id: '22222222-2222-2222-2222-222222222222', clave: 'clave-ana', nombre: 'Ana' }],
   ['luis@x.co', { id: '33333333-3333-3333-3333-333333333333', clave: 'clave-luis', nombre: 'Luis' }],
 ]);
-const kads = new Map();
-let sinSql = true;
+const kads = new Map([['11111111-1111-1111-1111-111111111111',{rol:'owner',nombre:'Dueña',correo:'dueno@x.co',secciones:[]}]]);
+let sinSql = true, falloRpc=0, permisosAusentes=false, adminPreparado=true, googleActivo=true;
 const sesion = (correo) => ({ access_token: jwt({ sub: cuentas.get(correo).id, exp: Math.floor(Date.now() / 1000) + 3600 }), refresh_token: `r-${correo}`, token_type: 'bearer' });
 const idDe = (req) => {
   try {
@@ -57,8 +57,9 @@ const supa = http.createServer(async (req, res) => {
     res.writeHead(st, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(d));
   };
+  if(req.headers.authorization===`Bearer ${ANON}`)return json(401,{message:'Una publishable key no es un JWT'});
   if (req.headers.apikey !== ANON) return json(401, { message: 'Invalid API key' });
-  if (u.pathname === '/auth/v1/settings') return json(200, { external: { google: true, email: true } });
+  if (u.pathname === '/auth/v1/settings') return json(200, { external: { google: googleActivo, email: true } });
   if (u.pathname === '/auth/v1/token' && u.searchParams.get('grant_type') === 'password') {
     const c = cuentas.get(b.email);
     return c && c.clave === b.password ? json(200, sesion(b.email)) : json(400, { error: 'invalid_grant' });
@@ -67,7 +68,9 @@ const supa = http.createServer(async (req, res) => {
   const id = idDe(req);
   const correo = [...cuentas].find(([, c]) => c.id === id)?.[0];
   if (u.pathname === '/auth/v1/user') return id ? json(200, { id, email: correo }) : json(401, { msg: 'bad jwt' });
-  if (u.pathname.startsWith('/rest/v1/rpc/') && sinSql) return json(404, { code: 'PGRST202', message: 'Could not find the function' });
+  if(u.pathname.startsWith('/rest/v1/rpc/') && falloRpc)return json(falloRpc,{message:'error de la base'});
+  if (u.pathname.startsWith('/rest/v1/rpc/') && (sinSql || permisosAusentes && u.pathname.endsWith('/kads_mi_acceso'))) return json(404, { code: 'PGRST202', message: 'Could not find the function' });
+  if(u.pathname==='/rest/v1/rpc/kads_estado_acceso')return json(200,[{administrador_preparado:adminPreparado,administrador_creado:false}]);
   if (!id) return json(401, { message: 'permission denied for function' });
   const esDueno = kads.get(id)?.rol === 'owner';
   if (['/rest/v1/rpc/kads_mi_rol', '/rest/v1/rpc/kads_mi_acceso'].includes(u.pathname)) {
@@ -157,6 +160,18 @@ async function principal() {
   check('Sin la base preparada no se prende (nadie podría entrar)', r.st === 409 && /SQL/.test(r.datos?.error || ''), r);
   check('…y el .env sigue igual', envAhora() === ENV_INICIAL);
 
+  r=await pedir('/api/cuentas/sql',{json:{correoAdmin:"bad'; select 1;--@x.co"}});check('El SQL no acepta un correo que intente inyectar instrucciones',r.st===400,r.st);
+  r=await pedir('/api/cuentas/sql',{json:{correoAdmin:'Dueno@X.co'}});check('El SQL reserva el correo normalizado y exige identidad Google verificada',r.st===200 && r.texto.includes("'dueno@x.co'") && r.texto.includes('auth.identities') && !r.texto.includes(ANON),r.st);
+  sinSql=false;falloRpc=500;
+  r=await pedir('/api/cuentas/probar',{json:{url:SUPA,anon:ANON}});check('Un error 500 no se presenta como una base lista',r.datos?.ok===false,r.datos);
+  r=await pedir('/api/cuentas',{metodo:'PUT',json:{url:SUPA,anon:ANON}});check('El error de la base no activa cuentas ni cambia su configuración',r.st===400 && envAhora()===ENV_INICIAL,r.st);
+  falloRpc=0;permisosAusentes=true;
+  r=await pedir('/api/cuentas',{metodo:'PUT',json:{url:SUPA,anon:ANON}});check('No activa cuentas si faltan los permisos por sección',r.st===409 && envAhora()===ENV_INICIAL,r.st);
+  permisosAusentes=false;adminPreparado=false;
+  r=await pedir('/api/cuentas',{metodo:'PUT',json:{url:SUPA,anon:ANON}});check('No activa cuentas sin administrador reservado',r.st===409 && envAhora()===ENV_INICIAL,r.st);
+  adminPreparado=true;googleActivo=false;
+  r=await pedir('/api/cuentas',{metodo:'PUT',json:{url:SUPA,anon:ANON}});check('Sin Google no se activa una instalación que aún no tiene administrador',r.st===409 && envAhora()===ENV_INICIAL,r.st);
+  googleActivo=true;
   // prender
   sinSql = false;
   r = await pedir('/api/cuentas/probar', { json: { url: SUPA, anon: ANON } });
@@ -235,7 +250,10 @@ async function principal() {
   // prender y apagar desde Ajustes (el administrador)
   await pedir('/api/cuentas', { metodo: 'PUT', json: { url: SUPA, anon: ANON } });
   r = await pedir('/api/acceso/entrar', { json: { correo: 'dueno@x.co', clave: 'clave-dueno' } });
-  r = await pedir('/api/cuentas', { metodo: 'DELETE', galleta: r.galleta });
+  const adminFinal=r.galleta;
+  const remoto=await pedir('/api/cuentas',{metodo:'DELETE',galleta:adminFinal,cabeceras:{'X-Forwarded-For':'203.0.113.9'}});
+  check('Ni el administrador puede dejar la app abierta apagando cuentas desde un proxy',remoto.st===409 && envAhora().includes('KADS_SUPABASE_URL='),remoto.st);
+  r = await pedir('/api/cuentas', { metodo: 'DELETE', galleta: adminFinal });
   check('El administrador lo apaga desde Ajustes', r.st === 200 && envAhora() === ENV_INICIAL, r);
   r = await pedir('/api/cuentas', { metodo: 'PUT', json: { url: SUPA, anon: ANON }, cabeceras: { Origin: 'https://sitio-malo.com' } });
   check('Otro sitio no puede prenderlo', r.st === 403 && envAhora() === ENV_INICIAL, r.st);
