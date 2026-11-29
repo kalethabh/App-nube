@@ -32,7 +32,7 @@ const APAGADAS = [
   'skill_mcp_dependency_install', 'secret_auth_storage', 'fast_mode', 'ultrafast_mode',
 ];
 
-const PROPORCION = { '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '16:9': 16 / 9, '3:4': 3 / 4, '2:3': 2 / 3 };
+const PROPORCION = { '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '16:9': 16 / 9, '3:4': 3 / 4, '2:3': 2 / 3, '3:2': 3 / 2, '4:3': 4 / 3 };
 const NOMBRE_FORMATO = { '1:1': 'square 1:1', '4:5': 'portrait 4:5', '9:16': 'vertical 9:16 (tall, full-screen story)', '16:9': 'landscape 16:9' };
 
 /** Lo que manda la app en el entorno (JSON) o null. */
@@ -141,8 +141,9 @@ function correrFfmpeg(args) {
   });
 }
 
-/** Copia la imagen a destino con el formato pedido (recorte al centro si hace falta), de una vez. */
-async function dejarEnDestino(origen, rutaDestino, aspecto) {
+/** Copia la imagen a destino con el formato pedido (recorte al centro si hace falta), de una vez. (2026-11-29d: también
+ * la usa el motor de Google Flow, app/server/lib/flow/generar.js) */
+export async function dejarEnDestino(origen, rutaDestino, aspecto) {
   fs.mkdirSync(path.dirname(rutaDestino), { recursive: true });
   const tmp = `${rutaDestino}.${process.pid}.${crypto.randomBytes(3).toString('hex')}.tmp.png`;
   const objetivo = PROPORCION[aspecto];

@@ -489,15 +489,15 @@ Tu respuesta final: solo LISTO.`;
   const actualizar=(id,c)=>{Object.assign(estados.find(s=>s.id===`adaptada-${id}`),c);guardar(idLanding,{imagenesEstado:estados.map(s=>({...s}))});};
   const idLanding=id;
   guardar(id,{imagenesEstado:estados});
-  const { motorDeImagenes,codexParaImagenes }=await import('../motor-imagenes.js');
-  const codex=modoPrueba()?null:motorDeImagenes()==='chatgpt'?codexParaImagenes():null;
+  // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
+  const listo=modoPrueba()?null:await (await import('./imagen.js')).motorLandingListo();
   await procesarImagenes(pedidas,async(p)=>{
     const img=imgs[p.id],destino=path.join(carpeta,'assets',`ia-${p.id}-${crypto.randomBytes(3).toString('hex')}.png`);
     actualizar(p.id,{estado:'generando'});
     try {
       const prompt=p.tipo==='consulta'?consulta.prompt:`${String(p.prompt).slice(0,3500)}\n\n${p.tipo==='persona' || p.tipo==='resena'?direccionPersona({publico,escena:inventario[p.id].seccion,indice:p.id}):`${publico}\n${REALISMO}`}\n\n${ANTI_EFECTOS}`;
       if(modoPrueba()){if(!foto)throw new Error('Falta foto de producto para el simulador.');fs.copyFileSync(foto,destino);}
-      else {if(!codex)throw new Error('Conecta ChatGPT en Ajustes para generar las imágenes.');await (await import('../../../../produccion/chatgpt-imagen.js')).generarConChatGPT({prompt,referencias:p.tipo==='consulta'?[]:foto?[foto]:[],aspecto:['1:1','2:3','3:2','4:5','9:16','16:9'].includes(p.aspecto)?p.aspecto:'1:1',rutaDestino:destino,codex});}
+      else {if(!listo?.listo)throw new Error(listo?.mensaje || 'Conecta ChatGPT en Ajustes para generar las imágenes.');await (await import('./imagen.js')).generarImagenLanding({prompt,referencias:p.tipo==='consulta'?[]:foto?[foto]:[],aspecto:['1:1','2:3','3:2','4:5','9:16','16:9'].includes(p.aspecto)?p.aspecto:'1:1',rutaDestino:destino});}
       sustituirImagen(raiz,img,`assets/${path.basename(destino)}`,{nota:p.tipo==='consulta'?consulta.nota:p.tipo==='resena'?NOTA_RESENA_IA:''});
       hechas++;actualizar(p.id,{estado:'lista'});avanzar(id,`Imagen ${hechas} de ${pedidas.length} lista.`);
     }catch(e){

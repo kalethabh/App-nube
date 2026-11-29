@@ -45,6 +45,7 @@ import {
 } from './datos.js';
 import { CampoClave } from './piezas.jsx';
 import { TarjetaChatGPTImagenes, ImagenesDeVideos } from './ChatGPTImagenes.jsx';
+import { TarjetaGeminiFlow } from './GeminiFlow.jsx';
 
 /**
  * Los modelos elegidos en Ajustes › Modelos (vienen de /api/estado: el catálogo + tu elección): la imagen, el video
@@ -748,6 +749,9 @@ export function Conexiones({ estado, recargar, alElegirModelos }) {
 
       {/* Las imágenes de los anuncios de imagen: tu ChatGPT (sin costo por imagen) o kie.ai */}
       <TarjetaChatGPTImagenes />
+
+      {/* (2026-11-29d) o tu cuenta de Gemini: Nano Banana en Google Flow (anuncios de imagen y landings) */}
+      <TarjetaGeminiFlow />
 
       {/* Imágenes, videos y música: kie.ai, su clave y su saldo */}
       <Tarjeta className="conexion-bloque">

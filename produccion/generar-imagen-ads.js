@@ -57,6 +57,7 @@ import crypto from 'node:crypto';
 import { creditosAUsd, cargarEnv, requerirClave, RAIZ } from './config.js';
 import { generarImagen, subirArchivo, esSigueEnKie, esPagadaSinBajar, clasificarFallo } from './kie-client.js';
 import { generarConChatGPT, codexDesdeEntorno, MODELO_CHATGPT } from './chatgpt-imagen.js';
+import { flowDesdeEntorno, generarConFlowRemoto } from './flow-cliente.js';
 import {
   MODELO,
   RESOLUCION,
@@ -280,10 +281,14 @@ export function validarOrden(datos, id) {
 // ---------------------------------------------------------------- el motor
 
 class Motor {
-  constructor({ carpeta, carpetaArg, lote, concurrencia, ociosaMs, heredarLog = false, chatgpt = null }) {
+  constructor({ carpeta, carpetaArg, lote, concurrencia, ociosaMs, heredarLog = false, chatgpt = null, flow = null }) {
     this.carpeta = carpeta;
     // Con la suscripcion de ChatGPT (--motor chatgpt): sin kie, sin subir nada y sin costo por imagen.
     this.chatgpt = chatgpt;
+    // (2026-11-29d) Con tu cuenta de Google en Google Flow (--motor flow): Nano Banana sin costo, de a una. Si se acaba
+    // el tope diario o Google pide verificar, sigue con ChatGPT (this.chatgpt, si esta conectado) y lo avisa.
+    this.flow = flow;
+    this.flowCaido = null;
     this.heredarLog = heredarLog;
     this.carpetaArg = carpetaArg;
     this.lote = lote;
@@ -952,8 +957,11 @@ class Motor {
     }
     escribirAtomico(rutaTxt, prompt);
 
+    // 5'') Con tu cuenta de Google en Flow (mientras no se haya caido en esta corrida).
+    if (this.flow && !this.flowCaido) return this.procesarConFlow(T, item, { prompt, archivos, destino, rehacer, huella, formato });
     // 5') Con ChatGPT: sin subir nada, sin tareas que retomar y sin costo.
     if (this.chatgpt) return this.procesarConChatGPT(T, item, { prompt, archivos, destino, rehacer, huella, formato });
+    if (this.flow) return this.detener(1, 'flow-caido', `FLOW_CAIDO ${this.flowCaido}`);
 
     // 5) Pedir, con los topes.
     let topes = 0;
@@ -1164,6 +1172,47 @@ class Motor {
     }
   }
 
+  /** (2026-11-29d) Una pieza con Google Flow (por la app: el Chrome con tu sesion es uno solo). */
+  async procesarConFlow(T, item, { prompt, archivos, destino, rehacer, huella, formato }) {
+    const { pieza } = item;
+    const rec = T.resultado.piezas[pieza];
+    for (;;) {
+      if (this.detenido) return;
+      if (this.flowCaido) return this.chatgpt ? this.procesarConChatGPT(T, item, { prompt, archivos, destino, rehacer, huella, formato }) : this.detener(1, 'flow-caido', `FLOW_CAIDO ${this.flowCaido}`);
+      if ((Number(rec.intentosApi) || 0) >= INTENTOS) return this.sinImagen(T, item, rec.ultimoMotivo || 'fallo-de-flow');
+      rec.intentosApi = (Number(rec.intentosApi) || 0) + 1;
+      rec.intentoAbierto = true;
+      rec.taskId = null;
+      rec.estado = 'generando';
+      await this.guardarYa(T);
+      try {
+        const res = await generarConFlowRemoto(this.flow, { prompt, referencias: archivos, aspecto: formato, rutaDestino: destino });
+        rec.intentoAbierto = false;
+        return this.alSalirBien(T, item, res, { rehacer, huella, referencias: archivos.length });
+      } catch (e) {
+        rec.intentoAbierto = false;
+        if (e?.sinSesion || e?.limite || e?.bloqueo || e?.costo) {
+          // no es de esta pieza: se devuelve el intento y el resto de la corrida sigue con ChatGPT (o se detiene)
+          rec.intentosApi = Math.max(0, (Number(rec.intentosApi) || 1) - 1);
+          rec.estado = 'en-cola';
+          await this.guardarYa(T);
+          const clave = e.sinSesion ? 'FLOW_SIN_SESION' : e.limite ? 'FLOW_LIMITE' : e.bloqueo ? 'FLOW_BLOQUEO' : 'FLOW_COSTO';
+          if (!this.flowCaido) {
+            this.flowCaido = clave;
+            console.log(`  !!  ${clave} ${primeraLinea(e.message)}${this.chatgpt ? '\n  !!  FLOW_SIGUE_CHATGPT sigo con tu ChatGPT (sin costo) con lo que falta.' : ''}`);
+          }
+          continue;
+        }
+        const motivo = e?.contenido ? 'contenido-flow' : 'fallo-de-flow';
+        rec.ultimoMotivo = motivo;
+        console.log(`  ..  ${pieza}: intento ${rec.intentosApi}/${INTENTOS} fallo en Google Flow (${primeraLinea(e?.message || String(e)).slice(0, 160)})`);
+        if (rec.intentosApi >= INTENTOS) return this.sinImagen(T, item, motivo, e?.message);
+        await this.guardarYa(T);
+        await dormir(5000 * rec.intentosApi);
+      }
+    }
+  }
+
   /** Un fallo de todo el proceso: deja de pedir, con un texto que procesos.clasificarFallo entiende. */
   detenerPorError(e, que) {
     const codigo = codigoDelError(e);
@@ -1210,7 +1259,7 @@ class Motor {
 
   async correr() {
     console.log(`\n=== Anuncios de imagen — ${path.basename(this.carpeta)} ===\n`);
-    console.log(`  Modelo: ${this.chatgpt ? `${MODELO_CHATGPT}, con tu suscripcion (sin costo por imagen)` : `${MODELO} a ${RESOLUCION}${FONDO ? `, fondo ${FONDO}` : ''}`}${this.lote.logo ? `; logo ${this.lote.logo.posicion} (lo pega la app)` : ''}`);
+    console.log(`  Modelo: ${this.flow ? `Nano Banana ${this.flow.modelo === '2.1' ? '2.1' : 'Pro'} en Google Flow, con tu cuenta (sin costo por imagen)` : this.chatgpt ? `${MODELO_CHATGPT}, con tu suscripcion (sin costo por imagen)` : `${MODELO} a ${RESOLUCION}${FONDO ? `, fondo ${FONDO}` : ''}`}${this.lote.logo ? `; logo ${this.lote.logo.posicion} (lo pega la app)` : ''}`);
     console.log(`  Hasta ${this.concurrencia} a la vez; sale tras ${Math.round(this.ociosaMs / 1000)} s sin trabajo.\n`);
 
     this.heredarRegistro();
@@ -1312,8 +1361,9 @@ async function cli() {
     if (!fs.existsSync(carpeta) || !fs.statSync(carpeta).isDirectory()) throw new ErrorInvalido(`No existe la carpeta del lote: ${carpetaArg}`);
     const iMotor = args.indexOf('--motor');
     const conChatGPT = iMotor !== -1 && args[iMotor + 1] === 'chatgpt';
-    if (iMotor !== -1 && !['chatgpt', 'kie'].includes(args[iMotor + 1])) throw new ErrorInvalido('--motor necesita chatgpt o kie.');
-    const concurrencia = Math.round(opcionNumero(args, '--concurrencia', conChatGPT ? 3 : 30, { min: 1, max: 100 }));
+    const conFlow = iMotor !== -1 && args[iMotor + 1] === 'flow';
+    if (iMotor !== -1 && !['chatgpt', 'kie', 'flow'].includes(args[iMotor + 1])) throw new ErrorInvalido('--motor necesita chatgpt, flow o kie.');
+    const concurrencia = Math.round(opcionNumero(args, '--concurrencia', conFlow ? 1 : conChatGPT ? 3 : 30, { min: 1, max: 100 }));
     const ociosaMs = Math.round(opcionNumero(args, '--ociosa', 20, { min: 0, max: 3600 }) * 1000);
     const lote = leerLote(carpeta);
     let chatgpt = null;
@@ -1324,7 +1374,17 @@ async function cli() {
         return 1;
       }
     }
-    motor = new Motor({ carpeta, carpetaArg, lote, concurrencia, ociosaMs, heredarLog, chatgpt });
+    let flow = null;
+    if (conFlow) {
+      flow = flowDesdeEntorno();
+      if (!flow) {
+        console.error('\n  FLOW_SIN_SESION Falta conectar tu cuenta de Google en Flow (Ajustes › Conexiones › Gemini).\n');
+        return 1;
+      }
+      // ChatGPT es el respaldo (opcional) para cuando se acabe el tope de Flow
+      chatgpt = codexDesdeEntorno();
+    }
+    motor = new Motor({ carpeta, carpetaArg, lote, concurrencia, ociosaMs, heredarLog, chatgpt, flow });
   } catch (e) {
     console.error(`\n  ${e.message}\n`);
     return e instanceof ErrorInvalido ? 2 : 1;
@@ -1336,7 +1396,7 @@ async function cli() {
   } catch {
     // sin .env: vale la que venga en el entorno (requerirClave lo dice si no hay ninguna)
   }
-  if (motor.chatgpt) return motor.correr();
+  if (motor.chatgpt || motor.flow) return motor.correr();
   try {
     requerirClave('KIE_API_KEY', 'pegala en Ajustes de la app (sale de https://kie.ai/api-key)');
   } catch (e) {

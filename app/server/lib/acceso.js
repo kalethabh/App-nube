@@ -65,7 +65,7 @@ const CON_ACCESO = new Set(['owner', 'socio', 'empleado']);
 
 // lo que solo CAMBIA el dueño (leerlo, sí: la interfaz lo consulta al abrir, y nunca trae el valor de una clave):
 // ajustes, claves, la IA conectada, actualizar, guardado, GitHub, el conector, Telegram y conectar o quitar tiendas
-const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github|cuentas)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
+const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github|cuentas|flow)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
 // lo que no pide ingreso: la página de entrar y sus pedidos
 const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/];
 

@@ -6,7 +6,7 @@ export function seccionesDeSolicitud(ruta,metodo='GET') {
  if(ruta==='/api/acceso/yo' || ruta==='/api/acceso/salir')return null;
  if(/^\/(assets\/|favicon\.)/.test(ruta) || ruta==='/' || ruta==='/index.html')return null;
  if(lectura && /^\/api\/(estado|ajustes|salud|ia\/estado|claude\/estado|imagenes\/motor)(\/|$)/.test(ruta))return null;
- if(/^\/api\/(acceso\/usuarios|acceso\/configuracion|acceso\/permisos\.sql|actualizar|claves|ia|claude|github|guardado|conector|telegram|_nube|anuncios-github|abrir-carpeta)(\/|$)/.test(ruta) || ruta==='/usuarios')return [];
+ if(/^\/api\/(acceso\/usuarios|acceso\/configuracion|acceso\/permisos\.sql|actualizar|claves|ia|claude|github|guardado|conector|telegram|_nube|anuncios-github|abrir-carpeta|flow)(\/|$)/.test(ruta) || ruta==='/usuarios')return [];
  if(/^\/api\/oficina(\/|$)/.test(ruta) && !lectura)return [];
  if(/^\/api\/generaciones\/[^/]+\/borrar$/.test(ruta))return ({imagenes:['imagenes'],videos:['videos','anuncios'],embudo:['embudo'],landings:['landings'],sketch:['videos'],cambiar:['videos']})[ruta.split('/')[3]] || [];
  if(lectura && ruta==='/api/shopify/tiendas')return ['shopify','landings','sep'];

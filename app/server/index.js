@@ -104,6 +104,9 @@ app.use('/api/inspiracion/importar', porteroImportar);
 // (2026-11-20e) EL CONECTOR PARA CLAUDE (lib/conector.js): un servidor MCP en /mcp/<clave>. Lo llama Claude desde sus
 // servidores (sin Origin de la app), así que se atiende ANTES del filtro de abajo, solo con la clave secreta correcta y
 // el conector prendido en Ajustes. Con cualquier otra cosa: 404, como si no existiera.
+// (2026-11-29d) GOOGLE FLOW: el motor de los anuncios de imagen (otro proceso) le pide aquí cada imagen al Chrome con tu
+// sesión de Google (lib/flow/interno.js). Solo desde este computador y con el token de este proceso: va antes del ingreso.
+app.post('/api/flow/generar', express.json({ limit: '1mb' }), async (req, res) => (await import('./lib/flow/interno.js')).atenderGenerar(req, res));
 app.all('/mcp/:clave', async (req, res, next) => {
   const conector = await import('./lib/conector.js');
   if (!conector.claveValida(req.params.clave)) return res.status(404).json({ error: 'No existe esa ruta.' });
