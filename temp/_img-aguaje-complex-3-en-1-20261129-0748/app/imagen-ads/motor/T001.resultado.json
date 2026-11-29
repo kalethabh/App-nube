@@ -17,17 +17,25 @@
     },
     "V02_1x1": {
       "orden": "g",
+      "estado": "lista",
+      "intentosApi": 1,
+      "version": 1,
+      "intentoAbierto": false,
+      "taskId": "01a22761-2b98-7942-b181-8202bd74a39a",
+      "aspecto": "1:1",
+      "firma": "1920805-1795957129055",
+      "motivo": null,
+      "mensaje": null,
+      "creditos": 0,
+      "modeloReal": "gpt-image (ChatGPT)"
+    },
+    "V03_1x1": {
+      "orden": "g",
       "estado": "generando",
       "intentosApi": 1,
       "version": 1,
       "intentoAbierto": true,
       "taskId": null
-    },
-    "V03_1x1": {
-      "orden": "g",
-      "estado": "en-cola",
-      "intentosApi": 0,
-      "version": 1
     },
     "V04_1x1": {
       "orden": "g",
@@ -36,6 +44,6 @@
       "version": 1
     }
   },
-  "actualizado": "2026-11-29T12:56:49.033Z",
+  "actualizado": "2026-11-29T12:58:49.059Z",
   "terminado": false
 }
