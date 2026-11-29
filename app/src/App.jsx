@@ -40,6 +40,7 @@ const Editor = lazy(() => import('./pantallas/editor/index.jsx'));
 const Estilos = lazy(() => import('./pantallas/estilos/index.jsx'));
 const Ajustes = lazy(() => import('./pantallas/ajustes/index.jsx'));
 const Usuarios = lazy(() => import('./pantallas/usuarios/index.jsx'));
+const Perfil = lazy(() => import('./pantallas/perfil/index.jsx'));
 const Biblioteca = lazy(() => import('./pantallas/biblioteca/index.jsx'));
 const Anuncios = lazy(() => import('./pantallas/anuncios/index.jsx'));
 const EditorVideos = lazy(() => import('./pantallas/editor-videos/index.jsx'));
@@ -118,6 +119,8 @@ export const RUTAS = [
   { patron: '/ajustes', Pantalla: Ajustes, menu: 'ajustes', titulo: 'Ajustes', migas: () => [{ texto: 'Ajustes' }] },
   // (2026-11-28d) el panel del administrador: cuentas, roles y secciones (solo el administrador; seccionesDePantalla = [])
   { patron: '/usuarios', Pantalla: Usuarios, menu: 'usuarios', titulo: 'Usuarios', migas: () => [{ texto: 'Usuarios' }] },
+  // (2026-11-29a) tu perfil: la abre cualquiera con sesión (y explica cómo activar el inicio de sesión si está apagado)
+  { patron: '/perfil', Pantalla: Perfil, menu: 'perfil', titulo: 'Mi perfil', migas: () => [{ texto: 'Mi perfil' }] },
   // Investigación de mercado: tus productos y el informe de cada uno
   { patron: '/investigacion', Pantalla: Investigaciones, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado' }] },
   {
@@ -316,7 +319,7 @@ export default function App() {
   };
 
   const cuenta=useCuenta();
-  const autorizada=tienePermiso(cuenta,...seccionesDePantalla(camino));
+  const autorizada=camino==='/perfil' || tienePermiso(cuenta,...seccionesDePantalla(camino));
   const misSecciones=SECCIONES.filter(s=>tienePermiso(cuenta,s.id));
   useEffect(()=>{if(cuenta?.activo && cuenta.rol!=='owner' && camino==='/inicio' && !tienePermiso(cuenta,'inicio') && misSecciones.length)ir(misSecciones[0].ruta,{reemplazar:true});},[cuenta,camino]);
   const Pantalla = actual?.ruta.Pantalla;

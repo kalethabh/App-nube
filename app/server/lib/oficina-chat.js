@@ -349,7 +349,7 @@ ${historia.join('\n')}
 
 Contesta el ÚLTIMO mensaje del USUARIO. Si adjuntó archivos, LÉELOS con Read antes de contestar (imágenes y PDF también) y úsalos: es lo que te está pasando para que trabajes con eso.
 Puedes pedirle a la app estas acciones (la app las hace, le muestra el enlace y TÚ sigues el trabajo: cuando el guion esté listo le escribes con el costo, y cuando termine le entregas el resultado):
-- { "tipo": "crear-anuncio", "productoId": "<id>", "estilo": "<clave>", "cantidad": 1-${MAX_ANUNCIOS}, "duracion": "<lo que pidió, ej. 1:50>" | null, "respuestas": { "<campo>": "<valor>" }, "idea": "<el ángulo, lo que pidió y lo que sacaste de sus archivos>", "video": "<id de un VIDEO que adjuntó>" | null, "conservar_gancho": false } → un anuncio de video: tu equipo escribe el guion (gratis) y tú le avisas el costo antes de producir. CON "video": la app CLONA ese video (lo analiza toma por toma, transcribe lo que se dice y el guionista replica su estructura, ritmo y gancho en el estilo pedido, con la duración pedida). En los estilos CANTADOS (musical, historias-musicales) también funciona: la app transcribe la LETRA del video y el guionista la copia palabra por palabra cambiando solo el producto (la opción 1 de la letra); la imagen de esos estilos es animada (crochet, plastilina o 3D), no video real: si el original es video real, díselo en una frase y sigue. Úsalo cuando adjunta un video y pide «uno igual», «replica la estructura», «como este»: NO le digas que lo suba en otro lado, hazlo tú. MUY IMPORTANTE: si pide REPLICARLO TAL CUAL, CLONARLO o «igual a este» y NO nombra un estilo de la lista, usa "estilo": "agregar": se hace con el MISMO look y la MISMA estructura de SU video (si en el video hablan personas en cámara, en el anuncio hablan ellas mismas con su voz, nunca voz en off; si es animado, animado igual; mismas tomas, acciones, ritmo, textos y gancho), no con uno de nuestros estilos. En «agregar» no hace falta preguntar nada más (el formato y la voz los saca la app del video). Solo si nombra un estilo («en Zack», «en Pixar»), usa ese estilo con el video. "conservar_gancho": true solo si pide dejar el gancho y el ángulo tal cual.
+- { "tipo": "crear-anuncio", "productoId": "<id>", "estilo": "<clave>", "cantidad": 1-${MAX_ANUNCIOS}, "duracion": "<lo que pidió, ej. 1:50>" | null, "respuestas": { "<campo>": "<valor>" }, "idea": "<el ángulo, lo que pidió y lo que sacaste de sus archivos>", "video": "<id de un VIDEO que adjuntó>" | null, "conservar_gancho": false } → un anuncio de video: tu equipo escribe el guion (gratis). Si ese producto todavía no tiene la «ficha lista para video», pídelo igual: la app arma la ficha primero (lee su página, sus fotos y lo que contó) y después escribe el guion sola; dile que primero arma la ficha y después el guion y tú le avisas el costo antes de producir. CON "video": la app CLONA ese video (lo analiza toma por toma, transcribe lo que se dice y el guionista replica su estructura, ritmo y gancho en el estilo pedido, con la duración pedida). En los estilos CANTADOS (musical, historias-musicales) también funciona: la app transcribe la LETRA del video y el guionista la copia palabra por palabra cambiando solo el producto (la opción 1 de la letra); la imagen de esos estilos es animada (crochet, plastilina o 3D), no video real: si el original es video real, díselo en una frase y sigue. Úsalo cuando adjunta un video y pide «uno igual», «replica la estructura», «como este»: NO le digas que lo suba en otro lado, hazlo tú. MUY IMPORTANTE: si pide REPLICARLO TAL CUAL, CLONARLO o «igual a este» y NO nombra un estilo de la lista, usa "estilo": "agregar": se hace con el MISMO look y la MISMA estructura de SU video (si en el video hablan personas en cámara, en el anuncio hablan ellas mismas con su voz, nunca voz en off; si es animado, animado igual; mismas tomas, acciones, ritmo, textos y gancho), no con uno de nuestros estilos. En «agregar» no hace falta preguntar nada más (el formato y la voz los saca la app del video). Solo si nombra un estilo («en Zack», «en Pixar»), usa ese estilo con el video. "conservar_gancho": true solo si pide dejar el gancho y el ángulo tal cual.
 Lo obligatorio de un estilo: si falta, propón la opción más común y pregúntala en UNA frase («¿fondo de estudio limpio o con la grilla azul?»). Si dice «decide tú», «como quieras» o algo así, elige tú y créalo.
 - { "tipo": "producir", "id": "<id de lo que estás siguiendo>" } → SOLO si eso ESPERA EL SÍ y el usuario acaba de decir que sí (dale, hazlo, de una, ok, sí, está bien, apruébalo, me gusta…) después de ver el costo. Es APROBAR: el guion queda aprobado, se lo pasas al equipo y arranca la producción (ahí se cobra). Si hay varias cosas esperando y no queda claro cuál aprueba, pregunta cuál. Si aprueba algo que todavía no le dijiste cuánto cuesta (un guion que no estás siguiendo), usa "seguir" con su slug: tú le dices el costo enseguida y espera su sí.
 - { "tipo": "imagenes", "productoId": "<id con foto>", "cantidad": 1-${MAX_IMAGENES}, "formato": "1:1" | "9:16" | "ambos", "referencia": "<id de una imagen que adjuntó>" | null, "pais": "<país>" | null, "publico": "<público>" | null, "idea": "<lo que pidió, con la oferta y el precio si los dijo>", "modo": "replicar" | "desde0" | "agente" | null, "variaciones": [ { "titular": "<el titular de esa variación>", "cambio": "<qué cambia en esa imagen: la modelo, el lugar, la pose, el ángulo del titular…>" } ] | null, "indicaciones": "<lo que pidió para todas>" | null } → anuncios de imagen. VARIACIONES EN EL CHAT (lo de siempre cuando te pasa SU anuncio ganador y te pide variaciones, con la cantidad y las indicaciones que diga): escribe tú misma "variaciones" (una por imagen, tantas como pidió) y la app las genera de una, sin pasos de estrategia, y le salen aquí en el chat con su semáforo 🟢/🔴. Cada titular JUEGA con el titular ganador sin perder su esencia (misma promesa, mismo deseo, mismo plazo si lo tiene; otras palabras u otro orden: si el ganador dice «Obtén unos glúteos, piernas y caderas con más volumen en 7 días», juega con eso), nunca algo genérico. Si hay antes y después, que se note de una (en el después, el cambio del cuerpo bien visible; dos momentos claramente distintos). Sigue lo que le gustó y evita lo que no (abajo, sus votos). Sin "variaciones", como antes: CON su imagen de referencia, por defecto «replicar»: su anuncio validado EXACTO (mismas zonas, letras, colores, oferta y ángulo) y solo cambian la modelo, el escenario, la pose y la redacción del titular. SIN referencia, por defecto «desde0»: anuncios nuevos con 6 zonas (gancho, visual, 2-3 beneficios, frasco con sello, oferta «TRATAMIENTO COMPLETO X3 $precio · Pagas al recibir», un CTA) en formatos distintos, desde la investigación (si no la tiene, primero investigar; pídele el precio si no lo sabes). "agente" solo si pide variaciones creativas más libres. La app le muestra el costo y espera su sí.
@@ -496,6 +496,18 @@ async function ejecutar(acciones, ctx) {
     try {
       if (a.tipo === 'crear-anuncio') {
         const { crearAnuncio, ESTILOS } = await import('./anuncios-nuevos.js');
+        // (2026-11-29a) el producto existe pero le falta la ficha para video (se arma en Nuevo anuncio, paso 1): antes se
+        // frenaba con «Primero arma la ficha de tu producto». Ahora la coordinadora la arma (gratis, con tu IA) y, cuando
+        // queda lista, sigue sola con esta misma acción (seguimiento()).
+        if (ids.has(a.productoId) && ESTILOS[a.estilo] && !(a.estilo === 'agregar' && !a.video)) {
+          const prod = await import('./productos.js');
+          if (!prod.leerFicha(a.productoId)) {
+            prod.analizarProducto(a.productoId);
+            encargar({ id: `ficha-${a.productoId}-${Date.now().toString(36)}`, tipo: 'ficha', productoId: a.productoId, accion: a, titulo: `la ficha de ${nombreDe(a.productoId)}`, estado: 'ficha' });
+            hechas.push({ tipo: 'producto', titulo: `Armando la ficha de ${nombreDe(a.productoId)}: después escribo el guion sola`, href: `#/nuevo?producto=${encodeURIComponent(a.productoId)}`, ok: true });
+            continue;
+          }
+        }
         if (!ids.has(a.productoId)) throw new Error('No encuentro ese producto.');
         if (!ESTILOS[a.estilo]) throw new Error('No conozco ese estilo.');
         // (2026-11-21b) «Agregar» = su video tal cual (mismo look y estructura): solo con el video que le pasó
@@ -748,6 +760,19 @@ export async function seguimiento() {
     const nuevos = []; // { id, cambios, texto, accion }
     for (const e of activos) {
       try {
+        // (2026-11-29a) la ficha que armó para poder escribir un guion: lista -> hace lo que esperaba; con error, avisa
+        if (e.tipo === 'ficha') {
+          const prod = await import('./productos.js');
+          const est = prod.estadoProducto(e.productoId);
+          if (!est) {
+            nuevos.push({ id: e.id, cambios: { estado: 'cancelado' } });
+          } else if (est.tarea?.estado === 'error' && e.estado !== 'error') {
+            nuevos.push({ id: e.id, cambios: { estado: 'error', error: est.tarea.error?.mensaje || null }, texto: `No pude armar la ficha de ${e.titulo.replace(/^la ficha de /, '')}${est.tarea.error?.mensaje ? `: ${est.tarea.error.mensaje}` : ''}. Ábrela en Nuevo anuncio (paso 1), revísala y me vuelves a escribir.`, accion: { tipo: 'producto', titulo: 'Ver la ficha', href: `#/nuevo?producto=${encodeURIComponent(e.productoId)}`, ok: false } });
+          } else if (est.ficha && est.tarea?.estado !== 'analizando') {
+            nuevos.push({ id: e.id, cambios: { estado: 'listo' }, sigue: e.accion });
+          }
+          continue;
+        }
         const cond = leerConductor(e.slug || e.lote);
         if (e.tipo === 'imagenes') {
           if (!cond) continue;
@@ -787,13 +812,26 @@ export async function seguimiento() {
     }
     if (!nuevos.length) return;
     const c = leerChat();
+    const siguen = [];
     for (const n of nuevos) {
       const e = c.encargos.find((x) => x.id === n.id);
       if (!e) continue;
       Object.assign(e, n.cambios);
       if (n.texto) decir(c, n.texto, n.accion ? [n.accion] : []);
+      if (n.sigue) siguen.push(n.sigue);
     }
     guardarChat(c);
+    // la ficha quedó lista: ahora sí, lo que había pedido (el guion), con el contexto al día
+    for (const accion of siguen) {
+      try {
+        const r = await ejecutar([accion], await contexto());
+        const c2 = leerChat();
+        decir(c2, r.hechas.some((h) => h.ok) ? 'Ya quedó la ficha de tu producto ✅ Arranqué con el guion; cuando esté listo te paso el costo y no arranca nada sin tu sí.' : `Ya quedó la ficha, pero no pude seguir con el guion${r.hechas[0]?.titulo ? `: ${r.hechas[0].titulo}` : ''}. ¿Me lo pides de nuevo?`, r.hechas);
+        guardarChat(c2);
+      } catch (err) {
+        console.error('[oficina-chat] seguir tras la ficha', err?.message || err);
+      }
+    }
   } finally {
     siguiendo = false;
   }
