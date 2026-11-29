@@ -2,6 +2,16 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-29b · Solicitudes de acceso: solo tú eres administrador
+
+- **Solo hay un administrador:** el primero que entra. Nadie más puede serlo.
+- **Las demás personas envían una solicitud** al entrar con Google o con su correo. Ven «Solicitud enviada: tu solicitud para usar Kads Studio le llegó a [tu nombre]», con un botón para revisar de nuevo. Si la rechazas, ven «Solicitud no aprobada».
+- **Te enteras de cada solicitud nueva (una sola vez por persona):**
+  - un aviso en la app, «Ana pidió acceso a Kads», con el botón «Revisar»;
+  - el contador en tu cuenta y en Usuarios;
+  - un mensaje de la coordinadora en el chat de la oficina, que también te llega a Telegram si lo tienes vinculado.
+- **En Usuarios** apruebas a la persona y marcas sus secciones, o la rechazas.
+
 ## 2026-11-29a · «Tu cuenta» siempre a la vista, «Mi perfil» y la coordinadora arma la ficha sola
 
 - **Arriba a la derecha está siempre el botón de tu cuenta.**

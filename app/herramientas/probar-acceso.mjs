@@ -201,7 +201,7 @@ async function principal() {
   r = await pedir('/api/productos', { galleta: ana });
   check('Pendiente: la API no le da nada', r.st === 403 && /aprueb/.test(r.datos?.error || ''), r.datos);
   r = await pedir('/', { galleta: ana, accept: 'text/html' });
-  check('Pendiente: ve «esperando aprobación»', r.st === 403 && /esperando que el dueño/.test(r.texto), r.st);
+  check('Pendiente: ve «Solicitud enviada» (2026-11-29b)', r.st === 403 && /Solicitud enviada/.test(r.texto) && /Tu solicitud para usar Kads Studio le llegó a/.test(r.texto), r.st);
   r = await pedir('/api/acceso/usuarios', { galleta: ana });
   check('Pendiente: no ve los usuarios', r.st === 403);
 

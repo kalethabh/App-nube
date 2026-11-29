@@ -23,6 +23,7 @@ import { puedeSolicitud } from './permisos.js';
 import { registrarGoogle,volverSeguro,origenAcceso } from './acceso-google.js';
 import { leerDelEnv } from './claves.js';
 import { DOMINIO, PUERTA } from './servidor.js';
+import { anotarAdmin, avisarSolicitud, nombreAdmin } from './solicitudes.js';
 
 // (2026-11-28d) También se prende desde Ajustes › Cuentas y accesos (lib/cuentas-config.js), que guarda las dos en el
 // .env: en tu Mac el servidor no carga el .env en su entorno, así que aquí se lee aparte. Lo del entorno (systemd,
@@ -148,6 +149,9 @@ async function rolDe(usuario, token) {
     throw e;
   }
   const v = { rol: fila.rol, nombre: fila.nombre || usuario.correo, secciones:normalizarSecciones(fila.secciones),permisosPreparados,hasta: Date.now() + 30000 };
+  // (2026-11-29b) el nombre del administrador (para «tu solicitud le llegó a…») y el aviso de cada solicitud nueva
+  if (fila.rol === 'owner') anotarAdmin(fila.nombre || usuario.correo);
+  else if (fila.rol === 'pendiente') avisarSolicitud({ id: usuario.id, correo: usuario.correo, nombre: fila.nombre }).catch(() => {});
   rolesCache.set(usuario.id, v);
   return v;
 }
@@ -189,9 +193,14 @@ export async function porteroAcceso(req, res, next) {
   req.cuenta = s;
   if (req.path === '/api/acceso/yo') return next();
   if (!CON_ACCESO.has(s.rol)) {
-    const msg = s.rol === 'rechazado' ? 'Tu cuenta no tiene acceso a Kads Studio.' : 'Tu cuenta está esperando que el dueño la apruebe.';
-    if (esApi(req)) return res.status(403).json({ error: msg });
-    return res.status(403).type('html').send(pagina('Esperando aprobación', `<p>${esc(msg)}</p><p class="suave">Entraste como ${esc(s.usuario.correo)}.</p><form method="post" action="/api/acceso/salir"><button>Salir</button></form>`, { req }));
+    // (2026-11-29b) pendiente = su solicitud está enviada; rechazado = no se aprobó
+    const admin = nombreAdmin();
+    const rechazado = s.rol === 'rechazado';
+    const msg = rechazado
+      ? `${admin || 'El administrador'} no aprobó tu acceso a Kads Studio. Si crees que es un error, escríbele.`
+      : `Tu solicitud para usar Kads Studio le llegó a ${admin || 'el administrador'}. Cuando te apruebe y elija tus secciones, podrás entrar.`;
+    if (esApi(req)) return res.status(403).json({ error: msg, solicitud: rechazado ? 'rechazada' : 'enviada' });
+    return res.status(403).type('html').send(pagina(rechazado ? 'Solicitud no aprobada' : 'Solicitud enviada', `<p>${esc(msg)}</p>${rechazado ? '' : '<p class="suave">Te puede tomar un rato. Vuelve más tarde o pulsa «Revisar de nuevo».</p><a class="google" href="/">Revisar de nuevo</a>'}<p class="suave">Entraste como ${esc(s.usuario.correo)}.</p><form method="post" action="/api/acceso/salir"><button class="sec">Salir</button></form>`));
   }
   if (s.rol !== 'owner') {
     const escribe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
@@ -233,7 +242,7 @@ const LOGO_GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden
 const PAGINA_ENTRAR = (volver, req = null) =>
   pagina(
     'Entra a tu cuenta',
-    `<p class="suave">Usa tu cuenta de Google o tu correo. Si eres nuevo, el administrador aprueba tu cuenta y elige qué secciones puedes usar.</p>
+    `<p class="suave">Usa tu cuenta de Google o tu correo. Si eres nuevo, al entrar le llega tu solicitud al administrador: cuando te apruebe y elija tus secciones, podrás usar la app.</p>
 <a class="google" href="/api/acceso/google?volver=${encodeURIComponent(volver)}">${LOGO_GOOGLE}<span>Continuar con Google</span></a><p class="o">o con tu correo</p>
 <form id="f"><div id="soloRegistro" hidden><label>Nombre<input id="nombre" autocomplete="name"></label></div>
 <label>Correo<input id="correo" type="email" autocomplete="email" required></label>
