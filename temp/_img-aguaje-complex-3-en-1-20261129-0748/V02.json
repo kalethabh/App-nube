@@ -1,0 +1,81 @@
+{
+  "prompt_type": "ad_creative_generation",
+  "ad_info": {
+    "variation_id": "V02",
+    "structure_source": "library format F80 (honest testimonial quote, two-line revelation and tilted bottle), from structure mv-50",
+    "reference_style": "Premium still-life testimonial ad: italic quote on top, big two-line revelation, product tilted at the bottom right on a clean light background",
+    "angle_used": "Testimonio: 'my routine was not failing, it lacked support', legs that look more toned from week 4",
+    "ad_format": "Product Hero Ad with testimonial quote",
+    "platform_goal": "High-CTR Facebook/Instagram/TikTok image ad"
+  },
+  "technical_specs": {
+    "dimensions": "1080x1080 px",
+    "aspect_ratio": "1:1 Square",
+    "output_goal": "High-conversion premium e-commerce image ad"
+  },
+  "global_identity": {
+    "color_palette": "background #FDF1F6 (one flat soft blush color, the same for the whole batch); headline text #111111; brand fuchsia #E6177F for the rounded highlight bar and thin borders; deep magenta #B0105E for label pills; bottle black #0E0E10; white #FFFFFF for the photo card and the registration plate; offer red #E0242F and gold #D4A437 not used here.",
+    "visual_style": "Clean premium still life of the real bottle with a testimonial quote and a small real-photo before/after card.",
+    "visual_atmosphere": "Warm, honest and believable; soft studio daylight on the bottle.",
+    "graphic_language": "Flat blush background, one fuchsia highlight bar, a white rounded card with thin fuchsia border split into two photos with magenta label pills, a fuchsia bottom offer block and a white INVIMA plate. No outlines, glows, shadows, 3D, metallic or gradient lettering.",
+    "text_typography": "One very heavy sans-serif (Montserrat Black look); the quote in Montserrat Bold Italic; headline uppercase #111111 with the key words in white bold italic inside a fuchsia bar."
+  },
+  "creative_objective": "Make the woman who trains legs feel understood by an honest first-person quote, flip the belief (her routine was fine, it lacked support) and show the result on her legs in a small before/after card next to the big real bottle.",
+  "art_direction": {
+    "design_quality": "Premium, polished, modern, scroll-stopping, professionally designed, commercially strong",
+    "visual_hierarchy": "1) the revelation 'LE FALTABA APOYO' in the fuchsia bar; 2) the big tilted bottle; 3) the before/after card; 4) the quote; 5) the offer block and INVIMA plate.",
+    "composition_style": "Like the reference: quote at the top, two-line revelation below (second line huge), left column content and the bottle tilted at the bottom right. The reference's four percentage bullets are replaced by the before/after photo card in the same left column.",
+    "spacing_and_structure": "Everything at least 7% from every edge; generous air between quote, revelation and the lower half.",
+    "lighting_and_depth": "Soft daylight from the upper left on the bottle with a gentle contact shadow; the photos keep their own natural light.",
+    "conversion_feel": "The ad must feel persuasive, eye-catching, emotionally engaging, credible, elegant and commercially strong"
+  },
+  "reference_structure_analysis": {
+    "layout_summary": "Reference (vertical): an italic quote in two lines at the top ('not magic... but wow'), a two-line revelation in dark color with the second line huge, four bullet lines with customer percentages on the left of the lower half, and the bottle tilted about 25 degrees at the bottom right over a light gradient background. Translated to square: quote on top, revelation with the second line in a fuchsia bar, the value proposition, the before/after card on the left of the lower half instead of the bullets, the tilted bottle at the bottom right, and the batch offer block at the bottom.",
+    "detected_visual_blocks": [
+      { "block_id": "block_01", "block_type": "quote", "position": "top center, 7%-17% of height", "visual_function": "Honest first-person hook", "adaptation_rule": "Italic quote in #111111 with the second half in bold", "present_in_reference": true },
+      { "block_id": "block_02", "block_type": "headline (revelation)", "position": "center top, 19%-36%", "visual_function": "Flip of the belief, the enemy of the batch", "adaptation_rule": "Line 1 'MI RUTINA NO FALLABA.' in #111111; line 2 'LE FALTABA APOYO.' huge, white bold italic inside a fuchsia bar", "present_in_reference": true },
+      { "block_id": "block_03", "block_type": "value proposition line", "position": "under the revelation, 37%-42%", "visual_function": "Desire + time + core desire", "adaptation_rule": "One line Montserrat Bold #111111", "present_in_reference": false },
+      { "block_id": "block_04", "block_type": "before/after photo card", "position": "lower left, 45%-80% of height, 7%-56% of width", "visual_function": "Replaces the percentage bullets with visible proof", "adaptation_rule": "White rounded card split into two real photos of the same woman on different days, labels ANTES and MES 3", "present_in_reference": false },
+      { "block_id": "block_05", "block_type": "product", "position": "lower right, tilted", "visual_function": "Product hero", "adaptation_rule": "The real closed bottle tilted about 15 degrees, big and readable", "present_in_reference": true },
+      { "block_id": "block_06", "block_type": "offer and trust block", "position": "bottom, 83%-93%", "visual_function": "Batch kit offer, pay on delivery and sanitary registration", "adaptation_rule": "Fuchsia strip with offer, white pill 'Pagas al recibir' and the white INVIMA plate", "present_in_reference": false }
+    ],
+    "forbidden_additions": [
+      "Percentages, customer counts, reviews, stars or ratings",
+      "Customer names, photos of real customers or signatures",
+      "Brand logo outside the bottle label",
+      "Prices or discounts",
+      "Loose capsules, pills or an open bottle"
+    ]
+  },
+  "visual_prompt": "Square 1:1 image ad on a flat, clean soft blush background #FDF1F6, no gradient, no patterns, no sparkles. Keep every text, the card and the bottle at least 7% away from every edge. TOP ZONE (7%-17% of height): a centered two-line quote in Montserrat Bold Italic, about 4.5% of the canvas height, color #111111: '«No digo que sea magia…' on the first line and '¡pero mi jean ya horma!»' on the second line in Montserrat Black Italic. REVELATION (19%-36%): line 1 'MI RUTINA NO FALLABA.' in Montserrat Black uppercase #111111, about 6% of canvas height; line 2 'LE FALTABA APOYO.' huge, about 9% of canvas height, in white #FFFFFF bold italic inside a rounded fuchsia #E6177F highlight bar; the highlighted words are 'LE FALTABA APOYO.' in white on #E6177F. Under it (37%-42%), one centered line in Montserrat Bold #111111, about 3.3% of canvas height: 'Piernas más torneadas desde la semana 4 para que por fin se note tu esfuerzo'. No outlines, no glow, no letter shadows. LOWER LEFT (45%-80% of height, 7%-56% of width): a white rounded card with a thin fuchsia #E6177F border, split vertically into two ultra-realistic phone photos of the SAME adult Colombian woman, about 26 years old, warm tan skin with real pores and small marks, black hair, natural face, framed from the shoulders to the knees, three-quarter front view facing the camera (never from behind), taken on DIFFERENT DAYS: LEFT PHOTO 'ANTES': a gym locker room under cold white fluorescent light at night, hair in a tight braid, wearing an oversized black sports t-shirt and light-blue jeans that are too loose on the legs; with one hand she pulls the fabric of the jean leg a fist away from her thin straight thigh, showing the empty space inside the leg; flat straight silhouette, no curve at the hips, tired disappointed face, a gym bag on the bench. RIGHT PHOTO 'MES 3': her bright home kitchen with warm morning sunlight from a window, hair loose with soft waves, small hoop earrings, wearing a lilac cropped hoodie and black high-waisted leggings, standing three-quarters with one knee slightly bent and a proud smile; curvier figure with hips clearly wider than her small waist and thicker toned thighs and calves filling the leggings, legs with visible shape; the change from the left photo is obvious at first glance, natural, not a caricature. Each photo has its own pose, outfit, hairstyle, place and light. At the bottom of each photo a rounded magenta #B0105E pill with white Montserrat Black text: 'ANTES' and 'MES 3'. LOWER RIGHT (from 58% to 93% of width, 42%-82% of height, about 38% of the canvas height): the bottle tilted about 15 degrees to the right like the reference, use the attached product image as the only source of truth for the product, do not redesign or reinterpret it: a matte black cylindrical plastic supplement bottle about 1.6 times taller than wide, straight sides, no neck, wide-mouth glossy hot-pink screw cap almost as wide as the body with a small white 'VITALABH' pattern, a hot-pink band on the bottom fifth, black label with the huge white word 'AGUAJE', 'COMPLEX 3 EN 1' with '3 EN 1' in pink-red, the pink banner, 'TRIPLE ACCIÓN' in italic hot pink and three pink-outlined boxes '200mg AGUAJE', '400mg FENOGRECO', '200mg MACA NEGRA'; label facing the camera, readable and never mirrored, closed with its cap, matte, no rainbow, no prism light, no lens flare; soft daylight from the upper left and a gentle contact shadow; not a slim bottle and not a squat jar. BOTTOM ZONE (84%-93% of height): a rounded fuchsia #E6177F block from 7% to 64% of width with white Montserrat Black text about 3.3% of canvas height 'Tratamiento completo: 3 frascos para 3 meses' and a white rounded pill inside it on the right with fuchsia text 'Pagas al recibir'; to the right, from 67% to 93% of width, a white rounded plate with a thin fuchsia #E6177F border with 'REGISTRO INVIMA' in bold #111111 and the number 'RSA-0030271-2024' below, large and legible.",
+  "text_layers": [
+    { "block_id": "text_block_01", "reference_function": "testimonial", "reference_position": "top center, two lines", "text_style": "Montserrat Bold Italic #111111, about 4.5% of canvas height; second line in Montserrat Black Italic", "text": "«No digo que sea magia… ¡pero mi jean ya horma!»" },
+    { "block_id": "text_block_02", "reference_function": "main headline", "reference_position": "center top, two lines", "text_style": "Montserrat Black uppercase; 'MI RUTINA NO FALLABA.' in #111111; the highlighted words 'LE FALTABA APOYO.' huge in white #FFFFFF bold italic inside a rounded fuchsia #E6177F bar", "text": "MI RUTINA NO FALLABA. LE FALTABA APOYO." },
+    { "block_id": "text_block_03", "reference_function": "value proposition", "reference_position": "under the headline, centered", "text_style": "Montserrat Bold, about 3.3% of canvas height, #111111", "text": "Piernas más torneadas desde la semana 4 para que por fin se note tu esfuerzo" },
+    { "block_id": "text_block_04", "reference_function": "label", "reference_position": "bottom of the left photo in the card", "text_style": "Montserrat Black, white on a rounded magenta #B0105E pill", "text": "ANTES" },
+    { "block_id": "text_block_05", "reference_function": "label", "reference_position": "bottom of the right photo in the card", "text_style": "Montserrat Black, white on a rounded magenta #B0105E pill", "text": "MES 3" },
+    { "block_id": "text_block_06", "reference_function": "offer", "reference_position": "bottom left, inside the fuchsia block", "text_style": "Montserrat Black, white #FFFFFF on fuchsia #E6177F, about 3.3% of canvas height", "text": "Tratamiento completo: 3 frascos para 3 meses" },
+    { "block_id": "text_block_07", "reference_function": "trust item", "reference_position": "white pill inside the fuchsia block", "text_style": "Montserrat Black, fuchsia #E6177F on a white rounded pill", "text": "Pagas al recibir" },
+    { "block_id": "text_block_08", "reference_function": "badge", "reference_position": "bottom right, white rounded plate with thin fuchsia border", "text_style": "Montserrat Black #111111, 'REGISTRO INVIMA' on top and the number below, large and legible", "text": "REGISTRO INVIMA RSA-0030271-2024" }
+  ],
+  "mandatory_visual_elements": [
+    "The real closed bottle, big and tilted about 15 degrees at the lower right, label readable",
+    "White rounded card split into two real photos of the same adult woman on different days (ANTES in a gym locker room with loose jeans and the gap at the thigh; MES 3 in her kitchen in leggings), three-quarter front view",
+    "Fuchsia highlight bar behind 'LE FALTABA APOYO.'",
+    "Fuchsia bottom offer block with the white 'Pagas al recibir' pill",
+    "White INVIMA plate with thin fuchsia border"
+  ],
+  "final_generation_exclusions": [
+    "No poses from behind and no close-up focus on body zones; the woman is three-quarter front view from shoulders to knees.",
+    "No underwear, no bikini, no shorts: jeans or leggings only.",
+    "No loose capsules, no pills, no open bottle, nothing else in her hands.",
+    "No percentages, customer counts, stars, reviews, names or prices.",
+    "No dark, purple or neon background, no gradient, no patterns, no sparkles, no letter effects.",
+    "Do not add any visual module that is not described in this prompt.",
+    "Do not add any text that is not listed in the EXACT VISIBLE TEXT section.",
+    "Do not add CTA buttons, prices, badges, benefits, icons, trust seals, ratings, testimonials, discount labels or extra claims unless they are explicitly listed in detected_visual_blocks or text_layers.",
+    "Preserve the translated structure exactly. Do not complete or improve the layout with additional advertising elements."
+  ],
+  "meta_policy_check": "All visible text has been sanitized for Facebook/Instagram Ads compliance. No prohibited claims, no false guarantees and no direct personal attribute callouts.",
+  "language_rule": "All visible text inside the generated image must be written in Spanish."
+}

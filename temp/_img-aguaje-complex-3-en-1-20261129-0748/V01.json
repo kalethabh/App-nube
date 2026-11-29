@@ -1,0 +1,81 @@
+{
+  "prompt_type": "ad_creative_generation",
+  "ad_info": {
+    "variation_id": "V01",
+    "structure_source": "library format F86 (row of progress photos of the same body zone with a two-color headline and the bottle), from structure mv-56",
+    "reference_style": "Real-photo progress ad: row of tall photo cards of the same woman with short labels and the product on the right",
+    "angle_used": "Beneficio principal: the jean finally fits at the back, visible from week 4 and complete at month 3",
+    "ad_format": "Single Image Ad (progress row + product)",
+    "platform_goal": "High-CTR Facebook/Instagram/TikTok image ad"
+  },
+  "technical_specs": {
+    "dimensions": "1080x1080 px",
+    "aspect_ratio": "1:1 Square",
+    "output_goal": "High-conversion premium e-commerce image ad"
+  },
+  "global_identity": {
+    "color_palette": "background #FDF1F6 (one flat soft blush color, the same for the whole batch); headline text #111111; brand fuchsia #E6177F for the rounded highlight bar and thin borders; deep magenta #B0105E for label pills; bottle black #0E0E10; white #FFFFFF for cards and the registration plate; gold #D4A437 not used here; offer red #E0242F not used here.",
+    "visual_style": "Clean bold Colombian supplement ad with real phone-photo progress cards; the real closed bottle sharp and identical to the photo.",
+    "visual_atmosphere": "Warm, confident, everyday and believable; natural light inside each photo.",
+    "graphic_language": "Flat blush background, rounded photo cards with thin fuchsia borders, short labels in magenta pills under each card, one fuchsia highlight bar in the headline, a fuchsia bottom offer block and a white INVIMA plate with a thin fuchsia border. No outlines, glows, shadows, 3D, metallic or gradient lettering.",
+    "text_typography": "One very heavy sans-serif (Montserrat Black look) for all text; headline uppercase #111111 with the key words in white bold italic inside a fuchsia bar; other lines Montserrat Bold."
+  },
+  "creative_objective": "Stop the scroll of a Colombian woman who trains and still feels her jeans loose at the back: show the same woman on three different days with the jeans fitting more each time, so the result is understood before reading, with the promise and the treatment offer.",
+  "art_direction": {
+    "design_quality": "Premium, polished, modern, scroll-stopping, professionally designed, commercially strong",
+    "visual_hierarchy": "1) the headline with 'ME HORMA' in the fuchsia bar; 2) the three progress photos (the biggest area); 3) the bottle on the right; 4) the bottom offer block and the INVIMA plate.",
+    "composition_style": "Like the reference: headline across the top, a row of tall photo cards with labels under them filling the middle, the product standing at the right end of the row. Three cards instead of four.",
+    "spacing_and_structure": "Everything at least 7% from every edge; even 2% gutters between cards; the bottle with the same baseline as the cards.",
+    "lighting_and_depth": "Each photo keeps its own natural light (different time of day); the bottle lit by soft daylight from the left with a small contact shadow on the blush background.",
+    "conversion_feel": "The ad must feel persuasive, eye-catching, emotionally engaging, credible, elegant and commercially strong"
+  },
+  "reference_structure_analysis": {
+    "layout_summary": "Reference: brand name in serif at the top (removed here, no logos), a two-line headline (promise in dark color, time in a second color) across the top 25%, then a row of four tall photo cards of the same arm in progress with a dark label under each (ANTES, 24 HORAS, 1 SEMANA, 3 SEMANAS), and the bottle standing at the right of the row, on a flat light background. Translated: headline + value proposition on top, three tall cards of the same woman (ANTES, SEMANA 4, MES 3) with dark labels under each and the bottle at the right; a bottom offer block is added because the batch kit requires it.",
+    "detected_visual_blocks": [
+      { "block_id": "block_01", "block_type": "headline", "position": "top center, 7%-20% of height", "visual_function": "Promise with the key words highlighted", "adaptation_rule": "'POR FIN EL JEAN' in #111111 and 'ME HORMA' in white bold italic inside a fuchsia #E6177F rounded bar", "present_in_reference": true },
+      { "block_id": "block_02", "block_type": "value proposition line", "position": "top center under the headline, 20%-26%", "visual_function": "Desire + time + core desire", "adaptation_rule": "One line in Montserrat Bold #111111", "present_in_reference": true },
+      { "block_id": "block_03", "block_type": "progress photo row", "position": "middle, 28%-74% of height, from 7% to 70% of width", "visual_function": "Visual proof of the result over time", "adaptation_rule": "Three tall rounded photo cards of the same woman on three different days, three-quarter front view, wearing jeans", "present_in_reference": true },
+      { "block_id": "block_04", "block_type": "labels", "position": "under each photo card, 74%-80%", "visual_function": "Timeline", "adaptation_rule": "Magenta #B0105E rounded pills with white bold text: ANTES, SEMANA 4, MES 3", "present_in_reference": true },
+      { "block_id": "block_05", "block_type": "product", "position": "right of the row, 72%-93% of width, 34%-80% of height", "visual_function": "Product identification", "adaptation_rule": "The real closed bottle from the attached photo, front facing, label readable", "present_in_reference": true },
+      { "block_id": "block_06", "block_type": "offer and trust block", "position": "bottom, 82%-93% of height", "visual_function": "Batch kit: treatment offer, pay on delivery and the sanitary registration", "adaptation_rule": "Fuchsia rounded strip with the offer, a white pill 'Pagas al recibir' and the white INVIMA plate", "present_in_reference": false }
+    ],
+    "forbidden_additions": [
+      "Brand logo or brand name in serif at the top",
+      "Prices, discounts, percentages, stars, ratings, customer counts or reviews",
+      "A fourth photo card or a '24 HORAS' label",
+      "Any extra seal, certificate or badge other than the INVIMA plate",
+      "Loose capsules, pills or an open bottle"
+    ]
+  },
+  "visual_prompt": "Square 1:1 image ad on a flat, clean soft blush background #FDF1F6, no patterns, no sparkles. Keep every text, card and the bottle at least 7% away from every edge. TOP ZONE (7%-26% of height): centered headline in one very heavy sans-serif (Montserrat Black look), uppercase, about 8% of the canvas height: the words 'POR FIN EL JEAN' in near-black #111111, followed by the words 'ME HORMA' in white bold italic inside a rounded fuchsia #E6177F highlight bar; the highlighted words are 'ME HORMA' in #FFFFFF on #E6177F. Under it, one line about 3.5% of the canvas height in Montserrat Bold #111111: 'Más curvas en glúteos y piernas desde la semana 4, para lucir tu jean con seguridad'. No outlines, no glow, no shadows on the letters. MIDDLE ZONE (28%-80% of height): a row of three tall rounded photo cards (each about 20% of the canvas width and 46% of its height, thin 2 px fuchsia #E6177F border, 2% gutters) from 7% to 70% of the width, and the bottle standing at the right end of the row. The three cards are ultra-realistic phone photos of the SAME adult Colombian woman, about 28 years old, light-brown skin with visible pores and small imperfections, dark brown hair, natural face, no studio makeup, framed from the head to mid-thigh, three-quarter front view facing the camera (never from behind), each taken on a DIFFERENT DAY: CARD 1 'ANTES': cool morning light from a bedroom window, she stands three-quarters in her bedroom next to an unmade bed, hair in a messy bun, wearing a loose grey cotton t-shirt and light-blue jeans that are one size too big at the back; with one hand she pulls the waistband of the jeans away from her hip, a fist-wide empty gap between the denim and her body, a baggy fold of extra denim under the seat, thin straight thighs leaving air inside the jean legs, flat straight silhouette with hips the same width as her waist, her face slightly frustrated. CARD 2 'SEMANA 4': warm late-afternoon light in a living room with a sofa and a plant, hair in a high ponytail, wearing a fitted white ribbed tank top and dark-blue skinny jeans, hand resting on her hip, slight smile; the jeans now sit snug at the back with no loose fold, hips starting to look wider than her waist, thighs starting to fill the jean legs. CARD 3 'MES 3': warm golden evening lamp light in a store fitting room with a curtain and a mirror, long loose wavy hair, small gold earrings, wearing a fuchsia blouse tucked into black high-waisted jeans, confident smile, standing three-quarters with her weight on one leg; curvier hourglass figure: small waist, hips clearly about one and a half times wider than her waist, the glutes area and hips filling the back of the jeans with no loose fabric, thicker toned thighs filling the jean legs; the change from card 1 is obvious at first glance, natural, not a caricature. Each card has its own pose, outfit, hairstyle, place and light. Under each card, centered, a rounded magenta #B0105E pill (about 5% of canvas height) with white Montserrat Black text: 'ANTES', 'SEMANA 4', 'MES 3'. THE BOTTLE (right, from 72% to 93% of width, about 40% of the canvas height, bottom aligned with the cards): use the attached product image as the only source of truth for the product, do not redesign or reinterpret it: a matte black cylindrical plastic supplement bottle about 1.6 times taller than wide, straight sides, no neck, wide-mouth glossy hot-pink screw cap almost as wide as the body with a small white 'VITALABH' pattern, hot-pink band on the bottom fifth, black label with the huge white word 'AGUAJE', 'COMPLEX 3 EN 1' with '3 EN 1' in pink-red, the pink banner, 'TRIPLE ACCIÓN' in italic hot pink and three pink-outlined boxes '200mg AGUAJE', '400mg FENOGRECO', '200mg MACA NEGRA'; front facing, label readable and never mirrored, closed with its cap, matte, no rainbow, no prism light, no lens flare, soft daylight from the left and a small contact shadow; not a slim bottle and not a squat jar. BOTTOM ZONE (82%-93% of height): a rounded fuchsia #E6177F block from 7% to 64% of width with white Montserrat Black text about 3.5% of the canvas height: 'Tratamiento completo: 3 frascos para 3 meses', and inside it on the right a white rounded pill with fuchsia #E6177F Montserrat Black text 'Pagas al recibir'; to the right, from 67% to 93% of width, a white rounded plate with a thin fuchsia #E6177F border, with 'REGISTRO INVIMA' in bold #111111 and the number 'RSA-0030271-2024' below, large and legible.",
+  "text_layers": [
+    { "block_id": "text_block_01", "reference_function": "main headline", "reference_position": "top center", "text_style": "Montserrat Black, uppercase, about 8% of canvas height; 'POR FIN EL JEAN' in #111111; the highlighted words 'ME HORMA' in white #FFFFFF bold italic inside a rounded fuchsia #E6177F bar", "text": "POR FIN EL JEAN ME HORMA" },
+    { "block_id": "text_block_02", "reference_function": "value proposition", "reference_position": "top center, under the headline", "text_style": "Montserrat Bold, sentence case, about 3.5% of canvas height, #111111, centered", "text": "Más curvas en glúteos y piernas desde la semana 4, para lucir tu jean con seguridad" },
+    { "block_id": "text_block_03", "reference_function": "label", "reference_position": "under photo card 1", "text_style": "Montserrat Black, uppercase, white on a rounded magenta #B0105E pill", "text": "ANTES" },
+    { "block_id": "text_block_04", "reference_function": "label", "reference_position": "under photo card 2", "text_style": "Montserrat Black, uppercase, white on a rounded magenta #B0105E pill", "text": "SEMANA 4" },
+    { "block_id": "text_block_05", "reference_function": "label", "reference_position": "under photo card 3", "text_style": "Montserrat Black, uppercase, white on a rounded magenta #B0105E pill", "text": "MES 3" },
+    { "block_id": "text_block_06", "reference_function": "offer", "reference_position": "bottom left, inside the fuchsia block", "text_style": "Montserrat Black, about 3.5% of canvas height, white #FFFFFF on fuchsia #E6177F", "text": "Tratamiento completo: 3 frascos para 3 meses" },
+    { "block_id": "text_block_07", "reference_function": "trust item", "reference_position": "bottom, white pill inside the fuchsia block", "text_style": "Montserrat Black, fuchsia #E6177F on a white rounded pill", "text": "Pagas al recibir" },
+    { "block_id": "text_block_08", "reference_function": "badge", "reference_position": "bottom right, white rounded plate with thin fuchsia border", "text_style": "Montserrat Black #111111, 'REGISTRO INVIMA' on top and the number below, large and legible", "text": "REGISTRO INVIMA RSA-0030271-2024" }
+  ],
+  "mandatory_visual_elements": [
+    "Three tall photo cards of the same adult woman on three different days (different pose, outfit, hairstyle, place and light), three-quarter front view, wearing jeans",
+    "Visible empty gap at the back waistband of the jeans in the ANTES card, held open by her hand",
+    "The real closed bottle at the right, front facing, label readable",
+    "Fuchsia bottom offer block with the white 'Pagas al recibir' pill",
+    "White INVIMA plate with thin fuchsia border"
+  ],
+  "final_generation_exclusions": [
+    "No poses from behind and no close-up focus on body zones; the woman is always three-quarter front view from head to mid-thigh.",
+    "No underwear, no bikini, no shorts: jeans only.",
+    "No loose capsules, no pills, no open bottle, nothing else in her hands.",
+    "No brand logo at the top, no prices, discounts, stars, ratings, reviews or customer numbers.",
+    "No dark, purple or neon background, no patterns, no sparkles, no letter effects.",
+    "Do not add any visual module that is not described in this prompt.",
+    "Do not add any text that is not listed in the EXACT VISIBLE TEXT section.",
+    "Do not add CTA buttons, prices, badges, benefits, icons, trust seals, ratings, testimonials, discount labels or extra claims unless they are explicitly listed in detected_visual_blocks or text_layers.",
+    "Preserve the translated structure exactly. Do not complete or improve the layout with additional advertising elements."
+  ],
+  "meta_policy_check": "All visible text has been sanitized for Facebook/Instagram Ads compliance. No prohibited claims, no false guarantees and no direct personal attribute callouts.",
+  "language_rule": "All visible text inside the generated image must be written in Spanish."
+}
