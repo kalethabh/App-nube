@@ -48,8 +48,8 @@ jobs:
           docker exec kads-prueba sh -ec 'kads_chrome=$(find /srv/kads/remotion/node_modules/.remotion -name chrome-headless-shell -type f -print -quit); test -n "$kads_chrome"; "$kads_chrome" --no-sandbox --version'
       - name: Google y control de cuentas con Supabase simulado
         run: |
-          docker exec kads-prueba node app/herramientas/probar-acceso.mjs
-          docker exec kads-prueba node app/herramientas/probar-cuentas.mjs
+          docker exec -w /srv/kads kads-prueba node app/herramientas/probar-acceso.mjs
+          docker exec -w /srv/kads kads-prueba node app/herramientas/probar-cuentas.mjs
       - name: Anuncio completo hasta MP4 con proveedores simulados
         run: |
           docker exec -e KADS_SUPABASE_URL= -e KADS_SUPABASE_ANON= -e HUMO_SIN_IMAGEN_ADS=1 -e HUMO_SIN_REGENERAR=1 -e HUMO_SIN_MODO_B=1 kads-prueba node app/herramientas/prueba-humo.mjs

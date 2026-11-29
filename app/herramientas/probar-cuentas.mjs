@@ -4,8 +4,8 @@
 //   node app/herramientas/probar-cuentas.mjs        (PUERTO=<n>, por defecto 4496)
 // Revisa: apagado no pide cuenta; probar no cambia nada y rechaza la clave secreta, una dirección mala o una clave
 // mala; sin la base preparada no se prende; prender guarda solo esas dos líneas y pide entrar EN VIVO (sin reiniciar);
-// /entrar con Google y la salida de emergencia solo en el propio computador (no por un proxy); el primero queda
-// administrador, aprueba a otra persona con sus secciones; un no administrador no lo apaga; apagar quita las líneas.
+// /entrar con Google y la salida de emergencia solo en el propio computador (no por un proxy); un administrador
+// existente aprueba a otra persona con sus secciones; un no administrador no lo apaga; apagar quita las líneas.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
