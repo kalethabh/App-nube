@@ -11,6 +11,7 @@
 //   PUT    /api/cuentas { url, anon }           lo prende (en vivo)
 //   DELETE /api/cuentas                         lo apaga
 import express from 'express';
+import {sqlCuentas} from '../lib/cuentas-sql.js';
 import { rutasAcceso } from '../lib/acceso.js';
 import { apagarCuentas, encenderCuentas, estadoCuentas, probarSupabase } from '../lib/cuentas-config.js';
 
@@ -19,13 +20,14 @@ export default function (app) {
   rutasAcceso(app, json);
   const sinCache = (res) => res.set('Cache-Control', 'no-store');
   app.get('/api/cuentas/estado', async (req, res) => sinCache(res).json(await estadoCuentas(req)));
+  app.post('/api/cuentas/sql', json, (req,res)=>{try{sinCache(res).type('application/sql').attachment('kads-accesos.sql').send(sqlCuentas(req.body?.correoAdmin));}catch(e){sinCache(res).status(400).json({error:e.message});}});
   app.post('/api/cuentas/probar', json, async (req, res) => sinCache(res).json(await probarSupabase(req.body?.url, req.body?.anon)));
   app.put('/api/cuentas', json, async (req, res) => {
     const r = await encenderCuentas(req.body?.url, req.body?.anon);
     sinCache(res).status(r.ok ? 200 : r.status || 400).json(r.ok ? r : { ...r, error: r.motivo });
   });
   app.delete('/api/cuentas', async (req, res) => {
-    const r = await apagarCuentas();
+    const r = await apagarCuentas(req);
     sinCache(res).status(r.ok ? 200 : r.status || 400).json(r.ok ? r : { ...r, error: r.motivo });
   });
 }

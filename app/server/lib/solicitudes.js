@@ -1,4 +1,4 @@
-// (2026-11-29b) LAS SOLICITUDES DE ACCESO. El administrador es uno solo (el primero que entra, lib/acceso.js); los
+// (2026-11-29b) LAS SOLICITUDES DE ACCESO. El administrador es uno solo (reserva de Google en Supabase); los
 // demás entran con Google o con su correo y quedan «pendientes»: eso es su solicitud. Aquí:
 //   · se recuerda el nombre del administrador, para decirle a quien espera «tu solicitud le llegó a <nombre>»;
 //   · cada solicitud NUEVA se avisa UNA vez: la coordinadora te escribe en el chat de la oficina (y, si tienes Telegram
