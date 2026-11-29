@@ -232,7 +232,7 @@ function Conversacion({ id }) {
             <strong className="t-recortar">{datos?.titulo || 'Chat'}</strong>
             <span className="t-mini t-3">
               {datos?.producto}
-              {costo ? ` · ${costo.conChatGPT ? 'con tu ChatGPT, sin costo por imagen' : costo.dolaresPorImagen ? `~${dinero(costo.dolaresPorImagen)} por imagen` : ''}` : ''}
+              {costo ? ` · ${costo.conChatGPT ? `con tu ${costo.conFlow ? 'cuenta de Gemini' : 'ChatGPT'}, sin costo por imagen` : costo.dolaresPorImagen ? `~${dinero(costo.dolaresPorImagen)} por imagen` : ''}` : ''}
             </span>
           </div>
           <div className="fila" style={{ '--hueco': '6px' }}>

@@ -90,6 +90,10 @@ temp/_sep/
 temp/_oficina/adjuntos/
 temp/_oficina/investigaciones/
 temp/_telegram/
+# (2026-11-29d) Google Flow: el perfil de Chrome guarda TU SESIÓN DE GOOGLE (cookies) y las capturas de fallos: nunca a GitHub
+temp/_flow/
+# (2026-11-29b) las solicitudes de acceso guardan correos de otras personas: se quedan en este computador
+temp/_cuentas/
 temp/_landings/*/assets/
 temp/_landings/*/original.html
 

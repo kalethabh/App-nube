@@ -813,8 +813,7 @@ ${(() => {
   const bordes = [];
   const enviados = [];
   if (generar.length) {
-    avanzar(`ChatGPT está haciendo ${generar.length} imágenes con tu producto…`);
-    const { motorDeImagenes, codexParaImagenes } = await import('../motor-imagenes.js');
+    avanzar(`${modoPrueba() ? 'ChatGPT' : (await (await import('./imagen.js')).motorLandingListo()).nombre} está haciendo ${generar.length} imágenes con tu producto…`);
     const hacerImagen=async(p)=>{
       actualizar(p.imagen,{estado:'generando'});
       const im = imagenes[Number(String(p.imagen).slice(3))];
@@ -831,14 +830,15 @@ ${(() => {
           if (!foto){actualizar(p.imagen,{estado:'error',error:'Falta foto de producto para simular.'});return;}
           fs.copyFileSync(foto, destino);
         } else {
-          const codex = motorDeImagenes() === 'chatgpt' ? codexParaImagenes() : null;
-          if (!codex) {
-            actualizar(p.imagen,{estado:'error',error:'Conecta ChatGPT en Ajustes.'});
-            avanzar('Las imágenes se hacen con tu ChatGPT: conéctalo en Ajustes › Conexiones.');
+          // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
+          const { motorLandingListo, generarImagenLanding } = await import('./imagen.js');
+          const listo = await motorLandingListo();
+          if (!listo.listo) {
+            actualizar(p.imagen,{estado:'error',error:listo.mensaje});
+            avanzar(listo.mensaje);
             return;
           }
-          const { generarConChatGPT } = await import('../../../../produccion/chatgpt-imagen.js');
-          await generarConChatGPT({ prompt, referencias: refs, aspecto: im.aspecto, rutaDestino: destino, codex });
+          await generarImagenLanding({ prompt, referencias: refs, aspecto: im.aspecto, rutaDestino: destino });
         }
         if(im.tipo==='consulta'){const care=raiz.querySelector('[data-seccion="cuidado"]');care?.insertAdjacentHTML('beforeend',`<p style="font-size:12px;line-height:1.5">${consulta.nota}</p>`);}
         if (im.tipo === 'creativo') bordes.push(await colorDeBorde(destino));
@@ -885,14 +885,14 @@ ${(() => {
     }
   }
   const fotosOpiniones={};
-  const codexResenas=modoPrueba()?null:(await import('../motor-imagenes.js')).codexParaImagenes();
+  const listoResenas=modoPrueba()?null:await (await import('./imagen.js')).motorLandingListo();
   await procesarImagenes(extrasResenas,async(slot)=>{
     actualizar(slot.id,{estado:'generando'});
     const archivo=`assets/${slot.id}-${crypto.randomBytes(3).toString('hex')}.png`;
     try {
       const prompt=direccionPersona({publico,escena:slot.que,indice:20+slot.indiceResena});
       if(modoPrueba()){if(!foto)throw new Error('Falta foto de producto.');fs.copyFileSync(foto,path.join(carpeta,archivo));}
-      else {if(!codexResenas)throw new Error('Conecta ChatGPT en Ajustes.');await (await import('../../../../produccion/chatgpt-imagen.js')).generarConChatGPT({prompt,referencias:foto?[foto]:[],aspecto:'2:3',rutaDestino:path.join(carpeta,archivo),codex:codexResenas});}
+      else {if(!listoResenas?.listo)throw new Error(listoResenas?.mensaje || 'Conecta ChatGPT en Ajustes.');await (await import('./imagen.js')).generarImagenLanding({prompt,referencias:foto?[foto]:[],aspecto:'2:3',rutaDestino:path.join(carpeta,archivo)});}
       fotosOpiniones[slot.id]=archivo;hechas++;actualizar(slot.id,{estado:'lista'});enviados.push({imagen:slot.id,tipo:'resena',prompt,aspecto:'2:3',guia:false,archivo});
     }catch(e){actualizar(slot.id,{estado:'error',error:String(e.message).slice(0,160)});avanzar(`No salió la escena de la opinión ${slot.indiceResena+1}; se conserva el texto real sin foto.`);}
   });

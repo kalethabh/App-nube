@@ -490,13 +490,14 @@ Escribe ${rel(carpeta, Q('revision').archivo)}:
   const estados=slots.map(s=>({id:s.id,estado:'en-cola',tipo:s.tipo}));
   const actualizar=(id,c)=>{Object.assign(estados.find(s=>s.id===id),c);guardar({imagenesEstado:estados.map(s=>({...s}))});};
   guardar({imagenesEstado:estados});
-  avanzar(`ChatGPT está haciendo ${slots.length} imágenes con tu producto, 3 a la vez (cada una con la medida de la plantilla)…`);
-  const { motorDeImagenes, codexParaImagenes } = await import('../motor-imagenes.js');
-  const codex = modoPrueba() ? null : motorDeImagenes() === 'chatgpt' ? codexParaImagenes() : null;
-  if (!modoPrueba() && !codex) avanzar('Las imágenes se hacen con tu ChatGPT: conéctalo en Ajustes › Conexiones (quedaron los recuadros grises con su medida).');
+  avanzar(`${modoPrueba() ? 'ChatGPT' : (await (await import('./imagen.js')).motorLandingListo()).nombre} está haciendo ${slots.length} imágenes con tu producto${!modoPrueba() && (await (await import('../motor-imagenes.js')).motorImagenesLandings()) === 'flow' ? ', una a la vez' : ', 3 a la vez'} (cada una con la medida de la plantilla)…`);
+  // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
+  const listo = modoPrueba() ? null : await (await import('./imagen.js')).motorLandingListo();
+  const codex = modoPrueba() || listo?.listo;
+  if (!modoPrueba() && !codex) avanzar(`${listo?.mensaje || 'Las imágenes se hacen con tu ChatGPT: conéctalo en Ajustes › Conexiones.'} (Quedaron los recuadros grises con su medida.)`);
   const hacer = async (s) => {
     const base = s.tipo === 'consulta' ? consulta.prompt : s.tipo === 'resena' ? direccionPersona({publico,escena:s.que,indice:s.indiceResena+20}) : prompts.get(s.id);
-    if (!base || (!modoPrueba() && !codex)){actualizar(s.id,{estado:'error',error:!base?'Falta la dirección de esta imagen.':'Conecta ChatGPT para generar esta imagen.'});return;}
+    if (!base || (!modoPrueba() && !codex)){actualizar(s.id,{estado:'error',error:!base?'Falta la dirección de esta imagen.':(listo?.mensaje || 'Conecta ChatGPT para generar esta imagen.')});return;}
     actualizar(s.id,{estado:'generando'});
     const seccion=s.id.startsWith('paso-')?textos.pasos:s.id.startsWith('historia-')?textos.historias:s.id==='cuidado'?textos.cuidado:s.id.startsWith('resena-')?{uso:ficha.modo_de_uso || ficha.uso}:s.id==='galeria-08'?textos.comparacion:{producto:textos.producto,propuesta:textos.titulo};
     const mensaje=`${base}\n\nAPPROVED SECTION COPY (use as source of truth; never invent a stronger claim): ${JSON.stringify(seccion).slice(0,2500)}`;
@@ -511,12 +512,12 @@ Escribe ${rel(carpeta, Q('revision').archivo)}:
         if (!foto) return;
         fs.copyFileSync(foto, crudo);
       } else {
-        const { generarConChatGPT } = await import('../../../../produccion/chatgpt-imagen.js');
-        await generarConChatGPT({ prompt, referencias, aspecto: aspectoGpt(s.w, s.h), rutaDestino: crudo, codex });
+        const { generarImagenLanding } = await import('./imagen.js');
+        await generarImagenLanding({ prompt, referencias, aspecto: aspectoGpt(s.w, s.h), rutaDestino: crudo });
         // (2026-11-27i) una pieza con algo pegado al borde (un titular cortado): se rehace una vez, más chica
         if (s.tipo === 'pieza' && (await tocaElBorde(crudo, tema.fondo))) {
           avanzar(`La imagen ${s.id} salió cortada en el borde: la rehago con más margen.`);
-          await generarConChatGPT({ prompt: `${prompt}\n\nIMPORTANT: a previous attempt had the headline or the last line cut off by the edge of the canvas. Make every block about 15% smaller and keep a clearly empty background band at the top and at the bottom.`, referencias, aspecto: aspectoGpt(s.w, s.h), rutaDestino: crudo, codex });
+          await generarImagenLanding({ prompt: `${prompt}\n\nIMPORTANT: a previous attempt had the headline or the last line cut off by the edge of the canvas. Make every block about 15% smaller and keep a clearly empty background band at the top and at the bottom.`, referencias, aspecto: aspectoGpt(s.w, s.h), rutaDestino: crudo });
         }
       }
       await aMedida(crudo, path.join(carpeta, archivo), s.w, s.h, { pieza: s.tipo === 'pieza', fondo: tema.fondo });

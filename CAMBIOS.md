@@ -2,6 +2,21 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-29d · Imágenes con tu cuenta de Gemini (Nano Banana Pro en Google Flow)
+
+- **Nuevo en Ajustes › Conexiones: «Gemini · Google Flow (Nano Banana)».** Las imágenes de tus **anuncios de imagen** y de tus **landings** se pueden hacer con **tu cuenta de Google**, sin costo por imagen y con un tope diario.
+  - **Conectar:** con «Conectar mi cuenta de Google» se abre Chrome en Google Flow. Inicias sesión tú, cierras esa ventana y tocas «Ya inicié sesión».
+  - **Modelo:** Nano Banana Pro (por defecto) o 2.1.
+  - **Para qué se usa:** eliges ChatGPT o Gemini, por separado, para anuncios de imagen y para landings.
+- **Cómo funciona:** Google no tiene una conexión oficial para usar la suscripción, así que la app maneja Google Flow en una ventana de Chrome, como lo harías tú. Va **de a una imagen**, pide la proporción más cercana y recorta a la medida exacta.
+- **Si se acaba el tope diario o Google pide verificar tu cuenta** («actividad inusual» o CAPTCHA), la app se detiene y **sigue con tu ChatGPT** si está conectado, sin costo. Si ChatGPT no está conectado, te explica qué hacer.
+- **Reglas que no se rompen:**
+  - nunca escribe tu contraseña ni resuelve verificaciones;
+  - **nunca gasta créditos de Flow:** si Flow muestra un costo, no genera nada y te avisa;
+  - la sesión de Google se queda en tu computador y nunca se sube a GitHub.
+- **El costo** del formulario, del chat de imágenes y del editor dice «Con tu cuenta de Gemini: sin costo por imagen».
+- **El editor de imágenes** también usa tu cuenta de Gemini cuando la eliges para los anuncios de imagen.
+
 ## 2026-11-29c · Google y accesos con administrador reservado
 
 - **Tu correo de Google queda reservado para el primer administrador.** Entrar primero ya no permite tomar la administración. Las demás personas quedan pendientes y tú apruebas sus secciones.

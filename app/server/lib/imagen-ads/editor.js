@@ -31,6 +31,8 @@ const MAXIMO_INSTRUCCION = 600;
 
 export function costoDeEditar() {
   if (!modoPrueba() && motorDeImagenes() === 'chatgpt') return { conChatGPT: true, dolares: 0, modelo: 'ChatGPT (tu suscripción)' };
+  // (2026-11-29d) con tu cuenta de Gemini (Google Flow): también sin costo
+  if (!modoPrueba() && motorDeImagenes() === 'flow') return { conChatGPT: true, conFlow: true, dolares: 0, modelo: 'Gemini · Google Flow (tu cuenta)' };
   return { conChatGPT: false, dolares: Math.round(CREDITOS_KIE * 0.005 * 100) / 100, modelo: `kie.ai ${MODELO_KIE}` };
 }
 
@@ -138,7 +140,19 @@ async function iaSobreRecorte({ recorte, referencias = [], prompt, salida }) {
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', recorte, '-vf', 'colorchannelmixer=rr=0.7:gg=0.85:bb=1.2', salida]);
     return;
   }
-  if (motorDeImagenes() === 'chatgpt') {
+  // (2026-11-29d) con tu cuenta de Gemini: Nano Banana en Google Flow; si Flow no está disponible, sigue con ChatGPT
+  if (motorDeImagenes() === 'flow') {
+    const { CALIDAD } = await import('../../../../produccion/imagen-ads.js');
+    try {
+      const { generarConFlow } = await import('../flow/generar.js');
+      const { modeloFlow } = await import('../motor-imagenes.js');
+      await generarConFlow({ prompt: `${prompt}\n\n${CALIDAD}`, referencias: [recorte, ...referencias], aspecto: '1:1', rutaDestino: salida, modelo: modeloFlow() });
+      return;
+    } catch (e) {
+      if (!['limite', 'bloqueo', 'sinSesion', 'costo'].some((k) => e?.[k]) || !codexParaImagenes()) throw new ErrorApp(409, e.message);
+    }
+  }
+  if (motorDeImagenes() === 'chatgpt' || motorDeImagenes() === 'flow') {
     const codex = codexParaImagenes();
     if (!codex) throw new ErrorApp(409, 'Conecta ChatGPT para imágenes en Ajustes › Conexiones.');
     const { generarConChatGPT } = await import('../../../../produccion/chatgpt-imagen.js');

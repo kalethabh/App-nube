@@ -2215,3 +2215,11 @@
 .cuentas__fila .conector__url { min-width: 220px; }
 .cuentas__mal { font-size: 13px; font-weight: 600; color: var(--error); }
 .cuentas__bien { font-size: 13px; font-weight: 600; color: var(--ok); }
+
+/* (2026-11-29d) en el celular, los botones de una fila (p. ej. «Conectar mi cuenta de Google») bajan y no se salen */
+@media (max-width: 560px) {
+  .claude-fila { flex-wrap: wrap; }
+  .claude-fila__textos { flex: 1 1 calc(100% - 50px); min-width: 0; }
+  .claude-fila__acciones { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .claude-fila__acciones .boton { max-width: 100%; white-space: normal; height: auto; min-height: 32px; }
+}
