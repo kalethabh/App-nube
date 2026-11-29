@@ -197,7 +197,7 @@ async function principal() {
   r = await pedir('/api/acceso/entrar', { json: { correo: 'dueno@x.co', clave: 'clave-dueno' } });
   const dueno = r.galleta;
   r = await pedir('/api/acceso/yo', { galleta: dueno });
-  check('El primero que entra queda administrador', r.datos?.activo === true && r.datos.rol === 'owner', r.datos);
+  check('El administrador existente conserva su rol', r.datos?.activo === true && r.datos.rol === 'owner', r.datos);
   r = await pedir('/api/cuentas/estado', { galleta: dueno });
   check('El estado muestra prendido desde Ajustes, con Google y la base lista (sin la clave)', r.datos?.activo === true && r.datos.origen === 'ajustes' && r.datos.google === true && r.datos.base === true && r.datos.permisos === true && !JSON.stringify(r.datos).includes(ANON), r.datos);
   r = await pedir('/api/acceso/entrar', { json: { correo: 'ana@x.co', clave: 'clave-ana' } });

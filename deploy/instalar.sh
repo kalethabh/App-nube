@@ -163,7 +163,7 @@ cat <<EOF
 
   Tu app:        https://$KADS_DOMINIO
 $(if [ -n "${KADS_PUERTA:-}" ]; then echo "  En Vercel:     https://$KADS_PUERTA   (en vercel/vercel.json, __SERVIDOR__ = $KADS_DOMINIO)"; fi)
-$(if [ -n "${KADS_SUPABASE_URL:-}" ]; then echo "  Entrada:       crea tu cuenta ahí mismo. ENTRA TÚ PRIMERO: el primero queda dueño."; else printf '  Usuario:       kads\n  Contraseña:    la que escribiste'; fi)
+$(if [ -n "${KADS_SUPABASE_URL:-}" ]; then echo "  Entrada:       entra con Google y el correo de administrador reservado en el SQL de Kads."; else printf '  Usuario:       kads\n  Contraseña:    la que escribiste'; fi)
 
   Falta UN paso: iniciar sesión en Claude con tu cuenta (para que escriba los guiones). Corre:
 
