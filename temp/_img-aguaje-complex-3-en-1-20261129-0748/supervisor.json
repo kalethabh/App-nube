@@ -1,0 +1,79 @@
+{
+  "fecha": "2026-11-29T13:05:37.545Z",
+  "firma": "105407dd58b34cd7",
+  "pedido": {
+    "producto": "AGUAJE COMPLEX 3 EN 1",
+    "modo": "Estructuras F86, F80, F59, F77, F71",
+    "oferta": "",
+    "sellos": [
+      "REGISTRO INVIMA RSA-0030271-2024"
+    ],
+    "cantidad": 5
+  },
+  "total": 5,
+  "fallas": [
+    {
+      "criterio": "dolor_visual",
+      "nombre": "Dolor visual",
+      "cuantas": 2,
+      "piezas": [
+        "V03_1x1",
+        "V04_1x1"
+      ],
+      "ejemplos": [
+        "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo.",
+        "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta.",
+        "Dolor visual: el resultado del mes 3 sale en un círculo muy pequeño y solo llega a la cadera. En el celular no se nota el cambio en glúteos y piernas."
+      ]
+    },
+    {
+      "criterio": "oferta_confianza",
+      "nombre": "Oferta y confianza",
+      "cuantas": 1,
+      "piezas": [
+        "V03_1x1"
+      ],
+      "ejemplos": [
+        "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo.",
+        "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta."
+      ]
+    }
+  ],
+  "problemas": [
+    {
+      "pieza": "V03_1x1",
+      "problema": "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo."
+    },
+    {
+      "pieza": "V03_1x1",
+      "problema": "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta."
+    },
+    {
+      "pieza": "V04_1x1",
+      "problema": "Dolor visual: el resultado del mes 3 sale en un círculo muy pequeño y solo llega a la cadera. En el celular no se nota el cambio en glúteos y piernas."
+    }
+  ],
+  "sinImagen": 0,
+  "rechazos": 0,
+  "reglas": [
+    {
+      "regla": "El antes y el después de la persona nunca van dentro de una pantalla de celular, un marco de foto pequeño ni un objeto de la escena: van como foto propia sobre el lienzo, y cada mitad (antes y después) mide al menos el 35 % del alto y el 20 % del ancho del lienzo. Si la referencia es de objetos sin personas, se agrega una tarjeta o mitad partida de ese tamaño en lugar de meterla en un celular. El ",
+      "nueva": true,
+      "veces": 1,
+      "por_que": "Evita que el antes y después quede chiquito en una esquina y no se entienda en un segundo."
+    },
+    {
+      "regla": "El recuadro del resultado (el después al lado de la escena del dolor) mide al menos el 25 % del ancho del lienzo, es rectangular (no un círculo) y encuadra a la persona de los hombros a las rodillas, para que se vean las caderas y los muslos con la misma ropa del antes. El visual_prompt dice «de los hombros a las rodillas» y nunca «del pecho a la cadera».",
+      "nueva": true,
+      "veces": 1,
+      "por_que": "Evita que el resultado salga en un círculo pequeño cortado en la cadera, donde no se nota el cambio en las piernas."
+    },
+    {
+      "regla": "Si el producto se vende como tratamiento (varias unidades por varios meses), el bloque de oferta de abajo lleva además, como text_layer propio, esa oferta con números exactos (por ejemplo «Tratamiento completo: 3 frascos para 3 meses»), al lado de «Pagas al recibir». No basta con nombrarla solo en una viñeta o en otra parte de la imagen.",
+      "nueva": false,
+      "veces": 3,
+      "por_que": "Evita imágenes con «Pagas al recibir» y el sello pero sin el bloque de la oferta del tratamiento."
+    }
+  ],
+  "resumen": "2 de 5 fallan «Dolor visual» (V03, V04) · 1 de 5 fallan «Oferta y confianza» (V03)"
+}

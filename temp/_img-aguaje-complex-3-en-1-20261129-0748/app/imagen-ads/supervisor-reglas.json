@@ -1,0 +1,16 @@
+{
+  "reglas": [
+    {
+      "regla": "El antes y el después de la persona nunca van dentro de una pantalla de celular, un marco de foto pequeño ni un objeto de la escena: van como foto propia sobre el lienzo, y cada mitad (antes y después) mide al menos el 35 % del alto y el 20 % del ancho del lienzo. Si la referencia es de objetos sin personas, se agrega una tarjeta o mitad partida de ese tamaño en lugar de meterla en un celular. El visual_prompt da ese tamaño en porcentaje.",
+      "por_que": "Evita que el antes y después quede chiquito en una esquina y no se entienda en un segundo."
+    },
+    {
+      "regla": "El recuadro del resultado (el después al lado de la escena del dolor) mide al menos el 25 % del ancho del lienzo, es rectangular (no un círculo) y encuadra a la persona de los hombros a las rodillas, para que se vean las caderas y los muslos con la misma ropa del antes. El visual_prompt dice «de los hombros a las rodillas» y nunca «del pecho a la cadera».",
+      "por_que": "Evita que el resultado salga en un círculo pequeño cortado en la cadera, donde no se nota el cambio en las piernas."
+    },
+    {
+      "regla": "Si el producto se vende como tratamiento (varias unidades por varios meses), el bloque de oferta de abajo lleva además, como text_layer propio, esa oferta con números exactos (por ejemplo «Tratamiento completo: 3 frascos para 3 meses»), al lado de «Pagas al recibir». No basta con nombrarla solo en una viñeta o en otra parte de la imagen.",
+      "por_que": "Evita imágenes con «Pagas al recibir» y el sello pero sin el bloque de la oferta del tratamiento."
+    }
+  ]
+}
