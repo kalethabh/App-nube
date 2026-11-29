@@ -1,0 +1,21 @@
+{
+  "revisadas": [
+    {
+      "pieza": "V04_1x1",
+      "ok": false,
+      "problemas": [
+        "Dolor visual: el resultado del mes 3 sale en un círculo muy pequeño y solo llega a la cadera. En el celular no se nota el cambio en glúteos y piernas."
+      ],
+      "correccion_en": "Keep everything else exactly the same. Make the month-3 result inset much bigger: a rounded card about 22% of the canvas width at the top right of the photo card, showing the same woman in dark high-waisted jeans from the waist to the knees in three-quarter front view, with clearly wider hips and fuller thighs in snug jeans, so the before/after change is obvious at phone size.",
+      "puntajes": {
+        "estructura": 9,
+        "dolor_visual": 7,
+        "titular": 8,
+        "texto_limpio": 9,
+        "frasco_fiel": 9,
+        "oferta_confianza": 9,
+        "diferencia_real": 9
+      }
+    }
+  ]
+}

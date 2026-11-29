@@ -45,13 +45,19 @@
     },
     "V04_1x1": {
       "orden": "g",
-      "estado": "generando",
+      "estado": "lista",
       "intentosApi": 1,
       "version": 1,
-      "intentoAbierto": true,
-      "taskId": null
+      "intentoAbierto": false,
+      "taskId": "01a22764-d630-7012-8112-0739838dec00",
+      "aspecto": "1:1",
+      "firma": "1881444-1795957378986",
+      "motivo": null,
+      "mensaje": null,
+      "creditos": 0,
+      "modeloReal": "gpt-image (ChatGPT)"
     }
   },
-  "actualizado": "2026-11-29T13:00:49.341Z",
-  "terminado": false
+  "actualizado": "2026-11-29T13:02:58.986Z",
+  "terminado": true
 }
