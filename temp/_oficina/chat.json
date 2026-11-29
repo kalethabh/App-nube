@@ -1108,6 +1108,28 @@
         }
       ],
       "fecha": "2026-11-26T16:35:43.980Z"
+    },
+    {
+      "id": "3d71f2b65c",
+      "de": "tu",
+      "texto": "Necesito replicar este video tal cuál pero eliminando la marca MUNA y subir un poco más arriba  lo que está debajo de la etiqueta para que no se vea el espacio.",
+      "adjuntos": [
+        "ebcd285b293f"
+      ],
+      "fecha": "2026-11-29T02:47:40.293Z"
+    },
+    {
+      "id": "eec2441ba3",
+      "de": "coordinadora",
+      "texto": "¡Va! 🎬 Te lo replico tal cual con VITALDROPS: mismas tomas, ritmo, textos y gancho, pero sin la marca MUNA y con lo de debajo de la etiqueta subido para que no quede ese espacio. Cuando el guion esté listo te paso el costo y no arranca nada sin tu sí.",
+      "acciones": [
+        {
+          "tipo": "crear-anuncio",
+          "titulo": "Crear el anuncio: Primero arma la ficha de tu producto (paso 1).",
+          "ok": false
+        }
+      ],
+      "fecha": "2026-11-29T02:47:54.631Z"
     }
   ],
   "encargos": [
