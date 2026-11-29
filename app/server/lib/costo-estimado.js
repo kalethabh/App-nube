@@ -353,8 +353,10 @@ export async function costoDeImagenAds() {
   try {
     const { motorDeImagenes } = await import('./motor-imagenes.js');
     // Con tu suscripcion de ChatGPT no se cobra por imagen: el costo es 0 (y la pantalla lo dice asi).
-    if (motorDeImagenes() === 'chatgpt') {
-      return { conChatGPT: true, creditosPorImagen: 0, dolaresPorImagen: 0, dolaresPorCredito: DOLARES_POR_CREDITO, margen: 0, modelo: 'ChatGPT (tu suscripción)' };
+    // (2026-11-29d) con tu cuenta de Gemini en Google Flow tampoco (conChatGPT = «sin costo por imagen»; conFlow lo distingue)
+    const motor = motorDeImagenes();
+    if (motor === 'chatgpt' || motor === 'flow') {
+      return { conChatGPT: true, conFlow: motor === 'flow', creditosPorImagen: 0, dolaresPorImagen: 0, dolaresPorCredito: DOLARES_POR_CREDITO, margen: 0, modelo: motor === 'flow' ? 'Gemini · Google Flow (tu cuenta)' : 'ChatGPT (tu suscripción)' };
     }
     const f = await import('./familias/imagen-ads.js');
     const creditos = Number(f.CREDITOS_POR_IMAGEN);

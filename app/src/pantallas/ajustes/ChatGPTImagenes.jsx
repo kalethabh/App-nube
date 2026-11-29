@@ -161,8 +161,8 @@ export function TarjetaChatGPTImagenes() {
       {/* (2026-11-27b) las imágenes de anuncios van siempre con tu ChatGPT (gratis): sin la opción de kie */}
       <div className="claude-fila">
         <span className="claude-fila__textos">
-          <span className="claude-fila__titulo">Siempre con tu ChatGPT (sin costo por imagen)</span>
-          <span className="claude-fila__detalle">Los anuncios de imagen y el chat de imágenes se hacen con tu ChatGPT, con la mayor calidad. Si no está conectado, conéctalo arriba.</span>
+          <span className="claude-fila__titulo">{m.motor === 'flow' ? 'Tus anuncios de imagen van con tu cuenta de Gemini' : 'Tus anuncios de imagen van con tu ChatGPT (sin costo por imagen)'}</span>
+          <span className="claude-fila__detalle">{m.motor === 'flow' ? 'Lo elegiste abajo, en «Gemini · Google Flow». ChatGPT queda de respaldo si se acaba el tope diario de Flow.' : 'Los anuncios de imagen y el chat de imágenes se hacen con tu ChatGPT. También puedes usar tu cuenta de Gemini (abajo).'}</span>
         </span>
       </div>
     </Tarjeta>

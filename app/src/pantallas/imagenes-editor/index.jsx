@@ -433,7 +433,7 @@ export default function PantallaEditorImagen({ params }) {
               <p className="t-mini t-3">Marca en la imagen el rectángulo que quieres cambiar. La IA rehace solo esa parte: fuera de ella la imagen queda idéntica.</p>
               <AreaTexto etiqueta="Qué cambio quieres ahí" filas={3} maxLength={600} value={instruccion} onChange={(e) => setInstruccion(e.target.value)} placeholder="Que el titular diga «GLÚTEOS MÁS FIRMES» en amarillo" />
               <Boton variante="primario" icono={Sparkles} onClick={cambiarZona} disabled={!zona || zona.w < 16 || instruccion.trim().length < 3 || Boolean(ocupado)} cargando={ocupado.startsWith('La IA está cambiando')}>
-                {costo?.conChatGPT ? 'Cambiar (con tu ChatGPT, sin costo)' : `Cambiar · ${dinero(costo?.dolares || 0)}`}
+                {costo?.conChatGPT ? `Cambiar (con tu ${costo.conFlow ? 'cuenta de Gemini' : 'ChatGPT'}, sin costo)` : `Cambiar · ${dinero(costo?.dolares || 0)}`}
               </Boton>
             </section>
           ) : null}

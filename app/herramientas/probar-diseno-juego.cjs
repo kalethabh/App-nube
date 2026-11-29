@@ -18,7 +18,11 @@ const rutas = ['/inicio', '/oficina', '/nuevo', '/estilos', '/imagenes', '/image
       await p.goto(`${base}/#${ruta}`);
       await p.waitForTimeout(ruta === '/oficina' ? 3000 : 700);
       const luego = p.getByRole('button', { name: 'Ahora no', exact: true });
-      if (await luego.isVisible()) await luego.click();
+      // (2026-11-29d) en una app recién instalada, la oficina abre «personajes» encima de la bienvenida: se cierra con Escape
+      if (await luego.isVisible()) await luego.click({ timeout: 5000 }).catch(async () => {
+        for (let k = 0; k < 3; k++) await p.keyboard.press('Escape');
+        if (await luego.isVisible()) await luego.click({ timeout: 5000 }).catch(() => {});
+      });
       assert.equal(await p.getByText('Esta pantalla tuvo un problema', { exact: true }).count(), 0, ruta);
       assert.equal(errores.length, 0, `${ruta}: ${errores.join(' | ')}`);
       console.log(`OK abre ${ruta}`);

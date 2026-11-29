@@ -863,14 +863,16 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
             : costoLote && planPlantillas
             ? {
                 rango: costoLote.conChatGPT ? 'Sin costo por imagen' : rangoDinero(costoLote),
-                etiqueta: costoLote.conChatGPT ? 'Con tu ChatGPT' : modoPrueba ? 'Lo que costaría' : 'Costo estimado',
+                etiqueta: costoLote.conChatGPT ? (costoLote.conFlow ? 'Con tu cuenta de Gemini' : 'Con tu ChatGPT') : modoPrueba ? 'Lo que costaría' : 'Costo estimado',
                 chica: `Solo ${planPlantillas.escenas === 1 ? 'la escena de 1 anuncio usa' : `las escenas de ${planPlantillas.escenas} anuncios usan`} el modelo de imagen (sin texto${f.conVertical ? '; el vertical usa la misma escena' : ''})${costoLote.conChatGPT ? ', con tu suscripción de ChatGPT' : `, a ${dinero(precio.dolaresPorImagen)} cada una`}. Lo demás lo arma la app gratis.`,
               }
             : costoLote?.conChatGPT
             ? {
                 rango: 'Sin costo por imagen',
-                etiqueta: 'Con tu ChatGPT',
-                chica: 'Las imágenes las hace tu suscripción de ChatGPT: no se cobra por imagen, solo usa tu cupo (cada imagen gasta más o menos 1 % del cupo de 5 horas). Puedes cambiarlo en Ajustes › Conexiones.',
+                etiqueta: costoLote.conFlow ? 'Con tu cuenta de Gemini' : 'Con tu ChatGPT',
+                chica: costoLote.conFlow
+                  ? 'Las imágenes las hace Nano Banana en Google Flow con tu cuenta de Google: no se cobra por imagen, va de a una y tiene un tope diario (si se acaba, sigue con tu ChatGPT). Puedes cambiarlo en Ajustes › Conexiones.'
+                  : 'Las imágenes las hace tu suscripción de ChatGPT: no se cobra por imagen, solo usa tu cupo (cada imagen gasta más o menos 1 % del cupo de 5 horas). Puedes cambiarlo en Ajustes › Conexiones.',
               }
             : costoLote
             ? {

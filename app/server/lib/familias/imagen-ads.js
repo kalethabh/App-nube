@@ -46,7 +46,7 @@ import { verificarSesion, leerBloqueo, verificarRevision, verificarAjuste, verif
 import { revisionSimulada, revisionDeLaTanda } from '../imagen-ads/revision-simulada.js';
 import { loteAnterior, usadosDe, armarInforme, piezasPorHacer, faltaDelBorrador } from '../imagen-ads/lotes.js';
 import { nombreIA, datosIA, alPreguntarLotesOcupados } from '../motor-ia.js';
-import { motorDeImagenes, entornoParaImagenes, codexParaImagenes } from '../motor-imagenes.js';
+import { motorDeImagenes, entornoParaImagenes, entornoParaFlow, codexParaImagenes } from '../motor-imagenes.js';
 import { prepararRapido } from '../imagen-ads/rapido.js';
 import { pendientesMas, prepararVariantes, verificarMas, unirMas, sesionMas } from '../imagen-ads/mas.js';
 import { fusionarTamanosViejos } from '../imagen-ads/tamanos-viejos.js';
@@ -187,6 +187,8 @@ async function saldo(ctx) {
     if (!codexParaImagenes()) return error(MENSAJE_SIN_CHATGPT, 'chatgpt');
     return { ok: true };
   }
+  // (2026-11-29d) con tu cuenta de Google en Flow tampoco hay saldo: la sesión la revisa el motor al pedir
+  if (motorDeImagenes() === 'flow') return { ok: true };
   let s = null;
   for (let intento = 0; s === null; ) {
     s = await consultarSaldoKie();
@@ -542,6 +544,11 @@ const MOTOR = 'generar-imagen-ads.js';
 const MENSAJE_SIN_CHATGPT = 'Tus imágenes se hacen con tu ChatGPT, pero no tiene la sesión iniciada. Ve a Ajustes › Conexiones › ChatGPT · Imágenes, toca «Conectar» y después «Continuar».';
 const MENSAJE_LIMITE_CHATGPT = 'Se acabó por ahora el uso de imágenes de tu ChatGPT (se renueva cada 5 horas). Cuando se renueve, toca «Continuar»: sigue desde donde quedó, sin repetir nada.';
 const MOTOR_FALSO = 'pruebas/motor-falso-imagen-ads.js';
+// (2026-11-29d) con tu cuenta de Google en Google Flow
+const MENSAJE_SIN_FLOW = 'Tus imágenes se hacen con tu cuenta de Google en Flow, pero la sesión no está iniciada (o la ventana de Flow quedó abierta). Ve a Ajustes › Conexiones › Gemini, toca «Conectar mi cuenta de Google», inicia sesión, cierra esa ventana y después toca «Continuar».';
+const MENSAJE_LIMITE_FLOW = 'Llegaste al tope diario de imágenes de Google Flow y tu ChatGPT no está conectado para seguir. Se renueva mañana; o conecta ChatGPT en Ajustes y toca «Continuar»: sigue desde donde quedó.';
+const MENSAJE_BLOQUEO_FLOW = 'Google pidió una verificación en Flow («actividad inusual» o CAPTCHA) y la app se detuvo: no la resuelve sola. Ábrela en Ajustes › Conexiones › Gemini › «Conectar mi cuenta de Google», verifica tu cuenta y toca «Continuar».';
+const MENSAJE_COSTO_FLOW = 'Google Flow mostró un costo en créditos para estas imágenes y la app no gasta créditos sin tu sí: no generó nada. Revisa tu plan en Flow o cambia a ChatGPT en Ajustes.';
 
 /**
  * El script del motor. En la app de verdad, siempre produccion/generar-imagen-ads.js. El motor falso (lo usa solo
@@ -561,11 +568,12 @@ async function lanzarMotor(ctx, run) {
   let r;
   try {
     const conChatGPT = script === MOTOR && motorDeImagenes() === 'chatgpt';
+    const conFlow = script === MOTOR && motorDeImagenes() === 'flow';
     // (plantillas: solo escenas, pocas y todas a la vez: más pedidos en paralelo, dentro del límite de kie de 18 cada
     // 10 s para toda la app y de 4 a la vez con ChatGPT)
     const conPlantillas = plantillas.esLoteDePlantillas(ctx.brief);
-    const args = [ctx.carpetaArg, ...(conChatGPT ? ['--motor', 'chatgpt', '--concurrencia', conPlantillas ? '4' : '3'] : []), ...(cortada ? ['--heredar-log'] : [])];
-    r = await ctx.correr(script, args, conChatGPT ? { que: ['imagenes'], env: entornoParaImagenes() } : { que: ['imagenes'], topeKie: conPlantillas ? 12 : 6 });
+    const args = [ctx.carpetaArg, ...(conFlow ? ['--motor', 'flow', '--concurrencia', '1'] : conChatGPT ? ['--motor', 'chatgpt', '--concurrencia', conPlantillas ? '4' : '3'] : []), ...(cortada ? ['--heredar-log'] : [])];
+    r = await ctx.correr(script, args, conFlow ? { que: ['imagenes'], env: await entornoParaFlow() } : conChatGPT ? { que: ['imagenes'], env: entornoParaImagenes() } : { que: ['imagenes'], topeKie: conPlantillas ? 12 : 6 });
   } catch (e) {
     if (e?.sinModoPrueba) {
       run.duro = error('El modo prueba no está listo: no se corrió nada para no gastar.', 'modo-prueba', String(e.message || e));
@@ -580,6 +588,13 @@ async function lanzarMotor(ctx, run) {
     // nunca se relanza sin fin)
     if (!antes.size || [...antes].some((k) => !despues.has(k))) run.fallosMotor = 0;
     else contarFalloDelMotor(run, 'otro', 'el motor terminó sin avanzar');
+    return;
+  }
+  // (2026-11-29d) Google Flow: solo llega aquí si NO pudo seguir con ChatGPT (FLOW_CAIDO <clave>) o si falta su conexión
+  const caidaFlow = (/FLOW_CAIDO (FLOW_[A-Z_]+)/.exec(r.texto || '') || [])[1] || (/FLOW_SIN_SESION Falta/.test(r.texto || '') ? 'FLOW_SIN_SESION' : null);
+  if (caidaFlow) {
+    const [mensaje, tipo] = { FLOW_SIN_SESION: [MENSAJE_SIN_FLOW, 'flow'], FLOW_BLOQUEO: [MENSAJE_BLOQUEO_FLOW, 'flow'], FLOW_COSTO: [MENSAJE_COSTO_FLOW, 'flow'], FLOW_LIMITE: [MENSAJE_LIMITE_FLOW, 'limite'] }[caidaFlow] || [MENSAJE_SIN_FLOW, 'flow'];
+    run.duro = error(mensaje, tipo, ultimasLineas(r.texto));
     return;
   }
   if (/CHATGPT_SIN_SESION/.test(r.texto || '')) {
