@@ -2,6 +2,15 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-29a · «Tu cuenta» siempre a la vista, «Mi perfil» y la coordinadora arma la ficha sola
+
+- **Arriba a la derecha está siempre el botón de tu cuenta.**
+  - Con el inicio de sesión apagado dice «Activar cuentas» y te lleva a Ajustes › Cuentas y accesos.
+  - Ya prendido, muestra tu inicial y «Admin». Su menú trae tu nombre, tu correo, tu rol, «Mi perfil», «Usuarios y accesos» (con las cuentas que esperan tu aprobación), «Cuentas y Google» y «Cerrar sesión».
+- **Nueva pantalla «Mi perfil».** Muestra quién eres, tu rol y a qué secciones tienes acceso, y tiene el botón para cerrar sesión. Si el inicio de sesión está apagado, explica los pasos para activarlo.
+- **En Inicio, un aviso para activar el inicio de sesión** mientras esté apagado. Se puede ocultar.
+- **La coordinadora ya no se frena con «Primero arma la ficha de tu producto».** Si pides un anuncio de un producto que todavía no tiene su ficha para video, ella la arma (gratis, con tu IA). Cuando queda lista, sigue sola con el guion y te avisa con el costo; nada se produce sin tu sí.
+
 ## 2026-11-28d · Cuentas con Google y Usuarios, ahora a la vista y desde Ajustes
 
 - **Nuevo en Ajustes: «Cuentas y accesos».** El ingreso con Google y el panel de Usuarios existían, pero venían apagados y sin ningún aviso: solo se prendían en un servidor. Ahora se prenden desde la app, en tu computador o en el servidor, en cuatro pasos con su estado:

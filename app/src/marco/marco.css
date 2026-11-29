@@ -792,3 +792,36 @@
 }
 /* (2026-11-28d) las cuentas que esperan aprobación, en «Usuarios» */
 .nav__cuenta { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--necesita, var(--error)); color: #fff; }
+
+/* (2026-11-29a) «Tu cuenta» arriba a la derecha, siempre a la vista */
+.cuenta-menu { position: relative; }
+.cuenta-menu__boton { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 4px; border-radius: var(--r-pill); border: 0; cursor: pointer; font: inherit; font-size: var(--t-chico); font-weight: var(--peso-semi); color: var(--texto-1); background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--borde-2); transition: box-shadow var(--dur-rapido); }
+.cuenta-menu__boton:hover, .cuenta-menu__boton[aria-expanded='true'] { box-shadow: inset 0 0 0 1px var(--acento-borde); }
+.cuenta-menu__boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.cuenta-menu__boton--apagado { padding: 0 12px; color: var(--texto-2); background: var(--acento-suave); box-shadow: inset 0 0 0 1px var(--acento-borde); }
+.cuenta-menu__boton--apagado svg { color: var(--acento); }
+.cuenta-menu__inicial { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-family: var(--fuente-titulo); font-weight: 800; font-size: 14px; color: var(--texto-sobre-acento); background: var(--acento-fondo, var(--acento)); box-shadow: 0 0 0 2px var(--superficie-1); }
+.cuenta-menu__inicial--grande { width: 44px; height: 44px; font-size: 20px; }
+.cuenta-menu__cuenta { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--necesita, var(--error)); color: #fff; }
+.cuenta-menu__caja { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: min(300px, calc(100vw - 24px)); padding: 8px; border-radius: var(--r-l); background: var(--superficie-2); border: 1px solid var(--borde-2); box-shadow: 4px 4px 0 var(--ciudad-tinta, rgba(0, 0, 0, 0.3)), 0 18px 40px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 2px; }
+[data-tema='claro'] .cuenta-menu__caja { box-shadow: 3px 3px 0 #b79ac266, 0 18px 40px rgba(60, 30, 70, 0.15); }
+.cuenta-menu__quien { display: flex; align-items: center; gap: 12px; padding: 8px 8px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--borde-1); }
+.cuenta-menu__quien > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cuenta-menu__quien strong { font-family: var(--fuente-titulo); font-size: 15px; font-weight: 800; color: var(--texto-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cuenta-menu__quien span { font-size: 12.5px; color: var(--texto-3); overflow-wrap: anywhere; }
+.cuenta-menu__rol { display: inline-flex !important; align-items: center; gap: 4px; align-self: flex-start; margin-top: 2px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px !important; font-weight: 700; color: var(--texto-2) !important; background: var(--superficie-3); }
+.cuenta-menu__rol--admin { color: var(--acento) !important; background: var(--acento-suave); }
+.cuenta-menu__item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: var(--r-m); background: none; color: var(--texto-1); font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.cuenta-menu__item svg { color: var(--texto-3); flex: none; }
+.cuenta-menu__item .cuenta-menu__cuenta { margin-left: auto; }
+.cuenta-menu__item:hover, .cuenta-menu__item:focus-visible { background: var(--superficie-3); outline: none; }
+.cuenta-menu__item--salir { margin-top: 4px; border-top: 1px solid var(--borde-1); border-radius: 0 0 var(--r-m) var(--r-m); color: var(--error); }
+.cuenta-menu__item--salir svg { color: var(--error); }
+.cuenta-menu__item--principal { color: var(--texto-sobre-acento); background: var(--ciudad-rosa, var(--acento)); }
+.cuenta-menu__item--principal svg { color: currentColor; }
+.cuenta-menu__item--principal:hover, .cuenta-menu__item--principal:focus-visible { background: var(--acento-hover); color: var(--texto-sobre-acento); }
+.cuenta-menu__apagado { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; }
+.cuenta-menu__apagado strong { font-size: 14px; color: var(--texto-1); }
+.cuenta-menu__apagado span { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); }
+@media (max-width: 720px) { .cuenta-menu__texto { display: none; } .cuenta-menu__boton { padding: 0 4px; } .cuenta-menu__boton--apagado { padding: 0 10px; } }
+.cuenta-menu__quien .cuenta-menu__inicial--grande { font-size: 20px; color: var(--texto-sobre-acento); overflow-wrap: normal; }

@@ -1,0 +1,128 @@
+// «Tu cuenta» (2026-11-29a), arriba a la derecha y siempre a la vista. El usuario no encontraba dónde iniciar o cerrar
+// sesión, su perfil ni su acceso de administrador: con el ingreso apagado no aparecía nada.
+//   · apagado: «Activar cuentas» → Ajustes › Cuentas y accesos (ahí se prende el ingreso con Google);
+//   · prendido: tu inicial (y «Admin» si eres el administrador) → tu nombre, correo y rol, Mi perfil, Usuarios (con
+//     las cuentas que esperan tu aprobación), Cuentas y accesos y Cerrar sesión.
+import { useEffect, useRef, useState } from 'react';
+import { LockOpen, LogOut, Settings, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { pedirNuevo, useDatos } from '../datos/api.js';
+import { useCuenta } from '../datos/cuenta.js';
+
+export const NOMBRE_ROL = { owner: 'Administrador', socio: 'Socio', empleado: 'Empleado', pendiente: 'Pendiente', rechazado: 'Rechazado' };
+export const inicialDe = (c) => String(c?.nombre || c?.correo || '?').trim().slice(0, 1).toUpperCase() || '?';
+
+/** Cierra la sesión y lleva a la página de entrar. */
+export async function cerrarSesion() {
+  try {
+    await fetch('/api/acceso/salir', { method: 'POST', headers: { Accept: 'application/json' } });
+  } finally {
+    window.location.href = '/entrar';
+  }
+}
+
+export function MenuCuenta() {
+  const cuenta = useCuenta();
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef(null);
+  const boton = useRef(null);
+  const activo = cuenta?.activo === true;
+  const dueno = activo && cuenta.rol === 'owner';
+  const { datos: lista } = useDatos(`usuarios-lista-${dueno ? 1 : 0}`, () => (dueno ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 60000 });
+  const pendientes = (lista?.usuarios || []).filter((u) => u.rol === 'pendiente').length;
+
+  useEffect(() => {
+    if (!abierto) return undefined;
+    const fuera = (e) => {
+      if (caja.current && !caja.current.contains(e.target)) setAbierto(false);
+    };
+    const tecla = (e) => {
+      if (e.key === 'Escape') {
+        setAbierto(false);
+        boton.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', fuera);
+    document.addEventListener('keydown', tecla);
+    // el primer elemento del menú recibe el foco (teclado)
+    setTimeout(() => caja.current?.querySelector('.cuenta-menu__caja a, .cuenta-menu__caja button')?.focus(), 0);
+    return () => {
+      document.removeEventListener('mousedown', fuera);
+      document.removeEventListener('keydown', tecla);
+    };
+  }, [abierto]);
+  // al cambiar de pantalla, se cierra
+  useEffect(() => {
+    const cerrar = () => setAbierto(false);
+    window.addEventListener('hashchange', cerrar);
+    return () => window.removeEventListener('hashchange', cerrar);
+  }, []);
+
+  if (!cuenta) return null;
+  const ir = () => setAbierto(false);
+
+  return (
+    <div className="cuenta-menu" ref={caja}>
+      {activo ? (
+        <button ref={boton} type="button" className="cuenta-menu__boton" aria-haspopup="menu" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} title={cuenta.correo || 'Tu cuenta'} aria-label={`Tu cuenta: ${cuenta.nombre || cuenta.correo || ''} (${NOMBRE_ROL[cuenta.rol] || cuenta.rol})`}>
+          <span className="cuenta-menu__inicial" aria-hidden="true">{inicialDe(cuenta)}</span>
+          <span className="cuenta-menu__texto">{dueno ? 'Admin' : NOMBRE_ROL[cuenta.rol] || 'Tu cuenta'}</span>
+          {pendientes ? <span className="cuenta-menu__cuenta" aria-label={`${pendientes} por aprobar`}>{pendientes}</span> : null}
+        </button>
+      ) : (
+        <button ref={boton} type="button" className="cuenta-menu__boton cuenta-menu__boton--apagado" aria-haspopup="menu" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} title="Tu cuenta: el inicio de sesión está apagado">
+          <LockOpen size={15} strokeWidth={2.2} aria-hidden="true" />
+          <span className="cuenta-menu__texto">Activar cuentas</span>
+        </button>
+      )}
+      {abierto ? (
+        <div className="cuenta-menu__caja" role="menu" aria-label="Tu cuenta">
+          {activo ? (
+            <>
+              <div className="cuenta-menu__quien">
+                <span className="cuenta-menu__inicial cuenta-menu__inicial--grande" aria-hidden="true">{inicialDe(cuenta)}</span>
+                <div>
+                  <strong>{cuenta.nombre || cuenta.correo}</strong>
+                  {cuenta.nombre && cuenta.correo ? <span>{cuenta.correo}</span> : null}
+                  <span className={`cuenta-menu__rol${dueno ? ' cuenta-menu__rol--admin' : ''}`}>
+                    {dueno ? <ShieldCheck size={12} aria-hidden="true" /> : null}
+                    {NOMBRE_ROL[cuenta.rol] || cuenta.rol}
+                  </span>
+                </div>
+              </div>
+              <a role="menuitem" className="cuenta-menu__item" href="#/perfil" onClick={ir}>
+                <UserRound size={16} aria-hidden="true" /> Mi perfil
+              </a>
+              {dueno ? (
+                <>
+                  <a role="menuitem" className="cuenta-menu__item" href="#/usuarios" onClick={ir}>
+                    <Users size={16} aria-hidden="true" /> Usuarios y accesos
+                    {pendientes ? <span className="cuenta-menu__cuenta">{pendientes}</span> : null}
+                  </a>
+                  <a role="menuitem" className="cuenta-menu__item" href="#/ajustes?seccion=cuentas" onClick={ir}>
+                    <Settings size={16} aria-hidden="true" /> Cuentas y Google
+                  </a>
+                </>
+              ) : null}
+              <button role="menuitem" type="button" className="cuenta-menu__item cuenta-menu__item--salir" onClick={cerrarSesion}>
+                <LogOut size={16} aria-hidden="true" /> Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="cuenta-menu__apagado">
+                <strong>El inicio de sesión está apagado</strong>
+                <span>Hoy la app abre sin pedir cuenta. Actívalo para entrar con Google, tener tu perfil de administrador y dar acceso a tu equipo por secciones.</span>
+              </div>
+              <a role="menuitem" className="cuenta-menu__item cuenta-menu__item--principal" href="#/ajustes?seccion=cuentas" onClick={ir}>
+                <ShieldCheck size={16} aria-hidden="true" /> Activar inicio de sesión
+              </a>
+              <a role="menuitem" className="cuenta-menu__item" href="#/perfil" onClick={ir}>
+                <UserRound size={16} aria-hidden="true" /> Mi perfil
+              </a>
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

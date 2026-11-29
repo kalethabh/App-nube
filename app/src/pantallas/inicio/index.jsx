@@ -5,7 +5,8 @@
 //   4. Saldo, salud de las plataformas y los modelos más usados de la semana.
 //   5. Por producto (anuncios, lotes, investigación e inversión) y lo último que terminó.
 // Todo sale de datos reales: /api/dashboard (lib/dashboard.js) y las mismas consultas del resto de la app.
-import { Clapperboard, Images, Plus, Telescope } from 'lucide-react';
+import { useState } from 'react';
+import { Clapperboard, Images, Plus, ShieldCheck, Telescope, X } from 'lucide-react';
 import { Boton, CabeceraPagina } from '../../componentes/index.js';
 import { pedirNuevo, useAnuncios, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
@@ -21,7 +22,40 @@ import { Saldo, Plataformas, Modelos } from './Paneles.jsx';
 import { PorProducto, Recientes } from './Listas.jsx';
 import { useTema } from '../../datos/tema.js';
 import { PortadaJuego } from './PortadaJuego.jsx';
+import { useCuenta } from '../../datos/cuenta.js';
 import './inicio.css';
+
+// (2026-11-29a) con el inicio de sesión apagado, un aviso pequeño para activarlo (se puede cerrar: «Ahora no»)
+const CLAVE_AVISO = 'kads:aviso-cuentas-cerrado';
+function AvisoCuentas() {
+  const cuenta = useCuenta();
+  const [cerrado, setCerrado] = useState(() => {
+    try {
+      return window.localStorage.getItem(CLAVE_AVISO) === '1';
+    } catch {
+      return false;
+    }
+  });
+  if (!cuenta || cuenta.activo !== false || cerrado) return null;
+  const cerrar = () => {
+    setCerrado(true);
+    try {
+      window.localStorage.setItem(CLAVE_AVISO, '1');
+    } catch {
+      /* sin almacenamiento: vuelve a salir la próxima vez */
+    }
+  };
+  return (
+    <div className="ini-cuentas" role="note">
+      <ShieldCheck size={20} aria-hidden="true" />
+      <p>
+        <strong>Activa el inicio de sesión.</strong> Entra con Google, ten tu perfil de administrador y da acceso a tu equipo solo a las secciones que elijas.
+      </p>
+      <Boton variante="primario" tamano="chico" href="#/ajustes?seccion=cuentas">Activar</Boton>
+      <Boton variante="fantasma" tamano="chico" soloIcono icono={X} etiqueta="Ocultar este aviso" onClick={cerrar} />
+    </div>
+  );
+}
 
 const useDashboard = () => useDatos('dashboard', () => pedirNuevo('/api/dashboard'), { cadaMs: 60000 });
 const useInversion = () => useDatos('inversion', () => pedirNuevo('/api/inversion'), { cadaMs: 120000 });
@@ -64,6 +98,8 @@ export default function Inicio() {
           </div>
         }
       />}
+
+      <AvisoCuentas />
 
       <Cifras d={d} necesitan={necesitan} enMarcha={enMarcha} />
 

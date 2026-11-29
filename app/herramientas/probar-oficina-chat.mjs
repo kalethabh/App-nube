@@ -84,7 +84,7 @@ const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, std
 app.stdout.pipe(log);
 app.stderr.pipe(log);
 const t0 = Date.now();
-const creados = { slugs: [], producto: null, lotes: [], referencias: [] };
+const creados = { slugs: [], producto: null, productoSinFicha: null, lotes: [], referencias: [] };
 
 async function principal() {
   let arriba = false;
@@ -143,6 +143,21 @@ async function principal() {
   check('«regla: …» queda anotada', regla?.tipo === 'regla' && regla.ok, respuesta(c));
   const general = fs.readFileSync(path.join(APRENDIZAJES, 'general.md'), 'utf8');
   check('…en los aprendizajes generales (general.md)', general.includes('- los ganchos de prueba duran menos de 3 segundos'));
+
+  // ------------------------------------------------------------ (2026-11-29a) un producto SIN ficha: la arma y sigue sola
+  r = await pedir('/api/productos', { json: { nombre: 'Gotas Sin Ficha', tipo: 'fisico', descripcion: 'Gotas de vitaminas para el cabello. Diez gotas al día.' } });
+  creados.productoSinFicha = r.datos?.id;
+  await pedir(`/api/productos/${creados.productoSinFicha}/fotos/1`, { metodo: 'PUT', cuerpo: fs.readFileSync(FOTO), headers: { 'Content-Type': 'image/png' } });
+  r = await pedir('/api/oficina/chat', { json: { texto: 'Hazme 1 anuncio del producto sin ficha' } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  const accFicha = respuesta(c)?.acciones?.[0];
+  check('Sin ficha ya no se frena: arma la ficha y lo dice («después escribo el guion sola»)', accFicha?.ok === true && /Armando la ficha de Gotas Sin Ficha/.test(accFicha.titulo || '') && !/Primero arma la ficha/.test(JSON.stringify(c?.mensajes?.slice(-2))), respuesta(c));
+  c = await esperar(5, async () => (await pedir('/api/oficina/chat')).datos, (d) => d?.mensajes?.some((x) => x.aviso && /Ya quedó la ficha/.test(x.texto)));
+  const sigue = c?.mensajes?.find((x) => x.aviso && /Ya quedó la ficha/.test(x.texto));
+  const guionSolo = sigue?.acciones?.find((a) => a.tipo === 'anuncio' && a.ok && a.slug);
+  if (guionSolo) creados.slugs.push(guionSolo.slug);
+  check('Con la ficha lista, sigue sola con el guion y te avisa', /Arranqué con el guion/.test(sigue?.texto || '') && Boolean(guionSolo) && fs.existsSync(path.join(RAIZ, 'temp', '_productos', creados.productoSinFicha, 'ficha.json')), c?.mensajes?.slice(-2));
+  check('…y ese guion tampoco pasó a producción', guionSolo && !fs.existsSync(path.join(RAIZ, 'temp', guionSolo.slug, 'app', 'conductor.json')));
 
   // ------------------------------------------------------------ como asistente: archivos, imágenes con su sí, entregas
   r = await pedir('/api/oficina/chat/adjuntos', { cuerpo: Buffer.from([0, 1, 2, 3, 0, 9, 9, 9, 0, 0, 0, 0, 1]), headers: { 'Content-Type': 'application/octet-stream', 'x-nombre': 'raro.bin' } });
@@ -311,6 +326,7 @@ try {
   for (const slug of [...creados.slugs, ...creados.lotes]) if (slug) fs.rmSync(path.join(RAIZ, 'temp', slug), { recursive: true, force: true });
   for (const f of creados.referencias) fs.rmSync(f, { force: true });
   if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
+  if (creados.productoSinFicha) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.productoSinFicha), { recursive: true, force: true });
   for (const [f, v] of antes) {
     if (v === null) fs.rmSync(f, { force: true });
     else fs.writeFileSync(f, v);

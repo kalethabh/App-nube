@@ -8,5 +8,5 @@ export const normalizarSecciones=x=>Array.isArray(x)?[...new Set(x.filter(s=>IDS
 export const tienePermiso=(cuenta,...secciones)=>Boolean(cuenta && (cuenta.activo===false || cuenta.rol==='owner' || cuenta.permisosPreparados===false && secciones.some(s=>IDS_SECCIONES.includes(s)) || (cuenta.secciones || []).some(s=>secciones.includes(s))));
 export function seccionesDePantalla(ruta) {
  const k=String(ruta || '').split('?')[0].replace(/^#/, '').split('/')[1] || 'inicio';
- return ({nuevo:['videos'],estilos:['videos'],sketch:['videos'],cambiar:['videos'],anuncio:['videos','anuncios'],produccion:['videos','anuncios'],entrega:['videos','anuncios'],'embudo-whatsapp':['embudo'],editor:['editor'],'editor-videos':['editor'],whatsapp:['embudo'],ajustes:[],usuarios:[]})[k] || [k];
+ return ({nuevo:['videos'],estilos:['videos'],sketch:['videos'],cambiar:['videos'],anuncio:['videos','anuncios'],produccion:['videos','anuncios'],entrega:['videos','anuncios'],'embudo-whatsapp':['embudo'],editor:['editor'],'editor-videos':['editor'],whatsapp:['embudo'],ajustes:[],usuarios:[],perfil:[]})[k] || [k];
 }
