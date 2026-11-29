@@ -1,7 +1,7 @@
 name: Motor Vercel y respaldo Contabo
 on:
   pull_request:
-    paths: ['deploy/**', 'api/**', 'vercel.json', '.dockerignore', 'app/herramientas/probar-nube.mjs', '.github/workflows/probar-nube.yml']
+    paths: ['deploy/**', 'api/**', 'vercel.json', '.dockerignore', 'app/herramientas/probar-nube.mjs', 'app/herramientas/probar-acceso.mjs', 'app/herramientas/probar-cuentas.mjs', 'app/herramientas/probar-permisos*.mjs', 'app/server/lib/acceso*.js', 'app/server/lib/cuentas*.js', 'app/server/lib/permisos.js', 'app/server/rutas/acceso.js', 'app/compartido/permisos.js', 'app/src/datos/cuenta.js', 'app/src/pantallas/usuarios/**', 'app/src/pantallas/ajustes/Cuentas.jsx', '.github/workflows/probar-nube.yml']
   workflow_dispatch:
 permissions:
   contents: read
