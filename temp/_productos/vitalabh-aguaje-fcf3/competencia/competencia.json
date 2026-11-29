@@ -439,6 +439,147 @@
         "Hablarle a la mamá con «perdiste firmeza» puede leerse como señalar un defecto: formularlo en primera persona.",
         "El avatar masculino tiene poca evidencia: probar con poco presupuesto."
       ]
+    },
+    {
+      "titulo": "Validación en Colombia",
+      "contexto": "Se cruzó todo lo encontrado con los anuncios en Colombia (ad_countries CO), en español local, combinando más duplicados, más nuevos y más de 30 días. Como la marca ya pauta solo en Colombia, la pregunta es qué ya está ocupado por competidores que se quedan y qué sigue libre.",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "1. Cruce completo" },
+        { "tipo": "tabla", "columnas": ["Elemento (etapa 2: ganadores)", "Cruce", "Quién lo tiene en Colombia", "Permanencia"], "filas": [
+          ["G1 · El jean plano: antes del bisturí", "Ya existe", "Tu red (89) y NutriNatural con el mismo guion para drenaje (40, desde el 21 oct)", "Sostenido"],
+          ["G2 · Lo que tomo todos los días", "Ya existe", "LucidBot (54 anuncios, 334 días)", "Consolidado"],
+          ["G3 · Dos formas de sacar glúteos", "Ya existe", "LucidBot (36 anuncios, 96 días)", "Consolidado"],
+          ["G4 · Video de rutina natural", "Ya existe", "Tu red (39 anuncios, 37 días)", "Sostenido"],
+          ["G5 · Glúteos dormidos día 10/20/30", "Ya existe", "Tu copy en Dr. María Camila y Doc. Vital (14, 32 días)", "Sostenido"],
+          ["G6 · ¿Por qué las niñas consumen aguaje?", "Ya existe", "Dra Sofia (20 anuncios, mayo–septiembre)", "Consolidado"],
+          ["G7 · Original frente a réplica", "Ya existe", "Dra Sofia (27, 62 días), CurvyBell, SiempreBell, Le Monet", "Consolidado"],
+          ["G8 · Pastillas virales de TikTok", "Ya existe", "Joesma (14 anuncios, 86 días)", "Sostenido"]
+        ], "nota": "" },
+        { "tipo": "tabla", "columnas": ["Elemento (etapa 3: hooks y estilos)", "Cruce", "Quién lo tiene en Colombia", "Permanencia"], "filas": [
+          ["Jean plano por detrás", "Ya existe", "Tu red, NutriNatural, Joesma", "Sostenido"],
+          ["Sin rebote / no engorda como gancho principal", "Parecido", "Solo dentro de tus videos y en 2 copys", "Sostenido"],
+          ["Humor costeño en tienda de ropa (arepa)", "Ya existe", "Solo tu red (10 anuncios, 18 días)", "Prueba"],
+          ["Drama «me llamaste falsa»", "Ya existe", "Solo tu red (3 anuncios)", "Sostenido"],
+          ["«¿Te operaste?» entre amigas", "No existe", "Nadie en aguaje; Flexi en creatina (169)", "Sin verificar"],
+          ["Esteticista que recomienda", "Ya existe", "CurvyBell (25 nov)", "Prueba"],
+          ["Gomitas con INVIMA", "Ya existe", "CurvyBell, SiempreBell, Le Monet masticable", "Consolidado"],
+          ["Temporada de diciembre", "Parecido", "Le Monet (18 días)", "Sostenido"],
+          ["Hombre como comprador", "Parecido", "Joesma (en masculino, 9 anuncios)", "Sostenido"]
+        ], "nota": "" },
+        { "tipo": "tabla", "columnas": ["Elemento (etapa 4: ángulos y contrarians)", "Cruce", "Quién lo tiene en Colombia", "Permanencia"], "filas": [
+          ["Natural frente a cirugía", "Ya existe", "Todos", "Consolidado"],
+          ["Original y verificable", "Ya existe", "Dra Sofia, CurvyBell, SiempreBell", "Consolidado"],
+          ["Sin rebote y sin subir de peso con etiqueta verificable", "No existe", "Nadie lo combina", "Sin verificar"],
+          ["«No te voy a prometer que vas a parecer operada»", "No existe", "Nadie", "Sin verificar"],
+          ["«La faja te levanta 8 horas»", "No existe", "Nadie en aguaje", "Sin verificar"],
+          ["«Si cuesta menos de $50.000, pregúntate qué le quitaron»", "Parecido", "Calidad y Salud: «gomitas baratas no traen la fórmula real» (26 nov)", "Prueba"],
+          ["Cintura definida", "No existe", "0 anuncios con «aguaje» y «cintura»", "Sin verificar"],
+          ["Diario del frasco con el mismo jean", "No existe", "Nadie", "Sin verificar"]
+        ], "nota": "" },
+        { "tipo": "tabla", "columnas": ["Elemento (etapa 5: avatares)", "Cruce", "Quién le habla en Colombia", "Permanencia"], "filas": [
+          ["La plana de herencia", "Ya existe", "Tu red, Joesma, Dra Sofia", "Consolidado"],
+          ["La que ahorra para el BBL", "Ya existe", "Todos", "Consolidado"],
+          ["La del gym sin resultados", "Ya existe", "Tu red, LucidBot, Le Monet", "Sostenido"],
+          ["La que compra levanta cola", "Parecido", "Solo tu sketch en aguaje; las fajas le hablan con su producto", "Prueba"],
+          ["La desconfiada de réplicas", "Ya existe", "Dra Sofia, CurvyBell, SiempreBell", "Consolidado"],
+          ["La que teme el rebote", "Parecido", "Solo dentro de tus videos", "Sostenido"],
+          ["La juzgada: «¿te operaste?»", "Parecido", "Solo tu drama (3 anuncios)", "Sostenido"],
+          ["Mamá ocupada que perdió firmeza", "No existe", "Ningún aguaje; solo clínicas", "Sin verificar"],
+          ["El hombre o la pareja", "Parecido", "Joesma (masculino)", "Sostenido"]
+        ], "nota": "" },
+        { "tipo": "tabla", "columnas": ["Ángulo o avatar local que no estaba", "Dato", "Lectura"], "filas": [
+          ["Venta por WhatsApp con asesoría", "Dato: 6 de los 8 ganadores van a WhatsApp", "Inferencia: en Colombia el chat cierra más que la tienda para suplementos"],
+          ["Páginas con nombre de doctora o doctor", "Dato: Doc. Vital, Dr. María Camila, Dra Sofia", "Inferencia: estándar local, pero riesgo creciente"],
+          ["«48 % de descuento» y «producto garantizado» en el enlace", "Dato: tu red y NutriNatural", "Ya no diferencia"],
+          ["Pago al recibir y revisar antes de pagar", "Dato: CurvyBell «las recibes, las revisas y ahí pagas»", "Paso más allá del contra entrega: abre el paquete antes"]
+        ], "nota": "" },
+
+        { "tipo": "subtitulo", "texto": "2. Competencia directa frente a alternativas" },
+        { "tipo": "tabla", "columnas": ["Directa (aguaje y fórmulas iguales)", "Formato", "Activos", "Permanencia", "Tipo de vendedor"], "filas": [
+          ["Dra Sofia / novylife / microingredientes", "Cápsulas «Vitalcom original»", "58", "Consolidado", "Marca probable"],
+          ["NutriNatural", "Aguaje 3 en 1 y gotas", "281", "Sostenido", "Dropshipping probable"],
+          ["LucidBot (página)", "Cápsulas", "35", "Consolidado", "No se puede saber"],
+          ["Joesma Store", "Aguaje Complex 3 en 1", "116", "Sostenido", "Dropshipping probable"],
+          ["VitalVida y Calidad y Salud (CurvyBell)", "Gomitas con INVIMA", "19 y 25", "Prueba", "Marca probable"],
+          ["Natural Shop (SiempreBell)", "Gomitas", "16", "Consolidado", "Marca probable"],
+          ["Vital Beauty Lab / Le Monet", "Masticable Vitalcom", "9", "Sostenido", "No se puede saber"],
+          ["Disfi Store", "Amua / VitalDrops", "13", "Prueba", "Dropshipping probable"],
+          ["naturalfittco.online", "Amua Vitaldrops", "200", "Sostenido", "Dropshipping probable"]
+        ], "nota": "Dato: Disfi y naturalfittco venden el mismo nombre de producto que tu tienda (Amua VitalDrops); Disfi copia tu copy. Señales de dropshipping: mismo producto en varias tiendas, copy copiado, subdominios o tiendas genéricas." },
+        { "tipo": "tabla", "columnas": ["Alternativas (otras soluciones)", "Ejemplo y dato", "Para qué sirve saberlo"], "filas": [
+          ["Fajas y boxer levanta cola", "Cuerpo Latino (36 anuncios); Floralshe (32 anuncios, alcance UE 3.757)", "Ángulo contrario: el efecto se va al quitártela"],
+          ["Leggings moldeadores", "CurveShe (121 anuncios, 466 días); Kiki Sport (26 anuncios)", "El público gasta en verse bien hoy"],
+          ["Creatina con colágeno", "Flexi (169 anuncios, mayo–agosto 2026)", "Le roba el ángulo «¿te operaste?» al aguaje"],
+          ["Clínicas y aparatología", "Dra Maroly González MUSCULPTECH (24 anuncios)", "Le habla a la mamá ocupada"],
+          ["Cirugía (BBL, lipo)", "Nombrada en casi todos los guiones", "El verdadero rival en el bolsillo"]
+        ], "nota": "Dato: solo la competencia directa cuenta para decir que un ángulo ya existe." },
+
+        { "tipo": "subtitulo", "texto": "3. Evidencia de cada caso que existe" },
+        { "tipo": "anuncios", "items": [
+          { "id": "facebook_1090430677130235", "marca": "NutriNatural (Aguaje 3 en 1 / drenaje)", "nombre": "Clon del jean: la barriga como un globo", "formato": "video", "gancho": "O sea, yo me ponía un jean y la barriga como un globo, inflada, inflada.", "traduccion": "", "angulo": "Natural frente a lipo, sin rebote", "avatar": "La que ahorra para la lipo", "pasos": ["Tu misma estructura de G1 con otro problema"], "cifras": { "dias": 39, "anuncios": 40, "alcance": "", "impresiones": "", "desde": "21 oct 2026", "hasta": "28 nov 2026" }, "por_que": "Dato: clon directo de tu guion; prueba que la estructura escala.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/video/bf6fbeccdf8d8f386c3eb5c01a0e616a8a5df1d2d2d6fb3cc166b169866f42ff.mp4", "landing": "WhatsApp (sin landing)" },
+          { "id": "facebook_1126466910301027", "marca": "Disfi Store (Amua / VitalDrops)", "nombre": "Tu copy con 4 regalos", "formato": "video", "gancho": "🍑✨ Apoya tu rutina para glúteos y piernas de forma natural ✨🍑", "traduccion": "", "angulo": "Rutina natural + regalos", "avatar": "Compradora lista", "pasos": ["Tu copy palabra por palabra", "RECIBE 4 REGALOS GRATIS", "+60 % OFF, envío gratis, pagas al recibir"], "cifras": { "dias": 6, "anuncios": 13, "alcance": "", "impresiones": "", "desde": "23 nov 2026", "hasta": "27 nov 2026" }, "por_que": "Dato: imitador que entró hace 6 días con 13 anuncios.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/video/a58720e18972d14b65ecd4ddcf531c5fe6ee4fd7b3b9cd82e9e66ebda6ebc02d.mp4", "landing": "https://disfistore.com/products/amua" },
+          { "id": "facebook_1565522541918721", "marca": "Dra Sofia / novylife (Aguaje Vitalcom)", "nombre": "Réplicas, INVIMA y ácido fólico", "formato": "video", "gancho": "Seguro has oído hablar de estas pastillas de aguaje y esta es la razón para que tú puedas pasar de esto a esto.", "traduccion": "", "angulo": "Original frente a réplica", "avatar": "La desconfiada de réplicas", "pasos": ["Promesa de cambio", "Solo con el original", "El mercado está lleno de réplicas", "Sin azúcar, INVIMA, ácido fólico", "Compra en sitios oficiales"], "cifras": { "dias": 95, "anuncios": 15, "alcance": "", "impresiones": "", "desde": "26 ago 2026", "hasta": "17 nov 2026" }, "por_que": "Dato: el competidor más consolidado en el ángulo de confianza.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/video/83ad1f339c1332e0a2baa1fb2d55802a627c58216251998d4f78807d07cfb111.mp4", "landing": "https://novylife.shop/pages/blusa-ag" },
+          { "id": "facebook_1800010695458648", "marca": "VitalVida (CurvyBell gomitas)", "nombre": "Lo que recomienda una esteticista", "formato": "video", "gancho": "💆‍♀️ Ella trabaja todos los días con el cuerpo de muchas mujeres…", "traduccion": "", "angulo": "Autoridad de esteticista + INVIMA + fitoestrógenos", "avatar": "La que ahorra para el BBL", "pasos": ["Autoridad cercana", "Antes de la cirugía, lo natural", "Tres ingredientes con fitoestrógenos en gomita", "INVIMA, dos al día, pago al recibir"], "cifras": { "dias": 4, "anuncios": 1, "alcance": "", "impresiones": "", "desde": "25 nov 2026", "hasta": "28 nov 2026" }, "por_que": "Dato: prueba nueva que subió 7 puestos en su página.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/video/f64309bf7d81413c1c24d4effa9002d7546c31277410d023326e487a900038b5.mp4", "landing": "WhatsApp (sin landing)" },
+          { "id": "facebook_1553479066619553", "marca": "Vital Beauty Lab / Le Monet (Aguaje Vitalcom)", "nombre": "Fin de año, con o sin ejercicio", "formato": "imagen", "gancho": "¿Te miras al espejo y sientes que has hecho de todo…?", "traduccion": "", "angulo": "Temporada de diciembre", "avatar": "La del gym sin resultados", "pasos": ["Dolor", "Funciona con o sin ejercicio", "Glúteos, piernas y caderas", "INVIMA en la etiqueta", "Pago contra entrega"], "cifras": { "dias": 18, "anuncios": 1, "alcance": "", "impresiones": "", "desde": "11 nov 2026", "hasta": "28 nov 2026" }, "por_que": "Dato: único en usar diciembre.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/image/fd3b4a9c5f0216783114d8841dded8af93dfae715413e36703a49a3cd14276e3.png", "landing": "https://lemonet.site/pages/predirectaag" },
+          { "id": "facebook_1062235426536373", "marca": "Joesma Store (Aguaje Complex 3 en 1)", "nombre": "Cansado de tener el hopo plano", "formato": "video", "gancho": "Cansado de tener el hopo plano, esto te va a servir.", "traduccion": "", "angulo": "Sin hormonas, sin cirugía, sin gym", "avatar": "El hombre o la pareja", "pasos": ["Gancho en masculino", "Ingredientes", "Tres «sin»", "Una al día", "Promo de dos unidades"], "cifras": { "dias": 86, "anuncios": 9, "alcance": "", "impresiones": "", "desde": "4 sep 2026", "hasta": "28 nov 2026" }, "por_que": "Dato: el único que le habla en masculino.", "ganchos": [], "url": "https://medias.trendtrack.io/facebook/video/d1e4a57f9bfdb89f3d7372cabe2afa23a4fbf365181b743cd74571069a968f80.mp4", "landing": "WhatsApp (sin landing)" }
+        ] },
+
+        { "tipo": "subtitulo", "texto": "4. Permanencia: ¿este competidor se queda?" },
+        { "tipo": "tabla", "columnas": ["Competidor", "Desde", "Permanencia", "¿Se queda?"], "filas": [
+          ["Dra Sofia / novylife", "Marzo 2026", "Consolidado", "Sí: lleva 8 meses rotando creativos"],
+          ["LucidBot (página)", "Diciembre 2025", "Consolidado", "Sí: un creativo de 334 días"],
+          ["Natural Shop (SiempreBell)", "Abril 2026", "Consolidado", "Probable"],
+          ["Joesma Store", "Septiembre 2026", "Sostenido", "Probable: 3 videos de 86 días"],
+          ["NutriNatural", "Octubre 2026", "Sostenido", "Probable: 281 activos y 40 en un creativo"],
+          ["naturalfittco.online", "Octubre 2026", "Sostenido", "En duda: 200 activos en un mes, patrón de prueba masiva"],
+          ["Le Monet", "Noviembre 2026", "Sostenido", "En duda"],
+          ["CurvyBell (VitalVida, Calidad y Salud)", "18–26 nov 2026", "Prueba", "No se sabe aún"],
+          ["Disfi Store", "23 nov 2026", "Prueba", "No se sabe aún; imitador"]
+        ], "nota": "Inferencia: los huecos ocupados solo por pruebas (gomitas con esteticista, diciembre, copias de VitalDrops) siguen siendo huecos." },
+
+        { "tipo": "subtitulo", "texto": "Conclusión de oportunidad" },
+        { "tipo": "caja", "estilo": "veredicto", "titulo": "Viable con condiciones", "texto": "El aguaje en Colombia está lleno (301 anuncios activos, 1.598 históricos) y la fórmula es igual en todos, pero **nadie ocupa «sin rebote y sin subir de peso» con etiqueta verificable** ni la acusación «¿te operaste?»; la condición es arreglar primero tu etiqueta, tu nombre y tus promesas.", "items": [] },
+        { "tipo": "tabla", "columnas": ["Sigue libre", "Ya ocupado por consolidados"], "filas": [
+          ["Sin rebote y sin subir de peso como gancho principal", "Natural frente a cirugía (todos)"],
+          ["«¿Te operaste?» entre amigas o familia", "Original frente a réplica (Dra Sofia)"],
+          ["Mamá ocupada de 35 a 50", "Rutina diaria para aumentar glúteos (LucidBot)"],
+          ["Cintura definida", "Dos caminos: cirugía o natural (LucidBot)"],
+          ["Contra la faja: el efecto que no se quita", "Recompra y beneficios generales (Dra Sofia)"],
+          ["Diario del frasco con el mismo jean", "Gomitas con INVIMA (SiempreBell)"],
+          ["Temporada de diciembre (solo una prueba)", "Pago al recibir y WhatsApp (todos)"]
+        ], "nota": "" },
+        { "tipo": "escala", "titulo": "Sofisticación del mercado local por subcategoría (Schwartz)", "items": [
+          { "nombre": "Aguaje en cápsulas", "nivel": 4, "nota": "Dato: pelea de mecanismos y de originalidad." },
+          { "nombre": "Aguaje en gotas", "nivel": 3, "nota": "Dato: casi todo es tu red, naturalfittco y Disfi; aún se vende la novedad del formato." },
+          { "nombre": "Aguaje en gomitas", "nivel": 3, "nota": "Dato: entra por formato rico e INVIMA." },
+          { "nombre": "Alternativas (fajas, leggings)", "nivel": 4, "nota": "Dato: miles de anuncios, ya compiten por tecnología y por identidad." }
+        ] },
+        { "tipo": "caja", "estilo": "hipotesis", "titulo": "Hipótesis de hueco", "texto": "", "items": [
+          "**H1. Sin rebote y sin subir de peso.** Evidencia: tu G1 (89 anuncios) ya lo resuelve en el video y solo 2 copys del mercado lo dicen. Riesgo: no hay estudio que lo pruebe; decirlo como experiencia de clientas y «no es un medicamento».",
+          "**H2. «¿Te operaste?»** Evidencia: Flexi con 169 anuncios en creatina y tu drama de la suegra activo 16 días. Riesgo: Meta revisa contenidos de imagen corporal; sin antes y después de frente.",
+          "**H3. Mamá ocupada de 35 a 50.** Evidencia: ninguna marca de aguaje le habla; la clínica de Dra Maroly sí, con 24 anuncios. Riesgo: avatar sin prueba en suplemento.",
+          "**H4. Contra la faja.** Evidencia: 1.465 anuncios activos con «glúteos», dominados por fajas y leggings. Riesgo: la faja da resultado inmediato y el suplemento no.",
+          "**Dónde no entrar:** gotas «que redirigen la grasa», promesas hormonales o de periodo, antes y después de frente, y la pelea de precio con Disfi y naturalfittco."
+        ] },
+        { "tipo": "caja", "estilo": "clave", "titulo": "La combinación recomendada para llegar primero", "texto": "", "items": [
+          "**Ángulo:** «Curvas que se quedan»: sin rebote y sin subir de peso.",
+          "**Mecanismo:** nutrición de aguaje, fenogreco y maca como apoyo a tu rutina, con la etiqueta en cámara (mg reales, registro si lo hay). Un paso por delante: el mercado vende «original»; tú vendes «original y que no te hace subir de peso».",
+          "**Avatar:** la plana de herencia que teme el rebote (el volumen), probando en paralelo a la mamá ocupada.",
+          "**Gancho:** «Lo que más miedo me daba no era que no funcionara. Era el rebote.» y «Mi mejor amiga me preguntó, bajito, quién me operó.»"
+        ] },
+        { "tipo": "caja", "estilo": "riesgo", "titulo": "Ventana de tiempo", "texto": "Inferencia: corta, de 3 a 6 semanas. Disfi copió tu copy en 6 días y NutriNatural clonó tu guion en 8 días (13 y 21 de octubre). Lo que pruebes y funcione será copiado rápido; la ventaja está en la etiqueta verificable y en la velocidad de nuevos ganchos sobre el mismo cuerpo.", "items": [] }
+      ],
+      "limitaciones": [
+        "Fuera de la UE no hay alcance ni gasto: no se sabe quién vende más, solo quién pauta más y por más tiempo.",
+        "La búsqueda lee el copy, no el video: un ángulo puede estar en videos que no aparecen en el conteo.",
+        "La clasificación de vendedores es probable; no se abrieron fichas de tienda.",
+        "No se pudo revisar si tu producto tiene registro INVIMA: la página no lo muestra."
+      ],
+      "riesgos": [
+        "Usar «INVIMA» u «original» sin tenerlo es publicidad engañosa en Colombia.",
+        "La página del producto promete «aumento de glúteos y piernas sin cirugías, ni dietas, ni ejercicios en 3 semanas»: conviene cambiarla por una promesa defendible antes de escalar.",
+        "Las páginas con nombre de doctora y «Producto recomendado de Facebook» ponen en riesgo las cuentas publicitarias."
+      ]
     }
   ]
 }

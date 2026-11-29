@@ -1,7 +1,7 @@
 {
   "id": "1461b58d-3dec-43e2-8bd8-f62da454c823",
   "uuid": "1461b58d-3dec-43e2-8bd8-f62da454c823",
-  "estado": "investigando",
+  "estado": "lista",
   "enlace": "https://klickshoppe-col.myshopify.com/products/aguaje-complex-10x-capsulas",
   "producto": "",
   "pais": "Colombia",
@@ -17,5 +17,11 @@
   "intentos": 1,
   "inicio": "2026-11-29T14:07:05.029Z",
   "error": null,
-  "actualizado": "2026-11-29T14:11:50.114Z"
+  "fin": "2026-11-29T14:20:41.791Z",
+  "medida": {
+    "turnos": 53,
+    "duracionMs": 816759,
+    "motor": "claude"
+  },
+  "actualizado": "2026-11-29T14:20:41.791Z"
 }
