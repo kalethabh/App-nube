@@ -348,6 +348,98 @@
           "¿Eres alérgica al maní o a los garbanzos? (el fenogreco es de la misma familia)"
         ], "pie": "Si responde sí a alguna, que consulte primero con su médico. El producto no reemplaza ningún tratamiento." }
       ]
+    },
+    {
+      "titulo": "Deseo central, propuestas de valor y copy para la landing",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "14.1 Deseo central" },
+        { "tipo": "cita", "estilo": "central", "texto": "Mirarme al espejo y sentirme mujer, con curvas, energía y ganas, sin tener que operarme." },
+        { "tipo": "parrafo", "texto": "El deseo de superficie es que la ropa le luzca y verse con más forma. El deseo profundo es dejar de sentirse «la flaquita», «la niña» del grupo: sentirse femenina, deseada y segura en las fotos, sin el miedo y el costo de un quirófano. Ella misma compra; la pareja no decide, pero sí está en su cabeza." },
+        { "tipo": "subtitulo", "texto": "14.2 Seis propuestas de valor" },
+        { "tipo": "propuesta", "titulo": "1. Nada me luce", "dolor": "«Me compro ropa bonita y en mí se ve sin gracia, los jeans me quedan colgados».", "propuesta": "«Aguaje Complex 3 en 1 junta el aguaje, la fruta amazónica que miles de mujeres usan para sentirse con más curvas, con fenogreco y maca negra. Tómalo todos los días, come bien y mueve tu cuerpo: muchas sienten que la ropa les empieza a lucir distinto».", "tiempo": "Muchas mujeres notan que la ropa les luce distinto entre la semana 8 y la 12 de uso constante." },
+        { "tipo": "propuesta", "titulo": "2. Vivo apagada", "dolor": "«Vivo cansada, no me provoca ni ir al gimnasio».", "propuesta": "«La maca negra, la raíz andina de la energía, te acompaña en cada cápsula para que arranques el día con más ánimo y ganas de entrenar».", "tiempo": "Muchas personas notan más energía desde las primeras 2 semanas." },
+        { "tipo": "propuesta", "titulo": "3. Sin ganas con mi pareja", "dolor": "«No me dan ganas y me siento mal con él».", "propuesta": "«El fenogreco es la semilla que un estudio en mujeres relacionó con más deseo. Con Aguaje Complex vuelves a sentirte con ganas y más mujer».", "tiempo": "En el estudio, las mujeres notaron más deseo en 8 semanas." },
+        { "tipo": "propuesta", "titulo": "4. Como y no me engordo donde quiero", "dolor": "«Como de todo y no subo donde quiero; si subo, es de barriga».", "propuesta": "«No se trata de comer más pan: tu cuerpo necesita constancia, buena comida y un apoyo natural. Aguaje Complex es ese apoyo diario, una cápsula con el desayuno».", "tiempo": "Muchas mujeres que lo acompañan con buena comida y ejercicio notan cambios entre la semana 8 y la 12." },
+        { "tipo": "propuesta", "titulo": "5. Me da pena en la playa y en las fotos", "dolor": "«En diciembre me escondo en las fotos y no me pongo vestido de baño».", "propuesta": "«Empieza hoy tu tratamiento de 3 meses y llega a las fotos, a la playa y a las fiestas sintiéndote más segura y más tú».", "tiempo": "Muchas mujeres notan que se sienten más seguras desde el primer mes." },
+        { "tipo": "propuesta", "titulo": "6. Ya me han estafado", "dolor": "«Ya compré pastillas por Instagram y nada sirvió, o me hinchó».", "propuesta": "«Aguaje Complex trae sus 3 ingredientes y sus cantidades a la vista: nada de mezclas secretas. Lo pides por WhatsApp, te llega a la casa y pagas cuando lo recibes».", "tiempo": "Pagas al recibir: cero riesgo desde el primer día." },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Cómo usarlas", "texto": "", "items": [
+          "**Ángulos de prueba en Meta Ads:** la 1 (nada me luce) para Leidy Johana, 19 a 32; la 5 (playa y fotos) para diciembre y vacaciones; la 2 + 3 (apagada y sin ganas) para Sandra Milena, 35 a 50.",
+          "**La 6 (desconfianza) va como cierre** de todos los anuncios y del guion de WhatsApp: «pagas al recibir».",
+          "**Aviso legal:** suplemento dietario; no es un medicamento ni reemplaza tratamiento médico; los resultados varían; no consumir en embarazo ni lactancia."
+        ], "pie": "" },
+        { "tipo": "subtitulo", "texto": "14.3 Propuesta de valor encapsulada" },
+        { "tipo": "caja", "estilo": "encapsulada", "titulo": "", "texto": "Aguaje Complex 3 en 1 es tu ritual natural de 3 plantas para sentirte con más curvas, más energía y más ganas, mientras vuelves a sentirte mujer frente al espejo, sin quirófano. Te llega a la casa y pagas al recibir.", "items": [
+          "«Sentirte con más curvas» → propuestas 1, 4 y 5.",
+          "«Más energía» → propuesta 2.",
+          "«Más ganas» → propuesta 3.",
+          "«Sentirte mujer frente al espejo, sin quirófano» → deseo profundo (14.1).",
+          "«Pagas al recibir» → propuesta 6."
+        ], "pie": "" },
+        { "tipo": "subtitulo", "texto": "14.4 Títulos para el hero" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Siéntete con más curvas, energía y ganas en 12 semanas, sin quirófano", "subtitulo": "Aguaje, fenogreco y maca negra en una sola cápsula al día" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2 (más emocional)", "titulo": "En 12 semanas, vuelve a mirarte al espejo y sentirte mujer", "subtitulo": "El ritual de 3 plantas para que la ropa te luzca y te sientas con ganas" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3 (avatar secundario: Sandra Milena)", "titulo": "A los 40, vuelve a sentirte con energía y ganas en 8 semanas", "subtitulo": "Maca negra y fenogreco para tu ánimo, aguaje para sentirte más femenina" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 4 (corta, para celular)", "titulo": "Más curvas y más ganas en 12 semanas", "subtitulo": "3 plantas, 1 ritual diario" },
+        { "tipo": "nota", "texto": "Texto legal bajo el hero: Muchas personas notan cambios desde las primeras 2 semanas (energía). Los resultados varían. No reemplaza tratamiento médico. Suplemento dietario." },
+        { "tipo": "subtitulo", "texto": "14.5 Títulos para la sección de dolor (sección 2 de la landing)" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 1 (recomendada, identificación directa)", "titulo": "¿Te pones el jean para salir y atrás te queda colgado?", "subtitulo": "No eres tú: tu cuerpo necesita constancia y un apoyo natural" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 2 (la sensación física)", "titulo": "¿Te levantas cansada y sin ganas ni de entrenar?", "subtitulo": "La maca negra te acompaña desde las primeras 2 semanas" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 3 (la pareja)", "titulo": "¿Te sientes sin ganas y lejos de tu pareja?", "subtitulo": "El fenogreco te ayuda a sentirte con más deseo en 8 semanas" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 4 (el hábito)", "titulo": "¿Comes de todo y no subes donde quieres?", "subtitulo": "Comer más no es la respuesta: constancia y 3 plantas sí" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 5 (la limitación diaria)", "titulo": "¿Te escondes en las fotos y evitas el vestido de baño?", "subtitulo": "Llega a diciembre sintiéndote más segura" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 6 (el entorno: diciembre)", "titulo": "Novenas, fiestas y playa… ¿y tú sin nada que te luzca?", "subtitulo": "Empieza hoy tu ritual y siéntete distinta en las fotos" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 7 (lo que ya probó)", "titulo": "¿Ya probaste batidos y pastillas de redes y nada?", "subtitulo": "Aquí ves los 3 ingredientes y pagas solo al recibir" },
+        { "tipo": "caja", "estilo": "te-pasa", "titulo": "¿Te pasa esto?", "texto": "", "items": [
+          "Los jeans te quedan colgados atrás.",
+          "Te da pena el vestido de baño.",
+          "En las fotos de cuerpo entero te ves «plana».",
+          "Comes de todo y no subes donde quieres.",
+          "Vives cansada y sin ganas de entrenar.",
+          "No te dan ganas con tu pareja."
+        ], "pie": "Si marcaste 2 o más, tu cuerpo te está pidiendo constancia y un apoyo natural. Y la respuesta puede estar en 3 plantas de la Amazonía y los Andes." },
+        { "tipo": "caja", "estilo": "cuidado", "titulo": "Cuidado", "texto": "No nombres enfermedades ni condiciones (síndrome de ovario poliquístico, menopausia, disfunción sexual, desnutrición) ni hables de hormonas. Solo lo que ella siente y ve. No uses palabras que se burlen del cuerpo («tabla», «palito») en el anuncio: Meta los limita.", "items": [], "pie": "" },
+        { "tipo": "subtitulo", "texto": "14.6 Sección de beneficios (texto corto para la imagen)" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Siéntete más mujer en 12 semanas", "subtitulo": "Aguaje, fenogreco y maca negra para tus curvas, tu energía y tus ganas" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2", "titulo": "3 plantas que te devuelven la confianza", "subtitulo": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3", "titulo": "Que la ropa te luzca y te sobren las ganas", "subtitulo": "" },
+        { "tipo": "tabla", "columnas": ["#", "Beneficio (grande)", "Frase (mediana)"], "filas": [
+          ["1", "Más curvas", "Siente tu figura más llena con constancia"],
+          ["2", "Más energía", "Arranca el día con ánimo y ganas"],
+          ["3", "Más deseo", "Vuelve a sentirte con ganas"],
+          ["4", "Ropa que luce", "Jeans y vestidos que te quedan bien"],
+          ["5", "100 % plantas", "Aguaje, fenogreco y maca negra, nada más"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "franja", "etiqueta": "Franja inferior:", "texto": "3 en 1 · 60 cápsulas · Pagas al recibir · Registro INVIMA", "nota": "«Registro INVIMA» solo si está confirmado." },
+        { "tipo": "nota", "texto": "Nota de diseño: título del beneficio grande y frase mediana; si la imagen queda cargada, deja solo los 5 títulos con íconos; fondo limpio, sin follaje." },
+        { "tipo": "subtitulo", "texto": "14.7 Modo de uso" },
+        { "tipo": "caja", "estilo": "pendiente", "titulo": "Pendiente", "texto": "La etiqueta frontal no muestra cuántas cápsulas al día. Por las cantidades (800 mg en total) y el peso de cada cápsula (0,5 g), parece una porción de 2 cápsulas. Armamos el modo de uso con la frecuencia típica de la categoría y dejamos la cantidad como [X]: complétala con la etiqueta.", "items": [], "pie": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Solo [X] cápsulas con el desayuno para sentirte más mujer todo el día", "subtitulo": "Tu ritual de 3 plantas en menos de 1 minuto" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2", "titulo": "Un vaso de agua, [X] cápsulas y listo: tu ritual diario", "subtitulo": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3", "titulo": "1 vez al día, todos los días: así llegan los cambios", "subtitulo": "" },
+        { "tipo": "tabla", "columnas": ["Momento", "Cómo tomarlo", "Valor de cada toma"], "filas": [
+          ["☀️ Con el desayuno", "[X] cápsulas con un vaso de agua", "La maca te acompaña para arrancar con energía y ganas de entrenar"],
+          ["🍽️ Con buena comida", "Comidas completas, con proteína", "Tu cuerpo tiene con qué construir la figura que quieres"],
+          ["💪 Mueve tu cuerpo", "3 a 4 rutinas de piernas y glúteo por semana", "El ejercicio y el aguaje se acompañan"],
+          ["📅 Todos los días, sin falta", "No te saltes días", "Los cambios que más buscas llegan entre la semana 8 y la 12"]
+        ], "nota": "Para mayores de 18 años. No consumir en embarazo ni lactancia. Si tomas medicamentos o tienes alguna condición, consulta a tu médico. No reemplaza tratamiento médico.", "estilo": "normal" },
+        { "tipo": "franja", "etiqueta": "Franja inferior:", "texto": "Fácil de tomar · Menos de 1 minuto · 3 plantas en 1", "nota": "Confirma con la etiqueta si se toma en ayunas o con comida." },
+        { "tipo": "nota", "texto": "Variante: si la etiqueta indica 1 cápsula 2 veces al día, divide en desayuno y almuerzo («la del mediodía te acompaña en la tarde») y cambia el título a «Solo 2 cápsulas al día…»." },
+        { "tipo": "subtitulo", "texto": "14.8 Guía visual de la estructura de 4 mensajes" },
+        { "tipo": "tabla", "columnas": ["Mensaje", "Objetivo", "Título"], "filas": [
+          ["1 · Hero", "Qué es, para quién y su valor", "Siéntete con más curvas, energía y ganas en 12 semanas, sin quirófano"],
+          ["2 · Punto de dolor", "Conectar y mostrar la solución", "¿Te pones el jean para salir y atrás te queda colgado?"],
+          ["3 · Beneficios", "Mostrar el valor para su vida", "Siéntete más mujer en 12 semanas"],
+          ["4 · Modo de uso", "Explicar cómo usarlo, sin dudas", "Solo [X] cápsulas con el desayuno para sentirte más mujer todo el día"]
+        ], "nota": "", "estilo": "azul" },
+        { "tipo": "caja", "estilo": "alerta", "titulo": "Antes de diseñar", "texto": "", "items": [
+          "Confirma la dosis diaria y reemplaza [X].",
+          "Confirma el registro INVIMA antes de ponerlo como sello.",
+          "La calificación y el número de clientas van como [calificación] y [N] hasta tener datos reales.",
+          "Nada de antes y después de glúteos o busto: muestra la ropa luciendo y a ella sonriendo.",
+          "Fondo limpio, sin follaje, texto grande y legible en celular."
+        ], "pie": "" },
+        { "tipo": "guia-visual" }
+      ]
     }
   ],
   "fuentes": []
