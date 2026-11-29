@@ -454,6 +454,34 @@ async function alMensaje(texto) {
     fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos', 'nuevas-imagenes')), JSON.stringify(conProducto ? [{ id: 0, prompt: 'the product on a white table', aspecto: '1:1' }] : []));
     return resultado({ result: 'LISTO' });
   }
+  // (2026-11-29e) el chat al final de la investigación de mercado: titulares (N propuestas) o una respuesta; lee el
+  // contexto y la imagen de referencia por su ruta, como lo haría la IA, y dice qué vio (para la prueba)
+  const chatInv = /TAREA: chat de investigaci[oó]n/.test(textoTarea) ? /Escribe `?(temp\/\S+?\.json)`? con este JSON/.exec(textoTarea) : null;
+  if (chatInv) {
+    const ultimo = (textoTarea.match(/^USUARIO: (.*)$/gm) || []).pop()?.slice(9) || '';
+    if (/despacio/i.test(ultimo)) await new Promise((r) => setTimeout(r, 3000));
+    const ctxRel = (/`(temp\/_productos\/\S+\/chat-contexto\.md)`/.exec(textoTarea) || [])[1];
+    const ctx = ctxRel && fs.existsSync(path.join(RAIZ, ctxRel)) ? fs.readFileSync(path.join(RAIZ, ctxRel), 'utf8') : '';
+    const img = (/IMAGEN de referencia, en (temp\/\S+?)\)/.exec(ultimo) || [])[1];
+    const vio = img && fs.existsSync(path.join(RAIZ, img));
+    const vistos = [/LA INVESTIGACIÓN DE MERCADO/.test(ctx) && 'investigación', /LA COMPETENCIA/.test(ctx) && 'competencia', /Títulos como Mayaverra/.test(ctx) && 'reglas', /APRENDIDO-PRUEBA|Cómo quiere el usuario los textos/.test(textoTarea) && 'aprendizajes'].filter(Boolean);
+    let propuestas = [];
+    let respuesta;
+    if (/titular|t[ií]tulo|subt[ií]tulo|copy|contenido/i.test(ultimo)) {
+      const n = Math.min(15, Number((/(\d+)/.exec(ultimo) || [])[1]) || 5);
+      propuestas = Array.from({ length: n }, (_, k) => ({
+        angulo: ['Dolor de espalda al despertar', 'Rutina sin pastillas', 'Después de los 40', 'Volver a caminar tranquila', 'Lo que no te dijeron'][k % 5],
+        titulo: `TITULAR DE PRUEBA ${k + 1}`,
+        subtitulo: `Un subtítulo de prueba con el resultado que busca el avatar en solo ${2 + k} semanas para volver a su vida`,
+        contenido: `Contenido de prueba ${k + 1}: el dolor con sus palabras, el mecanismo que está en la investigación y la oferta. Pide el tuyo hoy.`,
+      }));
+      respuesta = `Te dejo ${n} propuestas${vio ? ' con la misma estructura de tu imagen de referencia' : ''}. Leí: ${vistos.join(', ') || 'nada'}.`;
+    } else respuesta = `Respuesta de prueba a: ${ultimo.slice(0, 80)}. Leí: ${vistos.join(', ') || 'nada'}.${vio ? ' Vi tu imagen.' : ''}`;
+    respuesta += ` (${(textoTarea.match(/^USUARIO: /gm) || []).length} mensajes tuyos)`;
+    if (/json roto/i.test(ultimo)) fs.writeFileSync(path.join(RAIZ, chatInv[1]), '{"nada": 1}');
+    else fs.writeFileSync(path.join(RAIZ, chatInv[1]), JSON.stringify({ respuesta, propuestas }));
+    return resultado({ result: 'LISTO' });
+  }
   // la coordinadora de la oficina (chat): «anuncio» crea uno de Claymation del primer producto con ficha, «regla:» anota una regla
   const coord = /TAREA: coordinadora de la oficina/.test(textoTarea) ? /Escribe (temp\/\S+\.json) con este JSON/.exec(textoTarea) : null;
   if (coord) {
@@ -570,7 +598,7 @@ function familiaDelTexto(texto) {
 function especialista(texto) {
   if (process.env.FALSO_DESPACHADO) return null;
   const tarea = (String(texto).match(/^TAREA: ([^\n]+)/m) || [])[1] || '';
-  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
+  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
   if (/^imagen-ads-/.test(tarea)) return 'claude-falso-imagen-ads.js';
   if (/^(guion|cambios)\b/.test(tarea)) return MODOS_DE_ESTILOS.has(modo(tarea.split(/\s/)[0])) ? 'claude-falso-estilos.js' : null;
   if (/^continuidad-/.test(tarea)) return 'claude-falso-continuidad.js';

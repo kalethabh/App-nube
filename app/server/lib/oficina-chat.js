@@ -29,6 +29,7 @@ import { leerJSON } from './archivos.js';
 import { ErrorApp, escribirJSON, listarProductos } from './productos.js';
 import { lanzarSesion as preguntarIA, prohibidasComunes, nombreIA } from './motor-ia.js';
 import { agregarRegla } from './aprendizajes.js';
+import { guardarAdjunto, metaDe, rutaDe, RE_ADJUNTO } from './adjuntos-chat.js';
 
 const DIR = path.join(TEMP, '_oficina');
 const CHAT = path.join(DIR, 'chat.json');
@@ -38,7 +39,6 @@ const TOPE_MENSAJES = 200;
 const MAX_ANUNCIOS = 5; // por mensaje
 const MAX_IMAGENES = 10;
 const MAX_ADJUNTOS = 6; // por mensaje
-const RE_ADJUNTO = /^[a-f0-9]{12}$/;
 
 const ahora = () => new Date().toISOString();
 const limpio = (t, n = 2000) => String(t ?? '').replace(/\r/g, '').trim().slice(0, n);
@@ -63,60 +63,15 @@ const dinero = (n) => `US$${(Math.round(Number(n) * 100) / 100).toFixed(2)}`;
 
 // ---------------------------------------------------------------- los archivos que le pasas
 
-function metaAdjunto(id) {
-  if (!RE_ADJUNTO.test(String(id || ''))) return null;
-  const m = leerJSON(path.join(ADJUNTOS, id, 'meta.json'));
-  return m?.id === id ? m : null;
-}
+// (2026-11-29e) guardar y leer los archivos: lib/adjuntos-chat.js (lo comparte con el chat de la investigación)
+const metaAdjunto = (id) => metaDe(ADJUNTOS, id);
 const urlAdjunto = (m) => `/archivos/oficina/adjuntos/${m.id}/${m.archivo}`;
 const paraLaPantallaAdjunto = (m) => ({ id: m.id, nombre: m.nombre, tipo: m.tipo, url: urlAdjunto(m) });
-export const rutaAdjunto = (id, archivo) => {
-  const m = metaAdjunto(id);
-  return m && (archivo === m.archivo || archivo === 'texto.md') ? path.join(ADJUNTOS, id, archivo) : null;
-};
-
-const esVideo = (b) => b.length > 12 && b.slice(4, 8).toString('latin1') === 'ftyp' && /^(isom|iso\d|mp4\d|mp41|mp42|qt {2}|M4V |avc1|dash)/.test(b.slice(8, 12).toString('latin1'));
+export const rutaAdjunto = (id, archivo) => rutaDe(ADJUNTOS, id, archivo);
 
 /** Guarda un archivo que le pasas en el chat (hasta 25 MB): imagen, PDF, Word/texto o un video (que no puede ver). */
 export async function subirAdjunto(bytes, nombre = '') {
-  if (!Buffer.isBuffer(bytes) || !bytes.length) throw new ErrorApp(400, 'No llegó ningún archivo.');
-  const id = crypto.randomBytes(6).toString('hex');
-  const dir = path.join(ADJUNTOS, id);
-  const original = limpio(nombre, 120).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim() || 'archivo';
-  const ext = (path.extname(original).slice(1) || '').toLowerCase();
-  const { formatoDeBytes } = await import('./productos.js');
-  let meta = null;
-  fs.mkdirSync(dir, { recursive: true });
-  try {
-    if (esVideo(bytes) || ['mp4', 'mov', 'webm', 'm4v'].includes(ext)) {
-      const archivo = `archivo.${['mov', 'webm', 'm4v'].includes(ext) ? ext : 'mp4'}`;
-      fs.writeFileSync(path.join(dir, archivo), bytes);
-      meta = { tipo: 'video', archivo };
-    } else if (formatoDeBytes(bytes)) {
-      const { normalizarImagen } = await import('./imagen-ads/local.js');
-      const abs = await normalizarImagen(bytes, path.join(dir, 'archivo'), formatoDeBytes(bytes));
-      meta = { tipo: 'imagen', archivo: path.basename(abs) };
-    } else {
-      const { investigacionATexto } = await import('./imagen-ads/biblioteca-referencias.js');
-      const r = investigacionATexto(bytes, original);
-      if (!r) throw new ErrorApp(400, 'No pude leer ese archivo. Pásamelo como imagen, PDF, Word (.docx) o texto.');
-      if (r.pdf) {
-        fs.writeFileSync(path.join(dir, 'archivo.pdf'), bytes);
-        meta = { tipo: 'pdf', archivo: 'archivo.pdf' };
-      } else {
-        const archivo = `archivo.${ext === 'docx' ? 'docx' : ['md', 'csv', 'txt', 'json', 'html'].includes(ext) ? ext : 'txt'}`;
-        fs.writeFileSync(path.join(dir, archivo), bytes);
-        fs.writeFileSync(path.join(dir, 'texto.md'), r.texto.slice(0, 200000));
-        meta = { tipo: 'documento', archivo };
-      }
-    }
-  } catch (e) {
-    fs.rmSync(dir, { recursive: true, force: true });
-    throw e;
-  }
-  meta = { id, nombre: original, ...meta, bytes: bytes.length, fecha: ahora() };
-  escribirJSON(path.join(dir, 'meta.json'), meta);
-  return paraLaPantallaAdjunto(meta);
+  return paraLaPantallaAdjunto(await guardarAdjunto(ADJUNTOS, bytes, nombre, { videos: true }));
 }
 
 /**

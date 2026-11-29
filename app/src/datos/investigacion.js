@@ -20,10 +20,19 @@ export const apiInvestigacion = {
   /** Corrige un texto de anuncio de la investigación (queda como aprendizaje): { anuncio } */
   editarAnuncio: (id, i, textos) => pedirNuevo(`${BASE}/${enc(id)}/anuncios/${i}`, { metodo: 'PUT', cuerpo: { textos } }),
   resaltar: (id, resaltados) => pedirNuevo(`${BASE}/${enc(id)}/resaltados`, { metodo: 'PUT', cuerpo: { resaltados } }),
+  // (2026-11-29e) el chat de titulares al final de la investigación: { mensajes, pensando }
+  chat: (id) => pedirNuevo(`${BASE}/${enc(id)}/chat`),
+  enviarChat: (id, texto, adjuntos) => pedirNuevo(`${BASE}/${enc(id)}/chat`, { metodo: 'POST', cuerpo: { texto, adjuntos } }),
+  borrarChat: (id) => pedirNuevo(`${BASE}/${enc(id)}/chat`, { metodo: 'DELETE' }),
+  /** Un archivo para el chat (imagen de referencia, PDF, Word o texto): { id, nombre, tipo, url } */
+  adjuntarChat: (id, archivo) => pedirNuevo(`${BASE}/${enc(id)}/chat/adjuntos`, { metodo: 'POST', binario: archivo, encabezados: { 'x-nombre': encodeURIComponent(archivo.name || 'archivo') } }),
+  /** «Me gusta» (gusta: true) o «No me gusta, porque…» de una propuesta: queda como aprendizaje de los textos */
+  calificarChat: (id, mensaje, i, gusta, porque = '') => pedirNuevo(`${BASE}/${enc(id)}/chat/${enc(mensaje)}/${i}`, { metodo: 'PUT', cuerpo: { gusta, porque } }),
 };
 
 export const CLAVE_INVESTIGACIONES = 'investigacion:lista';
 export const claveInvestigacion = (id) => `investigacion:${id}`;
 export const useInvestigaciones = (opciones) => useDatos(CLAVE_INVESTIGACIONES, apiInvestigacion.lista, opciones);
 export const useInvestigacion = (id, opciones) => useDatos(id ? claveInvestigacion(id) : null, () => apiInvestigacion.una(id), opciones);
+export const claveChatInvestigacion = (id) => `investigacion:${id}:chat`;
 export const useCompetencia = (id, opciones) => useDatos(id ? `investigacion:${id}:competencia` : null, () => apiInvestigacion.competencia(id), opciones);
