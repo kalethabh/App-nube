@@ -4,7 +4,7 @@ alter table public.kads_usuarios add column if not exists secciones text[] not n
 
 create or replace function public.kads_mi_acceso()
 returns table(rol text,nombre text,secciones text[])
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = ''
 as $$
 begin
  perform public.kads_mi_rol();
@@ -13,7 +13,7 @@ end;
 $$;
 create or replace function public.kads_lista_accesos()
 returns table(id uuid,correo text,nombre text,rol text,creado timestamptz,secciones text[])
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = ''
 as $$
 begin
  if not exists(select 1 from public.kads_usuarios k where k.id=auth.uid() and k.rol='owner') then raise exception 'Solo el administrador' using errcode='42501';end if;
@@ -22,7 +22,7 @@ end;
 $$;
 create or replace function public.kads_cambiar_acceso(p_usuario uuid,p_rol text,p_secciones text[])
 returns void
-language plpgsql security definer set search_path = public
+language plpgsql security definer set search_path = ''
 as $$
 begin
  if not exists(select 1 from public.kads_usuarios k where k.id=auth.uid() and k.rol='owner') then raise exception 'Solo el administrador' using errcode='42501';end if;

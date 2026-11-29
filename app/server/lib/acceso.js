@@ -7,7 +7,7 @@
 //
 //   · el ingreso lo hace el servidor contra Supabase (/auth/v1/token) y guarda la sesión en dos cookies httpOnly;
 //   · cada pedido se revisa: sesión válida (/auth/v1/user, en caché 60 s; si venció, se renueva sola) y su rol
-//     (`kads_mi_rol()`, en caché 30 s). El PRIMERO que entra queda `owner`; los demás, `pendiente` hasta que el dueño
+//     (`kads_mi_rol()`, en caché 30 s). El correo de Google reservado puede reclamar el primer `owner`; los demás, `pendiente` hasta que el dueño
 //     los apruebe en /usuarios. `pendiente` y `rechazado` no ven nada;
 //   · CAMBIAR lo delicado (ajustes, claves, conexiones, actualizar, guardado, GitHub, conectar tiendas) es solo del
 //     dueño, y lo revisa el servidor (no solo la pantalla). La lista y el cambio de roles los revisa además la base (funciones
@@ -95,7 +95,7 @@ function borrarCookies(req, res) {
 async function sb(ruta, { metodo = 'GET', token = null, cuerpo } = {}) {
   const r = await fetch(`${URL_SB}${ruta}`, {
     method: metodo,
-    headers: { apikey: ANON, Authorization: `Bearer ${token || ANON}`, ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { apikey: ANON, ...(token ? {Authorization:`Bearer ${token}`} : {}), ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}) },
     body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
     signal: AbortSignal.timeout(15000),
   });
@@ -135,7 +135,7 @@ async function usuarioDe(token) {
   return usuario;
 }
 
-/** Su rol en Kads (la primera vez lo crea: el primero de todos queda dueño). */
+/** Su rol en Kads; la base verifica la reserva del administrador y registra a los demás como pendientes. */
 async function rolDe(usuario, token) {
   const c = rolesCache.get(usuario.id);
   if (c && c.hasta > Date.now()) return c;
@@ -271,7 +271,7 @@ export function rutasAcceso(appBase, json) {
   appBase.post('/api/acceso/apagar-local', async (req, res) => {
     if (!apagableAqui(req)) return res.status(403).json({ error: 'Esto solo se puede hacer en la app de tu propio computador.' });
     const { apagarCuentas } = await import('./cuentas-config.js');
-    await apagarCuentas();
+    await apagarCuentas(req);
     borrarCookies(req, res);
     if (String(req.headers.accept || '').includes('text/html') || req.is('application/x-www-form-urlencoded')) return res.redirect(303, '/');
     res.json({ ok: true });

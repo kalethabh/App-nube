@@ -2,7 +2,7 @@
 // (/auth/v1/token, /auth/v1/user, /auth/v1/signup, /auth/v1/logout y las funciones kads_* de deploy/supabase-kads.sql
 // imitadas en memoria) y la app en MODO PRUEBA con KADS_SUPABASE_URL apuntando a él.
 //   node app/herramientas/probar-acceso.mjs        (PUERTO=<n>, por defecto 4494)
-// Revisa: sin sesión se va a /entrar (y la API dice 401), clave mala, entrar, el primero queda dueño, el segundo
+// Revisa: sin sesión se va a /entrar (y la API dice 401), clave mala, entrar con un dueño existente, el usuario nuevo queda
 // pendiente (no ve nada), el dueño lo aprueba en /usuarios, un empleado usa la app pero no cambia claves ni ajustes ni ve
 // /usuarios, la sesión vencida se renueva sola, salir, y el conector /mcp sigue con su propia llave.
 import fs from 'node:fs';
@@ -27,12 +27,12 @@ const check = (que, ok, detalle) => {
 };
 
 // ------------------------------------------------------------ el Supabase falso
-const ANON = 'anon-falsa';
+const ANON = 'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({role:'anon'})).toString('base64url')+'.firma';
 const cuentas = new Map([
   ['dueno@x.co', { id: '11111111-1111-1111-1111-111111111111', clave: 'clave-dueno', nombre: 'Dueña' }],
   ['ana@x.co', { id: '22222222-2222-2222-2222-222222222222', clave: 'clave-ana', nombre: 'Ana' }],
 ]);
-const kads = new Map(); // id -> { rol, nombre, correo }
+const kads = new Map([['11111111-1111-1111-1111-111111111111',{rol:'owner',nombre:'Dueña',correo:'dueno@x.co',secciones:[]}]]); // id -> { rol, nombre, correo }
 const refrescos = new Map(); // refresh -> correo
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (id, seg) => `${b64({ alg: 'none' })}.${b64({ sub: id, exp: Math.floor(Date.now() / 1000) + seg })}.firma`;
@@ -53,6 +53,7 @@ const idDe = (req) => {
   }
 };
 const pedidosSb = [];
+let googleActivo=true;
 const codigosGoogle=new Map();
 const supa = http.createServer(async (req, res) => {
   let cuerpo = '';
@@ -74,7 +75,8 @@ const supa = http.createServer(async (req, res) => {
    if(!cuentas.has('google@x.co'))cuentas.set('google@x.co',{id:'44444444-4444-4444-4444-444444444444',nombre:'Cuenta Google'});
    return json(200,sesion('google@x.co'));
   }
-  if(u.pathname==='/auth/v1/settings')return json(200,{external:{google:true}});
+  if(u.pathname==='/auth/v1/settings')return json(200,{external:{google:googleActivo}});
+  if(u.pathname==='/rest/v1/rpc/kads_estado_acceso')return json(200,[{administrador_preparado:true,administrador_creado:true}]);
   if (req.headers.apikey !== ANON) return json(401, { message: 'sin apikey' });
   if (u.pathname === '/auth/v1/token' && u.searchParams.get('grant_type') === 'password') {
     const c = cuentas.get(b.email);
@@ -188,7 +190,7 @@ async function principal() {
   const dueno = r.galleta;
   check('Entra con su correo y clave (cookies de sesión)', r.st === 200 && /kads_sesion=/.test(dueno) && /kads_refresco=/.test(dueno), r);
   r = await pedir('/api/acceso/yo', { galleta: dueno });
-  check('El primero que entra queda dueño', r.datos?.rol === 'owner' && r.datos.correo === 'dueno@x.co', r.datos);
+  check('El administrador existente conserva su acceso', r.datos?.rol === 'owner' && r.datos.correo === 'dueno@x.co', r.datos);
   r = await pedir('/api/productos', { galleta: dueno });
   check('El dueño usa la app', r.st === 200, r);
   r = await pedir('/', { galleta: dueno, accept: 'text/html' });
@@ -243,6 +245,7 @@ async function principal() {
   await pedir(`/api/acceso/usuarios/${idAna}`,{metodo:'PUT',json:{rol:'empleado',secciones:['carpetas']},galleta:dueno});
   r=await pedir('/api/carpetas/carpeta-falsa/desde',{json:{tipo:'imagen-lote',lote:'no-existe',pieza:'V01_1x1'},galleta:ana});check('Copiar a una carpeta no permite saltarse el acceso al origen',r.st===403,r);
   await pedir(`/api/acceso/usuarios/${idAna}`,{metodo:'PUT',json:{rol:'empleado',secciones:['productos']},galleta:dueno});
+  googleActivo=false;r=await pedir('/api/acceso/google');check('Google desactivado muestra ayuda en Kads sin enviar al proveedor ni crear flujo',r.st===503 && !r.donde && !r.galleta && /Google no está disponible/.test(r.texto),r.st);googleActivo=true;
   r=await pedir('/api/acceso/google?volver='+encodeURIComponent('/#/landings'));
   const googleInicio=r,autorizacion=new URL(r.donde);check('Google inicia PKCE S256 sin exponer el verificador',r.st===302 && autorizacion.searchParams.get('provider')==='google' && autorizacion.searchParams.get('code_challenge_method')==='s256' && !autorizacion.searchParams.has('code_verifier'),r.donde);
   const proveedor=await fetch(r.donde,{redirect:'manual'}),callback=new URL(proveedor.headers.get('location'));
@@ -292,8 +295,15 @@ async function principal() {
    try {
     const errores=[],admin=await browser.newPage({viewport:{width:1440,height:1000}});admin.on('pageerror',e=>errores.push(e.message));
     await admin.context().addCookies(dueno.split('; ').filter(Boolean).map(v=>{const k=v.indexOf('=');return{name:v.slice(0,k),value:v.slice(k+1),url:BASE};}));
-    await admin.goto(BASE+'/usuarios');const fila=admin.locator(`[data-usuario="${idAna}"]`);await fila.locator('select').waitFor();
-    await fila.locator('summary').click();for(const c of await fila.locator('input[type=checkbox]').all())await c.uncheck();await fila.getByLabel('Landings',{exact:true}).check();await fila.getByRole('button',{name:'Guardar acceso'}).click();await admin.getByRole('status').getByText(/Acceso guardado/).waitFor();
+    await admin.addLocatorHandler(admin.getByRole('button',{name:'Ahora no',exact:true}),async b=>b.click());
+    await admin.goto(BASE+'/#/ajustes?seccion=cuentas');
+    const correoAdmin=admin.getByRole('textbox',{name:'Correo de Google del administrador'});await correoAdmin.waitFor();
+    await correoAdmin.fill('dueno@x.co');const descarga=admin.waitForEvent('download');await admin.getByRole('button',{name:'Descargar el SQL',exact:true}).click();
+    const sqlDescargado=await fs.promises.readFile(await (await descarga).path(),'utf8');check('UI cuentas: prepara SQL con correo reservado y sin claves',sqlDescargado.includes("'dueno@x.co'") && !sqlDescargado.includes(ANON));
+    check('UI servidor: no ofrece apagar el ingreso',await admin.getByRole('button',{name:'Apagar el ingreso',exact:true}).count()===0);
+    if(process.env.ACCESS_SCREENSHOTS)await admin.screenshot({path:path.join(process.env.ACCESS_SCREENSHOTS,'cuentas-reserva-admin.png')});
+    await admin.goto(BASE+'/usuarios');const fila=admin.locator('li.us-persona').filter({hasText:'ana@x.co'});await fila.locator('select').waitFor();
+    await fila.getByRole('button',{name:'Ninguna',exact:true}).click();await fila.getByLabel('Landings',{exact:true}).check();await fila.getByRole('button',{name:'Guardar acceso'}).click();await admin.getByRole('status').getByText(/Acceso guardado/).waitFor();
     check('UI administrador: selecciona una sección y guarda el acceso',await fila.getByLabel('Landings',{exact:true}).isChecked());
     const persona=await browser.newPage({viewport:{width:1440,height:1000}});persona.on('pageerror',e=>errores.push(e.message));
     await persona.context().addCookies(ana.split('; ').filter(Boolean).map(v=>{const k=v.indexOf('=');return{name:v.slice(0,k),value:v.slice(k+1),url:BASE};}));
@@ -301,7 +311,11 @@ async function principal() {
     check('UI persona: solo ve su sección; no aparece configuración ni imágenes',await menu.getByRole('link',{name:'Anuncios de imagen',exact:true}).count()===0 && await menu.getByRole('link',{name:'Ajustes',exact:true}).count()===0);
     if(process.env.ACCESS_SCREENSHOTS){fs.mkdirSync(process.env.ACCESS_SCREENSHOTS,{recursive:true});await admin.screenshot({path:path.join(process.env.ACCESS_SCREENSHOTS,'administrar-permisos.png')});await persona.screenshot({path:path.join(process.env.ACCESS_SCREENSHOTS,'solo-landings.png')});}
     await persona.goto(BASE+'/#/embudo-whatsapp');await persona.getByRole('heading',{name:'Mis secciones',exact:true}).waitFor();check('UI enlace directo: el formulario prohibido no se monta',await persona.locator('.em-proyecto').count()===0);
-    await admin.setViewportSize({width:390,height:844});check('UI administración móvil: sin desborde de la página',await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth) && (await fila.locator('td').first().boundingBox()).width>240);
+    await admin.setViewportSize({width:390,height:844});
+    // El marco anima las columnas al cambiar el ancho: comprobar el diseño una vez terminada la transición.
+    await admin.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('.app')).gridTemplateColumns)<80);
+    const movil=await admin.evaluate(()=>({pagina:document.documentElement.scrollWidth,ventana:innerWidth,tarjeta:document.querySelector('.us-persona').getBoundingClientRect().width}));
+    check('UI administración móvil: sin desborde de la página',movil.pagina<=movil.ventana && movil.tarjeta>240,movil);
     if(process.env.ACCESS_SCREENSHOTS)await admin.screenshot({path:path.join(process.env.ACCESS_SCREENSHOTS,'permisos-movil.png')});
     const entrada=await browser.newPage();entrada.on('pageerror',e=>errores.push(e.message));await entrada.goto(BASE+'/entrar');check('UI acceso: botón Google junto al correo, sin errores',await entrada.getByRole('link',{name:'Continuar con Google'}).count()===1 && errores.length===0,errores);
     await pedir(`/api/acceso/usuarios/${idAna}`,{metodo:'PUT',json:{rol:'empleado',secciones:['productos']},galleta:dueno});

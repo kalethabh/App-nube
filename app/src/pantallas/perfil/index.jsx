@@ -8,9 +8,9 @@ import './perfil.css';
 
 const PASOS = [
   'Pega la dirección y la clave pública (anon) de tu Supabase de Kads y pulsa «Probar».',
-  'Descarga el SQL y córrelo en Supabase (SQL Editor → Run).',
-  'Opcional: activa Google en Supabase con la dirección de retorno que te muestra la app.',
-  '«Prender el ingreso» y entra tú primero: quedas de administrador.',
+  'Escribe el correo de Google del administrador, descarga el SQL y córrelo en Supabase (SQL Editor → Run).',
+  'Para el primer administrador, activa Google en Supabase con la dirección de retorno que te muestra la app.',
+  '«Prender el ingreso» y entra con Google usando el correo reservado.',
 ];
 
 export default function Perfil() {
