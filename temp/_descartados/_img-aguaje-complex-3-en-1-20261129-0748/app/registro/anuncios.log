@@ -1,0 +1,31 @@
+
+=== 2026-11-29T12:54:42.084Z  node produccion/generar-imagen-ads.js temp/_img-aguaje-complex-3-en-1-20261129-0748 --motor flow --concurrencia 1
+
+=== Anuncios de imagen — _img-aguaje-complex-3-en-1-20261129-0748 ===
+
+  Modelo: Nano Banana Pro en Google Flow, con tu cuenta (sin costo por imagen)
+  Hasta 1 a la vez; sale tras 20 s sin trabajo.
+
+  !!  FLOW_SIN_SESION Cierra la ventana de Chrome donde iniciaste sesión en Google Flow: la app la necesita para hacer las imágenes.
+  !!  FLOW_SIGUE_CHATGPT sigo con tu ChatGPT (sin costo) con lo que falta.
+  ..  V01_1x1: ChatGPT sigue haciendo la imagen (60 s)
+  ..  V01_1x1: ChatGPT sigue haciendo la imagen (120 s)
+  OK  V01_1x1 — 0 cr
+  ..  V02_1x1: ChatGPT sigue haciendo la imagen (60 s)
+  ..  V02_1x1: ChatGPT sigue haciendo la imagen (120 s)
+  OK  V02_1x1 — 0 cr
+  ..  V03_1x1: ChatGPT sigue haciendo la imagen (60 s)
+  ..  V03_1x1: ChatGPT sigue haciendo la imagen (120 s)
+  OK  V03_1x1 — 0 cr
+  ..  V04_1x1: ChatGPT sigue haciendo la imagen (60 s)
+  ..  V04_1x1: ChatGPT sigue haciendo la imagen (120 s)
+  OK  V04_1x1 — 0 cr
+  ..  V05_1x1: ChatGPT sigue haciendo la imagen (60 s)
+  ..  V05_1x1: ChatGPT sigue haciendo la imagen (120 s)
+  OK  V05_1x1 — 0 cr
+
+  Listo en 655 s: 5 listas, 0 sin imagen, 0 ya estaban.
+  Gasto real: 0 creditos = US$0.00
+
+
+--- termino con codigo 0 en 655 s
