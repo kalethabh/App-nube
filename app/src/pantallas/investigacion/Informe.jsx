@@ -17,6 +17,7 @@ import { Documento } from './Documento.jsx';
 import { MercadoApp } from './MercadoApp.jsx';
 import { Competencia } from './Competencia.jsx';
 import { TextosAnuncios } from './TextosAnuncios.jsx';
+import { ChatInvestigacion } from './ChatInvestigacion.jsx';
 
 // ---------------------------------------------------------------- el texto, con lo resaltado marcado
 
@@ -801,6 +802,8 @@ export default function PantallaInforme({ params }) {
             <Competencia id={id} pais={inv.pais || 'Colombia'} T={T} />
           </div>
         </div>
+        {/* (2026-11-29e) el chat de titulares, fuera de inv-cuerpo (no se resalta ni se imprime) */}
+        <ChatInvestigacion id={id} nombre={producto?.nombre || ''} />
         {flotante ? (
           <button type="button" className="inv-flotante" style={{ left: flotante.x, top: flotante.y }} onMouseDown={(e) => e.preventDefault()} onClick={resaltar}>
             <Highlighter size={14} strokeWidth={2.4} aria-hidden="true" /> Resaltar
