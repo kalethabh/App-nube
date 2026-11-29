@@ -440,7 +440,233 @@
         ], "pie": "" },
         { "tipo": "guia-visual" }
       ]
+    },
+    {
+      "titulo": "Conceptos para Meta (Andromeda)",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "15.1 Lo que cambió" },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Lo que cambió", "texto": "", "items": [
+          "**El creativo es la segmentación.** Segmentación amplia (mujeres, Colombia, 19 a 50) y que el anuncio filtre: quién aparece, qué dice y qué problema muestra le dicen a Meta a quién mostrarlo.",
+          "**Diversidad real.** De 6 a 10 conceptos distintos por conjunto, no variaciones de un ganador: cambiar color, texto o hook es el mismo anuncio para Andromeda.",
+          "**Señal de compra real.** En contra entrega, reporta la compra cuando el pedido se confirma en WhatsApp y, si puedes, cuando se entrega; no solo el mensaje."
+        ], "pie": "" },
+        { "tipo": "subtitulo", "texto": "15.2 Facetas del cliente" },
+        { "tipo": "tabla", "columnas": ["Persona base", "Faceta", "Dolor en sus palabras", "Escenario visual"], "filas": [
+          ["Leidy Johana", "La que se arregla para la novena", "Me probé el jean y otra vez colgado atrás", "Cuarto en Medellín, espejo de cuerpo entero, ropa sobre la cama, luces de diciembre"],
+          ["Leidy Johana", "La de las fotos de la playa", "En las fotos siempre me hago detrás de mis primas", "Paseo familiar a Coveñas o Santa Marta, celular con la foto"],
+          ["Leidy Johana", "La que ya probó de todo", "Ya compré pastillas por Instagram y nada, o me hincharon", "Cajón con frascos viejos, chat de WhatsApp"],
+          ["Leidy Johana", "La que le tiene miedo al quirófano", "Me quiero operar pero me da miedo y no tengo la plata", "Noche en la cama viendo noticias en el celular"],
+          ["Natalia", "La del gimnasio que bajó de peso", "Bajé de peso y lo primero que se me fue fue la cola", "Gimnasio de barrio a las 6 a.m., leggings, espejo"],
+          ["Natalia", "La de los domingos de compras", "Me pruebo ropa y nada me queda como en la modelo", "Probador de un centro comercial en Barranquilla"],
+          ["Sandra Milena", "La mamá trabajadora apagada", "Me levanto más cansada de lo que me acuesto", "Cocina a las 6 a.m., lonchera de los hijos, TransMilenio"],
+          ["Sandra Milena", "La esposa sin ganas", "No es falta de amor, es que no me dan ganas", "Noche en la habitación, él dormido, ella con el celular"],
+          ["Yuli", "La mamá después de la lactancia", "El bebé se llevó hasta mi busto y mi energía", "Sala con juguetes, hora de la siesta del bebé"]
+        ], "nota": "Las facetas reales se confirman con los chats de WhatsApp de las asesoras: exporta 100 chats cerrados como venta y clasifica para quién compraba, qué frase usó y qué objeción puso. Salen de 4 a 7 facetas.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.3 Momentos y contexto" },
+        { "tipo": "tabla", "columnas": ["Momento", "Cómo está la persona", "Mensaje que conecta", "Formato"], "filas": [
+          ["Madrugada antes de salir (5 a 7 a.m.)", "Cansada, arreglándose, el jean no le queda", "Energía para tu día y ropa que te luce", "UGC selfie en el espejo, estática de semanas"],
+          ["Almuerzo", "Pausa en el trabajo, scroll rápido", "3 plantas en 1 cápsula, fácil", "Imagen estática, demostración corta"],
+          ["Noche (scroll largo)", "Sola, comparándose, pensando en operarse o en su pareja", "Historias emocionales: «yo era la flaquita»", "Historia narrada, testimonio, realista con narrador"],
+          ["Quincena (15 y 30)", "Con plata, con ganas de darse un gusto", "Tratamiento completo x3", "Imagen con combo, UGC unboxing"],
+          ["Mitad de mes", "Plata apretada", "Pídelo hoy y pagas cuando te llegue", "Estática de confianza, nosotros vs. ellos"],
+          ["Diciembre (ahora)", "Novenas, fiestas, fotos, vacaciones en la costa, estrenos", "Llega a las fotos sintiéndote más tú", "Historia con antes y después de ropa, sketch de comedia"],
+          ["Enero", "Propósitos, gimnasio nuevo", "Este año, constancia: 12 semanas", "Línea de tiempo, solo X vs. X + producto"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.4 Matriz de conceptos" },
+        { "tipo": "tabla", "columnas": ["#", "Faceta", "Problema", "Contexto", "Formato", "Hook"], "filas": [
+          ["1", "Leidy, la que se arregla para la novena", "Síntoma visible: el jean colgado", "Cuarto, antes de la novena", "UGC selfie", "Me probé el jean pa’ la novena y otra vez colgado atrás"],
+          ["2", "Leidy, la de las fotos de la playa", "Consecuencia social: se esconde en las fotos", "Vacaciones en la costa, diciembre", "Historia con antes y después (imagen)", "En las fotos de la playa siempre me escondía detrás de mis primas"],
+          ["3", "Natalia, la del gimnasio", "Frustración: bajó de peso y perdió figura", "Gimnasio a las 6 a.m.", "Testimonio", "Bajé de peso y lo primero que se me fue fue la cola"],
+          ["4", "Sandra Milena, mamá apagada", "No tiene tiempo ni energía", "Cocina a las 6 a.m.", "Realista con narrador", "A los 42 me levantaba más cansada de lo que me acostaba"],
+          ["5", "Sandra Milena, esposa sin ganas", "Consecuencia en pareja", "Noche, él dormido", "Historia narrada", "No era falta de amor, era que no me daban ganas"],
+          ["6", "Leidy, miedo al quirófano", "Miedo a futuro: cirugía cara y riesgosa", "Noche viendo noticias", "Pregunta y revelación (imagen)", "¿Operarte es la única forma de tener curvas?"],
+          ["7", "Leidy, la que ya probó de todo", "Frustración con lo que ya probó", "Mitad de mes, plata apretada", "No compres esto si… (imagen)", "No compres esto si buscas un milagro en 8 días"],
+          ["8", "Yuli, mamá después de la lactancia", "Síntoma visible y cansancio", "Siesta del bebé", "Sketch de comedia", "Mi bebé se llevó todo: hasta mi busto y mis ganas"]
+        ], "nota": "Probar primero: el 1 (el dolor más masivo y el momento de diciembre), el 6 (el miedo a operarse, que no usa nadie en la categoría) y el 4 (abre a mujeres de 35 a 50 con energía, un público menos saturado).", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.5 Estructura y señal" },
+        { "tipo": "ficha", "filas": [
+          ["Estructura", "Pocas campañas y pocos conjuntos; segmentación amplia por país (Colombia), mujeres de 19 a 50; 6 a 10 conceptos por conjunto; escala el conjunto que funciona en vez de duplicarlo"],
+          ["Leer el gasto", "Si Meta no le invierte a un anuncio, es un veredicto: no apagues el que gasta ni saques el olvidado a otro conjunto. Mira a qué faceta y momento le habla el que se lleva más del 50 % del gasto y crea conceptos vecinos"],
+          ["Señal", "Envía a Meta la compra cuando el pedido se confirma en WhatsApp, con la API de Conversiones, e idealmente marca los entregados. En la landing, píxel + API de Conversiones con el pedido confirmado"],
+          ["Qué medir por anuncio", "% de confirmación y % de entrega, no solo el costo por mensaje. Un anuncio de «curvas» puede traer muchos mensajes de curiosas y pocas entregas"]
+        ], "nota": "" },
+        { "tipo": "subtitulo", "texto": "15.6 Prompt con contexto para la IA" },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Plantilla llena", "texto": "Actúa como copywriter de respuesta directa para Colombia. Vendo por Meta Ads con cierre por WhatsApp y pago contra entrega. Producto: Vitalabh Aguaje Complex 3 en 1, suplemento dietario de 60 cápsulas con aguaje 200 mg, fenogreco 400 mg y maca negra 200 mg. Faceta: [Leidy Johana, 26 años, Medellín, la flaquita a la que nada le luce, se arregla para la novena]. Frases reales de clientas: «me probé el jean y otra vez colgado atrás», «en las fotos me escondo», «como de todo y no subo donde quiero», «ya compré pastillas por Instagram y nada», «me quiero operar pero me da miedo», «¿tiene Invima?», «¿pago cuando me llegue?». Momento: [noche de diciembre, antes de la novena]. Objeción principal: «eso no sirve, son pastillas de redes». Formato: [UGC selfie de 30 segundos]. Reglas: lenguaje natural colombiano, sin promesas de cura ni de centímetros, beneficios como experiencia («muchas mujeres notan…»), nada de antes y después de partes del cuerpo, menciona el pago contra entrega, cierre con llamado a WhatsApp. Entrega: 3 hooks + guion + texto principal.", "items": [], "pie": "Las frases están parafraseadas de lo investigado: reemplázalas por las de tus chats de WhatsApp." },
+        { "tipo": "caja", "estilo": "cuidado", "titulo": "Cuidado", "texto": "Los conceptos hablan de bienestar, rutina y experiencia: cómo se siente ella, su energía, sus ganas y cómo le luce la ropa. Nunca de aumentar glúteos o busto, de tratar hormonas o la menopausia, ni de resultados garantizados. Además del riesgo legal con el INVIMA, Meta rechaza o limita los anuncios con promesas de cuerpo, antes y después de partes del cuerpo o textos que hacen sentir mal por la figura.", "items": [], "pie": "" }
+      ]
     }
   ],
-  "fuentes": []
+  "guia": {
+    "mensajes": [
+      {
+        "seccion": "Hero · Producto e ingredientes",
+        "titulo": "Siéntete con más curvas, energía y ganas en 12 semanas, sin quirófano",
+        "subtitulo": "Aguaje, fenogreco y maca negra en una sola cápsula al día",
+        "franja": { "beneficio": "Más curvas, energía y ganas", "tiempo": "12 semanas", "deseo": "Sentirte mujer sin quirófano" },
+        "objetivo": "Mostrar qué es, para quién es y por qué vale la pena: la fórmula 3 en 1 para la mujer que quiere sentirse con curvas sin operarse.",
+        "elementos": [
+          { "titulo": "Título principal", "texto": "Siéntete con más curvas, energía y ganas en 12 semanas, sin quirófano" },
+          { "titulo": "Subtítulo", "texto": "Aguaje, fenogreco y maca negra en una sola cápsula al día" },
+          { "titulo": "Avatar del producto", "texto": "Mujer colombiana de 26 años, delgada, sonriendo frente al espejo con un jean que le luce" },
+          { "titulo": "Producto + validación", "texto": "[calificación] · [N] clientas (solo con datos reales)" },
+          { "titulo": "Ingredientes", "texto": "Aguaje 200 mg: la fruta amazónica de las curvas · Fenogreco 400 mg: más ganas · Maca negra 200 mg: más energía" },
+          { "titulo": "4 sellos", "texto": "3 en 1 · 60 cápsulas · Pagas al recibir · Registro INVIMA (si está confirmado)" }
+        ],
+        "maqueta": {
+          "foto": "Mujer colombiana de 26 años, delgada, sonriendo frente al espejo con un jean que le luce",
+          "validacion": "[calificación] · [N] clientas",
+          "ingredientes": ["Aguaje 200 mg", "Fenogreco 400 mg", "Maca negra 200 mg"],
+          "sellos": ["3 en 1", "60 cápsulas", "Pagas al recibir", "Registro INVIMA"],
+          "oferta": "Tratamiento completo x3 $[precio]"
+        }
+      },
+      {
+        "seccion": "Punto de dolor",
+        "titulo": "¿Te pones el jean para salir y atrás te queda colgado?",
+        "subtitulo": "No eres tú: tu cuerpo necesita constancia y un apoyo natural",
+        "franja": { "beneficio": "Ropa que te luce", "tiempo": "8 a 12 semanas", "deseo": "Verte con forma" },
+        "objetivo": "Que se reconozca en el problema y vea que hay una salida natural.",
+        "elementos": [
+          { "titulo": "Título", "texto": "¿Te pones el jean para salir y atrás te queda colgado?" },
+          { "titulo": "Subtítulo", "texto": "No eres tú: tu cuerpo necesita constancia y un apoyo natural" },
+          { "titulo": "Imagen del dolor", "texto": "Mujer delgada de espaldas en un probador, jalándose el jean que le queda flojo atrás, cara de frustración" },
+          { "titulo": "Título secundario", "texto": "3 plantas que te ayudan a sentirte más mujer" },
+          { "titulo": "Mensaje descriptivo", "texto": "Aguaje Complex 3 en 1 junta aguaje, fenogreco y maca negra. Tómalo a diario con buena comida y ejercicio: muchas mujeres sienten que la ropa les luce distinto entre la semana 8 y la 12." },
+          { "titulo": "Producto grande", "texto": "Frasco de Aguaje Complex 3 en 1 al centro" },
+          { "titulo": "4 sellos", "texto": "3 en 1 · 100 % plantas · Pagas al recibir · Registro INVIMA" }
+        ],
+        "maqueta": {
+          "foto": "Mujer delgada de espaldas en un probador, jalándose el jean que le queda flojo atrás",
+          "titulo2": "3 plantas que te ayudan a sentirte más mujer",
+          "descripcion": "Aguaje, fenogreco y maca negra a diario, con buena comida y ejercicio: muchas mujeres sienten que la ropa les luce distinto entre la semana 8 y la 12.",
+          "sellos": ["3 en 1", "100 % plantas", "Pagas al recibir", "Registro INVIMA"]
+        }
+      },
+      {
+        "seccion": "Beneficios",
+        "titulo": "Siéntete más mujer en 12 semanas",
+        "subtitulo": "Aguaje, fenogreco y maca negra para tus curvas, tu energía y tus ganas",
+        "franja": { "beneficio": "Curvas, energía y deseo", "tiempo": "12 semanas", "deseo": "Sentirte más mujer" },
+        "objetivo": "Mostrar lo que cambia en su vida: cómo se ve, cómo se siente y con qué ganas vive.",
+        "elementos": [
+          { "titulo": "Título", "texto": "Siéntete más mujer en 12 semanas" },
+          { "titulo": "Subtítulo", "texto": "Aguaje, fenogreco y maca negra para tus curvas, tu energía y tus ganas" },
+          { "titulo": "Cinco beneficios", "texto": "1 Más curvas · 2 Más energía · 3 Más deseo · 4 Ropa que luce · 5 100 % plantas" },
+          { "titulo": "Imágenes de beneficios", "texto": "Jean que luce, mujer entrenando con energía, pareja abrazada, vestido de fiesta, las 3 plantas" },
+          { "titulo": "Producto central", "texto": "Frasco al centro, unido a los 5 beneficios" },
+          { "titulo": "4 sellos", "texto": "3 en 1 · 60 cápsulas · Pagas al recibir · Registro INVIMA" }
+        ],
+        "maqueta": {
+          "beneficios": [
+            { "titulo": "Más curvas", "frase": "Siente tu figura más llena con constancia" },
+            { "titulo": "Más energía", "frase": "Arranca el día con ánimo y ganas" },
+            { "titulo": "Más deseo", "frase": "Vuelve a sentirte con ganas" },
+            { "titulo": "Ropa que luce", "frase": "Jeans y vestidos que te quedan bien" },
+            { "titulo": "100 % plantas", "frase": "Aguaje, fenogreco y maca negra, nada más" }
+          ],
+          "sellos": ["3 en 1", "60 cápsulas", "Pagas al recibir", "Registro INVIMA"]
+        }
+      },
+      {
+        "seccion": "Modo de uso",
+        "titulo": "Solo [X] cápsulas con el desayuno para sentirte más mujer todo el día",
+        "subtitulo": "Tu ritual de 3 plantas en menos de 1 minuto",
+        "franja": { "beneficio": "Fácil y rápido", "tiempo": "Menos de 1 minuto", "deseo": "Constancia sin esfuerzo" },
+        "objetivo": "Explicar cómo tomarlo, sin dudas, y que la constancia es la clave.",
+        "elementos": [
+          { "titulo": "Título", "texto": "Solo [X] cápsulas con el desayuno para sentirte más mujer todo el día" },
+          { "titulo": "Subtítulo", "texto": "Tu ritual de 3 plantas en menos de 1 minuto" },
+          { "titulo": "Mensaje descriptivo", "texto": "Tómalo todos los días con el desayuno, acompáñalo con buena comida y ejercicio, y no te saltes días: los cambios que más buscas llegan entre la semana 8 y la 12." },
+          { "titulo": "Tres pasos", "texto": "1 Desayuna · 2 Toma [X] cápsulas con agua · 3 Repite a diario" },
+          { "titulo": "Producto grande", "texto": "Frasco de Aguaje Complex 3 en 1 con un vaso de agua" },
+          { "titulo": "4 sellos", "texto": "Fácil de tomar · Menos de 1 minuto · 3 en 1 · Pagas al recibir" }
+        ],
+        "maqueta": {
+          "descripcion": "Tómalo todos los días con el desayuno, con buena comida y ejercicio. Los cambios que más buscas llegan entre la semana 8 y la 12.",
+          "pasos": ["Desayuna", "Toma [X] cápsulas", "Repite a diario"],
+          "sellos": ["Fácil de tomar", "Menos de 1 minuto", "3 en 1", "Pagas al recibir"]
+        }
+      }
+    ]
+  },
+  "embudo": {
+    "hero": [
+      { "titulo": "Siéntete con más curvas, energía y ganas en 12 semanas, sin quirófano", "subtitulo": "Aguaje, fenogreco y maca negra en una sola cápsula al día", "elementos": ["3 en 1", "60 cápsulas", "Pagas al recibir", "Aguaje 200 mg", "Fenogreco 400 mg", "Maca negra 200 mg"], "etiqueta": "Opción 1 (recomendada)" },
+      { "titulo": "En 12 semanas, vuelve a mirarte al espejo y sentirte mujer", "subtitulo": "El ritual de 3 plantas para que la ropa te luzca y te sientas con ganas", "elementos": ["3 plantas en 1", "Pagas al recibir"], "etiqueta": "Opción 2 (más emocional)" },
+      { "titulo": "A los 40, vuelve a sentirte con energía y ganas en 8 semanas", "subtitulo": "Maca negra y fenogreco para tu ánimo, aguaje para sentirte más femenina", "elementos": ["Maca negra", "Fenogreco", "Aguaje", "Pagas al recibir"], "etiqueta": "Opción 3 (mujeres de 35 a 50)" },
+      { "titulo": "Más curvas y más ganas en 12 semanas", "subtitulo": "3 plantas, 1 ritual diario", "elementos": ["3 en 1", "Pagas al recibir"], "etiqueta": "Opción 4 (corta)" }
+    ],
+    "dolor": [
+      { "titulo": "¿Te pones el jean para salir y atrás te queda colgado?", "subtitulo": "No eres tú: tu cuerpo necesita constancia y un apoyo natural", "elementos": ["Los jeans te quedan colgados atrás", "Te da pena el vestido de baño", "En las fotos te ves plana", "Comes de todo y no subes donde quieres", "Vives cansada y sin ganas de entrenar", "No te dan ganas con tu pareja"], "etiqueta": "Opción 1 (recomendada)" },
+      { "titulo": "¿Te levantas cansada y sin ganas ni de entrenar?", "subtitulo": "La maca negra te acompaña desde las primeras 2 semanas", "elementos": [], "etiqueta": "Opción 2 (energía)" },
+      { "titulo": "¿Te sientes sin ganas y lejos de tu pareja?", "subtitulo": "El fenogreco te ayuda a sentirte con más deseo en 8 semanas", "elementos": [], "etiqueta": "Opción 3 (pareja)" },
+      { "titulo": "¿Comes de todo y no subes donde quieres?", "subtitulo": "Comer más no es la respuesta: constancia y 3 plantas sí", "elementos": [], "etiqueta": "Opción 4 (hábito)" },
+      { "titulo": "¿Te escondes en las fotos y evitas el vestido de baño?", "subtitulo": "Llega a diciembre sintiéndote más segura", "elementos": [], "etiqueta": "Opción 5 (vida diaria)" },
+      { "titulo": "Novenas, fiestas y playa… ¿y tú sin nada que te luzca?", "subtitulo": "Empieza hoy tu ritual y siéntete distinta en las fotos", "elementos": [], "etiqueta": "Opción 6 (diciembre)" },
+      { "titulo": "¿Ya probaste batidos y pastillas de redes y nada?", "subtitulo": "Aquí ves los 3 ingredientes y pagas solo al recibir", "elementos": [], "etiqueta": "Opción 7 (lo que ya probó)" }
+    ],
+    "beneficios": [
+      { "titulo": "Siéntete más mujer en 12 semanas", "subtitulo": "Aguaje, fenogreco y maca negra para tus curvas, tu energía y tus ganas", "elementos": ["Más curvas: siente tu figura más llena con constancia", "Más energía: arranca el día con ánimo y ganas", "Más deseo: vuelve a sentirte con ganas", "Ropa que luce: jeans y vestidos que te quedan bien", "100 % plantas: aguaje, fenogreco y maca negra"], "etiqueta": "Opción 1 (recomendada)" },
+      { "titulo": "3 plantas que te devuelven la confianza", "subtitulo": "Curvas, energía y ganas en un solo ritual diario", "elementos": ["Más curvas", "Más energía", "Más deseo", "Ropa que luce", "100 % plantas"], "etiqueta": "Opción 2" },
+      { "titulo": "Que la ropa te luzca y te sobren las ganas", "subtitulo": "Tu ritual 3 en 1 para sentirte más tú", "elementos": ["Más curvas", "Más energía", "Más deseo", "Ropa que luce", "100 % plantas"], "etiqueta": "Opción 3" }
+    ],
+    "ingredientes": [
+      { "titulo": "3 plantas, 1 cápsula: triple acción", "subtitulo": "Las cantidades a la vista, nada de mezclas secretas", "elementos": ["Aguaje 200 mg: la fruta amazónica, con vitaminas A y E", "Fenogreco 400 mg: la semilla de las ganas", "Maca negra 200 mg: la raíz andina de la energía"], "etiqueta": "Opción 1" },
+      { "titulo": "De la Amazonía y los Andes para ti", "subtitulo": "Aguaje, fenogreco y maca negra en tu ritual diario", "elementos": ["Aguaje 200 mg", "Fenogreco 400 mg", "Maca negra 200 mg"], "etiqueta": "Opción 2" }
+    ],
+    "uso": [
+      { "titulo": "Solo [X] cápsulas con el desayuno para sentirte más mujer todo el día", "subtitulo": "Tu ritual de 3 plantas en menos de 1 minuto", "elementos": ["Desayuna", "Toma [X] cápsulas con agua", "Repite a diario", "Acompáñalo con buena comida y ejercicio", "Para mayores de 18 años. No en embarazo ni lactancia"], "etiqueta": "Opción 1 (recomendada)" },
+      { "titulo": "Un vaso de agua, [X] cápsulas y listo: tu ritual diario", "subtitulo": "Fácil, rápido y sin excusas", "elementos": ["Desayuna", "Toma [X] cápsulas", "Repite a diario"], "etiqueta": "Opción 2" },
+      { "titulo": "1 vez al día, todos los días: así llegan los cambios", "subtitulo": "Los cambios que más buscas llegan entre la semana 8 y la 12", "elementos": ["Desayuna", "Toma [X] cápsulas", "No te saltes días"], "etiqueta": "Opción 3" }
+    ]
+  },
+  "anuncios_imagen": [
+    { "plantilla": "silueta-zonas", "concepto": 1, "faceta": "Leidy, la que se arregla para la novena", "angulo": "dolor", "contexto": "En el cuarto, antes de la novena", "textos": { "arriba": "Para la flaquita del grupo", "titular": "Bye bye *jean colgado*", "izquierda": ["Más forma atrás", "Ropa que luce", "Más energía"], "derecha": ["Más ganas", "100 % plantas"], "legal": "Suplemento dietario. Experiencias con uso constante, buena comida y ejercicio. Los resultados varían." } },
+    { "plantilla": "solo-vs-con", "concepto": 3, "faceta": "Natalia, la del gimnasio", "angulo": "mecanismo", "contexto": "Gimnasio a las 6 a.m.", "textos": { "sin": "Solo gimnasio", "con": "Gimnasio + Aguaje Complex", "titular": "Entrena y siente tus *curvas*", "subtitulo": "Aguaje, fenogreco y maca negra: el apoyo diario para tu esfuerzo. Muchas lo notan entre la semana 8 y la 12.", "boton": "Quiero el mío", "legal": "Suplemento dietario. No reemplaza tratamiento médico. Los resultados varían." } },
+    { "plantilla": "nosotros-vs-ellos", "concepto": 7, "faceta": "Leidy, la que ya probó de todo", "angulo": "objeción", "contexto": "Quincena", "textos": { "titular": "¿Cansada de pastillas que no hacen *nada*?", "subtitulo": "Mira la diferencia antes de comprar", "nuestro": "Aguaje Complex 3 en 1", "ellos": "Pastillas de redes", "nuestros": ["3 plantas con cantidades a la vista", "Aguaje, fenogreco y maca negra", "Pagas cuando te llega"], "suyos": ["Mezclas secretas", "Te hinchan y no hacen nada", "Pagas antes y rezas"], "legal": "Suplemento dietario. Los resultados varían. No consumir en embarazo ni lactancia." } },
+    { "plantilla": "no-compres", "concepto": 7, "faceta": "Leidy, la que ya probó de todo", "angulo": "objeción", "contexto": "Mitad de mes, plata apretada", "textos": { "titular": "No compres esto si buscas un milagro en 8 días", "texto": "…a menos que estés lista para tomarlo todos los días, comer bien y moverte. Así muchas sienten que la ropa les luce distinto entre la semana 8 y la 12. Y pagas cuando te llega.", "legal": "Suplemento dietario. Los resultados varían. No reemplaza tratamiento médico." } },
+    { "plantilla": "pregunta-revelacion", "concepto": 6, "faceta": "Leidy, miedo al quirófano", "angulo": "mecanismo", "contexto": "Noche viendo noticias en el celular", "textos": { "pregunta": "¿Operarte es la única forma de tener curvas?", "revelacion": "No es lo que crees", "cierre": "3 plantas, un ritual diario, sin quirófano", "legal": "Suplemento dietario. No reemplaza tratamiento médico. Los resultados varían." } },
+    { "plantilla": "historia", "concepto": 2, "faceta": "Leidy, la de las fotos de la playa", "angulo": "deseo", "contexto": "Vacaciones en la costa, diciembre", "textos": { "antes": "Escondida", "despues": "Al frente", "frase": "Toda la vida fui «la flaquita» de las fotos. Hasta que descubrí Aguaje Complex.", "remate": "Este diciembre salí al frente", "iconos": ["Aguaje amazónico", "Fenogreco", "Maca negra"], "legal": "Experiencia de uso con buena comida y ejercicio. Los resultados varían. Suplemento dietario." } },
+    { "plantilla": "zonas-semanas", "concepto": 4, "faceta": "Sandra Milena, mamá apagada", "angulo": "beneficio", "contexto": "Cocina a las 6 a.m.", "textos": { "titular": "Tu ánimo, semana a *semana*", "pasos": [ { "ingrediente": "Semana 2", "beneficio": "Más energía al despertar" }, { "ingrediente": "Semana 4", "beneficio": "Ánimo más tranquilo" }, { "ingrediente": "Semana 8", "beneficio": "Vuelven las ganas" } ], "legal": "Experiencias reportadas, no garantías. Suplemento dietario. No reemplaza tratamiento médico." } },
+    { "plantilla": "dos-mitades", "concepto": 5, "faceta": "Sandra Milena, esposa sin ganas", "angulo": "deseo", "contexto": "Noche, él dormido", "textos": { "titular": "De *apagada* a con ganas", "pildora": "Muchas lo notan en 8 semanas", "boton": "Pídelo por WhatsApp", "marca": "Vitalabh", "legal": "Suplemento dietario. Los resultados varían. No reemplaza tratamiento médico." } },
+    { "plantilla": "antes-despues-plazo", "concepto": 3, "faceta": "Natalia, la de los domingos de compras", "angulo": "beneficio", "contexto": "Probador de centro comercial, domingo", "textos": { "titular": "ROPA QUE TE LUCE", "plazo": "EN 12 SEMANAS", "marca": "Vitalabh Aguaje", "antes": "ANTES", "despues": "12 SEMANAS DESPUÉS", "legal": "Experiencia con uso diario, buena comida y ejercicio. Los resultados varían. Suplemento dietario." } },
+    { "plantilla": "beneficios-lados", "concepto": 8, "faceta": "Yuli, mamá después de la lactancia", "angulo": "beneficio", "contexto": "Siesta del bebé", "textos": { "titular": "Después del bebé,", "subtitulo": "vuelve a sentirte *tú*", "antes": "Antes", "despues": "Después", "males": ["Sin energía en el día", "Ropa que no luce", "Sin ganas", "Me siento menos mujer"], "bienes": ["Energía para el día", "Ropa que te luce", "Vuelven las ganas", "Te sientes más tú"], "sello": "Cambios en 8 a 12 semanas", "atributos": ["3 plantas en 1", "60 cápsulas", "Pagas al recibir"], "legal": "Solo después de terminar la lactancia. Suplemento dietario. Los resultados varían." } },
+    { "plantilla": "cuadricula-tiempo", "concepto": 1, "faceta": "Leidy, la que se arregla para el trabajo", "angulo": "beneficio", "contexto": "Mañana, arreglándose para el trabajo", "textos": { "titular": "Que el jean por fin te *luzca*", "etapas": ["Antes", "2 semanas", "8 semanas", "12 semanas"], "legal": "Experiencias con uso diario, buena comida y ejercicio. Los resultados varían. Suplemento dietario." } },
+    { "plantilla": "foto-iconos", "concepto": 4, "faceta": "Sandra Milena, mamá trabajadora", "angulo": "mecanismo", "contexto": "Almuerzo en la oficina", "textos": { "titular": "No solo curvas: también *energía*", "iconos": ["Aguaje: vitaminas A y E", "Fenogreco: más ganas", "Maca negra: más ánimo"], "nota": "3 plantas en 1 cápsula", "legal": "Suplemento dietario. No reemplaza tratamiento médico. Los resultados varían." } },
+    { "plantilla": "estado-vs-estado", "concepto": 2, "faceta": "Leidy, la que se arregla para la fiesta", "angulo": "dolor", "contexto": "Fiesta de empresa en diciembre", "textos": { "zona": "VESTIDO", "mal": "SIN GRACIA", "bien": "QUE TE LUCE", "sub_mal": "Me lo pongo y me veo plana", "sub_bien": "Me lo pongo y me siento mujer", "legal": "Experiencia con uso constante, buena comida y ejercicio. Los resultados varían." } }
+  ],
+  "fuentes": [
+    { "titulo": "INVIMA · Alerta 253-2025: aguaje y fenogreco Natural Medix sin registro", "url": "https://www.invima.gov.co/alertas-sanitarias/productos-promocionados-como-suplementos-dietarios-253-2025" },
+    { "titulo": "INVIMA · Resolución 3096 de 2007 sobre suplementos dietarios", "url": "https://normograma.invima.gov.co/compilacion/docs/resolucion_minproteccion_3096_2007.htm" },
+    { "titulo": "INVIMA · Alerta por productos promocionados como suplementos y potenciadores sexuales", "url": "https://www.invima.gov.co/alertas-sanitarias/productos-promocionados-como-suplementos-dietarios-y-potenciadores-sexuales" },
+    { "titulo": "Portafolio · Colombia registró casi medio millón de procedimientos estéticos (ISAPS)", "url": "https://www.portafolio.co/negocios/industrias/colombia-registro-casi-medio-millon-de-procedimientos-esteticos-en-2024-segun-isaps-633973" },
+    { "titulo": "Cambio · Procedimientos estéticos más realizados en Colombia", "url": "https://cambiocolombia.com/pais/articulo/2025/6/estos-son-los-procedimientos-esteticos-mas-realizados-en-colombia/" },
+    { "titulo": "RTVC · Colombia, destino de cirugías estéticas", "url": "https://www.rtvcnoticias.com/economia/colombia-el-tercer-destino-preferido-en-el-mundo-para-la-cirugias-esteticas" },
+    { "titulo": "El Tiempo · La vibazina y las pastillas para glúteos", "url": "https://www.eltiempo.com/salud/la-vibazina-sirve-para-aumentar-gluteos-750043" },
+    { "titulo": "Noticias Caracol · Pastillas que se venden por redes", "url": "https://www.noticiascaracol.com/salud/ojo-con-las-pastillas-para-bajar-de-peso-que-venden-por-redes-sociales-una-mala-experiencia-rg10" },
+    { "titulo": "Concytec (Alicia) · Actividad estrogénica del aguaje en ratas", "url": "https://alicia.concytec.gob.pe/vufind/Record/REVINMP_33589e079f634775499905a2eee8c5a2" },
+    { "titulo": "PubMed · Fenogreco y deseo en mujeres (Rao, 2015)", "url": "https://pubmed.ncbi.nlm.nih.gov/25914334/" },
+    { "titulo": "NCCIH · Fenogreco: seguridad", "url": "https://nccih.nih.gov/health/fenugreek" },
+    { "titulo": "MSK · Fenogreco: interacciones", "url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/fenugreek" },
+    { "titulo": "Drugs.com · Fenogreco", "url": "https://drugs.com/npp/fenugreek.html" },
+    { "titulo": "MSK · Maca", "url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/maca" },
+    { "titulo": "Tua Saúde · Maca: contraindicaciones", "url": "https://www.tuasaude.com/es/maca-peruana/" },
+    { "titulo": "El Cronista · Aguaje: qué es y por qué es popular", "url": "https://www.cronista.com/colombia/salud-nutricion/aguaje-que-es-para-que-sirve-y-por-que-esta-fruta-de-la-amazonia-cada-vez-es-mas-popular/" },
+    { "titulo": "El País (Cali) · Qué efecto tiene el aguaje en las mujeres", "url": "https://www.elpais.com.co/salud/que-efecto-tiene-el-aguaje-en-las-mujeres-2815.html" },
+    { "titulo": "Éxito · Aguaje + Fenogreco Fitovit", "url": "https://www.exito.com/aguaje-fenogreco-fitovit-x-60-masticables-sabor-vainilla-invima-105017934-mp/p" },
+    { "titulo": "Éxito · Aguaje con fenogreco, magnesio y vitamina E", "url": "https://www.exito.com/aguaje-con-fenogreco-magnesio-y-vitamina-e-invima-105015247-mp/p" },
+    { "titulo": "Falabella · Aguaje, maca y fenogreco Siempre Bella", "url": "https://www.falabella.com.co/falabella-co/product/141168119/Aguaje-Maca-Y-Fenogreco-Siempre-Bella/141168120" },
+    { "titulo": "Falabella · Aguaje Power Puro x3", "url": "https://www.falabella.com.co/falabella-co/product/142823565/Aguaje-Power-Puro-con-Invima-x3/142823566" },
+    { "titulo": "Farmatodo · Fenogreco, colágeno, aguaje y resveratrol", "url": "https://www.farmatodo.com.co/producto/500030169-fenogreco-con-colageno--aguaje-y-resveratrol--1000-ml--natural-health-liquido-x-1000ml" },
+    { "titulo": "Encarguelo · Mother Nature Aguaje Curves importado", "url": "https://encarguelo.com/producto/B015VXZN02/capsulas-aguaje-curves-de-mother-nature-para-mujeres-1000mg-120ct-fruta-de-aguaje-natural-y-sostenible-de-peru-para-la-salud-femenina-equilibrio-hormonal-mejora-de-curvas-vegano-no-ogm-y-sin-gluten" },
+    { "titulo": "ShopSavvy · Resumen de reseñas de Mother Nature Aguaje Curves", "url": "https://shopsavvy.com/reviews-tldr/\"mother-nature-aguaje-curves-capsules\"" },
+    { "titulo": "Desertcart · Reseñas de cápsulas de aguaje", "url": "https://www.desertcart.com.cy/products/542867422" },
+    { "titulo": "eBay · Reseña de cápsulas de aguaje con fenogreco", "url": "https://ebay.com/itm/284186578030" },
+    { "titulo": "HealthTap · ¿El fenogreco agranda el busto?", "url": "https://www.healthtap.com/questions/631932-do-fenugreek-pills-really-work-for-breast-growth/" },
+    { "titulo": "Dr. Weil · Hierbas y aumento de busto", "url": "https://drweil.com/?p=105928" },
+    { "titulo": "Mercado Libre México · Cápsulas para busto y glúteos", "url": "https://listado.mercadolibre.com.mx/capsulas-para-aumentar-busto-y-gluteos" },
+    { "titulo": "CCCE · Informe de cierre del comercio electrónico 2025", "url": "https://ccce.org.co/wp-content/uploads/2017/06/V2-1-PUBLICO-INFORME-DE-CIERRE-2025.pdf" },
+    { "titulo": "Portafolio · El comercio social gana terreno en Colombia", "url": "https://www.portafolio.co/tecnologia/el-comercio-social-gana-terreno-en-colombia-65-de-los-consumidores-ya-compra-directamente-por-redes-sociales-498188" }
+  ],
+  "nota_fuentes": "Reddit no devolvió hilos sobre aguaje y algunas tiendas no dejaron ver sus reseñas; las opiniones de clientas están parafraseadas. No encontramos página oficial de Vitalabh: confirma la ficha técnica con el proveedor."
 }

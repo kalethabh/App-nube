@@ -1,7 +1,7 @@
 {
   "id": "c1f8e1e5-2748-48aa-979f-247b34740fab",
   "uuid": "c1f8e1e5-2748-48aa-979f-247b34740fab",
-  "estado": "investigando",
+  "estado": "lista",
   "pais": null,
   "progreso": [
     "Claude está investigando tu mercado",
@@ -12,5 +12,11 @@
   "intentos": 1,
   "inicio": "2026-11-29T14:07:05.002Z",
   "error": null,
-  "actualizado": "2026-11-29T14:09:01.811Z"
+  "fin": "2026-11-29T14:14:32.581Z",
+  "medida": {
+    "turnos": 28,
+    "duracionMs": 447550,
+    "motor": "claude"
+  },
+  "actualizado": "2026-11-29T14:14:32.582Z"
 }
