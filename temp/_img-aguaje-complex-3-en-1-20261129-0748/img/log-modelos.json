@@ -1,6 +1,6 @@
 {
-  "generado": "2026-11-29T12:58:49.056Z",
-  "segundos": 247,
+  "generado": "2026-11-29T13:00:49.338Z",
+  "segundos": 367,
   "imagenes": [
     {
       "id": "V01_1x1",
@@ -21,6 +21,16 @@
       "referencias": 2,
       "creditos": 0,
       "taskId": "01a22761-2b98-7942-b181-8202bd74a39a"
+    },
+    {
+      "id": "V03_1x1",
+      "archivo": "V03_1x1.png",
+      "modelo": "gpt-image (ChatGPT)",
+      "respaldo": false,
+      "intentos": 1,
+      "referencias": 2,
+      "creditos": 0,
+      "taskId": "01a22763-0058-7210-9db2-1314a1d3f84c"
     }
   ]
 }

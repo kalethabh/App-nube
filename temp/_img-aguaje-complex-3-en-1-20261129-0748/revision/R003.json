@@ -1,0 +1,22 @@
+{
+  "revisadas": [
+    {
+      "pieza": "V03_1x1",
+      "ok": false,
+      "problemas": [
+        "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo.",
+        "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta."
+      ],
+      "correccion_en": "Make the smartphone with the before/month 3 split photo much larger: it should fill the whole lower left area (7%-44% of width, 45%-84% of height), so both photos of the woman and her jeans read clearly at phone size; shrink the dumbbell, shaker and girdle to fit above it. In the bottom strip, add the treatment offer plate between 'Pagas al recibir' and the INVIMA plate, using the exact offer text of this batch, without covering the phone. Keep all texts exactly as they are: 'SENTADILLAS, BATIDOS Y FAJAS NO ALCANZARON', 'Pagas al recibir', 'REGISTRO INVIMA RSA-0030271-2024'.",
+      "puntajes": {
+        "estructura": 9,
+        "dolor_visual": 7,
+        "titular": 8,
+        "texto_limpio": 9,
+        "frasco_fiel": 9,
+        "oferta_confianza": 7,
+        "diferencia_real": 9
+      }
+    }
+  ]
+}

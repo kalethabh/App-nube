@@ -2,7 +2,7 @@
   "version": 1,
   "siguiente": {
     "E": 3,
-    "R": 3,
+    "R": 4,
     "A": 1,
     "T": 3
   },
@@ -51,6 +51,20 @@
         {
           "pieza": "V02_1x1",
           "firma": "1920805-1795957129055",
+          "ronda": 1
+        }
+      ],
+      "empezada": true
+    },
+    "R003": {
+      "tipo": "revision",
+      "uuid": "93138b79-4001-4338-ad59-cb14b662ed7a",
+      "estado": "hecha",
+      "formato": "1:1",
+      "piezas": [
+        {
+          "pieza": "V03_1x1",
+          "firma": "2538212-1795957249337",
           "ronda": 1
         }
       ],
@@ -149,24 +163,40 @@
     "V03_1x1": {
       "v": "V03",
       "formato": "1:1",
-      "fase": "pedida",
-      "resultado": null,
-      "version": 0,
-      "firma": null,
-      "orden": {
-        "id": "g",
-        "modo": "generar",
-        "version": 1,
-        "trabajo": "T001"
-      },
+      "fase": "final",
+      "resultado": "con-detalles",
+      "version": 1,
+      "firma": "2538212-1795957249337",
+      "orden": null,
       "intentosApi": 1,
       "ronda": 1,
       "reintentoAuto": "no",
-      "revision": null,
+      "revision": {
+        "tanda": "R003",
+        "ronda": 1,
+        "ok": false,
+        "problemas": [
+          "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo.",
+          "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta.",
+          "No llega a 8 en: Dolor visual (7), Oferta y confianza (7)."
+        ],
+        "firma": "2538212-1795957249337",
+        "correccion_en": "Make the smartphone with the before/month 3 split photo much larger: it should fill the whole lower left area (7%-44% of width, 45%-84% of height), so both photos of the woman and her jeans read clearly at phone size; shrink the dumbbell, shaker and girdle to fit above it. In the bottom strip, add the treatment offer plate between 'Pagas al recibir' and the INVIMA plate, using the exact offer text of this batch, without covering the phone. Keep all texts exactly as they are: 'SENTADILLAS, BATIDOS Y FAJAS NO ALCANZARON', 'Pagas al recibir', 'REGISTRO INVIMA RSA-0030271-2024'.",
+        "puntajes": {
+          "estructura": 9,
+          "dolor_visual": 7,
+          "titular": 8,
+          "texto_limpio": 9,
+          "frasco_fiel": 9,
+          "oferta_confianza": 7,
+          "diferencia_real": 9
+        }
+      },
       "motivo": null,
       "mensaje": null,
-      "desde": null,
-      "pedido": null
+      "desde": "2026-11-29T13:00:51.262Z",
+      "pedido": null,
+      "ultimaOrden": "g"
     },
     "V04_1x1": {
       "v": "V04",
@@ -181,7 +211,7 @@
         "version": 1,
         "trabajo": "T001"
       },
-      "intentosApi": 0,
+      "intentosApi": 1,
       "ronda": 1,
       "reintentoAuto": "no",
       "revision": null,
