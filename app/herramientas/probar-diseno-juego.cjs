@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const base = `http://127.0.0.1:${process.env.PUERTO_PANTALLAS || 4491}`;
-const rutas = ['/inicio', '/oficina', '/nuevo', '/estilos', '/imagenes', '/imagenes/nuevo', '/investigacion', '/productos', '/tablero', '/anuncios', '/editor', '/biblioteca', '/carpetas', '/landings', '/sep', '/shopify', '/saldo', '/aprendizajes', '/ajustes', '/ajustes?seccion=cuentas', '/usuarios'];
+const rutas = ['/inicio', '/oficina', '/nuevo', '/estilos', '/imagenes', '/imagenes/nuevo', '/investigacion', '/productos', '/tablero', '/anuncios', '/editor', '/biblioteca', '/carpetas', '/landings', '/sep', '/shopify', '/saldo', '/aprendizajes', '/ajustes', '/ajustes?seccion=cuentas', '/usuarios', '/perfil'];
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROME ? { executablePath: process.env.PLAYWRIGHT_CHROME } : {}) });
   const errores = [];

@@ -498,6 +498,11 @@ async function alMensaje(texto) {
       const n = Number((/(\d+)/.exec(ultimo) || [])[1]) || 10;
       entrega = { titulo: `${n} variaciones`, texto: Array.from({ length: n }, (_, k) => `${k + 1}. ${base} (versión ${k + 1})`).join('\n'), criterios: { interes: 9, claridad: 9, credibilidad: 8.5, valor: 9, conversacion: 8, narrativa: 8.5 } };
       respuesta = `Listo, aquí van las ${n} 👇`;
+    } else if (/anuncio/i.test(ultimo) && /sin ficha/i.test(ultimo) && /^(\S+) \| [^|\n]+ \| no \|/m.test(textoTarea)) {
+      // (2026-11-29a) un producto SIN ficha: la app la arma primero y después escribe el guion sola
+      const sinFicha = /^(\S+) \| [^|\n]+ \| no \|/m.exec(textoTarea)[1];
+      acciones.push({ tipo: 'crear-anuncio', productoId: sinFicha, estilo: 'claymation', cantidad: 1, duracion: null, respuestas: {}, idea: 'ángulo de prueba' });
+      respuesta = 'Va: primero armo la ficha de tu producto y después el guion de Claymation.';
     } else if (/anuncio/i.test(ultimo) && prod) {
       const n = Number((/(\d+)/.exec(ultimo) || [])[1]) || 1;
       acciones.push({ tipo: 'crear-anuncio', productoId: prod, estilo: 'claymation', cantidad: n, duracion: null, respuestas: {}, idea: 'ángulo de prueba' });

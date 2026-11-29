@@ -7,6 +7,7 @@ import { useEnProduccion } from '../datos/produccion.js';
 import { enlace } from '../datos/rutas.js';
 import { BotonActualizar } from './BotonActualizar.jsx';
 import { BotonTema } from './BotonTema.jsx';
+import { MenuCuenta } from './MenuCuenta.jsx';
 import { SaludPlataformas } from './SaludPlataformas.jsx';
 
 /**
@@ -69,6 +70,8 @@ export function BarraArriba({ migas = [], ocultarNuevo = false }) {
         <SaludPlataformas />
         <BotonTema />
         {tienePermiso(cuenta)?<BotonActualizar />:null}
+        {/* (2026-11-29a) tu cuenta, siempre a la vista: entrar, tu perfil, tu acceso de administrador y cerrar sesión */}
+        <MenuCuenta />
         {/* «Nuevo anuncio» vive una sola vez: en el menú (el botón lima de arriba) */}
       </div>
     </header>
