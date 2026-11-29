@@ -2,7 +2,7 @@
   "slug": "_img-aguaje-complex-3-en-1-20261129-0748",
   "familia": "imagen-ads",
   "estado": "corriendo",
-  "paso": "anuncios",
+  "paso": "informe",
   "pasos": [
     {
       "id": "preparar",
@@ -34,21 +34,23 @@
     {
       "id": "anuncios",
       "nombre": "Creando tus anuncios",
-      "estado": "corriendo",
+      "estado": "hecho",
       "intentos": 1,
       "inicio": "2026-11-29T12:54:42.076Z",
-      "detalle": "Creando 1 imagen · 4 de 5 listas"
+      "fin": "2026-11-29T13:05:36.989Z"
     },
     {
       "id": "informe",
       "nombre": "Armando tu informe",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "corriendo",
+      "intentos": 1,
+      "inicio": "2026-11-29T13:05:36.989Z",
+      "detalle": "El supervisor revisa lo que salió"
     }
   ],
   "rehechos": {},
   "modoPrueba": false,
   "creado": "2026-11-29T12:48:12.136Z",
   "aprobado": "2026-11-29T12:48:12.136Z",
-  "actualizado": "2026-11-29T13:03:22.038Z"
+  "actualizado": "2026-11-29T13:05:37.544Z"
 }

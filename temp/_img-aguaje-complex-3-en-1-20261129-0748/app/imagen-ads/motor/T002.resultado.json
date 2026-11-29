@@ -3,13 +3,19 @@
   "piezas": {
     "V05_1x1": {
       "orden": "g",
-      "estado": "generando",
+      "estado": "lista",
       "intentosApi": 1,
       "version": 1,
-      "intentoAbierto": true,
-      "taskId": null
+      "intentoAbierto": false,
+      "taskId": "01a22766-d130-77e2-90b0-bf6c17eeca2c",
+      "aspecto": "1:1",
+      "firma": "1730804-1795957516944",
+      "motivo": null,
+      "mensaje": null,
+      "creditos": 0,
+      "modeloReal": "gpt-image (ChatGPT)"
     }
   },
-  "actualizado": "2026-11-29T13:02:58.990Z",
-  "terminado": false
+  "actualizado": "2026-11-29T13:05:16.946Z",
+  "terminado": true
 }

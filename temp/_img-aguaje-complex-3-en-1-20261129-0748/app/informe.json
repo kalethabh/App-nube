@@ -1,0 +1,39 @@
+{
+  "tipo": "imagen-ads",
+  "fecha": "2026-11-29T13:05:36.990Z",
+  "variaciones": 5,
+  "archivos": 5,
+  "modoPrueba": false,
+  "revision": {
+    "aLaPrimera": 3,
+    "rehechasPorTi": [],
+    "arregladas": [],
+    "conDetalles": [
+      {
+        "pieza": "V03_1x1",
+        "problemas": [
+          "Dolor visual: el antes y después sale dentro de un celular pequeño en la esquina. Las dos fotos de ella se ven chiquitas y no se entienden en un segundo.",
+          "Oferta y confianza: están «Pagas al recibir» y el INVIMA, pero no aparece el bloque de la oferta.",
+          "No llega a 8 en: Dolor visual (7), Oferta y confianza (7)."
+        ]
+      },
+      {
+        "pieza": "V04_1x1",
+        "problemas": [
+          "Dolor visual: el resultado del mes 3 sale en un círculo muy pequeño y solo llega a la cadera. En el celular no se nota el cambio en glúteos y piernas.",
+          "No llega a 8 en: Dolor visual (7)."
+        ]
+      }
+    ],
+    "sinRevisar": [],
+    "sinImagen": [],
+    "sinPrompt": []
+  },
+  "costo": {
+    "creditos": 0,
+    "dolares": 0,
+    "piezas": 0,
+    "estimadas": 0,
+    "estimado": false
+  }
+}
