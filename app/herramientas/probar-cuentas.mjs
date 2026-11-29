@@ -35,6 +35,7 @@ const SECRETA = jwt({ role: 'service_role', iss: 'supabase' });
 const cuentas = new Map([
   ['dueno@x.co', { id: '11111111-1111-1111-1111-111111111111', clave: 'clave-dueno', nombre: 'Dueña' }],
   ['ana@x.co', { id: '22222222-2222-2222-2222-222222222222', clave: 'clave-ana', nombre: 'Ana' }],
+  ['luis@x.co', { id: '33333333-3333-3333-3333-333333333333', clave: 'clave-luis', nombre: 'Luis' }],
 ]);
 const kads = new Map();
 let sinSql = true;
@@ -188,6 +189,15 @@ async function principal() {
   const ana = r.galleta;
   r = await pedir('/api/acceso/yo', { galleta: ana });
   check('La segunda persona queda pendiente', r.datos?.rol === 'pendiente', r.datos);
+  // (2026-11-29b) su solicitud: la ve como «enviada» con el nombre del administrador, y se avisa UNA vez
+  r = await pedir('/', { accept: 'text/html', galleta: ana });
+  check('Pendiente: ve «Solicitud enviada… le llegó a Dueña» y puede revisar de nuevo', r.st === 403 && r.texto.includes('Solicitud enviada') && r.texto.includes('le llegó a Dueña') && r.texto.includes('Revisar de nuevo'), r.st);
+  r = await pedir('/api/productos', { galleta: ana });
+  check('…y la API dice lo mismo', r.st === 403 && r.datos?.solicitud === 'enviada' && /le llegó a Dueña/.test(r.datos.error || ''), r.datos);
+  await dormir(300);
+  const archivoSolicitudes = path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`, 'cuentas', 'solicitudes.json');
+  const sol = JSON.parse(fs.readFileSync(archivoSolicitudes, 'utf8'));
+  check('La solicitud de Ana se anotó una sola vez (y el nombre del administrador)', sol.admin === 'Dueña' && sol.avisadas.filter((x) => x.correo === 'ana@x.co').length === 1 && sol.avisadas.length === 1, sol);
   r = await pedir('/usuarios', { accept: 'text/html', galleta: dueno });
   check('La página vieja /usuarios lleva a la pantalla de la app', r.st === 302 && r.donde === '/#/usuarios', r);
   r = await pedir('/api/acceso/usuarios', { galleta: dueno });
@@ -197,6 +207,17 @@ async function principal() {
   check('La aprueba con dos secciones', r.st === 200, r);
   r = await pedir('/api/acceso/yo', { galleta: ana });
   check('Ana entra con esas secciones', r.datos?.rol === 'empleado' && r.datos.secciones?.join(',') === 'imagenes,landings', r.datos);
+  // rechazar a otra persona: ve «Solicitud no aprobada»
+  r = await pedir('/api/acceso/entrar', { json: { correo: 'luis@x.co', clave: 'clave-luis' } });
+  const luis = r.galleta;
+  await pedir('/api/acceso/yo', { galleta: luis });
+  r = await pedir('/api/acceso/usuarios', { galleta: dueno });
+  const idLuis = r.datos?.usuarios?.find((u) => u.correo === 'luis@x.co')?.id;
+  await pedir(`/api/acceso/usuarios/${idLuis}`, { metodo: 'PUT', galleta: dueno, json: { rol: 'rechazado', secciones: [] } });
+  r = await pedir('/', { accept: 'text/html', galleta: luis });
+  check('Rechazado: ve «Solicitud no aprobada» (sin «Revisar de nuevo»)', r.st === 403 && r.texto.includes('Solicitud no aprobada') && !r.texto.includes('Revisar de nuevo'), r.st);
+  const sol2 = JSON.parse(fs.readFileSync(archivoSolicitudes, 'utf8'));
+  check('Cada solicitud se avisó una vez (Ana y Luis), por más pedidos que hicieran', sol2.avisadas.length === 2, sol2.avisadas);
   r = await pedir('/api/cuentas', { metodo: 'DELETE', galleta: ana });
   check('Una persona que no es administradora no puede apagarlo', r.st === 403, r);
   r = await pedir('/api/cuentas/probar', { galleta: ana, json: { url: SUPA, anon: ANON } });

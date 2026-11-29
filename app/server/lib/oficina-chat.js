@@ -52,6 +52,13 @@ const guardarChat = (c) => {
 };
 // lo que ella escribe sola (el seguimiento) va marcado como aviso
 const decir = (c, texto, acciones = []) => c.mensajes.push({ id: crypto.randomBytes(5).toString('hex'), de: 'coordinadora', texto, acciones, aviso: true, fecha: ahora() });
+/** (2026-11-29b) Un aviso de la coordinadora desde otra parte de la app (p. ej. una solicitud de acceso, lib/solicitudes.js).
+ * Como todo lo que ella escribe, también llega a Telegram si está vinculado. */
+export function avisarEnChat(texto, acciones = []) {
+  const c = leerChat();
+  decir(c, texto, acciones);
+  guardarChat(c);
+}
 const dinero = (n) => `US$${(Math.round(Number(n) * 100) / 100).toFixed(2)}`;
 
 // ---------------------------------------------------------------- los archivos que le pasas

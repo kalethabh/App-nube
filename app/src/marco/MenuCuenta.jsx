@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LockOpen, LogOut, Settings, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { pedirNuevo, useDatos } from '../datos/api.js';
+import { useAvisos } from '../componentes/index.js';
 import { useCuenta } from '../datos/cuenta.js';
 
 export const NOMBRE_ROL = { owner: 'Administrador', socio: 'Socio', empleado: 'Empleado', pendiente: 'Pendiente', rechazado: 'Rechazado' };
@@ -27,8 +28,37 @@ export function MenuCuenta() {
   const boton = useRef(null);
   const activo = cuenta?.activo === true;
   const dueno = activo && cuenta.rol === 'owner';
-  const { datos: lista } = useDatos(`usuarios-lista-${dueno ? 1 : 0}`, () => (dueno ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 60000 });
-  const pendientes = (lista?.usuarios || []).filter((u) => u.rol === 'pendiente').length;
+  const { datos: lista } = useDatos(`usuarios-lista-${dueno ? 1 : 0}`, () => (dueno ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 30000 });
+  const pendientesLista = (lista?.usuarios || []).filter((u) => u.rol === 'pendiente');
+  const pendientes = pendientesLista.length;
+  const { aviso } = useAvisos();
+  // (2026-11-29b) cada solicitud NUEVA te avisa una vez (en este navegador): «Ana pidió acceso a Kads»
+  const idsPendientes = pendientesLista.map((u) => u.id).join(',');
+  useEffect(() => {
+    if (!dueno || !pendientesLista.length) return;
+    let vistas = [];
+    try {
+      vistas = JSON.parse(window.localStorage.getItem('kads:solicitudes-vistas') || '[]');
+    } catch {
+      vistas = [];
+    }
+    const nuevas = pendientesLista.filter((u) => !vistas.includes(u.id));
+    if (!nuevas.length) return;
+    const quien = (u) => u.nombre || u.correo;
+    aviso({
+      tipo: 'info',
+      titulo: nuevas.length === 1 ? `${quien(nuevas[0])} pidió acceso a Kads` : `${nuevas.length} personas pidieron acceso a Kads`,
+      texto: nuevas.length === 1 ? 'Revisa su solicitud y elige qué secciones puede usar.' : 'Revisa sus solicitudes y elige qué secciones pueden usar.',
+      accion: { etiqueta: 'Revisar', alHacer: () => { window.location.hash = '#/usuarios'; } },
+      duracion: 12000,
+    });
+    try {
+      window.localStorage.setItem('kads:solicitudes-vistas', JSON.stringify([...vistas, ...nuevas.map((u) => u.id)].slice(-300)));
+    } catch {
+      /* sin almacenamiento: puede repetirse */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dueno, idsPendientes]);
 
   useEffect(() => {
     if (!abierto) return undefined;
