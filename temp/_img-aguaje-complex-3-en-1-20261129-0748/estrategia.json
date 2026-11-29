@@ -1,0 +1,49 @@
+{
+  "resumen": "Cinco anuncios que le hablan a la mujer que ya hace sentadillas y no ve cambio en su jean, y que no quiere operarse. Un solo enemigo en todo el lote: la rutina sin apoyo. La promesa es directa y con tiempo: el cambio en el jean se empieza a notar desde la semana 4 y se completa en los 3 meses del tratamiento, y todos cierran con «Pagas al recibir» y el registro INVIMA.",
+  "paleta": [
+    { "hex": "#FDF1F6", "nombre": "Rosa nube (fondo)" },
+    { "hex": "#111111", "nombre": "Casi negro" },
+    { "hex": "#E6177F", "nombre": "Fucsia" },
+    { "hex": "#B0105E", "nombre": "Magenta" },
+    { "hex": "#0E0E10", "nombre": "Negro frasco" },
+    { "hex": "#E0242F", "nombre": "Rojo oferta" },
+    { "hex": "#D4A437", "nombre": "Dorado" },
+    { "hex": "#FFFFFF", "nombre": "Blanco" }
+  ],
+  "tipografia": "Una sola letra muy gruesa (tipo Montserrat Black). Los títulos van en mayúsculas casi negras y la frase clave va en una barra fucsia con letra blanca en cursiva.",
+  "estilo": "Anuncios limpios con fondo rosa muy claro, letra grande y el resultado grande. El frasco real, cerrado y con la etiqueta legible. Se rota el estilo: foto real, bodegón, foto casera, bodegón e ilustración.",
+  "beneficios": [
+    "Acompaña tu proceso de curvas en glúteos, piernas y caderas",
+    "Más energía y mejor ánimo para cumplirle a tu rutina",
+    "Fácil de cumplir: solo 2 cápsulas al día con tus comidas",
+    "Más seguridad al ponerte tu jean, sin agujas ni quirófano"
+  ],
+  "caracteristicas": [
+    "Triple acción: aguaje, fenogreco y maca negra",
+    "Con vitaminas A y E",
+    "60 cápsulas por frasco: cada frasco rinde un mes",
+    "Registro INVIMA RSA-0030271-2024"
+  ],
+  "deseo_central": "Verme con más curvas y sentirme segura con mi cuerpo, sin agujas, sin quirófano y sin arriesgar mi salud.",
+  "beneficio_principal": "Un apoyo natural y fácil, solo 2 cápsulas al día, que acompaña tu proceso de curvas junto con tu comida y tu rutina de pierna.",
+  "puntos_dolor": [
+    "Hago sentadillas hace meses y la cola sigue igual",
+    "Los jeans me quedan sueltos atrás y no me horman",
+    "Me da pavor una cirugía o que me inyecten algo raro",
+    "Ya compré pastillas, batidos y fajas y no vi nada",
+    "Me comparo con las de Instagram y me siento plana"
+  ],
+  "aprendido_de_tus_anuncios": [
+    "De tu anuncio que funciona (curvas en 21 días): título grande con el tiempo y el resultado en fotos grandes. Lo usé en V01, con el antes, la semana 4 y el mes 3.",
+    "Del anuncio ganador de los días 0, 7 y 21: el jean que empieza a llenarse como prueba que se entiende sin leer. Lo usé en V01 y V02.",
+    "Del anuncio ganador de la amiga flaquita: la frase en primera persona que cuenta lo que le dolía. La usé en V02, con su frase honesta.",
+    "De los ganadores con la oferta del tratamiento abajo: el bloque de 3 frascos para 3 meses. Va igual en V01, V02, V04 y V05."
+  ],
+  "decisiones": [
+    "No hay precio en el formulario, así que ningún anuncio muestra precios ni descuentos. Donde la estructura usaba precios (V04) o un porcentaje (V05), va «1 mes contra 3 meses» y el tratamiento completo.",
+    "La oferta va igual en todos: «Tratamiento completo: 3 frascos para 3 meses» y «Pagas al recibir». En la foto casera (V03) solo va «Pagas al recibir» con el sello, como pide el estilo casero.",
+    "En V01 las fotos de progreso son 3 (antes, semana 4 y mes 3) y no 4, porque el diseño limpio pide máximo 3 momentos y no hay un cambio real a las 24 horas.",
+    "En V02 la estructura traía porcentajes de clientas. No hay datos reales, así que en su lugar va la foto del antes y el después.",
+    "V05 usa la temporada de diciembre y Año Nuevo: empezar ya el plan de 3 meses. No inventa descuentos ni fechas límite."
+  ]
+}

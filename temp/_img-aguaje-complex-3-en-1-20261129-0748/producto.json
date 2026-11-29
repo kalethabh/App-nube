@@ -1,0 +1,47 @@
+{
+  "slug": "aguaje-complex-3-en-1",
+  "nombre": "AGUAJE COMPLEX 3 EN 1",
+  "analisis": "Suplemento dietario en cápsulas de la marca Vitalabh, con aguaje, fenogreco y maca negra más vitaminas A y E. Frasco negro mate de 60 cápsulas (un mes, 2 al día), tapa fucsia brillante y franja fucsia abajo. Se vende como tratamiento de 3 frascos (3 meses) para acompañar el proceso de curvas en glúteos, piernas y caderas, de forma natural y sin quirófano, con pago al recibir.",
+  "tipo_producto": "nutracéutico",
+  "descripcion_visual_en": "A matte black cylindrical plastic supplement bottle, about 1.6 times taller than wide, with straight vertical sides and no neck: a wide-mouth bottle whose glossy hot-pink/magenta screw cap is almost as wide as the body (about 90% of its width) and about one fifth of the total height, printed with a repeating small white 'VITALABH' wordmark pattern; not a slim bottle and not a squat jar. A solid hot-pink band wraps the bottom fifth of the bottle. The black label shows, from top to bottom: a small pink VITALABH emblem with the white word 'VITALABH'; a huge bold white condensed word 'AGUAJE'; the line 'COMPLEX 3 EN 1' with 'COMPLEX' in white and '3 EN 1' in pink-red; a thin hot-pink banner reading 'SUPLEMENTO ALIMENTICIO EN CÁPSULAS'; a small white line 'A base de Aguaje, Fenogreco y Maca Negra'; a bold italic hot-pink 'TRIPLE ACCIÓN' with a pink swoosh underline; three small black rounded boxes outlined in pink joined by white plus signs reading '200mg AGUAJE', '400mg FENOGRECO' and '200mg MACA NEGRA'; and at the bottom '60 CÁPSULAS | (0.5 g c/u Cont. Neto 30g)' in small white type. Matte finish, no rainbow, no prism light, no lens flare. The bottle is always closed with its cap on; no loose capsules, no pills anywhere. The label always reads the right way round, never mirrored.",
+  "foto_producto": "temp/_img-aguaje-complex-3-en-1-20261129-0748/entrada/producto.png",
+  "datos": {
+    "angulo_preferido": "",
+    "publico": "Mujeres colombianas que quieren glúteos y piernas más firmes y redondos de forma natural, sin ir al gym, ni dietas ni pagar cirugías costosas",
+    "precio": "",
+    "moneda": "",
+    "cta": "",
+    "pais": "Colombia",
+    "idioma": "es",
+    "adicional": ""
+  },
+  "identidad_visual": {
+    "color_palette": "One single light clean background for the whole batch: soft blush #FDF1F6. Headlines in near-black #111111. Brand fuchsia #E6177F for the rounded highlight bar behind the key phrase (white bold italic text inside), thin borders and pill buttons. Deep magenta #B0105E for secondary accents. Bottle black #0E0E10. Offer red #E0242F ONLY for offer marks (the red X, offer tags). Gold #D4A437 ONLY for prices or treatment numbers. White #FFFFFF for cards and the sanitary registration plate. No dark, purple or neon backgrounds, no patterns, no sparkles.",
+    "visual_style": "Clean, bold Colombian direct-response supplement ads built on proven Mayaverra structures: big readable type, the result shown big, the real closed black bottle with fuchsia cap always sharp and identical to the photo. Each variation keeps the rendering style of its structure (real phone photo, premium still life, flat illustration).",
+    "visual_atmosphere": "Warm, confident, everyday and believable; natural window light; never clinical, never glossy fake.",
+    "graphic_language": "Flat soft-blush background, rounded white cards with thin fuchsia borders, one fuchsia rounded highlight bar per headline, short big labels in dark pills, a white rounded INVIMA plate with a thin fuchsia border, and a bottom offer block with 'Pagas al recibir'. No outlines, glows, shadows, 3D, metallic or gradient lettering.",
+    "text_typography": "One single very heavy sans-serif (Montserrat Black look) for everything: headlines uppercase in #111111, the key phrase in white bold italic inside the fuchsia bar; secondary lines in the same family, Bold weight.",
+    "art_direction": "Same kit in every image: the same real closed bottle, the same palette and background, the same offer wording letter by letter ('Tratamiento completo: 3 frascos para 3 meses' + 'Pagas al recibir'), the same INVIMA plate and the same pill button where a button exists. One single enemy repeated across the batch: the routine without support (squats, shakes and girdles alone). Every person is an adult Colombian woman in jeans or leggings, shown facing the camera or three-quarters, never from behind; before/after moments are different days (pose, outfit, hairstyle, place and light change)."
+  },
+  "beneficios": [
+    "Acompaña tu proceso de curvas en glúteos, piernas y caderas",
+    "Más energía y mejor ánimo para cumplirle a tu rutina",
+    "Fácil de cumplir: solo 2 cápsulas al día con tus comidas",
+    "Más seguridad al ponerte tu jean, sin agujas ni quirófano"
+  ],
+  "caracteristicas": [
+    "Triple acción: aguaje 200 mg, fenogreco 400 mg y maca negra 200 mg",
+    "Con vitaminas A y E",
+    "60 cápsulas por frasco: 1 frasco rinde 1 mes",
+    "Registro INVIMA RSA-0030271-2024"
+  ],
+  "deseo_central": "Verse con más curvas y sentirse segura con su cuerpo, sin agujas, sin quirófano y sin arriesgar su salud.",
+  "beneficio_principal": "Un apoyo natural y fácil (2 cápsulas al día) que acompaña su proceso de curvas junto con su comida y su rutina de pierna.",
+  "puntos_dolor": [
+    "Hago sentadillas hace meses y la cola sigue igual",
+    "Los jeans me quedan sueltos atrás y no me horman",
+    "Me da pavor una cirugía o que me inyecten algo raro",
+    "Ya compré pastillas por internet y no vi nada",
+    "Me comparo con las de Instagram y me siento plana"
+  ]
+}
