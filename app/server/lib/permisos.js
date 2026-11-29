@@ -32,7 +32,7 @@ export function seccionesDeSolicitud(ruta,metodo='GET') {
  if(ruta.startsWith('/api/') && m[k])return [m[k]];
  if(ruta.startsWith('/archivos/')) {
   const media=ruta.replace('/archivos/miniatura/','/archivos/').split('/')[2];
-  return ({'imagen-ads':['imagenes'],'video-imagenes':['imagenes'],oficina:['oficina'],biblioteca:['biblioteca',...cualquierGenerador],referencia:['biblioteca',...cualquierGenerador],subida:cualquierGenerador,producto:['productos',...cualquierGenerador],productos:['productos',...cualquierGenerador],anuncio:['videos','anuncios','editor'],salida:['videos','anuncios','editor'],muestra:['videos'],cambio:['videos'],sketch:['videos'],funcionan:['aprendizajes','imagenes']})[media] || [];
+  return ({'investigacion-chat':['investigacion'],'imagen-ads':['imagenes'],'video-imagenes':['imagenes'],oficina:['oficina'],biblioteca:['biblioteca',...cualquierGenerador],referencia:['biblioteca',...cualquierGenerador],subida:cualquierGenerador,producto:['productos',...cualquierGenerador],productos:['productos',...cualquierGenerador],anuncio:['videos','anuncios','editor'],salida:['videos','anuncios','editor'],muestra:['videos'],cambio:['videos'],sketch:['videos'],funcionan:['aprendizajes','imagenes']})[media] || [];
  }
  return [];
 }

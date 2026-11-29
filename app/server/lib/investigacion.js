@@ -142,6 +142,17 @@ export function erroresAnuncios(inv) {
   return errores.slice(0, 10);
 }
 
+/** (2026-11-29e) Anota líneas («- fecha · producto · …») en los aprendizajes de textos (lo usa el chat de la investigación
+ * con «Me gusta» / «No me gusta, porque…»). */
+export function anotarAprendizajeTexto(lineas) {
+  const l = (Array.isArray(lineas) ? lineas : [lineas]).map((x) => String(x || '').replace(/[\r\n]+/g, ' ').trim()).filter(Boolean);
+  if (!l.length) return;
+  fs.mkdirSync(path.dirname(APRENDIZAJE_TEXTOS), { recursive: true });
+  if (!existe(APRENDIZAJE_TEXTOS)) fs.writeFileSync(APRENDIZAJE_TEXTOS, '# Cómo quiere el usuario los textos de los anuncios de imagen\n\nLo anota la app cada vez que el usuario corrige o califica un texto.\n\n');
+  fs.appendFileSync(APRENDIZAJE_TEXTOS, `${l.map((x) => (x.startsWith('- ') ? x : `- ${x}`)).join('\n')}\n`);
+  if (!process.env.ANUNCIOS_APRENDIZAJE_TEXTOS) pedirSincronizacion();
+}
+
 /** Lo último que corrigió el usuario en los textos (para la tarea de la IA): el texto del archivo, o ''. */
 export function aprendizajesDeTextos(max = 30) {
   try {

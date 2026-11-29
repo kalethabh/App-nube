@@ -2,6 +2,14 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-29e · Pregúntale a tu investigación: chat de titulares al final de la investigación de mercado
+
+- **Nuevo, al final de cada investigación de mercado** (debajo de la competencia): un chat para seguir preguntándole a tu investigación. Pídele **titulares** y te los da en tarjetas con **ángulo, título, subtítulo y contenido** para tus anuncios de Meta (5 por defecto, o los que pidas, hasta 15).
+- **Imágenes de referencia**: súbele anuncios que te gusten (clip, pegar o arrastrar) y te arma los titulares con la **misma estructura** para tu producto, sin copiar marcas. También acepta PDF, Word y texto.
+- La IA conoce tu investigación (lo que resaltaste primero), la de la competencia con sus ganchos validados, la ficha del producto, lo de venta y las reglas de titulares de la app (Mayaverra en 3 niveles, con tiempo). No inventa cifras, sellos ni testimonios.
+- Cada parte se copia con un toque; también «Copiar todo», «Copiar todas» y «Descargar .txt». **Me gusta / No me gusta, porque…** queda como aprendizaje y los próximos textos lo tienen en cuenta.
+- Dictado por voz, recuerda la conversación y «Empezar de nuevo» la borra. Usa tu IA (Claude o ChatGPT), sin costo extra.
+
 ## 2026-11-29d · Imágenes con tu cuenta de Gemini (Nano Banana Pro en Google Flow)
 
 - **Nuevo en Ajustes › Conexiones: «Gemini · Google Flow (Nano Banana)».** Las imágenes de tus **anuncios de imagen** y de tus **landings** se pueden hacer con **tu cuenta de Google**, sin costo por imagen y con un tope diario.
