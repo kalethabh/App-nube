@@ -13,7 +13,9 @@
     {
       "id": "protagonista_antes",
       "tipo": "personaje",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "prompt": "Vertical 9:16. Pixar-Disney style 3D animated character reference: Valentina, an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings. Use the first reference image ONLY for her face, hair, skin and clothes, never for her body. Her body is very slim and straight: narrow hips the same width as her waist, a flat seat, thin straight thighs, one straight flat vertical line from her lower back down to her legs. She wears a fitted black long-sleeve cropped top, loose light-wash blue mom jeans one size too big at the back, with a baggy fold of extra denim below the seat and drooping back pockets, and white sneakers. Standing almost in profile, turned three-quarters away, her face looking at the camera over her shoulder with a shy, slightly sad expression, full body visible from head to feet so her silhouette reads clearly, soft warm cinematic lighting, expressive Pixar face with subsurface scattering, plain warm-toned soft wall background with subtle texture in the same render style. The image is full-bleed and fills the entire frame edge to edge: no picture frame, no wooden frame, no diorama box, no border, no inset panel, no vignette. No text, captions or watermarks.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs"
     },
     {
@@ -43,12 +45,14 @@
     {
       "n": 1,
       "tipo": "A",
-      "duracion": 3.0,
+      "duracion": 3.5,
       "linea": "Mi ex me dejó porque quería una mujer de dónde agarrarse.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie and gray sweatpants, a gray backpack strap over one shoulder, standing in a dim narrow apartment hallway at night with dark wooden doors and a small warm ceiling lamp behind him, looking back over his shoulder toward the camera with a cold, indifferent half-frown. Warm amber light from the ceiling lamp rims his shoulders and big arms, deep soft shadows, muted dark brown and amber palette. Medium shot from the waist up, eye level. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he slowly turns his head over his shoulder toward the camera, narrows his eyes with a cold indifferent look, then turns his face away.\nLighting: dim warm amber ceiling lamp behind him, deep soft shadows.",
-      "referencias": ["ex"],
+      "referencias": [
+        "ex"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el gancho: la mejor calidad para frenar el scroll"
     },
@@ -60,7 +64,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings. She has a curvy hourglass figure: a small waist, wide rounded hips about one and a half times wider than her waist, a fuller rounded lifted seat and thick full thighs. She wears a fitted red satin slip dress with thin straps and a modest neckline that hugs her curves, standing in front of a tall wooden oval standing mirror in her cozy bedroom at dusk, in three-quarter view with her face and front reflected in the mirror, smoothing the dress over her hips with both hands and smiling softly at her reflection. Warm orange lamplight from a bedside lamp on the right, soft shadows, satin sheen on the dress, warm muted amber palette. Medium-full shot from head to knees. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom, her whole silhouette stays in frame.\nMotion: she turns slightly side to side admiring her silhouette in the mirror, runs her hands down the satin over her hips and smiles at her reflection.\nLighting: warm orange bedside lamp glow, soft satin highlights.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el después del gancho: tiene que verse impecable"
     },
@@ -72,7 +78,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie and gray sweatpants, seen from behind standing in the open front doorway of her apartment at night with a gray backpack on his back, the dark petrol-blue painted door open beside him, a cool blue moonlit hallway outside, the blurred edge of a long dark braid in the left foreground. Cool blue night light from outside, warm amber spill from inside on his back and arms. Medium shot from the head to the knees. Cinematic lighting, expressive detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he stands in the doorway, shifts his weight and tightens the backpack strap without turning around.\nLighting: cool blue moonlight outside, warm amber spill from inside.",
-      "referencias": ["ex"],
+      "referencias": [
+        "ex"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano corto y oscuro de espaldas: el barato alcanza"
     },
@@ -84,19 +92,23 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, standing in her warm living room at night with her arms crossed tightly, close-up from the chest up, front view, her eyebrows pulled together, eyes glossy, lower lip trembling, a single tear starting on her cheek. Warm golden lamplight from the left, the room softly blurred in amber and orange behind her. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she keeps her arms crossed, blinks slowly, her lip trembles and a single tear rolls down her cheek.\nLighting: warm golden lamplight from the left, soft.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "la emoción en la cara se ve mejor en alta calidad"
     },
     {
       "n": 5,
       "tipo": "A",
-      "duracion": 2.0,
+      "duracion": 2,
       "linea": "«Necesito una mujer de dónde agarrar».",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up profile of the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie, in the dim hallway at night, looking down and away with a cold, bored expression, a dark blue wall behind him, the blurred dark braid of a woman in the left foreground. Cool blue light from the doorway on his face, warm amber rim light on his shoulder. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he keeps looking down and away, mutters a short phrase with a cold expression and briefly closes his eyes.\nLighting: cool blue light from the doorway, warm amber rim on his shoulder.",
-      "referencias": ["ex"],
+      "referencias": [
+        "ex"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "primer plano de la cara: necesita buena calidad"
     },
@@ -108,19 +120,24 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, loose light-wash blue mom jeans and white sneakers, seen from behind standing at the open front door of her warmly lit apartment, one hand on the door edge, watching the ex-boyfriend from the reference image (an adult Latino man around 30 with a short black skin-fade haircut, broad muscular shoulders, a light heather-gray sleeveless hoodie, gray sweatpants and a gray backpack) walk away down the cool blue night hallway outside. Warm amber light inside on the wooden floor, cool blue light outside. Full body wide shot. Cinematic lighting, expressive detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. Both are adults.\nCamera: locked-off static camera, no zoom.\nMotion: he walks away down the hallway with his backpack without looking back, while she stays still holding the door.\nLighting: warm amber inside, cool blue outside.",
-      "referencias": ["protagonista_antes", "ex"],
+      "referencias": [
+        "protagonista_antes",
+        "ex"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "dos personas en el plano: el que mejor las mantiene"
     },
     {
       "n": 7,
       "tipo": "A",
-      "duracion": 1.0,
+      "duracion": 1,
       "linea": "se fue.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, loose light-wash blue mom jeans and white sneakers, standing alone in her warm living room at night with her arms crossed and a sad face, seen through the narrowing gap of a dark petrol-blue front door that is closing toward the camera, brass doorknob and lock in the foreground. Warm amber lamplight in the room, a round wall clock behind her, wooden floor. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera.\nMotion: the dark-blue door swings shut toward the camera until it fills the whole frame.\nLighting: the warm amber room light disappears as the door closes.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "solo se cierra una puerta: el barato alcanza"
     },
@@ -132,31 +149,38 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, first-person view of a woman's hand holding a smartphone in a dim bedroom at night, the screen shows a social media feed with a cozy couple selfie: the new girlfriend from the reference image (an adult Latina woman in her late 20s with long straight black hair, big brown eyes and an oversized light-gray hoodie) cheek to cheek with the ex-boyfriend from the reference image (an adult Latino man around 30 with a short black skin-fade haircut and a full trimmed black beard, in a gray hoodie), a red heart icon below the photo, no readable words on the screen. Cool blue screen glow on the thumb, warm blurred bedside lamps and a rumpled blanket in the background. Cinematic lighting, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. Everyone shown is an adult.\nCamera: handheld, slight natural shake.\nMotion: the thumb slowly scrolls the feed up, revealing another couple photo of the same two people, the girlfriend sitting on his lap.\nLighting: cool screen glow, warm blurred lamps behind.",
-      "referencias": ["novia", "ex"],
+      "referencias": [
+        "novia",
+        "ex"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "pantalla de celular: no necesita más calidad"
     },
     {
       "n": 9,
       "tipo": "A",
-      "duracion": 2.8,
+      "duracion": 5.1,
       "linea": "con curvas, sus manos en sus caderas, justo como él quería.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, extreme close-up of Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair, lying in bed in the dark, her face lit only by the cool blue glow of the phone she holds just below the frame, eyes wet, eyebrows pulled up in heartbreak, a tear running down her cheek. Dark bedroom, cool blue light from below, a faint warm lamp far behind. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: her eyes move as she reads, her lips part, then press together while a tear slides down her cheek.\nLighting: cool blue phone glow from below.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "primerísimo plano de la emoción"
     },
     {
       "n": 10,
       "tipo": "A",
-      "duracion": 3.0,
+      "duracion": 3.6,
       "linea": "Me puse de lado frente al espejo: seguía sin curvas.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, loose light-wash blue mom jeans and white sneakers, standing in profile next to a tall wooden standing mirror in her cozy bedroom, her face turned toward the camera over her shoulder with a sad, disappointed look, her hands resting on her waist. Her body is very slim and straight: narrow hips the same width as her waist, a flat seat, thin straight thighs, the jeans one size too big at the back with a baggy fold of extra denim below the seat, drooping back pockets, one straight flat vertical line from her lower back to her legs. Warm golden-hour sunlight through sheer cream curtains on the left, soft warm shadows, warm amber palette. Full body shot from head to feet, eye level. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom, the whole body stays in frame.\nMotion: she looks at her flat side silhouette in the mirror, glances back toward the camera with a sad look and lets her shoulders drop.\nLighting: warm golden-hour sunlight through sheer cream curtains.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el antes: el cuerpo tiene que verse claro"
     },
@@ -168,7 +192,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a long red satin slip dress with thin straps and a modest neckline that hangs straight and loose on her very slim body, no curves at the hips, standing in front of the same tall wooden standing mirror in her cozy bedroom with her reflection beside her, looking at herself with a disappointed frown. Warm golden-hour sunlight through sheer cream curtains on the left, soft satin highlights. Medium-full shot from head to knees. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she turns slightly sideways, looks down at the loose dress and frowns.\nLighting: warm golden-hour sunlight through sheer curtains.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el antes con el vestido: tiene que verse el problema"
     },
@@ -180,7 +206,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up framed from the waist to mid-thigh of Valentina, the woman from the reference image (an adult Latina woman in her late 20s with warm tan-brown skin and long dark-brown braids hanging behind her arms), wearing the long red satin slip dress, standing by her bed, both hands pinching and pulling out the loose extra fabric at the sides of her hips to show how much room is left, the satin forming loose folds. Warm golden-hour light, soft satin highlights, beige carpet and bed blurred behind. Cinematic lighting, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: her hands pull the loose satin out at the sides of her hips and let it fall back loose.\nLighting: warm golden-hour light, soft satin highlights.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "detalle del problema con tela que se mueve"
     },
@@ -192,7 +220,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a black sports crop top and loose gray leggings that sag at the seat on her very slim straight legs, barefoot, doing a deep squat with her arms stretched forward in her sunny living room, a determined tired face, front view. Bright morning sunlight through tall windows behind her, a cream sofa, potted plants, warm wooden floor with long shadows. Full body shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom, the whole body stays in frame.\nMotion: she rises from the squat and goes down again slowly, arms forward, with an effortful face.\nLighting: bright morning sunlight from the windows behind her.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "cuerpo entero en movimiento"
     },
@@ -204,7 +234,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a black sports crop top, eyes squeezed shut, chugging a protein shake from a black shaker bottle tilted up to her lips in her sunny kitchen. Warm morning sunlight from the left, cream kitchen blurred behind. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she gulps the shake with her eyes squeezed shut, then lowers the shaker with a grimace.\nLighting: warm morning sunlight from the left.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano corto de una acción simple"
     },
@@ -216,19 +248,23 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a black sports crop top, sitting at a wooden table in front of a huge platter of spaghetti with tomato sauce and a whole roast chicken, lifting a big forkful of spaghetti with a forced, determined face and full cheeks. Warm afternoon kitchen light from a window, soft shadows. Medium shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she stuffs another big forkful of spaghetti into her mouth and chews with puffed cheeks.\nLighting: warm afternoon window light.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano corto de una acción simple"
     },
     {
       "n": 16,
       "tipo": "A",
-      "duracion": 1.0,
+      "duracion": 1,
       "linea": "y todo se me",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, extreme close-up of the face of Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair, small gold hoop earrings, a black sports crop top strap, her cheeks puffed and full, eyes wide, small beads of sweat on her forehead, a plate of spaghetti at the bottom of the frame. Warm kitchen light. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: her cheeks puff up even more and her face slowly turns from warm tan to a sickly green as her eyes widen, comedic.\nLighting: warm kitchen light.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el cambio de color de la cara necesita precisión"
     },
@@ -240,7 +276,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top and loose light-wash blue mom jeans, standing in her warm bedroom looking down sadly at her slightly bloated lower belly above the jeans, touching it with one hand, her hips and legs still slim and flat. Warm golden light from the window. Medium shot from head to hips, front view. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, pregnant belly, curvy hips",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she presses her hand on her slightly bloated belly, looks down and sighs.\nLighting: warm golden window light.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "gesto de la persona con buena calidad"
     },
@@ -252,7 +290,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image (an adult Latina woman in her late 20s with warm tan-brown skin and long dark-brown hair in two long loose braids down her back), seen from behind standing by her bed, wearing a fitted black long-sleeve cropped top and loose light-wash blue mom jeans one size too big at the back, with a baggy fold of extra denim below the seat and drooping back pockets, one straight flat line, her hands pulling the waistband away from her lower back to show a big gap. Framed from the shoulders to mid-thigh. Warm golden-hour light from the side, a wooden bed headboard and nightstand behind. Cinematic lighting, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she pulls the loose waistband away from her back, showing the gap, then lets go and her shoulders drop.\nLighting: warm golden-hour side light.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el antes del jean: tiene que verse claro"
     },
@@ -264,7 +304,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the cousin from the reference image: an adult Afro-Latina woman in her early 30s with adult features, deep brown skin, a round friendly face, big dark-brown eyes, full lips, voluminous shoulder-length tight black curls and small gold hoop earrings, with a naturally curvy hourglass figure, wearing a white ribbed cropped tank top and dark-wash high-waist skinny jeans, white sneakers, walking toward the camera down a long warm apartment hallway with framed pictures and cream doors, confident and smiling, three-quarter front view, facing the camera. Warm golden backlight from a window at the end of the hallway rimming her curls, warm wooden floor. Full body shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her early 30s.\nCamera: slow tracking backward in front of her, the whole body stays in frame.\nMotion: she walks confidently toward the camera with a big smile, swinging her arms, facing the camera.\nLighting: warm golden backlight from the end of the hallway.",
-      "referencias": ["prima"],
+      "referencias": [
+        "prima"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el giro de la historia: caminar natural"
     },
@@ -276,7 +318,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top and loose light-wash blue mom jeans, standing in her bedroom holding up a folded pair of light-wash jeans in one hand and the red satin slip dress on a hanger in the other, showing them with a frustrated, pleading look. Warm amber light from a bedside lamp, bed in the background. Medium shot, front view. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom; the jeans and the dress stay separate objects in her hands.\nMotion: she lifts the jeans, then the red dress on its hanger, shaking them slightly with a frustrated look.\nLighting: warm amber bedside lamp.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "objetos en las manos: el que mejor los mantiene"
     },
@@ -288,31 +332,39 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top and loose light-wash blue mom jeans, standing in a sunny kitchen with her arms crossed and a hurt, defensive face, and the cousin from the reference image (an adult Afro-Latina woman in her early 30s with deep brown skin, voluminous tight black curls, a white ribbed cropped tank top and dark-wash jeans) standing beside her at the right edge of the frame, listening. Warm late-morning sunlight through the kitchen window, cream tiles, a wooden counter, hanging plants. Medium shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. Both women are adults.\nCamera: locked-off static camera, no zoom.\nMotion: Valentina shrugs with her arms crossed, shakes her head and looks away; the cousin watches her calmly.\nLighting: warm late-morning kitchen sunlight.",
-      "referencias": ["protagonista_antes", "prima"],
+      "referencias": [
+        "protagonista_antes",
+        "prima"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "dos personas en el plano"
     },
     {
       "n": 22,
       "tipo": "A",
-      "duracion": 2.4,
+      "duracion": 3.5,
       "linea": "Me dijo: «De nada sirve esforzarte sin un apoyo».",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of the cousin from the reference image: an adult Afro-Latina woman in her early 30s with adult features, deep brown skin, a round friendly face, big dark-brown eyes, full lips, voluminous shoulder-length tight black curls and small gold hoop earrings, wearing a white ribbed cropped tank top, in the sunny kitchen, leaning slightly forward with raised eyebrows and a knowing, caring look as she explains something. Warm sunlight on her curls, the kitchen with plants blurred behind. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her early 30s.\nCamera: locked-off static camera, no zoom.\nMotion: she tilts her head, raises her eyebrows and talks with a knowing smile, gesturing gently with one hand.\nLighting: warm kitchen sunlight.",
-      "referencias": ["prima"],
+      "referencias": [
+        "prima"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "primer plano con gestos"
     },
     {
       "n": 23,
       "tipo": "A",
-      "duracion": 2.8,
+      "duracion": 3.3,
       "linea": "Y dejó un frasco negro y rosado en mi barra.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of the cousin's hand (deep brown skin) placing the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. The bottle stands upright on a warm wooden kitchen counter, about as tall as her hand, her torso in a white ribbed cropped tank top softly blurred behind. Warm sunlight from the window, glowing soft bokeh of plants behind. Only the closed bottle; no capsules, no pills. Cinematic lighting, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman.\nCamera: locked-off static camera, no zoom.\nMotion: her hand slides the closed bottle forward on the counter toward the camera and lets go.\nLighting: warm window sunlight, soft bokeh.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["prima", "producto"],
+      "referencias": [
+        "prima",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "la entrada del producto: la etiqueta tiene que leerse"
     },
@@ -324,19 +376,25 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top and loose light-wash blue mom jeans, standing in the sunny kitchen with her arms crossed, giving a skeptical side-eye with one eyebrow raised, and the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle with a wide hot-pink cap, 'AGUAJE' in big white letters, closed, front label facing the camera, never mirrored, matte, no lens flare) standing on the wooden counter in front of her, about as tall as her hand. Warm late-morning sunlight through the window, cream tiles, hanging plants. Medium shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she glances at the bottle, raises an eyebrow, rolls her eyes and keeps her arms crossed.\nLighting: warm late-morning kitchen sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_antes", "producto"],
+      "referencias": [
+        "protagonista_antes",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "persona y producto en el mismo plano"
     },
     {
       "n": 25,
       "tipo": "A",
-      "duracion": 2.0,
+      "duracion": 3.5,
       "linea": "«Yo tomo Aguaje Complex 3 en 1:",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the cousin from the reference image: an adult Afro-Latina woman in her early 30s with adult features, deep brown skin, a round friendly face, big dark-brown eyes, full lips, voluminous shoulder-length tight black curls and small gold hoop earrings, wearing a white ribbed cropped tank top, smiling proudly in the sunny kitchen, holding the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. She holds it next to her cheek, at the same distance from the camera as her face, fingers at the sides not covering the label, the bottle about 40 percent of the frame height. Chest-up framing. Her other hand is empty and out of the frame; she holds nothing but the closed bottle; no capsules, no pills. Warm sunlight, plants blurred behind. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her early 30s.\nCamera: locked-off static camera, no zoom.\nMotion: she smiles proudly, tilts the closed bottle slightly toward the camera beside her face and nods, keeping it at the same distance as her face.\nLighting: warm kitchen sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["prima", "producto"],
+      "referencias": [
+        "prima",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "producto en mano junto a la cara"
     },
@@ -348,18 +406,22 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. It stands on a warm wooden kitchen counter in the center, surrounded by its three ingredients: a small pile of reddish-brown scaly aguaje palm fruits on the left, a small wooden bowl of golden fenugreek seeds in front, and two dark black maca roots on the right, a few smooth oval green leaves; the bottle is about twice as tall as an aguaje fruit. A sunlit kitchen window with plants blurred behind. Cinematic warm lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in, the bottle and the ingredients stay in frame.\nMotion: warm sunlight dust floats in the air, the leaves sway slightly.\nLighting: warm golden window sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["producto"],
+      "referencias": [
+        "producto"
+      ],
       "quieto": true
     },
     {
       "n": 27,
       "tipo": "A",
-      "duracion": 3.4,
+      "duracion": 4.9,
       "linea": "Tres extractos naturales para tus caderas, tus muslos y tus pompis.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the cousin from the reference image: an adult Afro-Latina woman in her early 30s with adult features, deep brown skin, a round friendly face, voluminous shoulder-length tight black curls and small gold hoop earrings, with a naturally curvy hourglass figure, wearing a white ribbed cropped tank top and dark-wash high-waist skinny jeans, standing in profile with a soft smile in a dim warm room with an amber glow, a single ring of glowing golden sparkling light particles circling around her hips and thighs over her jeans, tiny floating gold specks in the warm dark-brown air around her. Magical premium feel, soft golden inner glow. Medium-full shot from the shoulders to the knees. Cinematic lighting, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, blue grid, technical grid background, clean studio backdrop, plain white background, medical diagram, infographic, flat clinical lighting, plastic toy look",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her early 30s.\nCamera: locked-off static camera, no zoom.\nMotion: the ring of golden sparkles slowly swirls around her hips and thighs and glows brighter; it is the same single ring, no new rings appear; she smiles softly.\nLighting: warm amber glow, golden sparkles.",
-      "referencias": ["prima"],
+      "referencias": [
+        "prima"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "efecto de luz sobre el cuerpo: necesita precisión"
     },
@@ -371,19 +433,26 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the cousin from the reference image: an adult Afro-Latina woman in her early 30s with adult features, deep brown skin, a round friendly face, big dark-brown eyes, full lips, voluminous shoulder-length tight black curls and small gold hoop earrings, wearing a white ribbed cropped tank top, sitting at the sunny breakfast table holding a glass of water near her chin with one hand and, with the other hand, the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle about 1.7 times taller than wide with a wide hot-pink cap, 'AGUAJE' in big white letters, 'COMPLEX 3 EN 1', 'TRIPLE ACCIÓN' in hot pink; closed, front label facing the camera, never mirrored, matte, no lens flare) next to her cheek, smiling. Chest-up framing. No capsules and no pills anywhere. Warm morning sunlight. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her early 30s.\nCamera: locked-off static camera, no zoom.\nMotion: she takes a sip of water while holding the closed bottle beside her face, then smiles at the camera.\nLighting: warm morning sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["prima", "producto"],
+      "referencias": [
+        "prima",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "producto en mano: la etiqueta tiene que leerse"
     },
     {
       "n": 29,
       "tipo": "A",
-      "duracion": 1.0,
+      "duracion": 1,
       "linea": "con tus comidas».",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image (an adult Latina woman in her late 20s with warm tan-brown skin, long dark-brown hair in two long loose braids, small gold hoop earrings, a fitted black long-sleeve cropped top and loose light-wash blue mom jeans), and the cousin from the reference image (an adult Afro-Latina woman in her early 30s with deep brown skin, voluminous tight black curls, a white ribbed cropped tank top) sitting side by side at the sunny wooden kitchen counter with two plates of breakfast, the cousin smiling and pointing at the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle with a wide hot-pink cap, 'AGUAJE' in big white letters, closed, front label facing the camera, never mirrored, matte) standing between them, about as tall as a coffee mug, Valentina looking at it curious and doubtful. Warm late-morning sunlight, hanging plants. Medium shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. Both women are adults.\nCamera: locked-off static camera, no zoom.\nMotion: the cousin taps the counter next to the bottle and smiles; Valentina leans in and looks at the bottle with curiosity.\nLighting: warm late-morning sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_antes", "prima", "producto"],
+      "referencias": [
+        "protagonista_antes",
+        "prima",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "dos personas y el producto en el mismo plano"
     },
@@ -395,19 +464,23 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, in her bright kitchen in the morning, taking a big happy bite of a sandwich with her eyes closed, looking refreshed and full of energy, a glass of orange juice on the counter. Warm morning sunlight from the window. Medium close-up. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she bites the sandwich, chews happily with her eyes closed and does a small energetic shoulder dance.\nLighting: warm morning sunlight.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "gesto alegre en primer plano"
     },
     {
       "n": 31,
       "tipo": "A",
-      "duracion": 2.8,
+      "duracion": 4,
       "linea": "Al mes, los jeans ya me apretaban de las caderas.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black tank top, standing in her bedroom pulling up a pair of light-wash skinny jeans with both hands, the jeans now snug and tight around her hips, which look a little rounder than before, a surprised half smile. Framed from the chest to mid-thigh, front view, the jeans closed. Warm golden-hour sunlight through sheer cream curtains. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she tugs the snug jeans up over her hips with a little hop, then looks down surprised and smiles.\nLighting: warm golden-hour sunlight.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el primer cambio: tiene que verse el jean ajustado"
     },
@@ -419,7 +492,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, loose light-wash blue mom jeans and white sneakers, standing in profile next to a tall wooden standing mirror in her cozy bedroom, her face turned toward the camera over her shoulder with a sad, disappointed look, her hands resting on her waist. Her body is very slim and straight: narrow hips the same width as her waist, a flat seat, thin straight thighs, the jeans one size too big at the back with a baggy fold of extra denim below the seat, drooping back pockets, one straight flat vertical line from her lower back to her legs. Warm golden-hour sunlight through sheer cream curtains on the left, soft warm shadows, warm amber palette. Full body shot from head to feet, eye level. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, curvy hips, round buttocks, thick thighs",
       "prompt_imagen_final": "Vertical 9:16. Pixar-Disney style 3D animation render, the same adult Latina woman in her late 20s from the start frame, with the same face, the same two long dark-brown braids, the same small gold hoop earrings, the same fitted black long-sleeve cropped top and white sneakers, standing in profile next to the same tall wooden standing mirror in the same cozy bedroom, same camera, same framing from head to feet, same warm golden-hour sunlight through sheer cream curtains on the left, her face turned toward the camera over her shoulder, now with a proud, happy surprised smile, her hands on her waist. Do NOT copy her body shape from the attached image: her figure is now a curvy hourglass: a small waist, wide rounded hips about one and a half times wider than her waist, a fuller rounded lifted seat that clearly projects well behind her lower back like a shelf, thick full thighs that touch at the top, and the light-wash jeans now fit snugly with no extra fabric. The change from the start frame must be obvious at a glance, natural and not cartoonish. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, slim flat body, baggy jeans",
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the START frame to the END frame, 4s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom, the whole body stays in frame.\nMotion: her silhouette smoothly fills out from flat to curvy hips, seat and thighs while her sad face turns into a proud surprised smile.\nLighting: warm golden-hour sunlight through sheer curtains.",
-      "referencias": ["protagonista_antes"],
+      "referencias": [
+        "protagonista_antes"
+      ],
       "modelo_video": "pixverse",
       "modelo_porque": "el paso del antes al después necesita imagen inicial y final"
     },
@@ -431,7 +506,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair parted in the middle in two long loose braids with a few soft flyaway strands, small gold hoop earrings. She has a curvy hourglass figure: a small waist, wide rounded hips about one and a half times wider than her waist, a fuller rounded lifted seat and thick full thighs. She wears a fitted red satin slip dress with thin straps and a modest neckline that hugs her curves, standing in front of the same tall wooden standing mirror in her bedroom, facing the camera in three-quarter view with one hand on her hip, a confident smile, her reflection behind her. Warm golden-hour sunlight through sheer cream curtains on the left, soft satin highlights. Full body shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom, the whole body stays in frame.\nMotion: she puts her hand on her hip, turns side to side admiring the dress and smiles at the camera.\nLighting: warm golden-hour sunlight, satin highlights.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el después con el vestido: la mejor calidad"
     },
@@ -443,19 +520,23 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, long dark-brown hair in two long loose braids, small gold hoop earrings, with a curvy hourglass figure, wearing a black one-piece swimsuit with a sheer white sarong tied at her hip, walking along a sunny tropical resort path lined with palm trees and big green leaves, laughing with two adult friends in their late 20s: one with curly pink hair and big yellow sunglasses in an orange one-piece swimsuit, and one with a high black bun and pink heart-shaped sunglasses in a pink one-piece swimsuit. Bright warm afternoon sunlight through the palms. Medium-full shot, facing the camera. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. All three women are adults in their late 20s.\nCamera: slow lateral tracking alongside them.\nMotion: the three walk side by side laughing and chatting; Valentina flips a braid back over her shoulder.\nLighting: bright warm afternoon sun through the palms.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "tres personas caminando: el que mejor las mantiene"
     },
     {
       "n": 35,
       "tipo": "A",
-      "duracion": 2.0,
+      "duracion": 2,
       "linea": "Publiqué una foto en vestido de baño.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, long dark-brown hair in two long loose braids, small gold hoop earrings, with a curvy hourglass figure, wearing a black one-piece swimsuit with a sheer white sarong tied at her hip, posing confidently on a white-sand beach with turquoise water and palm trees, one hand on her hip, facing the camera, while her adult friend with curly pink hair takes her picture with a phone in the left foreground. Bright midday sun, clear blue sky. Full body shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. Both women are adults.\nCamera: locked-off static camera, no zoom.\nMotion: she shifts her pose and smiles at the phone; her friend taps the screen to take the photo.\nLighting: bright midday sun.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el después de cuerpo entero"
     },
@@ -467,19 +548,23 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, long dark-brown hair in two loose braids on the pillow, small gold hoop earrings, asleep under white sheets in a hotel bed at early morning, her phone lighting up on the pillow beside her. Soft blue-gray dawn light through the balcony curtains, a dim warm lamp. Medium-wide shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: the phone on the pillow lights up and buzzes; she stirs and slowly opens her eyes.\nLighting: soft blue-gray dawn light, dim warm lamp.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano tranquilo y oscuro: el barato alcanza"
     },
     {
       "n": 37,
       "tipo": "A",
-      "duracion": 3.4,
+      "duracion": 4.9,
       "linea": "2:14. Él no puede dormir, revisando lo que no pudo conservar.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie, lying awake in bed in a dark bedroom at night, staring wide-eyed at his phone, his face lit cold blue by the screen, a red digital alarm clock glowing on the nightstand beside him, dark sheets. Cold blue light and a red glow, deep shadows. Medium shot from slightly above. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he scrolls with his thumb, his eyes widen, he swallows and frowns.\nLighting: cold blue phone glow, red alarm clock glow.",
-      "referencias": ["ex"],
+      "referencias": [
+        "ex"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "la cara del ex es el remate: buena calidad"
     },
@@ -491,7 +576,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of a man's thumb over a smartphone screen in a dark bedroom, the screen showing a beach photo of Valentina, the woman from the reference image (an adult Latina woman in her late 20s with warm tan-brown skin and long dark-brown braids, in a black one-piece swimsuit with a white sarong, on white sand with turquoise water), a big red heart icon popping up over the photo, no readable words. Cool blue screen glow, dark surroundings. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: locked-off static camera, no zoom.\nMotion: the thumb double-taps the photo and a big red heart pops up and bounces.\nLighting: cool blue screen glow.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "pantalla de celular: el barato alcanza"
     },
@@ -514,7 +601,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes with long lashes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing pink satin pajamas, sitting on a white hotel bed holding her phone in her lap, glancing at it with a satisfied, slightly smug smile. Bright morning ocean light from a big window behind her, white sheets. Medium shot, front view. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she looks at the phone, smirks, locks the screen and tosses it on the bed.\nLighting: bright morning ocean light behind her.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "gesto de la cara en primer plano"
     },
@@ -526,7 +615,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image (an adult Latina woman in her late 20s with warm tan-brown skin and long dark-brown braids), and her two adult friends in their late 20s (one with curly pink hair, one with a high black bun), all three in pink satin pajamas, jumping and screaming with joy on a big white hotel bed, arms up, a few feathers floating, a big window with ocean light behind. Bright morning light. Wide shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. All three women are adults.\nCamera: locked-off static camera, no zoom.\nMotion: the three jump on the bed screaming with joy, arms up, feathers floating.\nLighting: bright morning light.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano corto de celebración"
     },
@@ -538,7 +629,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing pink satin pajamas, lying on the white hotel bed propped on her elbows, holding her phone with a curious raised eyebrow. Warm morning sunlight through the window. Medium shot, facing the camera. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: the phone buzzes in her hand, she looks at it and raises an eyebrow.\nLighting: warm morning sunlight.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "gesto de la cara"
     },
@@ -550,14 +643,16 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the new girlfriend from the reference image: an adult Latina woman in her late 20s with adult features, light-brown skin, long straight black hair, big brown eyes, wearing an oversized light-gray hoodie, sitting curled up on a gray couch at home typing on her phone with a curious, slightly embarrassed face, biting her lip. Soft daylight from a window, cozy living room blurred behind. Medium shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she types quickly, hesitates, bites her lip and taps send.\nLighting: soft window daylight.",
-      "referencias": ["novia"],
+      "referencias": [
+        "novia"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "gesto de la cara"
     },
     {
       "n": 44,
       "tipo": "A",
-      "duracion": 2.2,
+      "duracion": 3.3,
       "linea": "«Oye, sin ser metiche, ¿qué estás tomando?»",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of a smartphone held in a woman's hand in a bright hotel room, the screen showing a clean white messaging app with a gray incoming chat bubble with a small round profile picture of a woman with long straight black hair, the words in the bubble soft and unreadable. Soft morning daylight reflecting on the glass, white sheets blurred behind. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
@@ -573,7 +668,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, an oval face with defined cheekbones, big warm brown eyes with long lashes, thick dark arched eyebrows, a small rounded nose and full soft lips, long dark-brown hair in two long loose braids, small gold hoop earrings, the collar of pink satin pajamas, smiling slyly with half-closed eyes. Warm morning hotel light from the side. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she gives a slow knowing smile and a small playful wink.\nLighting: warm morning side light.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "primer plano de la cara"
     },
@@ -585,7 +682,10 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a pink satin robe, sitting on the white hotel bed smiling, holding the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. She holds it next to her cheek, at the same distance from the camera as her face, fingers at the sides not covering the label, the bottle about 40 percent of the frame height. Chest-up framing. Her other hand is empty and out of the frame; she holds nothing but the closed bottle; no capsules, no pills. Warm morning light. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she smiles and gently tilts the closed bottle beside her face toward the camera, keeping it at the same distance as her face.\nLighting: warm morning light.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_despues", "producto"],
+      "referencias": [
+        "protagonista_despues",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "el nombre del producto: la etiqueta tiene que leerse"
     },
@@ -597,18 +697,22 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of a woman's hand with warm tan-brown skin holding a smartphone in a bright hotel room, the screen showing a clean white messaging app with a blue outgoing chat bubble containing a link preview card with a small picture of the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle with a wide hot-pink cap, 'AGUAJE' in white letters, closed, never mirrored), no readable words. Soft morning daylight. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in toward the link card.\nMotion: the blue bubble with the link card slides up as the message is sent.\nLighting: soft morning daylight.\nThe bottle stays closed; no loose capsules and no open bottle are seen.",
-      "referencias": ["producto"],
+      "referencias": [
+        "producto"
+      ],
       "quieto": true
     },
     {
       "n": 48,
       "tipo": "A",
-      "duracion": 2.5,
+      "duracion": 3.5,
       "linea": "Es el tratamiento de tres frascos, para tres meses.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, three identical copies of the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: each a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. The three bottles stand side by side in the center of the frame, none cut off by the edges, on a glossy warm cream marble surface with soft reflections, glowing golden bokeh lights behind, warm golden light from above. No capsules, no pills, no boxes. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in, the three bottles stay centered and whole.\nMotion: golden bokeh lights twinkle softly behind the bottles.\nLighting: warm golden light from above.\nThe bottles stay closed; no loose capsules and no open bottle are seen; the labels always read the right way, never mirrored.",
-      "referencias": ["producto"],
+      "referencias": [
+        "producto"
+      ],
       "quieto": true
     },
     {
@@ -619,19 +723,25 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes with long lashes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing the fitted red satin dress with thin straps and a modest neckline, sitting in a pink velvet armchair at home, holding the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. She holds it next to her cheek, at the same distance from the camera as her face, fingers at the sides not covering the label, the bottle about 40 percent of the frame height, winking at the camera. Chest-up framing. Her other hand is empty and out of the frame; she holds nothing but the closed bottle; no capsules, no pills. Warm golden lamplight. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she winks, smiles and gives a small satisfied nod, holding the closed bottle beside her face.\nLighting: warm golden lamplight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_despues", "producto"],
+      "referencias": [
+        "protagonista_despues",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "producto en mano con gesto"
     },
     {
       "n": 50,
       "tipo": "A",
-      "duracion": 2.0,
+      "duracion": 2,
       "linea": "Y también te lo estoy mandando a ti.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes with long lashes, thick dark arched eyebrows, full soft lips, long dark-brown hair in two long loose braids, small gold hoop earrings, the straps of the red satin dress, in her bright kitchen, looking straight into the camera with a warm, friendly smile, pointing gently at the camera with one finger as if talking to a friend, the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle with a wide hot-pink cap, 'AGUAJE' in big white letters, closed, front label facing the camera, never mirrored, matte) standing on the counter beside her shoulder. Warm morning sunlight, plants blurred behind. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she smiles at the camera, points gently toward the viewer and tilts her head warmly.\nLighting: warm morning sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_despues", "producto"],
+      "referencias": [
+        "protagonista_despues",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "le habla a quien mira: buena calidad"
     },
@@ -643,7 +753,10 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin, big warm brown eyes, thick dark arched eyebrows, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing the fitted red satin dress with thin straps and a modest neckline, leaning with both hands on a sunny wooden kitchen counter, smiling warmly at the camera as if recommending something to a friend, the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (a glossy black cylindrical bottle about 1.7 times taller than wide with a wide hot-pink cap, 'AGUAJE' in big white letters, 'COMPLEX 3 EN 1', 'TRIPLE ACCIÓN' in hot pink; closed, front label facing the camera, never mirrored, matte, no lens flare) standing on the counter in front of her, about as tall as her hand, a small wooden bowl of golden fenugreek seeds beside it, hanging plants and a sunny window behind. Medium shot from the waist up, facing the camera. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she leans on the counter, nods warmly at the camera and glances down at the bottle with a smile.\nLighting: warm sunny kitchen light.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["protagonista_despues", "producto"],
+      "referencias": [
+        "protagonista_despues",
+        "producto"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "la recomendación final con el producto"
     },
@@ -655,7 +768,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, a cozy natural products shop with tall wooden shelves full of the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (glossy black cylindrical bottles with wide hot-pink caps and black labels with 'AGUAJE' in white letters, closed), warm hanging bulbs and green plants, a group of happy adult Latina women in their 20s and 30s with curly and wavy hair reaching up excitedly to take bottles from the shelves, smiling and laughing, no signs and no readable words. Warm golden light from the bulbs and a sunny window. Medium-wide shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. All the women are adults.\nCamera: slow pan to the right along the shelves.\nMotion: the women reach up happily and take closed bottles from the shelves, laughing.\nLighting: warm golden bulbs and window light.\nThe bottles stay closed; no loose capsules and no open bottle are seen.",
-      "referencias": ["producto"],
+      "referencias": [
+        "producto"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano corto de ambiente"
     },
@@ -667,20 +782,28 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of a woman's hand with warm tan-brown skin placing the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image: a glossy black cylindrical plastic bottle about 1.7 times taller than wide, with straight sides, rounded shoulders, a short neck and a wide hot-pink screw cap almost as wide as the body; black label with the small VITALABH logo, 'AGUAJE' in big bold white letters, 'COMPLEX 3 EN 1' with '3 EN 1' in hot pink, a hot-pink stripe, 'TRIPLE ACCIÓN' in hot-pink italic letters and a hot-pink band at the bottom; not a slim bottle and not a flat jar; closed, front label facing the camera, reading the right way and never mirrored; matte label, no rainbow, no prism light, no lens flare. The bottle stands upright on a warm wooden table, about as tall as her hand, warm golden sunset light raking from the right, a long soft shadow, a blurred cozy room behind. Only the closed bottle; no capsules, no pills. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: locked-off static camera, no zoom.\nMotion: the hand sets the closed bottle down on the table, nudges it to face the camera and slides out of the frame.\nLighting: warm golden sunset light from the right.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
-      "referencias": ["producto"],
+      "referencias": [
+        "producto"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "toma de producto sencilla",
-      "guardar_en_biblioteca": { "tipo": "producto", "nombre": "Mano deja el frasco en la mesa con luz de atardecer (Pixar)", "producto": "AGUAJE COMPLEX 3 EN 1" }
+      "guardar_en_biblioteca": {
+        "tipo": "producto",
+        "nombre": "Mano deja el frasco en la mesa con luz de atardecer (Pixar)",
+        "producto": "AGUAJE COMPLEX 3 EN 1"
+      }
     },
     {
       "n": 54,
       "tipo": "A",
-      "duracion": 2.0,
+      "duracion": 2,
       "linea": "Él sigue despierto a las 2:14.",
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie, lying awake in the dark in bed, rubbing his tired face with one hand, a red digital alarm clock glowing in the blurred foreground. Cold dark blue light and a red glow, deep shadows. Medium close-up. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he rubs his tired face, sighs and stares at the ceiling, wide awake.\nLighting: cold dark blue light, red clock glow.",
-      "referencias": ["ex"],
+      "referencias": [
+        "ex"
+      ],
       "modelo_video": "grok15",
       "modelo_porque": "plano oscuro y corto"
     },
@@ -692,7 +815,9 @@
       "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a pink satin sleep mask over her eyes and pink satin pajamas, sleeping peacefully on her side hugging a soft white pillow in her own cozy bedroom, a calm content smile, a red digital alarm clock glowing on the nightstand in the foreground. Dim warm lamp light, soft shadows, warm muted palette. Medium close-up. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she smiles softly in her sleep and snuggles deeper into the pillow.\nLighting: dim warm lamp light.",
-      "referencias": ["protagonista_despues"],
+      "referencias": [
+        "protagonista_despues"
+      ],
       "modelo_video": "omni",
       "modelo_porque": "es el cierre: buena calidad"
     }
@@ -700,10 +825,30 @@
   "broll": [],
   "voz_en_off": "Mi ex me dejó porque quería una mujer de dónde agarrarse. Ahora mis vestidos ya no me quedan flojos. Llegó a mi puerta con su mochila. Ni me miró. Solo dijo: «Necesito una mujer de dónde agarrar». Dos semanas después se fue. Su nueva novia salía en todas sus fotos, sentada en sus piernas, con curvas, sus manos en sus caderas, justo como él quería. Me puse de lado frente al espejo: seguía sin curvas. Mi vestido rojo me quedaba flojo en las caderas. Sentadillas cada mañana, batidos de proteína, comía hasta sentirme mal y todo se me iba a la barriga. Los jeans, igual de flojos. Entonces vino mi prima, la del cuerpazo. Le mostré los jeans, el vestido, le dije que hice todo bien. Me dijo: «De nada sirve esforzarte sin un apoyo». Y dejó un frasco negro y rosado en mi barra. «Otra cosa que no va a funcionar», le dije. «Yo tomo Aguaje Complex 3 en 1: aguaje, fenogreco y maca negra. Tres extractos naturales para tus caderas, tus muslos y tus pompis. Dos cápsulas al día, con tus comidas». La primera semana, más energía. Al mes, los jeans ya me apretaban de las caderas. Al tercer mes, frente al mismo espejo, ahora sí había de dónde agarrar. Ese vestido rojo me lo puse para mí. Después me fui de viaje con mis amigas. Publiqué una foto en vestido de baño. Desperté con un mensaje en la cama del hotel. 2:14. Él no puede dormir, revisando lo que no pudo conservar. 2:14: le dio like a mi foto. 2:16: «Te ves diferente». Lo dejé en visto mientras mis amigas gritaban en la cama. 9 de la mañana, otro mensaje. Su nueva novia: «Oye, sin ser metiche, ¿qué estás tomando?» Sin mentirle: dos cápsulas al día. Aguaje Complex 3 en 1. Y le mandé el enlace. Es el tratamiento de tres frascos, para tres meses. Me llegó a la casa y lo pagué al recibirlo. Y también te lo estoy mandando a ti. Si te pasa lo mismo, pruébalo. Ahora todas me preguntan qué tomo. El enlace está aquí abajo; míralo con calma. Él sigue despierto a las 2:14. Yo duermo desde las 10.",
   "overlays": [
-    { "texto": "2:14", "toma": 37, "momento": "inicio" },
-    { "texto": "2:16 · «Te ves diferente»", "toma": 39, "momento": "inicio" },
-    { "texto": "9:00 a. m.", "toma": 42, "momento": "inicio" },
-    { "texto": "«¿Qué estás tomando?»", "toma": 44, "momento": "inicio" },
-    { "texto": "10:00 p. m.", "toma": 55, "momento": "inicio" }
+    {
+      "texto": "2:14",
+      "toma": 37,
+      "momento": "inicio"
+    },
+    {
+      "texto": "2:16 · «Te ves diferente»",
+      "toma": 39,
+      "momento": "inicio"
+    },
+    {
+      "texto": "9:00 a. m.",
+      "toma": 42,
+      "momento": "inicio"
+    },
+    {
+      "texto": "«¿Qué estás tomando?»",
+      "toma": 44,
+      "momento": "inicio"
+    },
+    {
+      "texto": "10:00 p. m.",
+      "toma": 55,
+      "momento": "inicio"
+    }
   ]
 }

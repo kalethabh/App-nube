@@ -1,0 +1,95 @@
+{
+  "fecha": "2026-11-30T03:05:35.475Z",
+  "cambios": [
+    {
+      "que": "toma",
+      "n": 1,
+      "toma": 1,
+      "antes": 3,
+      "despues": 3.5,
+      "necesita": 3.4
+    },
+    {
+      "que": "toma",
+      "n": 9,
+      "toma": 9,
+      "antes": 2.8,
+      "despues": 5.1,
+      "necesita": 5
+    },
+    {
+      "que": "toma",
+      "n": 10,
+      "toma": 10,
+      "antes": 3,
+      "despues": 3.6,
+      "necesita": 3.5
+    },
+    {
+      "que": "toma",
+      "n": 22,
+      "toma": 22,
+      "antes": 2.4,
+      "despues": 3.5,
+      "necesita": 3.4
+    },
+    {
+      "que": "toma",
+      "n": 23,
+      "toma": 23,
+      "antes": 2.8,
+      "despues": 3.3,
+      "necesita": 3.2
+    },
+    {
+      "que": "toma",
+      "n": 25,
+      "toma": 25,
+      "antes": 2,
+      "despues": 3.5,
+      "necesita": 3.4
+    },
+    {
+      "que": "toma",
+      "n": 27,
+      "toma": 27,
+      "antes": 3.4,
+      "despues": 4.9,
+      "necesita": 4.8
+    },
+    {
+      "que": "toma",
+      "n": 31,
+      "toma": 31,
+      "antes": 2.8,
+      "despues": 4,
+      "necesita": 3.9
+    },
+    {
+      "que": "toma",
+      "n": 37,
+      "toma": 37,
+      "antes": 3.4,
+      "despues": 4.9,
+      "necesita": 4.8
+    },
+    {
+      "que": "toma",
+      "n": 44,
+      "toma": 44,
+      "antes": 2.2,
+      "despues": 3.3,
+      "necesita": 3.2
+    },
+    {
+      "que": "toma",
+      "n": 48,
+      "toma": 48,
+      "antes": 2.5,
+      "despues": 3.5,
+      "necesita": 3.4
+    }
+  ],
+  "sinArreglo": [],
+  "brollFuera": []
+}

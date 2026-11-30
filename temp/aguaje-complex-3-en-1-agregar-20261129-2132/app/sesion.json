@@ -1,6 +1,6 @@
 {
   "uuid": "024759d7-b62a-4055-9c95-b4ecf8572ff1",
-  "estado": "listo",
+  "estado": "aprobado",
   "tipo": "guion",
   "intentos": 1,
   "progreso": [
@@ -34,7 +34,7 @@
   ],
   "inicio": "2026-11-30T02:32:27.328Z",
   "cambios": [],
-  "actualizado": "2026-11-30T02:46:14.197Z",
+  "actualizado": "2026-11-30T03:05:20.478Z",
   "error": null,
   "inicioIntento": "2026-11-30T02:32:27.328Z",
   "fin": "2026-11-30T02:46:14.197Z",
@@ -95,5 +95,6 @@
       "motor": "claude"
     }
   ],
-  "ajustados": 0
+  "ajustados": 0,
+  "aprobado": "2026-11-30T03:05:20.478Z"
 }

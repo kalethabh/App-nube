@@ -1,0 +1,17 @@
+{
+  "numero": 1,
+  "paso": "voz",
+  "comando": "node produccion/generar-audio.js temp/aguaje-complex-3-en-1-agregar-20261129-2132",
+  "inicio": "2026-11-30T03:05:21.209Z",
+  "fin": "2026-11-30T03:05:35.473Z",
+  "codigo": 0,
+  "creditos": 0,
+  "dolares": 0,
+  "imagenes": [],
+  "videos": [],
+  "musica": null,
+  "sinRegistro": [],
+  "elevenlabs": {
+    "caracteres": 1952
+  }
+}
