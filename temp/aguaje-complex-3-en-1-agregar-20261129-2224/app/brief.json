@@ -2,13 +2,17 @@
   "slug": "aguaje-complex-3-en-1-agregar-20261129-2224",
   "productoId": "producto-edb1",
   "estilo": "agregar",
-  "familia": null,
+  "familia": "ugc",
   "faseGuion": "guion",
   "duracion": {
     "decide": "ia"
   },
   "voz": {
-    "auto": true
+    "id": "VmejBeYhbrcTPwDniox7",
+    "nombre": "Lina - Carefree & Fresh",
+    "auto": true,
+    "motivo": "voz femenina: La voz principal es la de María, una mujer de unos 28 años, tranquila y segura, que cierra el anuncio hablando a cámara; las voces de la escena salen en cada cl · «Lina - Carefree & Fresh»: voz femenina, habla español, acento colombiano, joven, cálida, cercana, natural, hecha para narrar",
+    "elegida": "2026-11-30T03:47:16.386Z"
   },
   "continuidad": false,
   "respuestas": {
@@ -20,5 +24,35 @@
   "pedido": "Clonar TAL CUAL el video de referencia «VTD 13 (pixar)» para Aguaje Complex 3 en 1 de VITALABH. Mantener todo igual: mismo look animado tipo Pixar, mismas escenas en el mismo orden, mismos personajes, mismas acciones, mismo ritmo, mismos textos en pantalla, misma historia y mismo gancho, misma duración. No quitar ninguna escena. Lo único que cambia es el producto: el frasco de Aguaje Complex de VI",
   "letraOriginal": "¿Hay algún problema con mi vestido? No estoy mirando tu vestido. Mamá, ni una palabra más. Ahora no puedo mirar a la mujer falsa que traes a mi casa. [suspiro de sorpresa] ¿Falsa? Párate. ¿Perdón? Dije que te pares. Mamá. Quiero ver algo. Párate. Date la vuelta. Mamá, ¿qué estás haciendo? Tengo derecho a saber qué está trayendo mi hijo a esta familia. Date la vuelta. Siéntate. Carlos, cocina. Ahora. Es falsa. ¿De qué hablas? Ese cuerpo se ha hecho cosas. Cirugía, inyecciones, algo. ¿Y qué si lo hizo? No te cribe para que estés con alguien que miente sobre quién es. No voy a tener una mujer de plástico dándome nietos de plástico. Admire lo que se hizo o no es bienvenida aquí. Te voy a preguntar directamente: ¿qué te hice cirugía? No me mientas. ¿BBL? No. ¿Inyecciones? No. Entonces, explícame lo que estoy viendo, porque eso no es natural. Sí es natural. ¿Desde cuándo? Desde hace 2 meses. ¿Esperas que cree que te creció todo eso en 2 meses? Son gotas. [suspiro de sorpresa] ¿Gotas? Debajo de la lengua, cada mañana. Eso es ridículo. Redirige donde tu cuerpo guarda la grasa. En vez de tu estómago, va a tus caderas, muslos y nalgas. Eso no es posible. Tu cuerpo ya sabe dónde poner las curvas. Solo se le olvidó. Esto se lo recuerda. Sin cicatrices, sin recuperación, sin cirugía. Solo gotas. Carlos, danos un minuto. Mamá, por favor. María. Está bien. Vi. He tenido cuerpo de tabla toda mi vida. Mi madre era una tabla. Su madre era una tabla. Pensé que así éramos hechas. ¿Cómo se llama? Me llamaste falsa. Me llamaste chica de video. Dijiste que no era bienvenida aquí. Estaba equivocada. Lo siento. ¿Cómo se llama? AMUA. A-M-U-A. Vital Drops. ¿Y de verdad funciona? Me hiciste pararse y darme la vuelta para que lo vieras tú misma. Dime tú si funciona. Mándeme el \"link\". Pídelo más amable. Por favor. Revisa tu teléfono. ¿Todo bien? Es una buena elección. ¿Qué acaba de pasar? Cosas de mujeres. La mamá de mi novio me hizo pararse en la cena. Me hizo darme la vuelta como si estuviera en exhibición. Me llamó falsa. Dijo que no era bienvenida en su familia. Todo porque no podía creer que un cuerpo así fuera real. No me hice cirugía. Solo encontré algo que funcionó. Mi cuerpo olvidó dónde poner las cosas. Esto se lo recordó. AMUA Vital Drops. Garantía de 90 días. \"Link\" abajo.",
   "correccionImagenes": true,
-  "creado": "2026-11-30T03:24:33.614Z"
+  "creado": "2026-11-30T03:24:33.614Z",
+  "agregar": {
+    "pedido": "Clonar TAL CUAL el video de referencia «VTD 13 (pixar)» para Aguaje Complex 3 en 1 de VITALABH. Mantener todo igual: mismo look animado tipo Pixar, mismas escenas en el mismo orden, mismos personajes, mismas acciones, mismo ritmo, mismos textos en pantalla, misma historia y mismo gancho, misma duración. No quitar ninguna escena. Lo único que cambia es el producto: el frasco de Aguaje Complex de VITALABH (frasco negro con tapa rosada, «Triple acción»), usando la foto de producto que ya tiene la f. Tal cual: si en el video las personas hablan en cámara, que hablen ellas mismas con su voz (sin voz en off), con las mismas escenas y acciones (sin B-roll ni escenas nuevas).",
+    "plan": {
+      "estilo": "agregar",
+      "estiloNombre": "El mismo look de tu video",
+      "formato": "Las personas hablan en cámara, cada una con su voz",
+      "duracion": null,
+      "idioma": "es",
+      "resumen": "Rehago tu video tal cual: la misma cena, la misma suegra, el mismo novio y la misma novia, en el mismo look animado, con las mismas escenas en el mismo orden y casi la misma duración. Solo cambia el producto: ahora es Aguaje Complex 3 en 1.",
+      "conserva": [
+        "la historia y el orden: la suegra la acusa de falsa, la hace pararse y darse la vuelta, la interroga, se disculpa y pide el nombre, y ella cierra hablando a cámara",
+        "el gancho: «¿Hay algún problema con mi vestido?» — «No estoy mirando tu vestido»",
+        "los tres personajes, cada uno con su propia voz y hablando en cámara",
+        "las frases clave: «la mujer falsa», «nietos de plástico», «cuerpo de tabla», «Dime tú si funciona», «Pídelo más amable», «Cosas de mujeres»",
+        "el look animado 3D, la luz cálida de velas y el ritmo de telenovela",
+        "la duración: unos 2 minutos y 45 segundos (tu video dura casi 3; solo se van los silencios largos entre escenas)"
+      ],
+      "cambia": [
+        "el producto: el frasco negro con tapa rosada de Aguaje Complex 3 en 1, que ella muestra al final",
+        "las gotas pasan a ser cápsulas: dos al día, con las comidas",
+        "lo que explica ella: los tres extractos (aguaje, fenogreco y maca negra), como pediste",
+        "«dos meses» pasa a «tres meses», porque tu producto se toma por varios meses",
+        "la garantía de 90 días sale, porque no es un dato de tu producto; el cierre queda como recomendación",
+        "el escote de la novia es más discreto, para que la red no frene el anuncio"
+      ],
+      "porque": "En tu video las tres personas hablan en cámara, así que va igual: cada una dice sus líneas con su voz, sin voz en off ni escenas nuevas.",
+      "pedido": "Clonar TAL CUAL el video de referencia «VTD 13 (pixar)» para Aguaje Complex 3 en 1 de VITALABH. Mantener todo igual: mismo look animado tipo Pixar, mismas escenas en el mismo orden, mismos personajes, mismas acciones, mismo ritmo, mismos textos en pantalla, misma historia y mismo gancho, misma duración. No quitar ninguna escena. Lo único que cambia es el producto: el frasco de Aguaje Complex de VITALABH (frasco negro con tapa rosada, «Triple acción»), usando la foto de producto que ya tiene la f. Tal cual: si en el video las personas hablan en cámara, que hablen ellas mismas con su voz (sin vo"
+    }
+  },
+  "produccion": "ugc"
 }

@@ -1,8 +1,8 @@
 # Guion clonado — «VTD 13 (pixar)» → Aguaje Complex 3 en 1
 
-Tal cual, palabra por palabra. Solo cambia lo que habla del producto (gotas → cápsulas, el nombre, cómo se usa) y lo que no se puede decir de este producto (la garantía de 90 días). Errores de oído corregidos con sentido común. Duración: la misma (~178 s), mismas escenas en el mismo orden.
+Tal cual, palabra por palabra. Solo cambia lo que habla del producto (gotas → cápsulas, el nombre, cómo se usa) y lo que no se puede decir de este producto (la garantía de 90 días). Errores de oído corregidos con sentido común. Duración: casi la misma (~166 s en 20 bloques; el original dura 176,7 s con silencios largos entre escenas), mismas escenas en el mismo orden. La primera columna es la parte de la historia (el reparto final en bloques está en el manifiesto).
 
-| Bloque | Quién | Original | Nuevo |
+| Parte | Quién | Original | Nuevo |
 |---|---|---|---|
 | 1 | María | ¿Hay algún problema con mi vestido? | igual |
 | 1 | Madre | No estoy mirando tu vestido. | igual |

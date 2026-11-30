@@ -1,0 +1,182 @@
+{
+  "titulo": "Aguaje Complex 3 en 1 — «La suegra que la llamó falsa»",
+  "idioma": "es",
+  "mercado": "LatAm",
+  "duracionEstimada": 166,
+  "de_que_va": "En una cena, la mamá del novio acusa a María de tener un cuerpo «falso» y la hace pararse y darse la vuelta. María le demuestra que es natural, que fue con Aguaje Complex 3 en 1, y la suegra termina pidiéndole el link.",
+  "estructura": {
+    "id": "de-la-referencia",
+    "nombre": "La de tu video",
+    "porque": "Tiene tus mismos momentos en el mismo orden: la acusación en la cena, el interrogatorio, la explicación del producto, la confesión de la suegra, la prueba («Dime tú si funciona») y el cierre de ella hablando a cámara."
+  },
+  "personajes": [
+    {
+      "nombre": "María",
+      "como_es": "La novia: mujer afrolatina de unos 28 años, rizos negros muy largos, vestido ajustado azul pizarra, con curvas; tranquila, digna y un poco pícara."
+    },
+    {
+      "nombre": "La madre",
+      "como_es": "La mamá de Carlos: unos 55 años, pelo negro con ondas, argollas doradas, vestido rojo; dura y desconfiada, hasta que se quiebra."
+    },
+    {
+      "nombre": "Carlos",
+      "como_es": "El novio: unos 30 años, pelo corto, polo azul marino, tatuaje en el antebrazo; incómodo y protector."
+    }
+  ],
+  "partes": [
+    {
+      "n": 1,
+      "momento": "gancho",
+      "dice": "¿Hay algún problema con mi vestido? No estoy mirando tu vestido. Mamá, ni una palabra más. ¿Ahora no puedo mirar a la mujer falsa que traes a mi casa? ¿Falsa?",
+      "se_ve": "En la cena, María pregunta con la copa en la mano, la suegra la desprecia, Carlos la frena y María se queda con la boca abierta.",
+      "segundos": 10
+    },
+    {
+      "n": 2,
+      "momento": "problema",
+      "dice": "Párate. ¿Perdón? Dije que te pares. Mamá. Quiero ver algo. Párate. Date la vuelta.",
+      "se_ve": "La suegra, en primerísimo plano, le ordena a María que se pare; silencio tenso en la mesa.",
+      "segundos": 8
+    },
+    {
+      "n": 3,
+      "momento": "problema",
+      "dice": "Mamá, ¿qué estás haciendo? Tengo derecho a saber qué está trayendo mi hijo a esta familia.",
+      "se_ve": "Carlos protesta mientras María se pone de pie con dignidad; la suegra se justifica.",
+      "segundos": 8
+    },
+    {
+      "n": 4,
+      "momento": "problema",
+      "dice": "Date la vuelta. Siéntate. Carlos, cocina. Ahora.",
+      "se_ve": "María gira despacio hasta quedar de perfil y se ve su figura; la suegra la manda a sentarse y se lleva a Carlos a la cocina.",
+      "segundos": 6
+    },
+    {
+      "n": 5,
+      "momento": "problema",
+      "dice": "Es falsa. ¿De qué hablas? Ese cuerpo se ha hecho cosas. Cirugía, inyecciones, algo.",
+      "se_ve": "En la cocina, la suegra le dice en secreto a Carlos que María se operó.",
+      "segundos": 8
+    },
+    {
+      "n": 6,
+      "momento": "problema",
+      "dice": "¿Y qué si lo hizo? No te crié para que estés con alguien que miente sobre quién es. No voy a tener una mujer de plástico dándome nietos de plástico.",
+      "se_ve": "Carlos la defiende y la suegra, furiosa en voz baja, habla de los nietos de plástico.",
+      "segundos": 10
+    },
+    {
+      "n": 7,
+      "momento": "problema",
+      "dice": "Que admita lo que se hizo o no es bienvenida aquí. Te voy a preguntar directamente.",
+      "se_ve": "La suegra da su ultimátum, Carlos cruza los brazos y vuelven a la mesa, donde ella se inclina sobre María.",
+      "segundos": 8
+    },
+    {
+      "n": 8,
+      "momento": "problema",
+      "dice": "¿Te hiciste cirugía? No me mientas. ¿BBL? No. ¿Inyecciones? No. Entonces, explícame lo que estoy viendo, porque eso no es natural. Sí es natural.",
+      "se_ve": "Interrogatorio cara a cara: la suegra pregunta y María contesta corto y tranquila.",
+      "segundos": 10
+    },
+    {
+      "n": 9,
+      "momento": "problema",
+      "dice": "¿Desde cuándo? Desde hace tres meses. ¿Esperas que crea que te creció todo eso en tres meses? Son cápsulas. ¿Cápsulas?",
+      "se_ve": "La suegra no lo cree; María, serena, le dice que son cápsulas.",
+      "segundos": 8
+    },
+    {
+      "n": 10,
+      "momento": "solución",
+      "dice": "Dos al día, con las comidas. Eso es ridículo. Es aguaje, fenogreco y maca negra. En vez de la barriga, lo noté en caderas, muslos y cola. Eso no es posible.",
+      "se_ve": "María muestra dos dedos y explica con las manos, de la barriga a las caderas; la suegra se burla.",
+      "segundos": 10
+    },
+    {
+      "n": 11,
+      "momento": "solución",
+      "dice": "Tu cuerpo ya sabe dónde poner las curvas. Solo se le olvidó. Esto se lo recuerda. Sin cicatrices, sin recuperación, sin cirugía. Solo dos cápsulas. Carlos, danos un minuto.",
+      "se_ve": "María, en primer plano y muy tranquila, remata; la suegra le pide a Carlos que las deje solas.",
+      "segundos": 10
+    },
+    {
+      "n": 12,
+      "momento": "giro",
+      "dice": "Mamá, por favor. María. Está bien, ve. He tenido cuerpo de tabla toda mi vida.",
+      "se_ve": "Carlos ruega, María lo tranquiliza y él se va; la suegra baja la mirada y confiesa.",
+      "segundos": 6
+    },
+    {
+      "n": 13,
+      "momento": "giro",
+      "dice": "Mi madre era una tabla. Su madre era una tabla. Pensé que así éramos hechas. ¿Cómo se llama?",
+      "se_ve": "La suegra llora y, con una lágrima en la mejilla, pregunta el nombre.",
+      "segundos": 6
+    },
+    {
+      "n": 14,
+      "momento": "giro",
+      "dice": "Me llamaste falsa. Me llamaste chica de video. Dijiste que no era bienvenida aquí. Estaba equivocada. Lo siento. ¿Cómo se llama?",
+      "se_ve": "María, por encima del hombro de la suegra, le recuerda lo que dijo; la suegra pide perdón.",
+      "segundos": 8
+    },
+    {
+      "n": 15,
+      "momento": "prueba",
+      "dice": "Aguaje Complex. A, G, U, A, J, E. Tres en uno. ¿Y de verdad funciona? Me hiciste parar y darme la vuelta para que lo vieras tú misma. Dime tú si funciona.",
+      "se_ve": "María, con la mano en el pecho, deletrea el nombre y luego responde con una sonrisa pícara.",
+      "segundos": 10
+    },
+    {
+      "n": 16,
+      "momento": "prueba",
+      "dice": "Mándame el link. Pídelo más amable. Por favor. Revisa tu teléfono. ¿Todo bien?",
+      "se_ve": "La suegra pide el link, María se hace rogar, la suegra mira su celular y Carlos vuelve sin entender.",
+      "segundos": 8
+    },
+    {
+      "n": 17,
+      "momento": "prueba",
+      "dice": "Es una buena elección. ¿Qué acaba de pasar? Cosas de mujeres.",
+      "se_ve": "La suegra sonríe con el celular, Carlos está perdido y María le contesta de reojo, cómplice.",
+      "segundos": 6
+    },
+    {
+      "n": 18,
+      "momento": "cierre",
+      "dice": "La mamá de mi novio me hizo parar en la cena. Me hizo darme la vuelta como si estuviera en exhibición. Me llamó falsa. Dijo que no era bienvenida en su familia.",
+      "se_ve": "María le cuenta a cámara lo que pasó, y se gira de perfil para mostrar cómo la hicieron darse la vuelta.",
+      "segundos": 10
+    },
+    {
+      "n": 19,
+      "momento": "cierre",
+      "dice": "Todo porque no podía creer que un cuerpo así fuera real. No me hice cirugía. Solo encontré algo que funcionó. Mi cuerpo olvidó dónde poner las cosas. Esto se lo recordó.",
+      "se_ve": "Sentada a la mesa, con el frasco delante, María habla a cámara y lo toma junto a su cara.",
+      "segundos": 10
+    },
+    {
+      "n": 20,
+      "momento": "cierre",
+      "dice": "Aguaje Complex tres en uno. Si te pasa lo mismo, pruébalo. El enlace está aquí abajo.",
+      "se_ve": "María sostiene el frasco cerrado junto a su cara, sonríe y lo recomienda.",
+      "segundos": 6
+    }
+  ],
+  "modelos": [
+    {
+      "modelo": "Omni Flash 1.2",
+      "para": "tomas 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 y 20",
+      "porque": "tres personas hablan en cámara con los labios sincronizados Carlos y la madre hablan en cámara; María se pone de pie"
+    }
+  ],
+  "decisiones": [
+    "Rehecho de: REFERENCIA - VTD 13 (pixar).mp4 · 57 tomas · 176,7 s · formato UGC. Estructura: la de tu video. Mismas escenas, mismo orden y mismas frases; dura unos 2:46, porque solo se van los silencios largos entre escenas. Pediste la misma duración, así que no lo recorté a 1:40.",
+    "Escenas habladas: en tu video la novia, la suegra y el novio hablan en cámara. Aquí cada uno dice sus líneas con su propia voz y acento colombiano (sin elegir ciudad), en el mismo look animado. No hay voz en off ni escenas nuevas.",
+    "Ángulo: un cuerpo con curvas tan natural en caderas, muslos y cola que la suegra cree que es cirugía. No hay antes y después, porque tu video no lo tiene: el cambio se ve cuando María se da la vuelta. Le puse un escote más discreto y la giro de perfil, nunca de espaldas, para que la red no frene el anuncio.",
+    "Solo cambié lo del producto. Las gotas pasan a ser cápsulas: «dos al día, con las comidas». La explicación habla de los tres extractos que pediste destacar. «Dos meses» pasa a «tres meses», porque se toma por varios meses. El frasco aparece cerrado al final, sin cápsulas a la vista.",
+    "Saqué la «garantía de 90 días» porque no es un dato de tu producto. El cierre queda como la recomendación de María («Si te pasa lo mismo, pruébalo. El enlace está aquí abajo»), sin oferta ni precio, porque no los diste."
+  ]
+}

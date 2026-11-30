@@ -88,10 +88,10 @@
       "render": {
         "renders": 1,
         "n": 1,
-        "hechos": 1461,
+        "hechos": 2534,
         "total": 4051,
-        "restante": 377,
-        "en": "2026-11-30T03:45:32.615Z"
+        "restante": 179,
+        "en": "2026-11-30T03:47:33.949Z"
       }
     },
     {
@@ -111,7 +111,7 @@
   "modoPrueba": false,
   "creado": "2026-11-30T03:05:20.479Z",
   "aprobado": "2026-11-30T03:05:20.479Z",
-  "actualizado": "2026-11-30T03:45:32.615Z",
+  "actualizado": "2026-11-30T03:47:33.949Z",
   "saldoInicial": {
     "creditos": 8548.4,
     "fecha": "2026-11-30T03:05:21.208Z"
