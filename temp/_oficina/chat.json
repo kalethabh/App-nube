@@ -1155,6 +1155,44 @@
         }
       ],
       "fecha": "2026-11-30T02:09:33.284Z"
+    },
+    {
+      "id": "2d0dccb005",
+      "de": "tu",
+      "texto": "Te adjunto la imagen de producto del aguaje complex de VITALABH, Clónalo tal cual el video pero para Aguaje Complex, pero que dure máximo 1:50 sin quitar ninguna escena de la historia.",
+      "adjuntos": [
+        "5555b583c907",
+        "3c0eb97d4b8b"
+      ],
+      "fecha": "2026-11-30T02:31:18.420Z"
+    },
+    {
+      "id": "cd12c7fd4a",
+      "de": "coordinadora",
+      "texto": "¡Es el mismo frasco que me pasaste hace un ratico! 🙌 Ese clon de «Mi ex me dejó» ya va con él, con todas las escenas y máximo 1:50, y el guion ya está casi listo. Apenas lo tenga te paso el costo para tu sí, así no te hago uno repetido. Si querías una segunda versión aparte, me dices.",
+      "acciones": [],
+      "fecha": "2026-11-30T02:31:33.604Z"
+    },
+    {
+      "id": "0aa6b947e1",
+      "de": "tu",
+      "texto": "no, eliminé la primera pero pusiste en la imagen de producto otra imagen",
+      "fecha": "2026-11-30T02:32:03.219Z"
+    },
+    {
+      "id": "650594e182",
+      "de": "coordinadora",
+      "texto": "Uy, perdón 🙈 Te lo armo de nuevo desde cero y esta vez el producto sale con el frasco de VITALABH que me pasaste, el negro con la tapa rosada y «Triple acción». Mismo clon de «Mi ex me dejó», todas las escenas y máximo 1:50. Cuando el guion esté listo te paso el costo y no arranca nada sin tu sí.",
+      "acciones": [
+        {
+          "tipo": "anuncio",
+          "titulo": "Guion Igual a tu video de AGUAJE COMPLEX 3 EN 1 (clonando tu video)",
+          "href": "#/nuevo?producto=producto-edb1&paso=2&anuncios=aguaje-complex-3-en-1-agregar-20261129-2132",
+          "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
+          "ok": true
+        }
+      ],
+      "fecha": "2026-11-30T02:32:27.330Z"
     }
   ],
   "encargos": [
@@ -1352,11 +1390,20 @@
       "aprobado": "2026-11-26T00:55:56.427Z"
     },
     {
-      "estado": "escribiendo",
+      "estado": "cancelado",
       "creado": "2026-11-30T02:09:33.284Z",
       "id": "aguaje-complex-3-en-1-agregar-20261129-2109",
       "tipo": "video",
       "slug": "aguaje-complex-3-en-1-agregar-20261129-2109",
+      "productoId": "producto-edb1",
+      "titulo": "Igual a tu video de AGUAJE COMPLEX 3 EN 1"
+    },
+    {
+      "estado": "escribiendo",
+      "creado": "2026-11-30T02:32:27.329Z",
+      "id": "aguaje-complex-3-en-1-agregar-20261129-2132",
+      "tipo": "video",
+      "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
       "productoId": "producto-edb1",
       "titulo": "Igual a tu video de AGUAJE COMPLEX 3 EN 1"
     }

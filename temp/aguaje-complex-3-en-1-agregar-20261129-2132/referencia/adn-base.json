@@ -1,0 +1,1044 @@
+{
+  "video": "original.mp4",
+  "duracion": 145.67,
+  "formato": "720x1280",
+  "vertical": true,
+  "tomas": [
+    {
+      "n": 1,
+      "desde": 0,
+      "hasta": 6.33,
+      "duracion": 6.33,
+      "fotograma": "tomas/toma-01.jpg",
+      "tira": "tomas/movimiento/tira-01.jpg",
+      "imagen": {
+        "brillo": 60.4,
+        "luz": "oscura",
+        "saturacion": 22.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Mi ex me dejó porque quería una mujer de donde agarrarse. Ahora mis vestidos ya no me quedan flojos. Hace ocho meses llegó a mi puerta con su",
+      "eventos": [
+        "[cantando]"
+      ],
+      "palabras_por_segundo": 4.42
+    },
+    {
+      "n": 2,
+      "desde": 6.33,
+      "hasta": 8.67,
+      "duracion": 2.34,
+      "fotograma": "tomas/toma-02.jpg",
+      "tira": "tomas/movimiento/tira-02.jpg",
+      "imagen": {
+        "brillo": 76.4,
+        "luz": "media",
+        "saturacion": 34,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "mochila. Ni siquiera me miró, solo dijo:",
+      "eventos": [],
+      "palabras_por_segundo": 2.99
+    },
+    {
+      "n": 3,
+      "desde": 8.67,
+      "hasta": 13.1,
+      "duracion": 4.43,
+      "fotograma": "tomas/toma-03.jpg",
+      "tira": "tomas/movimiento/tira-03.jpg",
+      "imagen": {
+        "brillo": 69.5,
+        "luz": "oscura",
+        "saturacion": 24.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 4.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "\"Necesito una mujer de donde agarrar\". Y dos semanas",
+      "eventos": [],
+      "palabras_por_segundo": 2.03
+    },
+    {
+      "n": 4,
+      "desde": 13.1,
+      "hasta": 14.13,
+      "duracion": 1.03,
+      "fotograma": "tomas/toma-04.jpg",
+      "tira": "tomas/movimiento/tira-04.jpg",
+      "imagen": {
+        "brillo": 53.1,
+        "luz": "oscura",
+        "saturacion": 18.2,
+        "color": "apagado",
+        "temperatura": "neutra",
+        "movimiento": 11.8,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "después se fue.",
+      "eventos": [],
+      "palabras_por_segundo": 2.91
+    },
+    {
+      "n": 5,
+      "desde": 14.13,
+      "hasta": 21.83,
+      "duracion": 7.7,
+      "fotograma": "tomas/toma-05.jpg",
+      "tira": "tomas/movimiento/tira-05.jpg",
+      "imagen": {
+        "brillo": 73.7,
+        "luz": "media",
+        "saturacion": 16.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 11.9,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Su nueva novia salía en todas sus fotos con su sudadera, sentada en sus piernas, curvas en cada foto, sus manos",
+      "eventos": [],
+      "palabras_por_segundo": 2.73
+    },
+    {
+      "n": 6,
+      "desde": 21.83,
+      "hasta": 24.83,
+      "duracion": 3,
+      "fotograma": "tomas/toma-06.jpg",
+      "tira": "tomas/movimiento/tira-06.jpg",
+      "imagen": {
+        "brillo": 62.6,
+        "luz": "oscura",
+        "saturacion": 12.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 1.5,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "en sus caderas, agarrándola justo como él quería.",
+      "eventos": [],
+      "palabras_por_segundo": 2.67
+    },
+    {
+      "n": 7,
+      "desde": 24.83,
+      "hasta": 29.83,
+      "duracion": 5,
+      "fotograma": "tomas/toma-07.jpg",
+      "tira": "tomas/movimiento/tira-07.jpg",
+      "imagen": {
+        "brillo": 107.7,
+        "luz": "media",
+        "saturacion": 31.3,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 15.8,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Me puse de lado frente al espejo y yo seguía sin curvas. Mi vestido rojo me",
+      "eventos": [],
+      "palabras_por_segundo": 3.2
+    },
+    {
+      "n": 8,
+      "desde": 29.83,
+      "hasta": 30.93,
+      "duracion": 1.1,
+      "fotograma": "tomas/toma-08.jpg",
+      "tira": "tomas/movimiento/tira-08.jpg",
+      "imagen": {
+        "brillo": 81.8,
+        "luz": "media",
+        "saturacion": 43.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "quedaba flojo en las caderas.",
+      "eventos": [],
+      "palabras_por_segundo": 4.55
+    },
+    {
+      "n": 9,
+      "desde": 30.93,
+      "hasta": 32.93,
+      "duracion": 2,
+      "fotograma": "tomas/toma-09.jpg",
+      "tira": "tomas/movimiento/tira-09.jpg",
+      "imagen": {
+        "brillo": 143.2,
+        "luz": "media",
+        "saturacion": 34.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 14.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Sentadillas cada mañana,",
+      "eventos": [],
+      "palabras_por_segundo": 1.5
+    },
+    {
+      "n": 10,
+      "desde": 32.93,
+      "hasta": 34.67,
+      "duracion": 1.74,
+      "fotograma": "tomas/toma-10.jpg",
+      "tira": "tomas/movimiento/tira-10.jpg",
+      "imagen": {
+        "brillo": 104.5,
+        "luz": "media",
+        "saturacion": 36.4,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "licuados de proteína, comía",
+      "eventos": [],
+      "palabras_por_segundo": 2.3
+    },
+    {
+      "n": 11,
+      "desde": 34.67,
+      "hasta": 36.17,
+      "duracion": 1.5,
+      "fotograma": "tomas/toma-11.jpg",
+      "tira": "tomas/movimiento/tira-11.jpg",
+      "imagen": {
+        "brillo": 124.4,
+        "luz": "media",
+        "saturacion": 35,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 8.9,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "hasta sentirme mal y",
+      "eventos": [],
+      "palabras_por_segundo": 2.67
+    },
+    {
+      "n": 12,
+      "desde": 36.17,
+      "hasta": 36.87,
+      "duracion": 0.7,
+      "fotograma": "tomas/toma-12.jpg",
+      "tira": "tomas/movimiento/tira-12.jpg",
+      "imagen": {
+        "brillo": 101,
+        "luz": "media",
+        "saturacion": 38.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 12.6,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "todo se me",
+      "eventos": [],
+      "palabras_por_segundo": 4.29
+    },
+    {
+      "n": 13,
+      "desde": 36.87,
+      "hasta": 38.9,
+      "duracion": 2.03,
+      "fotograma": "tomas/toma-13.jpg",
+      "tira": "tomas/movimiento/tira-13.jpg",
+      "imagen": {
+        "brillo": 105.4,
+        "luz": "media",
+        "saturacion": 32.6,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 12.4,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "iba al abdomen. Mis jeans seguían",
+      "eventos": [],
+      "palabras_por_segundo": 2.96
+    },
+    {
+      "n": 14,
+      "desde": 38.9,
+      "hasta": 40.33,
+      "duracion": 1.43,
+      "fotograma": "tomas/toma-14.jpg",
+      "tira": "tomas/movimiento/tira-14.jpg",
+      "imagen": {
+        "brillo": 88.6,
+        "luz": "media",
+        "saturacion": 23.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.3,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "quedándome flojos.",
+      "eventos": [],
+      "palabras_por_segundo": 1.4
+    },
+    {
+      "n": 15,
+      "desde": 40.33,
+      "hasta": 43.47,
+      "duracion": 3.14,
+      "fotograma": "tomas/toma-15.jpg",
+      "tira": "tomas/movimiento/tira-15.jpg",
+      "imagen": {
+        "brillo": 110,
+        "luz": "media",
+        "saturacion": 38.5,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 13.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Entonces vine mi prima, la que siempre ha tenido cuerpazo.",
+      "eventos": [],
+      "palabras_por_segundo": 3.18
+    },
+    {
+      "n": 16,
+      "desde": 43.47,
+      "hasta": 45.5,
+      "duracion": 2.03,
+      "fotograma": "tomas/toma-16.jpg",
+      "tira": "tomas/movimiento/tira-16.jpg",
+      "imagen": {
+        "brillo": 73.6,
+        "luz": "media",
+        "saturacion": 21.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 4.4,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Le enseñé los jeans, le enseñé el vestido, le",
+      "eventos": [],
+      "palabras_por_segundo": 4.43
+    },
+    {
+      "n": 17,
+      "desde": 45.5,
+      "hasta": 47.13,
+      "duracion": 1.63,
+      "fotograma": "tomas/toma-17.jpg",
+      "tira": "tomas/movimiento/tira-17.jpg",
+      "imagen": {
+        "brillo": 107.9,
+        "luz": "media",
+        "saturacion": 28.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.6,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "dije que había hecho todo mal. Me",
+      "eventos": [],
+      "palabras_por_segundo": 4.29
+    },
+    {
+      "n": 18,
+      "desde": 47.13,
+      "hasta": 50.53,
+      "duracion": 3.4,
+      "fotograma": "tomas/toma-18.jpg",
+      "tira": "tomas/movimiento/tira-18.jpg",
+      "imagen": {
+        "brillo": 106.7,
+        "luz": "media",
+        "saturacion": 34.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 6.4,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "dijo: \"No importa cuánto te esfuerces, si no donde acumula peso tu cuerpo\". Y",
+      "eventos": [],
+      "palabras_por_segundo": 4.12
+    },
+    {
+      "n": 19,
+      "desde": 50.53,
+      "hasta": 51.83,
+      "duracion": 1.3,
+      "fotograma": "tomas/toma-19.jpg",
+      "tira": "tomas/movimiento/tira-19.jpg",
+      "imagen": {
+        "brillo": 125.9,
+        "luz": "media",
+        "saturacion": 46.9,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 12.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "dejó un frasquito amarillo en mi",
+      "eventos": [],
+      "palabras_por_segundo": 4.62
+    },
+    {
+      "n": 20,
+      "desde": 51.83,
+      "hasta": 53.9,
+      "duracion": 2.07,
+      "fotograma": "tomas/toma-20.jpg",
+      "tira": "tomas/movimiento/tira-20.jpg",
+      "imagen": {
+        "brillo": 122.6,
+        "luz": "media",
+        "saturacion": 37.5,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 1.6,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "barra. Le dije: \"Otra cosa que no va a funcionar\".",
+      "eventos": [],
+      "palabras_por_segundo": 4.83
+    },
+    {
+      "n": 21,
+      "desde": 53.9,
+      "hasta": 55.73,
+      "duracion": 1.83,
+      "fotograma": "tomas/toma-21.jpg",
+      "tira": "tomas/movimiento/tira-21.jpg",
+      "imagen": {
+        "brillo": 113.7,
+        "luz": "media",
+        "saturacion": 39.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 13.9,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Me dijo: \"Yo tomo Vital Drops,",
+      "eventos": [],
+      "palabras_por_segundo": 3.28
+    },
+    {
+      "n": 22,
+      "desde": 55.73,
+      "hasta": 59.73,
+      "duracion": 4,
+      "fotograma": "tomas/toma-22.jpg",
+      "tira": "tomas/movimiento/tira-22.jpg",
+      "imagen": {
+        "brillo": 140.7,
+        "luz": "media",
+        "saturacion": 50.4,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "maca y ashwagandha. Los fitoestrógenos de esas plantas le",
+      "eventos": [],
+      "palabras_por_segundo": 2.25
+    },
+    {
+      "n": 23,
+      "desde": 59.73,
+      "hasta": 66.07,
+      "duracion": 6.34,
+      "fotograma": "tomas/toma-23.jpg",
+      "tira": "tomas/movimiento/tira-23.jpg",
+      "imagen": {
+        "brillo": 72,
+        "luz": "media",
+        "saturacion": 23,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 8.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "indican a tu cuerpo que mande el peso a las caderas, los muslos y las pompis en lugar del abdomen.",
+      "eventos": [],
+      "palabras_por_segundo": 3.15
+    },
+    {
+      "n": 24,
+      "desde": 66.07,
+      "hasta": 68.53,
+      "duracion": 2.46,
+      "fotograma": "tomas/toma-24.jpg",
+      "tira": "tomas/movimiento/tira-24.jpg",
+      "imagen": {
+        "brillo": 95.7,
+        "luz": "media",
+        "saturacion": 41.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 9.3,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Dos gotitas debajo de la lengua cada",
+      "eventos": [],
+      "palabras_por_segundo": 2.85
+    },
+    {
+      "n": 25,
+      "desde": 68.53,
+      "hasta": 69.27,
+      "duracion": 0.74,
+      "fotograma": "tomas/toma-25.jpg",
+      "tira": "tomas/movimiento/tira-25.jpg",
+      "imagen": {
+        "brillo": 109.7,
+        "luz": "media",
+        "saturacion": 37.3,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 7.1,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "mañana\".",
+      "eventos": [],
+      "palabras_por_segundo": 1.35
+    },
+    {
+      "n": 26,
+      "desde": 69.27,
+      "hasta": 72.53,
+      "duracion": 3.26,
+      "fotograma": "tomas/toma-26.jpg",
+      "tira": "tomas/movimiento/tira-26.jpg",
+      "imagen": {
+        "brillo": 112.2,
+        "luz": "media",
+        "saturacion": 26.1,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 11,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "La primera semana tenía hambre todo el",
+      "eventos": [],
+      "palabras_por_segundo": 2.15
+    },
+    {
+      "n": 27,
+      "desde": 72.53,
+      "hasta": 77.1,
+      "duracion": 4.57,
+      "fotograma": "tomas/toma-27.jpg",
+      "tira": "tomas/movimiento/tira-27.jpg",
+      "imagen": {
+        "brillo": 93.8,
+        "luz": "media",
+        "saturacion": 33.4,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 9.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "tiempo. En la tercera semana mis jeans me apretaban de las caderas.",
+      "eventos": [],
+      "palabras_por_segundo": 2.63
+    },
+    {
+      "n": 28,
+      "desde": 77.1,
+      "hasta": 81.3,
+      "duracion": 4.2,
+      "fotograma": "tomas/toma-28.jpg",
+      "tira": "tomas/movimiento/tira-28.jpg",
+      "imagen": {
+        "brillo": 107.9,
+        "luz": "media",
+        "saturacion": 31.5,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 6.3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Una, dos, me puse de lado frente al mismo espejo y ahora sí había de donde agarrar. Ese",
+      "eventos": [],
+      "palabras_por_segundo": 4.29
+    },
+    {
+      "n": 29,
+      "desde": 81.3,
+      "hasta": 83.17,
+      "duracion": 1.87,
+      "fotograma": "tomas/toma-29.jpg",
+      "tira": "tomas/movimiento/tira-29.jpg",
+      "imagen": {
+        "brillo": 100,
+        "luz": "media",
+        "saturacion": 44.5,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 13.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "vestido rojo me lo puse para mí. Después",
+      "eventos": [],
+      "palabras_por_segundo": 4.28
+    },
+    {
+      "n": 30,
+      "desde": 83.17,
+      "hasta": 85.67,
+      "duracion": 2.5,
+      "fotograma": "tomas/toma-30.jpg",
+      "tira": "tomas/movimiento/tira-30.jpg",
+      "imagen": {
+        "brillo": 112.6,
+        "luz": "media",
+        "saturacion": 35.6,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 26.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "me fui de viaje con mis amigas. Publiqué",
+      "eventos": [],
+      "palabras_por_segundo": 3.2
+    },
+    {
+      "n": 31,
+      "desde": 85.67,
+      "hasta": 88.33,
+      "duracion": 2.66,
+      "fotograma": "tomas/toma-31.jpg",
+      "tira": "tomas/movimiento/tira-31.jpg",
+      "imagen": {
+        "brillo": 160.7,
+        "luz": "muy clara",
+        "saturacion": 35.8,
+        "color": "natural",
+        "temperatura": "neutra",
+        "movimiento": 6.4,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "una foto en bikini sin descript. Desperté",
+      "eventos": [],
+      "palabras_por_segundo": 2.63
+    },
+    {
+      "n": 32,
+      "desde": 88.33,
+      "hasta": 90.93,
+      "duracion": 2.6,
+      "fotograma": "tomas/toma-32.jpg",
+      "tira": "tomas/movimiento/tira-32.jpg",
+      "imagen": {
+        "brillo": 73,
+        "luz": "media",
+        "saturacion": 14.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 0.8,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "con un mensaje desde la cama del hotel.",
+      "eventos": [],
+      "palabras_por_segundo": 3.08
+    },
+    {
+      "n": 33,
+      "desde": 90.93,
+      "hasta": 95.87,
+      "duracion": 4.94,
+      "fotograma": "tomas/toma-33.jpg",
+      "tira": "tomas/movimiento/tira-33.jpg",
+      "imagen": {
+        "brillo": 48.7,
+        "luz": "oscura",
+        "saturacion": 9,
+        "color": "apagado",
+        "temperatura": "neutra",
+        "movimiento": 2.6,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "2:14, él no puede dormir, revisando lo que ya no pudo conservar.",
+      "eventos": [],
+      "palabras_por_segundo": 2.43
+    },
+    {
+      "n": 34,
+      "desde": 95.87,
+      "hasta": 98.37,
+      "duracion": 2.5,
+      "fotograma": "tomas/toma-34.jpg",
+      "tira": "tomas/movimiento/tira-34.jpg",
+      "imagen": {
+        "brillo": 69.5,
+        "luz": "oscura",
+        "saturacion": 21.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "2:14, le dio \"like\" a mi foto.",
+      "eventos": [],
+      "palabras_por_segundo": 2.8
+    },
+    {
+      "n": 35,
+      "desde": 98.37,
+      "hasta": 99.87,
+      "duracion": 1.5,
+      "fotograma": "tomas/toma-35.jpg",
+      "tira": "tomas/movimiento/tira-35.jpg",
+      "imagen": {
+        "brillo": 190.1,
+        "luz": "muy clara",
+        "saturacion": 10.6,
+        "color": "apagado",
+        "temperatura": "fría",
+        "movimiento": 2,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "2:16, \"Te ves diferente\".",
+      "eventos": [],
+      "palabras_por_segundo": 2.67
+    },
+    {
+      "n": 36,
+      "desde": 99.87,
+      "hasta": 101.53,
+      "duracion": 1.66,
+      "fotograma": "tomas/toma-36.jpg",
+      "tira": "tomas/movimiento/tira-36.jpg",
+      "imagen": {
+        "brillo": 135.4,
+        "luz": "media",
+        "saturacion": 29.7,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 6.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Lo dejé en visto mientras mis amigas",
+      "eventos": [],
+      "palabras_por_segundo": 4.22
+    },
+    {
+      "n": 37,
+      "desde": 101.53,
+      "hasta": 104,
+      "duracion": 2.47,
+      "fotograma": "tomas/toma-37.jpg",
+      "tira": "tomas/movimiento/tira-37.jpg",
+      "imagen": {
+        "brillo": 138.4,
+        "luz": "media",
+        "saturacion": 29.1,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 21.4,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "gritaban en la cama del hotel.",
+      "eventos": [],
+      "palabras_por_segundo": 2.43
+    },
+    {
+      "n": 38,
+      "desde": 104,
+      "hasta": 106.3,
+      "duracion": 2.3,
+      "fotograma": "tomas/toma-38.jpg",
+      "tira": "tomas/movimiento/tira-38.jpg",
+      "imagen": {
+        "brillo": 131.2,
+        "luz": "media",
+        "saturacion": 33,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 6.5,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "9:00 a.m., otro mensaje. Su nueva",
+      "eventos": [],
+      "palabras_por_segundo": 2.61
+    },
+    {
+      "n": 39,
+      "desde": 106.3,
+      "hasta": 108.17,
+      "duracion": 1.87,
+      "fotograma": "tomas/toma-39.jpg",
+      "tira": "tomas/movimiento/tira-39.jpg",
+      "imagen": {
+        "brillo": 111,
+        "luz": "media",
+        "saturacion": 29.9,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 11.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "novia ya se dio cuenta. \"Oye,",
+      "eventos": [],
+      "palabras_por_segundo": 3.21
+    },
+    {
+      "n": 40,
+      "desde": 108.17,
+      "hasta": 110.93,
+      "duracion": 2.76,
+      "fotograma": "tomas/toma-40.jpg",
+      "tira": "tomas/movimiento/tira-40.jpg",
+      "imagen": {
+        "brillo": 159.5,
+        "luz": "media",
+        "saturacion": 33.9,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 4.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "sin ser metiche, ¿qué estás tomando?\" \"Sin baby,",
+      "eventos": [],
+      "palabras_por_segundo": 2.9
+    },
+    {
+      "n": 41,
+      "desde": 110.93,
+      "hasta": 114.1,
+      "duracion": 3.17,
+      "fotograma": "tomas/toma-41.jpg",
+      "tira": "tomas/movimiento/tira-41.jpg",
+      "imagen": {
+        "brillo": 105.2,
+        "luz": "media",
+        "saturacion": 38.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 13.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "él solo dos gotitas cada mañana. Se llama",
+      "eventos": [],
+      "palabras_por_segundo": 2.52
+    },
+    {
+      "n": 42,
+      "desde": 114.1,
+      "hasta": 115.6,
+      "duracion": 1.5,
+      "fotograma": "tomas/toma-42.jpg",
+      "tira": "tomas/movimiento/tira-42.jpg",
+      "imagen": {
+        "brillo": 135.5,
+        "luz": "media",
+        "saturacion": 42.7,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 7.3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Muna Vital Drops\". Así que",
+      "eventos": [],
+      "palabras_por_segundo": 3.33
+    },
+    {
+      "n": 43,
+      "desde": 115.6,
+      "hasta": 116.87,
+      "duracion": 1.27,
+      "fotograma": "tomas/toma-43.jpg",
+      "tira": "tomas/movimiento/tira-43.jpg",
+      "imagen": {
+        "brillo": 170.8,
+        "luz": "muy clara",
+        "saturacion": 32.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.1,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "le mandé el enlace.",
+      "eventos": [],
+      "palabras_por_segundo": 3.15
+    },
+    {
+      "n": 44,
+      "desde": 116.87,
+      "hasta": 119.4,
+      "duracion": 2.53,
+      "fotograma": "tomas/toma-44.jpg",
+      "tira": "tomas/movimiento/tira-44.jpg",
+      "imagen": {
+        "brillo": 160.1,
+        "luz": "muy clara",
+        "saturacion": 50.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 18.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "\"Compra dos y lleva tú uno gratis hasta",
+      "eventos": [],
+      "palabras_por_segundo": 3.16
+    },
+    {
+      "n": 45,
+      "desde": 119.4,
+      "hasta": 121.37,
+      "duracion": 1.97,
+      "fotograma": "tomas/toma-45.jpg",
+      "tira": "tomas/movimiento/tira-45.jpg",
+      "imagen": {
+        "brillo": 88.3,
+        "luz": "media",
+        "saturacion": 43.1,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "60% de descuento con",
+      "eventos": [],
+      "palabras_por_segundo": 2.03
+    },
+    {
+      "n": 46,
+      "desde": 121.37,
+      "hasta": 124,
+      "duracion": 2.63,
+      "fotograma": "tomas/toma-46.jpg",
+      "tira": "tomas/movimiento/tira-46.jpg",
+      "imagen": {
+        "brillo": 95,
+        "luz": "media",
+        "saturacion": 39.6,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 4,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "garantía de devolución de 90 días. Y",
+      "eventos": [],
+      "palabras_por_segundo": 2.66
+    },
+    {
+      "n": 47,
+      "desde": 124,
+      "hasta": 128.7,
+      "duracion": 4.7,
+      "fotograma": "tomas/toma-47.jpg",
+      "tira": "tomas/movimiento/tira-47.jpg",
+      "imagen": {
+        "brillo": 125.3,
+        "luz": "media",
+        "saturacion": 48.8,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 2.1,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "también te lo estoy mandando a ti\". Mi cajón Muna",
+      "eventos": [],
+      "palabras_por_segundo": 2.13
+    },
+    {
+      "n": 48,
+      "desde": 128.7,
+      "hasta": 132.63,
+      "duracion": 3.93,
+      "fotograma": "tomas/toma-48.jpg",
+      "tira": "tomas/movimiento/tira-48.jpg",
+      "imagen": {
+        "brillo": 118.9,
+        "luz": "media",
+        "saturacion": 50.6,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 34.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "se agota todo el tiempo, así que pide el",
+      "eventos": [],
+      "palabras_por_segundo": 2.29
+    },
+    {
+      "n": 49,
+      "desde": 132.63,
+      "hasta": 134.9,
+      "duracion": 2.27,
+      "fotograma": "tomas/toma-49.jpg",
+      "tira": "tomas/movimiento/tira-49.jpg",
+      "imagen": {
+        "brillo": 129,
+        "luz": "media",
+        "saturacion": 52.4,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 7.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "tuyo antes de que se agote. Él",
+      "eventos": [],
+      "palabras_por_segundo": 3.08
+    },
+    {
+      "n": 50,
+      "desde": 134.9,
+      "hasta": 138.9,
+      "duracion": 4,
+      "fotograma": "tomas/toma-50.jpg",
+      "tira": "tomas/movimiento/tira-50.jpg",
+      "imagen": {
+        "brillo": 62.9,
+        "luz": "oscura",
+        "saturacion": 10.2,
+        "color": "apagado",
+        "temperatura": "neutra",
+        "movimiento": 7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "sigue despierto a las 2:14. Yo",
+      "eventos": [],
+      "palabras_por_segundo": 1.5
+    },
+    {
+      "n": 51,
+      "desde": 138.9,
+      "hasta": 145.67,
+      "duracion": 6.77,
+      "fotograma": "tomas/toma-51.jpg",
+      "tira": "tomas/movimiento/tira-51.jpg",
+      "imagen": {
+        "brillo": 95.9,
+        "luz": "media",
+        "saturacion": 28.6,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 10.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "estoy dormida desde las 10:00.",
+      "eventos": [],
+      "palabras_por_segundo": 0.74
+    }
+  ],
+  "texto": "Mi ex me dejó porque quería una mujer de donde agarrarse. Ahora mis vestidos ya no me quedan flojos. Hace ocho meses llegó a mi puerta con su mochila. Ni siquiera me miró, solo dijo: \"Necesito una mujer de donde agarrar\". Y dos semanas después se fue. Su nueva novia salía en todas sus fotos con su sudadera, sentada en sus piernas, curvas en cada foto, sus manos en sus caderas, agarrándola justo como él quería. Me puse de lado frente al espejo y yo seguía sin curvas. Mi vestido rojo me quedaba flojo en las caderas. Sentadillas cada mañana, licuados de proteína, comía hasta sentirme mal y todo se me iba al abdomen. Mis jeans seguían quedándome flojos. Entonces vine mi prima, la que siempre ha tenido cuerpazo. Le enseñé los jeans, le enseñé el vestido, le dije que había hecho todo mal. Me dijo: \"No importa cuánto te esfuerces, si no donde acumula peso tu cuerpo\". Y dejó un frasquito amarillo en mi barra. Le dije: \"Otra cosa que no va a funcionar\". Me dijo: \"Yo tomo Vital Drops, maca y ashwagandha. Los fitoestrógenos de esas plantas le indican a tu cuerpo que mande el peso a las caderas, los muslos y las pompis en lugar del abdomen. Dos gotitas debajo de la lengua cada mañana\". La primera semana tenía hambre todo el tiempo. En la tercera semana mis jeans me apretaban de las caderas. Una, dos, me puse de lado frente al mismo espejo y ahora sí había de donde agarrar. Ese vestido rojo me lo puse para mí. Después me fui de viaje con mis amigas. Publiqué una foto en bikini sin descript. Desperté con un mensaje desde la cama del hotel. 2:14, él no puede dormir, revisando lo que ya no pudo conservar. 2:14, le dio \"like\" a mi foto. 2:16, \"Te ves diferente\". Lo dejé en visto mientras mis amigas gritaban en la cama del hotel. 9:00 a.m., otro mensaje. Su nueva novia ya se dio cuenta. \"Oye, sin ser metiche, ¿qué estás tomando?\" \"Sin baby, él solo dos gotitas cada mañana. Se llama Muna Vital Drops\". Así que le mandé el enlace. \"Compra dos y lleva tú uno gratis hasta 60% de descuento con garantía de devolución de 90 días. Y también te lo estoy mandando a ti\". Mi cajón Muna se agota todo el tiempo, así que pide el tuyo antes de que se agote. Él sigue despierto a las 2:14. Yo estoy dormida desde las 10:00.",
+  "palabras_por_segundo": 2.85,
+  "eventos_de_audio": [
+    "[cantando]"
+  ],
+  "voz": {
+    "f0": 222,
+    "genero": "femenina",
+    "variacion": 9.83,
+    "expresiva": true,
+    "ritmo": 2.86,
+    "muestras": 456
+  },
+  "aviso": null
+}
