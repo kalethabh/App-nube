@@ -10,10 +10,14 @@
 //   POST   /api/cuentas/probar { url, anon }    prueba gratis, no cambia nada
 //   PUT    /api/cuentas { url, anon }           lo prende (en vivo)
 //   DELETE /api/cuentas                         lo apaga
+// (2026-11-30b) cuentas locales y el Gmail de los avisos:
+//   PUT    /api/cuentas/local { correoAdmin }   prende las cuentas locales (sin Supabase)
+//   PUT    /api/cuentas/gmail { correo, clave } · DELETE /api/cuentas/gmail · POST /api/cuentas/gmail/probar
 import express from 'express';
 import {sqlCuentas} from '../lib/cuentas-sql.js';
 import { rutasAcceso } from '../lib/acceso.js';
-import { apagarCuentas, encenderCuentas, estadoCuentas, probarSupabase } from '../lib/cuentas-config.js';
+import { apagarCuentas, encenderCuentas, encenderLocal, estadoCuentas, probarSupabase } from '../lib/cuentas-config.js';
+import { guardarGmail, probarGmail, quitarGmail } from '../lib/correo.js';
 
 export default function (app) {
   const json = express.json({ limit: '20kb' });
@@ -25,6 +29,19 @@ export default function (app) {
   app.put('/api/cuentas', json, async (req, res) => {
     const r = await encenderCuentas(req.body?.url, req.body?.anon);
     sinCache(res).status(r.ok ? 200 : r.status || 400).json(r.ok ? r : { ...r, error: r.motivo });
+  });
+  app.put('/api/cuentas/local', json, async (req, res) => {
+    const r = await encenderLocal(req.body?.correoAdmin);
+    sinCache(res).status(r.ok ? 200 : r.status || 400).json(r.ok ? r : { ...r, error: r.motivo });
+  });
+  app.put('/api/cuentas/gmail', json, async (req, res) => {
+    const r = await guardarGmail(req.body?.correo, req.body?.clave);
+    sinCache(res).status(r.ok ? 200 : 400).json(r.ok ? r : { error: r.motivo });
+  });
+  app.delete('/api/cuentas/gmail', async (req, res) => sinCache(res).json(await quitarGmail()));
+  app.post('/api/cuentas/gmail/probar', json, async (req, res) => {
+    const r = await probarGmail(req.body?.para || null);
+    sinCache(res).status(r.ok ? 200 : 502).json(r.ok ? { ok: true } : { error: r.error });
   });
   app.delete('/api/cuentas', async (req, res) => {
     const r = await apagarCuentas(req);

@@ -2208,6 +2208,10 @@
 .cuentas__titulo h3 { margin: 0; font-family: var(--fuente-titulo); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
 .cuentas__texto, .cuentas__ayuda { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
 .cuentas__ayuda { font-size: 12.5px; color: var(--texto-3); }
+.cuentas__mini { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.cuentas__otra { margin-top: var(--e-4, 16px); border: 1px solid var(--borde-2); border-radius: var(--r-m, 10px); padding: 10px 14px; background: var(--superficie-1); }
+.cuentas__otra > summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--texto-2); }
+.cuentas__otra[open] > summary { margin-bottom: var(--e-3, 12px); }
 .cuentas__texto code, .cuentas__ayuda code { padding: 1px 6px; border-radius: 4px; background: var(--superficie-2); font-size: 12px; overflow-wrap: anywhere; }
 .cuentas__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 760px) { .cuentas__campos { grid-template-columns: 1fr; } .cuentas__paso { padding: 12px; gap: 10px; } }
