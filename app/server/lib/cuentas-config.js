@@ -6,7 +6,8 @@
 //   estadoCuentas(req)          -> { activo, origen, url, puedeCambiar, local, callback, google, base, permisos }
 //   probarSupabase(url, anon)   -> { ok, motivo?, google, base, permisos }      (consultas gratis, no cambia nada)
 //   encenderCuentas(url, anon)  -> lo de arriba; solo si la base de Kads ya está preparada (si no, nadie podría entrar)
-//   apagarCuentas()             -> quita las dos líneas del .env
+//   apagarCuentas()             -> quita las líneas del .env (Supabase y cuentas locales)
+//   encenderLocal(correo)       -> (2026-11-30b) cuentas locales, sin Supabase (lib/cuentas-locales.js)
 //
 // Nunca se guarda ni se acepta la clave secreta (service_role / sb_secret_…): esa da poder total sobre la base.
 import { guardarVariables } from './claves.js';
@@ -96,8 +97,9 @@ export async function estadoCuentas(req) {
   } catch {
     callback = null;
   }
-  const out = { activo: c.activo, origen: c.origen, url: c.url, puedeCambiar: c.origen !== 'servidor', local: esLocal(req), puedeApagar:c.origen==='ajustes' && esLocal(req), callback, google: null, base: null, permisos: null };
-  if (c.activo) {
+  const { gmailListo, correoDeGmail } = await import('./correo.js');
+  const out = { modo: c.modo, admin: c.admin, gmail: { conectado: gmailListo(), correo: correoDeGmail() }, activo: c.activo, origen: c.origen, url: c.url, puedeCambiar: c.origen !== 'servidor', local: esLocal(req), puedeApagar:c.origen==='ajustes' && esLocal(req), callback, google: null, base: null, permisos: null };
+  if (c.activo && c.modo === 'supabase') {
     const { leerClaveAcceso } = await import('./acceso.js');
     const p = await probarSupabase(c.url, leerClaveAcceso());
     if (p.ok) Object.assign(out, { google: p.google, base: p.base, permisos: p.permisos, administradorPreparado:p.administradorPreparado, administradorCreado:p.administradorCreado });
@@ -113,7 +115,7 @@ export async function encenderCuentas(urlCruda, anonCruda) {
   if (!p.ok) return { ...p, status: 400 };
   if (!p.base || !p.permisos || !p.administradorPreparado) return { ...p, ok: false, status: 409, motivo: 'Falta preparar los accesos: descarga el SQL con el correo de Google del administrador, ejecútalo en Supabase y vuelve a revisar.' };
   if(!p.administradorCreado && !p.google)return {...p,ok:false,status:409,motivo:'Activa Google antes de prender las cuentas: el primer administrador debe verificar su correo con Google.'};
-  await guardarVariables({ KADS_SUPABASE_URL: p.url, KADS_SUPABASE_ANON: revisarAnon(anonCruda).valor });
+  await guardarVariables({ KADS_SUPABASE_URL: p.url, KADS_SUPABASE_ANON: revisarAnon(anonCruda).valor, KADS_CUENTAS: null });
   recargarConfigAcceso();
   return { ...p, ok: true };
 }
@@ -122,7 +124,22 @@ export async function encenderCuentas(urlCruda, anonCruda) {
 export async function apagarCuentas(req) {
   if(!req || !esLocal(req))return {ok:false,status:409,motivo:'El ingreso solo se apaga desde la app en su propio computador. En un servidor se mantiene la protección de acceso.'};
   if (configAcceso().origen === 'servidor') return { ok: false, status: 409, motivo: 'En este servidor la configura su instalación: no se cambia desde la app.' };
-  await guardarVariables({ KADS_SUPABASE_URL: null, KADS_SUPABASE_ANON: null });
+  await guardarVariables({ KADS_SUPABASE_URL: null, KADS_SUPABASE_ANON: null, KADS_CUENTAS: null });
   recargarConfigAcceso();
   return { ok: true };
+}
+
+/**
+ * (2026-11-30b) Prende las CUENTAS LOCALES (lib/cuentas-locales.js): sin Supabase, con tu correo de administrador. Pide
+ * tu Gmail conectado antes (sin él no se pueden mandar los códigos y nadie más podría entrar).
+ */
+export async function encenderLocal(correoCrudo) {
+  if (configAcceso().origen === 'servidor') return { ok: false, status: 409, motivo: 'En este servidor la configura su instalación: no se cambia desde la app.' };
+  const { CORREO_VALIDO, gmailListo } = await import('./correo.js');
+  const correo = String(correoCrudo || '').trim().toLowerCase();
+  if (!CORREO_VALIDO.test(correo)) return { ok: false, status: 400, motivo: 'Escribe tu correo de administrador completo.' };
+  if (!gmailListo()) return { ok: false, status: 409, motivo: 'Primero conecta tu Gmail: con él les llega el código a las personas y te llegan los avisos.' };
+  await guardarVariables({ KADS_CUENTAS: 'local', KADS_CORREO_ADMIN: correo, KADS_SUPABASE_URL: null, KADS_SUPABASE_ANON: null });
+  recargarConfigAcceso();
+  return { ok: true, admin: correo };
 }

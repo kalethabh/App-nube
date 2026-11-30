@@ -2,6 +2,21 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-30b · Pedir acceso con tu correo: te llega el aviso y tú das los permisos (sin Supabase)
+
+- **Cuentas locales** (Ajustes › Cuentas y accesos), para pocas personas (unas 10) y sin Supabase. Se guardan en un archivo de este equipo.
+- **Cómo entra cada persona:**
+  - escribe su nombre y su correo;
+  - le llega un **código de 6 números** al correo (sin claves);
+  - si es su primera vez, queda **pendiente**: esa es su solicitud.
+- **A ti te llega el aviso por correo** (con el botón «Revisar la solicitud») **y en el chat** de la oficina.
+- **En Usuarios la apruebas y eliges sus secciones.** Le llega un correo «Ya tienes acceso» y su pantalla de espera **entra sola**, sin hacer nada.
+  - Si le cambias las secciones, lo ve en unos segundos.
+  - También puedes rechazar, quitar y **descargar la lista en CSV** (se abre en Google Sheets).
+- **Los correos salen de tu Gmail**, con una contraseña de aplicación de Google (gratis). Se conecta una vez y se prueba con «Enviarme un correo de prueba».
+- **En tu propio computador entras siempre como administrador**, sin código.
+- **Para que otras personas entren de verdad** hay que subir la app a un servidor o abrirla con un túnel. Eso es un paso aparte: hoy la app solo se abre en tu computador.
+
 ## 2026-11-30a · La investigación se ve bien en el celular y «Agregar» mira tu video más rápido
 
 - **Celular:** la página de la investigación ya no se sale hacia el lado. El título y los botones se acomodan al ancho, y «Volver a investigar» se abre debajo, dentro de la pantalla. El botón «Crear anuncios de imagen» ya no sale cortado.

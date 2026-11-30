@@ -3,7 +3,7 @@
 // guardar. Solo el administrador (rol owner) la ve. Usa GET /api/acceso/usuarios y PUT /api/acceso/usuarios/:id
 // (lib/acceso.js, que revisa además la base con funciones que exigen ser administrador).
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Download, Search, Settings, ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import { Check, Download, Search, Settings, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react';
 import { Boton, CabeceraPagina, EstadoVacio, Insignia, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, refrescar, useDatos } from '../../datos/api.js';
 import { useCuenta, SECCIONES } from '../../datos/cuenta.js';
@@ -25,7 +25,7 @@ function InsigniaRol({ rol }) {
   return <Insignia estado="listo" tamano="chico" texto={rol === 'socio' ? 'Socio' : 'Empleado'} />;
 }
 
-function Persona({ u, permisosPreparados, alGuardar }) {
+function Persona({ u, permisosPreparados, alGuardar, alQuitar = null }) {
   const [rol, setRol] = useState(u.rol);
   const [secciones, setSecciones] = useState(() => new Set(u.secciones || []));
   const [guardando, setGuardando] = useState(false);
@@ -117,6 +117,11 @@ function Persona({ u, permisosPreparados, alGuardar }) {
       )}
       <div className="us-persona__pie">
         {cambio && conAcceso && secciones.size === 0 && permisosPreparados ? <span className="us-persona__ojo">Sin secciones solo verá un aviso.</span> : null}
+        {alQuitar ? (
+          <Boton variante="fantasma" tamano="chico" icono={Trash2} disabled={guardando} onClick={() => alQuitar(u)}>
+            Quitar
+          </Boton>
+        ) : null}
         <Boton variante={cambio ? 'primario' : 'secundario'} tamano="chico" icono={Check} disabled={!cambio} cargando={guardando} onClick={() => guardar()}>
           Guardar acceso
         </Boton>
@@ -143,22 +148,35 @@ export default function Usuarios() {
 
   const guardar = async (u, rol, secciones) => {
     try {
-      await pedirNuevo(`/api/acceso/usuarios/${encodeURIComponent(u.id)}`, { metodo: 'PUT', cuerpo: { rol, ...(datos?.permisosPreparados === false ? {} : { secciones }) } });
-      aviso({ tipo: 'exito', titulo: 'Acceso guardado', texto: `${u.nombre || u.correo} verá sus secciones al actualizar su pantalla.` });
+      const r = await pedirNuevo(`/api/acceso/usuarios/${encodeURIComponent(u.id)}`, { metodo: 'PUT', cuerpo: { rol, ...(datos?.permisosPreparados === false ? {} : { secciones }) } });
+      const correo = r?.correo ? (r.correo.ok ? ' Le llegó un correo.' : ` (El correo no salió: ${r.correo.error})`) : '';
+      aviso({ tipo: 'exito', titulo: 'Acceso guardado', texto: `${u.nombre || u.correo} lo ve en unos segundos, sin hacer nada.${correo}` });
       refrescar('usuarios-lista'); // esta pantalla y el contador del menú
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No se guardó', texto: e.message });
     }
   };
 
+  const local = datos?.modo === 'local';
+  const quitar = async (u) => {
+    if (!window.confirm(`¿Quitar a ${u.nombre || u.correo}? Se cierra su sesión. Si vuelve a entrar, queda pendiente otra vez.`)) return;
+    try {
+      await pedirNuevo(`/api/acceso/usuarios/${encodeURIComponent(u.id)}`, { metodo: 'DELETE' });
+      aviso({ tipo: 'exito', titulo: 'Quitada', texto: `${u.nombre || u.correo} ya no puede entrar.` });
+      refrescar('usuarios-lista');
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No se quitó', texto: e.message });
+    }
+  };
+
   return (
     <div className="pagina usuarios">
-      <CabeceraPagina sobretitulo="Tu cuenta" titulo="Usuarios" descripcion="Aprueba a cada persona y marca las secciones que puede usar. Las cuentas nuevas (con Google o con correo) quedan pendientes hasta que las apruebes. Ajustes, claves, conexiones y este panel son solo tuyos." />
+      <CabeceraPagina sobretitulo="Tu cuenta" titulo="Usuarios" descripcion="Aprueba a cada persona y marca las secciones que puede usar. Quien pide acceso queda pendiente hasta que lo apruebes (te llega un correo y un aviso en el chat); al aprobarlo, le llega un correo y su pantalla entra sola. Ajustes, claves, conexiones y este panel son solo tuyos." />
       {!activo ? (
         <EstadoVacio
           icono={ShieldCheck}
           titulo="El ingreso con cuenta está apagado"
-          descripcion="Préndelo en Ajustes › Cuentas y accesos: conectas el Supabase de Kads, preparas la base y, si quieres, Google. Después aquí apruebas a cada persona."
+          descripcion="Préndelo en Ajustes › Cuentas y accesos: conectas tu Gmail para los avisos y escribes tu correo de administrador. Después aquí apruebas a cada persona."
           acciones={<Boton variante="primario" icono={Settings} href="#/ajustes?seccion=cuentas">Ir a Cuentas y accesos</Boton>}
         />
       ) : (
@@ -180,13 +198,14 @@ export default function Usuarios() {
               {(datos?.usuarios || []).length} {(datos?.usuarios || []).length === 1 ? 'cuenta' : 'cuentas'}
               {pendientes ? ` · ${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'}` : ''}
             </span>
+            {local ? <Boton variante="secundario" tamano="chico" icono={Download} href="/api/acceso/usuarios.csv" download="kads-usuarios.csv">Descargar CSV</Boton> : null}
             <Boton variante="fantasma" tamano="chico" icono={Settings} href="#/ajustes?seccion=cuentas">Cuentas y accesos</Boton>
           </div>
           {error ? <p className="us-error">{error.message}</p> : null}
-          {datos && !lista.length ? <EstadoVacio icono={UserCheck} titulo={filtro ? 'Nadie con ese nombre o correo' : 'Todavía no hay más cuentas'} descripcion="Comparte la dirección de la app: cada persona entra con Google o crea su cuenta, y aparece aquí para que la apruebes." /> : null}
+          {datos && !lista.length ? <EstadoVacio icono={UserCheck} titulo={filtro ? 'Nadie con ese nombre o correo' : 'Todavía no hay más cuentas'} descripcion={local ? 'Comparte la dirección de la app: cada persona escribe su nombre y su correo, le llega un código y aparece aquí para que la apruebes.' : 'Comparte la dirección de la app: cada persona entra con Google o crea su cuenta, y aparece aquí para que la apruebes.'} /> : null}
           <ul className="us-lista">
             {lista.map((u) => (
-              <Persona key={u.id} u={u} permisosPreparados={datos?.permisosPreparados !== false} alGuardar={guardar} />
+              <Persona key={u.id} u={u} permisosPreparados={datos?.permisosPreparados !== false} alGuardar={guardar} alQuitar={local ? quitar : null} />
             ))}
           </ul>
         </>

@@ -3,6 +3,7 @@
 //   · se recuerda el nombre del administrador, para decirle a quien espera «tu solicitud le llegó a <nombre>»;
 //   · cada solicitud NUEVA se avisa UNA vez: la coordinadora te escribe en el chat de la oficina (y, si tienes Telegram
 //     vinculado, te llega allá también, como todo lo que ella escribe). La app además muestra un aviso y el contador.
+//     (2026-11-30b) Y te llega un CORREO con tu Gmail, si lo conectaste (lib/correo.js).
 //   anotarAdmin(nombre) · nombreAdmin() · avisarSolicitud({ id, correo, nombre }) · solicitudesAvisadas()
 // Una app de prueba (otro puerto) guarda lo suyo aparte y no le escribe al chat de verdad.
 import fs from 'node:fs';
@@ -42,7 +43,7 @@ export const solicitudesAvisadas = () => leer().avisadas;
 
 const enCurso = new Set();
 /** Una solicitud nueva (alguien quedó pendiente): se avisa una sola vez por persona. Nunca tira. */
-export async function avisarSolicitud({ id, correo, nombre }) {
+export async function avisarSolicitud({ id, correo, nombre, correoAdmin = null, enlace = null }) {
   const clave = String(id || '');
   if (!clave || enCurso.has(clave)) return false;
   const d = leer();
@@ -52,6 +53,18 @@ export async function avisarSolicitud({ id, correo, nombre }) {
     const quien = limpio(nombre) || limpio(correo) || 'Alguien';
     const mail = limpio(correo, 120);
     guardar({ ...d, avisadas: [...d.avisadas, { id: clave, correo: mail, nombre: quien, fecha: new Date().toISOString() }].slice(-300) });
+    // (2026-11-30b) y por correo, con tu Gmail (Ajustes › Cuentas y accesos), si está conectado
+    const { enviarCorreo, correoDeGmail } = await import('./correo.js');
+    const para = correoAdmin || correoDeGmail();
+    if (para) {
+      enviarCorreo({
+        para,
+        asunto: `🔔 ${quien} pidió acceso a Kads Studio`,
+        titulo: `${quien} pidió acceso`,
+        parrafos: [`${quien}${mail && mail !== quien ? ` (${mail})` : ''} quiere usar Kads Studio.`, 'Apruébalo y elige las secciones que puede usar en Usuarios. Cuando lo apruebes, le llega un correo y su pantalla entra sola.'],
+        boton: enlace ? { url: enlace, texto: 'Revisar la solicitud' } : null,
+      }).then((r) => !r.ok && console.warn(`[solicitudes] el correo al administrador no salió: ${r.error}`));
+    }
     if (!PUERTO_DE_PRUEBA) {
       const { avisarEnChat } = await import('./oficina-chat.js');
       avisarEnChat(`🔔 ${quien}${mail && mail !== quien ? ` (${mail})` : ''} pidió acceso a Kads Studio. Apruébalo y elige sus secciones en Usuarios y accesos.`, [{ tipo: 'usuarios', titulo: 'Revisar la solicitud', href: '#/usuarios', ok: true }]);
