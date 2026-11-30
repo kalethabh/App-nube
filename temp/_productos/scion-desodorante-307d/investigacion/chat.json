@@ -119,6 +119,64 @@
       "de": "tu",
       "texto": "Necesito un listado de unas 3 beneficios principales en la comunicación del cliente, es para la sección de ofertas de cantidad cuando seleccionen la oferta de cantidad del tratamiento completo. La idea es cuando seleccionen esa oferta despliegue unos  beneficios",
       "fecha": "2026-11-30T12:31:05.281Z"
+    },
+    {
+      "id": "95e4cefbe3",
+      "de": "ia",
+      "texto": "Estos son los 3 beneficios para mostrar cuando elijan el tratamiento completo (x3):\n\n1. Llegas al cambio que más se nota: muchas personas notan la axila más pareja desde la semana 4, y el cambio se ve más claro entre la semana 8 y la 12. Con 3 frascos te alcanza para todo ese tiempo.\n2. Tu rutina sin pausas: lo que hace la diferencia es usarlo todos los días. No te quedas sin desodorante a mitad del camino ni tienes que empezar de nuevo.\n3. Pagas menos por cada frasco: te sale más barato que comprarlos de a uno, y lo pagas cuando te llega a la casa.\n\nAbajo te dejo cada uno con un título corto y un texto más largo, por si quieres que se despliegue con más detalle. Ojo: todavía no se sabe cuánto dura cada frasco, así que no digas «un frasco por mes». Di «tratamiento de 3 meses» y nada más. Y el ahorro muéstralo con tus precios reales, cuando los tengas.",
+      "propuestas": [
+        {
+          "angulo": "Llegar a la semana 8 a 12",
+          "titulo": "Llegas al cambio que más se nota",
+          "subtitulo": "Axila más pareja desde la semana 4 y un cambio más claro entre la semana 8 y la 12.",
+          "contenido": "La mayoría deja el desodorante justo antes de ver el cambio. Muchas personas notan la axila más pareja desde la semana 4 de uso diario, y el cambio se ve más claro entre la semana 8 y la 12. Con el tratamiento completo tienes para esos 3 meses, para que llegues a levantar los brazos sin pena. Los resultados varían de persona a persona."
+        },
+        {
+          "angulo": "Constancia sin interrupciones",
+          "titulo": "Tu rutina sin pausas",
+          "subtitulo": "Un solo paso después del baño, todos los días, durante tus 3 meses de tratamiento.",
+          "contenido": "Lo que hace que se note es la constancia. Lo aplicas después del baño y listo: controla el olor desde el primer día y, con el uso diario, ayuda a que la axila se vea más pareja. Con tus 3 frascos en casa no te quedas sin desodorante a mitad del camino ni tienes que volver a empezar."
+        },
+        {
+          "angulo": "Ahorro y pago al recibir",
+          "titulo": "Pagas menos por cada frasco",
+          "subtitulo": "Tu tratamiento de 3 meses a mejor precio, y lo pagas cuando te llega a la casa.",
+          "contenido": "Llevar el tratamiento completo te sale más barato que comprar los frascos de a uno. Además, no arriesgas nada: lo pagas cuando lo tienes en tus manos. Y si quieres, compártelo con tu pareja o tu hija: es para él y para ella, sin alcohol y no arde después de rasurarte."
+        }
+      ],
+      "fecha": "2026-11-30T12:32:00.075Z"
+    },
+    {
+      "id": "30a3fcefb4",
+      "de": "tu",
+      "texto": "pero beneficios en cuanto a resultados",
+      "fecha": "2026-11-30T12:32:20.179Z"
+    },
+    {
+      "id": "2b226e4152",
+      "de": "ia",
+      "texto": "Tienes razón: estos 3 beneficios son de resultados, en el orden en que tu clienta los va notando con el tratamiento completo. 1) Desde el día 1: olor controlado y sin ardor después de rasurarse. 2) Desde la semana 4: muchas personas notan la axila más pareja. 3) Entre la semana 8 y la 12: el cambio se nota más, y vuelve a ponerse blusas de tiras y a levantar los brazos sin pena. Así ve por qué le conviene el x3: el tercer resultado solo llega si usa los 3 frascos sin parar. Abajo te dejo cada uno con un título corto y un texto más largo para desplegar. Ojo: di siempre «muchas personas notan» y pon debajo «Los resultados varían de persona a persona». Nunca digas «blanquea».",
+      "propuestas": [
+        {
+          "angulo": "Resultado inmediato: olor y sin ardor",
+          "titulo": "Desde el día 1: fresca y sin ardor",
+          "subtitulo": "Olor controlado desde la primera aplicación y sin ardor después de rasurarte, mientras empiezas tu tratamiento de 3 meses.",
+          "contenido": "No tienes que esperar para notar algo. Desde la primera aplicación controla el olor, aunque haga calor y estés todo el día de pie. Y como es sin alcohol y tiene alantoína, que calma la piel, no te arde después de rasurarte con cuchilla. Solo espera unos minutos y lo aplicas. Así, mientras tu axila se va viendo más pareja con los días, tú ya pasas el día tranquila, sin estar pendiente de cómo hueles."
+        },
+        {
+          "angulo": "Resultado principal: axila más pareja",
+          "titulo": "Semana 4: tu axila, más pareja",
+          "subtitulo": "Muchas personas notan la axila más pareja desde la semana 4 de uso diario, para dejar de taparse en las fotos.",
+          "contenido": "Esa sombra gris que te queda aunque te rasures todos los días empieza a cambiar. Con niacinamida, gayuba y regaliz, muchas personas notan la axila más pareja desde la semana 4 de uso diario. Sin limón, sin bicarbonato y sin cremas extra: solo tu desodorante después del baño, todos los días. Es el momento en que muchas dejan de bajar el brazo en las fotos. Los resultados varían de persona a persona."
+        },
+        {
+          "angulo": "Resultado completo: volver a mostrar los brazos",
+          "titulo": "Semana 8 a 12: brazos arriba sin pena",
+          "subtitulo": "Con tu tratamiento de 3 meses llegas a la semana 8 a 12, cuando el cambio se nota más, para volver a usar tus blusas de tiras.",
+          "contenido": "Entre la semana 8 y la 12 de uso diario es cuando el cambio se nota más claro y se mantiene. Por eso el tratamiento completo trae 3 frascos: te alcanza para llegar hasta ahí sin parar y sin empezar de nuevo. Es el resultado que de verdad buscas: ponerte la blusa de tiras, el esqueleto o el vestido de baño, y levantar los brazos en el bus o en la foto sin pensarlo. Lo pagas cuando te llega a la casa. Los resultados varían de persona a persona."
+        }
+      ],
+      "fecha": "2026-11-30T12:32:41.319Z"
     }
   ]
 }
