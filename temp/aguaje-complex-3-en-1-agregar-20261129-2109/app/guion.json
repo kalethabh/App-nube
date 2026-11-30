@@ -1,0 +1,427 @@
+{
+  "titulo": "Aguaje Complex 3 en 1 — «Mi ex me dejó»",
+  "idioma": "es",
+  "mercado": "LatAm",
+  "duracionEstimada": 108.4,
+  "de_que_va": "Animado en 3D, como tu video: el ex la deja porque quería «de dónde agarrar», ella lo intenta todo y nada, su prima le pasa Aguaje Complex 3 en 1 y meses después ella se ve con curvas en el mismo espejo. El ex no duerme, la nueva novia le pregunta qué toma y ella te lo recomienda a ti.",
+  "estructura": {
+    "id": "de-la-referencia",
+    "nombre": "La de tu video",
+    "porque": "Tiene los mismos momentos de tu video en el mismo orden: el gancho del ex, el antes y los intentos, la prima con la solución, el antes y después en el mismo espejo, la venganza a las 2:14, la pregunta de la nueva novia y la recomendación."
+  },
+  "personajes": [
+    {
+      "nombre": "Daniela",
+      "como_es": "la protagonista y la que narra: mujer de finales de sus 20, piel trigueña clara, dos trenzas largas y argollas doradas; delgada y plana en el antes, con caderas, cola y piernas llenas en el después"
+    },
+    {
+      "nombre": "Andrés",
+      "como_es": "el ex: hombre de unos 30, muy musculoso, barba corta, buzo gris sin mangas y morral"
+    },
+    {
+      "nombre": "Carolina",
+      "como_es": "la prima del cuerpazo: mujer afro de unos 30, pelo rizado y voluminoso, crop top blanco y jean oscuro"
+    },
+    {
+      "nombre": "La nueva novia",
+      "como_es": "mujer de finales de sus 20, pelo negro largo y liso, con el buzo gris de él"
+    }
+  ],
+  "partes": [
+    {
+      "n": 1,
+      "momento": "gancho",
+      "dice": "Mi ex me dejó porque quería una mujer de dónde agarrarse.",
+      "se_ve": "El ex, con su morral, la mira de reojo con frialdad en un pasillo oscuro y se voltea.",
+      "segundos": 3.2
+    },
+    {
+      "n": 2,
+      "momento": "gancho",
+      "dice": "Hoy mis vestidos ya no me quedan flojos.",
+      "se_ve": "Ella, ya con curvas, se mira en el espejo con un vestido rojo de satín ajustado y sonríe.",
+      "segundos": 2.6
+    },
+    {
+      "n": 3,
+      "momento": "problema",
+      "dice": "Llegó a mi puerta con su mochila.",
+      "se_ve": "El ex, de espaldas y de noche, entra por la puerta azul con su morral.",
+      "segundos": 2.2
+    },
+    {
+      "n": 4,
+      "momento": "problema",
+      "dice": "Ni me miró. Solo dijo:",
+      "se_ve": "Ella, delgada, con los brazos cruzados y los ojos aguados en la sala.",
+      "segundos": 1.6
+    },
+    {
+      "n": 5,
+      "momento": "problema",
+      "dice": "«Necesito de dónde agarrar».",
+      "se_ve": "Primer plano del ex hablando sin mirarla, con desdén.",
+      "segundos": 1.6
+    },
+    {
+      "n": 6,
+      "momento": "problema",
+      "dice": "Y se fue.",
+      "se_ve": "La puerta azul cerrada, de noche, sin nadie.",
+      "segundos": 1.2
+    },
+    {
+      "n": 7,
+      "momento": "problema",
+      "dice": "Su nueva novia salía en todas sus fotos,",
+      "se_ve": "Su mano pasa fotos en el celular: el ex abrazado con la nueva novia, los dos con buzo gris.",
+      "segundos": 2.6
+    },
+    {
+      "n": 8,
+      "momento": "problema",
+      "dice": "sentada en sus piernas, con curvas.",
+      "se_ve": "Ella en la cama, de noche, con la cara azul por el celular y una lágrima que cae.",
+      "segundos": 2
+    },
+    {
+      "n": 9,
+      "momento": "problema",
+      "dice": "Me puse de lado frente al espejo: sin curvas.",
+      "se_ve": "El antes: de lado frente al espejo, con el jean claro suelto atrás, y suspira.",
+      "segundos": 2.8
+    },
+    {
+      "n": 10,
+      "momento": "problema",
+      "dice": "Mi vestido rojo, flojo en las caderas.",
+      "se_ve": "Se pone el vestido rojo y le sobra tela en las caderas: la pellizca con frustración.",
+      "segundos": 2.2
+    },
+    {
+      "n": 11,
+      "momento": "problema",
+      "dice": "Sentadillas cada mañana,",
+      "se_ve": "Hace sentadillas en la sala con el sol de la mañana.",
+      "segundos": 1.4
+    },
+    {
+      "n": 12,
+      "momento": "problema",
+      "dice": "batidos de proteína,",
+      "se_ve": "Se toma un batido de proteína de un tirón, con cara de asco.",
+      "segundos": 1.2
+    },
+    {
+      "n": 13,
+      "momento": "problema",
+      "dice": "comía hasta sentirme mal,",
+      "se_ve": "Come a la fuerza un plato gigante de espagueti con pollo.",
+      "segundos": 1.4
+    },
+    {
+      "n": 14,
+      "momento": "problema",
+      "dice": "y todo se me iba",
+      "se_ve": "Primer plano de su cara, verde de la llenura, tapándose la boca.",
+      "segundos": 1.2
+    },
+    {
+      "n": 15,
+      "momento": "problema",
+      "dice": "a la barriga.",
+      "se_ve": "Se mira la barriguita blanda, decepcionada, mientras las caderas siguen rectas.",
+      "segundos": 1.2
+    },
+    {
+      "n": 16,
+      "momento": "problema",
+      "dice": "Los jeans, igual de flojos.",
+      "se_ve": "De espaldas frente al espejo, jala la pretina del jean y se ve el espacio que le sobra.",
+      "segundos": 1.6
+    },
+    {
+      "n": 17,
+      "momento": "giro",
+      "dice": "Entonces llegó mi prima, la del cuerpazo.",
+      "se_ve": "La prima camina segura hacia la cámara por el pasillo, con sus curvas y una sonrisa.",
+      "segundos": 2.4
+    },
+    {
+      "n": 18,
+      "momento": "giro",
+      "dice": "Le mostré los jeans, el vestido,",
+      "se_ve": "Ella levanta el jean en una mano y el vestido rojo en la otra, como pruebas.",
+      "segundos": 1.8
+    },
+    {
+      "n": 19,
+      "momento": "giro",
+      "dice": "le dije que lo hacía todo bien.",
+      "se_ve": "En la cocina, ella con los brazos cruzados y la prima escuchándola apoyada en la barra.",
+      "segundos": 2
+    },
+    {
+      "n": 20,
+      "momento": "solución",
+      "dice": "Me dijo: «No es cuánto te esfuerces: a tu rutina le falta un apoyo».",
+      "se_ve": "Primer plano de la prima explicándole con las manos, franca.",
+      "segundos": 3.6
+    },
+    {
+      "n": 21,
+      "momento": "solución",
+      "dice": "Y dejó este frasco en mi barra.",
+      "se_ve": "La mano de la prima deja el frasco negro con tapa fucsia en la barra de madera.",
+      "segundos": 2
+    },
+    {
+      "n": 22,
+      "momento": "solución",
+      "dice": "Le dije: «Otra cosa que no va a funcionar».",
+      "se_ve": "Ella, escéptica, mira el frasco y pone los ojos en blanco.",
+      "segundos": 2.6
+    },
+    {
+      "n": 23,
+      "momento": "solución",
+      "dice": "«Yo tomo Aguaje Complex 3 en 1:",
+      "se_ve": "La prima sonríe con el frasco junto a su cara.",
+      "segundos": 2.2
+    },
+    {
+      "n": 24,
+      "momento": "solución",
+      "dice": "aguaje, fenogreco y maca negra.",
+      "se_ve": "El frasco en la barra con los tres ingredientes alrededor: frutos de aguaje, semillas de fenogreco y raíces de maca negra.",
+      "segundos": 2
+    },
+    {
+      "n": 25,
+      "momento": "solución",
+      "dice": "A mí se me notó en caderas, muslos y cola.",
+      "se_ve": "La prima de perfil, con un aro de luz dorada que baja de la cintura y le rodea las caderas y los muslos.",
+      "segundos": 3
+    },
+    {
+      "n": 26,
+      "momento": "solución",
+      "dice": "Dos cápsulas al día, con las comidas,",
+      "se_ve": "Ella en la barra con su desayuno, el frasco cerrado junto a su cara, y asiente.",
+      "segundos": 2.2
+    },
+    {
+      "n": 27,
+      "momento": "solución",
+      "dice": "sin fallar ni un día».",
+      "se_ve": "Las dos apoyadas en la barra con el frasco en medio; la prima le guiña.",
+      "segundos": 1.4
+    },
+    {
+      "n": 28,
+      "momento": "prueba",
+      "dice": "La primera semana, más energía.",
+      "se_ve": "Ella le da un mordisco feliz a un sándwich, con energía.",
+      "segundos": 1.8
+    },
+    {
+      "n": 29,
+      "momento": "prueba",
+      "dice": "Al segundo mes, los jeans me apretaban en las caderas.",
+      "se_ve": "Frente al espejo, le cuesta abrochar el jean que ahora le ajusta en las caderas, y se ríe sorprendida.",
+      "segundos": 3
+    },
+    {
+      "n": 30,
+      "momento": "prueba",
+      "dice": "Una, dos… mismo espejo, y ahora sí había de dónde agarrar.",
+      "se_ve": "El mismo espejo, la misma pose de lado: su cuerpo pasa de plano a caderas anchas, cola redonda y piernas llenas.",
+      "segundos": 3.6
+    },
+    {
+      "n": 31,
+      "momento": "prueba",
+      "dice": "Ese vestido rojo me lo puse por mí.",
+      "se_ve": "Con el vestido rojo ajustado, manos en la cadera, sonríe orgullosa.",
+      "segundos": 2.4
+    },
+    {
+      "n": 32,
+      "momento": "prueba",
+      "dice": "Me fui de viaje con mis amigas.",
+      "se_ve": "Camina del brazo con dos amigas en vestido de baño por un camino de palmeras.",
+      "segundos": 2
+    },
+    {
+      "n": 33,
+      "momento": "prueba",
+      "dice": "Publiqué una foto en vestido de baño.",
+      "se_ve": "Posa en la playa y una amiga le toma la foto con el celular.",
+      "segundos": 2.2
+    },
+    {
+      "n": 34,
+      "momento": "prueba",
+      "dice": "Desperté con un mensaje.",
+      "se_ve": "En la cama del hotel, al amanecer, el celular se ilumina en la almohada.",
+      "segundos": 1.4
+    },
+    {
+      "n": 35,
+      "momento": "prueba",
+      "dice": "Dos y catorce: él no puede dormir.",
+      "se_ve": "El ex, despierto en la oscuridad, con la cara azul por el celular.",
+      "segundos": 2.2
+    },
+    {
+      "n": 36,
+      "momento": "prueba",
+      "dice": "Le dio like a mi foto.",
+      "se_ve": "En su celular, un corazón rojo sobre la foto de ella en la playa.",
+      "segundos": 1.6
+    },
+    {
+      "n": 37,
+      "momento": "prueba",
+      "dice": "Dos y dieciséis: «Te ves diferente».",
+      "se_ve": "La pantalla del chat con un mensaje nuevo.",
+      "segundos": 2
+    },
+    {
+      "n": 38,
+      "momento": "prueba",
+      "dice": "Lo dejé en visto",
+      "se_ve": "Ella en pijama rosada sonríe de lado y tira el celular boca abajo en la cama.",
+      "segundos": 1.2
+    },
+    {
+      "n": 39,
+      "momento": "prueba",
+      "dice": "mientras mis amigas gritaban.",
+      "se_ve": "Las amigas saltan en la cama del hotel gritando, con almohadas volando.",
+      "segundos": 1.6
+    },
+    {
+      "n": 40,
+      "momento": "prueba",
+      "dice": "Nueve de la mañana, otro mensaje.",
+      "se_ve": "Con el sol de la mañana, ella se estira para alcanzar el celular que vibra.",
+      "segundos": 2
+    },
+    {
+      "n": 41,
+      "momento": "prueba",
+      "dice": "Su nueva novia:",
+      "se_ve": "La nueva novia, en el sofá con el buzo gris de él, mira una foto con el ceño fruncido.",
+      "segundos": 1.2
+    },
+    {
+      "n": 42,
+      "momento": "prueba",
+      "dice": "«Oye, sin ser metiche, ¿qué estás tomando?».",
+      "se_ve": "El chat con su mensaje y la foto del frasco.",
+      "segundos": 2.2
+    },
+    {
+      "n": 43,
+      "momento": "solución",
+      "dice": "Sin rabia: dos cápsulas al día.",
+      "se_ve": "Primer plano de ella en bata rosada, con una sonrisa tranquila.",
+      "segundos": 2
+    },
+    {
+      "n": 44,
+      "momento": "solución",
+      "dice": "Se llama Aguaje Complex 3 en 1,",
+      "se_ve": "Sentada en la cama del hotel, muestra el frasco junto a su cara.",
+      "segundos": 2.2
+    },
+    {
+      "n": 45,
+      "momento": "solución",
+      "dice": "y le mandé el enlace.",
+      "se_ve": "Su celular manda el enlace con la foto del frasco.",
+      "segundos": 1.4
+    },
+    {
+      "n": 46,
+      "momento": "cierre",
+      "dice": "Lo tomo como dice la etiqueta, tres meses,",
+      "se_ve": "Tres frascos en fila sobre la barra de la cocina, con sol.",
+      "segundos": 2.4
+    },
+    {
+      "n": 47,
+      "momento": "cierre",
+      "dice": "sin agujas ni quirófano,",
+      "se_ve": "De vestido rojo en un sillón rosado, guiña con el frasco junto a la cara.",
+      "segundos": 1.4
+    },
+    {
+      "n": 48,
+      "momento": "cierre",
+      "dice": "con mi comida y mi rutina.",
+      "se_ve": "En la cocina, con su almuerzo, sonríe con los ojos cerrados y el frasco junto a la cara.",
+      "segundos": 1.8
+    },
+    {
+      "n": 49,
+      "momento": "cierre",
+      "dice": "Y también te lo mando a ti: está aquí abajo.",
+      "se_ve": "Apoyada en la barra con el vestido rojo, mira el frasco y te mira a ti, como a una amiga.",
+      "segundos": 2.8
+    },
+    {
+      "n": 50,
+      "momento": "cierre",
+      "dice": "Si te pasa lo que a mí, pruébalo.",
+      "se_ve": "La prima, en la alacena, saca un frasco de vidrio del estante y guiña.",
+      "segundos": 2.2
+    },
+    {
+      "n": 51,
+      "momento": "cierre",
+      "dice": "A mí me cambió cómo me veo.",
+      "se_ve": "El frasco solo en una mesa de madera, con la luz dorada del atardecer detrás.",
+      "segundos": 1.8
+    },
+    {
+      "n": 52,
+      "momento": "cierre",
+      "dice": "Él sigue despierto a las dos y catorce.",
+      "se_ve": "El ex, sentado en la cama a oscuras, con la cara entre las manos y el reloj en rojo.",
+      "segundos": 2.4
+    },
+    {
+      "n": 53,
+      "momento": "cierre",
+      "dice": "Yo duermo desde las diez.",
+      "se_ve": "Ella duerme tranquila con su antifaz rosado y una sonrisa.",
+      "segundos": 2.4
+    }
+  ],
+  "modelos": [
+    {
+      "modelo": "Omni Flash 1.2",
+      "para": "tomas 1, 2, 8, 9, 17, 20, 23, 25, 26, 31, 33, 35, 44, 47, 48 y 49",
+      "porque": "es el gancho: la mejor calidad para la primera imagen parte del gancho: el resultado de golpe tiene que verse impecable"
+    },
+    {
+      "modelo": "Grok Imagine 1.5",
+      "para": "tomas 3, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16, 18, 19, 21, 22, 27, 28, 29, 32, 34, 38, 39, 40, 41, 43, 50, 52 y 53",
+      "porque": "plano corto de espaldas, sin detalle de cara plano corto con un gesto simple"
+    },
+    {
+      "modelo": "PixVerse V6",
+      "para": "toma 30",
+      "porque": "el paso del antes al después en el mismo espejo necesita imagen inicial y final"
+    }
+  ],
+  "decisiones": [
+    "Rehecho de: REFERENCIA - Mi ex me dejo (pixar).mp4 · 53 tomas · 145,7 s · formato voz en off. Estructura: la de tu video. Las 53 escenas van completas y en el mismo orden (el análisis marcó 51; la primera traía tres planos y la separé). Cada frase es más corta para que dure unos 108 segundos.",
+    "Formato voz en off, con el mismo look animado en 3D: en tu video nadie habla en cámara, la protagonista narra encima de las escenas. Narra Daniela en primera persona y cita lo que le dicen el ex, la prima y la nueva novia.",
+    "Ángulo: curvas en caderas, muslos y cola, sin que se vaya a la barriga. El antes y después va como en tu video: el mismo espejo y la misma pose de lado, plana y con el jean suelto en el antes, y con caderas, cola y piernas bien llenas en el después. Lo refuerzan el vestido rojo (flojo y después ajustado) y el jean que ya no cierra. Todos los personajes son adultos, y el vestido rojo lleva un escote discreto.",
+    "Cambié lo que tu producto no puede decir: la explicación de las hormonas pasa a los tres ingredientes y a lo que le pasó a la prima; «tenía hambre» pasa a «más energía»; «tercera semana» pasa a «segundo mes». Nunca se ven cápsulas ni el frasco abierto.",
+    "Tu producto no tiene oferta cargada, así que no van el 2x1, el descuento, la garantía ni el «se agota» del original. Como es una historia de experiencia, el cierre es una recomendación de ella: cómo lo toma (tres meses, como dice la etiqueta) y «si te pasa lo que a mí, pruébalo». 8 de las 53 escenas van con imagen fija."
+  ]
+}
