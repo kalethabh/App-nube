@@ -1,0 +1,1168 @@
+{
+  "video": "original.mp4",
+  "duracion": 176.66,
+  "formato": "720x1280",
+  "vertical": true,
+  "tomas": [
+    {
+      "n": 1,
+      "desde": 0,
+      "hasta": 2.83,
+      "duracion": 2.83,
+      "fotograma": "tomas/toma-01.jpg",
+      "tira": "tomas/movimiento/tira-01.jpg",
+      "imagen": {
+        "brillo": 67.9,
+        "luz": "oscura",
+        "saturacion": 14.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 10.8,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "¿Hay algún problema con mi vestido?",
+      "eventos": [],
+      "palabras_por_segundo": 2.12
+    },
+    {
+      "n": 2,
+      "desde": 2.83,
+      "hasta": 5,
+      "duracion": 2.17,
+      "fotograma": "tomas/toma-02.jpg",
+      "tira": "tomas/movimiento/tira-02.jpg",
+      "imagen": {
+        "brillo": 65.7,
+        "luz": "oscura",
+        "saturacion": 26.3,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "No estoy mirando tu",
+      "eventos": [],
+      "palabras_por_segundo": 1.84
+    },
+    {
+      "n": 3,
+      "desde": 5,
+      "hasta": 7.13,
+      "duracion": 2.13,
+      "fotograma": "tomas/toma-03.jpg",
+      "tira": "tomas/movimiento/tira-03.jpg",
+      "imagen": {
+        "brillo": 75.5,
+        "luz": "media",
+        "saturacion": 16.9,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.5,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "vestido. Mamá, ni una palabra más.",
+      "eventos": [],
+      "palabras_por_segundo": 2.82
+    },
+    {
+      "n": 4,
+      "desde": 7.13,
+      "hasta": 11.93,
+      "duracion": 4.8,
+      "fotograma": "tomas/toma-04.jpg",
+      "tira": "tomas/movimiento/tira-04.jpg",
+      "imagen": {
+        "brillo": 66.1,
+        "luz": "oscura",
+        "saturacion": 25.7,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 3.3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Ahora no puedo mirar a la mujer falsa que traes a mi casa.",
+      "eventos": [
+        "[suspiro de sorpresa]"
+      ],
+      "palabras_por_segundo": 2.71
+    },
+    {
+      "n": 5,
+      "desde": 11.93,
+      "hasta": 15.07,
+      "duracion": 3.14,
+      "fotograma": "tomas/toma-05.jpg",
+      "tira": "tomas/movimiento/tira-05.jpg",
+      "imagen": {
+        "brillo": 63.4,
+        "luz": "oscura",
+        "saturacion": 21.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 3.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "¿Falsa?",
+      "eventos": [
+        "[suspiro de sorpresa]"
+      ],
+      "palabras_por_segundo": 0.32
+    },
+    {
+      "n": 6,
+      "desde": 15.07,
+      "hasta": 16,
+      "duracion": 0.93,
+      "fotograma": "tomas/toma-06.jpg",
+      "tira": "tomas/movimiento/tira-06.jpg",
+      "imagen": {
+        "brillo": 105.9,
+        "luz": "media",
+        "saturacion": 20.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 1.2,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "",
+      "eventos": [],
+      "palabras_por_segundo": 0
+    },
+    {
+      "n": 7,
+      "desde": 16,
+      "hasta": 19.8,
+      "duracion": 3.8,
+      "fotograma": "tomas/toma-07.jpg",
+      "tira": "tomas/movimiento/tira-07.jpg",
+      "imagen": {
+        "brillo": 65.7,
+        "luz": "oscura",
+        "saturacion": 21.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Párate. ¿Perdón? Dije que te pares.",
+      "eventos": [],
+      "palabras_por_segundo": 1.58
+    },
+    {
+      "n": 8,
+      "desde": 19.8,
+      "hasta": 21.63,
+      "duracion": 1.83,
+      "fotograma": "tomas/toma-08.jpg",
+      "tira": "tomas/movimiento/tira-08.jpg",
+      "imagen": {
+        "brillo": 86.1,
+        "luz": "media",
+        "saturacion": 18.8,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Mamá.",
+      "eventos": [],
+      "palabras_por_segundo": 0.55
+    },
+    {
+      "n": 9,
+      "desde": 21.63,
+      "hasta": 24.5,
+      "duracion": 2.87,
+      "fotograma": "tomas/toma-09.jpg",
+      "tira": "tomas/movimiento/tira-09.jpg",
+      "imagen": {
+        "brillo": 70.7,
+        "luz": "media",
+        "saturacion": 21.8,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 12.7,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Quiero ver algo. Párate. Date la vuelta.",
+      "eventos": [],
+      "palabras_por_segundo": 2.44
+    },
+    {
+      "n": 10,
+      "desde": 24.5,
+      "hasta": 26.83,
+      "duracion": 2.33,
+      "fotograma": "tomas/toma-10.jpg",
+      "tira": "tomas/movimiento/tira-10.jpg",
+      "imagen": {
+        "brillo": 89.2,
+        "luz": "media",
+        "saturacion": 17.6,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 11.9,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "",
+      "eventos": [],
+      "palabras_por_segundo": 0
+    },
+    {
+      "n": 11,
+      "desde": 26.83,
+      "hasta": 28.9,
+      "duracion": 2.07,
+      "fotograma": "tomas/toma-11.jpg",
+      "tira": "tomas/movimiento/tira-11.jpg",
+      "imagen": {
+        "brillo": 86.9,
+        "luz": "media",
+        "saturacion": 18.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Mamá, ¿qué estás haciendo?",
+      "eventos": [],
+      "palabras_por_segundo": 1.93
+    },
+    {
+      "n": 12,
+      "desde": 28.9,
+      "hasta": 31.8,
+      "duracion": 2.9,
+      "fotograma": "tomas/toma-12.jpg",
+      "tira": "tomas/movimiento/tira-12.jpg",
+      "imagen": {
+        "brillo": 68.2,
+        "luz": "oscura",
+        "saturacion": 21.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 4.2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Tengo derecho a saber qué está trayendo mi hijo a esta familia.",
+      "eventos": [],
+      "palabras_por_segundo": 4.14
+    },
+    {
+      "n": 13,
+      "desde": 31.8,
+      "hasta": 35.73,
+      "duracion": 3.93,
+      "fotograma": "tomas/toma-13.jpg",
+      "tira": "tomas/movimiento/tira-13.jpg",
+      "imagen": {
+        "brillo": 86.1,
+        "luz": "media",
+        "saturacion": 15.9,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Date la vuelta.",
+      "eventos": [],
+      "palabras_por_segundo": 0.76
+    },
+    {
+      "n": 14,
+      "desde": 35.73,
+      "hasta": 38.4,
+      "duracion": 2.67,
+      "fotograma": "tomas/toma-14.jpg",
+      "tira": "tomas/movimiento/tira-14.jpg",
+      "imagen": {
+        "brillo": 63.3,
+        "luz": "oscura",
+        "saturacion": 20,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 3.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Siéntate. Carlos,",
+      "eventos": [],
+      "palabras_por_segundo": 0.75
+    },
+    {
+      "n": 15,
+      "desde": 38.4,
+      "hasta": 39.7,
+      "duracion": 1.3,
+      "fotograma": "tomas/toma-15.jpg",
+      "tira": "tomas/movimiento/tira-15.jpg",
+      "imagen": {
+        "brillo": 87,
+        "luz": "media",
+        "saturacion": 15.6,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 12.6,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "cocina. Ahora.",
+      "eventos": [],
+      "palabras_por_segundo": 1.54
+    },
+    {
+      "n": 16,
+      "desde": 39.7,
+      "hasta": 45.13,
+      "duracion": 5.43,
+      "fotograma": "tomas/toma-16.jpg",
+      "tira": "tomas/movimiento/tira-16.jpg",
+      "imagen": {
+        "brillo": 98.3,
+        "luz": "media",
+        "saturacion": 19.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 11.9,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "",
+      "eventos": [],
+      "palabras_por_segundo": 0
+    },
+    {
+      "n": 17,
+      "desde": 45.13,
+      "hasta": 49,
+      "duracion": 3.87,
+      "fotograma": "tomas/toma-17.jpg",
+      "tira": "tomas/movimiento/tira-17.jpg",
+      "imagen": {
+        "brillo": 104.2,
+        "luz": "media",
+        "saturacion": 21.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 15,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Es falsa.",
+      "eventos": [],
+      "palabras_por_segundo": 0.52
+    },
+    {
+      "n": 18,
+      "desde": 49,
+      "hasta": 50.23,
+      "duracion": 1.23,
+      "fotograma": "tomas/toma-18.jpg",
+      "tira": "tomas/movimiento/tira-18.jpg",
+      "imagen": {
+        "brillo": 75.7,
+        "luz": "media",
+        "saturacion": 19.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "¿De qué hablas?",
+      "eventos": [],
+      "palabras_por_segundo": 2.44
+    },
+    {
+      "n": 19,
+      "desde": 50.23,
+      "hasta": 55.9,
+      "duracion": 5.67,
+      "fotograma": "tomas/toma-19.jpg",
+      "tira": "tomas/movimiento/tira-19.jpg",
+      "imagen": {
+        "brillo": 64.5,
+        "luz": "oscura",
+        "saturacion": 18.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 13.3,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Ese cuerpo se ha hecho cosas. Cirugía, inyecciones, algo.",
+      "eventos": [],
+      "palabras_por_segundo": 1.59
+    },
+    {
+      "n": 20,
+      "desde": 55.9,
+      "hasta": 57.77,
+      "duracion": 1.87,
+      "fotograma": "tomas/toma-20.jpg",
+      "tira": "tomas/movimiento/tira-20.jpg",
+      "imagen": {
+        "brillo": 77.8,
+        "luz": "media",
+        "saturacion": 20.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 11.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "¿Y qué si lo hizo? No",
+      "eventos": [],
+      "palabras_por_segundo": 3.21
+    },
+    {
+      "n": 21,
+      "desde": 57.77,
+      "hasta": 63.4,
+      "duracion": 5.63,
+      "fotograma": "tomas/toma-21.jpg",
+      "tira": "tomas/movimiento/tira-21.jpg",
+      "imagen": {
+        "brillo": 65.4,
+        "luz": "oscura",
+        "saturacion": 19.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "te cribe para que estés con alguien que miente sobre quién es. No voy a tener una mujer de plástico dándome nietos de",
+      "eventos": [],
+      "palabras_por_segundo": 4.09
+    },
+    {
+      "n": 22,
+      "desde": 63.4,
+      "hasta": 66.47,
+      "duracion": 3.07,
+      "fotograma": "tomas/toma-22.jpg",
+      "tira": "tomas/movimiento/tira-22.jpg",
+      "imagen": {
+        "brillo": 72.8,
+        "luz": "media",
+        "saturacion": 14.9,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "plástico. Admire lo que se hizo o no es bienvenida aquí.",
+      "eventos": [],
+      "palabras_por_segundo": 3.58
+    },
+    {
+      "n": 23,
+      "desde": 66.47,
+      "hasta": 69.7,
+      "duracion": 3.23,
+      "fotograma": "tomas/toma-23.jpg",
+      "tira": "tomas/movimiento/tira-23.jpg",
+      "imagen": {
+        "brillo": 101.3,
+        "luz": "media",
+        "saturacion": 20.6,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 18.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "",
+      "eventos": [],
+      "palabras_por_segundo": 0
+    },
+    {
+      "n": 24,
+      "desde": 69.7,
+      "hasta": 71.57,
+      "duracion": 1.87,
+      "fotograma": "tomas/toma-24.jpg",
+      "tira": "tomas/movimiento/tira-24.jpg",
+      "imagen": {
+        "brillo": 80.8,
+        "luz": "media",
+        "saturacion": 25,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 14.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Te voy a preguntar directamente:",
+      "eventos": [],
+      "palabras_por_segundo": 2.67
+    },
+    {
+      "n": 25,
+      "desde": 71.57,
+      "hasta": 83.13,
+      "duracion": 11.56,
+      "fotograma": "tomas/toma-25.jpg",
+      "tira": "tomas/movimiento/tira-25.jpg",
+      "imagen": {
+        "brillo": 63.8,
+        "luz": "oscura",
+        "saturacion": 18.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 10.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "¿qué te hice cirugía? No me mientas. ¿BBL? No. ¿Inyecciones? No. Entonces, explícame lo que estoy viendo, porque eso no es natural. Sí es natural. ¿Desde cuándo? Desde hace 2 meses. ¿Esperas que cree que te",
+      "eventos": [],
+      "palabras_por_segundo": 3.11
+    },
+    {
+      "n": 26,
+      "desde": 83.13,
+      "hasta": 87.3,
+      "duracion": 4.17,
+      "fotograma": "tomas/toma-26.jpg",
+      "tira": "tomas/movimiento/tira-26.jpg",
+      "imagen": {
+        "brillo": 65,
+        "luz": "oscura",
+        "saturacion": 20.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "creció todo eso en 2 meses? Son gotas. ¿Gotas?",
+      "eventos": [
+        "[suspiro de sorpresa]"
+      ],
+      "palabras_por_segundo": 2.16
+    },
+    {
+      "n": 27,
+      "desde": 87.3,
+      "hasta": 88.93,
+      "duracion": 1.63,
+      "fotograma": "tomas/toma-27.jpg",
+      "tira": "tomas/movimiento/tira-27.jpg",
+      "imagen": {
+        "brillo": 70.6,
+        "luz": "media",
+        "saturacion": 19,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Debajo de la lengua, cada mañana.",
+      "eventos": [],
+      "palabras_por_segundo": 3.68
+    },
+    {
+      "n": 28,
+      "desde": 88.93,
+      "hasta": 90.17,
+      "duracion": 1.24,
+      "fotograma": "tomas/toma-28.jpg",
+      "tira": "tomas/movimiento/tira-28.jpg",
+      "imagen": {
+        "brillo": 68.2,
+        "luz": "oscura",
+        "saturacion": 25.9,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 10.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Eso es ridículo.",
+      "eventos": [],
+      "palabras_por_segundo": 2.42
+    },
+    {
+      "n": 29,
+      "desde": 90.17,
+      "hasta": 96.57,
+      "duracion": 6.4,
+      "fotograma": "tomas/toma-29.jpg",
+      "tira": "tomas/movimiento/tira-29.jpg",
+      "imagen": {
+        "brillo": 78,
+        "luz": "media",
+        "saturacion": 17.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Redirige donde tu cuerpo guarda la grasa. En vez de tu estómago, va a tus caderas, muslos y nalgas.",
+      "eventos": [],
+      "palabras_por_segundo": 2.97
+    },
+    {
+      "n": 30,
+      "desde": 96.57,
+      "hasta": 99,
+      "duracion": 2.43,
+      "fotograma": "tomas/toma-30.jpg",
+      "tira": "tomas/movimiento/tira-30.jpg",
+      "imagen": {
+        "brillo": 68,
+        "luz": "oscura",
+        "saturacion": 26.7,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 2.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Eso no es posible. Tu",
+      "eventos": [],
+      "palabras_por_segundo": 2.06
+    },
+    {
+      "n": 31,
+      "desde": 99,
+      "hasta": 106.47,
+      "duracion": 7.47,
+      "fotograma": "tomas/toma-31.jpg",
+      "tira": "tomas/movimiento/tira-31.jpg",
+      "imagen": {
+        "brillo": 65.7,
+        "luz": "oscura",
+        "saturacion": 18.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "cuerpo ya sabe dónde poner las curvas. Solo se le olvidó. Esto se lo recuerda. Sin cicatrices, sin recuperación, sin cirugía. Solo gotas.",
+      "eventos": [],
+      "palabras_por_segundo": 3.08
+    },
+    {
+      "n": 32,
+      "desde": 106.47,
+      "hasta": 107.9,
+      "duracion": 1.43,
+      "fotograma": "tomas/toma-32.jpg",
+      "tira": "tomas/movimiento/tira-32.jpg",
+      "imagen": {
+        "brillo": 90,
+        "luz": "media",
+        "saturacion": 26.2,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 5.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Carlos, danos un minuto.",
+      "eventos": [],
+      "palabras_por_segundo": 2.8
+    },
+    {
+      "n": 33,
+      "desde": 107.9,
+      "hasta": 109.57,
+      "duracion": 1.67,
+      "fotograma": "tomas/toma-33.jpg",
+      "tira": "tomas/movimiento/tira-33.jpg",
+      "imagen": {
+        "brillo": 81.5,
+        "luz": "media",
+        "saturacion": 19.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.6,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Mamá, por favor. María.",
+      "eventos": [],
+      "palabras_por_segundo": 2.4
+    },
+    {
+      "n": 34,
+      "desde": 109.57,
+      "hasta": 111,
+      "duracion": 1.43,
+      "fotograma": "tomas/toma-34.jpg",
+      "tira": "tomas/movimiento/tira-34.jpg",
+      "imagen": {
+        "brillo": 66,
+        "luz": "oscura",
+        "saturacion": 18.6,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Está bien. Vi.",
+      "eventos": [],
+      "palabras_por_segundo": 2.1
+    },
+    {
+      "n": 35,
+      "desde": 111,
+      "hasta": 114.73,
+      "duracion": 3.73,
+      "fotograma": "tomas/toma-35.jpg",
+      "tira": "tomas/movimiento/tira-35.jpg",
+      "imagen": {
+        "brillo": 86.1,
+        "luz": "media",
+        "saturacion": 19.6,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.6,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "He tenido cuerpo de tabla toda mi vida.",
+      "eventos": [],
+      "palabras_por_segundo": 2.14
+    },
+    {
+      "n": 36,
+      "desde": 114.73,
+      "hasta": 121.37,
+      "duracion": 6.64,
+      "fotograma": "tomas/toma-36.jpg",
+      "tira": "tomas/movimiento/tira-36.jpg",
+      "imagen": {
+        "brillo": 62.8,
+        "luz": "oscura",
+        "saturacion": 19.9,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.8,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Mi madre era una tabla. Su madre era una tabla. Pensé que así éramos hechas. ¿Cómo se llama?",
+      "eventos": [],
+      "palabras_por_segundo": 2.71
+    },
+    {
+      "n": 37,
+      "desde": 121.37,
+      "hasta": 125.8,
+      "duracion": 4.43,
+      "fotograma": "tomas/toma-37.jpg",
+      "tira": "tomas/movimiento/tira-37.jpg",
+      "imagen": {
+        "brillo": 66.7,
+        "luz": "oscura",
+        "saturacion": 18.8,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 2.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Me llamaste falsa. Me llamaste chica de video. Dijiste que no era bienvenida",
+      "eventos": [],
+      "palabras_por_segundo": 2.93
+    },
+    {
+      "n": 38,
+      "desde": 125.8,
+      "hasta": 126.63,
+      "duracion": 0.83,
+      "fotograma": "tomas/toma-38.jpg",
+      "tira": "tomas/movimiento/tira-38.jpg",
+      "imagen": {
+        "brillo": 72.5,
+        "luz": "media",
+        "saturacion": 20.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 1.7,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "aquí.",
+      "eventos": [],
+      "palabras_por_segundo": 1.2
+    },
+    {
+      "n": 39,
+      "desde": 126.63,
+      "hasta": 129.33,
+      "duracion": 2.7,
+      "fotograma": "tomas/toma-39.jpg",
+      "tira": "tomas/movimiento/tira-39.jpg",
+      "imagen": {
+        "brillo": 66.9,
+        "luz": "oscura",
+        "saturacion": 18,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.5,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Estaba equivocada. Lo siento. ¿Cómo",
+      "eventos": [],
+      "palabras_por_segundo": 1.85
+    },
+    {
+      "n": 40,
+      "desde": 129.33,
+      "hasta": 133,
+      "duracion": 3.67,
+      "fotograma": "tomas/toma-40.jpg",
+      "tira": "tomas/movimiento/tira-40.jpg",
+      "imagen": {
+        "brillo": 65.3,
+        "luz": "oscura",
+        "saturacion": 19.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.1,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "se llama? Amua. A-M-U-A. Vital Drops.",
+      "eventos": [],
+      "palabras_por_segundo": 1.63
+    },
+    {
+      "n": 41,
+      "desde": 133,
+      "hasta": 134.43,
+      "duracion": 1.43,
+      "fotograma": "tomas/toma-41.jpg",
+      "tira": "tomas/movimiento/tira-41.jpg",
+      "imagen": {
+        "brillo": 64.6,
+        "luz": "oscura",
+        "saturacion": 17.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "¿Y de verdad funciona?",
+      "eventos": [],
+      "palabras_por_segundo": 2.8
+    },
+    {
+      "n": 42,
+      "desde": 134.43,
+      "hasta": 138.6,
+      "duracion": 4.17,
+      "fotograma": "tomas/toma-42.jpg",
+      "tira": "tomas/movimiento/tira-42.jpg",
+      "imagen": {
+        "brillo": 65.1,
+        "luz": "oscura",
+        "saturacion": 18.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Me hiciste pararse y darme la vuelta para que lo vieras tú misma. Dime tú si funciona. Mándeme el \"link\".",
+      "eventos": [],
+      "palabras_por_segundo": 4.8
+    },
+    {
+      "n": 43,
+      "desde": 138.6,
+      "hasta": 139.5,
+      "duracion": 0.9,
+      "fotograma": "tomas/toma-43.jpg",
+      "tira": "tomas/movimiento/tira-43.jpg",
+      "imagen": {
+        "brillo": 64.8,
+        "luz": "oscura",
+        "saturacion": 18.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.7,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Pídelo más amable.",
+      "eventos": [],
+      "palabras_por_segundo": 3.33
+    },
+    {
+      "n": 44,
+      "desde": 139.5,
+      "hasta": 140.77,
+      "duracion": 1.27,
+      "fotograma": "tomas/toma-44.jpg",
+      "tira": "tomas/movimiento/tira-44.jpg",
+      "imagen": {
+        "brillo": 66.8,
+        "luz": "oscura",
+        "saturacion": 18.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 10.1,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Por favor.",
+      "eventos": [],
+      "palabras_por_segundo": 1.57
+    },
+    {
+      "n": 45,
+      "desde": 140.77,
+      "hasta": 141.6,
+      "duracion": 0.83,
+      "fotograma": "tomas/toma-45.jpg",
+      "tira": "tomas/movimiento/tira-45.jpg",
+      "imagen": {
+        "brillo": 63.5,
+        "luz": "oscura",
+        "saturacion": 17.4,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.4,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Revisa tu teléfono.",
+      "eventos": [],
+      "palabras_por_segundo": 3.61
+    },
+    {
+      "n": 46,
+      "desde": 141.6,
+      "hasta": 144.37,
+      "duracion": 2.77,
+      "fotograma": "tomas/toma-46.jpg",
+      "tira": "tomas/movimiento/tira-46.jpg",
+      "imagen": {
+        "brillo": 87.3,
+        "luz": "media",
+        "saturacion": 27.4,
+        "color": "natural",
+        "temperatura": "cálida",
+        "movimiento": 7.3,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "¿Todo",
+      "eventos": [],
+      "palabras_por_segundo": 0.36
+    },
+    {
+      "n": 47,
+      "desde": 144.37,
+      "hasta": 146.27,
+      "duracion": 1.9,
+      "fotograma": "tomas/toma-47.jpg",
+      "tira": "tomas/movimiento/tira-47.jpg",
+      "imagen": {
+        "brillo": 105.2,
+        "luz": "media",
+        "saturacion": 19,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 3.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "bien?",
+      "eventos": [],
+      "palabras_por_segundo": 0.53
+    },
+    {
+      "n": 48,
+      "desde": 146.27,
+      "hasta": 147.87,
+      "duracion": 1.6,
+      "fotograma": "tomas/toma-48.jpg",
+      "tira": "tomas/movimiento/tira-48.jpg",
+      "imagen": {
+        "brillo": 75.5,
+        "luz": "media",
+        "saturacion": 21.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 13.8,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Es una buena elección.",
+      "eventos": [],
+      "palabras_por_segundo": 2.5
+    },
+    {
+      "n": 49,
+      "desde": 147.87,
+      "hasta": 149.43,
+      "duracion": 1.56,
+      "fotograma": "tomas/toma-49.jpg",
+      "tira": "tomas/movimiento/tira-49.jpg",
+      "imagen": {
+        "brillo": 79.3,
+        "luz": "media",
+        "saturacion": 18.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 7.2,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "¿Qué acaba de pasar?",
+      "eventos": [],
+      "palabras_por_segundo": 2.56
+    },
+    {
+      "n": 50,
+      "desde": 149.43,
+      "hasta": 151.43,
+      "duracion": 2,
+      "fotograma": "tomas/toma-50.jpg",
+      "tira": "tomas/movimiento/tira-50.jpg",
+      "imagen": {
+        "brillo": 65.4,
+        "luz": "oscura",
+        "saturacion": 18.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 5.6,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Cosas de mujeres.",
+      "eventos": [],
+      "palabras_por_segundo": 1.5
+    },
+    {
+      "n": 51,
+      "desde": 151.43,
+      "hasta": 154.33,
+      "duracion": 2.9,
+      "fotograma": "tomas/toma-51.jpg",
+      "tira": "tomas/movimiento/tira-51.jpg",
+      "imagen": {
+        "brillo": 69.9,
+        "luz": "oscura",
+        "saturacion": 15.3,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 4.9,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "La mamá de mi novio me hizo pararse en la cena.",
+      "eventos": [],
+      "palabras_por_segundo": 3.79
+    },
+    {
+      "n": 52,
+      "desde": 154.33,
+      "hasta": 156.1,
+      "duracion": 1.77,
+      "fotograma": "tomas/toma-52.jpg",
+      "tira": "tomas/movimiento/tira-52.jpg",
+      "imagen": {
+        "brillo": 67.3,
+        "luz": "oscura",
+        "saturacion": 14.9,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 16.2,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Me hizo darme la vuelta como si",
+      "eventos": [],
+      "palabras_por_segundo": 3.95
+    },
+    {
+      "n": 53,
+      "desde": 156.1,
+      "hasta": 157.53,
+      "duracion": 1.43,
+      "fotograma": "tomas/toma-53.jpg",
+      "tira": "tomas/movimiento/tira-53.jpg",
+      "imagen": {
+        "brillo": 78.1,
+        "luz": "media",
+        "saturacion": 12.1,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 8.5,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "estuviera en exhibición.",
+      "eventos": [],
+      "palabras_por_segundo": 2.1
+    },
+    {
+      "n": 54,
+      "desde": 157.53,
+      "hasta": 160.5,
+      "duracion": 2.97,
+      "fotograma": "tomas/toma-54.jpg",
+      "tira": "tomas/movimiento/tira-54.jpg",
+      "imagen": {
+        "brillo": 71.8,
+        "luz": "media",
+        "saturacion": 17.8,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 9.6,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "Me llamó falsa. Dijo que no era bienvenida en su",
+      "eventos": [],
+      "palabras_por_segundo": 3.37
+    },
+    {
+      "n": 55,
+      "desde": 160.5,
+      "hasta": 162.1,
+      "duracion": 1.6,
+      "fotograma": "tomas/toma-55.jpg",
+      "tira": "tomas/movimiento/tira-55.jpg",
+      "imagen": {
+        "brillo": 62.5,
+        "luz": "oscura",
+        "saturacion": 17.7,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 1.7,
+        "se_mueve": "casi quieta"
+      },
+      "dice": "familia.",
+      "eventos": [],
+      "palabras_por_segundo": 0.63
+    },
+    {
+      "n": 56,
+      "desde": 162.1,
+      "hasta": 172.4,
+      "duracion": 10.3,
+      "fotograma": "tomas/toma-56.jpg",
+      "tira": "tomas/movimiento/tira-56.jpg",
+      "imagen": {
+        "brillo": 71.9,
+        "luz": "media",
+        "saturacion": 16.5,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 6.6,
+        "se_mueve": "movimiento suave (cámara en mano o gestos)"
+      },
+      "dice": "Todo porque no podía creer que un cuerpo así fuera real. No me hice cirugía. Solo encontré algo que funcionó. Mi cuerpo olvidó dónde poner las cosas. Esto se lo recordó.",
+      "eventos": [],
+      "palabras_por_segundo": 3.01
+    },
+    {
+      "n": 57,
+      "desde": 172.4,
+      "hasta": 176.66,
+      "duracion": 4.26,
+      "fotograma": "tomas/toma-57.jpg",
+      "tira": "tomas/movimiento/tira-57.jpg",
+      "imagen": {
+        "brillo": 73.1,
+        "luz": "media",
+        "saturacion": 20.2,
+        "color": "apagado",
+        "temperatura": "cálida",
+        "movimiento": 10.8,
+        "se_mueve": "mucho movimiento"
+      },
+      "dice": "A-M-U-A Vital Drops. Garantía de 90 días. \"Link\" abajo.",
+      "eventos": [],
+      "palabras_por_segundo": 2.11
+    }
+  ],
+  "texto": "¿Hay algún problema con mi vestido? No estoy mirando tu vestido. Mamá, ni una palabra más. Ahora no puedo mirar a la mujer falsa que traes a mi casa. ¿Falsa? Párate. ¿Perdón? Dije que te pares. Mamá. Quiero ver algo. Párate. Date la vuelta. Mamá, ¿qué estás haciendo? Tengo derecho a saber qué está trayendo mi hijo a esta familia. Date la vuelta. Siéntate. Carlos, cocina. Ahora. Es falsa. ¿De qué hablas? Ese cuerpo se ha hecho cosas. Cirugía, inyecciones, algo. ¿Y qué si lo hizo? No te cribe para que estés con alguien que miente sobre quién es. No voy a tener una mujer de plástico dándome nietos de plástico. Admire lo que se hizo o no es bienvenida aquí. Te voy a preguntar directamente: ¿qué te hice cirugía? No me mientas. ¿BBL? No. ¿Inyecciones? No. Entonces, explícame lo que estoy viendo, porque eso no es natural. Sí es natural. ¿Desde cuándo? Desde hace 2 meses. ¿Esperas que cree que te creció todo eso en 2 meses? Son gotas. ¿Gotas? Debajo de la lengua, cada mañana. Eso es ridículo. Redirige donde tu cuerpo guarda la grasa. En vez de tu estómago, va a tus caderas, muslos y nalgas. Eso no es posible. Tu cuerpo ya sabe dónde poner las curvas. Solo se le olvidó. Esto se lo recuerda. Sin cicatrices, sin recuperación, sin cirugía. Solo gotas. Carlos, danos un minuto. Mamá, por favor. María. Está bien. Vi. He tenido cuerpo de tabla toda mi vida. Mi madre era una tabla. Su madre era una tabla. Pensé que así éramos hechas. ¿Cómo se llama? Me llamaste falsa. Me llamaste chica de video. Dijiste que no era bienvenida aquí. Estaba equivocada. Lo siento. ¿Cómo se llama? Amua. A-M-U-A. Vital Drops. ¿Y de verdad funciona? Me hiciste pararse y darme la vuelta para que lo vieras tú misma. Dime tú si funciona. Mándeme el \"link\". Pídelo más amable. Por favor. Revisa tu teléfono. ¿Todo bien? Es una buena elección. ¿Qué acaba de pasar? Cosas de mujeres. La mamá de mi novio me hizo pararse en la cena. Me hizo darme la vuelta como si estuviera en exhibición. Me llamó falsa. Dijo que no era bienvenida en su familia. Todo porque no podía creer que un cuerpo así fuera real. No me hice cirugía. Solo encontré algo que funcionó. Mi cuerpo olvidó dónde poner las cosas. Esto se lo recordó. A-M-U-A Vital Drops. Garantía de 90 días. \"Link\" abajo.",
+  "palabras_por_segundo": 2.3,
+  "eventos_de_audio": [
+    "[suspiro de sorpresa]"
+  ],
+  "voz": {
+    "f0": 182,
+    "genero": null,
+    "variacion": 3.95,
+    "expresiva": true,
+    "ritmo": 2.3,
+    "muestras": 756
+  },
+  "aviso": null
+}

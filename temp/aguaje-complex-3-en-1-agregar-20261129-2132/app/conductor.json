@@ -42,7 +42,8 @@
       "nombre": "Crear las imágenes y los videos",
       "estado": "corriendo",
       "intentos": 1,
-      "inicio": "2026-11-30T03:05:35.555Z"
+      "inicio": "2026-11-30T03:05:35.555Z",
+      "detalle": "Mirando las imágenes del anuncio"
     },
     {
       "id": "revision-imagenes",
@@ -91,7 +92,7 @@
   "modoPrueba": false,
   "creado": "2026-11-30T03:05:20.479Z",
   "aprobado": "2026-11-30T03:05:20.479Z",
-  "actualizado": "2026-11-30T03:05:35.555Z",
+  "actualizado": "2026-11-30T03:24:46.457Z",
   "saldoInicial": {
     "creditos": 8548.4,
     "fecha": "2026-11-30T03:05:21.208Z"

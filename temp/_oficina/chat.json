@@ -1228,6 +1228,21 @@
         "412f480a1dbc"
       ],
       "fecha": "2026-11-30T03:23:08.945Z"
+    },
+    {
+      "id": "ea7942561e",
+      "de": "coordinadora",
+      "texto": "¡De una! 🎬 Te clono este video tal cual para el Aguaje Complex de VITALABH: mismo look animado, mismas escenas en el mismo orden, mismos personajes, ritmo y gancho. Solo cambia el producto por tu frasco negro con la tapa rosada. Cuando el guion esté listo te paso el costo y no arranca nada sin tu sí.",
+      "acciones": [
+        {
+          "tipo": "anuncio",
+          "titulo": "Guion Igual a tu video de AGUAJE COMPLEX 3 EN 1 (clonando tu video)",
+          "href": "#/nuevo?producto=producto-edb1&paso=2&anuncios=aguaje-complex-3-en-1-agregar-20261129-2224",
+          "slug": "aguaje-complex-3-en-1-agregar-20261129-2224",
+          "ok": true
+        }
+      ],
+      "fecha": "2026-11-30T03:24:33.617Z"
     }
   ],
   "encargos": [
@@ -1439,6 +1454,15 @@
       "id": "aguaje-complex-3-en-1-agregar-20261129-2132",
       "tipo": "video",
       "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
+      "productoId": "producto-edb1",
+      "titulo": "Igual a tu video de AGUAJE COMPLEX 3 EN 1"
+    },
+    {
+      "estado": "escribiendo",
+      "creado": "2026-11-30T03:24:33.616Z",
+      "id": "aguaje-complex-3-en-1-agregar-20261129-2224",
+      "tipo": "video",
+      "slug": "aguaje-complex-3-en-1-agregar-20261129-2224",
       "productoId": "producto-edb1",
       "titulo": "Igual a tu video de AGUAJE COMPLEX 3 EN 1"
     }
