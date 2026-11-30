@@ -16,11 +16,14 @@
     "Mirando las imágenes del anuncio",
     "Mirando las fotos de tu producto",
     "Leyendo",
-    "Mirando las imágenes del anuncio"
+    "Mirando las imágenes del anuncio",
+    "Mirando las fotos de tu producto",
+    "Buscando en los archivos",
+    "Leyendo"
   ],
   "inicio": "2026-11-30T03:24:33.615Z",
   "cambios": [],
-  "actualizado": "2026-11-30T03:25:24.232Z",
+  "actualizado": "2026-11-30T03:26:36.999Z",
   "error": null,
   "inicioIntento": "2026-11-30T03:24:33.615Z"
 }

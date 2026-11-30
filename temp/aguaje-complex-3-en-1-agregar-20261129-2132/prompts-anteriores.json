@@ -1,0 +1,52 @@
+{
+  "versiones": [
+    {
+      "fecha": "2026-11-30T03:26:34.231Z",
+      "toma": 6,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a fitted black long-sleeve cropped top, loose light-wash blue mom jeans and white sneakers, seen from behind standing at the open front door of her warmly lit apartment, one hand on the door edge, watching the ex-boyfriend from the reference image (an adult Latino man around 30 with a short black skin-fade haircut, broad muscular shoulders, a light heather-gray sleeveless hoodie, gray sweatpants and a gray backpack) walk away down the cool blue night hallway outside. Warm amber light inside on the wooden floor, cool blue light outside. Full body wide shot. Cinematic lighting, expressive detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. Both are adults.\nCamera: locked-off static camera, no zoom.\nMotion: he walks away down the hallway with his backpack without looking back, while she stays still holding the door.\nLighting: warm amber inside, cool blue outside."
+    },
+    {
+      "fecha": "2026-11-30T03:26:34.321Z",
+      "toma": 37,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie, lying awake in bed in a dark bedroom at night, staring wide-eyed at his phone, his face lit cold blue by the screen, a red digital alarm clock glowing on the nightstand beside him, dark sheets. Cold blue light and a red glow, deep shadows. Medium shot from slightly above. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he scrolls with his thumb, his eyes widen, he swallows and frowns.\nLighting: cold blue phone glow, red alarm clock glow."
+    },
+    {
+      "fecha": "2026-11-30T03:26:34.406Z",
+      "toma": 39,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, close-up of a smartphone screen showing a clean white messaging app with one blue chat bubble from a contact whose name has a small red heart next to it, the words in the bubble soft and unreadable, the phone held in a woman's hand in a bright hotel room at morning, soft daylight reflecting on the glass. Cinematic lighting, shallow depth of field, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in toward the chat bubble.\nMotion: the blue chat bubble pops onto the screen.\nLighting: soft bright morning daylight."
+    },
+    {
+      "fecha": "2026-11-30T03:26:34.498Z",
+      "toma": 52,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, a cozy natural products shop with tall wooden shelves full of the exact AGUAJE COMPLEX 3 EN 1 bottle from the reference image (glossy black cylindrical bottles with wide hot-pink caps and black labels with 'AGUAJE' in white letters, closed), warm hanging bulbs and green plants, a group of happy adult Latina women in their 20s and 30s with curly and wavy hair reaching up excitedly to take bottles from the shelves, smiling and laughing, no signs and no readable words. Warm golden light from the bulbs and a sunny window. Medium-wide shot. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting, capsules, pills",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. All the women are adults.\nCamera: slow pan to the right along the shelves.\nMotion: the women reach up happily and take closed bottles from the shelves, laughing.\nLighting: warm golden bulbs and window light.\nThe bottles stay closed; no loose capsules and no open bottle are seen."
+    },
+    {
+      "fecha": "2026-11-30T03:26:34.588Z",
+      "toma": 54,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, the ex-boyfriend from the reference image: an adult Latino man around 30 with a square jaw, a short black skin-fade haircut, a full neatly trimmed black beard, thick dark eyebrows, brown eyes and broad muscular shoulders, wearing a light heather-gray sleeveless hoodie, lying awake in the dark in bed, rubbing his tired face with one hand, a red digital alarm clock glowing in the blurred foreground. Cold dark blue light and a red glow, deep shadows. Medium close-up. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16. He is an adult man around 30.\nCamera: locked-off static camera, no zoom.\nMotion: he rubs his tired face, sighs and stares at the ceiling, wide awake.\nLighting: cold dark blue light, red clock glow."
+    },
+    {
+      "fecha": "2026-11-30T03:26:34.677Z",
+      "toma": 55,
+      "motivo": "",
+      "prompt_imagen_inicial": "Vertical 9:16. Pixar-Disney style 3D animation render, Valentina, the woman from the reference image: an adult Latina woman in her late 20s with adult features, warm tan-brown skin with a soft smooth stylized texture, long dark-brown hair in two long loose braids, small gold hoop earrings, wearing a pink satin sleep mask over her eyes and pink satin pajamas, sleeping peacefully on her side hugging a soft white pillow in her own cozy bedroom, a calm content smile, a red digital alarm clock glowing on the nightstand in the foreground. Dim warm lamp light, soft shadows, warm muted palette. Medium close-up. Cinematic lighting, expressive facial detail, shallow depth of field, subsurface scattering, octane render, 8k, ultra-detailed, no additional text, captions, or watermarks overlaid on the image.\n\nNegative prompt: photorealistic, photograph, real photography, DSLR, stock photo, live action, real human skin, skin pores, skin wrinkles, realistic hair strands, product photography lighting",
+      "prompt_imagen_final": null,
+      "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 4s. Vertical 9:16. She is an adult woman in her late 20s.\nCamera: locked-off static camera, no zoom.\nMotion: she smiles softly in her sleep and snuggles deeper into the pillow.\nLighting: dim warm lamp light."
+    }
+  ]
+}
