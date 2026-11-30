@@ -7,7 +7,7 @@
 // manifiesto del estilo elegido. La producción es la del estilo, sin cambios.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { RAIZ, TEMP } from './rutas.js';
 import { rutaDeReferencia } from '../rutas/referencias.js';
 
@@ -61,6 +61,74 @@ async function correr(args, { cwd = RAIZ, timeoutMs = 20 * 60000 } = {}) {
   });
 }
 
+// (2026-11-30a) LAS HOJAS DE MOVIMIENTO. El guion de «Agregar» tardaba de 6 a 17 min con 32 a 56 pasos de la IA: miraba
+// cada fotograma y cada tira de a una (una vuelta completa por imagen). Las tiras se juntan en pocas hojas, una debajo
+// de otra y numeradas, para mirarlas de una vez; las sueltas siguen ahí para ver un detalle. Si ffmpeg falla, no hay
+// hojas y todo queda como antes.
+const ANCHO_HOJA = 720; // px: tres cuadros de 240 lado a lado (el detalle fino está en el fotograma de cada toma, a 720)
+const ALTO_HOJA = 1900; // px: unas 4 tiras verticales por hoja (la IA achica las imágenes más grandes)
+
+export function armarHojasMovimiento(dirRef) {
+  const dirMov = path.join(dirRef, 'tomas', 'movimiento');
+  const indice = path.join(dirMov, 'hojas.json');
+  try {
+    const previo = JSON.parse(fs.readFileSync(indice, 'utf8'));
+    if (Array.isArray(previo) && previo.every((h) => fs.existsSync(path.join(dirMov, h.archivo)))) return previo;
+  } catch {
+    /* se arman */
+  }
+  let tomas = [];
+  try {
+    tomas = JSON.parse(fs.readFileSync(path.join(dirRef, 'adn-base.json'), 'utf8')).tomas || [];
+  } catch {
+    return [];
+  }
+  const tiras = tomas.map((t) => ({ n: t.n, ruta: t.tira ? path.join(dirRef, t.tira) : null })).filter((t) => t.ruta && fs.existsSync(t.ruta));
+  if (tiras.length < 2) return [];
+  // cuántas por hoja: las que quepan en ~1900 px de alto (con su franja del número)
+  const alto = sondearAlto(tiras[0].ruta) || 640;
+  const porHoja = Math.max(2, Math.min(8, Math.floor(ALTO_HOJA / (alto + 48))));
+  const hojas = [];
+  for (let i = 0, k = 1; i < tiras.length; i += porHoja, k++) {
+    const grupo = tiras.slice(i, i + porHoja);
+    const archivo = `hoja-movimiento-${k}.jpg`;
+    const destino = path.join(dirMov, archivo);
+    let numeradas = true;
+    const armar = (conNumero) => {
+      const filtros = grupo.map((t, j) => `[${j}:v]scale=${ANCHO_HOJA}:-2,pad=iw:ih+48:0:48:color=white${conNumero ? `,drawtext=text='Toma ${t.n}':x=14:y=10:fontsize=30:fontcolor=black` : ''}[v${j}]`);
+      const unir = `${grupo.map((_, j) => `[v${j}]`).join('')}vstack=inputs=${grupo.length}`;
+      const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...grupo.flatMap((t) => ['-i', t.ruta]), '-filter_complex', grupo.length > 1 ? `${filtros.join(';')};${unir}` : filtros[0].replace(/\[v0\]$/, ''), '-frames:v', '1', '-q:v', '4', destino], { windowsHide: true });
+      return r.status === 0 && fs.existsSync(destino);
+    };
+    // con el número escrito; si este ffmpeg no trae letras (drawtext), sin él: el orden lo dice hojas.json
+    if (!armar(true)) {
+      numeradas = false;
+      if (!armar(false)) return [];
+    }
+    hojas.push({ archivo, tomas: grupo.map((t) => t.n), numeradas });
+  }
+  try {
+    fs.writeFileSync(indice, JSON.stringify(hojas, null, 2));
+  } catch {
+    /* sin índice se vuelven a armar */
+  }
+  return hojas;
+}
+
+function sondearAlto(img) {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', img], { encoding: 'utf8', windowsHide: true });
+  const [w, h] = String(r.stdout || '').trim().split(',').map(Number);
+  return w > 0 && h > 0 ? Math.round((h * ANCHO_HOJA) / w) : null;
+}
+
+/** Cómo mirar el video sin perder tiempo (va en las tareas que miran fotogramas y tiras). */
+function textoMirarEnTandas(c, hojas, { transcripcion = true } = {}) {
+  const h = hojas.length
+    ? ` Las tiras están juntas en ${hojas.length === 1 ? 'una hoja' : `${hojas.length} hojas`}: ${hojas.map((x) => `\`${c}/tomas/movimiento/${x.archivo}\` (tomas ${x.tomas[0]} a ${x.tomas.at(-1)})`).join(', ')}, una tira debajo de otra en orden. **Mira esas hojas en vez de las tiras sueltas**; abre una tira suelta solo si necesitas ver un detalle.`
+    : '';
+  return `- **Ábrelos en tandas: varias Read en un mismo paso, nunca de a una** (cada paso es una vuelta completa y de a una tarda el doble o el triple). Primero, juntos: la hoja${transcripcion ? ', `adn-base.json` y `transcripcion.json`' : ''}; después, de 8 a 12 imágenes a la vez.${h}`;
+}
+
 /**
  * Deja el video y su análisis en temp/<slug>/referencia/. Si ya estaba, no repite nada. Devuelve
  * { ok, aviso? } — un fallo no frena el guion: Claude lo escribe sin clonar y lo cuenta en "decisiones".
@@ -70,7 +138,10 @@ export async function prepararReferencia(slug, brief, avanzar = () => {}) {
   if (!pedida) return { ok: true, sin: true };
   const dir = path.join(TEMP, slug, 'referencia');
   fs.mkdirSync(dir, { recursive: true });
-  if (fs.existsSync(path.join(dir, 'adn-base.json'))) return { ok: true };
+  if (fs.existsSync(path.join(dir, 'adn-base.json'))) {
+    armarHojasMovimiento(dir);
+    return { ok: true };
+  }
 
   let original = fs.readdirSync(dir).find((f) => /^original\.(mp4|mov|webm|m4v)$/i.test(f));
   if (!original && pedida.subido) {
@@ -96,7 +167,20 @@ export async function prepararReferencia(slug, brief, avanzar = () => {}) {
   if (r.codigo !== 0 || !fs.existsSync(path.join(dir, 'adn-base.json'))) {
     return { ok: false, aviso: 'No pude analizar el video de referencia.' };
   }
+  avanzar('Juntando las tomas para mirarlas de una vez');
+  armarHojasMovimiento(dir);
   return { ok: true };
+}
+
+/** Las hojas de movimiento ya armadas de un anuncio ([] si no hay). */
+function hojasDe(slug) {
+  try {
+    const d = path.join(TEMP, slug, 'referencia', 'tomas', 'movimiento');
+    const h = JSON.parse(fs.readFileSync(path.join(d, 'hojas.json'), 'utf8'));
+    return Array.isArray(h) ? h.filter((x) => x?.archivo && Array.isArray(x.tomas) && x.tomas.length && fs.existsSync(path.join(d, x.archivo))) : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Lo que va en la tarea del guion cuando el anuncio se clona de un video. */
@@ -104,6 +188,7 @@ export function textoClonar(slug, brief, prep, { guionPropio = false, agregar = 
   const pedida = referenciaPedida(brief);
   if (!pedida) return '';
   const c = `temp/${slug}/referencia`;
+  const tandas = textoMirarEnTandas(c, prep?.ok ? hojasDe(slug) : []);
   // «Agregar» que el pedido paso a otro estilo: el video ya esta entendido y el plan escrito; este estilo lo produce
   if (desdeAgregar && prep?.ok) {
     const p = desdeAgregar.plan || {};
@@ -130,6 +215,7 @@ export function textoClonar(slug, brief, prep, { guionPropio = false, agregar = 
       '',
       `El anuncio sale de este video. **Lo que dejó la app** en \`${c}/\`: \`adn-base.json\` (las tomas con sus tiempos y lo que se dice), \`hoja-tomas.jpg\`, \`tomas/\` (un fotograma por toma) y \`tomas/movimiento/\` (comienzo, mitad y final de cada toma: los movimientos, los gestos y la luz). La app ya hizo el análisis (Pasos 1 y 2 de la skill de clonación): sigue la skill \`anuncios-agregar\` desde su Paso 2.`,
       `- Mira la hoja y **cada fotograma** con Read: las personas (edad, cuerpo, ropa), el lugar, la cámara y el antes y después se ven ahí. Corrige los cortes que estén mal.`,
+      tandas,
       `- Escribe \`${c}/adn.md\` (el ADN visual completo, Paso 3 de la skill) y \`${c}/guion-clonado.md\` antes del manifiesto.`,
       `- ${/^\s*no/i.test(String(brief?.respuestas?.clonar_gancho || '')) ? 'El gancho y el ángulo **se conservan** del original (cambia solo lo que es del producto).' : 'El gancho y el ángulo **se adaptan** a este producto, con la misma mecánica del original.'}`,
       '- En "decisiones", la primera línea: "Rehecho de: <nombre o link del video> · <N> tomas · <duración> s · formato <UGC o voz en off>".',
@@ -150,6 +236,7 @@ export function textoClonar(slug, brief, prep, { guionPropio = false, agregar = 
       '',
       `- **No sigas la skill de clonación**: no escribas \`${c}/adn.md\` ni \`${c}/guion-clonado.md\`, no leas ni compares lo que se dice en el video (\`transcripcion.json\`) y no adaptes ni reescribas el gancho: el gancho es la primera línea de su guion.`,
       `- Mira \`${c}/hoja-tomas.jpg\` los fotogramas de \`${c}/tomas/\` y las tiras de \`${c}/tomas/movimiento/\` con Read, y usa sus planos y acciones como guía visual para las tomas de su guion, con el look del estilo. Las tomas salen de su guion (una o más por línea), no del video.`,
+      textoMirarEnTandas(c, prep?.ok ? hojasDe(slug) : [], { transcripcion: false }),
       '- De la referencia nunca se copian marcas, logos, precios, caras ni la música.',
       '- En "decisiones", la primera línea: "Tu guion tal cual · lo visual, guiado por <nombre o link del video>".',
     ].join('\n');
@@ -160,6 +247,7 @@ export function textoClonar(slug, brief, prep, { guionPropio = false, agregar = 
     `Este anuncio se clona de un video de referencia. Lee \`.claude/skills/anuncios-clonacion/SKILL.md\` y sigue sus Pasos 3 y 5 (el 1 y el 2 ya los hizo la app; el 4 ya está contestado) y después la skill del estilo, con el guion clonado como guion ganador (su Paso 0).`,
     '',
     `- **Lo que dejó la app** en \`${c}/\`: \`adn-base.json\` (las tomas con sus tiempos y lo que se dice), \`hoja-tomas.jpg\`, \`tomas/\` (un fotograma por toma) y \`tomas/movimiento/\` (comienzo, mitad y final de cada toma: los movimientos, los gestos y la luz). Mira la hoja, cada fotograma y cada tira con Read y corrige los cortes que estén mal.`,
+    tandas,
     `- **Paso 4, contestado:** el modo es "Clonar para mi producto"; ${adaptarGancho(brief) ? 'el gancho y el ángulo **se adaptan** a este producto' : 'el gancho y el ángulo **se conservan** del original (cambia solo lo que es del producto)'}; el estilo es el de esta tarea.`,
     `- Escribe \`${c}/adn.md\` (Paso 3) y \`${c}/guion-clonado.md\` (Paso 5).`,
     '- Con el guion clonado: mismo número de tomas y la misma duración por toma (±15 %), cada toma con su plano y su acción del original pero con el look del estilo. Si el estilo arma bloques (UGC), agrúpalas respetando los cortes.',

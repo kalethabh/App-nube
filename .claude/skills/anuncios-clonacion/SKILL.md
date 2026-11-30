@@ -51,6 +51,8 @@ cortes salen solos y pueden fallar: un corte rápido de dos tomas casi iguales p
 quedar como una sola, y un movimiento brusco de cámara puede partir una toma en dos.
 Corrígelos tú mirando los fotogramas.
 
+**Míralos en tandas, varias Read en un mismo paso** (la hoja y `adn-base.json` juntos; después de 8 a 12 imágenes a la vez), nunca de a una: cada paso es una vuelta completa y de a una tarda el doble o el triple. Si la app dejó `tomas/movimiento/hoja-movimiento-*.jpg` (las tiras juntas, numeradas, índice en `hojas.json`), mira esas hojas y abre una tira suelta solo para un detalle.
+
 ## Paso 3 — Escribir el ADN
 
 Guárdalo en `temp/[slug]/referencia/adn.md`. Es lo que se conserva del original:

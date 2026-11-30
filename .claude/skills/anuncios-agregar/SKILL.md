@@ -71,6 +71,8 @@ cortes que el análisis haya hecho mal (dos tomas casi iguales que quedaron en u
 brusco que partió una toma en dos). No sigas hasta poder contar qué pasa en cada segundo y **por qué
 vende**.
 
+**Míralos en tandas, varias Read en un mismo paso** (la hoja, `adn-base.json` y `transcripcion.json` juntos; después de 8 a 12 imágenes a la vez), nunca de a una: cada paso es una vuelta completa y de a una tarda el doble o el triple. Si la app dejó `tomas/movimiento/hoja-movimiento-*.jpg` (las tiras juntas, numeradas, índice en `hojas.json`), mira esas hojas y abre una tira suelta solo para un detalle.
+
 ## Paso 3 — El ADN visual (`referencia/adn.md`)
 
 Todo lo de la skill de clonación (lo general y la tabla toma por toma) y, además, lo que hace que se
