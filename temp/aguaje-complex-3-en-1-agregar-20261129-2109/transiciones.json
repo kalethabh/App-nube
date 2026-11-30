@@ -1,0 +1,9 @@
+{
+  "efectos": { "woosh": "efectos/woosh.mp3", "deep-woosh": "efectos/deep-woosh.mp3" },
+  "puntos": [
+    { "toma": 9, "animacion": "deslizar-derecha", "efecto": "woosh", "porque": "entrada del problema: ella se mira de lado en el espejo y sigue sin curvas" },
+    { "toma": 17, "animacion": "zoom", "efecto": "deep-woosh", "porque": "el giro: llega la prima, la del cuerpazo, que trae la solución" },
+    { "toma": 30, "animacion": "deslizar-izquierda", "efecto": "woosh", "porque": "el resultado: el mismo espejo, ahora con curvas" },
+    { "toma": 49, "animacion": "zoom", "efecto": "deep-woosh", "porque": "el llamado: «también te lo mando a ti, está aquí abajo»" }
+  ]
+}
