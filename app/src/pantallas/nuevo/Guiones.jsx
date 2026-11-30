@@ -48,6 +48,10 @@ const SUELE = {
   claude: { guion: 'suele tardar de 3 a 10 min', musical: 'suele tardar de 3 a 8 min', historia: 'suele tardar de 5 a 15 min' },
   codex: { guion: 'suele tardar de 5 a 12 min', musical: 'suele tardar de 2 a 6 min', historia: 'suele tardar de 4 a 10 min' },
 };
+// (2026-11-30a) con un video que mirar (Agregar, Clonar): medido en los «Agregar» del usuario (Claude, 2026-11-18 a 21),
+// de 6,3 a 17,1 min según lo largo del video (antes de mirarlo en tandas)
+const SUELE_CON_VIDEO = 'suele tardar de 6 a 18 min: mira tu video toma por toma';
+const conVideo = (brief, clave) => clave === 'agregar' || Boolean(brief?.agregar) || Boolean(String(brief?.respuestas?.clonar || '').trim());
 /** El "suele tardar" de esa IA (sin elegir, el de Claude). */
 const sueleDe = (motor, tipo) => (SUELE[motor] || SUELE.claude)[tipo];
 // Los guiones largos se muestran hasta la parte 14 y el resto con un botón.
@@ -1237,7 +1241,7 @@ function GuionVivo({ estilo: estiloPestana, ajuste, slug, motor, onEscribirDeNue
           titulo={`${mayuscula(motor.nombre)} ${enCambio ? 'está haciendo tu cambio' : tipo === 'musical' ? 'está escribiendo tus letras' : tipo === 'historia' ? 'está escribiendo tu historia' : 'está escribiendo tu guion'}`}
           frases={leido.progreso}
           inicio={leido.inicio}
-          suele={enCambio ? 'un cambio tarda unos minutos' : sueleDe(motor.id, tipo)}
+          suele={enCambio ? 'un cambio tarda unos minutos' : tipo === 'guion' && conVideo(leido.brief, estiloPestana.clave) ? SUELE_CON_VIDEO : sueleDe(motor.id, tipo)}
           nota={
             enCambio && pedido ? (
               <>
@@ -1423,7 +1427,7 @@ export function Guiones({ id, estilos, ajustes, anuncios, creando, sinProducto, 
   const sinGuion = estilos.filter((e) => !anuncios[e.clave]);
   const n = estilos.length;
   const soloCantados = estilos.every((e) => tipoDeHoja(e.clave) !== 'guion');
-  const suele = sueleDe(motor.id, n === 1 ? tipoDeHoja(estilos[0].clave) : 'guion');
+  const suele = n === 1 && estilos[0].clave === 'agregar' ? SUELE_CON_VIDEO : sueleDe(motor.id, n === 1 ? tipoDeHoja(estilos[0].clave) : 'guion');
 
   return (
     <Seccion
