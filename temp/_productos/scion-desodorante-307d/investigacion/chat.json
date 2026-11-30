@@ -69,6 +69,50 @@
         }
       ],
       "fecha": "2026-11-30T11:50:33.132Z"
+    },
+    {
+      "id": "1c61101738",
+      "de": "tu",
+      "texto": "Titulo con una propuesta de valor para darle apertura a la sección de reseñas",
+      "fecha": "2026-11-30T11:52:18.390Z"
+    },
+    {
+      "id": "c2570d0440",
+      "de": "ia",
+      "texto": "Te dejo 5 títulos para abrir la sección de reseñas. Te recomiendo el 1: habla del deseo de tu clienta (levantar los brazos sin pena) y le da paso a lo que dicen las reseñas. El 2 usa las cifras reales (678 personas, 4,5 de 5, el 98 % lo recomienda), pero solo si muestras la captura y dices que son de una página de belleza de Indonesia. Cuando tengas reseñas de tus clientas en Colombia, cambia las cifras por las tuyas.",
+      "propuestas": [
+        {
+          "angulo": "Levantar los brazos sin pena",
+          "titulo": "Quienes lo usan ya levantan los brazos",
+          "subtitulo": "Olor controlado desde el primer día y axila más pareja desde la semana 4, para dejar de esconderte en las fotos.",
+          "contenido": "¿Te da pena levantar el brazo en el bus o en una foto? No eres la única. Mira lo que cuentan quienes ya usan Scion: que controla el olor todo el día, que huele suave, que rinde mucho y que, con el uso diario, notan la axila más pareja desde la semana 4. Es tu desodorante de siempre, pero sin alcohol y con niacinamida, gayuba y regaliz. Lo aplicas después del baño y listo. Pídelo por WhatsApp y pagas cuando te llegue. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "Prueba social con cifras reales",
+          "titulo": "4,5 de 5 y el 98 % lo recomienda",
+          "subtitulo": "678 personas lo calificaron: olor controlado todo el día y axila más pareja desde la semana 4 de uso diario.",
+          "contenido": "Ya probaste limón, bicarbonato y el aclarante del súper, y sigues igual. Por eso queremos que veas lo que dicen otras personas antes que nosotros. En una página de belleza de Indonesia, 678 personas calificaron Scion con 4,5 de 5, y el 98 % lo recomienda. Lo que más repiten: el olor no vuelve en todo el día, huele suave y rinde mucho. Sin alcohol, de Nu Skin y en un solo paso. Pídelo por WhatsApp y pagas al recibir. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "El olor que dura todo el día",
+          "titulo": "Lo que más repiten: el olor no vuelve",
+          "subtitulo": "Fresca desde la primera aplicación, aunque haga calor, y con la axila más pareja desde la semana 4.",
+          "contenido": "Con este calor, a las 2 de la tarde ya estás pendiente de cómo hueles. Eso es lo primero que cuentan quienes usan Scion: que controla el olor todo el día, que el aroma es suave y que el frasco rinde. Y con el uso diario, muchas notan la axila más pareja desde la semana 4. Sin alcohol, con alantoína que calma la piel después de rasurarte. Escríbenos por WhatsApp y pagas cuando te llegue. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "Desconfianza: ya probó de todo",
+          "titulo": "No te lo decimos nosotros: lo dicen ellas",
+          "subtitulo": "Una axila más pareja desde la semana 4 y olor controlado desde el día 1, sin remedios caseros ni cremas extra.",
+          "contenido": "Si ya probaste de todo y nada te sirvió, es normal que desconfíes. Por eso, antes de que lo pidas, lee lo que cuentan quienes ya lo usan. Scion es un desodorante de Nu Skin, sin alcohol, con niacinamida, gayuba y regaliz. Controla el olor desde la primera aplicación y, con constancia, muchas personas notan la axila más pareja desde la semana 4. Y no arriesgas nada: lo pagas cuando te llega a la casa. Pídelo por WhatsApp. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "Constancia y tiempo de resultado",
+          "titulo": "Lo que notan semana a semana",
+          "subtitulo": "Día 1, olor controlado. Semana 4, axila más pareja. Con el combo x3, tu tratamiento de 3 meses.",
+          "contenido": "Te rasuras todos los días y la axila sigue gris. Lo que cuentan quienes usan Scion es que esto no es magia de un día: es constancia. Desde el primer día, olor controlado y sin ardor. Desde la semana 4, muchas notan la axila más pareja. Y entre la semana 8 y la 12, el cambio se nota más. Por eso te recomendamos el combo x3: tu tratamiento de 3 meses. Un solo paso después del baño. Pídelo por WhatsApp y pagas al recibir. Cosmético. Los resultados varían."
+        }
+      ],
+      "fecha": "2026-11-30T11:52:44.609Z"
     }
   ]
 }
