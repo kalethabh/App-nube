@@ -177,6 +177,30 @@
         }
       ],
       "fecha": "2026-11-30T12:32:41.319Z"
+    },
+    {
+      "id": "824e3d21ca",
+      "de": "tu",
+      "texto": "solo te pedí un listado de 3, no subtitulo ni contenido",
+      "fecha": "2026-11-30T12:37:34.454Z"
+    },
+    {
+      "id": "de7561d529",
+      "de": "ia",
+      "texto": "Perdón, aquí va solo el listado:\n\n1. Desde el día 1: olor controlado y sin ardor al rasurarte.\n2. Desde la semana 4: axila más pareja.\n3. De la semana 8 a la 12: levantas los brazos sin pena.\n\nPon debajo, en letra pequeña: «Los resultados varían de persona a persona».",
+      "fecha": "2026-11-30T12:37:40.969Z"
+    },
+    {
+      "id": "13d773689f",
+      "de": "tu",
+      "texto": "dame otros 3, sin semanas",
+      "fecha": "2026-11-30T12:37:59.696Z"
+    },
+    {
+      "id": "8192063737",
+      "de": "ia",
+      "texto": "Aquí van otros 3, sin semanas:\n\n1. Axila más pareja, con menos sombra gris después de rasurarte.\n2. Piel de la axila más suave, con menos puntitos.\n3. Vuelves a ponerte blusas de tiras y a levantar los brazos sin pena.\n\nPon debajo, en letra pequeña: «Los resultados varían de persona a persona».",
+      "fecha": "2026-11-30T12:38:07.489Z"
     }
   ]
 }
