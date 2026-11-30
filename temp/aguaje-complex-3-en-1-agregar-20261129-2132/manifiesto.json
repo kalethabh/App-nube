@@ -349,8 +349,7 @@
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in, the bottle and the ingredients stay in frame.\nMotion: warm sunlight dust floats in the air, the leaves sway slightly.\nLighting: warm golden window sunlight.\nThe bottle stays closed; no loose capsules and no open bottle are seen; the label always reads the right way, never mirrored.",
       "referencias": ["producto"],
-      "quieto": true,
-      "guardar_en_biblioteca": { "tipo": "ingrediente", "nombre": "Frasco con aguaje, fenogreco y maca negra en la barra (Pixar)", "producto": "AGUAJE COMPLEX 3 EN 1" }
+      "quieto": true
     },
     {
       "n": 27,
@@ -610,8 +609,7 @@
       "prompt_imagen_final": null,
       "prompt_video": "Pixar-Disney style 3D animation, image-to-video from the shot above, 3s. Vertical 9:16.\nCamera: very subtle push-in, the three bottles stay centered and whole.\nMotion: golden bokeh lights twinkle softly behind the bottles.\nLighting: warm golden light from above.\nThe bottles stay closed; no loose capsules and no open bottle are seen; the labels always read the right way, never mirrored.",
       "referencias": ["producto"],
-      "quieto": true,
-      "guardar_en_biblioteca": { "tipo": "producto", "nombre": "Tres frascos sobre mármol con luces doradas (Pixar)", "producto": "AGUAJE COMPLEX 3 EN 1" }
+      "quieto": true
     },
     {
       "n": 49,
