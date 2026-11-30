@@ -2,7 +2,7 @@
   "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
   "familia": "voz-en-off",
   "estado": "corriendo",
-  "paso": "imagenes-y-videos",
+  "paso": "render",
   "pasos": [
     {
       "id": "validar",
@@ -40,40 +40,59 @@
     {
       "id": "imagenes-y-videos",
       "nombre": "Crear las imágenes y los videos",
-      "estado": "corriendo",
+      "estado": "hecho",
       "intentos": 1,
       "inicio": "2026-11-30T03:05:35.555Z",
-      "detalle": "Corrigiendo 6 imágenes antes de hacer los videos"
+      "fin": "2026-11-30T03:40:24.109Z"
     },
     {
       "id": "revision-imagenes",
       "nombre": "Revisar las imágenes",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:40:24.110Z",
+      "fin": "2026-11-30T03:40:24.112Z",
+      "nota": "Las imágenes pasaron la revisión. Antes de los videos, la IA corrigió 6 imágenes."
     },
     {
       "id": "voces",
       "nombre": "Buscar voces que no van",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:40:24.112Z",
+      "fin": "2026-11-30T03:40:48.397Z",
+      "nota": "13 clip(s) traían una voz que no iba: van sin sonido."
     },
     {
       "id": "musica",
       "nombre": "Poner la música",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:40:48.397Z",
+      "fin": "2026-11-30T03:41:18.669Z"
     },
     {
       "id": "montaje",
       "nombre": "Armar el montaje y los subtítulos",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:41:18.670Z",
+      "fin": "2026-11-30T03:41:29.198Z"
     },
     {
       "id": "render",
       "nombre": "Exportar los videos",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "corriendo",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:41:29.198Z",
+      "render": {
+        "renders": 1,
+        "n": 1,
+        "hechos": 0,
+        "total": 4051,
+        "restante": null,
+        "en": "2026-11-30T03:41:33.429Z"
+      }
     },
     {
       "id": "control-final",
@@ -92,7 +111,7 @@
   "modoPrueba": false,
   "creado": "2026-11-30T03:05:20.479Z",
   "aprobado": "2026-11-30T03:05:20.479Z",
-  "actualizado": "2026-11-30T03:26:34.135Z",
+  "actualizado": "2026-11-30T03:41:33.429Z",
   "saldoInicial": {
     "creditos": 8548.4,
     "fecha": "2026-11-30T03:05:21.208Z"

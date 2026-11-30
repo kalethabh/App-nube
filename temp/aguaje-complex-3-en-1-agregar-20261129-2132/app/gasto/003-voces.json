@@ -1,0 +1,20 @@
+{
+  "numero": 3,
+  "paso": "voces",
+  "comando": "node produccion/revisar-voces.js temp/aguaje-complex-3-en-1-agregar-20261129-2132 --silenciar",
+  "inicio": "2026-11-30T03:40:24.113Z",
+  "fin": "2026-11-30T03:40:48.395Z",
+  "codigo": 0,
+  "creditos": 0,
+  "dolares": 0,
+  "imagenes": [],
+  "videos": [],
+  "musica": null,
+  "sinRegistro": [],
+  "elevenlabs": {
+    "scribe": {
+      "clips": 55,
+      "segundos": 169.8
+    }
+  }
+}

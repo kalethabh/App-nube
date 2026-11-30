@@ -1,0 +1,437 @@
+{
+  "numero": 2,
+  "paso": "imagenes-y-videos",
+  "comando": "node produccion/producir.js temp/aguaje-complex-3-en-1-agregar-20261129-2132 --si",
+  "inicio": "2026-11-30T03:29:59.733Z",
+  "fin": "2026-11-30T03:40:24.102Z",
+  "codigo": 0,
+  "creditos": 1544.2,
+  "dolares": 7.72,
+  "imagenes": [],
+  "videos": [
+    {
+      "archivo": "toma-1.mp4",
+      "id": "toma-1",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-2.mp4",
+      "id": "toma-2",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-3.mp4",
+      "id": "toma-3",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 13.5
+    },
+    {
+      "archivo": "toma-4.mp4",
+      "id": "toma-4",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-5.mp4",
+      "id": "toma-5",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-6.mp4",
+      "id": "toma-6",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-7.mp4",
+      "id": "toma-7",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 4.5
+    },
+    {
+      "archivo": "toma-8.mp4",
+      "id": "toma-8",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 18
+    },
+    {
+      "archivo": "toma-9.mp4",
+      "id": "toma-9",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 60
+    },
+    {
+      "archivo": "toma-10.mp4",
+      "id": "toma-10",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-11.mp4",
+      "id": "toma-11",
+      "modelo": "kling-3.0/video",
+      "respaldo": true,
+      "intentos": 1,
+      "creditos": 90.6
+    },
+    {
+      "archivo": "toma-12.mp4",
+      "id": "toma-12",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-13.mp4",
+      "id": "toma-13",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-14.mp4",
+      "id": "toma-14",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-15.mp4",
+      "id": "toma-15",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-16.mp4",
+      "id": "toma-16",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-17.mp4",
+      "id": "toma-17",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-18.mp4",
+      "id": "toma-18",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-19.mp4",
+      "id": "toma-19",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-20.mp4",
+      "id": "toma-20",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-21.mp4",
+      "id": "toma-21",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-22.mp4",
+      "id": "toma-22",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-23.mp4",
+      "id": "toma-23",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-24.mp4",
+      "id": "toma-24",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-25.mp4",
+      "id": "toma-25",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-27.mp4",
+      "id": "toma-27",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 50
+    },
+    {
+      "archivo": "toma-28.mp4",
+      "id": "toma-28",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-29.mp4",
+      "id": "toma-29",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-30.mp4",
+      "id": "toma-30",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 2,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-31.mp4",
+      "id": "toma-31",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 40
+    },
+    {
+      "archivo": "toma-32.mp4",
+      "id": "toma-32",
+      "modelo": "pixverse-v6/transition",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 36
+    },
+    {
+      "archivo": "toma-33.mp4",
+      "id": "toma-33",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-34.mp4",
+      "id": "toma-34",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-35.mp4",
+      "id": "toma-35",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-36.mp4",
+      "id": "toma-36",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 13.5
+    },
+    {
+      "archivo": "toma-37.mp4",
+      "id": "toma-37",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 50
+    },
+    {
+      "archivo": "toma-38.mp4",
+      "id": "toma-38",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-40.mp4",
+      "id": "toma-40",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-41.mp4",
+      "id": "toma-41",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-42.mp4",
+      "id": "toma-42",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-43.mp4",
+      "id": "toma-43",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-45.mp4",
+      "id": "toma-45",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-46.mp4",
+      "id": "toma-46",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-49.mp4",
+      "id": "toma-49",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-50.mp4",
+      "id": "toma-50",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-51.mp4",
+      "id": "toma-51",
+      "modelo": "google/gemini-omni-flash-1-2",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 30
+    },
+    {
+      "archivo": "toma-52.mp4",
+      "id": "toma-52",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-53.mp4",
+      "id": "toma-53",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 13.5
+    },
+    {
+      "archivo": "toma-54.mp4",
+      "id": "toma-54",
+      "modelo": "grok-imagine-video-1-5-preview",
+      "respaldo": false,
+      "intentos": 1,
+      "creditos": 9
+    },
+    {
+      "archivo": "toma-55.mp4",
+      "id": "toma-55",
+      "modelo": "kling-3.0/video",
+      "respaldo": true,
+      "intentos": 1,
+      "creditos": 90.6
+    }
+  ],
+  "musica": null,
+  "sinRegistro": [
+    {
+      "archivo": "video/toma-26.mp4",
+      "creditosEstimados": 30
+    },
+    {
+      "archivo": "video/toma-39.mp4",
+      "creditosEstimados": 30
+    },
+    {
+      "archivo": "video/toma-44.mp4",
+      "creditosEstimados": 40
+    },
+    {
+      "archivo": "video/toma-47.mp4",
+      "creditosEstimados": 30
+    },
+    {
+      "archivo": "video/toma-48.mp4",
+      "creditosEstimados": 40
+    }
+  ],
+  "elevenlabs": null
+}
