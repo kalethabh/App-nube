@@ -52,7 +52,18 @@
 .inv-cabeza__desc { margin: 0; font-size: var(--t-destacado); color: var(--texto-2); }
 .inv-cabeza__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 @media print { .inv-cabeza__acciones { display: none; } }
-@media (max-width: 900px) { .inv-cabeza { flex-direction: column; } }
+@media (max-width: 900px) { .inv-cabeza { flex-direction: column; align-items: stretch; } .inv-cabeza > * { min-width: 0; max-width: 100%; } }
+/* (2026-11-30a) en el celular nada se sale hacia el lado: el título parte sus palabras y «Volver a investigar» se abre
+   debajo, dentro de la página (antes flotaba desde su botón y se salía de la pantalla) */
+.inv-cabeza__titulo { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 640px) {
+  .inv-cabeza__fila { gap: var(--e-2) var(--e-3); }
+  .inv-otra { flex: 1 1 100%; min-width: 0; }
+  .inv-otra__caja { position: static; width: auto; margin-top: var(--e-2); box-shadow: none; }
+  .inv-cabeza__acciones .boton { max-width: 100%; height: auto; min-height: 32px; padding-block: 6px; white-space: normal; line-height: 1.25; text-align: left; }
+  .inv-cabeza__acciones .boton__texto, .inv-lado__caja .boton__texto { white-space: normal; overflow: visible; text-overflow: clip; }
+  .inv-lado__caja .boton { height: auto; min-height: 40px; padding-block: 8px; white-space: normal; line-height: 1.25; }
+}
 
 /* ---- el cuerpo: el informe, a todo el ancho */
 .inv-cuerpo { margin-top: var(--e-6); }

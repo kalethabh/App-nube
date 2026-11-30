@@ -2,6 +2,16 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-11-30a · La investigación se ve bien en el celular y «Agregar» mira tu video más rápido
+
+- **Celular:** la página de la investigación ya no se sale hacia el lado. El título y los botones se acomodan al ancho, y «Volver a investigar» se abre debajo, dentro de la pantalla. El botón «Crear anuncios de imagen» ya no sale cortado.
+- **«Agregar» y «Clonar» más rápidos:** antes la IA miraba tu video imagen por imagen, una por paso (de 32 a 56 pasos: entre 6 y 17 minutos solo para el guion). Ahora:
+  - la app junta las tiras de movimiento de cada toma en pocas hojas numeradas;
+  - la IA abre varias imágenes a la vez.
+
+  Es el mismo análisis con menos vueltas. Lo que escribe (el ADN, el guion y las tomas) no cambia.
+- El aviso de cuánto tarda ahora es realista cuando hay un video que mirar: «suele tardar de 6 a 18 min».
+
 ## 2026-11-29e · Pregúntale a tu investigación: chat de titulares al final de la investigación de mercado
 
 - **Nuevo, al final de cada investigación de mercado** (debajo de la competencia): un chat para seguir preguntándole a tu investigación. Pídele **titulares** y te los da en tarjetas con **ángulo, título, subtítulo y contenido** para tus anuncios de Meta (5 por defecto, o los que pidas, hasta 15).

@@ -9,7 +9,8 @@
 //   · arma un video de referencia con ffmpeg y lo sube como en la pantalla (POST /api/referencias);
 //   · sin video, «Agregar» no se crea (400, falta-ajuste «clonar»);
 //   · crea el producto con su foto y su ficha, y el anuncio «Agregar» con ese video;
-//   · el análisis del video queda en temp/<slug>/referencia/ (adn-base.json, hoja-tomas.jpg) y el guion listo, con la
+//   · el análisis del video queda en temp/<slug>/referencia/ (adn-base.json, hoja-tomas.jpg y, 2026-11-30a, las hojas de
+//     movimiento: las tiras juntas para mirarlas en tandas) y el guion listo, con la
 //     familia que salió del video (voz-en-off), el modelo de cada escena en guion.json («modelos») y en el costo
 //     estimado («Modelo elegido por escena: …») antes de aprobar;
 //   · aprueba y produce hasta el MP4: cada clip con su modelo (video/log-modelos.json: PixVerse en el antes y después,
@@ -190,6 +191,10 @@ async function principal() {
     check('guion.json trae el modelo de cada escena («modelos», contado del manifiesto)', modelos.length >= 1 && modelos.every((x) => x.modelo && x.para), modelos);
     const dirTareas = path.join(TMP, 'tareas');
     const tarea = (fs.existsSync(dirTareas) ? fs.readdirSync(dirTareas) : []).map((f) => fs.readFileSync(path.join(dirTareas, f), 'utf8')).find((t) => t.includes(`temp/${slug}`) && /TAREA: guion/.test(t)) || '';
+    // (2026-11-30a) mirar el video en tandas: las tiras juntas en hojas numeradas y la tarea pide varias Read por paso
+    const hojas = leerJSON(path.join(dir, 'referencia', 'tomas', 'movimiento', 'hojas.json')) || [];
+    check('Las tiras del video quedaron juntas en hojas de movimiento (todas las tomas, en orden)', hojas.length >= 1 && hojas.every((h) => fs.existsSync(path.join(dir, 'referencia', 'tomas', 'movimiento', h.archivo))) && hojas.flatMap((h) => h.tomas).join() === (leerJSON(path.join(dir, 'referencia', 'adn-base.json'))?.tomas || []).filter((t) => t.tira).map((t) => t.n).join(), hojas);
+    check('La tarea pide mirar el video en tandas y con las hojas de movimiento', /en tandas: varias Read en un mismo paso/.test(tarea) && /hoja-movimiento-1\.jpg/.test(tarea), tarea.slice(0, 300));
     check('El plan de tu pedido se muestra (el mismo look del video)', g.plan?.estilo === 'agregar' && g.plan?.conserva?.length > 0, g.plan);
     check('La tarea del guion nombra la skill anuncios-agregar y «Tu video»', /anuncios-agregar\/SKILL\.md/.test(tarea) && /Tu video/.test(tarea));
 
