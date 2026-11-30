@@ -1256,6 +1256,22 @@
       "texto": "Todo lo demás sale igual 🙌 Mismas escenas, personajes, orden, ritmo y textos, y solo cambia el producto por tu Aguaje de VITALABH. Las voces no van a ser exactamente las mismas personas del original. La app las escoge a partir de tu video para que suenen muy parecidas: el mismo tipo de voz por personaje, el mismo tono y el mismo acento. El guion de «La suegra que la llamó falsa» ya está listo para que lo revises 👀",
       "acciones": [],
       "fecha": "2026-11-30T03:51:08.087Z"
+    },
+    {
+      "id": "a0450d9b10",
+      "de": "coordinadora",
+      "texto": "¡Listo «Aguaje Complex 3 en 1 — «Mi ex me dejó»»! 🎉 Aquí lo tienes. Si algo no te cuadra me dices y lo ajustamos.",
+      "acciones": [
+        {
+          "tipo": "anuncio",
+          "titulo": "Ver «Aguaje Complex 3 en 1 — «Mi ex me dejó»»",
+          "href": "#/anuncio/aguaje-complex-3-en-1-agregar-20261129-2132",
+          "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
+          "ok": true
+        }
+      ],
+      "aviso": true,
+      "fecha": "2026-11-30T03:52:34.477Z"
     }
   ],
   "encargos": [
@@ -1462,7 +1478,7 @@
       "titulo": "Igual a tu video de AGUAJE COMPLEX 3 EN 1"
     },
     {
-      "estado": "produciendo",
+      "estado": "listo",
       "creado": "2026-11-30T02:32:27.329Z",
       "id": "aguaje-complex-3-en-1-agregar-20261129-2132",
       "tipo": "video",

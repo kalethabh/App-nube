@@ -1,8 +1,8 @@
 {
   "slug": "aguaje-complex-3-en-1-agregar-20261129-2132",
   "familia": "voz-en-off",
-  "estado": "corriendo",
-  "paso": "render",
+  "estado": "listo",
+  "paso": "informe",
   "pasos": [
     {
       "id": "validar",
@@ -82,36 +82,34 @@
     {
       "id": "render",
       "nombre": "Exportar los videos",
-      "estado": "corriendo",
+      "estado": "hecho",
       "intentos": 1,
       "inicio": "2026-11-30T03:41:29.198Z",
-      "render": {
-        "renders": 1,
-        "n": 1,
-        "hechos": 4037,
-        "total": 4051,
-        "restante": 1,
-        "en": "2026-11-30T03:50:20.930Z"
-      }
+      "fin": "2026-11-30T03:51:58.958Z"
     },
     {
       "id": "control-final",
       "nombre": "Revisar el video terminado",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:51:58.958Z",
+      "fin": "2026-11-30T03:52:25.766Z",
+      "nota": "El control final encontró detalles que no se arreglan exportando otra vez: están en el informe."
     },
     {
       "id": "informe",
       "nombre": "Preparar el informe",
-      "estado": "pendiente",
-      "intentos": 0
+      "estado": "hecho",
+      "intentos": 1,
+      "inicio": "2026-11-30T03:52:25.766Z",
+      "fin": "2026-11-30T03:52:25.970Z"
     }
   ],
   "rehechos": {},
   "modoPrueba": false,
   "creado": "2026-11-30T03:05:20.479Z",
   "aprobado": "2026-11-30T03:05:20.479Z",
-  "actualizado": "2026-11-30T03:50:20.930Z",
+  "actualizado": "2026-11-30T03:52:25.971Z",
   "saldoInicial": {
     "creditos": 8548.4,
     "fecha": "2026-11-30T03:05:21.208Z"
@@ -119,5 +117,10 @@
   "costoPlan": {
     "creditos": 1325,
     "fecha": "2026-11-30T03:05:21.208Z"
-  }
+  },
+  "saldoFinal": {
+    "creditos": 6992.2,
+    "fecha": "2026-11-30T03:52:25.946Z"
+  },
+  "terminado": "2026-11-30T03:52:25.971Z"
 }

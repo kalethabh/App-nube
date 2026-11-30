@@ -1,0 +1,476 @@
+==============================================================================
+PLAN DE MONTAJE — aguaje-complex-3-en-1-agregar-20261129-2132
+==============================================================================
+
+Esto es para armar el anuncio a mano (CapCut, Premiere, lo que uses).
+Todos los archivos que se nombran estan en esta misma carpeta.
+
+VOZ EN OFF:  audio/voz.mp3        duracion 135.05s
+             voz: Lina - Carefree & Fresh
+
+REGLA MADRE: manda el audio. Pon el mp3 en la linea de tiempo primero
+y calza cada clip en su ventana. El video se adapta a la voz, nunca al reves.
+
+------------------------------------------------------------------------------
+
+TOMA 1   (tipo A)
+  Cuando:   00:00.00 -> 00:03.38   (3.38s de ventana)
+  Dice:     "Mi ex me dejó porque quería una mujer de dónde agarrarse."
+  Clip:     video/toma-1.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 2   (tipo A)
+  Cuando:   00:03.38 -> 00:05.64   (2.26s de ventana)
+  Dice:     "Ahora mis vestidos ya no me quedan flojos."
+  Clip:     video/toma-2.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 3   (tipo A)
+  Cuando:   00:05.64 -> 00:07.96   (2.32s de ventana)
+  Dice:     "Llegó a mi puerta con su mochila."
+  Clip:     video/toma-3.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 4   (tipo A)
+  Cuando:   00:07.96 -> 00:10.36   (2.39s de ventana)
+  Dice:     "Ni me miró. Solo dijo:"
+  Clip:     video/toma-4.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 5   (tipo A)
+  Cuando:   00:10.36 -> 00:12.77   (2.42s de ventana)
+  Dice:     "«Necesito una mujer de dónde agarrar»."
+  Clip:     video/toma-5.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 6   (tipo A)
+  Cuando:   00:12.77 -> 00:13.78   (1.01s de ventana)
+  Dice:     "Dos semanas después"
+  Clip:     video/toma-6.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 7   (tipo A)
+  Cuando:   00:13.78 -> 00:14.68   (0.89s de ventana)
+  Dice:     "se fue."
+  Clip:     video/toma-7.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 8   (tipo A)
+  Cuando:   00:14.68 -> 00:18.67   (3.99s de ventana)
+  Dice:     "Su nueva novia salía en todas sus fotos, sentada en sus piernas,"
+  Clip:     video/toma-8.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 9   (tipo A)
+  Cuando:   00:18.67 -> 00:23.67   (5.00s de ventana)
+  Dice:     "con curvas, sus manos en sus caderas, justo como él quería."
+  Clip:     video/toma-9.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 10   (tipo A)
+  Cuando:   00:23.67 -> 00:27.16   (3.48s de ventana)
+  Dice:     "Me puse de lado frente al espejo: seguía sin curvas."
+  Clip:     video/toma-10.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 11   (tipo A)
+  Cuando:   00:27.16 -> 00:28.04   (0.88s de ventana)
+  Dice:     "Mi vestido rojo"
+  Clip:     video/toma-11.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 12   (tipo A)
+  Cuando:   00:28.04 -> 00:29.88   (1.85s de ventana)
+  Dice:     "me quedaba flojo en las caderas."
+  Clip:     video/toma-12.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 13   (tipo A)
+  Cuando:   00:29.88 -> 00:31.64   (1.75s de ventana)
+  Dice:     "Sentadillas cada mañana,"
+  Clip:     video/toma-13.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 14   (tipo A)
+  Cuando:   00:31.64 -> 00:33.15   (1.51s de ventana)
+  Dice:     "batidos de proteína,"
+  Clip:     video/toma-14.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 15   (tipo A)
+  Cuando:   00:33.15 -> 00:34.60   (1.45s de ventana)
+  Dice:     "comía hasta sentirme mal"
+  Clip:     video/toma-15.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 16   (tipo A)
+  Cuando:   00:34.60 -> 00:35.18   (0.58s de ventana)
+  Dice:     "y todo se me"
+  Clip:     video/toma-16.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 17   (tipo A)
+  Cuando:   00:35.18 -> 00:36.35   (1.17s de ventana)
+  Dice:     "iba a la barriga."
+  Clip:     video/toma-17.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 18   (tipo A)
+  Cuando:   00:36.35 -> 00:38.19   (1.84s de ventana)
+  Dice:     "Los jeans, igual de flojos."
+  Clip:     video/toma-18.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 19   (tipo A)
+  Cuando:   00:38.19 -> 00:40.97   (2.79s de ventana)
+  Dice:     "Entonces vino mi prima, la del cuerpazo."
+  Clip:     video/toma-19.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 20   (tipo A)
+  Cuando:   00:40.97 -> 00:43.02   (2.04s de ventana)
+  Dice:     "Le mostré los jeans, el vestido,"
+  Clip:     video/toma-20.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 21   (tipo A)
+  Cuando:   00:43.02 -> 00:44.79   (1.78s de ventana)
+  Dice:     "le dije que hice todo bien."
+  Clip:     video/toma-21.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 22   (tipo A)
+  Cuando:   00:44.79 -> 00:48.24   (3.45s de ventana)
+  Dice:     "Me dijo: «De nada sirve esforzarte sin un apoyo»."
+  Clip:     video/toma-22.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 23   (tipo A)
+  Cuando:   00:48.24 -> 00:51.45   (3.22s de ventana)
+  Dice:     "Y dejó un frasco negro y rosado en mi barra."
+  Clip:     video/toma-23.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 24   (tipo A)
+  Cuando:   00:51.45 -> 00:54.46   (3.01s de ventana)
+  Dice:     "«Otra cosa que no va a funcionar», le dije."
+  Clip:     video/toma-24.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 25   (tipo A)
+  Cuando:   00:54.46 -> 00:57.84   (3.38s de ventana)
+  Dice:     "«Yo tomo Aguaje Complex 3 en 1:"
+  Clip:     video/toma-25.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 26   (tipo A)
+  Cuando:   00:57.84 -> 01:00.64   (2.80s de ventana)
+  Dice:     "aguaje, fenogreco y maca negra."
+  Clip:     video/toma-26.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 27   (tipo A)
+  Cuando:   01:00.64 -> 01:05.48   (4.84s de ventana)
+  Dice:     "Tres extractos naturales para tus caderas, tus muslos y tus pompis."
+  Clip:     video/toma-27.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 28   (tipo A)
+  Cuando:   01:05.48 -> 01:06.87   (1.39s de ventana)
+  Dice:     "Dos cápsulas al día,"
+  Clip:     video/toma-28.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 29   (tipo A)
+  Cuando:   01:06.87 -> 01:08.23   (1.36s de ventana)
+  Dice:     "con tus comidas»."
+  Clip:     video/toma-29.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 30   (tipo A)
+  Cuando:   01:08.23 -> 01:10.98   (2.75s de ventana)
+  Dice:     "La primera semana, más energía."
+  Clip:     video/toma-30.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 31   (tipo A)
+  Cuando:   01:10.98 -> 01:14.90   (3.91s de ventana)
+  Dice:     "Al mes, los jeans ya me apretaban de las caderas."
+  Clip:     video/toma-31.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 32   (tipo B)
+  Cuando:   01:14.90 -> 01:19.58   (4.68s de ventana)
+  Dice:     "Al tercer mes, frente al mismo espejo, ahora sí había de dónde agarrar."
+  Clip:     video/toma-32.mp4
+            Tipo B: empieza y termina en estados distintos.
+            Si sobra metraje ACELERALO, no le cortes el final: perderias la segunda accion.
+  B-roll:   no hay para esta toma
+
+TOMA 33   (tipo A)
+  Cuando:   01:19.58 -> 01:22.09   (2.52s de ventana)
+  Dice:     "Ese vestido rojo me lo puse para mí."
+  Clip:     video/toma-33.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 34   (tipo A)
+  Cuando:   01:22.09 -> 01:24.43   (2.33s de ventana)
+  Dice:     "Después me fui de viaje con mis amigas."
+  Clip:     video/toma-34.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 35   (tipo A)
+  Cuando:   01:24.43 -> 01:26.74   (2.31s de ventana)
+  Dice:     "Publiqué una foto en vestido de baño."
+  Clip:     video/toma-35.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 36   (tipo A)
+  Cuando:   01:26.74 -> 01:29.55   (2.81s de ventana)
+  Dice:     "Desperté con un mensaje en la cama del hotel."
+  Clip:     video/toma-36.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 37   (tipo A)
+  Cuando:   01:29.55 -> 01:34.32   (4.77s de ventana)
+  Dice:     "2:14. Él no puede dormir, revisando lo que no pudo conservar."
+  Clip:     video/toma-37.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+  Texto:    "2:14"  (inicio)
+
+TOMA 38   (tipo A)
+  Cuando:   01:34.32 -> 01:37.25   (2.93s de ventana)
+  Dice:     "2:14: le dio like a mi foto."
+  Clip:     video/toma-38.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 39   (tipo A)
+  Cuando:   01:37.25 -> 01:39.97   (2.73s de ventana)
+  Dice:     "2:16: «Te ves diferente»."
+  Clip:     video/toma-39.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+  Texto:    "2:16 · «Te ves diferente»"  (inicio)
+
+TOMA 40   (tipo A)
+  Cuando:   01:39.97 -> 01:41.83   (1.86s de ventana)
+  Dice:     "Lo dejé en visto mientras mis amigas"
+  Clip:     video/toma-40.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 41   (tipo A)
+  Cuando:   01:41.83 -> 01:43.41   (1.58s de ventana)
+  Dice:     "gritaban en la cama."
+  Clip:     video/toma-41.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 42   (tipo A)
+  Cuando:   01:43.41 -> 01:45.57   (2.16s de ventana)
+  Dice:     "9 de la mañana, otro mensaje."
+  Clip:     video/toma-42.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+  Texto:    "9:00 a. m."  (inicio)
+
+TOMA 43   (tipo A)
+  Cuando:   01:45.57 -> 01:46.71   (1.14s de ventana)
+  Dice:     "Su nueva novia:"
+  Clip:     video/toma-43.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 44   (tipo A)
+  Cuando:   01:46.71 -> 01:49.89   (3.18s de ventana)
+  Dice:     "«Oye, sin ser metiche, ¿qué estás tomando?»"
+  Clip:     video/toma-44.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+  Texto:    "«¿Qué estás tomando?»"  (inicio)
+
+TOMA 45   (tipo A)
+  Cuando:   01:49.89 -> 01:52.41   (2.52s de ventana)
+  Dice:     "Sin mentirle: dos cápsulas al día."
+  Clip:     video/toma-45.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 46   (tipo A)
+  Cuando:   01:52.41 -> 01:54.18   (1.78s de ventana)
+  Dice:     "Aguaje Complex 3 en 1."
+  Clip:     video/toma-46.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 47   (tipo A)
+  Cuando:   01:54.18 -> 01:55.60   (1.42s de ventana)
+  Dice:     "Y le mandé el enlace."
+  Clip:     video/toma-47.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 48   (tipo A)
+  Cuando:   01:55.60 -> 01:59.05   (3.45s de ventana)
+  Dice:     "Es el tratamiento de tres frascos, para tres meses."
+  Clip:     video/toma-48.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 49   (tipo A)
+  Cuando:   01:59.05 -> 02:01.60   (2.55s de ventana)
+  Dice:     "Me llegó a la casa y lo pagué al recibirlo."
+  Clip:     video/toma-49.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 50   (tipo A)
+  Cuando:   02:01.60 -> 02:03.20   (1.60s de ventana)
+  Dice:     "Y también te lo estoy mandando a ti."
+  Clip:     video/toma-50.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 51   (tipo A)
+  Cuando:   02:03.20 -> 02:05.43   (2.23s de ventana)
+  Dice:     "Si te pasa lo mismo, pruébalo."
+  Clip:     video/toma-51.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 52   (tipo A)
+  Cuando:   02:05.43 -> 02:07.85   (2.42s de ventana)
+  Dice:     "Ahora todas me preguntan qué tomo."
+  Clip:     video/toma-52.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 53   (tipo A)
+  Cuando:   02:07.85 -> 02:10.83   (2.98s de ventana)
+  Dice:     "El enlace está aquí abajo; míralo con calma."
+  Clip:     video/toma-53.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 54   (tipo A)
+  Cuando:   02:10.83 -> 02:13.41   (2.58s de ventana)
+  Dice:     "Él sigue despierto a las 2:14."
+  Clip:     video/toma-54.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+
+TOMA 55   (tipo A)
+  Cuando:   02:13.41 -> 02:15.05   (1.64s de ventana)
+  Dice:     "Yo duermo desde las 10."
+  Clip:     video/toma-55.mp4
+            Plano sostenido: si sobra metraje, corta desde el FINAL.
+            El primer fotograma es el compuesto, ese se respeta siempre.
+  B-roll:   no hay para esta toma
+  Texto:    "10:00 p. m."  (inicio)
+
+------------------------------------------------------------------------------
+
+B-ROLL
+Con esta voz entran 0 de 0: solo esos se generan. Los que no entran
+(su frase es corta y la toma aguanta sola) se dicen toma por toma, arriba.
+
+SUBTITULOS
+  audio/tiempos.json trae el tiempo exacto de cada caracter de la narracion.
+  De ahi salen subtitulos de 2-4 palabras perfectamente sincronizados.
+
+AUDIO DE LOS CLIPS
+  Los clips traen ambiente y efectos, sin voces. Mezclalos por debajo de la
+  narracion (unos -18/-20 dB) y ponles un fade corto de ~80ms en cada corte
+  para que no suenen secos.
+
+==============================================================================
