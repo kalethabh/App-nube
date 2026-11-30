@@ -1,0 +1,2091 @@
+{
+  "palabras": [
+    {
+      "texto": "Mi",
+      "desde": 0.32,
+      "hasta": 0.36
+    },
+    {
+      "texto": "ex",
+      "desde": 0.4,
+      "hasta": 0.48
+    },
+    {
+      "texto": "me",
+      "desde": 0.52,
+      "hasta": 0.6
+    },
+    {
+      "texto": "dejó",
+      "desde": 0.64,
+      "hasta": 0.82
+    },
+    {
+      "texto": "porque",
+      "desde": 0.86,
+      "hasta": 1.02
+    },
+    {
+      "texto": "quería",
+      "desde": 1.06,
+      "hasta": 1.28
+    },
+    {
+      "texto": "una",
+      "desde": 1.34,
+      "hasta": 1.44
+    },
+    {
+      "texto": "mujer",
+      "desde": 1.48,
+      "hasta": 1.76
+    },
+    {
+      "texto": "de",
+      "desde": 1.8,
+      "hasta": 1.88
+    },
+    {
+      "texto": "donde",
+      "desde": 1.9,
+      "hasta": 2.1
+    },
+    {
+      "texto": "agarrarse.",
+      "desde": 2.16,
+      "hasta": 2.8
+    },
+    {
+      "texto": "Ahora",
+      "desde": 2.86,
+      "hasta": 3.02
+    },
+    {
+      "texto": "mis",
+      "desde": 3.06,
+      "hasta": 3.14
+    },
+    {
+      "texto": "vestidos",
+      "desde": 3.18,
+      "hasta": 3.5
+    },
+    {
+      "texto": "ya",
+      "desde": 3.54,
+      "hasta": 3.58
+    },
+    {
+      "texto": "no",
+      "desde": 3.62,
+      "hasta": 3.7
+    },
+    {
+      "texto": "me",
+      "desde": 3.72,
+      "hasta": 3.82
+    },
+    {
+      "texto": "quedan",
+      "desde": 3.84,
+      "hasta": 4.1
+    },
+    {
+      "texto": "flojos.",
+      "desde": 4.14,
+      "hasta": 4.36
+    },
+    {
+      "texto": "Hace",
+      "desde": 4.38,
+      "hasta": 4.58
+    },
+    {
+      "texto": "ocho",
+      "desde": 4.62,
+      "hasta": 4.78
+    },
+    {
+      "texto": "meses",
+      "desde": 4.82,
+      "hasta": 5.12
+    },
+    {
+      "texto": "llegó",
+      "desde": 5.16,
+      "hasta": 5.32
+    },
+    {
+      "texto": "a",
+      "desde": 5.34,
+      "hasta": 5.4
+    },
+    {
+      "texto": "mi",
+      "desde": 5.48,
+      "hasta": 5.6
+    },
+    {
+      "texto": "puerta",
+      "desde": 5.7,
+      "hasta": 5.96
+    },
+    {
+      "texto": "con",
+      "desde": 6,
+      "hasta": 6.14
+    },
+    {
+      "texto": "su",
+      "desde": 6.18,
+      "hasta": 6.28
+    },
+    {
+      "texto": "mochila.",
+      "desde": 6.32,
+      "hasta": 6.88
+    },
+    {
+      "texto": "Ni",
+      "desde": 6.96,
+      "hasta": 7.02
+    },
+    {
+      "texto": "siquiera",
+      "desde": 7.06,
+      "hasta": 7.34
+    },
+    {
+      "texto": "me",
+      "desde": 7.38,
+      "hasta": 7.46
+    },
+    {
+      "texto": "miró,",
+      "desde": 7.5,
+      "hasta": 7.68
+    },
+    {
+      "texto": "solo",
+      "desde": 7.84,
+      "hasta": 8.22
+    },
+    {
+      "texto": "dijo:",
+      "desde": 8.28,
+      "hasta": 8.56
+    },
+    {
+      "texto": "\"Necesito",
+      "desde": 8.64,
+      "hasta": 9.42
+    },
+    {
+      "texto": "una",
+      "desde": 9.48,
+      "hasta": 9.68
+    },
+    {
+      "texto": "mujer",
+      "desde": 9.78,
+      "hasta": 10.32
+    },
+    {
+      "texto": "de",
+      "desde": 10.42,
+      "hasta": 10.52
+    },
+    {
+      "texto": "donde",
+      "desde": 10.6,
+      "hasta": 10.9
+    },
+    {
+      "texto": "agarrar\".",
+      "desde": 10.94,
+      "hasta": 11.64
+    },
+    {
+      "texto": "Y",
+      "desde": 11.96,
+      "hasta": 12.06
+    },
+    {
+      "texto": "dos",
+      "desde": 12.12,
+      "hasta": 12.26
+    },
+    {
+      "texto": "semanas",
+      "desde": 12.32,
+      "hasta": 12.96
+    },
+    {
+      "texto": "después",
+      "desde": 13,
+      "hasta": 13.56
+    },
+    {
+      "texto": "se",
+      "desde": 13.58,
+      "hasta": 13.68
+    },
+    {
+      "texto": "fue.",
+      "desde": 13.8,
+      "hasta": 14.06
+    },
+    {
+      "texto": "Su",
+      "desde": 14.46,
+      "hasta": 14.56
+    },
+    {
+      "texto": "nueva",
+      "desde": 14.68,
+      "hasta": 15
+    },
+    {
+      "texto": "novia",
+      "desde": 15.1,
+      "hasta": 15.42
+    },
+    {
+      "texto": "salía",
+      "desde": 15.52,
+      "hasta": 16.02
+    },
+    {
+      "texto": "en",
+      "desde": 16.02,
+      "hasta": 16.12
+    },
+    {
+      "texto": "todas",
+      "desde": 16.18,
+      "hasta": 16.6
+    },
+    {
+      "texto": "sus",
+      "desde": 16.62,
+      "hasta": 16.74
+    },
+    {
+      "texto": "fotos",
+      "desde": 16.8,
+      "hasta": 17.2
+    },
+    {
+      "texto": "con",
+      "desde": 17.68,
+      "hasta": 17.82
+    },
+    {
+      "texto": "su",
+      "desde": 17.88,
+      "hasta": 18.02
+    },
+    {
+      "texto": "sudadera,",
+      "desde": 18.12,
+      "hasta": 18.78
+    },
+    {
+      "texto": "sentada",
+      "desde": 18.84,
+      "hasta": 19.06
+    },
+    {
+      "texto": "en",
+      "desde": 19.08,
+      "hasta": 19.14
+    },
+    {
+      "texto": "sus",
+      "desde": 19.16,
+      "hasta": 19.28
+    },
+    {
+      "texto": "piernas,",
+      "desde": 19.38,
+      "hasta": 19.72
+    },
+    {
+      "texto": "curvas",
+      "desde": 19.82,
+      "hasta": 20.22
+    },
+    {
+      "texto": "en",
+      "desde": 20.28,
+      "hasta": 20.4
+    },
+    {
+      "texto": "cada",
+      "desde": 20.46,
+      "hasta": 20.74
+    },
+    {
+      "texto": "foto,",
+      "desde": 20.86,
+      "hasta": 21.14
+    },
+    {
+      "texto": "sus",
+      "desde": 21.3,
+      "hasta": 21.46
+    },
+    {
+      "texto": "manos",
+      "desde": 21.5,
+      "hasta": 21.72
+    },
+    {
+      "texto": "en",
+      "desde": 21.78,
+      "hasta": 21.88
+    },
+    {
+      "texto": "sus",
+      "desde": 21.94,
+      "hasta": 22.12
+    },
+    {
+      "texto": "caderas,",
+      "desde": 22.16,
+      "hasta": 22.74
+    },
+    {
+      "texto": "agarrándola",
+      "desde": 23.04,
+      "hasta": 23.64
+    },
+    {
+      "texto": "justo",
+      "desde": 23.86,
+      "hasta": 24.04
+    },
+    {
+      "texto": "como",
+      "desde": 24.08,
+      "hasta": 24.24
+    },
+    {
+      "texto": "él",
+      "desde": 24.28,
+      "hasta": 24.36
+    },
+    {
+      "texto": "quería.",
+      "desde": 24.4,
+      "hasta": 24.8
+    },
+    {
+      "texto": "Me",
+      "desde": 24.92,
+      "hasta": 25
+    },
+    {
+      "texto": "puse",
+      "desde": 25.04,
+      "hasta": 25.22
+    },
+    {
+      "texto": "de",
+      "desde": 25.26,
+      "hasta": 25.32
+    },
+    {
+      "texto": "lado",
+      "desde": 25.36,
+      "hasta": 25.54
+    },
+    {
+      "texto": "frente",
+      "desde": 25.58,
+      "hasta": 25.86
+    },
+    {
+      "texto": "al",
+      "desde": 25.9,
+      "hasta": 26
+    },
+    {
+      "texto": "espejo",
+      "desde": 26.04,
+      "hasta": 26.5
+    },
+    {
+      "texto": "y",
+      "desde": 26.54,
+      "hasta": 26.6
+    },
+    {
+      "texto": "yo",
+      "desde": 26.68,
+      "hasta": 26.8
+    },
+    {
+      "texto": "seguía",
+      "desde": 27.06,
+      "hasta": 27.62
+    },
+    {
+      "texto": "sin",
+      "desde": 27.7,
+      "hasta": 27.9
+    },
+    {
+      "texto": "curvas.",
+      "desde": 27.96,
+      "hasta": 28.58
+    },
+    {
+      "texto": "Mi",
+      "desde": 28.78,
+      "hasta": 28.84
+    },
+    {
+      "texto": "vestido",
+      "desde": 28.88,
+      "hasta": 29.18
+    },
+    {
+      "texto": "rojo",
+      "desde": 29.24,
+      "hasta": 29.48
+    },
+    {
+      "texto": "me",
+      "desde": 29.52,
+      "hasta": 29.6
+    },
+    {
+      "texto": "quedaba",
+      "desde": 29.66,
+      "hasta": 30.02
+    },
+    {
+      "texto": "flojo",
+      "desde": 30.06,
+      "hasta": 30.2
+    },
+    {
+      "texto": "en",
+      "desde": 30.24,
+      "hasta": 30.26
+    },
+    {
+      "texto": "las",
+      "desde": 30.28,
+      "hasta": 30.36
+    },
+    {
+      "texto": "caderas.",
+      "desde": 30.4,
+      "hasta": 30.88
+    },
+    {
+      "texto": "Sentadillas",
+      "desde": 31.12,
+      "hasta": 31.74
+    },
+    {
+      "texto": "cada",
+      "desde": 31.78,
+      "hasta": 31.94
+    },
+    {
+      "texto": "mañana,",
+      "desde": 32,
+      "hasta": 32.5
+    },
+    {
+      "texto": "licuados",
+      "desde": 32.619,
+      "hasta": 33.28
+    },
+    {
+      "texto": "de",
+      "desde": 33.3,
+      "hasta": 33.36
+    },
+    {
+      "texto": "proteína,",
+      "desde": 33.48,
+      "hasta": 34.16
+    },
+    {
+      "texto": "comía",
+      "desde": 34.36,
+      "hasta": 34.62
+    },
+    {
+      "texto": "hasta",
+      "desde": 34.64,
+      "hasta": 34.94
+    },
+    {
+      "texto": "sentirme",
+      "desde": 35,
+      "hasta": 35.54
+    },
+    {
+      "texto": "mal",
+      "desde": 35.62,
+      "hasta": 35.86
+    },
+    {
+      "texto": "y",
+      "desde": 35.9,
+      "hasta": 35.96
+    },
+    {
+      "texto": "todo",
+      "desde": 36.1,
+      "hasta": 36.34
+    },
+    {
+      "texto": "se",
+      "desde": 36.48,
+      "hasta": 36.6
+    },
+    {
+      "texto": "me",
+      "desde": 36.7,
+      "hasta": 36.8
+    },
+    {
+      "texto": "iba",
+      "desde": 36.84,
+      "hasta": 37.02
+    },
+    {
+      "texto": "al",
+      "desde": 37.06,
+      "hasta": 37.14
+    },
+    {
+      "texto": "abdomen.",
+      "desde": 37.2,
+      "hasta": 37.72
+    },
+    {
+      "texto": "Mis",
+      "desde": 37.76,
+      "hasta": 37.92
+    },
+    {
+      "texto": "jeans",
+      "desde": 37.98,
+      "hasta": 38.16
+    },
+    {
+      "texto": "seguían",
+      "desde": 38.24,
+      "hasta": 38.8
+    },
+    {
+      "texto": "quedándome",
+      "desde": 38.84,
+      "hasta": 39.68
+    },
+    {
+      "texto": "flojos.",
+      "desde": 39.82,
+      "hasta": 40.32
+    },
+    {
+      "texto": "Entonces",
+      "desde": 40.4,
+      "hasta": 40.94
+    },
+    {
+      "texto": "vine",
+      "desde": 40.98,
+      "hasta": 41.16
+    },
+    {
+      "texto": "mi",
+      "desde": 41.42,
+      "hasta": 41.5
+    },
+    {
+      "texto": "prima,",
+      "desde": 41.62,
+      "hasta": 41.9
+    },
+    {
+      "texto": "la",
+      "desde": 42.02,
+      "hasta": 42.1
+    },
+    {
+      "texto": "que",
+      "desde": 42.12,
+      "hasta": 42.2
+    },
+    {
+      "texto": "siempre",
+      "desde": 42.24,
+      "hasta": 42.52
+    },
+    {
+      "texto": "ha",
+      "desde": 42.54,
+      "hasta": 42.6
+    },
+    {
+      "texto": "tenido",
+      "desde": 42.68,
+      "hasta": 43.04
+    },
+    {
+      "texto": "cuerpazo.",
+      "desde": 43.1,
+      "hasta": 43.64
+    },
+    {
+      "texto": "Le",
+      "desde": 43.74,
+      "hasta": 43.78
+    },
+    {
+      "texto": "enseñé",
+      "desde": 43.8,
+      "hasta": 44.04
+    },
+    {
+      "texto": "los",
+      "desde": 44.06,
+      "hasta": 44.14
+    },
+    {
+      "texto": "jeans,",
+      "desde": 44.2,
+      "hasta": 44.4
+    },
+    {
+      "texto": "le",
+      "desde": 44.6,
+      "hasta": 44.66
+    },
+    {
+      "texto": "enseñé",
+      "desde": 44.66,
+      "hasta": 44.86
+    },
+    {
+      "texto": "el",
+      "desde": 44.88,
+      "hasta": 44.92
+    },
+    {
+      "texto": "vestido,",
+      "desde": 44.94,
+      "hasta": 45.28
+    },
+    {
+      "texto": "le",
+      "desde": 45.36,
+      "hasta": 45.42
+    },
+    {
+      "texto": "dije",
+      "desde": 45.46,
+      "hasta": 45.64
+    },
+    {
+      "texto": "que",
+      "desde": 45.66,
+      "hasta": 45.74
+    },
+    {
+      "texto": "había",
+      "desde": 45.76,
+      "hasta": 46
+    },
+    {
+      "texto": "hecho",
+      "desde": 46.02,
+      "hasta": 46.2
+    },
+    {
+      "texto": "todo",
+      "desde": 46.34,
+      "hasta": 46.62
+    },
+    {
+      "texto": "mal.",
+      "desde": 46.72,
+      "hasta": 46.9
+    },
+    {
+      "texto": "Me",
+      "desde": 46.94,
+      "hasta": 47.02
+    },
+    {
+      "texto": "dijo:",
+      "desde": 47.06,
+      "hasta": 47.22
+    },
+    {
+      "texto": "\"No",
+      "desde": 47.38,
+      "hasta": 47.46
+    },
+    {
+      "texto": "importa",
+      "desde": 47.48,
+      "hasta": 47.9
+    },
+    {
+      "texto": "cuánto",
+      "desde": 48.02,
+      "hasta": 48.18
+    },
+    {
+      "texto": "te",
+      "desde": 48.22,
+      "hasta": 48.28
+    },
+    {
+      "texto": "esfuerces,",
+      "desde": 48.3,
+      "hasta": 48.74
+    },
+    {
+      "texto": "si",
+      "desde": 48.78,
+      "hasta": 48.84
+    },
+    {
+      "texto": "no",
+      "desde": 48.88,
+      "hasta": 48.96
+    },
+    {
+      "texto": "donde",
+      "desde": 48.98,
+      "hasta": 49.12
+    },
+    {
+      "texto": "acumula",
+      "desde": 49.16,
+      "hasta": 49.6
+    },
+    {
+      "texto": "peso",
+      "desde": 49.72,
+      "hasta": 49.9
+    },
+    {
+      "texto": "tu",
+      "desde": 49.94,
+      "hasta": 50.02
+    },
+    {
+      "texto": "cuerpo\".",
+      "desde": 50.16,
+      "hasta": 50.42
+    },
+    {
+      "texto": "Y",
+      "desde": 50.48,
+      "hasta": 50.54
+    },
+    {
+      "texto": "dejó",
+      "desde": 50.58,
+      "hasta": 50.7
+    },
+    {
+      "texto": "un",
+      "desde": 50.72,
+      "hasta": 50.76
+    },
+    {
+      "texto": "frasquito",
+      "desde": 50.8,
+      "hasta": 51.26
+    },
+    {
+      "texto": "amarillo",
+      "desde": 51.28,
+      "hasta": 51.56
+    },
+    {
+      "texto": "en",
+      "desde": 51.58,
+      "hasta": 51.64
+    },
+    {
+      "texto": "mi",
+      "desde": 51.68,
+      "hasta": 51.8
+    },
+    {
+      "texto": "barra.",
+      "desde": 51.88,
+      "hasta": 52.14
+    },
+    {
+      "texto": "Le",
+      "desde": 52.28,
+      "hasta": 52.36
+    },
+    {
+      "texto": "dije:",
+      "desde": 52.4,
+      "hasta": 52.54
+    },
+    {
+      "texto": "\"Otra",
+      "desde": 52.56,
+      "hasta": 52.68
+    },
+    {
+      "texto": "cosa",
+      "desde": 52.72,
+      "hasta": 52.88
+    },
+    {
+      "texto": "que",
+      "desde": 52.92,
+      "hasta": 53
+    },
+    {
+      "texto": "no",
+      "desde": 53.02,
+      "hasta": 53.1
+    },
+    {
+      "texto": "va",
+      "desde": 53.14,
+      "hasta": 53.18
+    },
+    {
+      "texto": "a",
+      "desde": 53.18,
+      "hasta": 53.22
+    },
+    {
+      "texto": "funcionar\".",
+      "desde": 53.26,
+      "hasta": 53.8
+    },
+    {
+      "texto": "Me",
+      "desde": 53.88,
+      "hasta": 53.96
+    },
+    {
+      "texto": "dijo:",
+      "desde": 54,
+      "hasta": 54.14
+    },
+    {
+      "texto": "\"Yo",
+      "desde": 54.18,
+      "hasta": 54.3
+    },
+    {
+      "texto": "tomo",
+      "desde": 54.42,
+      "hasta": 54.7
+    },
+    {
+      "texto": "Vital",
+      "desde": 54.86,
+      "hasta": 55.24
+    },
+    {
+      "texto": "Drops,",
+      "desde": 55.28,
+      "hasta": 55.56
+    },
+    {
+      "texto": "maca",
+      "desde": 55.72,
+      "hasta": 56.02
+    },
+    {
+      "texto": "y",
+      "desde": 56.04,
+      "hasta": 56.1
+    },
+    {
+      "texto": "ashwagandha.",
+      "desde": 56.2,
+      "hasta": 57.14
+    },
+    {
+      "texto": "Los",
+      "desde": 57.22,
+      "hasta": 57.34
+    },
+    {
+      "texto": "fitoestrógenos",
+      "desde": 57.44,
+      "hasta": 58.36
+    },
+    {
+      "texto": "de",
+      "desde": 58.38,
+      "hasta": 58.4
+    },
+    {
+      "texto": "esas",
+      "desde": 58.42,
+      "hasta": 58.6
+    },
+    {
+      "texto": "plantas",
+      "desde": 58.7,
+      "hasta": 59.3
+    },
+    {
+      "texto": "le",
+      "desde": 59.36,
+      "hasta": 59.4
+    },
+    {
+      "texto": "indican",
+      "desde": 59.44,
+      "hasta": 60.02
+    },
+    {
+      "texto": "a",
+      "desde": 60.04,
+      "hasta": 60.12
+    },
+    {
+      "texto": "tu",
+      "desde": 60.2,
+      "hasta": 60.3
+    },
+    {
+      "texto": "cuerpo",
+      "desde": 60.4,
+      "hasta": 60.72
+    },
+    {
+      "texto": "que",
+      "desde": 60.82,
+      "hasta": 60.9
+    },
+    {
+      "texto": "mande",
+      "desde": 60.92,
+      "hasta": 61.1
+    },
+    {
+      "texto": "el",
+      "desde": 61.12,
+      "hasta": 61.18
+    },
+    {
+      "texto": "peso",
+      "desde": 61.28,
+      "hasta": 61.54
+    },
+    {
+      "texto": "a",
+      "desde": 61.58,
+      "hasta": 61.64
+    },
+    {
+      "texto": "las",
+      "desde": 61.7,
+      "hasta": 61.84
+    },
+    {
+      "texto": "caderas,",
+      "desde": 61.92,
+      "hasta": 62.48
+    },
+    {
+      "texto": "los",
+      "desde": 62.78,
+      "hasta": 62.92
+    },
+    {
+      "texto": "muslos",
+      "desde": 63,
+      "hasta": 63.4
+    },
+    {
+      "texto": "y",
+      "desde": 63.46,
+      "hasta": 63.54
+    },
+    {
+      "texto": "las",
+      "desde": 63.6,
+      "hasta": 63.72
+    },
+    {
+      "texto": "pompis",
+      "desde": 63.84,
+      "hasta": 64.44
+    },
+    {
+      "texto": "en",
+      "desde": 64.5,
+      "hasta": 64.62
+    },
+    {
+      "texto": "lugar",
+      "desde": 64.66,
+      "hasta": 65.04
+    },
+    {
+      "texto": "del",
+      "desde": 65.12,
+      "hasta": 65.319
+    },
+    {
+      "texto": "abdomen.",
+      "desde": 65.36,
+      "hasta": 66.1
+    },
+    {
+      "texto": "Dos",
+      "desde": 66.16,
+      "hasta": 66.32
+    },
+    {
+      "texto": "gotitas",
+      "desde": 66.42,
+      "hasta": 66.74
+    },
+    {
+      "texto": "debajo",
+      "desde": 66.82,
+      "hasta": 67.36
+    },
+    {
+      "texto": "de",
+      "desde": 67.46,
+      "hasta": 67.62
+    },
+    {
+      "texto": "la",
+      "desde": 67.68,
+      "hasta": 67.76
+    },
+    {
+      "texto": "lengua",
+      "desde": 67.88,
+      "hasta": 68.22
+    },
+    {
+      "texto": "cada",
+      "desde": 68.34,
+      "hasta": 68.62
+    },
+    {
+      "texto": "mañana\".",
+      "desde": 68.72,
+      "hasta": 69.22
+    },
+    {
+      "texto": "La",
+      "desde": 69.58,
+      "hasta": 69.64
+    },
+    {
+      "texto": "primera",
+      "desde": 69.78,
+      "hasta": 70.36
+    },
+    {
+      "texto": "semana",
+      "desde": 70.44,
+      "hasta": 70.94
+    },
+    {
+      "texto": "tenía",
+      "desde": 71.08,
+      "hasta": 71.46
+    },
+    {
+      "texto": "hambre",
+      "desde": 71.54,
+      "hasta": 71.8
+    },
+    {
+      "texto": "todo",
+      "desde": 71.94,
+      "hasta": 72.16
+    },
+    {
+      "texto": "el",
+      "desde": 72.18,
+      "hasta": 72.26
+    },
+    {
+      "texto": "tiempo.",
+      "desde": 72.36,
+      "hasta": 72.82
+    },
+    {
+      "texto": "En",
+      "desde": 72.88,
+      "hasta": 72.96
+    },
+    {
+      "texto": "la",
+      "desde": 73,
+      "hasta": 73.08
+    },
+    {
+      "texto": "tercera",
+      "desde": 73.18,
+      "hasta": 73.76
+    },
+    {
+      "texto": "semana,",
+      "desde": 73.84,
+      "hasta": 74.34
+    },
+    {
+      "texto": "mis",
+      "desde": 74.46,
+      "hasta": 74.64
+    },
+    {
+      "texto": "jeans",
+      "desde": 74.68,
+      "hasta": 74.88
+    },
+    {
+      "texto": "me",
+      "desde": 74.92,
+      "hasta": 74.98
+    },
+    {
+      "texto": "apretaban",
+      "desde": 75.02,
+      "hasta": 75.7
+    },
+    {
+      "texto": "de",
+      "desde": 75.76,
+      "hasta": 75.88
+    },
+    {
+      "texto": "las",
+      "desde": 75.96,
+      "hasta": 76.12
+    },
+    {
+      "texto": "caderas.",
+      "desde": 76.2,
+      "hasta": 77.02
+    },
+    {
+      "texto": "Una,",
+      "desde": 77.1,
+      "hasta": 77.22
+    },
+    {
+      "texto": "dos,",
+      "desde": 77.48,
+      "hasta": 77.66
+    },
+    {
+      "texto": "me",
+      "desde": 77.9,
+      "hasta": 77.96
+    },
+    {
+      "texto": "puse",
+      "desde": 78,
+      "hasta": 78.16
+    },
+    {
+      "texto": "de",
+      "desde": 78.2,
+      "hasta": 78.28
+    },
+    {
+      "texto": "lado",
+      "desde": 78.32,
+      "hasta": 78.46
+    },
+    {
+      "texto": "frente",
+      "desde": 78.5,
+      "hasta": 78.66
+    },
+    {
+      "texto": "al",
+      "desde": 78.68,
+      "hasta": 78.72
+    },
+    {
+      "texto": "mismo",
+      "desde": 78.78,
+      "hasta": 79
+    },
+    {
+      "texto": "espejo",
+      "desde": 79.04,
+      "hasta": 79.48
+    },
+    {
+      "texto": "y",
+      "desde": 79.54,
+      "hasta": 79.58
+    },
+    {
+      "texto": "ahora",
+      "desde": 79.62,
+      "hasta": 79.76
+    },
+    {
+      "texto": "sí",
+      "desde": 79.8,
+      "hasta": 79.88
+    },
+    {
+      "texto": "había",
+      "desde": 79.92,
+      "hasta": 80.2
+    },
+    {
+      "texto": "de",
+      "desde": 80.24,
+      "hasta": 80.38
+    },
+    {
+      "texto": "donde",
+      "desde": 80.44,
+      "hasta": 80.6
+    },
+    {
+      "texto": "agarrar.",
+      "desde": 80.62,
+      "hasta": 81.08
+    },
+    {
+      "texto": "Ese",
+      "desde": 81.12,
+      "hasta": 81.26
+    },
+    {
+      "texto": "vestido",
+      "desde": 81.3,
+      "hasta": 81.68
+    },
+    {
+      "texto": "rojo",
+      "desde": 81.7,
+      "hasta": 81.88
+    },
+    {
+      "texto": "me",
+      "desde": 81.92,
+      "hasta": 82
+    },
+    {
+      "texto": "lo",
+      "desde": 82.02,
+      "hasta": 82.08
+    },
+    {
+      "texto": "puse",
+      "desde": 82.14,
+      "hasta": 82.34
+    },
+    {
+      "texto": "para",
+      "desde": 82.38,
+      "hasta": 82.54
+    },
+    {
+      "texto": "mí.",
+      "desde": 82.6,
+      "hasta": 82.72
+    },
+    {
+      "texto": "Después",
+      "desde": 82.8,
+      "hasta": 83.18
+    },
+    {
+      "texto": "me",
+      "desde": 83.42,
+      "hasta": 83.5
+    },
+    {
+      "texto": "fui",
+      "desde": 83.54,
+      "hasta": 83.66
+    },
+    {
+      "texto": "de",
+      "desde": 83.72,
+      "hasta": 83.8
+    },
+    {
+      "texto": "viaje",
+      "desde": 83.82,
+      "hasta": 84.04
+    },
+    {
+      "texto": "con",
+      "desde": 84.26,
+      "hasta": 84.34
+    },
+    {
+      "texto": "mis",
+      "desde": 84.38,
+      "hasta": 84.5
+    },
+    {
+      "texto": "amigas.",
+      "desde": 84.56,
+      "hasta": 85.04
+    },
+    {
+      "texto": "Publiqué",
+      "desde": 85.34,
+      "hasta": 85.64
+    },
+    {
+      "texto": "una",
+      "desde": 85.7,
+      "hasta": 85.86
+    },
+    {
+      "texto": "foto",
+      "desde": 85.98,
+      "hasta": 86.22
+    },
+    {
+      "texto": "en",
+      "desde": 86.26,
+      "hasta": 86.36
+    },
+    {
+      "texto": "bikini",
+      "desde": 86.4,
+      "hasta": 86.96
+    },
+    {
+      "texto": "sin",
+      "desde": 87.04,
+      "hasta": 87.2
+    },
+    {
+      "texto": "descripción.",
+      "desde": 87.24,
+      "hasta": 87.62
+    },
+    {
+      "texto": "Desperté",
+      "desde": 87.7,
+      "hasta": 88.24
+    },
+    {
+      "texto": "con",
+      "desde": 88.32,
+      "hasta": 88.5
+    },
+    {
+      "texto": "un",
+      "desde": 88.58,
+      "hasta": 88.68
+    },
+    {
+      "texto": "mensaje",
+      "desde": 88.74,
+      "hasta": 89.26
+    },
+    {
+      "texto": "desde",
+      "desde": 89.38,
+      "hasta": 89.56
+    },
+    {
+      "texto": "la",
+      "desde": 89.6,
+      "hasta": 89.7
+    },
+    {
+      "texto": "cama",
+      "desde": 89.78,
+      "hasta": 90.1
+    },
+    {
+      "texto": "del",
+      "desde": 90.26,
+      "hasta": 90.44
+    },
+    {
+      "texto": "hotel.",
+      "desde": 90.48,
+      "hasta": 90.9
+    },
+    {
+      "texto": "2:14,",
+      "desde": 91.06,
+      "hasta": 91.74
+    },
+    {
+      "texto": "él",
+      "desde": 91.94,
+      "hasta": 92
+    },
+    {
+      "texto": "no",
+      "desde": 92.02,
+      "hasta": 92.12
+    },
+    {
+      "texto": "puede",
+      "desde": 92.16,
+      "hasta": 92.52
+    },
+    {
+      "texto": "dormir,",
+      "desde": 92.56,
+      "hasta": 92.92
+    },
+    {
+      "texto": "revisando",
+      "desde": 93.2,
+      "hasta": 93.76
+    },
+    {
+      "texto": "lo",
+      "desde": 93.84,
+      "hasta": 93.9
+    },
+    {
+      "texto": "que",
+      "desde": 93.92,
+      "hasta": 94.02
+    },
+    {
+      "texto": "ya",
+      "desde": 94.04,
+      "hasta": 94.16
+    },
+    {
+      "texto": "no",
+      "desde": 94.24,
+      "hasta": 94.34
+    },
+    {
+      "texto": "pudo",
+      "desde": 94.5,
+      "hasta": 94.76
+    },
+    {
+      "texto": "conservar.",
+      "desde": 94.9,
+      "hasta": 95.66
+    },
+    {
+      "texto": "2:14,",
+      "desde": 95.74,
+      "hasta": 96.4
+    },
+    {
+      "texto": "le",
+      "desde": 96.58,
+      "hasta": 96.74
+    },
+    {
+      "texto": "dio",
+      "desde": 96.78,
+      "hasta": 96.92
+    },
+    {
+      "texto": "\"like\"",
+      "desde": 96.96,
+      "hasta": 97.22
+    },
+    {
+      "texto": "a",
+      "desde": 97.26,
+      "hasta": 97.32
+    },
+    {
+      "texto": "mi",
+      "desde": 97.44,
+      "hasta": 97.6
+    },
+    {
+      "texto": "foto.",
+      "desde": 97.88,
+      "hasta": 98.16
+    },
+    {
+      "texto": "2:16,",
+      "desde": 98.28,
+      "hasta": 98.94
+    },
+    {
+      "texto": "\"Te",
+      "desde": 99.1,
+      "hasta": 99.2
+    },
+    {
+      "texto": "ves",
+      "desde": 99.22,
+      "hasta": 99.32
+    },
+    {
+      "texto": "diferente\".",
+      "desde": 99.34,
+      "hasta": 99.8
+    },
+    {
+      "texto": "Lo",
+      "desde": 99.98,
+      "hasta": 100.04
+    },
+    {
+      "texto": "dejé",
+      "desde": 100.08,
+      "hasta": 100.24
+    },
+    {
+      "texto": "en",
+      "desde": 100.28,
+      "hasta": 100.36
+    },
+    {
+      "texto": "visto",
+      "desde": 100.42,
+      "hasta": 100.7
+    },
+    {
+      "texto": "mientras",
+      "desde": 100.82,
+      "hasta": 101.02
+    },
+    {
+      "texto": "mis",
+      "desde": 101.06,
+      "hasta": 101.14
+    },
+    {
+      "texto": "amigas",
+      "desde": 101.18,
+      "hasta": 101.44
+    },
+    {
+      "texto": "gritaban",
+      "desde": 101.46,
+      "hasta": 101.88
+    },
+    {
+      "texto": "en",
+      "desde": 101.9,
+      "hasta": 101.96
+    },
+    {
+      "texto": "la",
+      "desde": 101.98,
+      "hasta": 102.04
+    },
+    {
+      "texto": "cama",
+      "desde": 102.14,
+      "hasta": 102.92
+    },
+    {
+      "texto": "del",
+      "desde": 102.98,
+      "hasta": 103.18
+    },
+    {
+      "texto": "hotel.",
+      "desde": 103.2,
+      "hasta": 104
+    },
+    {
+      "texto": "9:00",
+      "desde": 104.06,
+      "hasta": 104.34
+    },
+    {
+      "texto": "a.m.,",
+      "desde": 104.36,
+      "hasta": 104.88
+    },
+    {
+      "texto": "otro",
+      "desde": 105.08,
+      "hasta": 105.24
+    },
+    {
+      "texto": "mensaje.",
+      "desde": 105.3,
+      "hasta": 105.74
+    },
+    {
+      "texto": "Su",
+      "desde": 106.04,
+      "hasta": 106.1
+    },
+    {
+      "texto": "nueva",
+      "desde": 106.12,
+      "hasta": 106.3
+    },
+    {
+      "texto": "novia",
+      "desde": 106.34,
+      "hasta": 106.66
+    },
+    {
+      "texto": "ya",
+      "desde": 106.76,
+      "hasta": 106.82
+    },
+    {
+      "texto": "se",
+      "desde": 106.86,
+      "hasta": 106.94
+    },
+    {
+      "texto": "dio",
+      "desde": 106.96,
+      "hasta": 107.14
+    },
+    {
+      "texto": "cuenta.",
+      "desde": 107.18,
+      "hasta": 107.52
+    },
+    {
+      "texto": "\"Oye,",
+      "desde": 107.6,
+      "hasta": 107.84
+    },
+    {
+      "texto": "sin",
+      "desde": 108.44,
+      "hasta": 108.54
+    },
+    {
+      "texto": "ser",
+      "desde": 108.58,
+      "hasta": 108.68
+    },
+    {
+      "texto": "metiche,",
+      "desde": 108.72,
+      "hasta": 109.22
+    },
+    {
+      "texto": "¿qué",
+      "desde": 109.3,
+      "hasta": 109.38
+    },
+    {
+      "texto": "estás",
+      "desde": 109.4,
+      "hasta": 109.64
+    },
+    {
+      "texto": "tomando?\"",
+      "desde": 109.72,
+      "hasta": 110.14
+    },
+    {
+      "texto": "Sin",
+      "desde": 110.6,
+      "hasta": 110.74
+    },
+    {
+      "texto": "baby,",
+      "desde": 110.78,
+      "hasta": 110.96
+    },
+    {
+      "texto": "él",
+      "desde": 111.1,
+      "hasta": 111.22
+    },
+    {
+      "texto": "solo",
+      "desde": 111.42,
+      "hasta": 111.62
+    },
+    {
+      "texto": "dos",
+      "desde": 111.86,
+      "hasta": 112.02
+    },
+    {
+      "texto": "gotitas",
+      "desde": 112.08,
+      "hasta": 112.62
+    },
+    {
+      "texto": "cada",
+      "desde": 112.7,
+      "hasta": 112.88
+    },
+    {
+      "texto": "mañana.",
+      "desde": 112.92,
+      "hasta": 113.44
+    },
+    {
+      "texto": "Se",
+      "desde": 113.54,
+      "hasta": 113.62
+    },
+    {
+      "texto": "llama",
+      "desde": 113.62,
+      "hasta": 113.84
+    },
+    {
+      "texto": "Muna",
+      "desde": 113.96,
+      "hasta": 114.28
+    },
+    {
+      "texto": "Vital",
+      "desde": 114.4,
+      "hasta": 114.76
+    },
+    {
+      "texto": "Drops,",
+      "desde": 114.8,
+      "hasta": 115.02
+    },
+    {
+      "texto": "así",
+      "desde": 115.1,
+      "hasta": 115.36
+    },
+    {
+      "texto": "que",
+      "desde": 115.44,
+      "hasta": 115.54
+    },
+    {
+      "texto": "le",
+      "desde": 115.62,
+      "hasta": 115.78
+    },
+    {
+      "texto": "mandé",
+      "desde": 115.86,
+      "hasta": 116.26
+    },
+    {
+      "texto": "el",
+      "desde": 116.26,
+      "hasta": 116.32
+    },
+    {
+      "texto": "enlace.",
+      "desde": 116.36,
+      "hasta": 116.8
+    },
+    {
+      "texto": "Compra",
+      "desde": 116.94,
+      "hasta": 117.24
+    },
+    {
+      "texto": "dos",
+      "desde": 117.34,
+      "hasta": 117.56
+    },
+    {
+      "texto": "y",
+      "desde": 117.6,
+      "hasta": 117.7
+    },
+    {
+      "texto": "lleva",
+      "desde": 117.76,
+      "hasta": 117.94
+    },
+    {
+      "texto": "tú",
+      "desde": 117.98,
+      "hasta": 118.06
+    },
+    {
+      "texto": "uno",
+      "desde": 118.08,
+      "hasta": 118.16
+    },
+    {
+      "texto": "gratis",
+      "desde": 118.2,
+      "hasta": 118.6
+    },
+    {
+      "texto": "hasta",
+      "desde": 118.66,
+      "hasta": 118.9
+    },
+    {
+      "texto": "60%",
+      "desde": 119.36,
+      "hasta": 120.18
+    },
+    {
+      "texto": "de",
+      "desde": 120.34,
+      "hasta": 120.48
+    },
+    {
+      "texto": "descuento",
+      "desde": 120.54,
+      "hasta": 121.02
+    },
+    {
+      "texto": "con",
+      "desde": 121.18,
+      "hasta": 121.34
+    },
+    {
+      "texto": "garantía",
+      "desde": 121.38,
+      "hasta": 121.94
+    },
+    {
+      "texto": "de",
+      "desde": 122.02,
+      "hasta": 122.08
+    },
+    {
+      "texto": "devolución",
+      "desde": 122.12,
+      "hasta": 122.62
+    },
+    {
+      "texto": "de",
+      "desde": 122.64,
+      "hasta": 122.7
+    },
+    {
+      "texto": "90",
+      "desde": 122.74,
+      "hasta": 123.2
+    },
+    {
+      "texto": "días.",
+      "desde": 123.32,
+      "hasta": 123.66
+    },
+    {
+      "texto": "Y",
+      "desde": 123.76,
+      "hasta": 123.84
+    },
+    {
+      "texto": "también",
+      "desde": 123.92,
+      "hasta": 124.28
+    },
+    {
+      "texto": "te",
+      "desde": 124.32,
+      "hasta": 124.4
+    },
+    {
+      "texto": "lo",
+      "desde": 124.42,
+      "hasta": 124.46
+    },
+    {
+      "texto": "estoy",
+      "desde": 124.46,
+      "hasta": 124.72
+    },
+    {
+      "texto": "mandando",
+      "desde": 124.76,
+      "hasta": 125.46
+    },
+    {
+      "texto": "a",
+      "desde": 125.5,
+      "hasta": 125.58
+    },
+    {
+      "texto": "ti.",
+      "desde": 125.84,
+      "hasta": 126.1
+    },
+    {
+      "texto": "Mi",
+      "desde": 126.66,
+      "hasta": 126.86
+    },
+    {
+      "texto": "caballo",
+      "desde": 127.1,
+      "hasta": 128.1
+    },
+    {
+      "texto": "Muna",
+      "desde": 128.34,
+      "hasta": 128.68
+    },
+    {
+      "texto": "se",
+      "desde": 128.759,
+      "hasta": 128.86
+    },
+    {
+      "texto": "agota",
+      "desde": 129.18,
+      "hasta": 129.82
+    },
+    {
+      "texto": "todo",
+      "desde": 130.06,
+      "hasta": 130.56
+    },
+    {
+      "texto": "el",
+      "desde": 130.62,
+      "hasta": 130.759
+    },
+    {
+      "texto": "tiempo,",
+      "desde": 130.919,
+      "hasta": 131.5
+    },
+    {
+      "texto": "así",
+      "desde": 131.6,
+      "hasta": 131.86
+    },
+    {
+      "texto": "que",
+      "desde": 131.92,
+      "hasta": 132.04
+    },
+    {
+      "texto": "pide",
+      "desde": 132.16,
+      "hasta": 132.44
+    },
+    {
+      "texto": "el",
+      "desde": 132.46,
+      "hasta": 132.54
+    },
+    {
+      "texto": "tuyo",
+      "desde": 132.6,
+      "hasta": 132.92
+    },
+    {
+      "texto": "antes",
+      "desde": 133.06,
+      "hasta": 133.38
+    },
+    {
+      "texto": "de",
+      "desde": 133.42,
+      "hasta": 133.52
+    },
+    {
+      "texto": "que",
+      "desde": 133.62,
+      "hasta": 133.72
+    },
+    {
+      "texto": "se",
+      "desde": 133.8,
+      "hasta": 133.92
+    },
+    {
+      "texto": "agote.",
+      "desde": 134,
+      "hasta": 134.56
+    },
+    {
+      "texto": "Él",
+      "desde": 134.74,
+      "hasta": 134.84
+    },
+    {
+      "texto": "sigue",
+      "desde": 134.92,
+      "hasta": 135.22
+    },
+    {
+      "texto": "despierto",
+      "desde": 135.34,
+      "hasta": 136.12
+    },
+    {
+      "texto": "a",
+      "desde": 136.16,
+      "hasta": 136.18
+    },
+    {
+      "texto": "las",
+      "desde": 136.18,
+      "hasta": 136.36
+    },
+    {
+      "texto": "2:14.",
+      "desde": 136.8,
+      "hasta": 138.12
+    },
+    {
+      "texto": "Yo",
+      "desde": 138.52,
+      "hasta": 138.64
+    },
+    {
+      "texto": "estoy",
+      "desde": 138.7,
+      "hasta": 139.26
+    },
+    {
+      "texto": "dormida",
+      "desde": 139.38,
+      "hasta": 140.44
+    },
+    {
+      "texto": "desde",
+      "desde": 140.64,
+      "hasta": 141.2
+    },
+    {
+      "texto": "las",
+      "desde": 141.26,
+      "hasta": 141.42
+    },
+    {
+      "texto": "10:00",
+      "desde": 141.46,
+      "hasta": 141.94
+    },
+    {
+      "texto": "p.m.",
+      "desde": 141.94,
+      "hasta": 141.96
+    }
+  ],
+  "eventos": [
+    {
+      "texto": "[cantando]",
+      "desde": 0,
+      "hasta": 0.22
+    }
+  ]
+}
