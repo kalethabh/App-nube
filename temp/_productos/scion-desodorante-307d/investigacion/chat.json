@@ -37,6 +37,38 @@
         }
       ],
       "fecha": "2026-11-30T11:33:12.586Z"
+    },
+    {
+      "id": "91fa33d8c8",
+      "de": "tu",
+      "texto": "dame una propuesta de valor relacionado a las reseñsa",
+      "fecha": "2026-11-30T11:50:09.957Z"
+    },
+    {
+      "id": "8a973f8efc",
+      "de": "ia",
+      "texto": "Tu propuesta de valor con las reseñas: «678 personas lo calificaron con 4,5 de 5 y el 98 % lo recomienda: dicen que controla el olor todo el día, que huele suave y que rinde mucho. Y muchas notan la axila más pareja desde la semana 4 de uso diario». Ojo: esas reseñas son de una página de belleza de Indonesia, no de Colombia. Úsalas solo si puedes mostrar la captura, y di de dónde vienen. Tampoco digas «miles de reseñas»: son 678. Abajo te dejo 3 anuncios con lo que más repiten las reseñas: el olor que dura, que rinde y lo que notan al mes. Cuando tengas reseñas de tus clientas en Colombia, ponlas en lugar de estas.",
+      "propuestas": [
+        {
+          "angulo": "Prueba social: calificación y recomendación",
+          "titulo": "El 98 % lo recomienda",
+          "subtitulo": "Olor controlado desde el primer día y la axila más pareja desde la semana 4, para levantar los brazos sin pena",
+          "contenido": "¿Ya probaste de todo y nada te sirve? Te entiendo. Por eso mira lo que dicen quienes ya lo usan: en una comunidad de belleza de Indonesia, 678 personas le dieron 4,5 de 5 a Scion de Nu Skin, y el 98 % lo recomienda. Es tu desodorante de todos los días, sin alcohol, con niacinamida, gayuba y regaliz. Muchas personas notan la axila más pareja desde la semana 4. Pide el combo de 3, tu rutina de 3 meses, y pagas cuando te llegue. Escríbenos por WhatsApp. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "Olor que dura todo el día",
+          "titulo": "Dicen que el olor no vuelve",
+          "subtitulo": "Fresca todo el día desde la primera aplicación y la axila más pareja desde la semana 4, aunque haga calor",
+          "contenido": "Con este calor, a las 2 de la tarde ya estás pendiente de cómo hueles. Lo que más repiten las reseñas de Scion es eso: que controla el olor todo el día y que su aroma es suave, no empalagoso. Además, es sin alcohol y tiene niacinamida, gayuba y regaliz para cuidar tu axila mientras te protege. Lo aplicas después del baño y listo. Muchas personas notan la axila más pareja desde la semana 4. Pagas al recibir. Pídelo por WhatsApp. Cosmético. Los resultados varían."
+        },
+        {
+          "angulo": "Lo que cuentan al mes",
+          "titulo": "Al mes, ya no me tapaba",
+          "subtitulo": "Axila más pareja desde la semana 4 de uso diario, para volver a ponerte tus blusas de tiras",
+          "contenido": "Me rasuro y al otro día se ve como sombra gris. ¿Te suena? En las reseñas de Scion, varias personas cuentan que al mes de usarlo todos los días notaron la axila más pareja. No es magia: es constancia. Un roll-on sin alcohol, con niacinamida, gayuba y regaliz, que usas después del baño como cualquier desodorante. Y dicen que rinde mucho. Pide el combo de 3, tu rutina de 3 meses, que es cuando más se nota el cambio. Pagas cuando te llegue. Escríbenos por WhatsApp. Cosmético. Los resultados varían."
+        }
+      ],
+      "fecha": "2026-11-30T11:50:33.132Z"
     }
   ]
 }
