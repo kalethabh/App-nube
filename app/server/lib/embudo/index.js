@@ -16,7 +16,9 @@ import { registrarOcupado } from '../version.js';
 import { avatarElegido, validarPerfil, claveAvatar, guardarRetrato, promptAvatar } from './avatares.js';
 import { REVISION_VISUAL, identidadProducto, modoFondo, fondoDe } from './direccion.js';
 import { SECCIONES, firma, extraerTextos, construirPrompt } from './textos.js';
-import { landingsDelProducto, copiarCarrusel, limpiarCopias, RE_IMAGEN_LANDING } from './landing.js';
+import { landingsDelProducto, copiarLanding, limpiarCopias, estadoLandingDelProducto, RE_IMAGEN_LANDING } from './landing.js';
+import * as colocacion from './medios.js';
+import { NOMBRE_CATEGORIA } from '../landings/medios.js';
 import * as conv from './conversacion.js';
 
 const RE_ID = /^e-[a-f0-9]{12}$/;
@@ -118,7 +120,7 @@ function vista(e) {
     secciones: SECCIONES.map((s) => ({ ...s, ...e.textos[s.id], formato: formatoDe(s.id), visual: visualDe(e,s.id), mensajeEnCurso:enCurso(e).find(t=>t.secciones.includes(s.id))?.mensajes?.find(m=>m.seccion===s.id) || null, progreso:(enCurso(e).find(t=>t.secciones.includes(s.id)) || e.trabajos?.[e.duenos?.[s.id]])?.estados?.[s.id] || null, elegida: e.seleccion[s.id] || null, correccion: e.correcciones[s.id] || '',
       imagen: e.imagenes[s.id] ? { ...e.imagenes[s.id], previa: undefined, tienePrevia: Boolean(e.imagenes[s.id].previa), desactualizada: e.imagenes[s.id].origen === 'landing' ? false : e.imagenes[s.id].firma !== firmaSeccion(e, s.id) } : null,
     })),
-    landing: e.landing ? { id: e.landing.id, titulo: e.landing.titulo, fecha: e.landing.fecha, imagenes: e.landing.imagenes.map((i, k) => ({ archivo: i.archivo, numero: k + 1, url: urlLanding(e, i.archivo), usadaEn: SECCIONES.filter((s) => e.imagenes[s.id]?.origen === 'landing' && e.imagenes[s.id].archivo === i.archivo).map((s) => s.id) })) } : null,
+    landing: e.landing ? { id: e.landing.id, titulo: e.landing.titulo, fecha: e.landing.fecha, completa: Boolean(e.landing.medios), medios: mediosConUrl(e).length, imagenes: e.landing.imagenes.map((i, k) => ({ archivo: i.archivo, numero: k + 1, url: urlLanding(e, i.archivo), usadaEn: SECCIONES.filter((s) => e.imagenes[s.id]?.origen === 'landing' && e.imagenes[s.id].archivo === i.archivo).map((s) => s.id) })) } : null,
   };
 }
 export const ver = (id) => vista(cargar(id));
@@ -377,14 +379,14 @@ export async function usarLanding(id, { version, landingId }, { automatico = fal
   let e = cargar(id);
   if (!automatico && version !== e.version) throw new ErrorApp(409, 'El embudo cambió en otra ventana. Recarga antes de guardar.');
   if (landingId === null) {
-    e.landing = null; limpiarCopias(carpeta(id), e); if (!automatico) e.version++; guardar(e); return vista(e);
+    e.landing = null; recolocar(e); limpiarCopias(carpeta(id), e); if (!automatico) e.version++; guardar(e); return vista(e);
   }
   if (typeof landingId !== 'string' || !/^[a-z0-9-]{3,80}$/.test(landingId)) throw new ErrorApp(400, 'Elige una landing de este producto.');
-  const l = await copiarCarrusel(carpeta(id), landingId, e.productoId);
-  if (!l) throw new ErrorApp(404, 'Esa landing no es de este producto, no está terminada o su carrusel no tiene imágenes.');
+  const l = await copiarLanding(carpeta(id), landingId, e.productoId);
+  if (!l) throw new ErrorApp(404, 'Esa landing no es de este producto, no está terminada o no tiene fotos ni videos.');
   e = cargar(id);
   if (!automatico && version !== e.version) throw new ErrorApp(409, 'El embudo cambió mientras traía las imágenes. Vuelve a intentarlo.');
-  e.landing = l; limpiarCopias(carpeta(id), e);
+  e.landing = l; recolocar(e); limpiarCopias(carpeta(id), e);
   if (!automatico) e.version++;
   guardar(e);
   return vista(e);
@@ -402,8 +404,8 @@ export function usarImagenLanding(id, { version, seccion, archivo }) {
     if (actual.previa) { e.imagenes[seccion] = actual.previa; e.duenos[seccion] = actual.previa.trabajoId; }
     else { delete e.imagenes[seccion]; delete e.duenos[seccion]; }
   } else {
-    const im = e.landing?.imagenes.find((i) => i.archivo === archivo);
-    if (!im || !fs.existsSync(path.join(carpeta(id), im.archivo))) throw new ErrorApp(404, 'Esa imagen no está en el carrusel de la landing vinculada.');
+    const im = e.landing?.imagenes.find((i) => i.archivo === archivo) || e.landing?.medios?.find((i) => i.archivo === archivo && i.tipo === 'imagen');
+    if (!im || !fs.existsSync(path.join(carpeta(id), im.archivo))) throw new ErrorApp(404, 'Esa imagen no está en la landing vinculada.');
     const previa = actual?.origen === 'landing' ? actual.previa : actual;
     e.imagenes[seccion] = { archivo: im.archivo, origen: 'landing', landingId: e.landing.id, firma: null, formato: null, trabajoId: null, fecha: ahora(), url: urlLanding(e, im.archivo), ...(previa ? { previa } : {}) };
     e.duenos[seccion] = 'landing';
@@ -429,7 +431,8 @@ export async function landingTerminada(landingId, productoId) {
   for (const d of fs.readdirSync(TEMP).filter((x) => x.startsWith('_embudo-'))) {
     try {
       const e = cargar(d.slice(8));
-      if (e.productoId !== productoId || e.landing) continue;
+      // sin landing, o con esta misma (se rehízo, o venía solo con el carrusel): se trae completa. Otra landing elegida no se toca.
+      if (e.productoId !== productoId || (e.landing && e.landing.id !== landingId)) continue;
       if (await usarLanding(e.id, { landingId }, { automatico: true }).catch(() => null)) n++;
     } catch { /* de otra app o incompleto */ }
   }
@@ -460,9 +463,48 @@ function vistaConversacion(e) {
     estado: estado === 'interrumpida' ? (c.mensajes.length ? 'lista' : 'error') : estado,
     cv: c.cv, estrategia: c.estrategia, mensajes: c.mensajes, objeciones: c.objeciones, trabajo, reescrituras: c.reescrituras || {},
     exportado: c.exportado || null, editado: c.editado || null, fin: c.fin || null,
-    pruebas: c.mensajes.length ? conv.probar(c, imagenesListas(e)) : null,
+    pruebas: c.mensajes.length ? conv.probar(c, imagenesListas(e), e.landing?.medios || []) : null,
     etapas: conv.ETAPAS, cuando: conv.CUANDO, variables: conv.VARIABLES,
+    ...mediosDeLaConversacion(e, c),
   };
+}
+// el paso 1 del flujo (la landing) y cómo quedaron repartidas sus fotos y videos en la conversación
+function mediosDeLaConversacion(e, c) {
+  // lista: vinculada con todo · incompleta: vinculada solo con su carrusel (embudos de antes) · por-traer: hay una
+  // landing terminada sin vincular · en-proceso / sin-medios / sin: todavía no hay de dónde sacar fotos y videos
+  let landing = 'sin', disponible = null;
+  if (e.landing?.medios) landing = 'lista';
+  else if (e.landing) { landing = 'incompleta'; disponible = e.landing.id; }
+  else {
+    try {
+      landing = estadoLandingDelProducto(e.productoId);
+      if (landing === 'lista') { landing = 'por-traer'; disponible = landingsDelProducto(e.productoId)[0]?.id || null; }
+    } catch { /* sin landings */ }
+  }
+  const medios = mediosConUrl(e).map((m) => ({
+    archivo: m.archivo, url: m.url, nombre: m.nombre, tipo: m.tipo, categoria: m.categoria, muestra: m.muestra, contexto: m.contexto, pesado: m.pesado, bytes: m.bytes,
+    usadoEn: [...c.mensajes.filter((x) => x.medios?.includes(m.archivo)).map((x) => ({ etapa: x.etapa, mensaje: c.mensajes.indexOf(x) + 1 })), ...c.objeciones.filter((x) => x.medios?.includes(m.archivo)).map((x) => ({ etapa: 'objecion', objecion: x.objecion }))],
+  }));
+  const sinUsar = medios.filter((m) => !m.usadoEn.length).map((m) => m.archivo);
+  return {
+    landing: { estado: landing, disponible, id: e.landing?.id || null, titulo: e.landing?.titulo || null, fotos: medios.filter((m) => m.tipo === 'imagen').length, videos: medios.filter((m) => m.tipo === 'video').length },
+    medios, sinUsar, colocacion: c.colocacion || null,
+    recomendaciones: c.mensajes.length || landing !== 'lista' ? colocacion.recomendar(c, e.landing?.medios || [], { imagenesListas: imagenesListas(e), landing, extra: sinUsar }) : [],
+  };
+}
+// (2026-12-01d) las fotos y videos de la landing vinculada, con su dirección para verlos y descargarlos
+function mediosConUrl(e) {
+  const lista = e.landing?.medios || [];
+  return lista.filter((m) => fs.existsSync(path.join(carpeta(e.id), m.archivo))).map((m) => ({ ...m, url: urlLanding(e, m.archivo), nombre: conv.nombreMedio(m.archivo, m.categoria), muestra: NOMBRE_CATEGORIA[m.categoria] || 'Otra' }));
+}
+/** Tras traer, cambiar o quitar la landing: la conversación suelta lo que ya no existe y recibe lo nuevo donde vende. */
+function recolocar(e) {
+  const c = e.conversacion;
+  if (!c?.mensajes?.length) return;
+  const r = colocacion.colocar(c, e.landing?.medios || [], { imagenesListas: imagenesListas(e) });
+  const antes = JSON.stringify([c.mensajes.map((m) => m.medios || []), c.objeciones.map((o) => o.medios || [])]);
+  if (antes === JSON.stringify([r.mensajes.map((m) => m.medios), r.objeciones.map((o) => o.medios)])) return;
+  e.conversacion = { ...c, mensajes: r.mensajes, objeciones: r.objeciones, cv: c.cv + 1, colocacion: { fecha: ahora(), automatica: true, colocados: r.colocados } };
 }
 const titulosElegidos = (e) => Object.fromEntries(SECCIONES.map((s) => [s.id, opcionDe(e, s.id) ? { titulo: opcionDe(e, s.id).titulo, subtitulo: opcionDe(e, s.id).subtitulo } : null]));
 
@@ -491,7 +533,7 @@ async function prepararConversacion(id, etapa, indicacion) {
   const nombre = `conversacion/${nuevoId('c', 8)}.json`, salida = path.join(dir, nombre), material = `${nombre}.fuente.json`;
   fs.mkdirSync(path.dirname(salida), { recursive: true });
   const f = fuente(e.productoId);
-  escribirJSON(path.join(dir, material), { producto: e.nombre, pais: f.investigacion.pais || null, ficha: leerFicha(e.productoId), titulosDeLasImagenes: titulosElegidos(e), imagenesDisponibles: imagenesListas(e), conversacion: etapa ? { estrategia: e.conversacion.estrategia, mensajes: e.conversacion.mensajes, objeciones: e.conversacion.objeciones } : null, investigacion: f.investigacion });
+  escribirJSON(path.join(dir, material), { producto: e.nombre, pais: f.investigacion.pais || null, ficha: leerFicha(e.productoId), titulosDeLasImagenes: titulosElegidos(e), imagenesDisponibles: imagenesListas(e), mediosDeLaLanding: colocacion.paraLaIA(e.landing?.medios || []), conversacion: etapa ? { estrategia: e.conversacion.estrategia, mensajes: e.conversacion.mensajes, objeciones: e.conversacion.objeciones } : null, investigacion: f.investigacion });
   const validar = async () => { const d = leerJSON(salida); return d ? conv.validarSalida(d, { etapa }) : { ok: false, errores: ['Falta el archivo de salida.'] }; };
   if (modoPrueba()) {
     const muestra = conv.deMuestra({ producto: e.nombre, titulos: titulosElegidos(e) });
@@ -502,16 +544,22 @@ async function prepararConversacion(id, etapa, indicacion) {
     if (!r?.ok) throw new Error('La conversación no se completó');
   }
   if (!(await validar()).ok) throw new Error('Conversación incompleta');
-  const nueva = conv.normalizar(leerJSON(salida));
   const x = cargar(id), c = conversacionDe(x);
+  const mediosLanding = x.landing?.medios || [];
+  const nueva = conv.normalizar(leerJSON(salida), { medios: mediosLanding });
   let resultado;
   if (etapa) {
     const otras = c.mensajes.filter((m) => m.etapa !== etapa);
     const sufijo = nuevoId('', 3).slice(1);
-    resultado = conv.normalizar({ estrategia: c.estrategia, objeciones: c.objeciones, mensajes: [...otras, ...nueva.mensajes.map((m, k) => ({ ...m, id: `m-${etapa.slice(0, 3)}${sufijo}${k}` }))] });
+    // lo que la etapa nueva usa ya no se repite en las demás
+    const enLaNueva = new Set(nueva.mensajes.flatMap((m) => m.medios));
+    resultado = conv.normalizar({ estrategia: c.estrategia, objeciones: c.objeciones, mensajes: [...otras.map((m) => ({ ...m, medios: (m.medios || []).filter((a) => !enLaNueva.has(a)) })), ...nueva.mensajes.map((m, k) => ({ ...m, id: `m-${etapa.slice(0, 3)}${sufijo}${k}` }))] }, { medios: mediosLanding });
   } else resultado = nueva;
+  // las fotos y videos de la landing que la IA no usó se reparten solos donde mejor venden (sin costo)
+  const r = colocacion.colocar(resultado, mediosLanding, { imagenesListas: imagenesListas(x) });
+  resultado = { ...resultado, mensajes: r.mensajes, objeciones: r.objeciones };
   const historial = c.mensajes.length ? [{ fecha: ahora(), motivo: etapa ? `Reescritura de ${etapa}` : 'Conversación completa', mensajes: c.mensajes, objeciones: c.objeciones, estrategia: c.estrategia }, ...(c.historial || [])].slice(0, 10) : c.historial || [];
-  x.conversacion = { ...c, ...resultado, cv: c.cv + 1, historial, fin: ahora(), reescrituras: etapa ? { ...(c.reescrituras || {}), [etapa]: (c.reescrituras?.[etapa] || 0) + 1 } : c.reescrituras || {}, trabajo: { ...c.trabajo, estado: 'lista', fin: ahora() } };
+  x.conversacion = { ...c, ...resultado, cv: c.cv + 1, historial, fin: ahora(), colocacion: mediosLanding.length ? { fecha: ahora(), automatica: true, colocados: r.colocados } : c.colocacion || null, reescrituras: etapa ? { ...(c.reescrituras || {}), [etapa]: (c.reescrituras?.[etapa] || 0) + 1 } : c.reescrituras || {}, trabajo: { ...c.trabajo, estado: 'lista', fin: ahora() } };
   guardar(x);
 }
 
@@ -522,9 +570,22 @@ export function editarConversacion(id, { cv, mensajes, objeciones } = {}) {
   if (cv !== c.cv) throw new ErrorApp(409, 'La conversación cambió en otra ventana. Recarga antes de guardar.');
   if (!Array.isArray(mensajes) || mensajes.length > 40 || (objeciones !== undefined && (!Array.isArray(objeciones) || objeciones.length > 12))) throw new ErrorApp(400, 'La conversación no es válida.');
   if (mensajes.some((m) => typeof m?.texto !== 'string' || m.texto.length > 4000)) throw new ErrorApp(400, 'Cada mensaje puede tener hasta 4000 caracteres.');
-  const n = conv.normalizar({ estrategia: c.estrategia, mensajes, objeciones: objeciones ?? c.objeciones });
+  const n = conv.normalizar({ estrategia: c.estrategia, mensajes, objeciones: objeciones ?? c.objeciones }, { medios: e.landing?.medios || [] });
   if (n.mensajes.length !== mensajes.filter((m) => m?.texto?.trim()).length) throw new ErrorApp(400, 'Hay un mensaje con una etapa no válida.');
   e.conversacion = { ...c, mensajes: n.mensajes, objeciones: n.objeciones, cv: c.cv + 1, editado: ahora() };
+  guardar(e);
+  return vista(e);
+}
+
+/** (2026-12-01d) Pone en la conversación las fotos y videos de la landing que faltan (o los reparte desde cero). Sin costo. */
+export function colocarMediosConversacion(id, { cv, rehacer = false } = {}) {
+  const e = cargar(id), c = conversacionDe(e);
+  if (conversando.has(id)) throw new ErrorApp(409, 'Espera a que el equipo termine de escribir.');
+  if (cv !== c.cv) throw new ErrorApp(409, 'La conversación cambió en otra ventana. Recarga antes de seguir.');
+  if (!c.mensajes.length) throw new ErrorApp(428, 'Primero escribe la conversación.');
+  if (!e.landing?.medios?.length) throw new ErrorApp(428, 'Primero trae la landing terminada de este producto con sus fotos y videos.');
+  const r = colocacion.colocar(c, e.landing.medios, { rehacer: rehacer === true, imagenesListas: imagenesListas(e) });
+  e.conversacion = { ...c, mensajes: r.mensajes, objeciones: r.objeciones, cv: c.cv + 1, colocacion: { fecha: ahora(), automatica: false, rehacer: rehacer === true, colocados: r.colocados } };
   guardar(e);
   return vista(e);
 }
@@ -534,10 +595,10 @@ export function exportarConversacion(id, formato) {
   if (!['txt', 'json', 'csv'].includes(formato)) throw new ErrorApp(400, 'Formato no válido: txt, json o csv.');
   const e = cargar(id), c = conversacionDe(e);
   if (!c.mensajes.length) throw new ErrorApp(428, 'Todavía no hay conversación para exportar.');
-  const pruebas = conv.probar(c, imagenesListas(e));
+  const pruebas = conv.probar(c, imagenesListas(e), e.landing?.medios || []);
   if (!pruebas.ok) throw new ErrorApp(409, `Antes de exportar corrige: ${pruebas.bloqueos.join(' ')}`);
   const imagenes = Object.fromEntries(imagenesListas(e).map((s) => [s, e.imagenes[s].url]));
-  const out = conv.exportar({ ...c, pruebas }, { producto: e.nombre, formato, imagenes });
+  const out = conv.exportar({ ...c, pruebas }, { producto: e.nombre, formato, imagenes, medios: mediosConUrl(e) });
   e.conversacion = { ...c, exportado: { fecha: ahora(), formato } };
   guardar(e);
   return out;
