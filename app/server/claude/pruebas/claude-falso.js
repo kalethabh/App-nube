@@ -279,7 +279,7 @@ async function alMensaje(texto) {
   const analisisLanding = /TAREA: análisis de landing/.test(textoTarea) ? /Escribe (temp\/\S+\/analisis\.json) con este JSON/.exec(textoTarea) : null;
   if (analisisLanding) {
     // (2026-12-01) una PLANTILLA propia: además, lo que enseña (fórmulas, estilo y estrategias)
-    const aprende = /dio esta página como PLANTILLA/.test(textoTarea) ? { estilo: { tono: 'Cercano y directo', persona: 'Tú', titulares: 'Cortos, con número', frases: 'Cortas', recursos: ['preguntas'] }, vocabulario: ['sin pastillas'], estrategias: [`Para enganchar, promete el resultado con un plazo (${(/Los textos de la página[^\n]*\n([^\n]+)/.exec(textoTarea) || [])[1]?.slice(0, 30) || 'titular'})`] } : null;
+    const aprende = /dio esta página como PLANTILLA/.test(textoTarea) ? { estilo: { tono: 'Cercano y directo', persona: 'Tú', titulares: 'Cortos, con número', frases: 'Cortas', recursos: ['preguntas'] }, vocabulario: ['sin pastillas', ...(/TEXTO-DESDE-DATOS/.test(textoTarea) ? ['DATOS-LEIDOS'] : [])], estrategias: [`Para enganchar, promete el resultado con un plazo (${(/Los textos de la página[^\n]*\n([^\n]+)/.exec(textoTarea) || [])[1]?.slice(0, 30) || 'titular'})`] } : null;
     if (aprende) {
       fs.writeFileSync(path.join(RAIZ, analisisLanding[1]), JSON.stringify({ resumen: 'Plantilla de prueba.', angulo: 'Dormir sin pastillas', secciones: [{ tipo: 'hero', titulo: 'Titular', objetivo: 'Enganchar', formula: 'resultado + plazo', ejemplo: 'Duerme en 7 noches' }], ...aprende }));
       return resultado({ result: 'LISTO' });
@@ -458,8 +458,12 @@ async function alMensaje(texto) {
       // (2026-11-24j) un pedido sin producto: lo deja escrito en el texto de la oferta (así la prueba ve que llegó)
       if (!conProducto && pedido && /Lleva 2/.test(t)) nuevos[k] = `PEDIDO: ${pedido}`;
     }
+    // (2026-12-01) los textos y precios que dibuja el JavaScript de una plantilla (d<n>, p<n>) y sus imágenes
+    for (const [, k, t] of textoTarea.matchAll(/^(d\d+)\t\[[^\]]*\] (.*)$/gm)) if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = t.replace(/MARCAORIGINAL/g, prod);
+    if (/Precios del dueño[^\n]*\$89\.900/.test(textoTarea)) for (const [, k] of textoTarea.matchAll(/^(p\d+)\t\[price\]/gim)) nuevos[k] = 89900;
+    const deDatos = [...textoTarea.matchAll(/^(\d+)\t\(archivo de datos\)\t[^\t]*\tproducto\t/gm)].map((m) => Number(m[1]));
     fs.writeFileSync(path.join(RAIZ, landing[1]), JSON.stringify(nuevos));
-    fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos', 'nuevas-imagenes')), JSON.stringify(conProducto ? [{ id: 0, prompt: 'the product on a white table', aspecto: '1:1' }] : []));
+    fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos', 'nuevas-imagenes')), JSON.stringify(conProducto ? [{ id: 0, prompt: 'the product on a white table', aspecto: '1:1' }, ...deDatos.map((id) => ({ id, prompt: 'the product in a carousel slide', aspecto: '1:1' }))] : []));
     return resultado({ result: 'LISTO' });
   }
   // (2026-11-29e) el chat al final de la investigación de mercado: titulares (N propuestas) o una respuesta; lee el

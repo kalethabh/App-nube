@@ -2,6 +2,22 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-12-01f · Primero la landing, luego el WhatsApp con TODAS sus fotos y videos
+
+- **El flujo va en orden:** en el Embudo › Conversación ves dos pasos: 1) la landing completa y 2) la conversación de WhatsApp. Si la landing no está lista, la app te lo dice y te lleva a terminarla.
+- **Al terminar la landing**, todas sus fotos y videos (galería, testimonios, modo de uso, ingredientes, profesional, garantía, combos, videos de clientes…) pasan solos al Embudo del producto. Nada se genera ni se paga.
+- **Cada foto y video va donde mejor vende:** el problema en Dolor; el modo de uso, los resultados y los clientes en Prueba; los combos en Oferta; la garantía en Cierre; un testimonio en un seguimiento y en la objeción «¿sí funciona?». Tu IA los elige al escribir la conversación y la app completa lo que falte, sin saturar el chat (máximo 3 por mensaje).
+- **Lo que no cabe queda como material de apoyo**, para mandarlo cuando el cliente pregunte (sale en las respuestas rápidas al exportar).
+- **Recomendaciones:** si una etapa queda sin foto o video, la app te dice qué hacer (por ejemplo, generar la imagen «Punto de dolor» o sumar a la landing un video corto de uso). También avisa si un video pesa más de 16 MB, que es el límite de WhatsApp.
+- **Lo cambias a mano** en «Editar» de cada mensaje (eliges las fotos y videos con un clic), con «Poner las que faltan» o «Repartir todo de nuevo».
+- **Al exportar**, la guía y el flujo dicen qué archivo adjuntar en cada mensaje (por ejemplo `landing-04-testimonio.png`), y cada foto y video se descarga con ese mismo nombre. Los videos WebM, MOV o GIF pasan a MP4 para WhatsApp.
+## 2026-12-01e · Tu plantilla de landing completa: con sus archivos y su archivo de datos
+
+- **Subir la carpeta de la landing** (Landings › Con mi plantilla): se guarda con todos sus archivos (estilos, scripts, imágenes), no solo el .html.
+- **Landings que se dibujan con JavaScript** (como la de SCION: combos, reseñas, preguntas y pasos vienen de un archivo de datos): la app encuentra ese archivo y tu IA reescribe sus textos, precios y fotos para tu producto. **El código que dibuja la página no se toca.**
+- **Comprobado:** el archivo de datos sigue siendo JavaScript válido (si no, no se cambia) y la estructura queda idéntica a la plantilla. En la landing ves cuántos textos, precios e imágenes cambiaron.
+- **Guardar como plantilla** una landing clonada por su URL ahora también baja su archivo de datos y las imágenes que nombra.
+
 ## 2026-12-01c · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
 
 - **Al terminar una landing**, la app guarda las imágenes de su carrusel (la galería de arriba de la página).

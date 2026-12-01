@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
+Última actualización: 2026-12-01 (2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -12,6 +12,59 @@ Al terminar cada cambio de desarrollo o decisión relevante, actualizar este arc
 cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponibles, las pruebas y sus límites,
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
+
+## Landing completa → conversación de WhatsApp con todas sus fotos y videos (2026-12-01f)
+
+Pedido (hilo «Usar fotos y videos de la landing en WhatsApp»): «más que todas las fotos y videos para el WhatsApp, pero
+para eso debemos tener lista la landing completa y luego ya el flujo para el WhatsApp». Lectura: flujo encadenado; el
+embudo de WhatsApp usa TODOS los medios de la landing terminada (no solo el carrusel), cada uno en la etapa donde mejor
+vende, sin generar ni pagar; si falta material, recomendarlo. Primera versión. Rama `claude/project-thread-sywmvn`;
+PR solo después del sí del usuario.
+
+- `lib/landings/medios.js` → `mediosDeLanding(carpeta)`: todas las `img`/`[data-src]`/`srcset`/`video`/`source` locales del
+  `index.html` final, en orden de lectura, sin duplicados ni placeholders/externos/`..`, imágenes ≥ 6 KB, videos ≤ 64 MB,
+  máx. 40. Salta `prueba-social`, `pie`, barras y `franja`. Cada uno lleva `categoria` (producto, dolor, beneficio,
+  ingredientes, uso, resultado, testimonio, experto, confianza, oferta, creativo, otro: por `data-seccion` de AMUNA/CEN
+  —`CATEGORIA_DE_SECCION`— o, en clonadas, por clases/id/título con `PISTAS`), `contexto` (título, alt, texto de la tarjeta)
+  y `carrusel`.
+- `lib/embudo/landing.js`: `copiarLanding` (antes `copiarCarrusel`) copia todo a `temp/_embudo-<id>/landing/NN-hash.ext`;
+  WebP/AVIF → PNG y WebM/MOV/M4V/GIF → MP4 H.264 (ffmpeg; sin ffmpeg se copia tal cual); `pesado` si un video pasa de
+  16 MB (límite de WhatsApp). `e.landing` = `{id, titulo, fecha, imagenes (carrusel, como antes), medios}`.
+  `estadoLandingDelProducto` → lista / sin-medios / en-proceso / sin. `limpiarCopias` también respeta lo que usa la conversación.
+- `lib/embudo/medios.js`: `colocar` reparte lo no usado por prioridad (dolor, uso, resultado, testimonio, beneficio,
+  ingredientes, experto, confianza, oferta, creativo, producto) según `DESTINOS` (p. ej. testimonio → prueba,
+  seguimiento, objeción «¿funciona?»; confianza → cierre, objeción, oferta; producto → saludo, oferta, prueba) con cupo
+  por mensaje (saludo 1, dolor 2, prueba 3, oferta 2, cierre 1, seguimiento 1; la imagen del embudo cuenta solo si ya
+  está generada), máx. 2 del mismo tipo en Prueba y 1 en otras etapas, 2 por objeción. No toca lo elegido a mano salvo
+  `rehacer`. Lo que no cabe = material de apoyo. `recomendar` (etapas sin foto/video, sin videos, sin testimonios,
+  videos pesados, apoyo, landing sin terminar/sin traer). `paraLaIA` = la lista que recibe la IA.
+- Conversación: mensajes con `medios: [landing/NN-hash.ext]` (máx. 3) y objeciones (máx. 2); `normalizar(d, {medios})`
+  descarta lo que no es de la landing vinculada; `probar` avisa medios faltantes, pesados o >3 adjuntos. El encargo a
+  la IA incluye la regla de dónde poner cada medio y el material `mediosDeLaLanding`; tras la IA (y tras reescribir una
+  etapa) `colocar` completa lo que no usó. Exportar: TXT «📎 Adjunta landing-04-testimonio.png…» y sección «MATERIAL DE
+  APOYO»; JSON `flujo[].medios`, `objeciones[].medios`, `materialDeApoyo`; CSV (misma cabecera `imagen`, varios archivos
+  con « | », filas `/foto1`…). `conv.nombreMedio` da el nombre de descarga.
+- Encadenado: al terminar una landing (`carruselAlEmbudo` en landings/index.js) los embudos del producto **sin landing o
+  con esa misma** la reciben completa (antes solo los sin carrusel); si ya hay conversación, `recolocar` suelta lo que ya
+  no existe y reparte lo nuevo (sube `cv`). Desvincular quita sus medios de la conversación.
+- Vista `conversacion`: `landing {estado: lista|incompleta (embudo viejo con solo carrusel)|por-traer|en-proceso|
+  sin-medios|sin, disponible, titulo, fotos, videos}`, `medios[]` (url, nombre, muestra, usadoEn), `sinUsar`,
+  `recomendaciones`, `colocacion`. Ruta nueva `POST /api/embudos/:id/conversacion/medios {cv, rehacer}`.
+- UI (`Conversacion.jsx`): pasos «1 Landing completa / 2 Conversación» con «Traer landing / Traer completa / Ir a
+  Landings»; confirma antes de escribir sin landing; álbum de fotos/videos en cada burbuja y objeción; selector de
+  medios al editar; panel «Fotos y videos en la conversación» (dónde va cada uno, descarga con nombre, «Poner las que
+  faltan», «Repartir todo de nuevo») y Recomendaciones.
+
+Validación sin gasto: `node app/herramientas/probar-embudo-medios.mjs` **25/25** (con `EMBUDO_UI=<carpeta>` capturas de
+escritorio y 390 px sin desborde ni errores). Regresiones: `probar-embudo-landing` **23/23** (actualizada: al terminar la
+landing ahora también se refresca el embudo ya vinculado a esa misma landing → 2 embudos), `probar-embudo-conversacion`
+**20/20**, `probar-embudo` **59/59**, `probar-landings` **109/109**, `probar-plantillas-landing` **25/25**,
+`probar-oficina-produccion` **10/10**; build de Vite OK. **Sin probar:** con una landing real de la Mac del usuario ni
+con Claude/ChatGPT reales eligiendo los medios (en modo prueba la conversación de muestra no trae medios y los reparte
+`colocar`), ni la importación en una herramienta de WhatsApp real. **Supuestos:** se puede escribir la conversación sin
+landing (con confirmación) y los medios llegan después solos; no se escribe la conversación automáticamente al terminar
+la landing (usa la cuenta de IA del usuario: se recomienda en el paso 2). Siguiente paso posible: descargar todos los
+medios en un ZIP y publicar el flujo con sus adjuntos en iComfly con aprobación.
 
 ## Carrusel de la landing en el Embudo (2026-12-01c)
 
@@ -44,6 +97,34 @@ corrección real con proveedor simulado, vinculación al terminar, desvincular; 
 (nueva: `carrusel.json` al terminar AMUNA). Límites: sin generaciones reales; no se probó con una landing clonada
 real de Shopify ni en la Mac del usuario. Las imágenes del carrusel no tienen el formato 9:16 / 4:5 del Embudo (AMUNA:
 la 1 es alta, las demás cuadradas); se muestran enteras. La barra superior de la app ya se pasaba ~10 px a 390 px (anterior).
+## Plantilla de landing con archivos y datos en JavaScript (2026-12-01e)
+
+Pedido: la plantilla real del usuario (SCION roll-on, https://scion-cuidado-diario.kad-ads-3396.chatgpt.site) trae en el
+HTML solo ~1 de cada 5 textos; el resto lo dibuja `storefront.*.js` desde `scion-data.*.js` (combos, precios, reseñas,
+FAQ, pasos, ~32 imágenes). El usuario eligió «plantilla completa + datos».
+
+- `lib/landings/textos-js.js` (nuevo): lee los literales de un .js (salta comentarios y regex; plantillas sin `${}`),
+  elige textos para personas (`esTextoHumano`, que descarta CSS, selectores, media queries y «use strict», probado
+  contra los archivos reales de SCION), precios por campo (price, compareAt…), rutas de imágenes; `reemplazar` en su
+  lugar con la misma comilla y `esValido` (vm.Script). `tipoDeArchivo`: 'datos' (pocas funciones) o 'interfaz'.
+- `mis-plantillas.js`: `subirArchivo` (PUT `/api/landings/plantillas/:id/archivos?ruta=`, valida ruta, tipo y tamaño),
+  `archivosDeDatos`, `localizarScripts` (al guardar desde una landing clonada baja los scripts del mismo sitio y las
+  imágenes que nombran). Las piezas y avisos cuentan los textos de los archivos de datos.
+- `adaptar` (modo plantilla propia): manda a la IA los textos (`d<n>`) y precios (`p<n>`) **solo de los archivos de
+  datos**; los de interfaz (departamentos, «Subtotal», trozos con variables) no se tocan. Las imágenes que nombran los
+  scripts se agrupan (miniatura + grande) y se cambian por una sola nueva. Solo escribe un .js si sigue válido
+  (`datos.invalidos` si no). La landing guarda `adaptada.datos`.
+- Capturas con scripts activos solo para plantillas (`conScripts`), para que el análisis vea lo que dibuja el JS.
+- Interfaz: «Subir la carpeta de la landing» (webkitdirectory, sube cada archivo con progreso) y línea de fidelidad con
+  textos/precios/imágenes/archivos cambiados.
+- Pruebas (modo prueba, Claude falso, sin gastar): `probar-plantillas-landing.mjs` **39/39** (carpeta tipo SCION y
+  clonado por URL de una tienda local que se dibuja con JS), `probar-landings` **109/109**, capturas, personas y
+  permisos correctos; build. El lector se comprobó en el navegador con los archivos reales de SCION: `scion-data`
+  como datos (189 textos, 3 precios, 32 imágenes, sigue válido tras reemplazar).
+- Límites: la red de la nube bloquea el sitio de SCION, así que no se hizo una landing real completa con ella ni con la
+  IA real; hacerlo en la Mac (Clonar → Guardar como plantilla, o subir la carpeta). Los textos de interfaz del
+  storefront (botones, avisos del pedido) quedan como en la plantilla.
+
 ## Landings con plantilla propia (2026-12-01b)
 
 Pedido del proyecto: el generador de landings «en base a una plantilla debe realizarlo tal cual, aprendiendo muy bien

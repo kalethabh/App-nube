@@ -8,6 +8,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import cp from 'node:child_process';
+import http from 'node:http';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,6 +84,92 @@ const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, std
 app.stdout.pipe(log);
 app.stderr.pipe(log);
 const t0 = Date.now();
+
+// (2026-12-01) una plantilla como la de SCION: el HTML trae poco y el resto lo dibuja su JavaScript desde un archivo de datos
+const SHELL = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>MARCAORIGINAL</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="tienda-data.js" defer></script>
+<script src="dibuja.js" defer></script>
+</head><body><main><section class="hero"><h1>MARCAORIGINAL Roll-On</h1><p>Cuidado diario de MARCAORIGINAL.</p></section><div id="app"></div></main></body></html>
+`;
+const DATOS = `// Editable product data. Amounts in COP.
+const TIENDA = {
+  seller: "MARCAORIGINAL Colombia",
+  combos: [
+    { quantity: 1, label: "Prueba MARCAORIGINAL", price: 79900, compareAt: 99900 },
+    { quantity: 3, label: 'Tratamiento completo con MARCAORIGINAL', price: 149900 },
+  ],
+  slides: [ { src: "carrusel/01-formula.png", thumb: "carrusel/01-formula-thumb.png", alt: "Fórmula de MARCAORIGINAL" } ],
+  faq: [ { q: "¿Cuándo veo resultados? TEXTO-DESDE-DATOS", a: 'Desde la semana 4 de uso diario de MARCAORIGINAL.' } ],
+  reviews: [ { name: "Laura P.", body: \`Me encantó MARCAORIGINAL, lo uso todos los días.\` } ],
+};
+`;
+const DIBUJA = `(() => {
+  const app = document.getElementById('app');
+  const el = (t, txt) => { const e = document.createElement(t); e.textContent = txt; return e; };
+  for (const c of TIENDA.combos) app.append(el('p', c.label + ' · $' + c.price));
+  for (const s of TIENDA.slides) { const i = new Image(); i.src = s.src; i.alt = s.alt; app.append(i); }
+  for (const f of TIENDA.faq) app.append(el('h3', f.q), el('p', f.a));
+  app.append(el('button', 'Pedir y pagar al recibir'));
+  if (/^\\d+$/.test('12')) app.dataset.ok = '1';
+})();
+`;
+const PNG = () => fs.readFileSync(path.join(TMP, 'producto.png'));
+const tiendaLocal = http.createServer((req, res) => {
+  const u = req.url.split('?')[0];
+  const mapa = { '/': [SHELL, 'text/html'], '/estilos.css': ['body{font-family:Georgia}', 'text/css'], '/tienda-data.js': [DATOS, 'text/javascript'], '/dibuja.js': [DIBUJA, 'text/javascript'] };
+  if (mapa[u]) return res.writeHead(200, { 'Content-Type': mapa[u][1] }).end(mapa[u][0].replace('</body>', '<!-- relleno para pasar los 2 KB que pide el clonador fiel -->' + ' '.repeat(2100) + '</body>'));
+  if (/^\/carrusel\/.+\.png$/.test(u)) return res.writeHead(200, { 'Content-Type': 'image/png' }).end(PNG());
+  res.writeHead(404).end();
+});
+await new Promise((ok) => tiendaLocal.listen(0, '127.0.0.1', ok));
+const TIENDA_URL = `http://127.0.0.1:${tiendaLocal.address().port}/`;
+
+async function conDatos(prod) {
+  // la carpeta entera, archivo por archivo (como lo hace la app)
+  let r = await pedir(`/api/landings/plantillas?nombre=SCION%20de%20prueba&carpeta=1&analizar=no`, { cuerpo: SHELL, headers: { 'Content-Type': 'text/html' } });
+  const pid = r.datos?.id;
+  check('(Carpeta) Guarda el HTML de la carpeta', r.st === 200 && pid && r.datos.origen?.tipo === 'carpeta', r.datos);
+  r = await pedir(`/api/landings/plantillas/${pid}/archivos?ruta=${encodeURIComponent('../fuera.js')}`, { metodo: 'PUT', cuerpo: 'x', headers: { 'Content-Type': 'application/octet-stream' } });
+  check('(Carpeta) No deja escribir fuera de la plantilla', r.st === 400, r.datos);
+  r = await pedir(`/api/landings/plantillas/${pid}/archivos?ruta=plantilla.json`, { metodo: 'PUT', cuerpo: '{}', headers: { 'Content-Type': 'application/octet-stream' } });
+  check('(Carpeta) No deja pisar los archivos de la app', r.st === 400, r.datos);
+  for (const [ruta, cuerpo] of [['estilos.css', 'body{font-family:Georgia}'], ['tienda-data.js', DATOS], ['dibuja.js', DIBUJA], ['carrusel/01-formula.png', PNG()], ['carrusel/01-formula-thumb.png', PNG()]]) r = await pedir(`/api/landings/plantillas/${pid}/archivos?ruta=${encodeURIComponent(ruta)}`, { metodo: 'PUT', cuerpo, headers: { 'Content-Type': 'application/octet-stream' } });
+  const datos = r.datos?.piezas?.datos || [];
+  check('(Carpeta) Encuentra su archivo de datos (no el código que solo dibuja)', r.st === 200 && datos.find((d) => d.archivo === 'tienda-data.js')?.tipo === 'datos' && datos.find((d) => d.archivo === 'tienda-data.js')?.precios === 3 && datos.find((d) => d.archivo === 'tienda-data.js')?.imagenes === 2 && !datos.some((d) => d.archivo === 'dibuja.js') && r.datos.piezas.textos > r.datos.piezas.textosHtml + 6 && !r.datos.piezas.faltan.length, r.datos?.piezas);
+  r = await pedir(`/landing/plantilla/${pid}/tienda-data.js`);
+  check('(Carpeta) Se ve con sus archivos', r.st === 200 && r.texto === DATOS);
+  r = await pedir(`/api/landings/plantillas/${pid}/analizar`, { json: {} });
+  const p = await esperar(120, () => plantillaDe(pid), (x) => x && !x.trabajando && x.estado !== 'analizando');
+  check('(Carpeta) Aprende también de los textos de su archivo de datos', p?.analisis?.vocabulario?.includes('DATOS-LEIDOS'), [p?.analisisError, p?.analisis?.vocabulario]);
+
+  r = await pedir('/api/landings/crear-con-plantilla', { json: { plantillaId: pid, productoId: prod, precios: { uno: '89900', dos: '152900', tres: '199900' } } });
+  const l = await esperar(180, () => leerLanding(r.datos?.id), (d) => ['lista', 'error'].includes(d?.estado));
+  const dir = path.join(RAIZ, 'temp', '_landings', l?.id || 'x');
+  const js = fs.existsSync(path.join(dir, 'tienda-data.js')) ? fs.readFileSync(path.join(dir, 'tienda-data.js'), 'utf8') : '';
+  let valido = false;
+  try { new vm.Script(js); valido = Boolean(js); } catch { /* inválido */ }
+  check('(Carpeta) La landing queda lista con todos sus archivos', l?.estado === 'lista' && fs.existsSync(path.join(dir, 'estilos.css')) && fs.existsSync(path.join(dir, 'dibuja.js')) && !fs.existsSync(path.join(dir, 'plantilla.json')), [l?.estado, l?.error]);
+  check('(Carpeta) Reescribe los textos del archivo de datos en su lugar (comillas dobles, simples y `plantilla`)', valido && /seller: "Sueño Profundo Colombia"/.test(js) && /label: 'Tratamiento completo con Sueño Profundo'/.test(js) && /body: `Me encantó Sueño Profundo/.test(js) && !/MARCAORIGINAL/.test(js), js.slice(0, 700));
+  check('(Carpeta) Cambia los precios que pide la IA, en su campo y sin tocar las cantidades', /price: 89900, compareAt: 99900/.test(js) && /quantity: 3, label: '[^']*', price: 89900/.test(js) && l?.adaptada?.datos?.precios === 2, [l?.adaptada, js.match(/combos:[\s\S]*?\]/)?.[0]]);
+  check('(Carpeta) Cambia la imagen del carrusel (y su miniatura) por una sola nueva', /src: "assets\/ia-\d+-[a-f0-9]+\.png", thumb: "assets\/ia-\d+-[a-f0-9]+\.png"/.test(js) && js.match(/src: "(assets[^"]+)"/)?.[1] === js.match(/thumb: "(assets[^"]+)"/)?.[1], js.match(/slides:[^\n]*/)?.[0]);
+  check('(Carpeta) El código que dibuja la página no cambia su lógica', fs.readFileSync(path.join(dir, 'dibuja.js'), 'utf8').includes("if (/^\\d+$/.test('12')) app.dataset.ok = '1';") && l?.fidelidad?.identica === true, l?.fidelidad);
+  return pid;
+}
+
+async function desdeLandingConDatos() {
+  let r = await pedir('/api/landings', { json: { url: TIENDA_URL, modo: 'tal-cual', motor: 'claude', analizar: false } });
+  const id = r.datos?.id;
+  if (id) creados.landings.push(id);
+  const l = await esperar(180, () => leerLanding(id), (d) => ['lista', 'error'].includes(d?.estado));
+  check('(URL) Clona la landing que se dibuja con JavaScript', l?.estado === 'lista', [l?.estado, l?.error]);
+  r = await pedir('/api/landings/plantillas/desde-landing', { json: { landingId: id, nombre: 'Desde la URL', analizar: false } });
+  const dir = path.join(RAIZ, 'temp', '_landings', '_plantillas', r.datos?.id || 'x');
+  const html = fs.existsSync(path.join(dir, 'original.html')) ? fs.readFileSync(path.join(dir, 'original.html'), 'utf8') : '';
+  check('(URL) «Guardar como plantilla» baja su archivo de datos y sus imágenes a la plantilla', r.st === 200 && fs.readFileSync(path.join(dir, 'tienda-data.js'), 'utf8') === DATOS && fs.existsSync(path.join(dir, 'carrusel', '01-formula.png')) && /src="tienda-data\.js"/.test(html) && r.datos?.piezas?.datos?.some((d) => d.archivo === 'tienda-data.js'), [r.st, r.datos?.piezas, r.datos?.avisos]);
+  return r.datos?.id;
+}
 
 async function principal() {
   let arriba = false;
@@ -159,7 +247,14 @@ async function principal() {
   r = await pedir(`/api/landings/plantillas/${pid3}/analizar`, { json: {} });
   p = await esperar(90, () => plantillaDe(pid3), (x) => x && !x.trabajando && x.estado !== 'analizando');
   check('«Analizar» aprende de una plantilla guardada', r.st === 200 && p?.analisis?.estrategias?.length, p?.analisisError);
-  for (const x of [pid, pid2, pid3]) await pedir(`/api/landings/plantillas/${x}`, { metodo: 'DELETE' });
+  // (2026-12-01) lo que salió de la landing real de SCION: el código trae cadenas que no son textos para personas
+  const T = await import(path.join(RAIZ, 'app', 'server', 'lib', 'landings', 'textos-js.js'));
+  const codigo = ['use strict', '(prefers-reduced-motion: reduce)', 'cubic-bezier(.22,1,.36,1)', '.combo-featured', '0 0 0 7px #006b7825', 'a.btn span', '[data-open]'];
+  const humanos = ['Selecciona un tratamiento', '¿Cuándo veo resultados?', 'Hasta 50% OFF', 'Envío gratis'];
+  check('El lector de JavaScript no confunde CSS ni selectores con textos', codigo.every((x) => !T.esTextoHumano(x)) && humanos.every((x) => T.esTextoHumano(x)), [codigo.filter((x) => T.esTextoHumano(x)), humanos.filter((x) => !T.esTextoHumano(x))]);
+  const pid4 = await conDatos(prod);
+  const pid5 = await desdeLandingConDatos();
+  for (const x of [pid, pid2, pid3, pid4, pid5]) await pedir(`/api/landings/plantillas/${x}`, { metodo: 'DELETE' });
   r = await pedir('/api/landings/plantillas');
   check('Borrar las quita (y sus carpetas)', !r.datos?.plantillas?.some((x) => [pid, pid2, pid3].includes(x.id)) && !fs.existsSync(carpetaP), r.datos?.plantillas?.map((x) => x.id));
 }
@@ -176,6 +271,7 @@ try {
   } catch {
     /* ya cerró */
   }
+  tiendaLocal.close();
   for (const id of creados.landings) fs.rmSync(path.join(RAIZ, 'temp', '_landings', id), { recursive: true, force: true });
   for (const id of creados.plantillas) fs.rmSync(path.join(RAIZ, 'temp', '_landings', '_plantillas', id), { recursive: true, force: true });
   for (const d of [path.join(RAIZ, 'temp/_landings/_plantillas'), path.join(RAIZ, 'temp/_landings')]) try { fs.rmdirSync(d); } catch { /* tiene otras cosas */ }
