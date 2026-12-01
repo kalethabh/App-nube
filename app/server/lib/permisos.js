@@ -52,6 +52,7 @@ export function puedeAccion(cuenta,ruta,body={}) {
  if(/^\/api\/imagen-ads\/video(\/|$)/.test(ruta))return tiene('imagenes') && tiene('videos');
  if(ruta==='/api/inspiracion/replicar-imagen')return tiene('inspiracion') && tiene('imagenes');
  if(ruta==='/api/shopify/landing')return tiene('shopify') && tiene('landings');
+ if(/^\/api\/embudos\/[^/]+\/landing$/.test(ruta))return tiene('embudo') && tiene('landings');
  if(/^\/api\/carpetas\/[^/]+\/desde$/.test(ruta))return tiene('carpetas') && (body?.tipo==='imagen-lote'?tiene('imagenes'):body?.tipo==='video'?tiene('videos','anuncios','editor'):false);
  return true;
 }

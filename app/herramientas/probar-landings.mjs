@@ -444,6 +444,12 @@ async function principal() {
       vivo = { sinNavegador: String(e?.message || e).slice(0, 120) };
     }
     check('(AMUNA) En el navegador: el combo cambia el precio de la barra, el botón abre la ventana de pedido, sin errores ni scroll de lado', vivo?.sinNavegador || (vivo?.precio === '$152.900 COP' && vivo.abierta && vivo.ancho <= 390 && !vivo.errores.length), vivo);
+    {
+      // (2026-12-01c) al terminar, el carrusel (galería) queda anotado para el Embudo: 11 piezas de galería, en orden
+      const cj = path.join(RAIZ, 'temp', '_landings', String(idA || ''), 'carrusel.json');
+      const car = fs.existsSync(cj) ? JSON.parse(fs.readFileSync(cj, 'utf8')) : null;
+      check('(2026-12-01c) Al terminar, las imágenes del carrusel quedan anotadas para el Embudo (sin generar nada)', car?.imagenes?.length >= 1 && car.imagenes.every((i) => /^assets\//.test(i.archivo) && fs.existsSync(path.join(RAIZ, 'temp', '_landings', idA, i.archivo))), car && { n: car.imagenes.length, primeras: car.imagenes.slice(0, 3) });
+    }
     // sin reseñas reales: sin testimonio, «Ellas cuentan», reseñas, prueba social ni «N testimonios»
     r = await pedir('/api/landings/crear', { json: { productoId: prod, precios: { uno: '89900', dos: '152900', tres: '199900' } } });
     const idB = r.datos?.id;

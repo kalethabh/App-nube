@@ -99,6 +99,23 @@
 
 .em-marcar { display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--texto-2);font-size:12px;cursor:pointer; }
 .em-marcar input { accent-color:var(--acento); }
+/* (2026-12-01a) carrusel de la landing */
+.em-landing { display:grid; gap:16px; padding:22px; border:1px solid var(--borde-2); border-radius:8px; background:var(--superficie-1); }
+.em-landing h2 { margin:0; }
+.em-landing--vacia { grid-template-columns:auto 1fr auto; align-items:center; }
+.em-landing--vacia > svg { color:var(--acento); }
+.em-landing__elegir { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+.em-landing__elegir > :first-child { flex:1 1 280px; }
+.em-landing__lista { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; }
+.em-landing__lista li { display:grid; gap:8px; align-content:start; padding:8px; border:1px solid var(--borde-2); border-radius:6px; background:var(--superficie-2); min-width:0; }
+.em-landing__lista li.em-landing__img--usada { border-color:var(--acento); }
+.em-landing__foto { display:block; aspect-ratio:1/1; background:var(--superficie-1); border-radius:4px; overflow:hidden; }
+.em-landing__foto img { display:block; width:100%; height:100%; object-fit:contain; }
+.em-landing__num { font-size:12px; color:var(--texto-3); }
+@media (max-width:600px) { .em-landing--vacia { grid-template-columns:1fr; } .em-landing__lista { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.em-landing, .em-landing > *, .em-landing__elegir > * { min-width:0; }
+.em-landing select { width:100%; min-width:0; text-overflow:ellipsis; }
+.em-landing__lista .boton { justify-content:center; width:100%; min-height:36px; }
 
 /* Conversación de WhatsApp (2026-12-01) */
 .wa-resumen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:20px; }
