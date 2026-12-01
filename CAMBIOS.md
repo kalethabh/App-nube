@@ -2,6 +2,12 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-12-01h · Landings: clonar tal cual para tu producto, o crear desde cero con tu base SCION
+
+- **Clonar tal cual › Para tu producto.** Pegas la dirección de una landing y eliges tu producto. La app la copia exacta (mismo diseño, letra, scripts y su archivo de datos), aprende cómo están escritos sus textos y los reescribe para tu producto con su ficha y su investigación. Al final comprueba que la estructura quedó idéntica. La copia también queda en «Con mi plantilla». Precios opcionales.
+- **Crear desde cero.** Eliges la investigación de mercado y la landing sale de tu plantilla gris de SCION tal cual, con todos sus textos (combos, reseñas, preguntas, pasos) escritos con esa investigación. La primera vez la app trae SCION de internet y la estudia; después la reutiliza. AMUNA y CEN siguen como otras bases.
+- Sin una investigación de mercado hecha, «Crear desde cero» te avisa que la hagas primero.
+
 ## 2026-12-01f · Primero la landing, luego el WhatsApp con TODAS sus fotos y videos
 
 - **El flujo va en orden:** en el Embudo › Conversación ves dos pasos: 1) la landing completa y 2) la conversación de WhatsApp. Si la landing no está lista, la app te lo dice y te lleva a terminarla.
