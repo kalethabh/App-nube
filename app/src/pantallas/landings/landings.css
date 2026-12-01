@@ -129,3 +129,15 @@
 .ld-imagenes li span { display:flex;align-items:center;gap:6px; }
 .ld-imagenes small { color:var(--texto-2);overflow-wrap:anywhere; }
 .ld-imagenes [data-estado=error],.ld-imagenes [data-estado=revisar] { color:var(--error); }
+
+/* (2026-12-01) Con mi plantilla (MisPlantillas.jsx) */
+.ld-plantillas { display: flex; flex-direction: column; gap: 10px; }
+.ld-plantilla { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--borde-1); background: var(--superficie-2); }
+.ld-plantilla--elegida { border-color: var(--acento, #a3e635); box-shadow: 0 0 0 1px var(--acento, #a3e635) inset; }
+.ld-plantilla .ld-analisis { margin-top: 0; background: var(--superficie-1); }
+.ld-plantilla__subir { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.ld-plantilla__subir > :first-child { flex: 1 1 220px; min-width: 0; }
+.ld-plantilla__ejemplo { display: block; color: var(--texto-3); font-style: italic; }
+.ld-fidelidad { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; font-weight: 600; color: #16a34a; }
+.ld-fidelidad--mal { color: #f59e0b; }
+@media (max-width: 520px) { .ld-segmento { display: flex; flex-wrap: wrap; } .ld-segmento button { flex: 1 1 auto; height: auto; min-height: 30px; padding: 6px 10px; line-height: 1.25; } }
