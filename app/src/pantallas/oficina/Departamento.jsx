@@ -61,7 +61,11 @@ export function PanelDepartamento({ dep, agentes, resaltar, onResaltar, onAgente
           <X size={16} />
         </button>
       </header>
-      {!dep.pronto && onEncargar ? (
+      {!dep.pronto && dep.id === 'whatsapp' ? (
+        <Boton variante="primario" bloque icono={Briefcase} className="of-encargar" href="#/embudo-whatsapp">
+          Armar un embudo de WhatsApp
+        </Boton>
+      ) : !dep.pronto && onEncargar ? (
         <Boton variante="primario" bloque icono={Briefcase} className="of-encargar" onClick={() => onEncargar(dep)}>
           {dep.id === 'imagen' ? 'Encargar variaciones de un ganador' : dep.id === 'investigacion' ? 'Encargar una investigación' : 'Encargar un video'}
         </Boton>
