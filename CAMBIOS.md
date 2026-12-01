@@ -2,7 +2,7 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
-## 2026-12-01a · Landings con TU plantilla: se copia tal cual y la app aprende sus textos
+## 2026-12-01b · Landings con TU plantilla: se copia tal cual y la app aprende sus textos
 
 - **Landings › Con mi plantilla.** Subes el archivo .html de una landing que te gusta (o pegas su código) y queda guardada **exactamente como la diste**.
 - **Tu IA la estudia y aprende:** la fórmula del texto de cada sección (con el ejemplo de la página), el tono, cómo son sus titulares y frases, sus palabras de venta y sus estrategias. Lo ves en «Lo que aprendió de esta plantilla».
@@ -10,6 +10,14 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 - **Comprobado:** al terminar, la app revisa que la estructura quedó idéntica a la plantilla y te lo dice.
 - **Aprende de todas:** las estrategias de tus plantillas se usan también cuando adaptas otra landing a tu producto.
 - **Guardar como plantilla:** cualquier landing que clonaste por su URL se guarda como plantilla con sus imágenes (botón en la landing).
+## 2026-12-01a · Conversación de venta por WhatsApp en tu Embudo
+
+- **Embudo → pestaña «Conversación»:** tu equipo de WhatsApp escribe, con la investigación del producto, toda la conversación de venta: saludo, dolor, prueba, oferta, cierre y seguimientos, más las respuestas a objeciones. Usa tu IA de Ajustes: no cobra en kie.ai ni envía mensajes.
+- Cada mensaje lleva su imagen del embudo cuando ayuda. Lo que falta (precios, testimonios) queda [entre corchetes] para que lo completes: nada inventado.
+- **Revisión automática** antes de exportar: etapas completas, largo para el celular, promesas médicas o exageradas y datos pendientes.
+- Editas, copias, borras o agregas mensajes; y «Reescribir esta etapa con IA» mejora solo la que elijas.
+- **Exportar:** guía para pegar (TXT), flujo para automatizar (JSON) y respuestas rápidas (CSV).
+- **Oficina:** el departamento de Embudos de WhatsApp ya trabaja: sus seis agentes muestran el avance real de cada conversación.
 
 ## 2026-11-30b · Pedir acceso con tu correo: te llega el aviso y tú das los permisos (sin Supabase)
 

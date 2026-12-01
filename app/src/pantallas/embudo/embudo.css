@@ -99,3 +99,45 @@
 
 .em-marcar { display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--texto-2);font-size:12px;cursor:pointer; }
 .em-marcar input { accent-color:var(--acento); }
+
+/* Conversación de WhatsApp (2026-12-01) */
+.wa-resumen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:20px; }
+.wa-tarjeta { padding:22px 24px; border:1px solid var(--borde-2); border-radius:8px; background:var(--superficie-1); min-width:0; }
+.wa-tarjeta--aviso { border-color:var(--aviso); }
+.wa-tarjeta h3 { display:flex; align-items:center; gap:8px; margin:0 0 14px; font:800 18px/1.3 var(--fuente-titulo); }
+.wa-tarjeta h4 { margin:16px 0 6px; font-size:13px; color:var(--texto-2); }
+.wa-tarjeta dl { display:grid; grid-template-columns:auto 1fr; gap:8px 14px; margin:0; font-size:14px; }
+.wa-tarjeta dt { color:var(--texto-3); }
+.wa-tarjeta dd { margin:0; color:var(--texto-1); line-height:1.5; overflow-wrap:anywhere; }
+.wa-tarjeta ul { margin:0; padding-left:18px; color:var(--texto-2); font-size:13px; line-height:1.6; }
+.wa-bloqueos { color:var(--aviso) !important; }
+.wa-pendientes { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+.wa-pendientes code { padding:3px 8px; border-radius:4px; background:var(--superficie-2); font-size:12px; }
+.wa-exportar { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:20px 24px; border:1px solid var(--acento-borde, var(--borde-2)); border-radius:8px; background:var(--acento-suave); }
+.wa-exportar p { margin:4px 0 0; }
+.wa-etapa__cuerpo { padding:24px 28px; display:flex; flex-direction:column; gap:16px; }
+.wa-etapa__cuerpo .em-objetivo { margin:0; }
+.wa-chat { display:flex; flex-direction:column; gap:14px; padding:20px; border-radius:8px; background:#0b141a; background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px); background-size:18px 18px; }
+.wa-mensaje { display:flex; flex-direction:column; align-items:flex-start; gap:6px; max-width:560px; }
+.wa-mensaje--editando { max-width:none; align-items:stretch; padding:16px; border-radius:8px; background:var(--superficie-1); }
+.wa-cuando { font:500 11px/1.4 var(--fuente-mono); color:#8696a0; }
+.wa-burbuja { position:relative; padding:8px 10px 10px; border-radius:0 8px 8px 8px; background:#005c4b; color:#e9edef; box-shadow:0 1px .5px rgba(0,0,0,.2); max-width:100%; }
+.wa-burbuja img { display:block; width:min(260px,100%); border-radius:6px; margin-bottom:6px; }
+.wa-sin-imagen { display:block; margin-bottom:6px; padding:8px 10px; border-radius:6px; background:rgba(0,0,0,.25); font-size:12px; color:#d1d7db; }
+.wa-texto { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14.5px; line-height:1.45; }
+.wa-objetivo { font-size:12px; color:#8696a0; }
+.wa-acciones { display:flex; gap:6px; flex-wrap:wrap; }
+.wa-acciones button { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border:1px solid rgba(255,255,255,.12); border-radius:4px; background:transparent; color:#aebac1; font-size:12px; cursor:pointer; }
+.wa-acciones button:hover:not(:disabled) { color:#fff; border-color:#25d366; }
+.wa-acciones button:disabled { opacity:.45; cursor:default; }
+.wa-editar__campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:10px; }
+.wa-horas { display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--texto-2); }
+.wa-horas input { padding:9px 11px; border:1px solid var(--borde-2); border-radius:5px; background:var(--superficie-2); color:var(--texto-1); }
+.wa-etapa__acciones { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+.wa-etapa__acciones details { flex:1; min-width:240px; }
+.wa-objeciones { display:grid; gap:12px; }
+.wa-objecion { display:flex; flex-direction:column; gap:8px; padding:16px; border:1px solid var(--borde-2); border-radius:6px; background:var(--superficie-2); }
+.wa-objecion .wa-texto { color:var(--texto-2); }
+.wa-objecion .wa-acciones button { color:var(--texto-3); border-color:var(--borde-2); }
+@media (max-width:640px) { .wa-etapa__cuerpo { padding:18px 16px; } .wa-chat { padding:14px 10px; } .wa-tarjeta dl { grid-template-columns:1fr; } }
+.em > .pestanas { max-width:100%; overflow-x:auto; }

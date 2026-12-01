@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01a: landings con plantilla propia que se copia tal cual y aprende sus textos. Antes, 2026-11-30b: cuentas locales sin Supabase, pedir acceso con código por correo y aviso al administrador; Contabo elegido, todavía sin desplegar)
+Última actualización: 2026-12-01 (2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -13,7 +13,7 @@ cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponib
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
 
-## Landings con plantilla propia (2026-12-01a)
+## Landings con plantilla propia (2026-12-01b)
 
 Pedido del proyecto: el generador de landings «en base a una plantilla debe realizarlo tal cual, aprendiendo muy bien
 los textos», y «aprender y aplicar las estrategias por medio de los HTML que se proporcionarán». Antes solo había
@@ -42,6 +42,45 @@ clonar por URL y las dos plantillas fijas (AMUNA, CEN); no se podía dar un HTML
   real del usuario ni con su IA.
 - Siguiente: probarlo con los HTML que el usuario dé; después, llevar las estrategias aprendidas al equipo de AMUNA/CEN
   y al Embudo de WhatsApp (mismas imágenes del carrusel).
+## Conversación de venta por WhatsApp y departamento activo (2026-12-01a)
+
+Pedido (hilo «Armar el embudo de WhatsApp completo»): construir el embudo conversacional por etapas, escrito por
+agentes con la investigación, exportable o conectable a la herramienta de WhatsApp, y activar los agentes de
+WhatsApp en la Oficina. Primera versión. Rama `claude/project-thread-5vuc81`; se preguntó al usuario antes de abrir PR.
+
+- **Embudo → pestaña «Conversación»** (`app/src/pantallas/embudo/Conversacion.jsx`; la pestaña «Imágenes» es lo de
+  siempre; `#/embudo-whatsapp/:id?vista=conversacion` abre directo). «Escribir la conversación» lanza una sesión con la
+  IA de Ajustes (`motor-ia.lanzarSesion`, tipo `embudo-conversacion`): **no cobra en kie.ai ni envía mensajes**.
+- **Etapas:** saludo, dolor, prueba, oferta, cierre y seguimientos (2-4 con horas sin respuesta), más objeciones
+  (respuestas rápidas) y estrategia (avatar, ángulo, tono, oferta y **supuestos**). Cada mensaje puede llevar una de
+  las cinco imágenes del embudo (hero→saludo, dolor→dolor, beneficios/ingredientes/uso→prueba). Variables `{nombre}` y
+  `{asesora}`; lo que falta va `[entre corchetes]` (precios, testimonios…), nunca inventado.
+- **Lógica:** `app/server/lib/embudo/conversacion.js` (etapas, encargo a la IA, normalizar, validar salida, pruebas,
+  exportar y muestra para modo prueba). Estado en `temp/_embudo-<id>/embudo.json → conversacion` (`cv` versión propia,
+  mensajes, objeciones, estrategia, trabajo, reescrituras, historial de hasta 10 versiones, exportado). Funciones en
+  `embudo/index.js`: `escribirConversacion` (toda o una etapa), `editarConversacion`, `exportarConversacion`, `paraOficina`.
+- **Rutas:** `POST /api/embudos/:id/conversacion` `{cv, etapa?, indicacion?}`, `PUT` `{cv, mensajes, objeciones}`,
+  `GET .../conversacion/exportar?formato=txt|json|csv` (descarga).
+- **Pruebas automáticas (estación Pruebas):** bloquean exportar si falta una etapa, un mensaje pasa de 1000 caracteres o
+  los seguimientos no van en orden; avisan largo >600, promesas médicas («cura», «100 %», «garantizado»…), urgencia
+  falsa, variables desconocidas, imágenes no generadas y listan los pendientes `[…]`.
+- **Edición:** cada mensaje se edita (texto, imagen, cuándo/horas), copia, borra o agrega; objeciones igual.
+  «Reescribir esta etapa con IA» con indicación opcional cambia solo esa etapa (Optimización) y guarda la anterior.
+- **Exportar:** TXT (guía para pegar), JSON (flujo con disparadores `al-escribir/tras-respuesta/seguido/sin-respuesta+horas`
+  e imágenes) y CSV de respuestas rápidas (`/saludo1`, `/objecion1`…). **Supuesto:** no hay conexión directa todavía; el
+  JSON/CSV queda listo para importar. Siguiente paso posible: publicarlo en iComfly (flujos y respuestas rápidas,
+  conector disponible en la cuenta) con aprobación del usuario.
+- **Oficina:** «Embudos de WhatsApp» ya no está «en construcción» (`oficina-produccion.js` y `oficina.js` FIJAS).
+  Estaciones reales: Estrategia y Mensajes (la sesión que escribe), Flujos (imágenes pedidas generadas o
+  generándose), Pruebas, Automatización (exportado) y Optimización (reescrituras). Trabajo `wa-<id>`; queda «Te
+  necesita» hasta exportar. El botón del departamento abre el Embudo. Landing y análisis siguen en construcción.
+
+Validación sin gasto: `node app/herramientas/probar-embudo-conversacion.mjs` **20/20** (reglas, servidor en modo
+prueba, edición con versión, bloqueo de exportación, reescritura de etapa, tres exportaciones y Oficina);
+`probar-embudo.mjs` **59/59**; `probar-oficina-produccion.mjs` **10/10** (actualizada: WhatsApp ya no es «pronto»);
+build de Vite OK; capturas Playwright de la pestaña en escritorio y celular (390 px sin desborde). **Sin probar:** la
+escritura con Claude/ChatGPT reales (en modo prueba se usa una conversación de muestra) ni la importación en una
+herramienta de WhatsApp real.
 
 ## Revisión de Google y accesos (2026-11-28, Colombia; versión 2026-11-29c)
 
