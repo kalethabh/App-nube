@@ -6,6 +6,14 @@
 //   POST   /api/landings/:id/medir            -> vuelve a medir la velocidad
 //   GET    /api/landings/:id/descargar        -> el zip (index.html + assets/)
 //   GET    /landing/:id/*                     -> la copia, comprimida como la serviría un hosting (para verla y medirla)
+// (2026-12-01) MIS PLANTILLAS (lib/landings/mis-plantillas.js):
+//   GET    /api/landings/plantillas                        -> { plantillas }
+//   POST   /api/landings/plantillas?nombre=…  (cuerpo: el HTML, text/html)  -> la plantilla (se analiza de fondo)
+//   POST   /api/landings/plantillas/desde-landing { landingId, nombre? }   -> la plantilla (con sus imágenes)
+//   POST   /api/landings/plantillas/:pid/analizar { motor? }
+//   DELETE /api/landings/plantillas/:pid
+//   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
+//   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -13,11 +21,14 @@ import express from 'express';
 import { soloDesdeLaApp } from '../lib/productos.js';
 import { listar, leer, crear, crearDesdePlantilla, borrar, medirDeNuevo, analizarDeNuevo, carpetaDe, subirFotoResena } from '../lib/landings/index.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
+import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, MAX_HTML } from '../lib/landings/mis-plantillas.js';
+import { crearConPlantilla } from '../lib/landings/index.js';
 
 const json = express.json({ limit: '16kb' });
 // (2026-11-27f) crear lleva hasta 12 reseñas reales
 const jsonCrear = express.json({ limit: '96kb' });
 const foto = express.raw({ type: () => true, limit: '12mb' });
+const htmlPlantilla = express.text({ type: ['text/html', 'text/plain'], limit: MAX_HTML });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.ico': 'image/x-icon' };
 
 export default function rutasLandings(app) {
@@ -31,6 +42,13 @@ export default function rutasLandings(app) {
     }
   };
   app.get('/api/landings', r(() => listar()));
+  // (2026-12-01) mis plantillas: antes de /api/landings/:id
+  app.get('/api/landings/plantillas', r(() => listarPlantillas()));
+  app.post('/api/landings/plantillas', soloDesdeLaApp, htmlPlantilla, r((req) => guardarPlantilla({ nombre: String(req.query.nombre || ''), html: typeof req.body === 'string' ? req.body : '', analizar: req.query.analizar !== 'no' })));
+  app.post('/api/landings/plantillas/desde-landing', soloDesdeLaApp, json, r((req) => plantillaDesdeLanding(req.body || {})));
+  app.post('/api/landings/plantillas/:pid/analizar', soloDesdeLaApp, json, r((req) => analizarPlantilla(req.params.pid, req.body || {})));
+  app.delete('/api/landings/plantillas/:pid', soloDesdeLaApp, r((req) => borrarPlantilla(req.params.pid)));
+  app.post('/api/landings/crear-con-plantilla', soloDesdeLaApp, json, r((req) => crearConPlantilla(req.body || {})));
   app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));
   // (2026-11-25f) crear desde la plantilla con el equipo de agentes: { productoId, prompt?, motor? }
   app.post('/api/landings/crear', soloDesdeLaApp, jsonCrear, r((req) => crearDesdePlantilla(req.body || {})));
@@ -52,6 +70,20 @@ export default function rutasLandings(app) {
     } catch (e) {
       if (!res.headersSent) res.status(e?.status || 500).json({ error: e?.message || 'No pude armar el zip.' });
     }
+  });
+  // (2026-12-01) la plantilla tal cual, para verla y capturarla. Aislada (sandbox): sus scripts no tocan la app.
+  app.get('/landing/plantilla/:pid/*ruta', (req, res) => {
+    let dir;
+    try {
+      dir = carpetaPlantilla(req.params.pid);
+    } catch {
+      return res.status(404).end();
+    }
+    const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
+    const f = path.resolve(dir, pedido);
+    if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(plantilla\.json|registro|textos\.json|original\.html)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    res.set({ 'Content-Type': TIPOS[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' });
+    res.sendFile(f);
   });
   app.get('/landing/:id/*ruta', (req, res) => {
     let dir;
