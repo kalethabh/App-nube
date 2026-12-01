@@ -2,6 +2,18 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-12-01c · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
+
+- **Al terminar una landing**, la app guarda las imágenes de su carrusel (la galería de arriba de la página).
+- **En el Embudo del mismo producto aparecen solas**, en «Imágenes del carrusel de tu landing»:
+  - si el embudo ya existía y no tenía carrusel, lo recibe al terminar la landing;
+  - si creas el embudo después, nace con el carrusel de la landing más reciente de ese producto;
+  - si el producto tiene varias landings, eliges cuál.
+- **Cada imagen se puede usar en una sección** (Hero, Punto de dolor, Beneficios, Ingredientes o Modo de uso) o **descargar** para tu WhatsApp. No se genera ni se paga nada.
+- Si reemplazas una imagen ya generada, puedes **volver a ella** con un clic.
+- Las imágenes WebP se pasan a PNG para que WhatsApp las acepte.
+- «Generar de nuevo» y «Aplicar corrección» siguen funcionando sobre esas secciones, con su costo y tu confirmación como siempre.
+
 ## 2026-12-01b · Landings con TU plantilla: se copia tal cual y la app aprende sus textos
 
 - **Landings › Con mi plantilla.** Subes el archivo .html de una landing que te gusta (o pegas su código) y queda guardada **exactamente como la diste**.
@@ -10,6 +22,7 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 - **Comprobado:** al terminar, la app revisa que la estructura quedó idéntica a la plantilla y te lo dice.
 - **Aprende de todas:** las estrategias de tus plantillas se usan también cuando adaptas otra landing a tu producto.
 - **Guardar como plantilla:** cualquier landing que clonaste por su URL se guarda como plantilla con sus imágenes (botón en la landing).
+
 ## 2026-12-01a · Conversación de venta por WhatsApp en tu Embudo
 
 - **Embudo → pestaña «Conversación»:** tu equipo de WhatsApp escribe, con la investigación del producto, toda la conversación de venta: saludo, dolor, prueba, oferta, cierre y seguimientos, más las respuestas a objeciones. Usa tu IA de Ajustes: no cobra en kie.ai ni envía mensajes.

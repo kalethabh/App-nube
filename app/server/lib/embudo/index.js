@@ -16,6 +16,7 @@ import { registrarOcupado } from '../version.js';
 import { avatarElegido, validarPerfil, claveAvatar, guardarRetrato, promptAvatar } from './avatares.js';
 import { REVISION_VISUAL, identidadProducto, modoFondo, fondoDe } from './direccion.js';
 import { SECCIONES, firma, extraerTextos, construirPrompt } from './textos.js';
+import { landingsDelProducto, copiarCarrusel, limpiarCopias, RE_IMAGEN_LANDING } from './landing.js';
 import * as conv from './conversacion.js';
 
 const RE_ID = /^e-[a-f0-9]{12}$/;
@@ -115,8 +116,9 @@ function vista(e) {
     fondo: fondoDe(e), fondoModo:modoFondo(e), identidad:e.identidad, titulos: textosActivos.has(e.id) ? e.titulos : e.titulos?.estado === 'generando' ? { ...e.titulos, estado:'error', error:'La preparación se interrumpió. Vuelve a pedir los títulos.' } : e.titulos,
     conversacion: vistaConversacion(e),
     secciones: SECCIONES.map((s) => ({ ...s, ...e.textos[s.id], formato: formatoDe(s.id), visual: visualDe(e,s.id), mensajeEnCurso:enCurso(e).find(t=>t.secciones.includes(s.id))?.mensajes?.find(m=>m.seccion===s.id) || null, progreso:(enCurso(e).find(t=>t.secciones.includes(s.id)) || e.trabajos?.[e.duenos?.[s.id]])?.estados?.[s.id] || null, elegida: e.seleccion[s.id] || null, correccion: e.correcciones[s.id] || '',
-      imagen: e.imagenes[s.id] ? { ...e.imagenes[s.id], desactualizada: e.imagenes[s.id].firma !== firmaSeccion(e, s.id) } : null,
+      imagen: e.imagenes[s.id] ? { ...e.imagenes[s.id], previa: undefined, tienePrevia: Boolean(e.imagenes[s.id].previa), desactualizada: e.imagenes[s.id].origen === 'landing' ? false : e.imagenes[s.id].firma !== firmaSeccion(e, s.id) } : null,
     })),
+    landing: e.landing ? { id: e.landing.id, titulo: e.landing.titulo, fecha: e.landing.fecha, imagenes: e.landing.imagenes.map((i, k) => ({ archivo: i.archivo, numero: k + 1, url: urlLanding(e, i.archivo), usadaEn: SECCIONES.filter((s) => e.imagenes[s.id]?.origen === 'landing' && e.imagenes[s.id].archivo === i.archivo).map((s) => s.id) })) } : null,
   };
 }
 export const ver = (id) => vista(cargar(id));
@@ -127,7 +129,7 @@ export function listar() {
   }
   return { embudos: embudos.sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado))), productos: productosInvestigados() };
 }
-export function crear({ productoId }) {
+export async function crear({ productoId }) {
   const f = fuente(productoId);
   if (!fotoPrincipal(productoId)) throw new ErrorApp(428, 'Agrega una foto del producto antes de crear el embudo.');
   const textos = extraerTextos(f.investigacion, leerFicha(productoId));
@@ -137,6 +139,9 @@ export function crear({ productoId }) {
     correcciones: {}, imagenes: {}, presupuestos: {}, trabajo: null, trabajos:{},confirmaciones:{},duenos:{},planificadorVersion:2,
   };
   guardar(e);
+  // (2026-12-01c) si el producto ya tiene una landing terminada, su carrusel llega solo (copiar no cuesta)
+  const ultima = landingsDelProducto(productoId)[0];
+  if (ultima) { try { return await usarLanding(e.id, { version: e.version, landingId: ultima.id }, { automatico: true }); } catch { /* el embudo queda sin carrusel */ } }
   return vista(e);
 }
 export function editar(id, { version, seleccion, correcciones, formato, fondo, fondoModo, visuales, manuales, estilo, avatar, actualizarTextos = false }) {
@@ -355,6 +360,80 @@ async function prepararTitulos(e,def) {
   x.extras ||= {}; x.extras[def.id] ||= [];
   for(const o of opciones) if(!x.textos[def.id].opciones.some(a=>a.id===o.id)) {x.extras[def.id].push(o);x.textos[def.id].opciones.push(o);}
   x.version++;x.titulos={seccion:def.id,estado:'lista',fin:ahora()};guardar(x);
+}
+
+// ---------------------------------------------------------------- (2026-12-01c) el carrusel de la landing
+
+const urlLanding = (e, archivo) => `/api/embudos/${e.id}/landing/${String(archivo).slice('landing/'.length)}`;
+
+/** Las landings terminadas del mismo producto que se pueden traer (con cuántas imágenes tiene su carrusel). */
+export function landingsDisponibles(id) {
+  const e = cargar(id);
+  return { landings: landingsDelProducto(e.productoId), vinculada: e.landing?.id || null };
+}
+
+/** Trae (o cambia) el carrusel de una landing del producto. Sin IA ni costo: copia las imágenes. */
+export async function usarLanding(id, { version, landingId }, { automatico = false } = {}) {
+  let e = cargar(id);
+  if (!automatico && version !== e.version) throw new ErrorApp(409, 'El embudo cambió en otra ventana. Recarga antes de guardar.');
+  if (landingId === null) {
+    e.landing = null; limpiarCopias(carpeta(id), e); if (!automatico) e.version++; guardar(e); return vista(e);
+  }
+  if (typeof landingId !== 'string' || !/^[a-z0-9-]{3,80}$/.test(landingId)) throw new ErrorApp(400, 'Elige una landing de este producto.');
+  const l = await copiarCarrusel(carpeta(id), landingId, e.productoId);
+  if (!l) throw new ErrorApp(404, 'Esa landing no es de este producto, no está terminada o su carrusel no tiene imágenes.');
+  e = cargar(id);
+  if (!automatico && version !== e.version) throw new ErrorApp(409, 'El embudo cambió mientras traía las imágenes. Vuelve a intentarlo.');
+  e.landing = l; limpiarCopias(carpeta(id), e);
+  if (!automatico) e.version++;
+  guardar(e);
+  return vista(e);
+}
+
+/** Pone una imagen del carrusel en una sección (o la quita con archivo: null y vuelve a la generada que tenía). */
+export function usarImagenLanding(id, { version, seccion, archivo }) {
+  const e = cargar(id);
+  if (version !== e.version) throw new ErrorApp(409, 'El embudo cambió en otra ventana. Recarga antes de guardar.');
+  if (!SECCIONES.some((s) => s.id === seccion)) throw new ErrorApp(400, 'Sección no válida.');
+  sinDuplicar(e, [{ id: seccion }]);
+  const actual = e.imagenes[seccion];
+  if (archivo === null) {
+    if (actual?.origen !== 'landing') throw new ErrorApp(400, 'Esa sección no usa una imagen de la landing.');
+    if (actual.previa) { e.imagenes[seccion] = actual.previa; e.duenos[seccion] = actual.previa.trabajoId; }
+    else { delete e.imagenes[seccion]; delete e.duenos[seccion]; }
+  } else {
+    const im = e.landing?.imagenes.find((i) => i.archivo === archivo);
+    if (!im || !fs.existsSync(path.join(carpeta(id), im.archivo))) throw new ErrorApp(404, 'Esa imagen no está en el carrusel de la landing vinculada.');
+    const previa = actual?.origen === 'landing' ? actual.previa : actual;
+    e.imagenes[seccion] = { archivo: im.archivo, origen: 'landing', landingId: e.landing.id, firma: null, formato: null, trabajoId: null, fecha: ahora(), url: urlLanding(e, im.archivo), ...(previa ? { previa } : {}) };
+    e.duenos[seccion] = 'landing';
+  }
+  limpiarCopias(carpeta(id), e);
+  e.version++;
+  guardar(e);
+  return vista(e);
+}
+
+export function imagenLanding(id, nombre) {
+  const e = cargar(id);
+  if (!RE_IMAGEN_LANDING.test(String(nombre))) throw new ErrorApp(404, 'No encuentro esa imagen.');
+  const f = path.join(carpeta(e.id), 'landing', nombre);
+  if (!fs.existsSync(f)) throw new ErrorApp(404, 'No encuentro esa imagen.');
+  return f;
+}
+
+/** Al terminar una landing: los embudos del mismo producto que todavía no tienen carrusel lo reciben solos. */
+export async function landingTerminada(landingId, productoId) {
+  if (!productoId || !fs.existsSync(TEMP)) return 0;
+  let n = 0;
+  for (const d of fs.readdirSync(TEMP).filter((x) => x.startsWith('_embudo-'))) {
+    try {
+      const e = cargar(d.slice(8));
+      if (e.productoId !== productoId || e.landing) continue;
+      if (await usarLanding(e.id, { landingId }, { automatico: true }).catch(() => null)) n++;
+    } catch { /* de otra app o incompleto */ }
+  }
+  return n;
 }
 
 export function comprobarBorrado(id) {

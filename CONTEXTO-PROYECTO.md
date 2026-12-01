@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
+Última actualización: 2026-12-01 (2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -13,6 +13,37 @@ cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponib
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
 
+## Carrusel de la landing en el Embudo (2026-12-01c)
+
+Pedido (tarea del proyecto): al terminar una landing, extraer las imágenes de su carrusel y usarlas en el Embudo de
+WhatsApp sin generar ni pagar imágenes nuevas. Primera versión; PR solo después del sí del usuario.
+
+- `lib/landings/carrusel.js`: lee el `index.html` final de `temp/_landings/<id>/`. Orden de preferencia:
+  `[data-seccion="galeria"]` de AMUNA y CEN (miniaturas `data-src`); si no hay, en landings clonadas el carrusel
+  (`.kc-carrusel`, Swiper, Slick, Splide…) dentro de la galería del producto, o el primero con 2+ imágenes. Solo
+  archivos locales de la carpeta (sin `gris:`, `data:`, enlaces externos ni `..`), sin duplicados, ≥ 6 KB, máx. 20.
+- `landings/index.js` → `carruselAlEmbudo` al quedar «lista» (crear con plantilla y clonar/adaptar): escribe
+  `carrusel.json` y llama a `embudo.landingTerminada`, que vincula la landing a los embudos del producto SIN carrusel
+  (los que ya tienen uno no se tocan). `embudo.crear` (ahora async) trae el de la landing más reciente del producto.
+- `lib/embudo/landing.js`: copia a `temp/_embudo-<id>/landing/NN-<sha1>.ext`; WebP/AVIF → PNG con ffmpeg (si falta,
+  se copia tal cual). El embudo no depende de que la landing siga existiendo. `limpiarCopias` borra lo no usado.
+- Embudo: `e.landing` {id, titulo, fecha, imagenes}. `usarImagenLanding` pone una imagen en una sección
+  (`origen:'landing'`, `duenos[s]='landing'`, guarda la generada anterior en `previa` para «Volver a la imagen
+  generada»); nunca queda «desactualizada». Bloqueada si esa sección está generando. Corregir una imagen de la landing
+  la usa como anterior (`generar-embudo.js` acepta `landing/NN-hash.ext`), siempre con presupuesto y confirmación.
+- Rutas: `GET /api/embudos/:id/landings`, `POST /:id/landing {version, landingId|null}`,
+  `POST /:id/imagen-landing {version, seccion, archivo|null}`, `GET /:id/landing/:archivo` (`?descargar=1&nombre=`).
+  `POST …/landing` exige permiso de Embudo **y** Landings (`puedeAccion`); la vinculación automática no.
+- UI (`pantallas/embudo`): panel «Imágenes del carrusel de tu landing» (elegir landing, «Usar en…» por imagen,
+  descargar), estado «Imagen de tu landing» y botón para quitarla/volver en cada sección.
+
+Validación: `probar-embudo-landing.mjs` **25/25** (extracción AMUNA/clonada/sin carrusel, solo landings del producto,
+copia WebP→PNG, sin trabajos ni presupuestos, descarga, rutas fuera bloqueadas, versión, volver a la generada,
+corrección real con proveedor simulado, vinculación al terminar, desvincular; con `EMBUDO_UI=<carpeta>` y
+`CHROME_PATH` captura escritorio/390 px sin desborde del panel). Regresiones: Embudo **59/59**, Landings **109/109**
+(nueva: `carrusel.json` al terminar AMUNA). Límites: sin generaciones reales; no se probó con una landing clonada
+real de Shopify ni en la Mac del usuario. Las imágenes del carrusel no tienen el formato 9:16 / 4:5 del Embudo (AMUNA:
+la 1 es alta, las demás cuadradas); se muestran enteras. La barra superior de la app ya se pasaba ~10 px a 390 px (anterior).
 ## Landings con plantilla propia (2026-12-01b)
 
 Pedido del proyecto: el generador de landings «en base a una plantilla debe realizarlo tal cual, aprendiendo muy bien
