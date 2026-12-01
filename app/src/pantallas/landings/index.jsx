@@ -7,13 +7,14 @@
 // primero te da la VISTA PREVIA en tu tienda: la página se crea recién con «Publicar la página» (menú Shopify).
 // Servidor: /api/landings (lib/landings/).
 import { useEffect, useState } from 'react';
-import { CircleAlert, Copy, Download, ExternalLink, Eye, Gauge, LayoutTemplate, LoaderCircle, RefreshCw, ScanSearch, ShoppingBag, Smartphone, Trash2 } from 'lucide-react';
+import { BookmarkPlus, CircleAlert, Copy, Download, ExternalLink, Eye, Gauge, LayoutTemplate, LoaderCircle, RefreshCw, ScanSearch, ShieldCheck, ShoppingBag, Smartphone, Trash2 } from 'lucide-react';
 import { AreaTexto, Boton, CabeceraPagina, CampoTexto, EstadoVacio, Interruptor, Selector, useAvisos } from '../../componentes/index.js';
 import { enlace, ir } from '../../datos/rutas.js';
 import { bandera } from '../../datos/paises.js';
 import { resenasPegadas } from '../../datos/resenas-pegadas.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { fechaRelativa } from '../../datos/formato.js';
+import ConMiPlantilla from './MisPlantillas.jsx';
 import './landings.css';
 
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -205,12 +206,12 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
             </a>
           ) : null}
           <span className="ld-item__meta">
-            {l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
+            {l.modo === 'plantilla' ? `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${l.estado}`}>
           {ocupado ? <LoaderCircle size={13} className="girando" aria-hidden="true" /> : null}
-          {{ trabajando: l.modo === 'crear' ? 'Creando…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
+          {{ trabajando: ['crear', 'plantilla'].includes(l.modo) ? 'Creando…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
         </span>
       </header>
       {ocupado ? (
@@ -236,6 +237,12 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
         </div>
       ) : null}
       {l.imagenesEstado?.length?<details className="ld-imagenes" open={ocupado || l.imagenesEstado.some(i=>i.estado==='error' || i.estado==='revisar')}><summary>Imágenes: {l.imagenesEstado.filter(i=>i.estado==='lista').length} de {l.imagenesEstado.length} listas</summary><ul>{l.imagenesEstado.map((i,k)=><li key={i.id} data-estado={i.estado}><span>{i.estado==='generando'?<LoaderCircle size={14} className="girando"/>:i.estado==='error'?<CircleAlert size={14}/>:null}{i.id.startsWith('resena-')?'Escena para opinión':i.id==='cuidado'?'Profesional':i.id.startsWith('combo-')?'Combo':i.id.startsWith('historia-')?'Historia':i.id.startsWith('paso-')?'Modo de uso':`Imagen ${k+1}`}</span><small>{{'en-cola':'En cola',generando:'Generando…',lista:'Lista',revisar:i.error || 'Revisar',error:i.error || 'No salió'}[i.estado] || i.estado}</small></li>)}</ul>{l.imagenesEstado.some(i=>i.estado==='error' || i.estado==='revisar')?<p>Hay imágenes pendientes. Revisa tu conexión con ChatGPT antes de volver a generar; las fotos de otra marca no se usan para completarlas.</p>:null}</details>:null}
+      {l.fidelidad ? (
+        <p className={`ld-fidelidad${l.fidelidad.identica ? '' : ' ld-fidelidad--mal'}`}>
+          {l.fidelidad.identica ? <ShieldCheck size={14} aria-hidden="true" /> : <CircleAlert size={14} aria-hidden="true" />}
+          {l.fidelidad.identica ? `Estructura idéntica a tu plantilla (${l.fidelidad.elementos} elementos comprobados): solo cambiaron textos e imágenes.` : `${l.fidelidad.distintos} de ${l.fidelidad.elementos} elementos quedaron distintos a tu plantilla: revísala antes de publicar.`}
+        </p>
+      ) : null}
       <Equipo agentes={l.agentes} />
       {l.analisis ? <Analisis a={l.analisis} /> : null}
       {!l.analisis && l.analisisError && !ocupado ? <p className="ld-ayuda"><CircleAlert size={13} aria-hidden="true" /> {l.analisisError}</p> : null}
@@ -252,6 +259,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
           <Boton variante="secundario" tamano="chico" icono={Download} href={`/api/landings/${l.id}/descargar`}>Descargar (.zip)</Boton>
           <Boton variante="secundario" tamano="chico" icono={ShoppingBag} onClick={() => setSubiendo(!subiendo)}>Subir a Shopify</Boton>
           <Boton variante="secundario" tamano="chico" icono={ScanSearch} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/analizar`, { metodo: 'POST', cuerpo: {} }), 'Analizándola')}>{l.analisis ? 'Analizar otra vez' : 'Analizar'}</Boton>
+          <Boton variante="fantasma" tamano="chico" icono={BookmarkPlus} onClick={() => accion(() => pedirNuevo('/api/landings/plantillas/desde-landing', { metodo: 'POST', cuerpo: { landingId: l.id } }), 'Guardada en tus plantillas (Landings › Con mi plantilla)')}>Guardar como plantilla</Boton>
           <Boton variante="fantasma" tamano="chico" icono={Gauge} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/medir`, { metodo: 'POST' }))}>Medir otra vez</Boton>
           <Boton variante="fantasma" tamano="chico" icono={Trash2} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}`, { metodo: 'DELETE' }), 'Borrada')}>Borrar</Boton>
         </div>
@@ -364,8 +372,9 @@ export default function Landings({ consulta }) {
         <div className="ld-segmento" role="group" aria-label="Clonar o crear">
           <button type="button" className={forma === 'clonar' ? 'activo' : ''} aria-pressed={forma === 'clonar'} onClick={() => setForma('clonar')}>Clonar una landing</button>
           <button type="button" className={forma === 'crear' ? 'activo' : ''} aria-pressed={forma === 'crear'} onClick={() => setForma('crear')}>Crear con el equipo</button>
+          <button type="button" className={forma === 'plantilla' ? 'activo' : ''} aria-pressed={forma === 'plantilla'} onClick={() => setForma('plantilla')}>Con mi plantilla</button>
         </div>
-        {forma === 'crear' ? (
+        {forma === 'plantilla' ? <ConMiPlantilla productos={productos} /> : forma === 'crear' ? (
           <>
             <label className="ld-grupo">
               <span className="ld-grupo__etiqueta">Tu producto</span>

@@ -15,6 +15,15 @@ export default function rutasEmbudo(app) {
   app.post('/api/embudos/:id/presupuesto', soloDesdeLaApp, json, r((req) => embudo.presupuestar(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/titulos', soloDesdeLaApp, json, r((req) => embudo.regenerarTitulos(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/generar', soloDesdeLaApp, json, r((req) => embudo.generar(req.params.id, req.body || {})));
+  // la conversación de venta por WhatsApp: escribirla (toda o una etapa), editarla y exportarla
+  app.post('/api/embudos/:id/conversacion', soloDesdeLaApp, json, r((req) => embudo.escribirConversacion(req.params.id, req.body || {})));
+  app.put('/api/embudos/:id/conversacion', soloDesdeLaApp, express.json({ limit: '256kb' }), r((req) => embudo.editarConversacion(req.params.id, req.body || {})));
+  app.get('/api/embudos/:id/conversacion/exportar', (req, res) => {
+    try {
+      const x = embudo.exportarConversacion(req.params.id, String(req.query.formato || 'txt'));
+      res.set('Cache-Control', 'no-store').type(x.tipo).attachment(x.nombre).send(x.cuerpo);
+    } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude exportar la conversación.' }); }
+  });
   app.get('/api/embudos/:id/imagenes/:job/:seccion', (req, res) => {
     try {
       const f = embudo.imagen(req.params.id, req.params.job, req.params.seccion);
