@@ -24,11 +24,13 @@ export default function rutasEmbudo(app) {
       const f = embudo.imagenLanding(req.params.id, req.params.archivo);
       res.set('Cache-Control', 'private, max-age=31536000, immutable');
       if (req.query.descargar === '1') res.download(f, req.query.nombre && /^[\w.-]{1,60}$/.test(String(req.query.nombre)) ? String(req.query.nombre) : req.params.archivo); else res.sendFile(f);
-    } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude abrir la imagen.' }); }
+    } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude abrir el archivo.' }); }
   });
   // la conversación de venta por WhatsApp: escribirla (toda o una etapa), editarla y exportarla
   app.post('/api/embudos/:id/conversacion', soloDesdeLaApp, json, r((req) => embudo.escribirConversacion(req.params.id, req.body || {})));
   app.put('/api/embudos/:id/conversacion', soloDesdeLaApp, express.json({ limit: '256kb' }), r((req) => embudo.editarConversacion(req.params.id, req.body || {})));
+  // (2026-12-01d) repartir en la conversación las fotos y videos de la landing (sin costo)
+  app.post('/api/embudos/:id/conversacion/medios', soloDesdeLaApp, json, r((req) => embudo.colocarMediosConversacion(req.params.id, req.body || {})));
   app.get('/api/embudos/:id/conversacion/exportar', (req, res) => {
     try {
       const x = embudo.exportarConversacion(req.params.id, String(req.query.formato || 'txt'));
