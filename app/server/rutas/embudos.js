@@ -15,6 +15,17 @@ export default function rutasEmbudo(app) {
   app.post('/api/embudos/:id/presupuesto', soloDesdeLaApp, json, r((req) => embudo.presupuestar(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/titulos', soloDesdeLaApp, json, r((req) => embudo.regenerarTitulos(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/generar', soloDesdeLaApp, json, r((req) => embudo.generar(req.params.id, req.body || {})));
+  // (2026-12-01a) el carrusel de la landing del producto, sin generar ni pagar
+  app.get('/api/embudos/:id/landings', r((req) => embudo.landingsDisponibles(req.params.id)));
+  app.post('/api/embudos/:id/landing', soloDesdeLaApp, json, r((req) => embudo.usarLanding(req.params.id, req.body || {})));
+  app.post('/api/embudos/:id/imagen-landing', soloDesdeLaApp, json, r((req) => embudo.usarImagenLanding(req.params.id, req.body || {})));
+  app.get('/api/embudos/:id/landing/:archivo', (req, res) => {
+    try {
+      const f = embudo.imagenLanding(req.params.id, req.params.archivo);
+      res.set('Cache-Control', 'private, max-age=31536000, immutable');
+      if (req.query.descargar === '1') res.download(f, req.query.nombre && /^[\w.-]{1,60}$/.test(String(req.query.nombre)) ? String(req.query.nombre) : req.params.archivo); else res.sendFile(f);
+    } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude abrir la imagen.' }); }
+  });
   app.get('/api/embudos/:id/imagenes/:job/:seccion', (req, res) => {
     try {
       const f = embudo.imagen(req.params.id, req.params.job, req.params.seccion);

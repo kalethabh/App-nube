@@ -207,6 +207,7 @@ async function crearConElEquipo(id) {
     await medir(id);
     guardar(id, { estado: 'lista' });
     avanzar(id, 'Lista.');
+    await carruselAlEmbudo(id);
     const completa=leer(id);if(!(completa.creada?.faltantes?.length || completa.adaptada?.faltantes?.length))notificarLandingLista(completa);
   } catch (e) {
     console.error('[landings]', id, e);
@@ -238,12 +239,28 @@ async function trabajar(id) {
     await medir(id);
     guardar(id, { estado: 'lista' });
     avanzar(id, 'Lista.');
+    await carruselAlEmbudo(id);
     const completa=leer(id);if(!(completa.creada?.faltantes?.length || completa.adaptada?.faltantes?.length))notificarLandingLista(completa);
   } catch (e) {
     console.error('[landings]', id, e);
     guardar(id, { estado: 'error', error: e?.publico || e?.message || 'No se pudo clonar.' });
   } finally {
     enCurso.delete(id);
+  }
+}
+
+// (2026-12-01a) al terminar: el carrusel queda anotado (carrusel.json) y llega a los embudos del producto sin carrusel
+async function carruselAlEmbudo(id) {
+  try {
+    const { guardarCarrusel } = await import('./carrusel.js');
+    const imagenes = guardarCarrusel(carpetaDe(id));
+    const l = leer(id);
+    if (!imagenes.length || !l.productoId) return;
+    const { landingTerminada } = await import('../embudo/index.js');
+    const n = await landingTerminada(id, l.productoId);
+    if (n) avanzar(id, `Las ${imagenes.length} imágenes del carrusel ya están en ${n === 1 ? 'el Embudo' : `${n} embudos`} de este producto (sin costo).`);
+  } catch (e) {
+    console.error('[landings] carrusel', id, e?.message);
   }
 }
 
