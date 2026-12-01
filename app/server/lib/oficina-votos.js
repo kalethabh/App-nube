@@ -65,10 +65,13 @@ export async function votar({ lote, pieza, voto, motivo = '' } = {}) {
   return nuevo;
 }
 
+// (las de este producto primero; después las demás: lo que funciona en la estructura vale entre productos). Cada grupo,
+// de la más nueva a la más vieja. (2026-12-01a) Antes se invertía la lista ya juntada y las de OTROS productos quedaban
+// arriba: con el tope de 8 (o 5) las referencias propias se cortaban justo cuando más votos había.
 const deEste = (productoId) => {
   const vs = leer().votos;
-  // (las de este producto primero; después las demás: lo que funciona en la estructura vale entre productos)
-  return [...vs.filter((x) => x.productoId === productoId), ...vs.filter((x) => x.productoId !== productoId)].reverse();
+  const nuevasPrimero = (xs) => [...xs].reverse();
+  return [...nuevasPrimero(vs.filter((x) => x.productoId === productoId)), ...nuevasPrimero(vs.filter((x) => x.productoId !== productoId))];
 };
 
 export function leccionesParaLaCoordinadora(productoId = null) {
@@ -83,6 +86,8 @@ ${bien.map(linea).join('\n') || '- (ninguna todavía)'}
 🔴 NO QUIERE OTRA VEZ:
 ${mal.map(linea).join('\n') || '- (ninguna todavía)'}`;
 }
+
+export const _paraPruebas = { deEste };
 
 export function leccionesParaElModelo(productoId = null) {
   const vs = deEste(productoId);

@@ -19,10 +19,50 @@ check('El estado sale de su trabajo: «te necesita» manda sobre «trabajando»'
 check('El resumen cuenta lo mismo que los agentes', d.resumen.trabajando === d.agentes.filter((a) => a.estado === 'trabajando').length && typeof d.resumen.aprendizajes === 'number', d.resumen);
 check('Cada agente trae si se ve como mujer u hombre (por defecto: Valentina, Lucía, Camila y Sofía mujer)', d.agentes.every((a) => ['mujer', 'hombre'].includes(a.genero)) && d.agentes.find((a) => a.id === 'guion').genero === 'hombre' || Boolean(d.configurada), d.agentes.map((a) => [a.id, a.genero]));
 const lugares = d.zonas.map((z) => z.lugar);
-check('Las salas traen su lugar (sin repetir), las 3 de «Próximamente» y los tipos para crear', d.zonas.length >= 8 && new Set(lugares).size === lugares.length && lugares.every((n) => n >= 0 && n < LUGARES) && d.zonas.filter((z) => z.pronto).length === 3 && d.tipos?.creativos && Array.isArray(d.ias), d.zonas);
+check('Las salas traen su lugar (sin repetir), las 2 de «Próximamente» (Landings ya no) y los tipos para crear', d.zonas.length >= 8 && new Set(lugares).size === lugares.length && lugares.every((n) => n >= 0 && n < LUGARES) && d.zonas.filter((z) => z.pronto).map((z) => z.id).sort().join() === 'analisis,whatsapp' && d.tipos?.creativos && Array.isArray(d.ias), d.zonas.filter((z) => z.pronto));
 check('Cada agente está en un departamento de la planta, con su estación y su aviso de IA caída (o null)', d.agentes.every((a) => d.zonas.some((z) => z.id === a.dep) && (a.dep === 'coordinacion' || a.estacion) && 'caida' in a && a.enEstacion), d.agentes.filter((a) => !d.zonas.some((z) => z.id === a.dep)).map((a) => a.id));
 check('Las cadenas de producción: seis departamentos y cada estación con su agente', d.produccion.departamentos.length === 6 && d.produccion.departamentos.every((dep) => dep.estaciones.every((e) => d.agentes.some((a) => a.id === e.agente))));
-check('Los departamentos en construcción tienen a sus agentes quietos («pronto»)', d.agentes.filter((a) => ['landing', 'whatsapp', 'analisis'].includes(a.dep)).every((a) => a.enEstacion === 'pronto'));
+check('Los departamentos en construcción tienen a sus agentes quietos («pronto»)', d.agentes.filter((a) => ['whatsapp', 'analisis'].includes(a.dep)).every((a) => a.enEstacion === 'pronto'));
+check('Los agentes de Landings ya no dicen «Próximamente» ni están quietos', d.agentes.filter((a) => a.dep === 'landing').every((a) => a.enEstacion !== 'pronto' && !/próximamente/i.test(a.hace || '')) && !d.produccion.departamentos.find((x) => x.id === 'landing').pronto, d.agentes.filter((a) => a.dep === 'landing').map((a) => [a.id, a.enEstacion, a.hace]));
+{
+  // (2026-12-01a) una landing pasa por su cadena según su estado y su progreso
+  const { _paraPruebas: pp, estacionDeLanding } = await import('../server/lib/oficina-produccion.js');
+  const t1 = pp.trabajoDeLanding({ id: 'l1', modo: 'adaptar', estado: 'trabajando', progreso: ['Leyendo la página…', 'Cambió 12 textos.', 'Imagen 1 de 3 lista.'], imagenesEstado: [{ estado: 'error' }] });
+  check('Landing adaptándose: diseño trabajando, lo anterior hecho y la imagen que faltó como corrección', t1.actual === 'l-diseno' && t1.estaciones['l-diseno'] === 'trabajando' && t1.estaciones['l-copy'] === 'hecho' && t1.estaciones['l-desarrollo'] === 'pendiente' && t1.correcciones['l-diseno'] === 1 && t1.estado === 'activo', t1);
+  const t2 = pp.trabajoDeLanding({ id: 'l2', modo: 'tal-cual', estado: 'midiendo', progreso: [], analizar: false });
+  check('Copia tal cual midiendo: pruebas revisando y sin pasar por textos ni imágenes', t2.estaciones['l-pruebas'] === 'revisando' && t2.estaciones['l-desarrollo'] === 'hecho' && t2.estaciones['l-copy'] === 'pendiente' && t2.estaciones['l-diseno'] === 'pendiente', t2);
+  const t3 = pp.trabajoDeLanding({ id: 'l3', modo: 'crear', estado: 'error', error: 'Sin saldo', progreso: ['Cambió 5 textos.'] });
+  check('Landing con error: la estación donde se frenó en rojo con su mensaje', t3.estado === 'error' && t3.estaciones['l-copy'] === 'error' && t3.error.mensaje === 'Sin saldo', t3);
+  const t4 = pp.trabajoDeLanding({ id: 'l4', modo: 'adaptar', estado: 'lista', progreso: ['Lista.'] });
+  check('Landing lista: toda la cadena hecha y el enlace a su proyecto', t4.estado === 'listo' && Object.values(t4.estaciones).every((v) => v === 'hecho') && t4.href === '#/landings?proyecto=l4', t4);
+  check('Sin progreso: la copia empieza armando y las demás leyendo el producto', estacionDeLanding({ modo: 'tal-cual' }) === 'l-desarrollo' && estacionDeLanding({ modo: 'crear' }) === 'l-investigacion' && estacionDeLanding({ estado: 'analizando' }) === 'l-conversion');
+}
+{
+  // (2026-12-01a) los votos del semáforo: las referencias del MISMO producto van arriba, cada grupo de la más nueva a la más vieja
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'votos-'));
+  const { TEMP } = await import('../server/lib/rutas.js');
+  const archivo = path.join(TEMP, '_oficina', 'votos-imagenes.json');
+  const antes = fs.existsSync(archivo) ? fs.readFileSync(archivo) : null;
+  fs.mkdirSync(path.dirname(archivo), { recursive: true });
+  const votos = [
+    { id: 'a', productoId: 'otro', voto: 'bien', titular: 'Otro viejo' },
+    { id: 'b', productoId: 'mio', voto: 'bien', titular: 'Mío viejo' },
+    { id: 'c', productoId: 'otro', voto: 'bien', titular: 'Otro nuevo' },
+    { id: 'd', productoId: 'mio', voto: 'bien', titular: 'Mío nuevo' },
+  ];
+  fs.writeFileSync(archivo, JSON.stringify({ votos }));
+  try {
+    const { _paraPruebas: pv, leccionesParaElModelo } = await import('../server/lib/oficina-votos.js');
+    const orden = pv.deEste('mio').map((x) => x.id).join('');
+    check('Votos: primero los de este producto (nuevo → viejo), después los de otros', orden === 'dbca', orden);
+    const texto = leccionesParaElModelo('mio');
+    check('Las lecciones para el modelo nombran primero los titulares propios', texto.indexOf('Mío nuevo') > -1 && texto.indexOf('Mío nuevo') < texto.indexOf('Otro nuevo'), texto);
+  } finally {
+    if (antes) fs.writeFileSync(archivo, antes);
+    else fs.rmSync(archivo, { force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
 // (2026-11-28a) la oficina usa el diseño de la app: sin el lima de la marca vieja en sus archivos de pantalla
 {
   const carpeta = new URL('../src/pantallas/oficina/', import.meta.url);

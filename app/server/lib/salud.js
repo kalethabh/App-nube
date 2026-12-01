@@ -220,7 +220,8 @@ export function modelosDeKie() {
   const ahora = Date.now();
   for (const p of piezasDeKie()) {
     const nombre = p.modelo === 'suno' ? 'Suno (música)' : nombreDeModelo(p.modelo) || p.modelo;
-    const g = porNombre.get(nombre) || { nombre, total: 0, hoy: 0, recientes: 0, conReintento: 0, ultima: 0, ultimaConReintento: false };
+    const g = porNombre.get(nombre) || { nombre, ids: new Set(), total: 0, hoy: 0, recientes: 0, conReintento: 0, ultima: 0, ultimaConReintento: false };
+    g.ids.add(p.modelo);
     g.total++;
     if (ahora - p.cuando <= DIA) g.hoy++;
     if (ahora - p.cuando <= RECIENTE) {
@@ -241,6 +242,7 @@ export function modelosDeKie() {
       const mal = g.recientes >= 2 && g.conReintento / g.recientes >= 0.5 && g.ultimaConReintento;
       return {
         nombre: g.nombre,
+        ids: [...g.ids], // (2026-12-01a) los ids de kie, para que el Estado de la IA proponga otro modelo
         piezas: g.total,
         estado: mal ? 'degradado' : 'operativo',
         detalle: mal ? `${g.conReintento} de ${g.recientes} piezas en las últimas 2 horas necesitaron reintentos` : g.hoy ? `${g.hoy} ${g.hoy === 1 ? 'pieza' : 'piezas'} hoy` : `Última vez: hace ${dias(g)} ${dias(g) === 1 ? 'día' : 'días'}`,
