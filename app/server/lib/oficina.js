@@ -94,7 +94,7 @@ const FIJAS = [
   { id: 'video', tipo: 'video', lugar: 0, dep: true },
   { id: 'imagen', tipo: 'imagen', lugar: 1, dep: true },
   { id: 'investigacion', tipo: 'investigacion', lugar: 2, dep: true },
-  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, href: '#/landings' }, // (2026-12-01d) ya no «pronto»: tiene sus landings
+  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, href: '#/landings' }, // (2026-12-01f) ya no «pronto»: tiene sus landings
   { id: 'whatsapp', tipo: 'whatsapp', lugar: 4, dep: true, href: '#/embudo-whatsapp' },
   { id: 'analisis', tipo: 'analisis', lugar: 5, dep: true, pronto: true, href: '#/sep' },
   { id: 'coordinacion', tipo: 'coordinacion', lugar: 6, dep: true },

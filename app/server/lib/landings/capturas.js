@@ -7,10 +7,11 @@ import { RAIZ, PUERTO } from '../rutas.js';
 import { rutaDelNavegador,AGENTE } from './navegador.js';
 const cargar=createRequire(path.join(RAIZ,'remotion','package.json'));
 let cola=Promise.resolve();
-export function capturarSecciones({id,carpeta,url=`http://127.0.0.1:${PUERTO}/landing/${encodeURIComponent(id)}/index.html`}) {
- const promesa=cola.then(()=>capturar({id,carpeta,url}));cola=promesa.catch(()=>{});return promesa;
+// (2026-12-01) conScripts: una plantilla propia que se dibuja con su JavaScript (sus pedidos siguen limitados a su carpeta)
+export function capturarSecciones({id,carpeta,url=`http://127.0.0.1:${PUERTO}/landing/${encodeURIComponent(id)}/index.html`,conScripts=false}) {
+ const promesa=cola.then(()=>capturar({id,carpeta,url,conScripts}));cola=promesa.catch(()=>{});return promesa;
 }
-async function capturar({id,carpeta,url}) {
+async function capturar({id,carpeta,url,conScripts=false}) {
  const bin=rutaDelNavegador();if(!bin)return {capturas:[],error:'No encontré el navegador para las capturas.'};
  let browser,plazo;const version='v-'+crypto.randomBytes(6).toString('hex'), dir=path.join(carpeta,'analisis-capturas',version);
  try {
@@ -20,7 +21,7 @@ async function capturar({id,carpeta,url}) {
   const page=await browser.newPage({context:()=>null,logLevel:'error',indent:false,pageIndex:0,onBrowserLog:()=>{},onLog:()=>{}});
   await page.setViewport({width:412,height:915,deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const client=page._client(),permitida=new URL(url),prefijo=permitida.pathname.slice(0,permitida.pathname.lastIndexOf('/')+1);
-  await client.send('Emulation.setScriptExecutionDisabled',{value:true});
+  await client.send('Emulation.setScriptExecutionDisabled',{value:!conScripts});
   client.on('Fetch.requestPaused',async e=>{try{const u=new URL(e.request.url);if(e.request.method==='GET' && (u.protocol==='data:' || (u.origin===permitida.origin && u.pathname.startsWith(prefijo))))await client.send('Fetch.continueRequest',{requestId:e.requestId});else await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{try{await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{}}});
   await client.send('Fetch.enable',{patterns:[{urlPattern:'*',requestStage:'Request'}]});
   await page.goto({url,timeout:30000,options:{waitUntil:'load'}});

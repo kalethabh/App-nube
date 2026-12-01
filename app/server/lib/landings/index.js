@@ -31,7 +31,7 @@ import { TEMP, RAIZ } from '../rutas.js';
 import { leerJSON } from '../archivos.js';
 import { escribirJSON, ErrorApp, leerFicha, listarProductos, rutaFoto } from '../productos.js';
 import { modoPrueba } from '../procesos.js';
-import { clonarLanding } from './clonar.js';
+import { clonarLanding, medidas } from './clonar.js';
 import { puntaje } from './medir.js';
 import { motorElegido } from '../motor-ia.js';
 import { limpiarPrecios, limpiarResenas, conInter, ANTI_EFECTOS, cop } from './plantilla.js';
@@ -200,9 +200,11 @@ export async function crearConPlantilla({ plantillaId, productoId, prompt = '', 
   const carpeta = carpetaDe(id);
   const desde = carpetaPlantilla(pl.id);
   fs.mkdirSync(carpeta, { recursive: true });
+  // (2026-12-01) TODOS sus archivos (CSS, scripts, su archivo de datos, imágenes), menos los de la app
+  const { INTERNOS } = await import('./mis-plantillas.js');
+  for (const e of fs.readdirSync(desde)) if (!INTERNOS.has(e)) fs.cpSync(path.join(desde, e), path.join(carpeta, e), { recursive: true });
   fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'index.html'));
   fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'original.html'));
-  if (fs.existsSync(path.join(desde, 'assets'))) fs.cpSync(path.join(desde, 'assets'), path.join(carpeta, 'assets'), { recursive: true });
   guardar(id, { id, url: null, modo: 'plantilla', plantillaPropia: { id: pl.id, nombre: pl.nombre, aprendida: Boolean(pl.analisis) }, motor, prompt: String(prompt || '').trim().slice(0, 4000), precios: listos, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
   trabajarConPlantilla(id);
   return leer(id);
@@ -389,14 +391,15 @@ async function analizar(id) {
  * (mis-plantillas.js). `url` es donde se ve la copia local (para las capturas); `aprender` suma al JSON lo que la
  * plantilla enseña para reutilizarlo (fórmulas de cada texto, estilo y estrategias). -> { analisis, crudo, capturas, visual }
  */
-export async function analizarPagina({ carpeta, id, url = undefined, motor = 'claude', avanzar: avisar = () => {}, origen = '', aprender = '' }) {
+export async function analizarPagina({ carpeta, id, url = undefined, motor = 'claude', avanzar: avisar = () => {}, origen = '', aprender = '', textosExtra = [], conScripts = false }) {
   const html = fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8');
   const raiz = parse(html, { comment: false, blockTextElements: { script: true, noscript: true, style: true, pre: true, textarea: true } });
-  const textos = textosDe(raiz).map((t) => t.texto);
+  // (2026-12-01) y los que dibuja su JavaScript desde su archivo de datos (plantillas propias)
+  const textos = [...textosDe(raiz).map((t) => t.texto), ...textosExtra];
   const imgs = raiz.querySelectorAll('img').filter((i) => i.getAttribute('src'));
   const rel = (f) => path.relative(RAIZ, path.join(carpeta, f)).replace(/\\/g, '/');
   avisar('Preparando capturas reales de las secciones…');
-  const visual = await capturarSecciones({ id, carpeta, ...(url ? { url } : {}) });
+  const visual = await capturarSecciones({ id, carpeta, conScripts, ...(url ? { url } : {}) });
   const salida = path.join(carpeta, 'analisis.json');
   fs.rmSync(salida, { force: true });
   avisar(`${motor === 'codex' ? 'Codex' : 'Claude Code'} está analizando la ${aprender ? 'plantilla' : 'landing'}…`);
@@ -503,7 +506,22 @@ async function adaptar(id) {
   const raiz = parse(html, { comment: Boolean(propia), blockTextElements: { script: true, noscript: true, style: true, pre: true, textarea: true } });
   const textos = textosDe(raiz);
   const imgs = raiz.querySelectorAll('img').filter((i) => i.getAttribute('src'));
-  escribirJSON(path.join(carpeta, 'textos.json'), textos.map((t, k) => ({ id: k, texto: t.texto })));
+  // (2026-12-01) una plantilla que se dibuja con JavaScript: los textos, precios e imágenes de sus archivos de datos
+  const datosJs = propia ? (await import('./mis-plantillas.js')).archivosDeDatos(carpeta, html) : [];
+  const campoDe = (antes) => (/([A-Za-z_$][\w$]*)\s*:\s*\[?\s*\{?\s*$/.exec(antes || '') || [])[1] || '';
+  // solo los archivos de DATOS se reescriben: en los de código (storefront.js) también hay textos, pero son de la interfaz
+  // (departamentos, «Subtotal», trozos que se arman con variables) y cambiarlos podría romper la página (probado con SCION)
+  const textosJs = datosJs.flatMap((d, a) => (d.tipo === 'datos' ? d.textos : []).map((t) => ({ ...t, archivo: a })));
+  const preciosJs = datosJs.flatMap((d, a) => (d.tipo === 'datos' ? d.precios : []).map((t) => ({ ...t, archivo: a })));
+  const baseImg = (v) => String(v).trim().split(/[?#]/)[0].replace(/[-_](thumb|small|sm|mini|min|chica)(?=\.\w+$)/i, '');
+  const imgsJs = [];
+  for (const [a, d] of datosJs.entries()) for (const im of d.imagenes) {
+    const g = imgsJs.find((x) => x.base === baseImg(im.valor));
+    if (g) g.literales.push({ ...im, archivo: a });
+    else imgsJs.push({ base: baseImg(im.valor), src: String(im.valor).trim(), contexto: `${campoDe(im.antes)} ${im.antes.replace(/\s+/g, ' ')}`.trim(), literales: [{ ...im, archivo: a }] });
+  }
+  const cambiosJs = datosJs.map(() => []);
+  escribirJSON(path.join(carpeta, 'textos.json'), [...textos.map((t, k) => ({ id: k, texto: t.texto })), ...textosJs.map((t, k) => ({ id: `d${k}`, texto: t.valor, archivo: datosJs[t.archivo].archivo }))]);
   const ficha = l.productoId ? leerFicha(l.productoId) || {} : null;
   const prod = l.productoId ? listarProductos().find((p) => p.id === l.productoId) : null;
   let investigacion = '';
@@ -528,11 +546,14 @@ async function adaptar(id) {
   avanzar(id, `${l.motor === 'codex' ? 'Codex' : 'Claude Code'} está ${prod ? `reescribiendo los textos para ${prod.nombre}` : 'aplicando lo que pediste'}…`);
   const { lanzarSesion, prohibidasComunes } = await import('../motor-ia.js');
   const lista = textos.map((t, k) => `${k}\t${t.texto.slice(0, 400)}`).join('\n');
-  const inventario=imgs.map(i=>{const seccion=i.closest('[data-seccion],section,article')?.textContent?.replace(/\s+/g,' ').slice(0,500) || '';const dato={src:i.getAttribute('src'),alt:i.getAttribute('alt') || '',seccion};return {...dato,tipo:tipoImagen(dato)};});
+  const inventario=[...imgs.map(i=>{const seccion=i.closest('[data-seccion],section,article')?.textContent?.replace(/\s+/g,' ').slice(0,500) || '';const dato={src:i.getAttribute('src'),alt:i.getAttribute('alt') || '',seccion,w:i.getAttribute('width'),h:i.getAttribute('height')};return {...dato,tipo:tipoImagen(dato)};}),
+    ...imgsJs.map(x=>{const dato={src:x.src,alt:'(archivo de datos)',seccion:x.contexto.slice(0,300)};const f=path.resolve(carpeta,x.src.replace(/^\/+/,''));let m=null;try{if(f.startsWith(carpeta+path.sep) && fs.existsSync(f))m=medidas(fs.readFileSync(f));}catch{}return {...dato,tipo:tipoImagen(dato),w:m?.w,h:m?.h,js:x};})];
   const lecturas=[...new Set(inventario.map(i=>{const f=path.resolve(carpeta,i.src.split('?')[0]);return f.startsWith(carpeta+path.sep) && fs.existsSync(f) && /\.(png|jpg|jpeg|webp)$/i.test(f)?f:null;}).filter(Boolean))];
   const publico=publicoVisual({estrategia:{avatar:investigacion.slice(0,2600)},ficha,producto:prod?.nombre || '',pedido});
   const consulta=consultaDe(publico,ficha);
-  const listaImgs = inventario.map((i,k)=>`${k}\t${i.alt}\t${imgs[k].getAttribute('width') || '?'}x${imgs[k].getAttribute('height') || '?'}\t${i.tipo}\t${i.src}\t${i.seccion}`).join('\n');
+  const listaImgs = inventario.map((i,k)=>`${k}\t${i.alt}\t${i.w || '?'}x${i.h || '?'}\t${i.tipo}\t${i.src}\t${i.seccion}`).join('\n');
+  const listaJs = textosJs.length ? `\nTextos que la página dibuja con su JavaScript desde ${datosJs.filter((d) => d.tipo === 'datos').map((d) => `${d.archivo} (su archivo de datos)`).join(' y ')}. Son tan visibles como los de arriba (combos, reseñas, preguntas, pasos…). Índice d<n><TAB>[campo] texto:\n${textosJs.map((t, k) => `d${k}\t[${campoDe(t.antes)}] ${t.valor.slice(0, 400)}`).join('\n')}\n` : '';
+  const listaPrecios = preciosJs.length ? `\nPrecios de su archivo de datos (índice p<n><TAB>[campo] valor actual):\n${preciosJs.map((t, k) => `p${k}\t[${t.campo}] ${t.valor}`).join('\n')}\n` : '';
   const prompt = `TAREA: landing adaptada. Te ejecuta la app Kads Studio, sin chat ni terminal: solo escribes dos archivos con Write.
 
 ${propia ? `El usuario dio una PLANTILLA propia y quiere su landing EXACTAMENTE con ese diseño${prod ? ' para SU producto' : ''}: misma estructura, mismo orden, mismo número de textos y el mismo papel de cada texto. Tú reescribes los TEXTOS siguiendo la fórmula, el largo y el estilo de cada uno en la plantilla (abajo está lo que la app aprendió de ella); el HTML no se toca.` : `El usuario clonó una landing de referencia y quiere la MISMA landing (misma estructura, mismo diseño, mismo orden y mismo tono de venta)${prod ? ' para SU producto' : ''}${pedido ? ', con los cambios que pide' : ''}. Tú reescribes los TEXTOS; el diseño no se toca.`}
@@ -541,11 +562,11 @@ ${prod ? `Su producto: ${prod.nombre}\nFicha: ${JSON.stringify(ficha).slice(0, 6
 ${investigacion ? `Su investigación de mercado (úsala para el ángulo, los dolores y las palabras del cliente):\n${investigacion.slice(0, 12000)}\n` : ''}${precios ? `${precios}\n` : ''}${aprendido ? `\n${aprendido.slice(0, 9000)}\n` : ''}
 Los textos de la landing, uno por línea (índice<TAB>texto):
 ${lista}
-
+${listaJs}${listaPrecios}
 Las imágenes de la landing (índice<TAB>alt<TAB>tamaño):
 ${listaImgs}
 
-1. Escribe ${rel('nuevos-textos.json')} con { "<índice>": "<texto nuevo>" } solo para los textos que deben cambiar${prod ? ' (el nombre del producto o la marca, beneficios, ingredientes, preguntas frecuentes, reseñas, garantías…)' : ' según el pedido'} ({} si ninguno). Conserva el largo aproximado de cada texto (el diseño depende de eso), el idioma y el estilo. Precios y ofertas: déjalos como están salvo que la ficha diga otros. NUNCA inventes datos médicos, cifras, estudios ni testimonios que no estén en la ficha, la investigación o el pedido: si un texto de la original afirma algo que no puedes respaldar para este producto, reescríbelo de forma general y verdadera.
+1. Escribe ${rel('nuevos-textos.json')} con { "<índice>": "<texto nuevo>" }${textosJs.length ? ' (también los "d<n>" del JavaScript' + (preciosJs.length ? ', y los "p<n>" de precios con el número nuevo en pesos, sin puntos, solo si el dueño dio precios' : '') + ')' : ''} solo para los textos que deben cambiar${prod ? ' (el nombre del producto o la marca, beneficios, ingredientes, preguntas frecuentes, reseñas, garantías…)' : ' según el pedido'} ({} si ninguno). Conserva el largo aproximado de cada texto (el diseño depende de eso), el idioma y el estilo. Precios y ofertas: déjalos como están salvo que la ficha diga otros. NUNCA inventes datos médicos, cifras, estudios ni testimonios que no estén en la ficha, la investigación o el pedido: si un texto de la original afirma algo que no puedes respaldar para este producto, reescríbelo de forma general y verdadera.
 2. Escribe ${rel('nuevas-imagenes.json')} con [{ "id": <índice de la imagen>, "tipo": "producto | persona | consulta | resena", "prompt": "<imagen nueva en inglés, acorde al mensaje de su sección y al público de este producto>", "aspecto": "1:1" | "4:5" | "9:16" | "16:9" }] para TODAS las imágenes donde se ve el producto, personas, profesionales, testimonios u opiniones. Sin límite artificial de ocho. Revisa también las fotos de perfil y los carruseles. ${prod ? 'Adapta todo el material humano al público de este producto; nunca conserves rostros de la marca de referencia.' : 'Si el pedido solo cambia textos, no cambies fotos que no pidió.'}
 Lee las imágenes locales para reconocer personas aunque no tengan alt descriptivo: ${lecturas.map(f=>path.relative(RAIZ,f).replace(/\\/g,'/')).join(', ')}.
 ${publico}
@@ -579,7 +600,24 @@ Tu respuesta final: solo LISTO.`;
     t.nodo.rawText = `${ini}${v.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}${fin}`;
     cambiados++;
   }
-  avanzar(id, `Cambió ${cambiados} textos.`);
+  // (2026-12-01) los del archivo de datos y sus precios, en su lugar exacto
+  let preciosCambiados = 0;
+  for (const [k, v] of Object.entries(nuevos)) {
+    const d = /^d(\d+)$/.exec(k);
+    const pr = /^p(\d+)$/.exec(k);
+    if (d && textosJs[Number(d[1])] && typeof v === 'string' && v.trim()) {
+      const t = textosJs[Number(d[1])];
+      cambiosJs[t.archivo].push({ inicio: t.inicio, fin: t.fin, comilla: t.comilla, valor: v.trim() });
+      cambiados++;
+    }
+    const n = pr ? Number(String(v).replace(/[^\d]/g, '')) : 0;
+    if (pr && preciosJs[Number(pr[1])] && Number.isInteger(n) && n >= 100 && n < 1e9) {
+      const t = preciosJs[Number(pr[1])];
+      cambiosJs[t.archivo].push({ inicio: t.inicio, fin: t.fin, comilla: null, valor: n });
+      preciosCambiados++;
+    }
+  }
+  avanzar(id, `Cambió ${cambiados} textos${preciosCambiados ? ` y ${preciosCambiados} precios` : ''}.`);
   // las imágenes nuevas (ChatGPT, con la foto del producto)
   const cubrir=Boolean(prod) || /imagen|foto|person|profesional|testimon|opini/i.test(pedido);
   const pedidas = planAdaptacion(leerJSON(path.join(carpeta,'nuevas-imagenes.json')),cubrir?inventario:inventario.map(i=>({...i,tipo:'producto'}))).map(p=>({...p,tipo:cubrir?p.tipo:inventario[p.id].tipo}));
@@ -593,27 +631,46 @@ Tu respuesta final: solo LISTO.`;
   // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
   const listo=modoPrueba()?null:await (await import('./imagen.js')).motorLandingListo();
   await procesarImagenes(pedidas,async(p)=>{
-    const img=imgs[p.id],destino=path.join(carpeta,'assets',`ia-${p.id}-${crypto.randomBytes(3).toString('hex')}.png`);
+    const img=imgs[p.id],js=inventario[p.id]?.js,destino=path.join(carpeta,'assets',`ia-${p.id}-${crypto.randomBytes(3).toString('hex')}.png`);
     actualizar(p.id,{estado:'generando'});
     try {
       const prompt=p.tipo==='consulta'?consulta.prompt:`${String(p.prompt).slice(0,3500)}\n\n${p.tipo==='persona' || p.tipo==='resena'?direccionPersona({publico,escena:inventario[p.id].seccion,indice:p.id}):`${publico}\n${REALISMO}`}\n\n${ANTI_EFECTOS}`;
       if(modoPrueba()){if(!foto)throw new Error('Falta foto de producto para el simulador.');fs.copyFileSync(foto,destino);}
       else {if(!listo?.listo)throw new Error(listo?.mensaje || 'Conecta ChatGPT en Ajustes para generar las imágenes.');await (await import('./imagen.js')).generarImagenLanding({prompt,referencias:p.tipo==='consulta'?[]:foto?[foto]:[],aspecto:['1:1','2:3','3:2','4:5','9:16','16:9'].includes(p.aspecto)?p.aspecto:'1:1',rutaDestino:destino});}
-      sustituirImagen(raiz,img,`assets/${path.basename(destino)}`,{nota:p.tipo==='consulta'?consulta.nota:p.tipo==='resena'?NOTA_RESENA_IA:''});
+      if(js)for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:`assets/${path.basename(destino)}`});
+      else sustituirImagen(raiz,img,`assets/${path.basename(destino)}`,{nota:p.tipo==='consulta'?consulta.nota:p.tipo==='resena'?NOTA_RESENA_IA:''});
       hechas++;actualizar(p.id,{estado:'lista'});avanzar(id,`Imagen ${hechas} de ${pedidas.length} lista.`);
     }catch(e){
       actualizar(p.id,{estado:'error',error:String(e.message).slice(0,180)});
-      if(['persona','consulta','resena'].includes(p.tipo))sustituirImagen(raiz,img,IMAGEN_PENDIENTE);
+      if(['persona','consulta','resena'].includes(p.tipo)){if(js){for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:IMAGEN_PENDIENTE});}else sustituirImagen(raiz,img,IMAGEN_PENDIENTE);}
       avanzar(id,`Falta la imagen ${p.id+1}: ${String(e.message).slice(0,120)}.`);
     }
   });
   escribirJSON(path.join(carpeta,'imagenes-estado.json'),estados);
+  // (2026-12-01) los archivos de datos: solo si siguen siendo JavaScript válido
+  const datos = { archivos: [], invalidos: [], precios: preciosCambiados };
+  if (datosJs.length) {
+    const { reemplazar, esValido } = await import('./textos-js.js');
+    for (const [a, d] of datosJs.entries()) {
+      if (!cambiosJs[a].length) continue;
+      const vistos = new Set();
+      const unicos = cambiosJs[a].filter((c) => !vistos.has(c.inicio) && vistos.add(c.inicio));
+      const nuevo = reemplazar(d.codigo, unicos);
+      if (esValido(nuevo)) {
+        fs.writeFileSync(path.join(carpeta, d.archivo), nuevo);
+        datos.archivos.push(d.archivo);
+      } else {
+        datos.invalidos.push(d.archivo);
+        avanzar(id, `No cambié ${d.archivo}: quedaba con un error de JavaScript. Revísalo antes de publicar.`);
+      }
+    }
+  }
   if (propia) fs.writeFileSync(path.join(carpeta, 'index.html'), raiz.toString()); // la plantilla tal cual: su letra, su doctype y sus comentarios
   else {
     conInter(raiz); // (2026-11-27d) «La tipografía siempre INTER», también en las adaptadas
     fs.writeFileSync(path.join(carpeta, 'index.html'), `<!doctype html>\n${raiz.querySelector('html')?.outerHTML || raiz.toString()}`);
   }
-  guardar(id, { adaptada: { textos: cambiados, imagenes: hechas, pedidas: pedidas.length, faltantes:estados.filter(s=>s.estado!=='lista').map(s=>s.id) } });
+  guardar(id, { adaptada: { textos: cambiados, imagenes: hechas, pedidas: pedidas.length, faltantes:estados.filter(s=>s.estado!=='lista').map(s=>s.id), ...(datosJs.length ? { datos } : {}) } });
 }
 
 export const _paraPruebas = { textosDe, DIR };
