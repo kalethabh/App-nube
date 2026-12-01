@@ -158,3 +158,34 @@
 .wa-objecion .wa-acciones button { color:var(--texto-3); border-color:var(--borde-2); }
 @media (max-width:640px) { .wa-etapa__cuerpo { padding:18px 16px; } .wa-chat { padding:14px 10px; } .wa-tarjeta dl { grid-template-columns:1fr; } }
 .em > .pestanas { max-width:100%; overflow-x:auto; }
+/* (2026-12-01d) landing → conversación: pasos, fotos y videos de la landing en los mensajes */
+.wa-pasos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px; margin:0; padding:0; list-style:none; }
+.wa-pasos li { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; padding:14px 16px; border:1px solid var(--borde-2); border-radius:8px; background:var(--superficie-2); min-width:0; }
+.wa-pasos li > div { flex:1; min-width:180px; }
+.wa-pasos p { margin:4px 0 0; font-size:13px; line-height:1.5; color:var(--texto-2); overflow-wrap:anywhere; }
+.wa-paso__num { display:inline-flex; align-items:center; justify-content:center; flex:none; width:26px; height:26px; border-radius:50%; background:var(--superficie-1); border:1px solid var(--borde-2); font-weight:800; font-size:13px; }
+.wa-paso--listo .wa-paso__num { background:#25d366; border-color:#25d366; color:#0b141a; }
+.wa-paso--actual { border-color:var(--acento-borde, var(--borde-2)) !important; background:var(--acento-suave) !important; }
+.wa-album { display:grid; gap:4px; margin-bottom:6px; width:min(260px,100%); }
+.wa-album--2, .wa-album--3 { grid-template-columns:1fr 1fr; }
+.wa-album--3 > :first-child { grid-column:1 / -1; }
+.wa-album--obj { grid-template-columns:repeat(2,minmax(0,120px)); width:auto; }
+.wa-album img, .wa-album video { display:block; width:100%; margin:0; border-radius:6px; aspect-ratio:1; object-fit:cover; background:#000; }
+.wa-album--1 img, .wa-album--1 video { aspect-ratio:auto; max-height:340px; object-fit:contain; }
+.wa-elegir { margin:12px 0 0; padding:0; border:0; min-width:0; }
+.wa-elegir legend { margin-bottom:8px; font-size:13px; color:var(--texto-2); }
+.wa-elegir__lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+.wa-elegir__lista button { display:flex; flex-direction:column; gap:4px; padding:4px; border:2px solid var(--borde-2); border-radius:6px; background:var(--superficie-2); color:var(--texto-2); font-size:11px; text-align:left; cursor:pointer; min-width:0; }
+.wa-elegir__lista button[aria-pressed="true"] { border-color:#25d366; color:var(--texto-1); }
+.wa-elegir__lista button:disabled { opacity:.4; cursor:default; }
+.wa-elegir__lista img, .wa-elegir__lista video { width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px; background:#000; }
+.wa-elegir__lista span { display:flex; align-items:center; gap:3px; overflow-wrap:anywhere; }
+.wa-recomendaciones { padding:16px 18px; border:1px solid var(--aviso); border-radius:8px; background:var(--superficie-1); }
+.wa-recomendaciones h3 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:15px; }
+.wa-recomendaciones ul { margin:0; padding-left:18px; font-size:13px; line-height:1.6; color:var(--texto-2); }
+.wa-medios__lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr)); gap:14px; margin:0; padding:0; list-style:none; }
+.wa-medios__lista li { display:flex; flex-direction:column; gap:4px; min-width:0; font-size:12px; color:var(--texto-2); }
+.wa-medios__lista img, .wa-medios__lista video { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; background:#000; }
+.wa-medios__lista strong { font-size:13px; color:var(--texto-1); }
+.wa-medios__libre img, .wa-medios__libre video { opacity:.7; }
+.wa-medios__bajar { display:inline-flex; align-items:center; gap:4px; color:var(--texto-3); font-size:11px; overflow-wrap:anywhere; }

@@ -309,15 +309,19 @@ async function trabajar(id) {
 }
 
 // (2026-12-01c) al terminar: el carrusel queda anotado (carrusel.json) y llega a los embudos del producto sin carrusel
+// (2026-12-01d) y con él TODAS las fotos y videos de la landing, que la conversación de WhatsApp reparte donde venden
 async function carruselAlEmbudo(id) {
   try {
     const { guardarCarrusel } = await import('./carrusel.js');
-    const imagenes = guardarCarrusel(carpetaDe(id));
+    const { mediosDeLanding } = await import('./medios.js');
+    guardarCarrusel(carpetaDe(id));
+    const medios = mediosDeLanding(carpetaDe(id));
     const l = leer(id);
-    if (!imagenes.length || !l.productoId) return;
+    if (!medios.length || !l.productoId) return;
     const { landingTerminada } = await import('../embudo/index.js');
     const n = await landingTerminada(id, l.productoId);
-    if (n) avanzar(id, `Las ${imagenes.length} imágenes del carrusel ya están en ${n === 1 ? 'el Embudo' : `${n} embudos`} de este producto (sin costo).`);
+    const fotos = medios.filter((m) => m.tipo === 'imagen').length, videos = medios.length - fotos;
+    if (n) avanzar(id, `${[fotos ? `${fotos} ${fotos === 1 ? 'foto' : 'fotos'}` : '', videos ? `${videos} ${videos === 1 ? 'video' : 'videos'}` : ''].filter(Boolean).join(' y ')} de esta landing ya están en ${n === 1 ? 'el Embudo de WhatsApp' : `${n} embudos`} de este producto, listos para su conversación (sin costo).`);
   } catch (e) {
     console.error('[landings] carrusel', id, e?.message);
   }

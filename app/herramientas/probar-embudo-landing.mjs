@@ -159,7 +159,8 @@ try {
   const { landingTerminada } = await import('../server/lib/embudo/index.js');
   const n = await landingTerminada(lid, productoId);
   antes = (await pedir(`/api/embudos/${antes.id}`)).data;
-  await check('Al terminar una landing, los embudos del producto sin carrusel lo reciben (y los que ya tienen no se tocan)', () => { assert.equal(n, 1); assert.equal(antes.landing?.id, lid); assert.equal(antes.landing.imagenes.length, 4); });
+  // (2026-12-01d) el que ya estaba vinculado a ESTA misma landing también se actualiza (por si se rehízo): 2 embudos
+  await check('Al terminar una landing, los embudos del producto sin landing (o con esa misma) la reciben', () => { assert.equal(n, 2); assert.equal(antes.landing?.id, lid); assert.equal(antes.landing.imagenes.length, 4); });
   r = await pedir(`/api/embudos/${antes.id}/landing`, { json: { version: antes.version, landingId: null } });
   await check('Se puede desvincular la landing y se borran las copias que nadie usa', () => { assert.equal(r.data.landing, null); const d = path.join(RAIZ, `temp/_embudo-${antes.id}/landing`); assert.deepEqual(fs.existsSync(d) ? fs.readdirSync(d) : [], []); });
 
