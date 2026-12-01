@@ -78,7 +78,8 @@ const envPropio = !fs.existsSync(ENV);
 if (envPropio) fs.writeFileSync(ENV, '# Lo escribió probar-plantillas-landing.mjs: claves falsas.\nKIE_API_KEY=simulada\nELEVENLABS_API_KEY=simulada\n');
 const env = { ...process.env };
 for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_OAUTH|KIE_|ELEVENLABS_|OPENAI_|CODEX_|LANDINGS_)/i.test(k)) delete env[k];
-Object.assign(env, { PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
+const PUERTO_TIENDA = PUERTO + 7;
+Object.assign(env, { ANUNCIOS_PLANTILLA_BASE_URL: `http://127.0.0.1:${PUERTO_TIENDA}/`, PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
 const log = fs.createWriteStream(path.join(TMP, 'app.log'));
 const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 app.stdout.pipe(log);
@@ -123,7 +124,7 @@ const tiendaLocal = http.createServer((req, res) => {
   if (/^\/carrusel\/.+\.png$/.test(u)) return res.writeHead(200, { 'Content-Type': 'image/png' }).end(PNG());
   res.writeHead(404).end();
 });
-await new Promise((ok) => tiendaLocal.listen(0, '127.0.0.1', ok));
+await new Promise((ok) => tiendaLocal.listen(PUERTO_TIENDA, '127.0.0.1', ok));
 const TIENDA_URL = `http://127.0.0.1:${tiendaLocal.address().port}/`;
 
 async function conDatos(prod) {
@@ -169,6 +170,50 @@ async function desdeLandingConDatos() {
   const html = fs.existsSync(path.join(dir, 'original.html')) ? fs.readFileSync(path.join(dir, 'original.html'), 'utf8') : '';
   check('(URL) «Guardar como plantilla» baja su archivo de datos y sus imágenes a la plantilla', r.st === 200 && fs.readFileSync(path.join(dir, 'tienda-data.js'), 'utf8') === DATOS && fs.existsSync(path.join(dir, 'carrusel', '01-formula.png')) && /src="tienda-data\.js"/.test(html) && r.datos?.piezas?.datos?.some((d) => d.archivo === 'tienda-data.js'), [r.st, r.datos?.piezas, r.datos?.avisos]);
   return r.datos?.id;
+}
+
+// (2026-12-01h) las dos formas del pedido: clonar tal cual PARA un producto, y crear desde cero sobre la base (SCION)
+const leerJs = (id) => { const f = path.join(RAIZ, 'temp', '_landings', id || 'x', 'tienda-data.js'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; };
+const jsValido = (js) => { try { new vm.Script(js); return Boolean(js); } catch { return false; } };
+async function clonarParaProducto(prod) {
+  let r = await pedir('/api/landings', { json: { url: TIENDA_URL, modo: 'clon-producto' } });
+  check('(Clonar para producto) Pide el producto', r.st === 400, r);
+  r = await pedir('/api/landings', { json: { url: TIENDA_URL, modo: 'clon-producto', productoId: prod, precios: { uno: '89900', dos: '152900', tres: '199900' } } });
+  const id = r.datos?.id;
+  if (id) creados.landings.push(id);
+  const l = await esperar(240, () => leerLanding(id), (d) => ['lista', 'error'].includes(d?.estado));
+  const js = leerJs(id);
+  check('(Clonar para producto) Queda lista, clonada tal cual y con estructura idéntica', l?.estado === 'lista' && l?.modo === 'plantilla' && l?.clonadaDe === TIENDA_URL && l?.fidelidad?.identica === true, [l?.estado, l?.error, l?.fidelidad, l?.progreso]);
+  check('(Clonar para producto) Reescribe su archivo de datos para el producto (sin romperlo)', jsValido(js) && /Sueño Profundo/.test(js) && !/MARCAORIGINAL/.test(js) && /price: 89900/.test(js), js.slice(0, 500));
+  const pls = (await pedir('/api/landings/plantillas')).datos?.plantillas || [];
+  const pl = pls.find((x) => x.id === l?.plantillaPropia?.id);
+  if (pl) creados.plantillas.push(pl.id);
+  check('(Clonar para producto) Aprende sus textos y queda también en «Con mi plantilla»', pl?.analisis?.formulas?.length > 0 && pl?.origen?.landingId === id && l?.analisis?.secciones?.length > 0, [pl?.estado, pl?.analisisError]);
+}
+
+async function crearDesdeCero(prod) {
+  let r = await pedir('/api/landings/plantilla-base');
+  check('(Desde cero) La base es la plantilla SCION (aquí, la tienda local)', r.st === 200 && r.datos?.url === TIENDA_URL && r.datos?.plantilla === null, r.datos);
+  r = await pedir('/api/landings/crear-desde-cero', { json: { productoId: prod } });
+  check('(Desde cero) Sin investigación de mercado no empieza', r.st === 409 && /investigación/.test(r.datos?.error || ''), r);
+  const pd = path.join(RAIZ, 'temp', '_productos', prod, 'investigacion');
+  fs.mkdirSync(pd, { recursive: true });
+  fs.writeFileSync(path.join(pd, 'investigacion.json'), JSON.stringify({ producto: 'Sueño Profundo', pais: 'Colombia', veredicto: { viable: 'si', texto: 'Prueba' }, alertas: ['Investigación sintética'] }));
+  const ids = [];
+  for (const k of [1, 2]) {
+    r = await pedir('/api/landings/crear-desde-cero', { json: { productoId: prod, precios: { uno: '89900', dos: '152900', tres: '199900' } } });
+    ids.push(r.datos?.id);
+    if (r.datos?.id) creados.landings.push(r.datos.id);
+    const l = await esperar(240, () => leerLanding(r.datos?.id), (d) => ['lista', 'error'].includes(d?.estado));
+    const js = leerJs(l?.id);
+    if (k === 1) {
+      check('(Desde cero) Trae la base la primera vez y la landing sale de ella, idéntica', l?.estado === 'lista' && l?.desdeCero === true && l?.plantillaPropia?.base === true && l?.fidelidad?.identica === true && (l?.progreso || []).some((t) => /base/.test(t)), [l?.estado, l?.error, l?.progreso]);
+      check('(Desde cero) Escribe el archivo de datos con el producto de la investigación', jsValido(js) && /Sueño Profundo/.test(js) && !/MARCAORIGINAL/.test(js), js.slice(0, 400));
+    } else check('(Desde cero) La segunda vez reutiliza la base (no la trae de nuevo)', l?.estado === 'lista' && !(l?.progreso || []).some((t) => /solo la primera vez/.test(t)), l?.progreso);
+  }
+  const bases = ((await pedir('/api/landings/plantillas')).datos?.plantillas || []).filter((x) => x.base === true);
+  for (const b of bases) creados.plantillas.push(b.id);
+  check('(Desde cero) Una sola plantilla base, ya aprendida', bases.length === 1 && bases[0].analisis?.formulas?.length > 0, bases.map((b) => [b.id, b.estado]));
 }
 
 async function principal() {
@@ -252,6 +297,8 @@ async function principal() {
   const codigo = ['use strict', '(prefers-reduced-motion: reduce)', 'cubic-bezier(.22,1,.36,1)', '.combo-featured', '0 0 0 7px #006b7825', 'a.btn span', '[data-open]'];
   const humanos = ['Selecciona un tratamiento', '¿Cuándo veo resultados?', 'Hasta 50% OFF', 'Envío gratis'];
   check('El lector de JavaScript no confunde CSS ni selectores con textos', codigo.every((x) => !T.esTextoHumano(x)) && humanos.every((x) => T.esTextoHumano(x)), [codigo.filter((x) => T.esTextoHumano(x)), humanos.filter((x) => !T.esTextoHumano(x))]);
+  await clonarParaProducto(prod);
+  await crearDesdeCero(prod);
   const pid4 = await conDatos(prod);
   const pid5 = await desdeLandingConDatos();
   for (const x of [pid, pid2, pid3, pid4, pid5]) await pedir(`/api/landings/plantillas/${x}`, { metodo: 'DELETE' });

@@ -97,6 +97,27 @@ corrección real con proveedor simulado, vinculación al terminar, desvincular; 
 (nueva: `carrusel.json` al terminar AMUNA). Límites: sin generaciones reales; no se probó con una landing clonada
 real de Shopify ni en la Mac del usuario. Las imágenes del carrusel no tienen el formato 9:16 / 4:5 del Embudo (AMUNA:
 la 1 es alta, las demás cuadradas); se muestran enteras. La barra superior de la app ya se pasaba ~10 px a 390 px (anterior).
+## Landings: clonar para un producto y crear desde cero con base SCION (2026-12-01h)
+
+Pedido del usuario: «la opción de clonar tal cual pero para un producto y otra opción de crear desde 0 en automático
+seleccionando la investigación de mercado, pero como base es la plantilla gris» (SCION).
+
+- Pestañas de Landings: «Clonar tal cual» (con «Para tu producto»), «Crear desde cero» (bases SCION por defecto, AMUNA,
+  CEN) y «Con mi plantilla».
+- Clonar para producto: `crear({ modo: 'clon-producto', productoId, precios? })`. En `trabajar`, después de la copia
+  fiel: `plantillaDesdeLanding({ aunArmandose: true })` (baja scripts y archivo de datos), `analizarPlantilla` +
+  `esperarPlantilla`, `copiarPlantilla` a la landing, `modo: 'plantilla'`, `clonadaDe`, `adaptar` y la comprobación
+  de estructura. La landing guarda el análisis de la plantilla; la plantilla queda en «Con mi plantilla».
+- Desde cero: `POST /api/landings/crear-desde-cero { productoId, precios?, prompt? }` exige la investigación de
+  mercado del producto (409 si no hay). `asegurarPlantillaBase` (mis-plantillas.js) clona `PLANTILLA_BASE.url`
+  (SCION; `ANUNCIOS_PLANTILLA_BASE_URL` la cambia), la guarda con `base: true`, la aprende y la reutiliza (una sola
+  vez aunque se pidan dos a la vez). `GET /api/landings/plantilla-base` dice si ya está lista.
+- Pruebas (modo prueba, sin gastar): `probar-plantillas-landing` **49/49** (incluye las dos formas, con una tienda
+  local como base), `probar-landings` 109/109, permisos, capturas y personas correctos; build; pantalla revisada en
+  escritorio y celular sin desborde.
+- Límites: no se probó con SCION real ni con la IA real (la red de la nube bloquea ese sitio); la primera landing desde
+  cero tarda más porque trae y estudia SCION. Sin precios, quedan los de la plantilla.
+
 ## Plantilla de landing con archivos y datos en JavaScript (2026-12-01e)
 
 Pedido: la plantilla real del usuario (SCION roll-on, https://scion-cuidado-diario.kad-ads-3396.chatgpt.site) trae en el
