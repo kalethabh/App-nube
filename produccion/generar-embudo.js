@@ -39,7 +39,7 @@ async function principal() {
   const referencias = seccion==='avatar' ? [] : [path.join(dir, job.foto)];
   const roles = seccion==='avatar' ? [] : ['real product photograph'];
   if (p.anterior) {
-    if (!/^trabajos\/j-[a-f0-9]{16}\/(hero|dolor|beneficios|ingredientes|uso)\.png$/.test(p.anterior)) throw new Error('Imagen anterior inválida.');
+    if (!/^trabajos\/j-[a-f0-9]{16}\/(hero|dolor|beneficios|ingredientes|uso)\.png$/.test(p.anterior) && !/^landing\/\d{2}-[a-f0-9]{8}\.(png|jpe?g|webp|avif)$/.test(p.anterior)) throw new Error('Imagen anterior inválida.');
     referencias.push(path.join(proyecto, p.anterior)); roles.push('previous section image to edit');
   }
   if(job.usarAvatar && (job.visualPorSeccion ? seccion==='hero' && p.visual==='persona' : !['avatar','ingredientes'].includes(seccion))) {

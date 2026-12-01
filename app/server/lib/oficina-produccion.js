@@ -7,7 +7,7 @@
 //                  revisión, ajustes) y cada pieza (temp/_img-*/app/imagen-ads/estado.json)
 //   investigacion  la investigación de mercado y la de la competencia de cada producto
 //   whatsapp       la conversación de venta de cada Embudo (temp/_embudo-*/embudo.json → conversacion) y sus imágenes
-//   landing        (2026-12-01c) las landings de temp/_landings/<id>/landing.json: su estado y la última línea de su
+//   landing        (2026-12-01d) las landings de temp/_landings/<id>/landing.json: su estado y la última línea de su
 //                  progreso dicen en qué estación va (investigación, textos, estructura, imágenes, armado, medición)
 //   analisis       todavía sin herramientas en la app: sus estaciones están quietas («en construcción»)
 //
