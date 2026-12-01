@@ -2,6 +2,15 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-12-01a · Conversación de venta por WhatsApp en tu Embudo
+
+- **Embudo → pestaña «Conversación»:** tu equipo de WhatsApp escribe, con la investigación del producto, toda la conversación de venta: saludo, dolor, prueba, oferta, cierre y seguimientos, más las respuestas a objeciones. Usa tu IA de Ajustes: no cobra en kie.ai ni envía mensajes.
+- Cada mensaje lleva su imagen del embudo cuando ayuda. Lo que falta (precios, testimonios) queda [entre corchetes] para que lo completes: nada inventado.
+- **Revisión automática** antes de exportar: etapas completas, largo para el celular, promesas médicas o exageradas y datos pendientes.
+- Editas, copias, borras o agregas mensajes; y «Reescribir esta etapa con IA» mejora solo la que elijas.
+- **Exportar:** guía para pegar (TXT), flujo para automatizar (JSON) y respuestas rápidas (CSV).
+- **Oficina:** el departamento de Embudos de WhatsApp ya trabaja: sus seis agentes muestran el avance real de cada conversación.
+
 ## 2026-11-30b · Pedir acceso con tu correo: te llega el aviso y tú das los permisos (sin Supabase)
 
 - **Cuentas locales** (Ajustes › Cuentas y accesos), para pocas personas (unas 10) y sin Supabase. Se guardan en un archivo de este equipo.

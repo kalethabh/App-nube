@@ -16,6 +16,7 @@ import { registrarOcupado } from '../version.js';
 import { avatarElegido, validarPerfil, claveAvatar, guardarRetrato, promptAvatar } from './avatares.js';
 import { REVISION_VISUAL, identidadProducto, modoFondo, fondoDe } from './direccion.js';
 import { SECCIONES, firma, extraerTextos, construirPrompt } from './textos.js';
+import * as conv from './conversacion.js';
 
 const RE_ID = /^e-[a-f0-9]{12}$/;
 const RE_JOB = /^j-[a-f0-9]{16}$/;
@@ -24,7 +25,8 @@ const activas = new Set();
 const claveTrabajo=(id,jobId)=>`${id}:${jobId}`;
 const enCurso=(e)=>Object.values(e.trabajos || {}).filter(t=>t.estado==='generando');
 const textosActivos = new Set();
-registrarOcupado(()=>activas.size || textosActivos.size?'Hay secciones del Embudo en curso.':null);
+const conversando = new Set(); // embudos con la IA escribiendo su conversación de WhatsApp
+registrarOcupado(()=>activas.size || textosActivos.size || conversando.size?'Hay secciones del Embudo en curso.':null);
 const formatoDe = (s) => s === 'hero' ? '9:16' : '4:5';
 const visualDe = (e,s) => e.visuales?.[s] || (s === 'hero' ? 'persona' : s === 'dolor' ? 'enfoque' : s === 'uso' ? 'demostracion' : s === 'beneficios' ? 'enfoque' : 'producto');
 const ahora = () => new Date().toISOString();
@@ -111,6 +113,7 @@ function vista(e) {
     id: e.id, productoId: e.productoId, nombre: e.nombre, formato: e.formato, estilo: e.estilo, version: e.version,
     fuenteCambio, fuenteFecha: e.fuenteFecha, trabajo: e.trabajo, trabajos:Object.values(e.trabajos || {}).sort((a,b)=>b.inicio.localeCompare(a.inicio)), actualizado: e.actualizado, avatar: e.avatar || { modo:'sin' }, avatarGuardado: (() => { const a=avatarElegido(e.avatar); return a ? { nombre:a.nombre, url:a.url, estilo:a.estilo, id:a.id } : null; })(), avatarPendiente: Boolean(e.avatarPendiente),
     fondo: fondoDe(e), fondoModo:modoFondo(e), identidad:e.identidad, titulos: textosActivos.has(e.id) ? e.titulos : e.titulos?.estado === 'generando' ? { ...e.titulos, estado:'error', error:'La preparación se interrumpió. Vuelve a pedir los títulos.' } : e.titulos,
+    conversacion: vistaConversacion(e),
     secciones: SECCIONES.map((s) => ({ ...s, ...e.textos[s.id], formato: formatoDe(s.id), visual: visualDe(e,s.id), mensajeEnCurso:enCurso(e).find(t=>t.secciones.includes(s.id))?.mensajes?.find(m=>m.seccion===s.id) || null, progreso:(enCurso(e).find(t=>t.secciones.includes(s.id)) || e.trabajos?.[e.duenos?.[s.id]])?.estados?.[s.id] || null, elegida: e.seleccion[s.id] || null, correccion: e.correcciones[s.id] || '',
       imagen: e.imagenes[s.id] ? { ...e.imagenes[s.id], desactualizada: e.imagenes[s.id].firma !== firmaSeccion(e, s.id) } : null,
     })),
@@ -120,7 +123,7 @@ export const ver = (id) => vista(cargar(id));
 export function listar() {
   const embudos = [];
   if (fs.existsSync(TEMP)) for (const n of fs.readdirSync(TEMP).filter((n) => n.startsWith('_embudo-'))) {
-    try { const e = cargar(n.slice(8)); embudos.push({ id: e.id, nombre: e.nombre, productoId: e.productoId, estado:enCurso(e).length?'generando':e.trabajo?.estado || 'borrador', actualizado: e.actualizado, generadas: Object.keys(e.imagenes).length, miniatura: Object.values(e.imagenes).find((i) => i?.url)?.url || null }); } catch { /* otra app o archivo incompleto */ }
+    try { const e = cargar(n.slice(8)); embudos.push({ id: e.id, nombre: e.nombre, productoId: e.productoId, estado:enCurso(e).length?'generando':e.trabajo?.estado || 'borrador', actualizado: e.actualizado, generadas: Object.keys(e.imagenes).length, conversacion: vistaConversacion(e)?.estado || 'sin', miniatura: Object.values(e.imagenes).find((i) => i?.url)?.url || null }); } catch { /* otra app o archivo incompleto */ }
   }
   return { embudos: embudos.sort((a, b) => String(b.actualizado).localeCompare(String(a.actualizado))), productos: productosInvestigados() };
 }
@@ -356,6 +359,119 @@ async function prepararTitulos(e,def) {
 
 export function comprobarBorrado(id) {
  const e=cargar(id);
- if(textosActivos.has(id) || enCurso(e).length || [...activas].some(k=>k.startsWith(`${id}:`))) throw new ErrorApp(409,'Este embudo tiene secciones o títulos en curso. Espera a que terminen antes de borrarlo.');
+ if(textosActivos.has(id) || conversando.has(id) || enCurso(e).length || [...activas].some(k=>k.startsWith(`${id}:`))) throw new ErrorApp(409,'Este embudo tiene secciones o títulos en curso. Espera a que terminen antes de borrarlo.');
  return carpeta(id);
+}
+
+// ---------------------------------------------------------------- la conversación de venta por WhatsApp (2026-12-01)
+// La escriben los agentes de «Embudos de WhatsApp» con la IA de Ajustes (sin cobro de kie.ai). Vive en
+// embudo.json → conversacion: { cv, estrategia, mensajes, objeciones, trabajo, reescrituras, historial, exportado }.
+const conversacionDe = (e) => e.conversacion || { cv: 0, mensajes: [], objeciones: [], estrategia: {}, reescrituras: {}, historial: [] };
+const imagenesListas = (e) => Object.keys(e.imagenes || {}).filter((s) => e.imagenes[s]?.url);
+function estadoConversacion(e) {
+  const c = conversacionDe(e), t = c.trabajo;
+  if (t?.estado === 'escribiendo') return conversando.has(e.id) ? 'escribiendo' : 'interrumpida';
+  if (c.mensajes.length) return 'lista';
+  return t?.estado === 'error' ? 'error' : 'sin';
+}
+function vistaConversacion(e) {
+  const c = conversacionDe(e), estado = estadoConversacion(e);
+  const trabajo = c.trabajo ? { ...c.trabajo, ...(estado === 'interrumpida' ? { estado: 'error', error: 'La escritura se interrumpió (la app se cerró). Vuelve a pedirla.' } : {}) } : null;
+  return {
+    estado: estado === 'interrumpida' ? (c.mensajes.length ? 'lista' : 'error') : estado,
+    cv: c.cv, estrategia: c.estrategia, mensajes: c.mensajes, objeciones: c.objeciones, trabajo, reescrituras: c.reescrituras || {},
+    exportado: c.exportado || null, editado: c.editado || null, fin: c.fin || null,
+    pruebas: c.mensajes.length ? conv.probar(c, imagenesListas(e)) : null,
+    etapas: conv.ETAPAS, cuando: conv.CUANDO, variables: conv.VARIABLES,
+  };
+}
+const titulosElegidos = (e) => Object.fromEntries(SECCIONES.map((s) => [s.id, opcionDe(e, s.id) ? { titulo: opcionDe(e, s.id).titulo, subtitulo: opcionDe(e, s.id).subtitulo } : null]));
+
+/** Pide a la IA la conversación completa o solo una etapa (optimización). No cobra ni envía nada. */
+export function escribirConversacion(id, { cv, etapa = null, indicacion = '' } = {}) {
+  const e = cargar(id);
+  const c = conversacionDe(e);
+  if (conversando.has(id)) throw new ErrorApp(409, 'El equipo ya está escribiendo la conversación. Espera a que termine.');
+  if (cv !== undefined && cv !== c.cv) throw new ErrorApp(409, 'La conversación cambió en otra ventana. Recarga antes de seguir.');
+  if (etapa !== null && !conv.ETAPAS.some((x) => x.id === etapa)) throw new ErrorApp(400, 'Etapa no válida.');
+  if (etapa && !c.mensajes.length) throw new ErrorApp(428, 'Primero escribe la conversación completa.');
+  if (typeof indicacion !== 'string' || indicacion.length > 600) throw new ErrorApp(400, 'La indicación puede tener hasta 600 caracteres.');
+  fuente(e.productoId); // sin investigación no hay conversación
+  e.conversacion = { ...c, trabajo: { estado: 'escribiendo', tipo: etapa ? 'etapa' : 'completa', etapa, indicacion: indicacion.trim(), inicio: ahora() } };
+  guardar(e);
+  conversando.add(id);
+  prepararConversacion(id, etapa, indicacion.trim()).catch((x) => {
+    const y = cargar(id), cc = conversacionDe(y);
+    y.conversacion = { ...cc, trabajo: { ...cc.trabajo, estado: 'error', fin: ahora(), error: x?.sinIA ? x.message : 'No pude escribir la conversación. Revisa la conexión con tu IA en Ajustes y vuelve a intentarlo. Lo anterior se conserva.' } };
+    guardar(y);
+  }).finally(() => conversando.delete(id));
+  return vista(e);
+}
+async function prepararConversacion(id, etapa, indicacion) {
+  const e = cargar(id), lote = `_embudo-${id}`, dir = carpeta(id);
+  const nombre = `conversacion/${nuevoId('c', 8)}.json`, salida = path.join(dir, nombre), material = `${nombre}.fuente.json`;
+  fs.mkdirSync(path.dirname(salida), { recursive: true });
+  const f = fuente(e.productoId);
+  escribirJSON(path.join(dir, material), { producto: e.nombre, pais: f.investigacion.pais || null, ficha: leerFicha(e.productoId), titulosDeLasImagenes: titulosElegidos(e), imagenesDisponibles: imagenesListas(e), conversacion: etapa ? { estrategia: e.conversacion.estrategia, mensajes: e.conversacion.mensajes, objeciones: e.conversacion.objeciones } : null, investigacion: f.investigacion });
+  const validar = async () => { const d = leerJSON(salida); return d ? conv.validarSalida(d, { etapa }) : { ok: false, errores: ['Falta el archivo de salida.'] }; };
+  if (modoPrueba()) {
+    const muestra = conv.deMuestra({ producto: e.nombre, titulos: titulosElegidos(e) });
+    escribirJSON(salida, etapa ? { mensajes: muestra.mensajes.filter((m) => m.etapa === etapa).map((m) => ({ ...m, texto: `${m.texto} (reescrito${indicacion ? `: ${indicacion}` : ''})` })) } : muestra);
+  } else {
+    const r = await lanzarSesion({ tipo: 'embudo-conversacion', cwd: RAIZ, uuid: crypto.randomUUID(), prompt: conv.encargo({ material: `temp/${lote}/${material}`, salida: `temp/${lote}/${nombre}`, etapa, indicacion }), ...permisos(lote, [nombre], { conSkill: false }), material: { textos: [`temp/${lote}/${material}`] }, maxTurnos: 16, timeoutMs: 10 * 60000, correcciones: 1, verificar: validar });
+    if (r?.sinClaude || r?.sinMotor) { const x = new Error(r.error || 'Tu IA no está conectada. Ve a Ajustes › Conexiones.'); x.sinIA = true; throw x; }
+    if (!r?.ok) throw new Error('La conversación no se completó');
+  }
+  if (!(await validar()).ok) throw new Error('Conversación incompleta');
+  const nueva = conv.normalizar(leerJSON(salida));
+  const x = cargar(id), c = conversacionDe(x);
+  let resultado;
+  if (etapa) {
+    const otras = c.mensajes.filter((m) => m.etapa !== etapa);
+    const sufijo = nuevoId('', 3).slice(1);
+    resultado = conv.normalizar({ estrategia: c.estrategia, objeciones: c.objeciones, mensajes: [...otras, ...nueva.mensajes.map((m, k) => ({ ...m, id: `m-${etapa.slice(0, 3)}${sufijo}${k}` }))] });
+  } else resultado = nueva;
+  const historial = c.mensajes.length ? [{ fecha: ahora(), motivo: etapa ? `Reescritura de ${etapa}` : 'Conversación completa', mensajes: c.mensajes, objeciones: c.objeciones, estrategia: c.estrategia }, ...(c.historial || [])].slice(0, 10) : c.historial || [];
+  x.conversacion = { ...c, ...resultado, cv: c.cv + 1, historial, fin: ahora(), reescrituras: etapa ? { ...(c.reescrituras || {}), [etapa]: (c.reescrituras?.[etapa] || 0) + 1 } : c.reescrituras || {}, trabajo: { ...c.trabajo, estado: 'lista', fin: ahora() } };
+  guardar(x);
+}
+
+/** Guarda lo que la persona editó: todos los mensajes y objeciones, en su orden. */
+export function editarConversacion(id, { cv, mensajes, objeciones } = {}) {
+  const e = cargar(id), c = conversacionDe(e);
+  if (conversando.has(id)) throw new ErrorApp(409, 'Espera a que el equipo termine de escribir.');
+  if (cv !== c.cv) throw new ErrorApp(409, 'La conversación cambió en otra ventana. Recarga antes de guardar.');
+  if (!Array.isArray(mensajes) || mensajes.length > 40 || (objeciones !== undefined && (!Array.isArray(objeciones) || objeciones.length > 12))) throw new ErrorApp(400, 'La conversación no es válida.');
+  if (mensajes.some((m) => typeof m?.texto !== 'string' || m.texto.length > 4000)) throw new ErrorApp(400, 'Cada mensaje puede tener hasta 4000 caracteres.');
+  const n = conv.normalizar({ estrategia: c.estrategia, mensajes, objeciones: objeciones ?? c.objeciones });
+  if (n.mensajes.length !== mensajes.filter((m) => m?.texto?.trim()).length) throw new ErrorApp(400, 'Hay un mensaje con una etapa no válida.');
+  e.conversacion = { ...c, mensajes: n.mensajes, objeciones: n.objeciones, cv: c.cv + 1, editado: ahora() };
+  guardar(e);
+  return vista(e);
+}
+
+/** Devuelve el archivo para pegar o importar en la herramienta de WhatsApp y anota que se exportó. */
+export function exportarConversacion(id, formato) {
+  if (!['txt', 'json', 'csv'].includes(formato)) throw new ErrorApp(400, 'Formato no válido: txt, json o csv.');
+  const e = cargar(id), c = conversacionDe(e);
+  if (!c.mensajes.length) throw new ErrorApp(428, 'Todavía no hay conversación para exportar.');
+  const pruebas = conv.probar(c, imagenesListas(e));
+  if (!pruebas.ok) throw new ErrorApp(409, `Antes de exportar corrige: ${pruebas.bloqueos.join(' ')}`);
+  const imagenes = Object.fromEntries(imagenesListas(e).map((s) => [s, e.imagenes[s].url]));
+  const out = conv.exportar({ ...c, pruebas }, { producto: e.nombre, formato, imagenes });
+  e.conversacion = { ...c, exportado: { fecha: ahora(), formato } };
+  guardar(e);
+  return out;
+}
+
+/** Para la oficina: cada embudo con su conversación y sus imágenes, sin tocar nada. */
+export function paraOficina() {
+  const out = [];
+  if (fs.existsSync(TEMP)) for (const n of fs.readdirSync(TEMP).filter((n) => n.startsWith('_embudo-'))) {
+    try {
+      const e = cargar(n.slice(8)), v = vistaConversacion(e);
+      out.push({ id: e.id, nombre: e.nombre, actualizado: e.actualizado, conversacion: v, imagenes: imagenesListas(e), generandoImagenes: enCurso(e).length > 0, errorImagenes: Object.values(e.trabajos || {}).some((t) => ['error', 'parcial', 'interrumpido'].includes(t.estado)), conImagenPedida: [...new Set(v.mensajes.map((m) => m.imagen).filter(Boolean))] });
+    } catch { /* otra app o archivo incompleto */ }
+  }
+  return out;
 }
