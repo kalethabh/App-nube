@@ -278,6 +278,12 @@ async function alMensaje(texto) {
   // (2026-11-24) el análisis de una landing clonada
   const analisisLanding = /TAREA: análisis de landing/.test(textoTarea) ? /Escribe (temp\/\S+\/analisis\.json) con este JSON/.exec(textoTarea) : null;
   if (analisisLanding) {
+    // (2026-12-01) una PLANTILLA propia: además, lo que enseña (fórmulas, estilo y estrategias)
+    const aprende = /dio esta página como PLANTILLA/.test(textoTarea) ? { estilo: { tono: 'Cercano y directo', persona: 'Tú', titulares: 'Cortos, con número', frases: 'Cortas', recursos: ['preguntas'] }, vocabulario: ['sin pastillas'], estrategias: [`Para enganchar, promete el resultado con un plazo (${(/Los textos de la página[^\n]*\n([^\n]+)/.exec(textoTarea) || [])[1]?.slice(0, 30) || 'titular'})`] } : null;
+    if (aprende) {
+      fs.writeFileSync(path.join(RAIZ, analisisLanding[1]), JSON.stringify({ resumen: 'Plantilla de prueba.', angulo: 'Dormir sin pastillas', secciones: [{ tipo: 'hero', titulo: 'Titular', objetivo: 'Enganchar', formula: 'resultado + plazo', ejemplo: 'Duerme en 7 noches' }], ...aprende }));
+      return resultado({ result: 'LISTO' });
+    }
     fs.writeFileSync(path.join(RAIZ, analisisLanding[1]), JSON.stringify({ resumen: 'Página de venta de prueba con un solo producto y pago contra entrega.', producto: 'Gotas de prueba', publico: 'Mujeres de 25 a 45 que duermen mal', angulo: 'Dormir sin pastillas', gancho: 'El titular promete dormir en 7 noches', oferta: '2x1 con envío gratis', secciones: [{ tipo: 'hero', titulo: 'Titular y foto', objetivo: 'Enganchar' }, { tipo: 'prueba-social', titulo: 'Reseñas', objetivo: 'Dar confianza' }, { tipo: 'cta', titulo: 'Botón de compra', objetivo: 'Cerrar' }], prueba_social: '3 reseñas con estrellas', garantia: '30 días', urgencia: 'Stock limitado', cta: '«Comprar ahora», 3 veces', objeciones: ['¿Funciona?'], fortalezas: ['Titular claro'], debilidades: ['Pocas reseñas'], ideas: ['Agregar antes y después'] }));
     return resultado({ result: 'LISTO' });
   }
@@ -445,8 +451,10 @@ async function alMensaje(texto) {
     const nuevos = {};
     const conProducto = /^Su producto: /m.test(textoTarea);
     const pedido = (/LO QUE PIDE EL USUARIO[^\n]*\n([^\n]+)/.exec(textoTarea) || [])[1];
-    for (const [, k, t] of textoTarea.matchAll(/^(\d+)\t(.*)$/gm)) {
-      if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = t.replace(/MARCAORIGINAL/g, prod);
+    // (2026-12-01) solo la lista de textos: la de imágenes también va con índice y tabulador
+    for (const [, k, t] of textoTarea.split(/\nLas imágenes de la landing/)[0].matchAll(/^(\d+)\t(.*)$/gm)) {
+      // (2026-12-01) con una plantilla propia: deja a la vista que le llegó lo aprendido (y de las otras plantillas)
+      if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = `${t.replace(/MARCAORIGINAL/g, prod)}${/CÓMO ESTÁ ESCRITA LA PLANTILLA[\s\S]*fórmula: resultado \+ plazo/.test(textoTarea) ? ' FORMULA-APRENDIDA' : ''}${/TUS OTRAS PLANTILLAS/.test(textoTarea) ? ' ESTRATEGIAS-OTRAS' : ''}${/Precios del dueño[^\n]*\$89\.900/.test(textoTarea) ? ' PRECIOS-OK' : ''}`;
       // (2026-11-24j) un pedido sin producto: lo deja escrito en el texto de la oferta (así la prueba ve que llegó)
       if (!conProducto && pedido && /Lleva 2/.test(t)) nuevos[k] = `PEDIDO: ${pedido}`;
     }
