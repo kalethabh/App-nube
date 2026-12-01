@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01g: Oficina con Landings trabajando, votos propios primero y «Estado de la IA» en vivo; 2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
+Última actualización: 2026-12-01 (2026-12-01i: Oficina con Landings trabajando, votos propios primero y «Estado de la IA» en vivo; 2026-12-01h: landings clonadas para un producto y creadas desde cero con base SCION; 2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -13,7 +13,7 @@ cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponib
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
 
-## Oficina: Landings trabajando, votos propios primero y Estado de la IA (2026-12-01g)
+## Oficina: Landings trabajando, votos propios primero y Estado de la IA (2026-12-01i)
 
 Pedido (hilo «Arreglar Oficina y estado de la IA»): quitar «Próximamente» de Landings en la Oficina, corregir el orden de los votos para que las referencias propias queden arriba y agregar un «Estado de la IA» en tiempo real con la opción de otro modelo cuando uno falla varias veces. Rama `claude/project-thread-hbw36n`.
 
@@ -107,6 +107,27 @@ corrección real con proveedor simulado, vinculación al terminar, desvincular; 
 (nueva: `carrusel.json` al terminar AMUNA). Límites: sin generaciones reales; no se probó con una landing clonada
 real de Shopify ni en la Mac del usuario. Las imágenes del carrusel no tienen el formato 9:16 / 4:5 del Embudo (AMUNA:
 la 1 es alta, las demás cuadradas); se muestran enteras. La barra superior de la app ya se pasaba ~10 px a 390 px (anterior).
+## Landings: clonar para un producto y crear desde cero con base SCION (2026-12-01h)
+
+Pedido del usuario: «la opción de clonar tal cual pero para un producto y otra opción de crear desde 0 en automático
+seleccionando la investigación de mercado, pero como base es la plantilla gris» (SCION).
+
+- Pestañas de Landings: «Clonar tal cual» (con «Para tu producto»), «Crear desde cero» (bases SCION por defecto, AMUNA,
+  CEN) y «Con mi plantilla».
+- Clonar para producto: `crear({ modo: 'clon-producto', productoId, precios? })`. En `trabajar`, después de la copia
+  fiel: `plantillaDesdeLanding({ aunArmandose: true })` (baja scripts y archivo de datos), `analizarPlantilla` +
+  `esperarPlantilla`, `copiarPlantilla` a la landing, `modo: 'plantilla'`, `clonadaDe`, `adaptar` y la comprobación
+  de estructura. La landing guarda el análisis de la plantilla; la plantilla queda en «Con mi plantilla».
+- Desde cero: `POST /api/landings/crear-desde-cero { productoId, precios?, prompt? }` exige la investigación de
+  mercado del producto (409 si no hay). `asegurarPlantillaBase` (mis-plantillas.js) clona `PLANTILLA_BASE.url`
+  (SCION; `ANUNCIOS_PLANTILLA_BASE_URL` la cambia), la guarda con `base: true`, la aprende y la reutiliza (una sola
+  vez aunque se pidan dos a la vez). `GET /api/landings/plantilla-base` dice si ya está lista.
+- Pruebas (modo prueba, sin gastar): `probar-plantillas-landing` **49/49** (incluye las dos formas, con una tienda
+  local como base), `probar-landings` 109/109, permisos, capturas y personas correctos; build; pantalla revisada en
+  escritorio y celular sin desborde.
+- Límites: no se probó con SCION real ni con la IA real (la red de la nube bloquea ese sitio); la primera landing desde
+  cero tarda más porque trae y estudia SCION. Sin precios, quedan los de la plantilla.
+
 ## Plantilla de landing con archivos y datos en JavaScript (2026-12-01e)
 
 Pedido: la plantilla real del usuario (SCION roll-on, https://scion-cuidado-diario.kad-ads-3396.chatgpt.site) trae en el
@@ -792,7 +813,8 @@ No se conectó ni se publicó nada en una tienda real; no se cambió la instalac
 
 - **PUBLICAR PARA LAS COPIAS INSTALADAS (Juanquín):** el repositorio público kalethabh/kads-studio publica solo con `publicar-solo.yml` (horario cada 10 min, que GitHub a veces deja de correr por horas). Desde 2026-11-19 también arranca al subir un cambio a `PUBLICAR.txt` (o al propio workflow) en ese repositorio: una sesión de Claude con el repositorio adjunto (add_repo con push) cambia PUBLICAR.txt y hace push a main (crear releases por la API está bloqueado en las sesiones). Usa la VERSION de la app si es más nueva que la última publicada (así la etiqueta coincide); `instalar/.github` no cuenta como cambio. v2026-11-19s se publicó así. La copia del workflow vive en `instalar/.github/workflows/` (npm run publicar la sube).
 - **Decisión en pausa (2026-11-29):** el usuario preguntó si Contabo era complicado y pidió dejar todo listo en local antes de subir. Eligió «Primero solo las cuentas», pero eso necesita el Supabase propio de Kads, y el cupo Free está ocupado por `centro-de-control` (en uso por `centro-control-klickshoppe.vercel.app`) y `effi-dashboard`. Dijo que uno no lo usa y pidió verificar cuál. Desde la sesión no se pudo: la red bloquea `*.supabase.co`/Vercel, `add_repo` de esos repos fue denegado y los conectores Supabase/Vercel no están conectados. Se le dieron dos caminos: conectar los conectores (solo lectura) o mirar en Supabase la fecha del último registro de `effi_sync_estado`/`effi_registros` y Reports → API. Se recomendó PAUSAR (no borrar) effi-dashboard si está quieto. Respondió «dejemos eso así de momento»: no tocar Supabase, Effi ni Contabo hasta que lo retome. Pendiente también: «Preparar mudanza al servidor» en Ajustes y un instalador de un comando para Contabo (ofrecido, no aprobado todavía).
-- **Versión actual:** `2026-12-01g`: Oficina con Landings trabajando, votos propios primero y «Estado de la IA» en vivo (ver la sección de arriba).
+- **Versión actual:** `2026-12-01i`: Oficina con Landings trabajando, votos propios primero y «Estado de la IA» en vivo (ver la sección de arriba).
+- **Versión anterior:** `2026-12-01h`: landings clonadas tal cual para un producto y creadas desde cero con la base SCION (ver su sección arriba).
 - **Versión anterior:** `2026-12-01f`: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos (ver su sección arriba).
 - **Versión anterior:** `2026-12-01e`: plantilla de landing con todos sus archivos y su archivo de datos en JavaScript (ver su sección arriba).
 - **Versión anterior:** `2026-12-01c`: el carrusel de la landing pasa al Embudo sin generar ni pagar (ver su sección arriba).

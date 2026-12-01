@@ -103,7 +103,7 @@ export function productoDelPrompt(prompt, productos = listarProductos()) {
   return hallados[0]?.id || null;
 }
 
-export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false } = {}) {
+export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null } = {}) {
   let u;
   try {
     u = new URL(String(url || '').trim());
@@ -122,7 +122,14 @@ export function crear({ url, prompt = '', modo = null, motor = null, productoId 
       motor = 'claude';
     }
   }
-  if (!['tal-cual', 'adaptar'].includes(modo)) throw new ErrorApp(400, 'Elige «Tal cual» o «Para mi producto».');
+  if (!['tal-cual', 'adaptar', 'clon-producto'].includes(modo)) throw new ErrorApp(400, 'Elige «Tal cual» o «Para mi producto».');
+  // (2026-12-01h) «Clonar tal cual para un producto»: la copia exacta pasa a ser plantilla y se reescribe para el producto
+  // con el mismo proceso de «Con mi plantilla» (mismo HTML, misma letra, su archivo de datos, estructura comprobada)
+  let listos = null;
+  if (modo === 'clon-producto') {
+    if (!productoId || !listarProductos().some((p) => p.id === productoId)) throw new ErrorApp(400, 'Elige el producto para el que clonas la landing.');
+    listos = preciosOpcionales(precios);
+  }
   if (!['claude', 'codex'].includes(motor)) throw new ErrorApp(400, 'Elige Claude Code o Codex.');
   if (modo === 'adaptar' && !productoId && pedido) productoId = productoDelPrompt(pedido);
   if (modo === 'adaptar' && productoId && !listarProductos().some((p) => p.id === productoId)) throw new ErrorApp(400, 'No encuentro ese producto.');
@@ -130,7 +137,7 @@ export function crear({ url, prompt = '', modo = null, motor = null, productoId 
   const base = (u.pathname.split('/').filter(Boolean).pop() || u.hostname).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: modo === 'adaptar' ? productoId : null, analizar: analizar !== false, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
+  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
   trabajar(id);
   return leer(id);
 }
@@ -185,8 +192,7 @@ export async function crearConPlantilla({ plantillaId, productoId, prompt = '', 
   if (pl.trabajando || pl.estado === 'analizando') throw new ErrorApp(409, 'Esa plantilla se está analizando: espera a que termine para que la landing use lo que aprendió.');
   const prod = listarProductos().find((p) => p.id === productoId);
   if (!prod) throw new ErrorApp(400, 'Elige el producto para el que creas la landing.');
-  const listos = precios && ['uno', 'dos', 'tres'].some((k) => String(precios[k] || '').trim()) ? limpiarPrecios(precios) : null;
-  if (precios && ['uno', 'dos', 'tres'].some((k) => String(precios[k] || '').trim()) && !listos) throw new ErrorApp(400, 'Revisa los precios: pon los de 1, 2 y 3 unidades, o déjalos todos vacíos.');
+  const listos = preciosOpcionales(precios);
   if (!motor) {
     try {
       motor = motorElegido() || 'claude';
@@ -197,19 +203,77 @@ export async function crearConPlantilla({ plantillaId, productoId, prompt = '', 
   if (!['claude', 'codex'].includes(motor)) throw new ErrorApp(400, 'Elige Claude Code o Codex.');
   const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
-  const carpeta = carpetaDe(id);
-  const desde = carpetaPlantilla(pl.id);
-  fs.mkdirSync(carpeta, { recursive: true });
-  // (2026-12-01) TODOS sus archivos (CSS, scripts, su archivo de datos, imágenes), menos los de la app
-  const { INTERNOS } = await import('./mis-plantillas.js');
-  for (const e of fs.readdirSync(desde)) if (!INTERNOS.has(e)) fs.cpSync(path.join(desde, e), path.join(carpeta, e), { recursive: true });
-  fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'index.html'));
-  fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'original.html'));
-  guardar(id, { id, url: null, modo: 'plantilla', plantillaPropia: { id: pl.id, nombre: pl.nombre, aprendida: Boolean(pl.analisis) }, motor, prompt: String(prompt || '').trim().slice(0, 4000), precios: listos, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
+  fs.mkdirSync(carpetaDe(id), { recursive: true });
+  await copiarPlantilla(id, pl);
+  guardar(id, { id, url: null, modo: 'plantilla', motor, prompt: String(prompt || '').trim().slice(0, 4000), precios: listos, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
   trabajarConPlantilla(id);
   return leer(id);
 }
 
+const preciosOpcionales = (precios) => {
+  const hay = precios && ['uno', 'dos', 'tres'].some((k) => String(precios[k] || '').trim());
+  const listos = hay ? limpiarPrecios(precios) : null;
+  if (hay && !listos) throw new ErrorApp(400, 'Revisa los precios: pon los de 1, 2 y 3 unidades, o déjalos todos vacíos.');
+  return listos;
+};
+
+/** Copia a la landing TODOS los archivos de la plantilla (CSS, scripts, su archivo de datos, imágenes), menos los de la app. */
+async function copiarPlantilla(id, pl) {
+  const { INTERNOS, carpetaPlantilla } = await import('./mis-plantillas.js');
+  const carpeta = carpetaDe(id);
+  const desde = carpetaPlantilla(pl.id);
+  fs.mkdirSync(carpeta, { recursive: true });
+  for (const e of fs.readdirSync(desde)) if (!INTERNOS.has(e)) fs.cpSync(path.join(desde, e), path.join(carpeta, e), { recursive: true });
+  fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'index.html'));
+  fs.copyFileSync(path.join(desde, 'original.html'), path.join(carpeta, 'original.html'));
+  guardar(id, { plantillaPropia: { id: pl.id, nombre: pl.nombre, aprendida: Boolean(pl.analisis), base: pl.base === true } });
+}
+
+/**
+ * (2026-12-01h) CREAR DESDE CERO: { productoId, precios?, prompt? }. Sin URL ni plantilla que elegir: parte SIEMPRE de la
+ * plantilla base (la landing gris de SCION, ver mis-plantillas.js) y la reescribe con la investigación de mercado del producto.
+ */
+export function crearDesdeCero({ productoId, prompt = '', precios = null, motor = null } = {}) {
+  const prod = listarProductos().find((p) => p.id === productoId);
+  if (!prod) throw new ErrorApp(400, 'Elige la investigación de mercado (el producto) para tu landing.');
+  if (!tieneInvestigacion(productoId)) throw new ErrorApp(409, `«${prod.nombre}» todavía no tiene investigación de mercado. Hazla en Investigación y vuelve: la landing se escribe con ella.`);
+  const listos = preciosOpcionales(precios);
+  if (!motor) {
+    try {
+      motor = motorElegido() || 'claude';
+    } catch {
+      motor = 'claude';
+    }
+  }
+  if (!['claude', 'codex'].includes(motor)) throw new ErrorApp(400, 'Elige Claude Code o Codex.');
+  const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
+  const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
+  fs.mkdirSync(carpetaDe(id), { recursive: true });
+  guardar(id, { id, url: null, modo: 'plantilla', desdeCero: true, plantillaPropia: { id: null, nombre: 'SCION (base)', base: true }, motor, prompt: String(prompt || '').trim().slice(0, 4000), precios: listos, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
+  desdeCeroDeFondo(id);
+  return leer(id);
+}
+
+function tieneInvestigacion(productoId) {
+  return fs.existsSync(path.join(TEMP, '_productos', productoId, 'investigacion', 'investigacion.json'));
+}
+
+async function desdeCeroDeFondo(id) {
+  enCurso.add(id);
+  try {
+    const { asegurarPlantillaBase } = await import('./mis-plantillas.js');
+    const pl = await asegurarPlantillaBase({ motor: leer(id).motor, avanzar: (t) => avanzar(id, t) });
+    await copiarPlantilla(id, pl);
+  } catch (e) {
+    console.error('[landings]', id, e);
+    guardar(id, { estado: 'error', error: e?.publico || e?.message || 'No pude preparar la plantilla base.' });
+    enCurso.delete(id);
+    return;
+  }
+  await trabajarConPlantilla(id);
+}
+
+/** Lo de «Con mi plantilla» después de copiarla: adaptar, comprobar la estructura, medir. */
 async function trabajarConPlantilla(id) {
   enCurso.add(id);
   try {
@@ -296,6 +360,23 @@ async function trabajar(id) {
     guardar(id, { titulo: informe.titulo, informe });
     if (l.analizar !== false) await analizarSinFrenar(id); // (analiza la original: antes de adaptarla)
     if (l.modo === 'adaptar') await adaptar(id);
+    if (l.modo === 'clon-producto') {
+      // (2026-12-01h) la copia exacta → plantilla (con su archivo de datos y lo que aprende de sus textos) → tu producto
+      const mp = await import('./mis-plantillas.js');
+      avanzar(id, 'Guardo la copia como plantilla y estudio cómo están escritos sus textos…');
+      const p = await mp.plantillaDesdeLanding({ landingId: id, nombre: `${informe.titulo || l.titulo} (clonada)`, analizar: false, aunArmandose: true, motor: l.motor });
+      mp.analizarPlantilla(p.id, { motor: l.motor });
+      const pl = await mp.esperarPlantilla(p.id);
+      if (pl.analisis) guardar(id, { analisis: pl.analisis });
+      await copiarPlantilla(id, pl);
+      guardar(id, { modo: 'plantilla', clonadaDe: l.url });
+      avanzar(id, 'Copiada tal cual. Ahora la escribo para tu producto.');
+      await adaptar(id);
+      const { compararConPlantilla } = mp;
+      const fidelidad = compararConPlantilla(fs.readFileSync(path.join(carpeta, 'original.html'), 'utf8'), fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8'));
+      guardar(id, { fidelidad });
+      avanzar(id, fidelidad.identica ? `Estructura idéntica a la original (${fidelidad.elementos} elementos).` : `Ojo: ${fidelidad.distintos} elementos distintos a la original.`);
+    }
     guardar(id, { estado: 'midiendo' });
     await medir(id);
     guardar(id, { estado: 'lista' });
