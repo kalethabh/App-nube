@@ -1,4 +1,4 @@
-// (2026-12-01b) Las imágenes del carrusel de una landing terminada, copiadas al Embudo del mismo producto.
+// (2026-12-01c) Las imágenes del carrusel de una landing terminada, copiadas al Embudo del mismo producto.
 // Sin IA y sin costo: solo se copian (y, si vienen en WebP/AVIF, se pasan a PNG con ffmpeg para enviarlas por
 // WhatsApp). Viven en temp/_embudo-<id>/landing/NN-<hash>.<ext>, así que el embudo no depende de que la landing siga.
 import fs from 'node:fs';

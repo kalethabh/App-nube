@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01b: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
+Última actualización: 2026-12-01 (2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -13,7 +13,7 @@ cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponib
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
 
-## Carrusel de la landing en el Embudo (2026-12-01b)
+## Carrusel de la landing en el Embudo (2026-12-01c)
 
 Pedido (tarea del proyecto): al terminar una landing, extraer las imágenes de su carrusel y usarlas en el Embudo de
 WhatsApp sin generar ni pagar imágenes nuevas. Primera versión; PR solo después del sí del usuario.
@@ -44,6 +44,35 @@ corrección real con proveedor simulado, vinculación al terminar, desvincular; 
 (nueva: `carrusel.json` al terminar AMUNA). Límites: sin generaciones reales; no se probó con una landing clonada
 real de Shopify ni en la Mac del usuario. Las imágenes del carrusel no tienen el formato 9:16 / 4:5 del Embudo (AMUNA:
 la 1 es alta, las demás cuadradas); se muestran enteras. La barra superior de la app ya se pasaba ~10 px a 390 px (anterior).
+## Landings con plantilla propia (2026-12-01b)
+
+Pedido del proyecto: el generador de landings «en base a una plantilla debe realizarlo tal cual, aprendiendo muy bien
+los textos», y «aprender y aplicar las estrategias por medio de los HTML que se proporcionarán». Antes solo había
+clonar por URL y las dos plantillas fijas (AMUNA, CEN); no se podía dar un HTML propio.
+
+- `lib/landings/mis-plantillas.js`: plantillas en `temp/_landings/_plantillas/<id>/` (`original.html` intocable,
+  `index.html`, `textos.json`, `analisis.json`, `plantilla.json`; `assets/` y capturas fuera de Git). Se crean
+  subiendo/pegando el HTML (`POST /api/landings/plantillas?nombre=`, cuerpo text/html, máximo 3 MB) o desde una landing
+  clonada con sus imágenes (`/desde-landing`). Avisa los archivos locales que no vinieron.
+- Aprende con `analizarPagina` (index.js, el mismo análisis de las landings, ahora reutilizable): además de lo de
+  siempre, fórmula y ejemplo por sección, estilo (tono, persona, titulares, frases, recursos), vocabulario y
+  estrategias reutilizables.
+- `crearConPlantilla` (`POST /api/landings/crear-con-plantilla`): copia `original.html` tal cual y usa `adaptar` en modo
+  plantilla (conserva comentarios, doctype y la letra: **no aplica Inter**), con lo aprendido de esa plantilla, precios
+  opcionales y las estrategias de las demás plantillas. `compararConPlantilla` comprueba la estructura (etiquetas, ids y
+  clases en orden) y la landing guarda `fidelidad`.
+- Las estrategias de todas las plantillas también llegan a «Para mi producto» (adaptar por URL). AMUNA y CEN no cambian.
+- Vista aislada `/landing/plantilla/<id>/` con CSP sandbox (sus scripts no tocan la app). Interfaz: Landings › «Con mi
+  plantilla» (`MisPlantillas.jsx`) y «Guardar como plantilla» en cada landing.
+- Arreglo de paso: `adaptar` crea `assets/` si no existe (antes fallaba la imagen en una página sin esa carpeta).
+- Pruebas (Linux, modo prueba, Claude falso): `probar-plantillas-landing.mjs` **25/25**; regresión `probar-landings`
+  **108/108**, capturas, personas y notificaciones correctas; build de la interfaz; revisada en escritorio y celular
+  (sin desborde; el selector de tres opciones se acomoda en el celular). No se usó IA real ni ChatGPT real.
+- Límites: un HTML subido no trae sus imágenes relativas (usar direcciones completas o clonar por URL). Si la IA cambia
+  el sentido de un texto, la estructura sigue idéntica pero el contenido hay que revisarlo. No probado aún con un HTML
+  real del usuario ni con su IA.
+- Siguiente: probarlo con los HTML que el usuario dé; después, llevar las estrategias aprendidas al equipo de AMUNA/CEN
+  y al Embudo de WhatsApp (mismas imágenes del carrusel).
 ## Conversación de venta por WhatsApp y departamento activo (2026-12-01a)
 
 Pedido (hilo «Armar el embudo de WhatsApp completo»): construir el embudo conversacional por etapas, escrito por

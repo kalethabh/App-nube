@@ -2,7 +2,7 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
-## 2026-12-01b · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
+## 2026-12-01c · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
 
 - **Al terminar una landing**, la app guarda las imágenes de su carrusel (la galería de arriba de la página).
 - **En el Embudo del mismo producto aparecen solas**, en «Imágenes del carrusel de tu landing»:
@@ -13,6 +13,15 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 - Si reemplazas una imagen ya generada, puedes **volver a ella** con un clic.
 - Las imágenes WebP se pasan a PNG para que WhatsApp las acepte.
 - «Generar de nuevo» y «Aplicar corrección» siguen funcionando sobre esas secciones, con su costo y tu confirmación como siempre.
+
+## 2026-12-01b · Landings con TU plantilla: se copia tal cual y la app aprende sus textos
+
+- **Landings › Con mi plantilla.** Subes el archivo .html de una landing que te gusta (o pegas su código) y queda guardada **exactamente como la diste**.
+- **Tu IA la estudia y aprende:** la fórmula del texto de cada sección (con el ejemplo de la página), el tono, cómo son sus titulares y frases, sus palabras de venta y sus estrategias. Lo ves en «Lo que aprendió de esta plantilla».
+- **Crear con mi plantilla:** eliges la plantilla y tu producto (precios opcionales). La landing es tu plantilla tal cual (mismo HTML, misma letra, mismo diseño); solo cambian los textos, escritos con esa fórmula y la investigación de tu producto, y las fotos del producto o de personas.
+- **Comprobado:** al terminar, la app revisa que la estructura quedó idéntica a la plantilla y te lo dice.
+- **Aprende de todas:** las estrategias de tus plantillas se usan también cuando adaptas otra landing a tu producto.
+- **Guardar como plantilla:** cualquier landing que clonaste por su URL se guarda como plantilla con sus imágenes (botón en la landing).
 
 ## 2026-12-01a · Conversación de venta por WhatsApp en tu Embudo
 

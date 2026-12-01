@@ -139,7 +139,7 @@ export async function crear({ productoId }) {
     correcciones: {}, imagenes: {}, presupuestos: {}, trabajo: null, trabajos:{},confirmaciones:{},duenos:{},planificadorVersion:2,
   };
   guardar(e);
-  // (2026-12-01b) si el producto ya tiene una landing terminada, su carrusel llega solo (copiar no cuesta)
+  // (2026-12-01c) si el producto ya tiene una landing terminada, su carrusel llega solo (copiar no cuesta)
   const ultima = landingsDelProducto(productoId)[0];
   if (ultima) { try { return await usarLanding(e.id, { version: e.version, landingId: ultima.id }, { automatico: true }); } catch { /* el embudo queda sin carrusel */ } }
   return vista(e);
@@ -362,7 +362,7 @@ async function prepararTitulos(e,def) {
   x.version++;x.titulos={seccion:def.id,estado:'lista',fin:ahora()};guardar(x);
 }
 
-// ---------------------------------------------------------------- (2026-12-01b) el carrusel de la landing
+// ---------------------------------------------------------------- (2026-12-01c) el carrusel de la landing
 
 const urlLanding = (e, archivo) => `/api/embudos/${e.id}/landing/${String(archivo).slice('landing/'.length)}`;
 

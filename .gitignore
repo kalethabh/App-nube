@@ -105,3 +105,6 @@ temp/_shopify/
 # (2026-11-21) Carpetas de producto: los medios quedan en este computador (no van a GitHub)
 temp/_carpetas/*/imagenes/
 temp/_carpetas/*/videos/
+# (2026-12-01) mis plantillas de landing: sus imágenes y capturas se quedan en este computador (el HTML y el análisis sí van)
+temp/_landings/_plantillas/*/assets/
+temp/_landings/_plantillas/*/analisis-capturas/

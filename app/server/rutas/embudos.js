@@ -15,7 +15,7 @@ export default function rutasEmbudo(app) {
   app.post('/api/embudos/:id/presupuesto', soloDesdeLaApp, json, r((req) => embudo.presupuestar(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/titulos', soloDesdeLaApp, json, r((req) => embudo.regenerarTitulos(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/generar', soloDesdeLaApp, json, r((req) => embudo.generar(req.params.id, req.body || {})));
-  // (2026-12-01b) el carrusel de la landing del producto, sin generar ni pagar
+  // (2026-12-01c) el carrusel de la landing del producto, sin generar ni pagar
   app.get('/api/embudos/:id/landings', r((req) => embudo.landingsDisponibles(req.params.id)));
   app.post('/api/embudos/:id/landing', soloDesdeLaApp, json, r((req) => embudo.usarLanding(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/imagen-landing', soloDesdeLaApp, json, r((req) => embudo.usarImagenLanding(req.params.id, req.body || {})));

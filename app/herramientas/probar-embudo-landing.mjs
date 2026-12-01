@@ -1,4 +1,4 @@
-// (2026-12-01b) El carrusel de la landing en el Embudo: extracción del carrusel (plantillas y landing clonada) y su uso
+// (2026-12-01c) El carrusel de la landing en el Embudo: extracción del carrusel (plantillas y landing clonada) y su uso
 // en el Embudo sin generar ni pagar. Servidor aislado, producto/investigación/landing sintéticos. Sin gasto.
 //   node app/herramientas/probar-embudo-landing.mjs
 import fs from 'node:fs';

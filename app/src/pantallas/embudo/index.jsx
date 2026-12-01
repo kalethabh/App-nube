@@ -13,7 +13,7 @@ const API = '/api/embudos';
 
 const extension = (archivo) => (String(archivo || '').match(/\.(png|jpe?g|webp|avif)$/i)?.[0] || '.png').toLowerCase();
 
-/** (2026-12-01b) Las imágenes del carrusel de la landing del producto: se reutilizan sin generar ni pagar. */
+/** (2026-12-01c) Las imágenes del carrusel de la landing del producto: se reutilizan sin generar ni pagar. */
 function CarruselLanding({ e, bloqueada, alUsarLanding, alUsarImagen }) {
   const [disp, setDisp] = useState(null);
   useEffect(() => { let vivo = true; pedirNuevo(`${API}/${e.id}/landings`).then((d) => vivo && setDisp(d)).catch(() => vivo && setDisp({ landings: [] })); return () => { vivo = false; }; }, [e.id, e.landing?.id]);
