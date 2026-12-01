@@ -241,6 +241,8 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
         <p className={`ld-fidelidad${l.fidelidad.identica ? '' : ' ld-fidelidad--mal'}`}>
           {l.fidelidad.identica ? <ShieldCheck size={14} aria-hidden="true" /> : <CircleAlert size={14} aria-hidden="true" />}
           {l.fidelidad.identica ? `Estructura idéntica a tu plantilla (${l.fidelidad.elementos} elementos comprobados): solo cambiaron textos e imágenes.` : `${l.fidelidad.distintos} de ${l.fidelidad.elementos} elementos quedaron distintos a tu plantilla: revísala antes de publicar.`}
+          {l.adaptada ? ` Cambió ${l.adaptada.textos} textos${l.adaptada.datos?.precios ? `, ${l.adaptada.datos.precios} precios` : ''} y ${l.adaptada.imagenes} de ${l.adaptada.pedidas} imágenes${l.adaptada.datos?.archivos?.length ? ` (también en ${l.adaptada.datos.archivos.join(', ')})` : ''}.` : ''}
+          {l.adaptada?.datos?.invalidos?.length ? ` Ojo: ${l.adaptada.datos.invalidos.join(', ')} no se cambió porque quedaba con un error.` : ''}
         </p>
       ) : null}
       <Equipo agentes={l.agentes} />

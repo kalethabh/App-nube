@@ -7,7 +7,9 @@
 //   plantilla.json   { id, nombre, origen, creado, estado, avisos, piezas, analisis, analisisError }
 //   original.html    el HTML tal como llegó: NUNCA se toca (de aquí sale cada landing nueva)
 //   index.html       la misma copia, para verla y capturarla (/landing/plantilla/<id>/index.html)
-//   assets/          sus imágenes (solo si vino de una landing clonada)
+//   assets/          sus imágenes (si vino de una landing clonada)
+//   …                (2026-12-01) o TODOS sus archivos en sus rutas (styles.css, datos.js, carrusel/01.webp…), si se
+//                    subió la carpeta entera o se guardó desde una landing que dibuja su contenido con JavaScript
 //   textos.json      sus textos en orden: lo que la IA aprende y reescribe con el mismo papel y el mismo largo
 //   analisis.json    el análisis de la IA, con lo que la plantilla ENSEÑA: la fórmula de cada sección, el estilo de
 //                    sus textos y estrategias reutilizables (las usan todas las landings que se adaptan después)
@@ -17,6 +19,11 @@
 //
 //   listarPlantillas() · leerPlantilla(id) · guardarPlantilla({ nombre, html }) · plantillaDesdeLanding({ landingId, nombre })
 //   analizarPlantilla(id, { motor }) · borrarPlantilla(id) · carpetaPlantilla(id) · estrategiasAprendidas() · huella(html)
+//   subirArchivo(id, ruta, bytes) · archivosDeDatos(carpeta, html) · INTERNOS (lo que no se copia a la landing)
+//
+// (2026-12-01) PLANTILLAS QUE SE DIBUJAN CON JAVASCRIPT (la landing de SCION): el HTML trae poco y el resto sale de un
+// archivo de datos (combos, precios, reseñas, preguntas, pasos, imágenes del carrusel…). Esos .js locales se leen con
+// textos-js.js: sus textos se aprenden y se reescriben, sus precios y sus imágenes también; el código no se toca.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -27,10 +34,17 @@ import { escribirJSON, ErrorApp } from '../productos.js';
 import { motorElegido } from '../motor-ia.js';
 import { analizarPagina, leer as leerLanding, carpetaDe as carpetaLanding, _paraPruebas } from './index.js';
 import { vincularCapturas } from './capturas.js';
+import { textosHumanos, preciosDe, imagenesDe, tipoDeArchivo } from './textos-js.js';
+import { AGENTE } from './navegador.js';
 
 const DIR = path.join(TEMP, '_landings', '_plantillas');
 const RE_ID = /^[a-z0-9-]{3,80}$/;
 export const MAX_HTML = 3 * 1024 * 1024;
+export const MAX_ARCHIVO = 15 * 1024 * 1024;
+const MAX_ARCHIVOS = 400;
+// los archivos propios de la app dentro de la carpeta (no son de la plantilla: no se copian a la landing ni se sirven)
+export const INTERNOS = new Set(['plantilla.json', 'analisis.json', 'textos.json', 'original.html', 'index.html', 'registro-analisis.log', 'analisis-capturas']);
+const EXT_OK = /\.(html?|css|js|mjs|json|svg|webp|png|jpe?g|gif|avif|ico|woff2?|ttf|otf|mp4|webm)$/i;
 const enCurso = new Set();
 
 export const carpetaPlantilla = (id) => {
@@ -120,12 +134,38 @@ function piezasDe(html, carpeta) {
     return !f.startsWith(carpeta + path.sep) || !fs.existsSync(f);
   });
   const secciones = raiz.querySelectorAll('section,[data-seccion],.shopify-section').length;
-  return { textos, piezas: { textos: textos.length, imagenes: imagenes.length, secciones, faltan: faltan.slice(0, 40), scripts: raiz.querySelectorAll('script').length } };
+  const datos = archivosDeDatos(carpeta, html);
+  const textosDatos = datos.flatMap((d) => d.textos.map((t) => t.valor));
+  // las imágenes que nombran los archivos de datos y que no vinieron
+  const faltanDatos = datos.flatMap((d) => d.imagenes.map((x) => String(x.valor).trim().split(/[?#]/)[0])).filter((u) => RE_RELATIVA.test(u) && !fs.existsSync(path.resolve(carpeta, u.replace(/^\/+/, ''))));
+  const todasFaltan = [...new Set([...faltan, ...faltanDatos])];
+  return { textos: [...textos, ...textosDatos], piezas: { textos: textos.length + textosDatos.length, textosHtml: textos.length, imagenes: imagenes.length + datos.reduce((n, d) => n + d.imagenes.length, 0), secciones, faltan: todasFaltan.slice(0, 40), nFaltan: todasFaltan.length, scripts: raiz.querySelectorAll('script').length, datos: datos.map((d) => ({ archivo: d.archivo, tipo: d.tipo, textos: d.textos.length, precios: d.precios.length, imagenes: d.imagenes.length })) } };
+}
+
+/**
+ * Los .js LOCALES de la página (sus <script src> relativos que existen en la carpeta) que tienen textos para personas:
+ * [{ archivo, tipo: 'datos'|'interfaz', codigo, textos, precios, imagenes }]. Los de datos primero.
+ */
+export function archivosDeDatos(carpeta, html) {
+  const raiz = leerHtml(html);
+  const out = [];
+  for (const sc of raiz.querySelectorAll('script[src]')) {
+    const src = String(sc.getAttribute('src') || '').trim();
+    if (!src || !RE_RELATIVA.test(src)) continue;
+    const archivo = src.split(/[?#]/)[0].replace(/^\.?\/+/, '');
+    const f = path.resolve(carpeta, archivo);
+    if (!f.startsWith(carpeta + path.sep) || !fs.existsSync(f) || fs.statSync(f).size > 600 * 1024) continue;
+    const codigo = fs.readFileSync(f, 'utf8');
+    const tipo = tipoDeArchivo(codigo);
+    if (!tipo || out.some((x) => x.archivo === archivo)) continue;
+    out.push({ archivo, tipo, codigo, textos: textosHumanos(codigo), precios: preciosDe(codigo), imagenes: imagenesDe(codigo) });
+  }
+  return out.sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === 'datos' ? -1 : 1));
 }
 
 const slug = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'plantilla';
 
-function nueva({ nombre, html, origen, copiarAssets = null, analizar = true, motor = null }) {
+async function nueva({ nombre, html, origen, copiarAssets = null, analizar = true, motor = null, localizar = null }) {
   const n = String(nombre || '').trim().slice(0, 80);
   const texto = typeof html === 'string' ? html : '';
   if (!texto.trim()) throw new ErrorApp(400, 'Sube o pega el HTML de la plantilla.');
@@ -137,15 +177,14 @@ function nueva({ nombre, html, origen, copiarAssets = null, analizar = true, mot
   if (copiarAssets && fs.existsSync(copiarAssets)) fs.cpSync(copiarAssets, path.join(carpeta, 'assets'), { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'original.html'), texto);
   fs.writeFileSync(path.join(carpeta, 'index.html'), texto);
+  if (localizar) await localizar(carpeta);
   const { textos, piezas } = piezasDe(texto, carpeta);
-  if (!textos.length) {
+  if (!textos.length && origen.tipo !== 'carpeta') {
     fs.rmSync(carpeta, { recursive: true, force: true });
     throw new ErrorApp(400, 'Esa página no tiene textos visibles que aprender.');
   }
   escribirJSON(path.join(carpeta, 'textos.json'), textos.map((t, k) => ({ id: k, texto: t })));
-  const avisos = [];
-  if (piezas.faltan.length) avisos.push(`${piezas.faltan.length} archivos locales que usa el HTML no vinieron (${piezas.faltan.slice(0, 3).join(', ')}${piezas.faltan.length > 3 ? '…' : ''}). Se verán vacíos: usa direcciones completas (https://…) o crea la plantilla desde una landing clonada.`);
-  if (piezas.scripts) avisos.push(`Tiene ${piezas.scripts} scripts: se conservan tal cual en las landings que crees con ella.`);
+  const avisos = avisosDe(piezas);
   let m = motor;
   if (!['claude', 'codex'].includes(m)) {
     try {
@@ -159,19 +198,134 @@ function nueva({ nombre, html, origen, copiarAssets = null, analizar = true, mot
   return leerPlantilla(id);
 }
 
+function avisosDe(piezas) {
+  const avisos = [];
+  if (piezas.nFaltan || piezas.faltan.length) avisos.push(`${piezas.nFaltan || piezas.faltan.length} archivos que usa la página no vinieron (${piezas.faltan.slice(0, 3).join(', ')}${piezas.faltan.length > 3 ? '…' : ''}). Se verán vacíos: sube la carpeta entera de la landing o créala desde una landing clonada.`);
+  for (const d of piezas.datos || []) avisos.push(`${d.archivo}: ${d.textos} textos${d.precios ? `, ${d.precios} precios` : ''}${d.imagenes ? ` y ${d.imagenes} imágenes` : ''} que dibuja con JavaScript. ${d.tipo === 'datos' ? 'Es su archivo de datos: se reescribe para cada producto (el código no se toca).' : 'Es código que dibuja la página: sus textos de interfaz no se tocan (solo cambian las fotos que nombra).'}`);
+  if (piezas.scripts) avisos.push(`Tiene ${piezas.scripts} scripts: se conservan tal cual en las landings que crees con ella.`);
+  return avisos;
+}
+
+/** (2026-12-01) Un archivo más de la plantilla (su CSS, sus scripts, sus imágenes…) en su ruta: al subir la carpeta entera. */
+export function subirArchivo(id, ruta, bytes) {
+  const p = leerPlantilla(id);
+  if (p.trabajando || p.estado === 'analizando') throw new ErrorApp(409, 'Esa plantilla se está analizando: espera a que termine.');
+  const r = String(ruta || '').replace(/\\/g, '/').replace(/^\.?\/+/, '').trim();
+  if (!r || r.split('/').some((x) => !x || x === '..' || x.startsWith('.')) || r.length > 300) throw new ErrorApp(400, 'Esa ruta de archivo no sirve.');
+  if (!EXT_OK.test(r)) throw new ErrorApp(415, `No guardo ese tipo de archivo (${path.extname(r) || 'sin extensión'}).`);
+  if (INTERNOS.has(r.split('/')[0])) throw new ErrorApp(400, `«${r}» es un nombre que usa la app: cámbiale el nombre.`);
+  if (!Buffer.isBuffer(bytes) || !bytes.length) throw new ErrorApp(400, 'El archivo vino vacío.');
+  if (bytes.length > MAX_ARCHIVO) throw new ErrorApp(413, 'Ese archivo pesa más de 15 MB.');
+  const carpeta = carpetaPlantilla(id);
+  const f = path.resolve(carpeta, r);
+  if (!f.startsWith(carpeta + path.sep)) throw new ErrorApp(400, 'Esa ruta de archivo no sirve.');
+  const hay = contarArchivos(carpeta);
+  if (hay >= MAX_ARCHIVOS && !fs.existsSync(f)) throw new ErrorApp(413, `Una plantilla puede tener hasta ${MAX_ARCHIVOS} archivos.`);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, bytes);
+  const html = fs.readFileSync(path.join(carpeta, 'original.html'), 'utf8');
+  const { textos, piezas } = piezasDe(html, carpeta);
+  escribirJSON(path.join(carpeta, 'textos.json'), textos.map((t, k) => ({ id: k, texto: t })));
+  return guardar(id, { piezas, avisos: avisosDe(piezas), origen: { ...(p.origen || {}), tipo: 'carpeta' } });
+}
+
+function contarArchivos(dir) {
+  let n = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) n += e.isDirectory() ? contarArchivos(path.join(dir, e.name)) : 1;
+  return n;
+}
+
 /** Un HTML subido o pegado: { nombre, html, analizar? }. */
-export function guardarPlantilla({ nombre, html, analizar = true, motor = null } = {}) {
-  return nueva({ nombre, html, origen: { tipo: 'html' }, analizar, motor });
+export function guardarPlantilla({ nombre, html, analizar = true, motor = null, carpeta = false } = {}) {
+  // (2026-12-01) carpeta: el HTML de una carpeta entera; sus demás archivos llegan después con subirArchivo()
+  return nueva({ nombre, html, origen: { tipo: carpeta ? 'carpeta' : 'html' }, analizar, motor });
+}
+
+const bajar = async (url) => {
+  const r = await fetch(url, { headers: { 'User-Agent': AGENTE }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`${r.status}`);
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length > MAX_ARCHIVO) throw new Error('grande');
+  return b;
+};
+
+/**
+ * (2026-12-01) Una landing clonada en modo fiel deja los scripts de la tienda con su dirección completa. Si son de la
+ * MISMA página (su archivo de datos, el script que la dibuja), se bajan a la plantilla en su misma ruta (así sus rutas
+ * relativas siguen sirviendo), junto con las imágenes que nombran. -> el HTML con esos scripts locales
+ */
+async function localizarScripts(html, base, carpeta) {
+  const origen = new URL(base);
+  const raiz = leerHtml(html);
+  const avisos = [];
+  const scripts = raiz.querySelectorAll('script[src]').filter((s) => {
+    try {
+      const u = new URL(s.getAttribute('src'), base);
+      return u.origin === origen.origin && /\.m?js$/i.test(u.pathname);
+    } catch {
+      return false;
+    }
+  });
+  let cambio = false;
+  for (const s of scripts) {
+    const u = new URL(s.getAttribute('src'), base);
+    const ruta = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+    const f = path.resolve(carpeta, ruta);
+    if (!ruta || !f.startsWith(carpeta + path.sep) || INTERNOS.has(ruta.split('/')[0])) continue;
+    try {
+      const b = await bajar(u.href);
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, b);
+      s.setAttribute('src', ruta);
+      cambio = true;
+      // las imágenes que nombra (las del carrusel, las de las reseñas…), en su misma ruta
+      for (const im of imagenesDe(b.toString('utf8'))) {
+        try {
+          const iu = new URL(String(im.valor).trim(), base);
+          if (iu.origin !== origen.origin) continue;
+          const ir = decodeURIComponent(iu.pathname).replace(/^\/+/, '');
+          const fi = path.resolve(carpeta, ir);
+          if (!ir || !fi.startsWith(carpeta + path.sep) || fs.existsSync(fi) || INTERNOS.has(ir.split('/')[0])) continue;
+          fs.mkdirSync(path.dirname(fi), { recursive: true });
+          fs.writeFileSync(fi, await bajar(iu.href));
+        } catch {
+          /* esa imagen queda faltando (se avisa) */
+        }
+      }
+    } catch (e) {
+      avisos.push(`No pude bajar ${ruta} (${e.message}): queda apuntando a la página original.`);
+    }
+  }
+  return { html: cambio ? raiz.toString() : html, avisos };
 }
 
 /** Una landing que ya clonaste, con sus imágenes: { landingId, nombre? }. */
-export function plantillaDesdeLanding({ landingId, nombre = '', analizar = true, motor = null } = {}) {
+export async function plantillaDesdeLanding({ landingId, nombre = '', analizar = true, motor = null } = {}) {
   const l = leerLanding(landingId);
   if (l.trabajando || l.estado === 'trabajando') throw new ErrorApp(409, 'Esa landing se está armando: espera a que termine.');
   const carpeta = carpetaLanding(l.id);
   const html = fs.existsSync(path.join(carpeta, 'index.html')) ? fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8') : '';
   if (!html) throw new ErrorApp(409, 'Esa landing todavía no tiene su copia.');
-  return nueva({ nombre: nombre || l.titulo, html, origen: { tipo: 'landing', landingId: l.id, url: l.url || null }, copiarAssets: path.join(carpeta, 'assets'), analizar, motor: motor || l.motor });
+  // sus scripts de la misma página, a la plantilla (sus textos se reescriben para cada producto)
+  let final = html;
+  let extra = [];
+  const pendientes = [];
+  if (l.url) {
+    const tmp = fs.mkdtempSync(path.join(TEMP, '_plantilla-'));
+    try {
+      const r = await localizarScripts(html, l.url, tmp);
+      final = r.html;
+      extra = r.avisos;
+      for (const e of fs.readdirSync(tmp)) pendientes.push(e);
+      const p = await nueva({ nombre: nombre || l.titulo, html: final, origen: { tipo: 'landing', landingId: l.id, url: l.url || null }, copiarAssets: path.join(carpeta, 'assets'), analizar: false, motor: motor || l.motor, localizar: (destino) => { for (const e of pendientes) fs.cpSync(path.join(tmp, e), path.join(destino, e), { recursive: true }); } });
+      if (extra.length) guardar(p.id, { avisos: [...extra, ...(p.avisos || [])] });
+      if (analizar !== false) analizarPlantilla(p.id);
+      return leerPlantilla(p.id);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+  return nueva({ nombre: nombre || l.titulo, html: final, origen: { tipo: 'landing', landingId: l.id, url: null }, copiarAssets: path.join(carpeta, 'assets'), analizar, motor: motor || l.motor });
 }
 
 // ---------------------------------------------------------------- aprender de ella (IA)
@@ -210,6 +364,8 @@ export function analizarPlantilla(id, { motor } = {}) {
         url: `http://127.0.0.1:${PUERTO}/landing/plantilla/${encodeURIComponent(id)}/index.html`,
         motor: m,
         avanzar: (t) => aviso(id, t),
+        textosExtra: archivosDeDatos(carpeta, fs.readFileSync(path.join(carpeta, 'original.html'), 'utf8')).filter((d) => d.tipo === 'datos').flatMap((d) => d.textos.map((t) => t.valor)),
+        conScripts: true,
         origen: 'El usuario dio esta página como PLANTILLA: sus landings nuevas copiarán su diseño tal cual, y la app tiene que aprender cómo están escritos sus textos y qué estrategias de venta usa para aplicarlos a otros productos.',
         aprender: ESQUEMA_APRENDER,
       });
