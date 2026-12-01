@@ -1,4 +1,4 @@
-// (2026-12-01a) El carrusel de la landing en el Embudo: extracción del carrusel (plantillas y landing clonada) y su uso
+// (2026-12-01b) El carrusel de la landing en el Embudo: extracción del carrusel (plantillas y landing clonada) y su uso
 // en el Embudo sin generar ni pagar. Servidor aislado, producto/investigación/landing sintéticos. Sin gasto.
 //   node app/herramientas/probar-embudo-landing.mjs
 import fs from 'node:fs';
@@ -109,7 +109,7 @@ try {
         const pg = await nav.newPage({ viewport: vp });
         const errores = []; pg.on('pageerror', (x) => errores.push(String(x)));
         await pg.route('**/api/ajustes', async (route) => { try { const res = await route.fetch(); await route.fulfill({ response: res, json: { ...await res.json(), bienvenidaVista: true } }); } catch { /* cierre */ } });
-        await pg.goto(`${BASE}/#/embudo-whatsapp/${e.id}`); await pg.waitForSelector('.em-landing__lista img');
+        await pg.goto(`${BASE}/#/embudo-whatsapp/${e.id}`); await pg.waitForSelector('.em-landing__lista img', { timeout: 15000 }).catch(async (x) => { await pg.screenshot({ path: path.join(process.env.EMBUDO_UI, 'fallo.png') }); throw new Error(`${x.message.split('\n')[0]} · errores: ${errores.join(' | ')}`); });
         const sec = pg.locator('.em-landing'); await sec.scrollIntoViewIfNeeded(); await pg.waitForTimeout(400);
         await sec.screenshot({ path: path.join(process.env.EMBUDO_UI, `carrusel-${nombre}.png`) });
         await pg.locator('#seccion-hero').screenshot({ path: path.join(process.env.EMBUDO_UI, `hero-${nombre}.png`) });

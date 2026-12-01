@@ -249,7 +249,7 @@ async function trabajar(id) {
   }
 }
 
-// (2026-12-01a) al terminar: el carrusel queda anotado (carrusel.json) y llega a los embudos del producto sin carrusel
+// (2026-12-01b) al terminar: el carrusel queda anotado (carrusel.json) y llega a los embudos del producto sin carrusel
 async function carruselAlEmbudo(id) {
   try {
     const { guardarCarrusel } = await import('./carrusel.js');

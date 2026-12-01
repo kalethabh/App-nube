@@ -1,4 +1,4 @@
-// (2026-12-01a) CARRUSEL DE LA LANDING: las imágenes de la galería/carrusel principal de una landing terminada, para
+// (2026-12-01b) CARRUSEL DE LA LANDING: las imágenes de la galería/carrusel principal de una landing terminada, para
 // reutilizarlas en el Embudo sin generar ni pagar imágenes nuevas.
 //
 // Se leen del index.html final de temp/_landings/<id>/ (lo que se ve), en este orden de preferencia:

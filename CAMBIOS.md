@@ -2,7 +2,7 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
-## 2026-12-01a · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
+## 2026-12-01b · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
 
 - **Al terminar una landing**, la app guarda las imágenes de su carrusel (la galería de arriba de la página).
 - **En el Embudo del mismo producto aparecen solas**, en «Imágenes del carrusel de tu landing»:
@@ -13,6 +13,15 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 - Si reemplazas una imagen ya generada, puedes **volver a ella** con un clic.
 - Las imágenes WebP se pasan a PNG para que WhatsApp las acepte.
 - «Generar de nuevo» y «Aplicar corrección» siguen funcionando sobre esas secciones, con su costo y tu confirmación como siempre.
+
+## 2026-12-01a · Conversación de venta por WhatsApp en tu Embudo
+
+- **Embudo → pestaña «Conversación»:** tu equipo de WhatsApp escribe, con la investigación del producto, toda la conversación de venta: saludo, dolor, prueba, oferta, cierre y seguimientos, más las respuestas a objeciones. Usa tu IA de Ajustes: no cobra en kie.ai ni envía mensajes.
+- Cada mensaje lleva su imagen del embudo cuando ayuda. Lo que falta (precios, testimonios) queda [entre corchetes] para que lo completes: nada inventado.
+- **Revisión automática** antes de exportar: etapas completas, largo para el celular, promesas médicas o exageradas y datos pendientes.
+- Editas, copias, borras o agregas mensajes; y «Reescribir esta etapa con IA» mejora solo la que elijas.
+- **Exportar:** guía para pegar (TXT), flujo para automatizar (JSON) y respuestas rápidas (CSV).
+- **Oficina:** el departamento de Embudos de WhatsApp ya trabaja: sus seis agentes muestran el avance real de cada conversación.
 
 ## 2026-11-30b · Pedir acceso con tu correo: te llega el aviso y tú das los permisos (sin Supabase)
 

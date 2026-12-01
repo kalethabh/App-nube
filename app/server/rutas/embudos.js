@@ -15,7 +15,7 @@ export default function rutasEmbudo(app) {
   app.post('/api/embudos/:id/presupuesto', soloDesdeLaApp, json, r((req) => embudo.presupuestar(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/titulos', soloDesdeLaApp, json, r((req) => embudo.regenerarTitulos(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/generar', soloDesdeLaApp, json, r((req) => embudo.generar(req.params.id, req.body || {})));
-  // (2026-12-01a) el carrusel de la landing del producto, sin generar ni pagar
+  // (2026-12-01b) el carrusel de la landing del producto, sin generar ni pagar
   app.get('/api/embudos/:id/landings', r((req) => embudo.landingsDisponibles(req.params.id)));
   app.post('/api/embudos/:id/landing', soloDesdeLaApp, json, r((req) => embudo.usarLanding(req.params.id, req.body || {})));
   app.post('/api/embudos/:id/imagen-landing', soloDesdeLaApp, json, r((req) => embudo.usarImagenLanding(req.params.id, req.body || {})));
@@ -25,6 +25,15 @@ export default function rutasEmbudo(app) {
       res.set('Cache-Control', 'private, max-age=31536000, immutable');
       if (req.query.descargar === '1') res.download(f, req.query.nombre && /^[\w.-]{1,60}$/.test(String(req.query.nombre)) ? String(req.query.nombre) : req.params.archivo); else res.sendFile(f);
     } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude abrir la imagen.' }); }
+  });
+  // la conversación de venta por WhatsApp: escribirla (toda o una etapa), editarla y exportarla
+  app.post('/api/embudos/:id/conversacion', soloDesdeLaApp, json, r((req) => embudo.escribirConversacion(req.params.id, req.body || {})));
+  app.put('/api/embudos/:id/conversacion', soloDesdeLaApp, express.json({ limit: '256kb' }), r((req) => embudo.editarConversacion(req.params.id, req.body || {})));
+  app.get('/api/embudos/:id/conversacion/exportar', (req, res) => {
+    try {
+      const x = embudo.exportarConversacion(req.params.id, String(req.query.formato || 'txt'));
+      res.set('Cache-Control', 'no-store').type(x.tipo).attachment(x.nombre).send(x.cuerpo);
+    } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'No pude exportar la conversación.' }); }
   });
   app.get('/api/embudos/:id/imagenes/:job/:seccion', (req, res) => {
     try {

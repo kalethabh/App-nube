@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, CircleAlert, Download, GalleryHorizontal, ImagePlus, Layers3, LoaderCircle, Palette, Plus, RefreshCw, Sparkles, Undo2 } from 'lucide-react';
-import { AreaTexto, Boton, CabeceraPagina, EstadoVacio, Modal, Selector, useAvisos } from '../../componentes/index.js';
+import { ArrowLeft, Check, MessageCircle, CircleAlert, Download, GalleryHorizontal, ImagePlus, Layers3, LoaderCircle, Palette, Plus, RefreshCw, Sparkles, Undo2 } from 'lucide-react';
+import { AreaTexto, Boton, CabeceraPagina, EstadoVacio, Modal, Pestanas, Selector, useAvisos } from '../../componentes/index.js';
+import { Conversacion } from './Conversacion.jsx';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { dinero } from '../../datos/formato.js';
 import { useBiblioteca } from '../biblioteca/datos.js';
@@ -12,7 +13,7 @@ const API = '/api/embudos';
 
 const extension = (archivo) => (String(archivo || '').match(/\.(png|jpe?g|webp|avif)$/i)?.[0] || '.png').toLowerCase();
 
-/** (2026-12-01a) Las imágenes del carrusel de la landing del producto: se reutilizan sin generar ni pagar. */
+/** (2026-12-01b) Las imágenes del carrusel de la landing del producto: se reutilizan sin generar ni pagar. */
 function CarruselLanding({ e, bloqueada, alUsarLanding, alUsarImagen }) {
   const [disp, setDisp] = useState(null);
   useEffect(() => { let vivo = true; pedirNuevo(`${API}/${e.id}/landings`).then((d) => vivo && setDisp(d)).catch(() => vivo && setDisp({ landings: [] })); return () => { vivo = false; }; }, [e.id, e.landing?.id]);
@@ -97,7 +98,8 @@ function Seccion({ s, bloqueada, formato, alGuardar, alPresupuestar, alTitulos, 
   );
 }
 
-function EditorEmbudo({ id }) {
+function EditorEmbudo({ id, vistaInicial }) {
+  const [vista, setVista] = useState(vistaInicial === 'conversacion' ? 'conversacion' : 'imagenes');
   const { aviso } = useAvisos();
   const { datos: e, error, recargar } = useDatos(`embudo:${id}`, () => pedirNuevo(`${API}/${id}`), { cadaMs: 1800 });
   const [ocupado, setOcupado] = useState(false);
@@ -164,8 +166,10 @@ function EditorEmbudo({ id }) {
   const faltan = e.secciones.filter((s) => !s.opciones.some((o) => o.id === s.elegida && o.titulo && o.subtitulo)).length;
   return (
     <div className="pagina em pila" style={{ '--hueco': 'var(--e-5)' }}>
-      <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo={e.nombre} descripcion="Cinco secciones, una identidad para tu producto. Elige el mensaje y luego genera las imágenes." />
+      <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo={e.nombre} descripcion="Cinco imágenes con una identidad para tu producto y la conversación de venta por WhatsApp que las usa." />
       <div className="em-barra"><Boton variante="fantasma" icono={ArrowLeft} href={enlace.embudoWhatsapp()}>Mis embudos</Boton><Boton variante="secundario" href={enlace.investigacion(e.productoId)}>Ver investigación</Boton></div>
+      <Pestanas etiqueta="Partes del embudo" items={[{ id: 'imagenes', etiqueta: 'Imágenes', icono: Layers3, contador: e.secciones.filter((s) => s.imagen).length }, { id: 'conversacion', etiqueta: 'Conversación', icono: MessageCircle, contador: e.conversacion?.mensajes.length || undefined }]} activa={vista} onCambio={setVista} />
+      {vista === 'conversacion' ? <Conversacion e={e} recargar={recargar} /> : <>
       {e.fuenteCambio ? <div className="em-aviso"><CircleAlert size={20} /><div><strong>Cambió la investigación, la ficha o la foto del producto.</strong><p>Actualiza los textos y revisa tus elecciones antes de generar.</p></div><Boton icono={RefreshCw} disabled={identidadBloqueada} onClick={() => editar({ actualizarTextos: true })}>Actualizar textos</Boton></div> : null}
       {e.avatarPendiente ? <div className="em-aviso"><CircleAlert size={20} /><p>El retrato está generado, pero falta guardarlo en Biblioteca. Puedes volver a guardarlo sin generar ni pagar otra imagen.</p><Boton disabled={identidadBloqueada} onClick={async()=>{try{await pedirNuevo(`${API}/${id}/guardar-avatar`,{metodo:'POST'});await recargar();}catch(x){aviso({tipo:'error',titulo:'No se guardó el avatar',texto:x.message});}}}>Guardar avatar en Biblioteca</Boton></div> : null}
       <section className="em-config">{trabajando ? <p className="em-ayuda">Puedes seguir eligiendo textos y generar otras secciones. La identidad común se puede cambiar cuando terminen las imágenes en curso.</p> : null}
@@ -186,6 +190,7 @@ function EditorEmbudo({ id }) {
       <div className="em-barra"><div><strong>Una sola continuidad visual</strong><p className="em-ayuda">La misma base de color y lenguaje gráfico. Revisa cómo se unen las cinco piezas.</p></div><Boton icono={Layers3} onClick={()=>setVerUnion(!verUnion)}>{verUnion ? 'Ocultar vista unida' : 'Ver embudo unido'}</Boton></div>
       {verUnion ? <section className="em-union" aria-label="Vista continua del embudo"><div style={{background:e.fondo}}>{e.secciones.map(s=>s.imagen ? <img key={s.id} src={s.imagen.url} alt={`${s.nombre} en la landing`} style={{aspectRatio:s.formato.replace(':','/')}} /> : <div key={s.id} className="em-union__pendiente" style={{aspectRatio:s.formato.replace(':','/')}}>{s.nombre} · pendiente</div>)}</div><p className="em-ayuda">Las imágenes se descargan por separado y se colocan al mismo ancho, sin márgenes entre ellas.{e.secciones.some(s=>s.imagen?.desactualizada) ? ' Hay imágenes anteriores que debes regenerar para aplicar el diseño actual.' : ''}</p></section> : null}
       {e.secciones.map((s) => <Seccion key={s.id} s={s} formato={s.formato} titulos={e.titulos} bloqueada={bloqueada || e.fuenteCambio} alGuardar={editar} alPresupuestar={cotizar} alTitulos={proponer} marcada={marcadas.has(s.id)} alMarcar={marcar} alQuitarLanding={(seccion) => usarImagen(seccion, null)} />)}
+      </>}
       <Modal abierto={Boolean(presupuesto)} onCerrar={() => !ocupado && setPresupuesto(null)} titulo={presupuesto?.corregir ? 'Confirmar corrección' : 'Confirmar generación'} descripcion="Revisa el alcance y el costo antes de continuar." pie={<><Boton variante="fantasma" disabled={ocupado} onClick={() => setPresupuesto(null)}>Cancelar</Boton><Boton variante="primario" cargando={ocupado} onClick={generar}>Confirmar y generar</Boton></>}>
         {presupuesto ? <div className="em-presupuesto"><strong>{dinero(presupuesto.importe)}</strong><p>{presupuesto.cantidad} {presupuesto.cantidad === 1 ? 'imagen' : 'imágenes'} · {presupuesto.modelo}</p>{presupuesto.secciones.includes('avatar') ? <p>Incluye el retrato nuevo que se guardará automáticamente en tu Biblioteca.</p> : null}<ul>{presupuesto.secciones.map((s) => <li key={s}>{NOMBRES[s]}{presupuesto.mensajes?.find(m=>m.seccion===s) ? <p>{textoEmbudo(presupuesto.mensajes.find(m=>m.seccion===s)).titulo}<br/>{textoEmbudo(presupuesto.mensajes.find(m=>m.seccion===s)).subtitulo}</p> : null}</li>)}</ul><p>{presupuesto.motor === 'chatgpt' ? 'Con tu suscripción de ChatGPT. Sin respaldo automático de pago.' : 'Importe máximo de esta operación en kie.ai. No incluye nuevas correcciones.'}</p></div> : null}
       </Modal>
@@ -198,7 +203,7 @@ export default function Embudo({ params = {}, consulta }) {
   const { datos, error } = useDatos('embudos:lista', () => pedirNuevo(API), { cadaMs: 5000 });
   const [productoId, setProductoId] = useState('');
   const [ocupado, setOcupado] = useState(false);
-  if (params.id) return <EditorEmbudo key={params.id} id={params.id} />;
+  if (params.id) return <EditorEmbudo key={params.id} id={params.id} vistaInicial={consulta?.get('vista')} />;
   const crear = async () => {
     setOcupado(true);
     try { const e = await pedirNuevo(API, { metodo: 'POST', cuerpo: { productoId } }); ir(rutas.embudo(e.id)); }
@@ -206,10 +211,10 @@ export default function Embudo({ params = {}, consulta }) {
     finally { setOcupado(false); }
   };
   return <div className="pagina em pila" style={{ '--hueco': 'var(--e-5)' }}>
-    <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo="De la idea a la decisión." descripcion="Hero, punto de dolor, beneficios, ingredientes y modo de uso. Cada sección con el mensaje de tu investigación y un diseño propio para tu producto." />
+    <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo="De la idea a la decisión." descripcion="Hero, punto de dolor, beneficios, ingredientes y modo de uso, más la conversación de venta por WhatsApp (saludo, dolor, prueba, oferta, cierre y seguimientos) escrita con tu investigación." />
     <section className="em-crear"><div><Layers3 size={32} /><h2>Crea el embudo de tu producto</h2><p>Primero elige los textos. Después genera y corrige cada imagen.</p></div><div className="em-crear__form"><Selector etiqueta="Producto" value={productoId} onChange={(x) => setProductoId(x.target.value)} opciones={[{ valor: '', etiqueta: 'Elige un producto investigado' }, ...(datos?.productos || []).filter((p) => p.estado === 'lista').map((p) => ({ valor: p.id, etiqueta: p.nombre }))]} /><Boton variante="primario" icono={Plus} disabled={!productoId} cargando={ocupado} onClick={crear}>Crear embudo</Boton></div></section>
     {error ? <p role="alert">{error.message}</p> : !datos ? <p role="status">Cargando tus productos…</p> : null}
     {datos && !datos.productos.some((p) => p.estado === 'lista') ? <EstadoVacio icono={Layers3} titulo="Empieza con la investigación del producto" descripcion="Necesitas su foto y su investigación de mercado para traer los títulos y propuestas de valor de cada sección." acciones={<Boton href={enlace.investigacion()}>Ir a investigación de mercado</Boton>} /> : null}
-    {consulta?.get('crear') !== '1' && datos?.embudos.length ? <section className="em-lista" aria-label="Tus embudos">{datos.embudos.map((e) => <a className="em-tarjeta" key={e.id} href={enlace.embudo(e.id)}><Layers3 size={28} /><h2>{e.nombre}</h2><p>{e.generadas} de 5 imágenes generadas</p><span>Abrir embudo</span></a>)}</section> : null}
+    {consulta?.get('crear') !== '1' && datos?.embudos.length ? <section className="em-lista" aria-label="Tus embudos">{datos.embudos.map((e) => <a className="em-tarjeta" key={e.id} href={enlace.embudo(e.id)}><Layers3 size={28} /><h2>{e.nombre}</h2><p>{e.generadas} de 5 imágenes generadas · {e.conversacion === 'lista' ? 'conversación lista' : e.conversacion === 'escribiendo' ? 'escribiendo la conversación…' : 'sin conversación'}</p><span>Abrir embudo</span></a>)}</section> : null}
   </div>;
 }
