@@ -4,13 +4,15 @@
 // producto. Lo aprendido de todas tus plantillas se usa también al adaptar cualquier otra landing.
 // Servidor: /api/landings/plantillas y /api/landings/crear-con-plantilla (lib/landings/mis-plantillas.js).
 import { useEffect, useState } from 'react';
-import { CircleAlert, ExternalLink, FileUp, LayoutTemplate, LoaderCircle, ScanSearch, Sparkles, Trash2 } from 'lucide-react';
+import { CircleAlert, ExternalLink, FileUp, FolderUp, LayoutTemplate, LoaderCircle, ScanSearch, Sparkles, Trash2 } from 'lucide-react';
 import { AreaTexto, Boton, CampoTexto, useAvisos } from '../../componentes/index.js';
 import { ir } from '../../datos/rutas.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { fechaRelativa } from '../../datos/formato.js';
 
 const MAX = 3 * 1024 * 1024;
+const MAX_ARCHIVO = 15 * 1024 * 1024;
+const EXT_OK = /\.(html?|css|js|mjs|json|svg|webp|png|jpe?g|gif|avif|ico|woff2?|ttf|otf|mp4|webm)$/i;
 
 /** Lo que la IA aprendió de una plantilla. */
 function Aprendido({ a }) {
@@ -75,7 +77,7 @@ function Plantilla({ p, elegida, onElegir, onCambio }) {
         <div className="ld-item__textos">
           <strong>{p.nombre}</strong>
           <span className="ld-item__meta">
-            {p.origen?.tipo === 'landing' ? 'Desde una landing tuya' : 'HTML subido'} · {p.piezas?.textos || 0} textos · {p.piezas?.imagenes || 0} imágenes · {fechaRelativa(p.creado)}
+            {p.origen?.tipo === 'landing' ? 'Desde una landing tuya' : p.origen?.tipo === 'carpeta' ? 'Carpeta subida' : 'HTML subido'} · {p.piezas?.textos || 0} textos{p.piezas?.datos?.length ? ` (${p.piezas.textos - (p.piezas.textosHtml || 0)} desde su JavaScript)` : ''} · {p.piezas?.imagenes || 0} imágenes · {fechaRelativa(p.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${ocupada ? 'trabajando' : p.analisis ? 'lista' : 'sin'}`}>
@@ -142,6 +144,39 @@ export default function ConMiPlantilla({ productos }) {
       setSubiendo(false);
     }
   };
+  // (2026-12-01) la carpeta entera de la landing (su HTML, CSS, scripts, archivo de datos e imágenes), cada archivo en su ruta
+  const [avance, setAvance] = useState('');
+  const subirCarpeta = async (lista) => {
+    const archivos = [...(lista || [])].map((f) => ({ f, ruta: (f.webkitRelativePath || f.name).replace(/\\/g, '/') }));
+    const htmls = archivos.filter((x) => /\.html?$/i.test(x.ruta)).sort((a, b) => (/(^|\/)index\.html?$/i.test(b.ruta) - /(^|\/)index\.html?$/i.test(a.ruta)) || a.ruta.split('/').length - b.ruta.split('/').length);
+    if (!htmls.length) {
+      aviso({ tipo: 'error', titulo: 'No encuentro el HTML', texto: 'La carpeta tiene que traer el index.html de la landing.' });
+      return;
+    }
+    const principal = htmls[0];
+    const base = principal.ruta.includes('/') ? principal.ruta.slice(0, principal.ruta.lastIndexOf('/') + 1) : '';
+    const resto = archivos.filter((x) => x !== principal && x.ruta.startsWith(base) && EXT_OK.test(x.ruta) && !x.ruta.slice(base.length).split('/').some((y) => y.startsWith('.')) && x.f.size <= MAX_ARCHIVO).slice(0, 399);
+    setSubiendo(true);
+    try {
+      const n = nombre.trim() || base.replace(/\/$/, '').split('/').pop() || 'Mi plantilla';
+      const pl = await pedirNuevo(`/api/landings/plantillas?nombre=${encodeURIComponent(n)}&carpeta=1&analizar=no`, { metodo: 'POST', binario: new Blob([principal.f], { type: 'text/html' }) });
+      for (const [k, x] of resto.entries()) {
+        setAvance(`Subiendo ${k + 1} de ${resto.length}…`);
+        await pedirNuevo(`/api/landings/plantillas/${pl.id}/archivos?ruta=${encodeURIComponent(x.ruta.slice(base.length))}`, { metodo: 'PUT', binario: new Blob([x.f], { type: 'application/octet-stream' }) });
+      }
+      setAvance('');
+      await pedirNuevo(`/api/landings/plantillas/${pl.id}/analizar`, { metodo: 'POST', cuerpo: {} });
+      setNombre('');
+      setElegida(pl.id);
+      aviso({ tipo: 'exito', titulo: `Plantilla guardada con ${resto.length + 1} archivos`, texto: 'Tu IA la está analizando para aprender sus textos y estrategias.' });
+      await recargar?.();
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude subir la carpeta', texto: e.message });
+    } finally {
+      setSubiendo(false);
+      setAvance('');
+    }
+  };
   const p = plantillas.find((x) => x.id === elegida);
   const preciosAMedias = ['uno', 'dos', 'tres'].some((k) => precios[k]) && !['uno', 'dos', 'tres'].every((k) => precios[k]);
   const crear = async () => {
@@ -165,8 +200,13 @@ export default function ConMiPlantilla({ productos }) {
         <div className="ld-plantilla__subir">
           <CampoTexto etiqueta="Nombre (opcional)" placeholder="Ej.: Landing ganadora de colágeno" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} />
           <label className="ld-resenas__foto">
+            <FolderUp size={15} aria-hidden="true" />
+            <span>{subiendo ? avance || 'Guardando…' : 'Subir la carpeta de la landing'}</span>
+            <input type="file" webkitdirectory="" directory="" multiple hidden disabled={subiendo} onChange={(e) => { const l = e.target.files; subirCarpeta(l); e.target.value = ''; }} />
+          </label>
+          <label className="ld-resenas__foto">
             <FileUp size={15} aria-hidden="true" />
-            <span>{subiendo ? 'Guardando…' : 'Subir archivo .html'}</span>
+            <span>Solo el .html</span>
             <input type="file" accept=".html,.htm,text/html" hidden disabled={subiendo} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) subir(f, f.name); }} />
           </label>
         </div>
@@ -175,7 +215,7 @@ export default function ConMiPlantilla({ productos }) {
           <textarea rows={5} value={pegado} onChange={(e) => setPegado(e.target.value)} placeholder="<!doctype html><html>…</html>" aria-label="Código HTML de la plantilla" />
           <Boton variante="secundario" tamano="chico" cargando={subiendo} disabled={!pegado.trim()} onClick={() => subir(pegado)}>Guardar como plantilla</Boton>
         </details>
-        <small className="ld-ayuda">Se guarda exactamente como lo das. Las imágenes deben ir con su dirección completa (https://…); si la landing está publicada, es mejor clonarla por su URL y tocar «Guardar como plantilla»: así se guardan también sus imágenes.</small>
+        <small className="ld-ayuda">Se guarda exactamente como lo das. Lo mejor es subir la <strong>carpeta entera</strong> (con su CSS, sus scripts, su archivo de datos y sus imágenes): si la página dibuja su contenido con JavaScript, la IA reescribe también esos textos, precios e imágenes. Si la landing está publicada, también puedes clonarla por su URL y tocar «Guardar como plantilla».</small>
       </div>
 
       {plantillas.length ? (

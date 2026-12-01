@@ -2,6 +2,13 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+## 2026-12-01e · Tu plantilla de landing completa: con sus archivos y su archivo de datos
+
+- **Subir la carpeta de la landing** (Landings › Con mi plantilla): se guarda con todos sus archivos (estilos, scripts, imágenes), no solo el .html.
+- **Landings que se dibujan con JavaScript** (como la de SCION: combos, reseñas, preguntas y pasos vienen de un archivo de datos): la app encuentra ese archivo y tu IA reescribe sus textos, precios y fotos para tu producto. **El código que dibuja la página no se toca.**
+- **Comprobado:** el archivo de datos sigue siendo JavaScript válido (si no, no se cambia) y la estructura queda idéntica a la plantilla. En la landing ves cuántos textos, precios e imágenes cambiaron.
+- **Guardar como plantilla** una landing clonada por su URL ahora también baja su archivo de datos y las imágenes que nombra.
+
 ## 2026-12-01c · Las imágenes del carrusel de tu landing, en el Embudo (sin pagar de nuevo)
 
 - **Al terminar una landing**, la app guarda las imágenes de su carrusel (la galería de arriba de la página).
