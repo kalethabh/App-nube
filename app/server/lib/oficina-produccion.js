@@ -6,9 +6,10 @@
 //   imagen         los lotes de anuncios de imagen: sus pasos y, dentro, las tandas de la IA (estrategia, prompts,
 //                  revisión, ajustes) y cada pieza (temp/_img-*/app/imagen-ads/estado.json)
 //   investigacion  la investigación de mercado y la de la competencia de cada producto
-//   landing        (2026-12-01a) las landings de temp/_landings/<id>/landing.json: su estado y la última línea de su
+//   whatsapp       la conversación de venta de cada Embudo (temp/_embudo-*/embudo.json → conversacion) y sus imágenes
+//   landing        (2026-12-01b) las landings de temp/_landings/<id>/landing.json: su estado y la última línea de su
 //                  progreso dicen en qué estación va (investigación, textos, estructura, imágenes, armado, medición)
-//   whatsapp, analisis   todavía sin herramientas en la app: sus estaciones están quietas («en construcción»)
+//   analisis       todavía sin herramientas en la app: sus estaciones están quietas («en construcción»)
 //
 //   produccion() -> { departamentos: [{ id, nombre, pronto, estaciones: [{ id, nombre, hace, icono, agente }],
 //                     trabajos: [{ id, titulo, href, estado, actual, estaciones: { [est]: estadoDeEstacion },
@@ -81,15 +82,14 @@ export const DEPARTAMENTOS = [
     id: 'whatsapp',
     nombre: 'Embudos de WhatsApp',
     color: '#22c55e',
-    pronto: true,
     href: '#/embudo-whatsapp',
     estaciones: [
-      { id: 'w-estrategia', nombre: 'Estrategia conversacional', icono: 'mensaje', agente: 'w-estrategia' },
-      { id: 'w-mensajes', nombre: 'Redacción de mensajes', icono: 'documento', agente: 'w-mensajes' },
-      { id: 'w-flujos', nombre: 'Diseño de flujos', icono: 'flujo', agente: 'w-flujos' },
-      { id: 'w-automatizacion', nombre: 'Automatización', icono: 'codigo', agente: 'w-automatizacion' },
-      { id: 'w-pruebas', nombre: 'Pruebas', icono: 'check', agente: 'w-pruebas' },
-      { id: 'w-optimizacion', nombre: 'Optimización', icono: 'grafico', agente: 'w-optimizacion' },
+      { id: 'w-estrategia', nombre: 'Estrategia conversacional', icono: 'mensaje', agente: 'w-estrategia', hace: 'Elige el ángulo, el tono y la oferta de la conversación con tu investigación.' },
+      { id: 'w-mensajes', nombre: 'Redacción de mensajes', icono: 'documento', agente: 'w-mensajes', hace: 'Escribe cada mensaje por etapa y las respuestas a las objeciones.' },
+      { id: 'w-flujos', nombre: 'Diseño de flujos', icono: 'flujo', agente: 'w-flujos', hace: 'Ordena la secuencia y los tiempos, y une cada mensaje con su imagen del embudo.' },
+      { id: 'w-pruebas', nombre: 'Pruebas', icono: 'check', agente: 'w-pruebas', hace: 'Revisa etapas, largo, promesas riesgosas, datos pendientes e imágenes faltantes.' },
+      { id: 'w-automatizacion', nombre: 'Automatización', icono: 'codigo', agente: 'w-automatizacion', hace: 'Exporta la conversación para pegarla o importarla en tu herramienta de WhatsApp.' },
+      { id: 'w-optimizacion', nombre: 'Optimización', icono: 'grafico', agente: 'w-optimizacion', hace: 'Reescribe la etapa que pidas para que convierta mejor.' },
     ],
   },
   {
@@ -263,6 +263,54 @@ function trabajoDeInvestigacion(p, comp) {
   };
 }
 
+// ---------------------------------------------------------------- whatsapp: la conversación de cada embudo
+
+function trabajoDeEmbudo(x) {
+  const c = x.conversacion, t = c.trabajo, escribiendo = c.estado === 'escribiendo';
+  const estaciones = { 'w-estrategia': 'pendiente', 'w-mensajes': 'pendiente', 'w-flujos': 'pendiente', 'w-pruebas': 'pendiente', 'w-automatizacion': 'pendiente', 'w-optimizacion': 'pendiente' };
+  const correcciones = {};
+  let error = null;
+  const lista = c.mensajes.length > 0;
+  if (lista) estaciones['w-estrategia'] = estaciones['w-mensajes'] = 'hecho';
+  if (escribiendo && t?.tipo === 'completa') estaciones['w-estrategia'] = estaciones['w-mensajes'] = 'trabajando';
+  if (escribiendo && t?.tipo === 'etapa') estaciones['w-optimizacion'] = 'trabajando';
+  if (t?.estado === 'error' || (c.estado === 'error' && !lista)) {
+    const e = t?.tipo === 'etapa' ? 'w-optimizacion' : 'w-mensajes';
+    estaciones[e] = 'error';
+    error = { estacion: e, mensaje: t?.error || 'La conversación no se completó.' };
+  }
+  // flujos: la secuencia con sus imágenes; mientras se generan las imágenes que piden los mensajes, trabaja
+  if (lista) {
+    const faltan = x.conImagenPedida.filter((s) => !x.imagenes.includes(s));
+    estaciones['w-flujos'] = !faltan.length ? 'hecho' : x.generandoImagenes ? 'trabajando' : 'esperando';
+  }
+  if (c.pruebas) {
+    estaciones['w-pruebas'] = c.pruebas.ok ? 'hecho' : 'corrigiendo';
+    if (!c.pruebas.ok) correcciones['w-mensajes'] = c.pruebas.bloqueos.length;
+  }
+  if (c.exportado) estaciones['w-automatizacion'] = 'hecho';
+  const reescritas = Object.values(c.reescrituras || {}).reduce((s, n) => s + n, 0);
+  if (reescritas) {
+    correcciones['w-optimizacion'] = reescritas;
+    if (estaciones['w-optimizacion'] === 'pendiente') estaciones['w-optimizacion'] = 'hecho';
+  }
+  const orden = ['w-optimizacion', 'w-automatizacion', 'w-pruebas', 'w-flujos', 'w-mensajes', 'w-estrategia'];
+  const actual = orden.find((e) => ['trabajando', 'revisando', 'corrigiendo', 'error', 'esperando'].includes(estaciones[e])) || (c.exportado ? 'w-automatizacion' : lista ? 'w-pruebas' : 'w-estrategia');
+  const terminado = lista && c.pruebas?.ok && c.exportado && !escribiendo;
+  return {
+    id: `wa-${x.id}`,
+    titulo: `Conversación de ${x.nombre}`,
+    detalle: lista ? `${c.mensajes.length} mensajes · ${c.objeciones.length} objeciones` : escribiendo ? 'Escribiendo…' : '',
+    href: `#/embudo-whatsapp/${x.id}?vista=conversacion`,
+    estado: error ? 'error' : terminado ? 'listo' : lista && !escribiendo ? 'te-necesita' : 'activo',
+    actual,
+    estaciones,
+    correcciones,
+    error,
+    cuando: c.exportado?.fecha || c.editado || c.fin || t?.inicio || x.actualizado || null,
+  };
+}
+
 // ---------------------------------------------------------------- landing: su estado y la última línea del progreso
 
 const ORDEN_LANDING = ['l-investigacion', 'l-copy', 'l-conversion', 'l-diseno', 'l-desarrollo', 'l-pruebas'];
@@ -360,6 +408,17 @@ export async function produccion() {
     /* sin investigaciones */
   }
   try {
+    const { paraOficina } = await import('./embudo/index.js');
+    for (const x of paraOficina()) {
+      if (x.conversacion.estado === 'sin' && !x.conversacion.trabajo) continue;
+      const t = trabajoDeEmbudo(x);
+      if (t.estado === 'listo' && !reciente(t.cuando)) continue;
+      deps.whatsapp.trabajos.push(t);
+    }
+  } catch {
+    /* sin embudos */
+  }
+  try {
     const { listar } = await import('./landings/index.js');
     for (const l of listar().landings || []) {
       const t = trabajoDeLanding(l);
@@ -376,4 +435,4 @@ export async function produccion() {
 }
 
 // (para las pruebas: armar un trabajo desde sus archivos)
-export const _paraPruebas = { trabajoDeVideo, trabajoDeLote, trabajoDeLanding };
+export const _paraPruebas = { trabajoDeVideo, trabajoDeLote, trabajoDeEmbudo, trabajoDeLanding };

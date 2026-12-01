@@ -11,7 +11,7 @@
 //
 // (2026-11-19r) DISEÑAR LA OFICINA: cada oficina ocupa un LUGAR de la planta (0..12, ver LUGARES); el usuario las mueve,
 // les cambia el nombre y el color, y crea las suyas (con un tipo de sala). Las secciones «Próximamente» del menú
-// (Embudo WhatsApp, S.E.P) salen como oficinas en construcción (Landings ya trabaja desde 2026-12-01a). Se guardan en app/config.json oficina.zonas
+// (S.E.P) sale como oficina en construcción (Landings y WhatsApp ya trabajan desde 2026-12-01). Se guardan en app/config.json oficina.zonas
 // y oficina.propias.   guardarZonas({ zonas: [{ id | nueva: true, lugar, nombre?, color?, tipo? }] })
 // También: lo que se está haciendo se ve en las pantallas (`vista` de cada tarea: el último clip o imagen generada) y
 // las IAs caídas (lib/salud.js) se muestran en `ias` y en cada agente que las usa (`caida`).
@@ -57,12 +57,12 @@ export const AGENTES = [
     ['l-diseno', 'landing', 'Diseñadora visual', 'Antonia', 'mujer', '🎨', 'Hace las imágenes nuevas con la foto de tu producto.'],
     ['l-desarrollo', 'landing', 'Desarrollador', 'Lucas', 'hombre', '💻', 'Copia la página tal cual y la deja liviana.'],
     ['l-pruebas', 'landing', 'Pruebas', 'Renata', 'mujer', '🧪', 'Mide la velocidad en celular antes de entregar.'],
-    ['w-estrategia', 'whatsapp', 'Estratega conversacional', 'Carolina', 'mujer', '💬', 'Próximamente: diseñará la conversación de venta.'],
-    ['w-mensajes', 'whatsapp', 'Redactora de mensajes', 'Andrea', 'mujer', '✍️', 'Próximamente: escribirá cada mensaje.'],
-    ['w-flujos', 'whatsapp', 'Diseñador de flujos', 'Sebastián', 'hombre', '🔀', 'Próximamente: armará los flujos del embudo.'],
-    ['w-automatizacion', 'whatsapp', 'Automatización', 'Emiliano', 'hombre', '⚙️', 'Próximamente: conectará las automatizaciones.'],
-    ['w-pruebas', 'whatsapp', 'Pruebas', 'Juliana', 'mujer', '🧪', 'Próximamente: probará el embudo.'],
-    ['w-optimizacion', 'whatsapp', 'Optimización', 'Alejandro', 'hombre', '📈', 'Próximamente: mejorará lo que más convierte.'],
+    ['w-estrategia', 'whatsapp', 'Estratega conversacional', 'Carolina', 'mujer', '💬', 'Diseña la conversación de venta: ángulo, tono y oferta, con tu investigación.'],
+    ['w-mensajes', 'whatsapp', 'Redactora de mensajes', 'Andrea', 'mujer', '✍️', 'Escribe cada mensaje del embudo de WhatsApp y las respuestas a objeciones.'],
+    ['w-flujos', 'whatsapp', 'Diseñador de flujos', 'Sebastián', 'hombre', '🔀', 'Ordena la secuencia y los tiempos, y une cada mensaje con su imagen.'],
+    ['w-automatizacion', 'whatsapp', 'Automatización', 'Emiliano', 'hombre', '⚙️', 'Exporta la conversación para tu herramienta de WhatsApp.'],
+    ['w-pruebas', 'whatsapp', 'Pruebas', 'Juliana', 'mujer', '🧪', 'Prueba la conversación: etapas, largo, promesas riesgosas y pendientes.'],
+    ['w-optimizacion', 'whatsapp', 'Optimización', 'Alejandro', 'hombre', '📈', 'Reescribe la etapa que pidas para que convierta mejor.'],
     ['a-metricas', 'analisis', 'Métricas', 'Manuela', 'mujer', '📊', 'Próximamente: juntará las métricas reales de tus anuncios.'],
     ['a-rendimiento', 'analisis', 'Rendimiento', 'Santiago', 'hombre', '📈', 'Próximamente: analizará qué rinde y qué no.'],
     ['a-problemas', 'analisis', 'Diagnóstico', 'Ricardo', 'hombre', '🩺', 'Próximamente: encontrará los problemas.'],
@@ -94,8 +94,8 @@ const FIJAS = [
   { id: 'video', tipo: 'video', lugar: 0, dep: true },
   { id: 'imagen', tipo: 'imagen', lugar: 1, dep: true },
   { id: 'investigacion', tipo: 'investigacion', lugar: 2, dep: true },
-  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, href: '#/landings' }, // (2026-12-01a) ya no «pronto»: tiene sus landings
-  { id: 'whatsapp', tipo: 'whatsapp', lugar: 4, dep: true, pronto: true, href: '#/embudo-whatsapp' },
+  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, href: '#/landings' }, // (2026-12-01b) ya no «pronto»: tiene sus landings
+  { id: 'whatsapp', tipo: 'whatsapp', lugar: 4, dep: true, href: '#/embudo-whatsapp' },
   { id: 'analisis', tipo: 'analisis', lugar: 5, dep: true, pronto: true, href: '#/sep' },
   { id: 'coordinacion', tipo: 'coordinacion', lugar: 6, dep: true },
   { id: 'sala', tipo: 'sala', lugar: 7, nombre: 'Sala de estar', color: DORADO },
