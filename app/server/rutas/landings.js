@@ -21,7 +21,7 @@ import express from 'express';
 import { soloDesdeLaApp } from '../lib/productos.js';
 import { listar, leer, crear, crearDesdePlantilla, borrar, medirDeNuevo, analizarDeNuevo, carpetaDe, subirFotoResena } from '../lib/landings/index.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
-import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, MAX_HTML } from '../lib/landings/mis-plantillas.js';
+import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, subirArchivo, MAX_HTML, MAX_ARCHIVO, INTERNOS } from '../lib/landings/mis-plantillas.js';
 import { crearConPlantilla } from '../lib/landings/index.js';
 
 const json = express.json({ limit: '16kb' });
@@ -29,6 +29,7 @@ const json = express.json({ limit: '16kb' });
 const jsonCrear = express.json({ limit: '96kb' });
 const foto = express.raw({ type: () => true, limit: '12mb' });
 const htmlPlantilla = express.text({ type: ['text/html', 'text/plain'], limit: MAX_HTML });
+const archivoPlantilla = express.raw({ type: () => true, limit: MAX_ARCHIVO });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.ico': 'image/x-icon' };
 
 export default function rutasLandings(app) {
@@ -44,7 +45,9 @@ export default function rutasLandings(app) {
   app.get('/api/landings', r(() => listar()));
   // (2026-12-01) mis plantillas: antes de /api/landings/:id
   app.get('/api/landings/plantillas', r(() => listarPlantillas()));
-  app.post('/api/landings/plantillas', soloDesdeLaApp, htmlPlantilla, r((req) => guardarPlantilla({ nombre: String(req.query.nombre || ''), html: typeof req.body === 'string' ? req.body : '', analizar: req.query.analizar !== 'no' })));
+  app.post('/api/landings/plantillas', soloDesdeLaApp, htmlPlantilla, r((req) => guardarPlantilla({ nombre: String(req.query.nombre || ''), html: typeof req.body === 'string' ? req.body : '', analizar: req.query.analizar !== 'no', carpeta: req.query.carpeta === '1' })));
+  // (2026-12-01) la carpeta entera: cada archivo en su ruta (?ruta=carrusel/01.webp), en binario
+  app.put('/api/landings/plantillas/:pid/archivos', soloDesdeLaApp, archivoPlantilla, r((req) => subirArchivo(req.params.pid, String(req.query.ruta || ''), req.body)));
   app.post('/api/landings/plantillas/desde-landing', soloDesdeLaApp, json, r((req) => plantillaDesdeLanding(req.body || {})));
   app.post('/api/landings/plantillas/:pid/analizar', soloDesdeLaApp, json, r((req) => analizarPlantilla(req.params.pid, req.body || {})));
   app.delete('/api/landings/plantillas/:pid', soloDesdeLaApp, r((req) => borrarPlantilla(req.params.pid)));
@@ -81,7 +84,7 @@ export default function rutasLandings(app) {
     }
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
-    if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(plantilla\.json|registro|textos\.json|original\.html)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    if (!f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(pedido.split('/')[0]) && pedido !== 'index.html' && !pedido.startsWith('analisis-capturas/')) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
     res.set({ 'Content-Type': TIPOS[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' });
     res.sendFile(f);
   });
