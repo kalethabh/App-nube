@@ -13,6 +13,8 @@
 //   POST   /api/landings/plantillas/:pid/analizar { motor? }
 //   DELETE /api/landings/plantillas/:pid
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
+//   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
+//   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
 //   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +24,8 @@ import { soloDesdeLaApp } from '../lib/productos.js';
 import { listar, leer, crear, crearDesdePlantilla, borrar, medirDeNuevo, analizarDeNuevo, carpetaDe, subirFotoResena } from '../lib/landings/index.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
 import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, subirArchivo, MAX_HTML, MAX_ARCHIVO, INTERNOS } from '../lib/landings/mis-plantillas.js';
-import { crearConPlantilla } from '../lib/landings/index.js';
+import { crearConPlantilla, crearDesdeCero } from '../lib/landings/index.js';
+import { plantillaBase, PLANTILLA_BASE } from '../lib/landings/mis-plantillas.js';
 
 const json = express.json({ limit: '16kb' });
 // (2026-11-27f) crear lleva hasta 12 reseñas reales
@@ -52,6 +55,8 @@ export default function rutasLandings(app) {
   app.post('/api/landings/plantillas/:pid/analizar', soloDesdeLaApp, json, r((req) => analizarPlantilla(req.params.pid, req.body || {})));
   app.delete('/api/landings/plantillas/:pid', soloDesdeLaApp, r((req) => borrarPlantilla(req.params.pid)));
   app.post('/api/landings/crear-con-plantilla', soloDesdeLaApp, json, r((req) => crearConPlantilla(req.body || {})));
+  app.post('/api/landings/crear-desde-cero', soloDesdeLaApp, json, r((req) => crearDesdeCero(req.body || {})));
+  app.get('/api/landings/plantilla-base', r(() => { const p = plantillaBase(); return { ...PLANTILLA_BASE, plantilla: p ? { id: p.id, nombre: p.nombre, aprendida: Boolean(p.analisis), trabajando: p.trabajando } : null }; }));
   app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));
   // (2026-11-25f) crear desde la plantilla con el equipo de agentes: { productoId, prompt?, motor? }
   app.post('/api/landings/crear', soloDesdeLaApp, jsonCrear, r((req) => crearDesdePlantilla(req.body || {})));

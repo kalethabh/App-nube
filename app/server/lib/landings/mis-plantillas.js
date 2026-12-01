@@ -300,10 +300,16 @@ async function localizarScripts(html, base, carpeta) {
 }
 
 /** Una landing que ya clonaste, con sus imágenes: { landingId, nombre? }. */
-export async function plantillaDesdeLanding({ landingId, nombre = '', analizar = true, motor = null } = {}) {
+export async function plantillaDesdeLanding({ landingId, nombre = '', analizar = true, motor = null, aunArmandose = false } = {}) {
   const l = leerLanding(landingId);
-  if (l.trabajando || l.estado === 'trabajando') throw new ErrorApp(409, 'Esa landing se está armando: espera a que termine.');
-  const carpeta = carpetaLanding(l.id);
+  // aunArmandose: «Clonar para mi producto» la pasa a plantilla en medio de su propio trabajo (index.js)
+  if (!aunArmandose && (l.trabajando || l.estado === 'trabajando')) throw new ErrorApp(409, 'Esa landing se está armando: espera a que termine.');
+  return desdeCarpetaClonada({ carpeta: carpetaLanding(l.id), url: l.url, nombre: nombre || l.titulo, origen: { tipo: 'landing', landingId: l.id, url: l.url || null }, analizar, motor: motor || l.motor });
+}
+
+/** Una copia clonada (index.html + assets/) a plantilla: baja sus scripts del mismo sitio y lo que nombran. */
+async function desdeCarpetaClonada({ carpeta, url, nombre, origen, analizar = true, motor = null }) {
+  const l = { url, titulo: nombre, motor, id: origen.landingId || null };
   const html = fs.existsSync(path.join(carpeta, 'index.html')) ? fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8') : '';
   if (!html) throw new ErrorApp(409, 'Esa landing todavía no tiene su copia.');
   // sus scripts de la misma página, a la plantilla (sus textos se reescriben para cada producto)
@@ -317,7 +323,7 @@ export async function plantillaDesdeLanding({ landingId, nombre = '', analizar =
       final = r.html;
       extra = r.avisos;
       for (const e of fs.readdirSync(tmp)) pendientes.push(e);
-      const p = await nueva({ nombre: nombre || l.titulo, html: final, origen: { tipo: 'landing', landingId: l.id, url: l.url || null }, copiarAssets: path.join(carpeta, 'assets'), analizar: false, motor: motor || l.motor, localizar: (destino) => { for (const e of pendientes) fs.cpSync(path.join(tmp, e), path.join(destino, e), { recursive: true }); } });
+      const p = await nueva({ nombre: nombre || l.titulo, html: final, origen, copiarAssets: path.join(carpeta, 'assets'), analizar: false, motor: motor || l.motor, localizar: (destino) => { for (const e of pendientes) fs.cpSync(path.join(tmp, e), path.join(destino, e), { recursive: true }); } });
       if (extra.length) guardar(p.id, { avisos: [...extra, ...(p.avisos || [])] });
       if (analizar !== false) analizarPlantilla(p.id);
       return leerPlantilla(p.id);
@@ -325,7 +331,54 @@ export async function plantillaDesdeLanding({ landingId, nombre = '', analizar =
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   }
-  return nueva({ nombre: nombre || l.titulo, html: final, origen: { tipo: 'landing', landingId: l.id, url: null }, copiarAssets: path.join(carpeta, 'assets'), analizar, motor: motor || l.motor });
+  return nueva({ nombre: nombre || l.titulo, html: final, origen: { ...origen, url: null }, copiarAssets: path.join(carpeta, 'assets'), analizar, motor: motor || l.motor });
+}
+
+// ---------------------------------------------------------------- la plantilla BASE (2026-12-01h)
+// «Crear desde cero» siempre parte de la landing gris de SCION que dio el usuario. No viene en el repositorio (es su
+// página): la primera vez la app la clona por su dirección, la guarda como plantilla (con su archivo de datos) y la
+// estudia; las siguientes la reutiliza. Se puede cambiar con ANUNCIOS_PLANTILLA_BASE_URL (las pruebas usan una local).
+export const PLANTILLA_BASE = { url: process.env.ANUNCIOS_PLANTILLA_BASE_URL || 'https://scion-cuidado-diario.kad-ads-3396.chatgpt.site/', nombre: 'SCION (base)' };
+let preparandoBase = null;
+
+/** La plantilla base ya guardada (o null). */
+export function plantillaBase() {
+  const p = listarPlantillas().plantillas.find((x) => x.base === true);
+  return p && fs.existsSync(path.join(DIR, p.id, 'original.html')) ? leerPlantilla(p.id) : null;
+}
+
+/** Espera a que una plantilla termine de analizarse (hasta 20 minutos). */
+export async function esperarPlantilla(id, maxMs = 20 * 60 * 1000) {
+  const fin = Date.now() + maxMs;
+  while (enCurso.has(id) && Date.now() < fin) await new Promise((ok) => setTimeout(ok, 1000));
+  return leerPlantilla(id);
+}
+
+/** La base lista para usar: la clona y la aprende la primera vez. avanzar(texto) cuenta lo que pasa. */
+export function asegurarPlantillaBase({ motor = null, avanzar = () => {} } = {}) {
+  const hay = plantillaBase();
+  if (hay) return esperarPlantilla(hay.id);
+  if (!preparandoBase) {
+    preparandoBase = (async () => {
+      const tmp = fs.mkdtempSync(path.join(TEMP, '_base-'));
+      try {
+        avanzar(`Preparando la plantilla base ${PLANTILLA_BASE.nombre} (solo la primera vez): la copio tal cual…`);
+        const { clonarLanding } = await import('./clonar.js');
+        await clonarLanding({ url: PLANTILLA_BASE.url, carpeta: tmp, fiel: true, alAvanzar: () => {} });
+        const p = await desdeCarpetaClonada({ carpeta: tmp, url: PLANTILLA_BASE.url, nombre: PLANTILLA_BASE.nombre, origen: { tipo: 'base', url: PLANTILLA_BASE.url }, analizar: false, motor });
+        guardar(p.id, { base: true });
+        avanzar('Estudiando cómo están escritos sus textos (fórmulas, tono y estrategias)…');
+        analizarPlantilla(p.id, { motor });
+        return await esperarPlantilla(p.id);
+      } catch (e) {
+        throw new ErrorApp(502, `No pude traer la plantilla base (${PLANTILLA_BASE.url}): ${e?.publico || e?.message || 'sin respuesta'}. Revisa tu internet y prueba de nuevo.`);
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+        preparandoBase = null;
+      }
+    })();
+  }
+  return preparandoBase;
 }
 
 // ---------------------------------------------------------------- aprender de ella (IA)

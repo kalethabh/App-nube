@@ -206,12 +206,12 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
             </a>
           ) : null}
           <span className="ld-item__meta">
-            {l.modo === 'plantilla' ? `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
+            {l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${l.estado}`}>
           {ocupado ? <LoaderCircle size={13} className="girando" aria-hidden="true" /> : null}
-          {{ trabajando: ['crear', 'plantilla'].includes(l.modo) ? 'Creando…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
+          {{ trabajando: ['crear', 'plantilla'].includes(l.modo) ? 'Creando…' : l.modo === 'clon-producto' ? 'Clonando para tu producto…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
         </span>
       </header>
       {ocupado ? (
@@ -276,6 +276,24 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
   );
 }
 
+// (2026-12-01h) los precios de los combos, opcionales: sin ellos quedan los de la plantilla para que los cambies
+function PreciosOpcionales({ precios, setPrecios }) {
+  return (
+    <div className="ld-precios">
+      <span className="ld-grupo__etiqueta">Tus precios en pesos (opcional)</span>
+      <div className="ld-precios__campos">
+        {[['uno', '1 unidad'], ['dos', '2 unidades'], ['tres', '3 unidades'], ['antes', 'Precio normal (tachado)']].map(([k, t]) => (
+          <label key={k}>
+            <small>{t}</small>
+            <input inputMode="numeric" placeholder={{ uno: '89900', dos: '152900', tres: '199900', antes: '99900' }[k]} value={precios[k]} onChange={(e) => setPrecios((x) => ({ ...x, [k]: e.target.value.replace(/[^\d.]/g, '') }))} />
+          </label>
+        ))}
+      </div>
+      <small className="ld-ayuda">Pon los de 1, 2 y 3 unidades. Si los dejas vacíos, quedan los precios de la plantilla y los cambias después.</small>
+    </div>
+  );
+}
+
 export default function Landings({ consulta }) {
   const proyecto=consulta?.get('proyecto');
   const { aviso } = useAvisos();
@@ -286,7 +304,7 @@ export default function Landings({ consulta }) {
   const [precios, setPrecios] = useState({ uno: '', dos: '', tres: '', antes: '' });
   const [registro, setRegistro] = useState('');
   const [resenas, setResenas] = useState([]); // (2026-11-27d) solo reseñas reales de sus clientas
-  const [plantilla, setPlantilla] = useState('amuna'); // (2026-11-27f) la estructura de la landing de AMUNA o la de CEN
+  const [plantilla, setPlantilla] = useState('scion'); // (2026-12-01h) por defecto la base gris de SCION // (2026-11-27f) la estructura de la landing de AMUNA o la de CEN
   const [subiendo, setSubiendo] = useState(null);
   const [pegadas, setPegadas] = useState('');
   const [capturas, setCapturas] = useState([]);
@@ -331,6 +349,7 @@ export default function Landings({ consulta }) {
     }
   };
   const [analizar, setAnalizar] = useState(true);
+  const [paraProducto, setParaProducto] = useState(''); // (2026-12-01h) clonar tal cual PARA un producto
   const [ocupado, setOcupado] = useState(false);
   const [abierta, setAbierta] = useState(null);
   useEffect(()=>setAbierta(null),[proyecto]);
@@ -339,6 +358,23 @@ export default function Landings({ consulta }) {
   const productos = prods?.productos || [];
   const { datos: dt } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
   const tiendas = dt?.tiendas || [];
+  const { datos: invs } = useDatos('investigacion:lista-landings', () => pedirNuevo('/api/investigacion'));
+  const investigaciones = invs?.productos || [];
+  const { datos: base } = useDatos('landings:plantilla-base', () => pedirNuevo('/api/landings/plantilla-base'));
+  const preciosListos = (x) => (['uno', 'dos', 'tres'].some((k) => x[k]) ? x : null);
+  const crearDesdeCero = async () => {
+    setOcupado(true);
+    try {
+      const creada = await pedirNuevo('/api/landings/crear-desde-cero', { metodo: 'POST', cuerpo: { productoId, prompt: prompt.trim(), precios: preciosListos(precios) } });
+      setPrompt('');
+      await recargar?.();
+      ir(`/landings?proyecto=${encodeURIComponent(creada.id)}`);
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude empezar', texto: e.message });
+    } finally {
+      setOcupado(false);
+    }
+  };
   const landings = (datos?.landings || []).filter(l=>l.id===proyecto);
   const crearConEquipo = async () => {
     setOcupado(true);
@@ -356,7 +392,7 @@ export default function Landings({ consulta }) {
   const clonar = async () => {
     setOcupado(true);
     try {
-      const creada=await pedirNuevo('/api/landings', { metodo: 'POST', cuerpo: { url: url.trim(), prompt: prompt.trim(), analizar } });
+      const creada=await pedirNuevo('/api/landings', { metodo: 'POST', cuerpo: paraProducto ? { url: url.trim(), prompt: prompt.trim(), modo: 'clon-producto', productoId: paraProducto, precios: preciosListos(precios) } : { url: url.trim(), prompt: prompt.trim(), analizar } });
       setUrl('');
       setPrompt('');
       await recargar?.();
@@ -372,12 +408,42 @@ export default function Landings({ consulta }) {
       <CabeceraPagina sobretitulo={proyecto ? "ANÁLISIS / LANDING" : "Crear"} titulo={proyecto ? landings[0]?.titulo || "Tu landing" : "Landings"} descripcion={proyecto ? "Revisa cada sección con su captura, entiende su mensaje y consulta las mejoras sugeridas. La vista completa está disponible debajo del análisis." : "Pega la dirección de una landing y, si quieres, escribe qué cambiarle. La app la clona funcionando igual que la original y te muestra qué tan rápido carga."} />
       {!proyecto ? <section className="ld-nueva">
         <div className="ld-segmento" role="group" aria-label="Clonar o crear">
-          <button type="button" className={forma === 'clonar' ? 'activo' : ''} aria-pressed={forma === 'clonar'} onClick={() => setForma('clonar')}>Clonar una landing</button>
-          <button type="button" className={forma === 'crear' ? 'activo' : ''} aria-pressed={forma === 'crear'} onClick={() => setForma('crear')}>Crear con el equipo</button>
+          <button type="button" className={forma === 'clonar' ? 'activo' : ''} aria-pressed={forma === 'clonar'} onClick={() => setForma('clonar')}>Clonar tal cual</button>
+          <button type="button" className={forma === 'crear' ? 'activo' : ''} aria-pressed={forma === 'crear'} onClick={() => setForma('crear')}>Crear desde cero</button>
           <button type="button" className={forma === 'plantilla' ? 'activo' : ''} aria-pressed={forma === 'plantilla'} onClick={() => setForma('plantilla')}>Con mi plantilla</button>
         </div>
         {forma === 'plantilla' ? <ConMiPlantilla productos={productos} /> : forma === 'crear' ? (
           <>
+            <div className="ld-grupo">
+              <span className="ld-grupo__etiqueta">Base</span>
+              <div className="ld-segmento" role="group" aria-label="Base">
+                <button type="button" className={plantilla === 'scion' ? 'activo' : ''} aria-pressed={plantilla === 'scion'} onClick={() => setPlantilla('scion')}>SCION (tu base)</button>
+                <button type="button" className={plantilla === 'amuna' ? 'activo' : ''} aria-pressed={plantilla === 'amuna'} onClick={() => setPlantilla('amuna')}>AMUNA</button>
+                <button type="button" className={plantilla === 'cen' ? 'activo' : ''} aria-pressed={plantilla === 'cen'} onClick={() => setPlantilla('cen')}>CEN</button>
+              </div>
+            </div>
+            {plantilla === 'scion' ? (
+              <>
+                <label className="ld-grupo">
+                  <span className="ld-grupo__etiqueta">Investigación de mercado</span>
+                  <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
+                    <option value="">Elige la investigación…</option>
+                    {investigaciones.filter((p) => p.estado === 'lista').map((p) => <option key={p.id} value={p.id}>{`${p.nombre}${p.pais ? ` · ${p.pais}` : ''}`}</option>)}
+                    {investigaciones.filter((p) => p.estado !== 'lista').map((p) => <option key={p.id} value={p.id} disabled>{`${p.nombre} (${p.estado === 'investigando' ? 'investigando…' : 'sin investigación'})`}</option>)}
+                  </select>
+                </label>
+                <PreciosOpcionales precios={precios} setPrecios={setPrecios} />
+                <AreaTexto etiqueta="Qué quieres (opcional)" placeholder={'Por ejemplo: «enfócala en mujeres de 45 a 60», «tono cercano», «combo 2x1».'} value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={4000} />
+                <div className="ld-opciones">
+                  <Boton variante="primario" icono={LayoutTemplate} onClick={crearDesdeCero} cargando={ocupado} disabled={!productoId || !investigaciones.some((p) => p.id === productoId && p.estado === 'lista')}>
+                    Crear desde cero
+                  </Boton>
+                </div>
+                <p className="ld-ayuda">
+                  {`La landing sale de tu plantilla gris de SCION tal cual (mismo diseño, mismas secciones, su archivo de combos, reseñas y preguntas) y tu IA escribe todos sus textos con la investigación de mercado que elijas, como aprendió de SCION. Las fotos del producto y de personas las hace ChatGPT. ${base?.plantilla ? 'La base ya está lista.' : 'La primera vez la app trae SCION de internet y la estudia (unos minutos más).'}`}
+                </p>
+              </>
+            ) : <>
             <label className="ld-grupo">
               <span className="ld-grupo__etiqueta">Tu producto</span>
               <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
@@ -385,14 +451,7 @@ export default function Landings({ consulta }) {
                 {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
               </select>
             </label>
-            <div className="ld-grupo">
-              <span className="ld-grupo__etiqueta">Plantilla</span>
-              <div className="ld-segmento" role="group" aria-label="Plantilla">
-                <button type="button" className={plantilla === 'amuna' ? 'activo' : ''} aria-pressed={plantilla === 'amuna'} onClick={() => setPlantilla('amuna')}>AMUNA: combos y ritual</button>
-                <button type="button" className={plantilla === 'cen' ? 'activo' : ''} aria-pressed={plantilla === 'cen'} onClick={() => setPlantilla('cen')}>CEN</button>
-              </div>
-              <small className="ld-ayuda">{plantilla === 'amuna' ? 'La estructura de tu landing de AMUNA tal cual: galería, combos, ruta, pasos, comparación, cuidado y preguntas. ChatGPT hace sus 31 imágenes con la medida de cada una. Con tus reseñas reales salen también el testimonio, «Ellas cuentan» (las que tengan foto) y las reseñas con su nota.' : 'La plantilla anterior (CEN): galería, combos, creativos, cómo funciona, cuidado y preguntas.'}</small>
-            </div>
+            <small className="ld-ayuda">{plantilla === 'amuna' ? 'La estructura de tu landing de AMUNA tal cual: galería, combos, ruta, pasos, comparación, cuidado y preguntas. ChatGPT hace sus 31 imágenes con la medida de cada una. Con tus reseñas reales salen también el testimonio, «Ellas cuentan» (las que tengan foto) y las reseñas con su nota.' : 'La plantilla anterior (CEN): galería, combos, creativos, cómo funciona, cuidado y preguntas.'}</small>
             <div className="ld-precios">
               <span className="ld-grupo__etiqueta">Tus precios en pesos (los combos de la página)</span>
               <div className="ld-precios__campos">
@@ -495,9 +554,18 @@ export default function Landings({ consulta }) {
             <p className="ld-ayuda">
               La landing nace de la plantilla (galería, oferta por combos con pago contra entrega, creativos, reseñas y preguntas) y la arma el equipo con la investigación de mercado de tu producto: Emilio decide la estrategia, Simón entiende qué hace cada sección, título e imagen, Antonia le da la identidad de tu producto (los colores de su empaque; la letra es siempre Inter y el fondo de la página es el mismo de las imágenes), Valeria escribe los textos, Mateo diseña las imágenes (ChatGPT: los creativos con la foto de tu producto y fotos de estilo de vida con mujeres como tu cliente ideal, sin efectos de IA) y Renata revisa que nada esté inventado y después mira la página terminada, sección por sección, contra la base. Usa tu plan de IA: unos 7 trabajos de IA y una imagen por cada foto de la página.
             </p>
+            </>}
           </>
         ) : <>
         <CampoTexto etiqueta="Dirección de la landing" placeholder="https://tutienda.com/products/…" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={2000} />
+        <label className="ld-grupo">
+          <span className="ld-grupo__etiqueta">Para tu producto</span>
+          <select value={paraProducto} onChange={(e) => setParaProducto(e.target.value)}>
+            <option value="">Ninguno: la copia tal cual</option>
+            {productos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+          </select>
+        </label>
+        {paraProducto ? <PreciosOpcionales precios={precios} setPrecios={setPrecios} /> : null}
         <AreaTexto
           etiqueta="Qué quieres (opcional)"
           placeholder={'Vacío: la clona tal cual, funcionando igual que la original.\nO escribe lo que quieres, por ejemplo: «adáptala a mi producto Colágeno Plus», «cambia el precio a 89.900 y el tono a más cercano», «pásala a inglés».'}
@@ -506,27 +574,19 @@ export default function Landings({ consulta }) {
           rows={3}
           maxLength={4000}
         />
-        {productos.length ? (
-          <div className="ld-chips">
-            <span className="ld-grupo__etiqueta">Para tu producto</span>
-            {productos.slice(0, 12).map((p) => (
-              <button key={p.id} type="button" className="ld-chip" onClick={() => setPrompt((t) => `${t.trim() ? `${t.trim()}\n` : ''}Adáptala a mi producto ${p.nombre}.`)}>
-                {p.nombre}
-              </button>
-            ))}
-          </div>
-        ) : null}
         <div className="ld-opciones">
           <div className="ld-grupo">
             <span className="ld-grupo__etiqueta">Analizarla</span>
-            <Interruptor activado={analizar} onCambio={setAnalizar} etiqueta={analizar ? 'Sí, que la IA explique cómo vende' : 'No'} />
+            <Interruptor activado={paraProducto ? true : analizar} onCambio={setAnalizar} etiqueta={paraProducto ? 'Sí (aprende sus textos para escribir los tuyos)' : analizar ? 'Sí, que la IA explique cómo vende' : 'No'} />
           </div>
           <Boton variante="primario" icono={Copy} onClick={clonar} cargando={ocupado} disabled={!/^https?:\/\/\S+\.\S+/.test(url.trim())}>
-            Clonar
+            {paraProducto ? 'Clonar para mi producto' : 'Clonar'}
           </Boton>
         </div>
         <p className="ld-ayuda">
-          {prompt.trim()
+          {paraProducto
+            ? 'La copia exacta la hace el código (mismo HTML, misma letra, sus scripts y su archivo de datos). Después tu IA aprende cómo están escritos sus textos y los reescribe para tu producto con su ficha y su investigación; ChatGPT hace las fotos del producto y de personas. Al final la app comprueba que la estructura quedó idéntica. También queda guardada en «Con mi plantilla».'
+            : prompt.trim()
             ? 'La copia exacta la hace el código; después la IA aplica lo que escribiste (si nombras uno de tus productos, usa su ficha y su investigación, y hace con ChatGPT las imágenes donde se ve el producto, con tu foto). Nada se inventa.'
             : 'La copia exacta la hace el código (sin IA): textos, imágenes, colores y estructura, y todo funciona como en la original (desplegables, pestañas, selectores, variantes). Quita la analítica, los píxeles y los popups de las apps, y deja las imágenes en WebP.'}
         </p>
