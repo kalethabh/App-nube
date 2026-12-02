@@ -13,6 +13,7 @@ import { Briefcase, ImagePlus, MessageCircle } from 'lucide-react';
 import { Boton, CampoTexto, Modal, useAvisos } from '../../componentes/index.js';
 import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
 import { FormularioAgente } from '../imagenes/FormularioAgente.jsx';
+import '../imagenes/formulario.css';
 import { enlace } from '../../datos/rutas.js';
 
 function EncargoInvestigacion({ onListo }) {

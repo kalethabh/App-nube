@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## Estilos del formulario de imagen en su propia hoja (2026-12-02, rama `ag/imagenes/estilos-enc`)
+
+Pedido: mover las reglas `.enc-*` a una hoja propia dentro de Anuncios de imagen, sin cambiar cómo se ve (pendiente que dejó AG-diseno tras el #292).
+
+- **`app/src/pantallas/imagenes/formulario.css`** (nueva): las reglas `.enc`, `.enc-*`, `.enc--limpio` e `.img-agente`, copiadas sin cambiar una regla y en el mismo orden. Las usan `FormularioAgente.jsx`, `MisEstructuras.jsx` y `Crear.jsx`.
+- **`oficina/oficina.css`**: ya no tiene ninguna regla `.enc*` (queda `.of-encargar`). `Crear.jsx` importa `./formulario.css` en lugar de `../oficina/oficina.css`, así que la pantalla «Crear anuncios de imagen» ya no carga toda la hoja de la Oficina.
+- **`oficina/Encargar.jsx`** importa `../imagenes/formulario.css`: el modal «Encargar» usa `.enc`, `.enc-intro`, `.enc-productos`, `.enc-pie` y `.enc-costo`, y muestra `FormularioAgente`.
+- Prueba de que no cambió nada: las reglas de `oficina.css` (antes) son las mismas de `oficina.css` + `formulario.css` (después), comparadas línea por línea; capturas de antes y después de `/imagenes`, `/imagenes/nuevo` y el modal de la Oficina, en oscuro y en claro, comparadas píxel por píxel.
+- Pendiente: nada. Si otra pantalla nueva usa `.enc-*`, que importe `imagenes/formulario.css`.
+
 ## Contrato de intención, títulos del cerebro de copy y lecciones del producto primero (2026-12-02, encargo E, rama `ag/imagenes/contrato-intencion`)
 
 Pedido (cola del usuario, punto E): el contrato de intención («solo títulos», «variación fiel», «explorar ideas»); el pedido explícito manda sobre el reparto A/B/C; en «solo títulos» quedan fijos producto, promesa, escena, oferta y composición; las lecciones del producto actual primero; los títulos del cerebro de copy. P0 de `ESTRATEGIA-AGENTES.md` §4.

@@ -8,7 +8,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Boton, CabeceraPagina, VistaPrevia, useBarraSuperior } from '../../componentes/index.js';
 import { FormularioAgente } from './FormularioAgente.jsx';
 import { enlace, ir, rutas } from '../../datos/rutas.js';
-import '../oficina/oficina.css';
+import './formulario.css';
 import './imagenes.css';
 
 export default function PantallaCrearImagenes({ consulta }) {
