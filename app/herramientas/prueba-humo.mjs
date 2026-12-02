@@ -1506,7 +1506,7 @@ async function probarImagenAds({ pedir, check, aviso, salio, t0 }) {
   x = await fetch(`${BASE}/api/imagen-ads/${lote}/descargar?logo=1`);
   const zip = Buffer.from(await x.arrayBuffer());
   const entradas = entradasDelZip(zip);
-  check('Anuncios de imagen: el zip empieza con PK y trae las 6 imágenes (con sus CRC)', x.status === 200 && zip.subarray(0, 2).toString() === 'PK' && entradas?.length === 6 && entradas.every((e) => e.ok && /\/[\w-]+_V0[123]-[\w-]+?(-9x16)?\.png$/.test(e.nombre) && entradas.filter((e) => /-9x16\.png$/.test(e.nombre)).length === 3), { st: x.status, entradas });
+  check('Anuncios de imagen: el zip empieza con PK y trae las 6 imágenes (con sus CRC)', x.status === 200 && zip.subarray(0, 2).toString() === 'PK' && entradas?.length === 6 && entradas.every((e) => e.ok && /\/[\w-]+_V0[123]-[\w-]+?(-9x16)?\.png$/.test(e.nombre)) && entradas.filter((e) => /-9x16\.png$/.test(e.nombre)).length === 3, { st: x.status, entradas });
   // el informe con el costo (solo al final)
   const costo = v?.informe?.costo;
   check(`Anuncios de imagen: el informe dice 80 créditos «habría costado» (6 imágenes + 2 de la regeneración, sin reintentos) (${costo?.creditos})`, costo?.creditos === 80 && v?.informe?.modoPrueba === true && costo?.estimado === false, v?.informe);

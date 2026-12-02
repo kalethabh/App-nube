@@ -46,6 +46,10 @@ check('«Variaciones fieles, muy parecidas» → variacion_fiel', I.detectarInte
 check('«Explora ideas nuevas» → explorar_ideas', I.detectarIntencion('explora ideas nuevas para este producto') === 'explorar_ideas');
 for (const f of ['solo cambia el texto de la oferta a $99.900', 'solo cambia el texto del precio', 'cambia solo el texto del CTA', 'en V02 solo cambia el texto del botón por "Compra ya"', 'solo con texto, sin modelo', 'pon solo texto en la parte de arriba, sin persona', 'cambia solo el titular y la modelo'])
   check(`«${f}» NO es solo títulos (es una edición)`, I.detectarIntencion(f) !== 'solo_titulos', I.detectarIntencion(f));
+for (const f of ['cambia solo el titular a rojo', 'pon solo el titular en negrita', 'solo cambia el titular a mayúsculas', 'haz solo el titular más grande', 'pon solo el titular más grande', 'solo el titular en blanco', 'solo el título en la imagen', 'solo un titular, sin más texto', 'solo agranda el titular', 'mueve solo el titular arriba'])
+  check(`«${f}» NO es solo títulos (cambia cómo se ve el titular)`, I.detectarIntencion(f) !== 'solo_titulos', I.detectarIntencion(f));
+check('«Cámbiale solo el titular a V03» sigue siendo solo títulos', I.detectarIntencion('cámbiale solo el titular a V03') === 'solo_titulos');
+check('«Solo otros titulares, mismo anuncio» sigue siendo solo títulos', I.detectarIntencion('solo otros titulares, mismo anuncio') === 'solo_titulos');
 check('«Que sea fiel a la marca» no es variación fiel', I.detectarIntencion('quiero que sea fiel a la marca') === null);
 check('«Cambia el fondo a beige» no es ninguna', I.detectarIntencion('Cambia el fondo de V01 a beige') === null);
 check('El campo explícito gana sobre el texto', I.resolverIntencion({ pedido: 'explorar_ideas', texto: 'solo otros títulos' })?.tipo === 'explorar_ideas');
