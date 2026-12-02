@@ -186,8 +186,8 @@ export default function Anuncios() {
   return (
     <div className="pagina an">
       <CabeceraPagina
-        titulo="Tus anuncios"
-        descripcion={cargando && !datos ? 'Cargando…' : `${todos.length} en esta app · ${totalGh} guardados en GitHub, por producto.`}
+        titulo="Mis anuncios"
+        descripcion={cargando && !datos ? 'Cargando…' : `${todos.length} en esta app · ${totalGh} en tu GitHub.`}
         acciones={
           <div className="tb-herramientas">
             <label className="tb-buscador">
@@ -251,7 +251,7 @@ export default function Anuncios() {
         <EstadoVacio
           icono={Clapperboard}
           titulo="Todavía no hay anuncios"
-          descripcion="Empieza uno: aparecerá aquí con sus imágenes, clips y videos."
+          descripcion="Crea el primero y aparecerá aquí con sus imágenes, clips y videos."
           acciones={
             <Boton variante="primario" icono={Plus} href={enlace.nuevo()}>
               Crear un anuncio

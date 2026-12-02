@@ -603,14 +603,14 @@ export default function Biblioteca() {
     <div className="pagina bib">
       <CabeceraPagina
         titulo="Biblioteca"
-        descripcion="Las personas, la música, las imágenes y los clips que reutilizas de un anuncio a otro, sin volver a pagarlos, ordenados por estilo. Es la misma biblioteca de tu otra app (IA-VID-AUTOMATIC): se guarda sola en tu GitHub."
+        descripcion="Personas, música, imágenes y clips para reutilizar sin volver a pagarlos. Se guarda sola en tu GitHub."
         acciones={
           pestana === 'avatares' ? (
-            <Boton variante="primario" icono={Plus} onClick={() => setNuevo(true)}>
+            <Boton variante={avatares.length ? 'primario' : 'secundario'} icono={Plus} onClick={() => setNuevo(true)}>
               Nuevo avatar
             </Boton>
           ) : pestana === 'musica' ? (
-            <Boton variante="primario" icono={Upload} onClick={() => setSubirMusica(true)}>
+            <Boton variante={audios.length ? 'primario' : 'secundario'} icono={Upload} onClick={() => setSubirMusica(true)}>
               Subir música
             </Boton>
           ) : null
@@ -658,7 +658,7 @@ export default function Biblioteca() {
           <EstadoVacio
             icono={Library}
             titulo="Todavía no hay avatares"
-            descripcion="Guarda las personas o personajes que quieres repetir: súbelas, sácalas de un anuncio o hazlas como en un anuncio de referencia."
+            descripcion="Guarda las personas que quieres repetir en varios anuncios: sube sus fotos o sácalas de un anuncio."
             acciones={
               <Boton variante="primario" icono={Plus} onClick={() => setNuevo(true)}>
                 Nuevo avatar
@@ -684,7 +684,7 @@ export default function Biblioteca() {
             )}
           </PorEstilo>
         ) : (
-          <EstadoVacio icono={Music} titulo="Todavía no hay música" descripcion="La música de cada anuncio que termines se guarda aquí sola. También puedes subir la tuya." />
+          <EstadoVacio icono={Music} titulo="Todavía no hay música" descripcion="La música de cada anuncio que termines se guarda aquí sola. También puedes subir la tuya." acciones={<Boton variante="primario" icono={Upload} onClick={() => setSubirMusica(true)}>Subir música</Boton>} />
         )
       ) : pestana === 'imagenes' ? (
         imagenes.length ? (
@@ -703,7 +703,7 @@ export default function Biblioteca() {
             )}
           </PorEstilo>
         ) : (
-          <EstadoVacio icono={ImageIcon} titulo="Todavía no hay imágenes" descripcion="El producto, los lugares y los B-roll que se repiten de un anuncio a otro se guardan aquí y no se vuelven a pagar." />
+          <EstadoVacio icono={ImageIcon} titulo="Todavía no hay imágenes" descripcion="El producto, los lugares y los B-roll que se repiten se guardan aquí solos al terminar un anuncio." />
         )
       ) : clips.length ? (
         <PorEstilo lista={clips} clase="bib-rejilla bib-rejilla--chica">
@@ -725,7 +725,7 @@ export default function Biblioteca() {
           )}
         </PorEstilo>
       ) : (
-        <EstadoVacio icono={Film} titulo="Todavía no hay clips" descripcion="Los clips que otro anuncio del mismo producto puede usar tal cual (el producto en mano, un ingrediente, el mecanismo) se guardan aquí." />
+        <EstadoVacio icono={Film} titulo="Todavía no hay clips" descripcion="Los clips que otro anuncio del mismo producto puede usar tal cual se guardan aquí solos al terminar un anuncio." />
       )}
 
       <ModalNuevoAvatar

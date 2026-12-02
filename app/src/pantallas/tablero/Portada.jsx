@@ -1,4 +1,4 @@
-// Arriba del tablero: saludo, las cifras del momento, el gran "Nuevo anuncio" y un collage con las muestras de
+// Arriba del tablero: las cifras del momento, el gran "Nuevo anuncio" y un collage con las muestras de
 // los estilos (GET /api/estilos; el del frente se reproduce solo, sin sonido).
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -7,7 +7,7 @@ import { miniatura } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
 import { useMuestras } from '../../datos/muestras.js';
 import { numero } from '../../datos/formato.js';
-import { fechaDeHoy, hechosDelMes, saludo } from './datos.js';
+import { hechosDelMes } from './datos.js';
 
 // Las muestras de estos estilos, en este orden. El del medio (el tercero) va adelante y se reproduce. Si a alguno le
 // falta la muestra, se completa con las de otros estilos y despues con tus anuncios listos de estilos distintos, para
@@ -100,7 +100,6 @@ export function Portada({ anuncios: todos, cargando, enProduccion, aMedioCamino,
     <section className="tb-portada" aria-label="Resumen">
       <div className="tb-portada__texto">
         <CabeceraPagina
-          sobretitulo={`${saludo()} · ${fechaDeHoy()}`}
           titulo="En marcha"
           // (2026-12-02) la pestaña «En marcha» de Mis anuncios: en una línea, qué se ve aquí
           descripcion={
