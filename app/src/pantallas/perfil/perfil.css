@@ -1,13 +1,13 @@
 /* Mi perfil (2026-11-29a) */
 .perfil { display: flex; flex-direction: column; gap: var(--e-5, 20px); }
-.perfil__tarjeta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); box-shadow: 0 4px 0 var(--ciudad-tinta, rgba(0, 0, 0, 0.2)); }
+.perfil__tarjeta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); box-shadow: var(--sombra-1); }
 [data-tema='claro'] .perfil__tarjeta, [data-tema='claro'] .perfil__accesos { box-shadow: 0 3px 0 #b79ac266; }
 .perfil__inicial { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; font-family: var(--fuente-titulo); font-weight: 800; font-size: 28px; color: var(--texto-sobre-acento); background: var(--acento-fondo, var(--acento)); }
 .perfil__quien { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 200px; }
 .perfil__quien strong { font-family: var(--fuente-titulo); font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
 .perfil__quien > span { font-size: 13.5px; color: var(--texto-3); overflow-wrap: anywhere; }
 .perfil__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-.perfil__accesos { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); box-shadow: 0 4px 0 var(--ciudad-tinta, rgba(0, 0, 0, 0.2)); }
+.perfil__accesos { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); box-shadow: var(--sombra-1); }
 .perfil__accesos h2 { margin: 0; font-family: var(--fuente-titulo); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 .perfil__texto { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
 .perfil__secciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; }

@@ -1,4 +1,4 @@
-/** Monograma K de Ciudad creativa. Una única fuente vectorial para menú, portada e instaladores. */
+/** El isotipo de la marca «Corte»: la K con la pierna en lima. Una única fuente vectorial para menú e instaladores. */
 export function Logo({ tamano = 32, className = '' }) {
-  return <img src="/kads-icono.svg?v=ciudad-2" width={tamano} height={tamano} className={className} alt="" aria-hidden="true" draggable="false" />;
+  return <img src="/kads-icono.svg?v=corte-1" width={tamano} height={tamano} className={className} alt="" aria-hidden="true" draggable="false" />;
 }

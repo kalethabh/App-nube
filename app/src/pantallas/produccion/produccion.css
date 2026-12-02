@@ -182,7 +182,7 @@
   gap: 6px;
   height: 22px;
   padding: 0 9px 0 8px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-circulo);
   font-size: var(--t-micro);
   font-weight: var(--peso-semi);
   color: #fff;
@@ -685,7 +685,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: var(--r-4);
   overflow: hidden;
   isolation: isolate;
   background: var(--superficie-2);
@@ -984,7 +984,7 @@
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--r-4);
   color: var(--c-pista);
   background: color-mix(in srgb, var(--c-pista) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-pista) 32%, transparent);
@@ -1586,7 +1586,7 @@ button.prod-registro__boton:hover {
   position: relative;
   display: block;
   aspect-ratio: 9 / 16;
-  border-radius: 8px;
+  border-radius: var(--r-4);
   overflow: hidden;
   background: var(--superficie-2);
   box-shadow: 0 0 0 1px var(--borde-2);
@@ -2069,6 +2069,15 @@ button.prod-registro__boton:hover {
 .prod-rechazo__nota--ok { color: var(--texto-1); }
 .prod-rechazo__nota--error { color: var(--error, #ff6b6b); }
 .prod-rechazo__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Un modelo de video que falló varias veces: dos parecidos con su precio (Lateral.jsx: ModelosParecidos). */
+.prod-parecidos__clip { display: flex; flex-direction: column; gap: 6px; }
+.prod-parecidos__clip + .prod-parecidos__clip { padding-top: var(--e-2); border-top: 1px solid var(--borde-2); }
+.prod-parecidos__lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.prod-parecidos__opcion { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.prod-parecidos__nombre { font-size: var(--t-mini); color: var(--texto-2); }
+.prod-parecidos__confirmar { display: flex; flex-direction: column; gap: 8px; padding: var(--e-2); border: 1px solid var(--borde-2); border-radius: var(--r-m); }
+.prod-parecidos__confirmar p { margin: 0; font-size: var(--t-mini); }
 
 
 /* Funciones nuevas de revisión, regeneración y descarga; conserva el diseño Kads. */
