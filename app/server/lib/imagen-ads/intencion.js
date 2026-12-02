@@ -58,6 +58,7 @@ const RE_ESTILO_TITULAR = new RegExp(
   `\\b(?:rojo|roja|azul|verde|amarillo|amarilla|blanco|blanca|negro|negra|gris|dorado|dorada|morado|morada|rosado|rosada|rosa|naranja|beige|celeste|fucsia|violeta|lila|turquesa|plateado|plateada|marron|cafe|coral|negrita|cursiva|italica|subrayad[oa]|mayusculas?|minusculas?|grande|pequen[oa]|chic[oa]|grues[oa]|delgad[oa]|tamano|arriba|abajo|centrad[oa]|izquierda|derecha|sombra|borde|contorno|resaltad[oa]|agranda|achica|mueve|sube|baja)\\b` +
     `|${T}\\s+(?:a|en|mas|menos|sin|con)\\b(?!\\s+(?:la\\s+)?(?:v\\d|imagen\\s+v?\\d|pieza))` +
     `|\\bsin\\s+(?:mas|otro|el\\s+resto\\s+del?)\\s+texto`
+    + `|\\bdeja(?:r|me)?\\s+solo\\b|\\bquede\\s+solo\\b|\\bnada\\s+mas\\b|\\bsin\\s+(?:subtitulos?|beneficios|lo\\s+demas|el\\s+resto)\\b|\\bde\\s+(?:lugar|posicion|sitio)\\b`
 );
 // …y además tiene que pedir TEXTO NUEVO (3.ª revisión de qa: la lista de ediciones nunca cierra del todo, así que «solo
 // títulos» exige una señal positiva): títulos citados, otros/nuevos/distintos junto al título, una cantidad, «por …» o
@@ -69,7 +70,7 @@ const RE_TEXTO_NUEVO = [
   new RegExp(`\\b${T}\\s+(?:nuevos?|distintos?|diferentes?)\\b`),
   new RegExp(`\\b\\d+\\s+${T}\\b`),
   new RegExp(`\\b${T}\\s+por\\b`),
-  new RegExp(`\\b${T}\\s+(?:de|a|en)\\s+(?:la\\s+|las\\s+)?(?:v\\d|imagen(?:es)?\\s+v?\\d|pieza)`),
+  new RegExp(`\\bcambi\\w*\\b.{0,30}\\b${T}\\s+(?:de|a|en)\\s+(?:la\\s+|las\\s+)?(?:v\\d|imagen(?:es)?\\s+v?\\d|pieza)`),
 ];
 const RE_EXPLORAR = [/\bexplor/, /\bideas?\s+(?:nuevas?|distintas?|diferentes?)/, /\bconceptos?\s+(?:nuevos?|distintos?|diferentes?)/, /\b(?:otros?|nuevos?|distintos?)\s+(?:angulos|enfoques|conceptos)\b/, /\bprueba\s+(?:otros?|nuevos?)\s+(?:angulos|conceptos)/];
 const RE_FIEL = [/\bvariaci(?:o|on)(?:es)?\s+fiel/, /\b(?:muy\s+)?fiel(?:es)?\s+al\s+(?:anuncio|original|ganador|disen)/, /\b(?:muy|bien)\s+parecid/, /\bcasi\s+igual/, /\bigualit/, /\bmismo\s+(?:anuncio|diseno|estilo)\s+(?:con\s+)?otr[ao]s?\s+(?:modelo|persona|escena|escenario|pose)/];
