@@ -12,10 +12,10 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 Pedido: mover las reglas `.enc-*` a una hoja propia dentro de Anuncios de imagen, sin cambiar cómo se ve (pendiente que dejó AG-diseno tras el #292).
 
 - **`app/src/pantallas/imagenes/formulario.css`** (nueva): las reglas `.enc`, `.enc-*`, `.enc--limpio` e `.img-agente`, copiadas sin cambiar una regla y en el mismo orden. Las usan `FormularioAgente.jsx`, `MisEstructuras.jsx` y `Crear.jsx`.
-- **`oficina/oficina.css`**: ya no tiene ninguna regla `.enc*` (queda `.of-encargar`). `Crear.jsx` importa `./formulario.css` en lugar de `../oficina/oficina.css`, así que la pantalla «Crear anuncios de imagen» ya no carga toda la hoja de la Oficina.
+- **`oficina/oficina.css`**: ya no tiene ninguna regla `.enc*` (queda `.of-encargar`). `Crear.jsx` importa `./formulario.css` en lugar de `../oficina/oficina.css` (la hoja de la Oficina igual llega siempre por `marco/AvisoCoordinadora.jsx`; las reglas `.enc` ahora van en su propio trozo de CSS, cargado después del principal, y qa revisó que no compiten con ninguna otra).
 - **`oficina/Encargar.jsx`** importa `../imagenes/formulario.css`: el modal «Encargar» usa `.enc`, `.enc-intro`, `.enc-productos`, `.enc-pie` y `.enc-costo`, y muestra `FormularioAgente`.
-- Prueba de que no cambió nada: las reglas de `oficina.css` (antes) son las mismas de `oficina.css` + `formulario.css` (después), comparadas línea por línea; capturas de antes y después de `/imagenes`, `/imagenes/nuevo` y el modal de la Oficina, en oscuro y en claro, comparadas píxel por píxel.
-- Pendiente: nada. Si otra pantalla nueva usa `.enc-*`, que importe `imagenes/formulario.css`.
+- Prueba de que no cambió nada: las reglas de `oficina.css` (antes) son las mismas de `oficina.css` + `formulario.css` (después), comparadas línea por línea; las 8 capturas de antes y después de `/imagenes` y `/imagenes/nuevo` (y sus modos video y variantes), en oscuro y en claro, iguales píxel por píxel. El modal «Encargar» de la Oficina no se comparó en captura: qa lo revisó con un detector de cascada, sin conflictos. abrir-pantallas 21/21 y probar-diseno «Todo bien».
+- Pendiente: nada. Si otra pantalla nueva usa `.enc-*`, que importe `imagenes/formulario.css`. Viejo, no de este cambio: `.enc-replicar` vive en `imagenes.css`, que la Oficina no carga.
 
 ## Contrato de intención, títulos del cerebro de copy y lecciones del producto primero (2026-12-02, encargo E, rama `ag/imagenes/contrato-intencion`)
 
