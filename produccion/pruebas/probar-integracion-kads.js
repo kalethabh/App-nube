@@ -94,7 +94,8 @@ test('la edicion reemplaza imagen sin mover la ventana de la voz y protege el di
   const plan = { duracion: 4, audio: { voz: 'audio/voz.mp3' }, bloques: [{ tipo: 'A', inicio: 0, fin: 4, toma: { archivo: 'toma-1.mp4', desde: 0, largoOriginal: 6, velocidad: 1 }, broll: null }] };
   const ed = completarEdicion({ reemplazos: { 'toma-1': { id: 'abc123', archivo: 'subidos/abc123.mp4', largo: 8 } }, clips: { 'toma-1': { velocidad: 1.5, desliza: 2 } } });
   const ajustado = planAjustado(plan, ed);
-  assert.deepEqual(capasDeEdicion(plan, ed).voz, { archivo: 'audio/voz.mp3', volumen: 1 });
+  // la capa de la voz trae tambien sus censuras (pitidos) y su nivel; sin editar, vacias
+  assert.deepEqual(capasDeEdicion(plan, ed).voz, { archivo: 'audio/voz.mp3', volumen: 1, censuras: [], nivel: null });
   assert.equal(plan.audio.voz, 'audio/voz.mp3');
   assert.equal(ajustado.bloques[0].fin, 4);
   assert.equal(ajustado.bloques[0].toma.archivo, 'subidos/abc123.mp4');

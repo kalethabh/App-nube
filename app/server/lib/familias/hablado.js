@@ -1044,7 +1044,7 @@ function textoRechazo(ctx, m, x, vez, probadas) {
   }
   return `TAREA: rechazo
 Carpeta del anuncio: ${C}
-Estilo: ${nombreEstilo(m)}. Sigue las reglas de ${path.join(RAIZ, '.claude', 'skills', skillDe(m), 'SKILL.md')} (lo de "Si Omni falla"${(() => {
+Estilo: ${nombreEstilo(m)}. Sigue las reglas de ${path.join(RAIZ, '.claude', 'skills', skillDe(m), 'SKILL.md')} y de su ${path.join(RAIZ, '.claude', 'skills', skillDe(m), 'apoyo', 'producir.md')}, si lo tiene (lo de "Si Omni falla"${(() => {
    const nombre = modeloDeLaPieza(ctx, m, x);
    return nombre ? `: en este anuncio el clip lo hace ${nombre}, y esas reglas valen igual para él` : '';
  })()}).
@@ -1696,7 +1696,7 @@ function textoRevisionDeClips(ctx, m, ronda, revisar, medidas) {
     .join('\n');
   return `TAREA: revisar-clips (ronda ${ronda})
 Carpeta del anuncio: ${C}
-Estilo: ${nombreEstilo(m)}. La skill es ${path.join(RAIZ, '.claude', 'skills', skillDe(m), 'SKILL.md')} ("La revisión de cada clip"): consúltala si necesitas sus reglas.
+Estilo: ${nombreEstilo(m)}. La skill es ${path.join(RAIZ, '.claude', 'skills', skillDe(m), 'SKILL.md')} ("La revisión de cada clip", que en podcast y entrevista está en su ${path.join('apoyo', 'producir.md')}): consúltala si necesitas sus reglas.
 
 ${ENCABEZADO} Solo lees archivos y escribes UN archivo.
 

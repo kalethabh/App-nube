@@ -136,6 +136,7 @@ import {
   archivoDeIngrediente,
 } from './referencias.js';
 import { archivarSiExiste } from './historial.js';
+import { anotarFalloDeModelo, guardarFallosModelos } from './fallos-modelos.js';
 import { tieneContinuidad, cadenaDeClips, filtrarCadena, textoCuenta, avisosDeLargo } from './continuidad.js';
 import { armarClipQuieto, clipDeBiblioteca, guardarEnBiblioteca, itemDeTrabajo, modoSinCobro, movimientoQuieto } from './clips-sin-cobro.js';
 import { brollQueEntranEnCarpeta, lineasBrollQueNoEntra } from './planear-montaje.js';
@@ -1035,6 +1036,8 @@ async function generarConCascada(trabajo, ctx, log) {
         if (esPagadaSinBajar(e)) throw errorPagadaSinBajar(trabajo, e, ctx);
         // Se perdio la respuesta al crear: kie pudo crearla (y cobrarla). Otro intento o el respaldo pagarian dos.
         if (esCreacionIncierta(e)) throw Object.assign(e, { message: `${trabajo.descripcion}: ${e.message}`, trabajo, claseFallo: 'creacion-incierta' });
+        // kie dijo que fallo (no cobra): se anota para ofrecer modelos parecidos si se repite.
+        anotarFalloDeModelo(ctx.fallosDeModelos, trabajo, modelo, e, esH ? clasificarFalloR(e) : clasificarFallo(e));
         const quedan = REINTENTOS - intento;
         if (esH) {
           // Toma hablada: misma lectura del fallo que en un bloque R.
@@ -1389,6 +1392,8 @@ export async function generarBloqueR(trabajo, ctx, log) {
         if (esCreacionIncierta(e)) throw Object.assign(e, { message: `${trabajo.descripcion}: ${e.message}`, trabajo, claseFallo: 'creacion-incierta' });
         fallos.push(e);
         const clase = clasificarFalloR(e);
+        // kie dijo que fallo (no cobra): se anota para ofrecer modelos parecidos si se repite.
+        anotarFalloDeModelo(ctx.fallosDeModelos, trabajo, modelo, e, clase);
         const quedan = REINTENTOS - intento;
         if (clase === 'contenido') {
           // El mismo prompt va a fallar igual: no se gastan los otros intentos.
@@ -2580,6 +2585,8 @@ async function cli() {
     carpetaArg,
     dirImg,
     dirVideo,
+    // Los pedidos que kie dijo que fallaron, por clip y modelo (video/fallos-modelos.json, ver fallos-modelos.js).
+    fallosDeModelos: new Map(),
     aspectRatio: manifiesto.aspect_ratio || '9:16',
     // Para que "el mismo comando" de los mensajes de error lo sea de verdad.
     soloTomas,
@@ -2623,6 +2630,7 @@ async function cli() {
     }
 
     await armarSinCobroPendientes();
+    guardarFallosModelos(dirVideo, ctx.fallosDeModelos, log.map((x) => x.archivo));
     const creditosReales = log.reduce((s, x) => s + (x.creditos || 0), 0);
     const conRespaldo = log.filter((x) => x.respaldo);
     const seg = ((Date.now() - t0) / 1000).toFixed(0);
@@ -2653,6 +2661,11 @@ async function cli() {
     avisarMedirTomasH(log, manifiesto, carpetaArg, console.log);
   } catch (e) {
     console.error(`\n  SE DETUVO\n\n  ${e.message}\n`);
+    const inciertos = (e.fallidos || (e.trabajo ? [{ trabajo: e.trabajo, error: e }] : []))
+      .filter((f) => f.error?.claseFallo === 'creacion-incierta')
+      .map((f) => f.trabajo?.archivo)
+      .filter(Boolean);
+    guardarFallosModelos(dirVideo, ctx.fallosDeModelos, log.map((x) => x.archivo), inciertos);
     if (log.length) {
       guardarLog(true);
       const cr = log.reduce((s, x) => s + (x.creditos || 0), 0);
