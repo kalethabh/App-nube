@@ -79,9 +79,14 @@ for (const [skill, antes] of Object.entries(ANTES)) {
 
 // ---------------------------------------------------------------- 3: dos guiones de ejemplo
 
-// El podcast es un anuncio de verdad (su brief tal cual); la entrevista, el mismo producto con el formulario lleno.
-const SLUG = 'aguaje-complex-10x-podcast-20261113-1712';
-const briefReal = JSON.parse(leer(`temp/${SLUG}/app/brief.json`));
+// El podcast es el brief de un anuncio de verdad, tal cual; la entrevista, el mismo producto con el formulario lleno.
+// Se arman en una carpeta de prueba (armar la tarea copia ahí la investigación del producto) que se borra al final.
+const REAL = 'aguaje-complex-10x-podcast-20261113-1712';
+const SLUG = '_prueba-skills-recortadas';
+const CARPETA = path.join(RAIZ, 'temp', SLUG);
+const briefReal = { ...JSON.parse(leer(`temp/${REAL}/app/brief.json`)), slug: SLUG };
+fs.mkdirSync(path.join(CARPETA, 'app'), { recursive: true });
+process.on('exit', () => fs.rmSync(CARPETA, { recursive: true, force: true }));
 const EJEMPLOS = [
   { nombre: 'podcast', brief: briefReal },
   {
