@@ -99,7 +99,7 @@ const dirCache = fs.mkdtempSync(path.join(os.tmpdir(), 'kie-sim-parecidos-'));
 const raizMotor = fs.mkdtempSync(path.join(os.tmpdir(), 'motor-parecidos-'));
 fs.cpSync(path.join(RAIZ, 'produccion'), path.join(raizMotor, 'produccion'), { recursive: true, filter: (f) => !f.includes(`${path.sep}pruebas${path.sep}`) });
 fs.writeFileSync(path.join(raizMotor, '.env'), 'KIE_API_KEY=clave-falsa-de-prueba-0000\nELEVENLABS_API_KEY=clave-falsa-de-prueba-0000\n');
-fs.symlinkSync(path.join(RAIZ, 'temp'), path.join(raizMotor, 'temp'), 'dir');
+fs.symlinkSync(path.join(RAIZ, 'temp'), path.join(raizMotor, 'temp'), process.platform === 'win32' ? 'junction' : 'dir');
 async function correrMotor(fallaModelos, args = []) {
   const sim = await iniciar({ escala: 0.01, fallos: { fallaModelos }, dirCache });
   const base = `http://127.0.0.1:${sim.puerto}`;
