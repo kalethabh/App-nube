@@ -2,7 +2,8 @@
 //   GET /api/oficina            -> { configurada, nombre, agentes, resumen }
 //   PUT /api/oficina/agentes    { agentes: { [id]: { nombre, avatar } }, nombreOficina? }  -> lo mismo, al día
 //   PUT /api/oficina/zonas      { zonas: [{ id | nueva, lugar, nombre?, color?, tipo? }] }  (diseñar la oficina)
-//   GET /api/oficina/chat · POST /api/oficina/chat { texto, adjuntos: [id] } · DELETE /api/oficina/chat   (lib/oficina-chat.js)
+//   GET /api/oficina/chat · POST /api/oficina/chat { texto, adjuntos: [id], aprobar?: { id, huella } } · DELETE /api/oficina/chat   (lib/oficina-chat.js)
+//     (aprobar: el botón «Dale» de un pendiente; lo aprueba la app con la versión que viste, sin pasar por la IA)
 //   POST /api/oficina/chat/adjuntos (el archivo en crudo, su nombre en x-nombre) -> { id, nombre, tipo, url }
 //   GET /archivos/oficina/adjuntos/:id/:archivo
 //   POST /api/oficina/chat/voz (el audio grabado, en crudo) -> { texto }   (dictar por voz, el respaldo)
@@ -51,7 +52,7 @@ export default function rutasOficina(app) {
   // (2026-11-21d) el semáforo de las imágenes del chat: 🟢 bien / 🔴 mal (y «nada» para quitarlo)
   app.get('/api/oficina/imagenes/:lote/votos', conErrores(async (req) => (await import('../lib/oficina-votos.js')).votosDelLote(String(req.params.lote))));
   app.post('/api/oficina/imagenes/voto', soloDesdeLaApp, json, conErrores(async (req) => (await import('../lib/oficina-votos.js')).votar(req.body || {})));
-  app.post('/api/oficina/chat', soloDesdeLaApp, json, conErrores((req) => enviar(req.body?.texto, req.body?.adjuntos)));
+  app.post('/api/oficina/chat', soloDesdeLaApp, json, conErrores((req) => enviar(req.body?.texto, req.body?.adjuntos, req.body?.aprobar)));
   app.post(
     '/api/oficina/chat/adjuntos',
     soloDesdeLaApp,
