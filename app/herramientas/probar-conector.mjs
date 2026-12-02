@@ -6,7 +6,10 @@
 //   · listar_productos y leer_investigacion con LAS DOS PARTES (mercado y competencia) de una investigación de muestra;
 //   · crear_imagenes con una referencia en base64: prepara el lote con el agente y dice el costo sin generar;
 //     generar_imagenes con un costo menor se niega; con el costo, genera; ver_imagenes llega a TERMINADO con los enlaces;
-//   · crear_anuncio_video encarga el guion; producir_anuncio sin costo listo se niega;
+//     (2026-12-02) y con la HUELLA de lo que se mostró: sin ella, con una inventada o con la de antes de cambiar el lote
+//     no genera (y dice el costo y la huella de ahora); repetirlo no cobra dos veces;
+//   · crear_anuncio_video encarga el guion; producir_anuncio sin costo listo se niega; con el guion listo, ver_anuncio
+//     da costo y huella, y producir_anuncio sin huella o con la de antes de cambiar el guion se niega;
 //   · cambiar la clave deja la dirección vieja sin servir. Al final deja todo como estaba.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -150,28 +153,72 @@ async function principal() {
   h = await herramienta('crear_imagenes', { productoId: id, cantidad: 3, formato: '1:1', referencia_base64: fs.readFileSync(FOTO).toString('base64'), idea: 'variaciones de prueba' });
   const lote = (/lote (\S+?):/.exec(h.texto) || [])[1];
   const costo = Number((/costo_confirmado = (\d+(?:\.\d+)?)/.exec(h.texto) || [])[1]);
+  const huella = (/huella = ([0-9a-f]{16})\b/.exec(h.texto) || [])[1];
   if (lote) creados.carpetas.push(lote);
+  check('crear_imagenes da la huella de lo que muestra (16 letras)', Boolean(huella), h.texto);
   check('crear_imagenes prepara el lote (con la referencia) y dice el costo, sin generar', !h.error && lote && costo > 0 && /variaciones de la referencia/.test(h.texto) && !fs.existsSync(path.join(RAIZ, 'temp', lote, 'app', 'conductor.json')), h.texto);
   const brief = lote ? JSON.parse(fs.readFileSync(path.join(RAIZ, 'temp', lote, 'app', 'brief.json'), 'utf8')) : null;
   check('…con el agente de variaciones y la referencia en el lote', brief?.agente === 'variaciones' && brief.modo === 'variantes' && brief.referencias?.length === 1, brief);
-  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo / 2 });
-  check('generar_imagenes con un costo menor se niega', h.error && /precio/.test(h.texto) && !fs.existsSync(path.join(RAIZ, 'temp', lote, 'app', 'conductor.json')), h.texto);
+  const sinGenerar = () => !fs.existsSync(path.join(RAIZ, 'temp', lote, 'app', 'conductor.json'));
   h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo });
-  check('Con el costo confirmado, genera', !h.error && /Generando el lote/.test(h.texto), h.texto);
+  check('generar_imagenes SIN huella se niega y dice la de ahora', h.error && /Falta la huella/.test(h.texto) && h.texto.includes(huella) && sinGenerar(), h.texto);
+  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo, huella: '0123456789abcdef' });
+  check('…con una huella que no es la de ahora, tampoco', h.error && /Cambió desde que se lo mostraste/.test(h.texto) && sinGenerar(), h.texto);
+  // el lote cambia después de que el usuario vio el costo (otra cantidad): la huella vieja ya no sirve
+  const rutaBrief = path.join(RAIZ, 'temp', lote, 'app', 'brief.json');
+  const briefAntes = fs.readFileSync(rutaBrief, 'utf8');
+  fs.writeFileSync(rutaBrief, JSON.stringify({ ...JSON.parse(briefAntes), nota: 'cambió después de mostrar el costo' }));
+  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo, huella });
+  const huellaNueva = (/huella = ([0-9a-f]{16})\b/.exec(h.texto) || [])[1];
+  check('…con la huella de antes de que cambiara el lote, no genera y da la huella nueva', h.error && /Cambió desde que se lo mostraste/.test(h.texto) && huellaNueva && huellaNueva !== huella && sinGenerar(), h.texto);
+  fs.writeFileSync(rutaBrief, briefAntes);
+  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo / 2, huella });
+  check('generar_imagenes con un costo menor se niega', h.error && /precio/.test(h.texto) && sinGenerar(), h.texto);
+  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo, huella });
+  check('Con el costo y la huella de lo que vio, genera', !h.error && /Generando el lote/.test(h.texto), h.texto);
+  h = await herramienta('generar_imagenes', { lote, costo_confirmado: costo, huella });
+  check('Repetirlo no cobra dos veces', !h.error && /ya se está generando/.test(h.texto), h.texto);
   const fin = await esperar(6, async () => (await herramienta('ver_imagenes', { lote })).texto, (x) => /TERMINADO|error/.test(x));
   check('ver_imagenes llega a TERMINADO con los enlaces de cada imagen', /TERMINADO/.test(fin) && (fin.match(/\/archivos\/imagen-ads\//g) || []).length >= 3, fin);
 
   // ------------------------------------------------------------ video: el guion y producir con su sí
   h = await herramienta('listar_estilos');
   check('listar_estilos', /claymation/.test(h.texto), h.texto.slice(0, 200));
+  // el Claude falso escribe el guion copiando la muestra temp/befen-regulador-apetito; si no está en este equipo, se arma
+  // una muestra pasajera con el manifiesto de otro claymation de temp/ (se borra al final); sin ninguno, se salta esa parte
+  const MUESTRA = path.join(RAIZ, 'temp', 'befen-regulador-apetito');
+  if (!fs.existsSync(MUESTRA)) { // solo si la carpeta no existe: nunca se escribe ni se borra una carpeta que ya estaba
+    const otro = fs.readdirSync(path.join(RAIZ, 'temp')).filter((n) => /claymation/.test(n)).map((n) => path.join(RAIZ, 'temp', n, 'manifiesto.json')).find((f) => fs.existsSync(f));
+    if (otro) {
+      fs.mkdirSync(MUESTRA, { recursive: true });
+      fs.copyFileSync(otro, path.join(MUESTRA, 'manifiesto.json'));
+      creados.carpetas.push('befen-regulador-apetito');
+    }
+  }
   h = await herramienta('crear_anuncio_video', { productoId: id, estilo: 'claymation', cantidad: 1, idea: 'ángulo de prueba' });
   const slug = (/Slugs: (\S+?)\./.exec(h.texto) || [])[1];
   if (slug) creados.carpetas.push(slug);
   check('crear_anuncio_video encarga el guion', !h.error && slug && fs.existsSync(path.join(RAIZ, 'temp', slug, 'app', 'brief.json')), h.texto);
   h = await herramienta('ver_anuncio', { slug });
   check('ver_anuncio dice cómo va', !h.error && /claymation/.test(h.texto), h.texto);
-  h = await herramienta('producir_anuncio', { slug, costo_confirmado: 0 });
+  h = await herramienta('producir_anuncio', { slug, costo_confirmado: 0, huella: '0123456789abcdef' });
   check('producir_anuncio sin el costo listo se niega (no gasta)', h.error && !fs.existsSync(path.join(RAIZ, 'temp', slug, 'app', 'conductor.json')), h.texto);
+  // con el guion listo (el Claude falso lo escribe): costo + huella, y producir sin la huella de lo que se vio no gasta
+  const visto = await esperar(3, async () => (await herramienta('ver_anuncio', { slug })).texto, (x) => /COSTO de producirlo|no terminó/.test(x));
+  const costoV = Number((/costo_confirmado = (\d+(?:\.\d+)?)/.exec(visto) || [])[1]);
+  const huellaV = (/huella = ([0-9a-f]{16})\b/.exec(visto) || [])[1];
+  if (!fs.existsSync(path.join(MUESTRA, 'manifiesto.json'))) console.log('  (sin un manifiesto de muestra en temp/: se salta la huella del video)');
+  else if (check('Con el guion listo, ver_anuncio da el costo y la huella', costoV >= 0 && huellaV, String(visto).slice(-500))) {
+    const sinProducir = () => !fs.existsSync(path.join(RAIZ, 'temp', slug, 'app', 'conductor.json'));
+    h = await herramienta('producir_anuncio', { slug, costo_confirmado: costoV });
+    check('producir_anuncio SIN huella se niega (no gasta)', h.error && /Falta la huella/.test(h.texto) && h.texto.includes(huellaV) && sinProducir(), h.texto);
+    const archivo = ['app/guion.json', 'manifiesto.json'].map((f) => path.join(RAIZ, 'temp', slug, f)).find((f) => fs.existsSync(f));
+    if (archivo) {
+      fs.appendFileSync(archivo, '\n');
+      h = await herramienta('producir_anuncio', { slug, costo_confirmado: costoV, huella: huellaV });
+      check('…y con la huella de antes de que cambiara el guion, tampoco (da la nueva)', h.error && /Cambió desde que se lo mostraste/.test(h.texto) && !h.texto.includes(`huella = ${huellaV}`) && sinProducir(), h.texto);
+    } else console.log('  (el guion falso no dejó guion.json ni manifiesto.json: se salta el cambio de guion)');
+  }
   h = await herramienta('estado_oficina');
   check('estado_oficina contesta', !h.error && h.texto.length > 10, h.texto);
 

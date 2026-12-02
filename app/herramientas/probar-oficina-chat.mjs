@@ -272,6 +272,17 @@ async function principal() {
   // ------------------------------------------------------------ (2026-12-02) aprobar antes de gastar
   // dos lotes esperando su sí (con el mismo título): un «dale» a secas pide elegir; el botón aprueba ESE con su versión;
   // el mismo botón dos veces no lo arranca otra vez; con uno solo esperando, nombrarlo basta
+  // (2026-12-02) costo del video en rango { min, max }: la oferta del guion ya sale con su máximo (antes quedaba
+  // «calculando» o en US$NaN). Ningún mensaje dice NaN; y los videos que siguen esperando se cancelan para que esta
+  // parte cuente solo sus dos lotes.
+  {
+    const ahora0 = (await pedir('/api/oficina/chat')).datos;
+    check('Ningún costo dice «US$NaN» (el costo del video viene en rango y se toma su máximo)', !ahora0.mensajes.some((x) => /NaN/.test(x.texto || '')) && (ahora0.pendientes || []).every((p) => Number.isFinite(p.costo)), ahora0.pendientes);
+    const archivo0 = path.join(RAIZ, 'temp', '_oficina', 'chat.json');
+    const disco0 = JSON.parse(fs.readFileSync(archivo0, 'utf8'));
+    for (const e of disco0.encargos) if (e.tipo === 'video' && ['escribiendo', 'espera-si'].includes(e.estado)) e.estado = 'cancelado';
+    fs.writeFileSync(archivo0, JSON.stringify(disco0, null, 2));
+  }
   const lotesSi = [];
   for (let k = 0; k < 2; k++) {
     await pedir('/api/oficina/chat', { json: { texto: 'Hazme 3 imágenes con esta referencia', adjuntos: [img.datos.id] } });

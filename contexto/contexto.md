@@ -4,6 +4,18 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 ---
 
+## Registrar la fase 4 «Crear» y lo fusionado el 2026-12-02 (2026-12-02)
+
+Rama `ag/contexto/registrar-fase-4`.
+
+- `CAMBIOS.md`: nueva sección «### Sin publicar todavía» arriba (con ###, para que el modal de Actualizar no la tome como versión), con una línea por PR fusionado desde `2026-12-01h` (#263, #269 a #275, #277 a #285, #287 a #289, #291 a #295). `VERSION` no cambió (sigue `2026-12-01h`); al publicar, esa sección pasa a la versión nueva.
+- `contexto/indice.md`: fecha, estado general, decisiones vigentes (fusión por los hilos, dos cuentas, marca Corte) y los 10 pendientes al día.
+- El #292 se confirmó antes de fusionar: «En producción» y «N en producción» siguen; capturas en `diseno/capturas/fase-4/despues-en-produccion/`.
+- Límites: solo texto; no hay código que probar. Revisó `qa`.
+- Siguiente: registrar la fase 4 «Tu contenido» y el #296 cuando se fusionen.
+
+---
+
 ## E1 · Contexto dividido por secciones (2026-12-01)
 
 Rama `ag/contexto/dividir-contexto`, apilada sobre el PR #269 (equipo de agentes): conviene fusionar primero el #269.

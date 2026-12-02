@@ -25,6 +25,7 @@ import { leerDelEnv } from './claves.js';
 import { DOMINIO, PUERTA } from './servidor.js';
 import { anotarAdmin, avisarSolicitud, nombreAdmin } from './solicitudes.js';
 import * as locales from './cuentas-locales.js';
+import { CSS_FUENTES, ETIQUETAS_PRECARGA } from './fuentes-entrar.js';
 
 // (2026-11-28d) También se prende desde Ajustes › Cuentas y accesos (lib/cuentas-config.js), que guarda las dos en el
 // .env: en tu Mac el servidor no carga el .env en su entorno, así que aquí se lee aparte. Lo del entorno (systemd,
@@ -85,7 +86,7 @@ const CON_ACCESO = new Set(['owner', 'socio', 'empleado']);
 // ajustes, claves, la IA conectada, actualizar, guardado, GitHub, el conector, Telegram y conectar o quitar tiendas
 const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github|cuentas|flow)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
 // lo que no pide ingreso: la página de entrar y sus pedidos
-const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|codigo|verificar|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/];
+const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|codigo|verificar|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/, /^\/entrar-fuentes\/[\w.-]+\.woff2$/];
 
 const C_SESION = 'kads_sesion';
 const C_LOCAL = 'kads_local';
@@ -256,11 +257,13 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 function pagina(titulo, cuerpo, { req = null } = {}) {
   // (2026-11-28d; 2026-12-02 fase 4 del rediseño) con la marca de la app, «Corte»: negro, blanco y lima, esquinas de
   // 2-4 px y el logo de Kads, en oscuro o claro según el computador (antes: rosa de la «Ciudad creativa»)
+  // (2026-12-02) con sus letras de verdad, Geist y Bricolage Grotesque, servidas por la app (lib/fuentes-entrar.js)
   const apagar = req && apagableAqui(req)
     ? `<form class="local" method="post" action="/api/acceso/apagar-local" onsubmit="return confirm('¿Apagar el ingreso con cuenta en este computador? La app vuelve a abrir sin pedir cuenta.')"><p class="suave">¿No puedes entrar? Esto solo aparece en tu propio computador.</p><button class="sec">Apagar el ingreso en este computador</button></form>`
     : '';
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">
-<style>:root{--bg:#0a0a0b;--fg:#f4f4f2;--suave:#b4b4b8;--linea:rgba(255,255,255,.12);--acento:#9df626;--acento-texto:#9df626;--sobre:#0a0a0b;--tarjeta:#131315;--campo:#1b1b1e;--error:#ff5d5d;color-scheme:dark}
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">${ETIQUETAS_PRECARGA}
+<style>${CSS_FUENTES}
+:root{--bg:#0a0a0b;--fg:#f4f4f2;--suave:#b4b4b8;--linea:rgba(255,255,255,.12);--acento:#9df626;--acento-texto:#9df626;--sobre:#0a0a0b;--tarjeta:#131315;--campo:#1b1b1e;--error:#ff5d5d;color-scheme:dark}
 @media (prefers-color-scheme:light){:root{--bg:#fafaf7;--fg:#0a0a0b;--suave:#3f3f45;--linea:rgba(10,10,11,.14);--acento:#9df626;--acento-texto:#376e0b;--sobre:#0a0a0b;--tarjeta:#fff;--campo:#f4f4ef;--error:#c62828;color-scheme:light}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 'Geist Variable',Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
 main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:420px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:4px;padding:32px 28px}

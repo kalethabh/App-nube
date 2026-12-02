@@ -169,6 +169,18 @@ check('…y cambia si cambia el pedido', ap.huellaDeLote({ cantidad: 3, formatos
   check('huellasVistas guarda la huella de cada pendiente', ap.huellasVistas(m.chat().encargos).L1 === ap.pendientesDe(m.chat().encargos)[0].huella);
 }
 
+// ------------------------------------------------------------ (2026-12-02) el costo del video viene como rango { min, max }
+check('El costo del video en rango { min, max } se toma por su máximo', ap.dolaresMaximos({ dolares: { min: 1.2, max: 1.87 } }) === 1.87);
+check('…un número sigue sirviendo tal cual', ap.dolaresMaximos({ dolares: 2.5 }) === 2.5 && ap.dolaresMaximos({ dolares: 0 }) === 0);
+check('…y sin máximo válido es «todavía calculando» (null), nunca NaN', [{}, { dolares: { min: 1 } }, { dolares: { max: 'x' } }, { dolares: -1 }, { dolares: null }, null].every((c) => ap.dolaresMaximos(c) === null));
+{
+  // un video que te ofreció su máximo: aprobar lo compara con el máximo de hoy
+  const v = { id: 'V1', tipo: 'video', slug: 'V1', titulo: 'el video', ...ap.oferta({ huella: 'h-V1', costo: ap.dolaresMaximos({ dolares: { min: 1.2, max: 1.87 } }) }) };
+  const m = mundo([v], { hoy: { V1: { huella: 'h-V1', costo: ap.dolaresMaximos({ dolares: { min: 1.3, max: 1.87 } }) } } });
+  const r = await ap.aprobar('V1', { origen: 'boton', huella: ap.pendientesDe(m.chat().encargos)[0].huella, exigir: true }, m.d);
+  check('…y un video ofrecido por su máximo se aprueba con ese máximo (sin US$NaN)', r.ok && m.encargo('V1').aprobacion.costoMax === 1.87 && !/NaN/.test(ap.textoElegir([m.encargo('V1'), v])), r);
+}
+
 // ------------------------------------------------------------ la misma acción enviada dos veces
 {
   const m = mundo([pendiente('L1', 'el lote', 0.36)], { demora: 80 });
