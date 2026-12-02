@@ -6,6 +6,7 @@ import { AccionesAnuncio, Boton, CabeceraPagina, Chip, EsqueletoMiniaturas, Esta
 import { useAnuncios, useDatos, miniatura, invalidar } from '../../datos/api.js';
 import { enlace, ir, rutas } from '../../datos/rutas.js';
 import { normalizar } from '../tablero/datos.js';
+import { AvisoCarpetaSinProducto, FiltroCarpeta, useFiltroCarpeta } from '../carpetas/FiltroCarpeta.jsx';
 import { MarcaModoPrueba } from '../produccion/ModoPrueba.jsx';
 import { BotonEditarVideo } from '../editor/EditarVideoPropio.jsx';
 import '../tablero/tablero.css';
@@ -173,13 +174,14 @@ export default function Anuncios() {
   const productosGh = gh?.productos || [];
   const totalGh = productosGh.reduce((n, p) => n + p.anuncios.length, 0);
   const q = normalizar(busqueda.trim());
+  const filtroCarpeta = useFiltroCarpeta();
   const visibles = useMemo(() => {
     const ver = PESTANAS.find((p) => p.id === pestana)?.ver || (() => true);
     return ordenar(
-      todos.filter((a) => ver(a) && (!q || [a.titulo, a.estiloNombre, a.slug, a.familiaNombre].some((t) => normalizar(t).includes(q)))),
+      todos.filter((a) => ver(a) && filtroCarpeta.delAnuncio(a) && (!q || [a.titulo, a.estiloNombre, a.slug, a.familiaNombre].some((t) => normalizar(t).includes(q)))),
       orden
     );
-  }, [todos, pestana, q, orden]);
+  }, [todos, pestana, q, orden, filtroCarpeta]);
 
   return (
     <div className="pagina an">
@@ -197,11 +199,13 @@ export default function Anuncios() {
                 </button>
               ) : null}
             </label>
+            <FiltroCarpeta filtro={filtroCarpeta} className="tb-orden" />
             <Selector className="tb-orden" aria-label="Ordenar" value={orden} onChange={(e) => setOrden(e.target.value)} opciones={ORDENES} />
             <BotonEditarVideo />
           </div>
         }
       />
+      <AvisoCarpetaSinProducto filtro={filtroCarpeta} />
       <div className="tb-filtros" role="group" aria-label="Filtrar">
         {PESTANAS.map((p) => (
           <Chip key={p.id} activo={pestana === p.id} onClick={() => setPestana(p.id)} contador={todos.filter(p.ver).length}>

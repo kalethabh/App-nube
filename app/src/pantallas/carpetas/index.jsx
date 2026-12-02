@@ -4,7 +4,7 @@
 // Servidor: /api/carpetas (lib/carpetas.js).
 import { useRef, useState } from 'react';
 import { Download, Film, FolderOpen, FolderPlus, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
-import { Boton, CabeceraPagina, CampoTexto, EstadoVacio, Pestanas, useAvisos } from '../../componentes/index.js';
+import { Boton, CabeceraPagina, CampoTexto, EstadoVacio, Pestanas, Selector, useAvisos } from '../../componentes/index.js';
 import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
 import './carpetas.css';
@@ -12,15 +12,23 @@ import './carpetas.css';
 const tam = (b) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const url = (id, tipo, nombre) => `/api/carpetas/${encodeURIComponent(id)}/archivo/${tipo}/${encodeURIComponent(nombre)}`;
 
+/** El producto al que se liga una carpeta (el filtro «Carpeta» de Mis anuncios y de Biblioteca lo usa). */
+const useProductosDeCarpeta = () => {
+  const { datos } = useDatos('productos:lista', () => pedirNuevo('/api/productos'));
+  return [{ valor: '', etiqueta: 'Sin producto' }, ...(datos?.productos || []).map((p) => ({ valor: p.id, etiqueta: p.nombre || p.id }))];
+};
+
 function NuevaCarpeta({ alCrear }) {
   const { aviso } = useAvisos();
+  const productos = useProductosDeCarpeta();
+  const [productoId, setProductoId] = useState('');
   const [nombre, setNombre] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const crear = async (e) => {
     e.preventDefault();
     setOcupado(true);
     try {
-      const c = await pedirNuevo('/api/carpetas', { metodo: 'POST', cuerpo: { nombre } });
+      const c = await pedirNuevo('/api/carpetas', { metodo: 'POST', cuerpo: { nombre, productoId: productoId || null } });
       setNombre('');
       invalidar('carpetas');
       alCrear?.(c);
@@ -33,6 +41,7 @@ function NuevaCarpeta({ alCrear }) {
   return (
     <form className="cp-nueva" onSubmit={crear}>
       <CampoTexto placeholder="Nombre de la carpeta (por ejemplo, Aguaje)" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} aria-label="Nombre de la carpeta nueva" />
+      <Selector value={productoId} onChange={(e) => setProductoId(e.target.value)} opciones={productos} aria-label="Producto de la carpeta" />
       <Boton variante="primario" icono={FolderPlus} cargando={ocupado} disabled={!nombre.trim()} type="submit">
         Crear carpeta
       </Boton>
@@ -105,6 +114,17 @@ function Detalle({ id }) {
         })
         .catch((e) => aviso({ tipo: 'error', titulo: 'No pude devolverlo', texto: e.message })),
   });
+  const productosOpc = useProductosDeCarpeta();
+  const ligar = async (productoId) => {
+    try {
+      await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`, { metodo: 'PUT', cuerpo: { productoId: productoId || null } });
+      invalidar('carpetas');
+      await recargar?.();
+      aviso({ tipo: 'ok', titulo: productoId ? 'Carpeta ligada al producto' : 'Carpeta sin producto', texto: productoId ? 'Ahora «Carpeta» filtra Mis anuncios y la Biblioteca por ese producto.' : 'Ya no filtra por producto.' });
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude ligar la carpeta', texto: e.message });
+    }
+  };
   const quitar = async (nombre) => {
     if (!window.confirm(`¿Quitar «${nombre}» de la carpeta? Va a la papelera (Biblioteca → Papelera) y lo puedes devolver.`)) return;
     try {
@@ -155,6 +175,7 @@ function Detalle({ id }) {
         acciones={
           <div className="cp-acciones">
             <input ref={elegir} type="file" multiple hidden accept="image/*,video/*" onChange={(e) => { subir(e.target.files); e.target.value = ''; }} />
+            <Selector value={datos?.productoId || ''} onChange={(e) => ligar(e.target.value)} opciones={productosOpc} aria-label="Producto de la carpeta" />
             <Boton variante="secundario" icono={Upload} cargando={subiendo > 0} onClick={() => elegir.current?.click()}>
               Subir archivos
             </Boton>

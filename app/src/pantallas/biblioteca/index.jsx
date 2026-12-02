@@ -13,6 +13,7 @@ import { miniatura, useDatos } from '../../datos/api.js';
 import { partirRuta, useHash } from '../../datos/rutas.js';
 import { ESTILOS_BIBLIOTECA, biblioteca, claveDeCarpeta, nombreDeCarpeta, papelera, useBiblioteca } from './datos.js';
 import { Papelera, usePapelera } from './Papelera.jsx';
+import { AvisoCarpetaSinProducto, FiltroCarpeta, useFiltroCarpeta } from '../carpetas/FiltroCarpeta.jsx';
 import { useFuncionan } from '../../datos/funcionan.js';
 import { LoQueFunciona } from './LoQueFunciona.jsx';
 import './biblioteca.css';
@@ -550,8 +551,10 @@ export default function Biblioteca() {
   const delFiltro = (x) => !filtro || claveDeCarpeta(x.estilo) === filtro || x.estilo === 'general';
   const avatares = (datos?.avatares || []).filter(delFiltro);
   const audios = (datos?.audios || []).filter(delFiltro);
-  const imagenes = (datosImagenes?.imagenes || []).filter(delFiltro);
-  const clips = (datosClips?.clips || []).filter(delFiltro);
+  const filtroCarpeta = useFiltroCarpeta();
+  // la carpeta (ligada a un producto) filtra imágenes y clips, que son los que guardan su producto
+  const imagenes = (datosImagenes?.imagenes || []).filter(delFiltro).filter((x) => filtroCarpeta.delNombre(x.producto));
+  const clips = (datosClips?.clips || []).filter(delFiltro).filter((x) => filtroCarpeta.delNombre(x.producto));
   const sincronizar = async () => {
     setSincronizando(true);
     try {
@@ -628,6 +631,8 @@ export default function Biblioteca() {
           onCambio={setPestana}
         />
         {pestana === 'funciona' || pestana === 'papelera' ? null : (
+        <>
+        {pestana === 'imagenes' || pestana === 'clips' ? <FiltroCarpeta filtro={filtroCarpeta} className="bib-filtro" /> : null}
         <Selector
           className="bib-filtro"
           value={filtro}
@@ -635,9 +640,11 @@ export default function Biblioteca() {
           opciones={[{ valor: '', etiqueta: 'Todos los estilos' }, ...ESTILOS_BIBLIOTECA.map((e) => ({ valor: e.clave, etiqueta: e.nombre }))]}
           aria-label="Filtrar por estilo"
         />
+        </>
         )}
       </div>
 
+      {pestana === 'imagenes' || pestana === 'clips' ? <AvisoCarpetaSinProducto filtro={filtroCarpeta} /> : null}
       {pestana === 'funciona' ? (
         <LoQueFunciona />
       ) : pestana === 'papelera' ? (
