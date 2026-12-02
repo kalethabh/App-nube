@@ -18,7 +18,7 @@
 #   5. Fotos de prueba SIMULADAS donde faltan las del usuario: las referencias de Mayaverra
 #      (mis_archivos/biblioteca/referencias/mayaverra/mv-XX.jpg) y cualquier otra imagen de mis_archivos/ que pidan
 #      las fichas de .claude/skills. Solo si mis_archivos/biblioteca/ no es el repositorio real del usuario; cada carpeta
-#      lleva un LEEME-SIMULADAS.txt. mis_archivos/biblioteca/ está en .gitignore: nunca se suben.
+#      lleva un LEEME-SIMULADAS.txt. Solo las rutas que git ignora (mis_archivos/biblioteca/): nunca se suben.
 #
 # Nunca lee ni escribe .env, no genera nada que cobre y no toca VERSION.
 # Si algo no se puede, lo dice y sigue con lo demás; al final muestra el resumen y sale con 1 si quedó algo crítico.
@@ -33,7 +33,7 @@ for a in "$@"; do
   case "$a" in
     --rapido) RAPIDO=1 ;;
     --revisar) REVISAR=1 ;;
-    -h | --help) sed -n 2,26p "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n 2,24p "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $a (usa --rapido, --revisar o --help)"; exit 2 ;;
   esac
 done
@@ -244,6 +244,8 @@ else
     recorrer(".claude/skills");
     console.log([...vistas].filter((r) => !fs.existsSync(r)).sort().join("\n"));
   ')"
+  # solo las que git ignora (mis_archivos/biblioteca/): una foto falsa nunca debe poder subirse con un git add
+  FALTAN="$(printf '%s\n' "$FALTAN" | grep . | git check-ignore --stdin 2>/dev/null || true)"
   N="$(printf '%s' "$FALTAN" | grep -c . || true)"
   if [ "$N" = "0" ]; then
     ok "No falta ninguna foto de las fichas"

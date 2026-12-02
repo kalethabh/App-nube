@@ -23,7 +23,7 @@ de recorte y el Python del sketch; `--revisar` solo dice qué falta, sin instala
 | Fotos de prueba **simuladas** | Las referencias de Mayaverra (`mis_archivos/biblioteca/referencias/mayaverra/mv-XX.jpg`) y cualquier otra foto de `mis_archivos/` que pidan las fichas de las skills | `mis_archivos/biblioteca/…`, con un `LEEME-SIMULADAS.txt` |
 
 Las fotos simuladas son cuadros de color con el nombre de la referencia: sirven para que las pruebas encuentren los
-archivos, no se parecen a las reales. Solo se crean en la nube (`CLAUDE_CODE_REMOTE=true`) y si
+archivos, no se parecen a las reales. Solo se crean en la nube (`CLAUDE_CODE_REMOTE=true` o la carpeta `/root/.ccr`; `KADS_PREPARAR_NUBE=1` lo fuerza), solo en rutas que git ignora y si
 `mis_archivos/biblioteca/` no es el repositorio real del usuario. Esa carpeta está en `.gitignore`: nunca se suben.
 
 El script nunca lee ni escribe `.env`, no genera nada que cobre y no toca `VERSION`.
