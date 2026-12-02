@@ -48,6 +48,10 @@ for (const f of ['solo cambia el texto de la oferta a $99.900', 'solo cambia el 
   check(`«${f}» NO es solo títulos (es una edición)`, I.detectarIntencion(f) !== 'solo_titulos', I.detectarIntencion(f));
 for (const f of ['cambia solo el titular a rojo', 'pon solo el titular en negrita', 'solo cambia el titular a mayúsculas', 'haz solo el titular más grande', 'pon solo el titular más grande', 'solo el titular en blanco', 'solo el título en la imagen', 'solo un titular, sin más texto', 'solo agranda el titular', 'mueve solo el titular arriba'])
   check(`«${f}» NO es solo títulos (cambia cómo se ve el titular)`, I.detectarIntencion(f) !== 'solo_titulos', I.detectarIntencion(f));
+for (const f of ['deja solo el titular', 'borra todo y deja solo el titular', 'que quede solo el titular', 'solo el titular, nada más', 'solo el titular, sin subtítulo', 'cambia solo el titular de lugar', 'cambia solo el titular de posición', 'solo cambia el titular de sitio', 'solo el titular fucsia', 'solo cambia el titular, ponlo celeste', 'solo cambia el titular, que se lea mejor'])
+  check(`«${f}» NO es solo títulos (no pide texto nuevo)`, I.detectarIntencion(f) !== 'solo_titulos', I.detectarIntencion(f));
+for (const f of ['solo cambia el titular por «Baja 5 kilos sin dieta»', 'solo dame otros 4 titulares', 'cambia solo el titular de V02', 'solo cambia los titulares de V01 y V02', 'mismo anuncio con otros títulos'])
+  check(`«${f}» sí es solo títulos`, I.detectarIntencion(f) === 'solo_titulos', I.detectarIntencion(f));
 check('«Cámbiale solo el titular a V03» sigue siendo solo títulos', I.detectarIntencion('cámbiale solo el titular a V03') === 'solo_titulos');
 check('«Solo otros titulares, mismo anuncio» sigue siendo solo títulos', I.detectarIntencion('solo otros titulares, mismo anuncio') === 'solo_titulos');
 check('«Que sea fiel a la marca» no es variación fiel', I.detectarIntencion('quiero que sea fiel a la marca') === null);

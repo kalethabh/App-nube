@@ -44,7 +44,7 @@ export function normalizarIntencion(x) {
 const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const T = '(?:titul(?:o|os|ar|ares)|headlines?)';
 const RE_SOLO_TITULOS = [
-  new RegExp(`\\bsolo\\s+(?:(?:cambia(?:r|le|me)?|cambiando|con|varia(?:r|le)?|pon(?:le|er)?)\\s+)?(?:(?:el|los|un|unos|otros?|nuevos?|distintos?)\\s+)*${T}\\b`),
+  new RegExp(`\\bsolo\\s+(?:(?:cambia(?:r|le|me)?|cambiando|con|varia(?:r|le)?|pon(?:le|er)?|dame|hazme)\\s+)?(?:(?:el|los|un|unos|otros?|nuevos?|distintos?|\\d+)\\s+)*${T}\\b`),
   new RegExp(`\\bcambia(?:r|le|me)?\\s+(?:solo|solamente|unicamente)\\s+(?:el|los)\\s+${T}\\b`),
   new RegExp(`\\b(?:mismo|misma|igual|identic[oa])\\s+(?:anuncio|imagen|creativo|diseno)\\b.{0,60}\\b(?:otros?|nuevos?|distintos?|diferentes?)\\s+(?:${T}|textos)\\b`),
   new RegExp(`\\b(?:otros?|nuevos?|distintos?|diferentes?)\\s+${T}\\b.{0,60}\\b(?:mismo|misma|igual|sin\\s+cambiar)\\b`),
@@ -55,10 +55,22 @@ const RE_OTRA_PARTE = /\b(?:oferta|precio|cta|boton|modelo|persona|mujer|hombre|
 // …ni si cambia CÓMO se ve el titular (color, negrita, tamaño, lugar) o quita el resto del texto: también es una edición
 // de la imagen, no títulos nuevos (2.ª revisión de qa: «cambia solo el titular a rojo» pedía 3 imágenes nuevas)
 const RE_ESTILO_TITULAR = new RegExp(
-  `\\b(?:rojo|roja|azul|verde|amarillo|amarilla|blanco|blanca|negro|negra|gris|dorado|dorada|morado|morada|rosado|rosada|rosa|naranja|beige|negrita|cursiva|italica|subrayad[oa]|mayusculas?|minusculas?|grande|pequen[oa]|chic[oa]|grues[oa]|delgad[oa]|tamano|arriba|abajo|centrad[oa]|izquierda|derecha|sombra|borde|contorno|resaltad[oa]|agranda|achica|mueve|sube|baja)\\b` +
+  `\\b(?:rojo|roja|azul|verde|amarillo|amarilla|blanco|blanca|negro|negra|gris|dorado|dorada|morado|morada|rosado|rosada|rosa|naranja|beige|celeste|fucsia|violeta|lila|turquesa|plateado|plateada|marron|cafe|coral|negrita|cursiva|italica|subrayad[oa]|mayusculas?|minusculas?|grande|pequen[oa]|chic[oa]|grues[oa]|delgad[oa]|tamano|arriba|abajo|centrad[oa]|izquierda|derecha|sombra|borde|contorno|resaltad[oa]|agranda|achica|mueve|sube|baja)\\b` +
     `|${T}\\s+(?:a|en|mas|menos|sin|con)\\b(?!\\s+(?:la\\s+)?(?:v\\d|imagen\\s+v?\\d|pieza))` +
     `|\\bsin\\s+(?:mas|otro|el\\s+resto\\s+del?)\\s+texto`
 );
+// …y además tiene que pedir TEXTO NUEVO (3.ª revisión de qa: la lista de ediciones nunca cierra del todo, así que «solo
+// títulos» exige una señal positiva): títulos citados, otros/nuevos/distintos junto al título, una cantidad, «por …» o
+// cambiar el título de una imagen nombrada (V02, la imagen 2, la pieza). «Deja solo el titular» o «cambia solo el
+// titular de lugar» no la tienen: van al editor.
+const RE_TEXTO_NUEVO = [
+  /[«"“][^»"”]{3,}[»"”]/,
+  new RegExp(`\\b(?:otros?|nuevos?|distintos?|diferentes?)\\s+(?:\\d+\\s+)?${T}\\b`),
+  new RegExp(`\\b${T}\\s+(?:nuevos?|distintos?|diferentes?)\\b`),
+  new RegExp(`\\b\\d+\\s+${T}\\b`),
+  new RegExp(`\\b${T}\\s+por\\b`),
+  new RegExp(`\\b${T}\\s+(?:de|a|en)\\s+(?:la\\s+|las\\s+)?(?:v\\d|imagen(?:es)?\\s+v?\\d|pieza)`),
+];
 const RE_EXPLORAR = [/\bexplor/, /\bideas?\s+(?:nuevas?|distintas?|diferentes?)/, /\bconceptos?\s+(?:nuevos?|distintos?|diferentes?)/, /\b(?:otros?|nuevos?|distintos?)\s+(?:angulos|enfoques|conceptos)\b/, /\bprueba\s+(?:otros?|nuevos?)\s+(?:angulos|conceptos)/];
 const RE_FIEL = [/\bvariaci(?:o|on)(?:es)?\s+fiel/, /\b(?:muy\s+)?fiel(?:es)?\s+al\s+(?:anuncio|original|ganador|disen)/, /\b(?:muy|bien)\s+parecid/, /\bcasi\s+igual/, /\bigualit/, /\bmismo\s+(?:anuncio|diseno|estilo)\s+(?:con\s+)?otr[ao]s?\s+(?:modelo|persona|escena|escenario|pose)/];
 
@@ -66,7 +78,8 @@ const RE_FIEL = [/\bvariaci(?:o|on)(?:es)?\s+fiel/, /\b(?:muy\s+)?fiel(?:es)?\s+
 export function detectarIntencion(texto) {
   const t = sinTildes(texto);
   if (!t.trim()) return null;
-  if (RE_SOLO_TITULOS.some((r) => r.test(t)) && !RE_OTRA_PARTE.test(t) && !RE_ESTILO_TITULAR.test(t)) return 'solo_titulos';
+  const sinCitas = t.replace(/[«"“][^»"”]*[»"”]/g, ' ');
+  if (RE_SOLO_TITULOS.some((r) => r.test(t)) && RE_TEXTO_NUEVO.some((r) => r.test(t)) && !RE_OTRA_PARTE.test(sinCitas) && !RE_ESTILO_TITULAR.test(sinCitas)) return 'solo_titulos';
   if (RE_EXPLORAR.some((r) => r.test(t))) return 'explorar_ideas';
   if (RE_FIEL.some((r) => r.test(t))) return 'variacion_fiel';
   return null;
