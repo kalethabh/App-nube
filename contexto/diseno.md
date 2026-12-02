@@ -22,7 +22,7 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
 | 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema «juego» | Hecha (2026-12-02, E4, rama `ag/diseno/fase-2-sistema`) |
 | 3 | Marco: menú, barra superior, transiciones, avisos | Hecha (2026-12-02, rama `ag/diseno/fase-3-marco`; menú aprobado por el usuario) |
-| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Grupo «Crear», Ajustes y la página de entrar: hechos (2026-12-02, rama `ag/diseno/fase-4-crear`). Faltan Tu contenido, Seguimiento y Oficina |
+| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Grupo «Crear», Ajustes y la página de entrar: hechos (2026-12-02, PR #292). «Tu contenido»: en revisión (rama `ag/diseno/fase-4-contenido`). Faltan Resultados (S.E.P) y Oficina |
 | 5 | Pulido | Pendiente |
 
 ### Fase 1 (2026-12-01, E2)
@@ -59,6 +59,27 @@ Límites y pendientes:
 - La escena 3D de la Oficina conserva su modo «neón» en el código, pero ya no se alcanza (sin tema «juego» queda en día/noche). No se tocó.
 - Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
 - No se probó en la Mac real del usuario.
+
+### 2026-12-02 · Fase 4, grupo «Tu contenido» (Mis anuncios, Productos, Biblioteca)
+
+Rama `ag/diseno/fase-4-contenido`. Solo presentación: textos, variantes de botón y colores. Se conservan el selector «Carpeta» (#294) y el texto de «En marcha» (#293).
+
+Terminado:
+- **Mis anuncios** (`pantallas/anuncios/`): el título dice «Mis anuncios», igual que el menú (antes «Tus anuncios»), y la línea de abajo se acortó («N en esta app · N en tu GitHub»). El estado vacío dice qué hacer y tiene su botón.
+- **En marcha** (`tablero/Portada.jsx`): se quitó el saludo con la fecha encima del título, que ya está en Inicio. El texto del #293 sigue igual. Los colores del equipo trabajando (`tablero.css`, `.tb-eq__*`) usan ahora las fichas `--error`, `--aviso` y `--cian`.
+- **Productos**: el encabezado explica dónde nacen los productos («Se crean en el primer paso de cada anuncio»). El estado vacío tiene el botón «Crear un anuncio», que lleva a `#/nuevo`; antes no tenía ninguna acción.
+- **Biblioteca**:
+  - La descripción quedó en una frase.
+  - Los estados vacíos de Avatares, Música, Imágenes y Clips dicen qué hacer, y Música suma su botón «Subir música».
+  - «Nuevo avatar» y «Subir música» de arriba pasan a secundarios mientras la lista está vacía, para que solo quede en lima el botón del centro.
+  - Una esquina de «Lo que me funciona» pasa a `--r-4`.
+- **Carpetas**: sin sobretítulos y con textos de una línea. Los lima y el `#111` sueltos pasan a `--acento` y `--texto-sobre-acento`.
+
+Capturas antes/después en `diseno/capturas/fase-4-contenido/`, en oscuro y claro, con 4 anuncios en producción.
+
+Pendientes para otros agentes:
+- **imagenes**: en #292 el formulario de imágenes sin productos manda a `#/productos`, pero Productos no tiene botón para crear uno: se crean en Nuevo anuncio. Ahora Productos lleva a Nuevo anuncio. Conviene que el enlace del formulario (`imagenes/FormularioAgente.jsx`) vaya directo a `enlace.nuevo()`. No lo toqué porque AG-imagenes está trabajando en esos estilos.
+- **datos-guardado**: crear un producto desde Productos, sin pasar por un anuncio, sería una función nueva y le toca a ese agente.
 
 ### 2026-12-02 · Fase 4, grupo «Crear» (más Ajustes y la página de entrar)
 
