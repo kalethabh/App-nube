@@ -144,7 +144,7 @@
   height: 26px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--r-4);
   color: var(--texto-sobre-acento);
   background: var(--acento-boton);
   box-shadow: 0 6px 16px -6px rgba(var(--acento-rgb), 0.8);
@@ -239,7 +239,7 @@
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  border-radius: 30px;
+  border-radius: var(--r-4);
   background: var(--vidrio);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -248,7 +248,7 @@
 .escena-claves__aro {
   position: absolute;
   inset: -14px;
-  border-radius: 40px;
+  border-radius: var(--r-4);
   border: 1px solid rgba(var(--acento-rgb), 0.28);
   animation: aro 3.2s var(--curva-salida) infinite;
 }
@@ -356,7 +356,7 @@
   position: relative;
   width: 232px;
   aspect-ratio: 9 / 16;
-  border-radius: 30px;
+  border-radius: var(--r-4);
   overflow: hidden;
   background: var(--superficie-2);
   box-shadow:
@@ -706,7 +706,7 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 7px;
+  border-radius: var(--r-2);
   color: var(--texto-3);
   background: var(--superficie-3);
 }

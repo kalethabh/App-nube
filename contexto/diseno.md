@@ -20,8 +20,8 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
-| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) | Pendiente |
-| 3 | Marco: menú, barra superior, transiciones, avisos | Pendiente |
+| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema «juego» | Hecha (2026-12-02, E4, rama `ag/diseno/fase-2-sistema`) |
+| 3 | Marco: menú, barra superior, transiciones, avisos | Hecha (2026-12-02, rama `ag/diseno/fase-3-marco`; menú aprobado por el usuario) |
 | 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Pendiente |
 | 5 | Pulido | Pendiente |
 
@@ -40,12 +40,56 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 - Revisión `qa`: primero «no listo» (subrayado de B en 600 ms, cifras de C que cambiaban el texto en 700 ms y objetivos de menos de 44 px); corregido: subrayado en 400 ms, C pasó a «Cifras que ruedan» (dígitos con transform y opacity, 300 ms) y todos los objetivos a 44 px. Excepción escrita en las fichas: los indicadores de trabajo en curso se repiten en bucle.
 - No se tocó `app/`.
 
+### 2026-12-02 · E4 · Fase 2: sistema de diseño y retiro del tema «juego»
+
+Terminado:
+- `app/src/estilos/tokens.css` reescrito con la marca A «Corte»: mismos nombres de variables (las pantallas no cambian) con los colores de A en oscuro (predeterminado) y claro, radios 0/2/4 (`--r-0`, `--r-2`, `--r-4`; los viejos `--r-xs…--r-2xl` y `--r-pill` apuntan a ellos; `--r-circulo` solo para avatares y puntos), espacios con `--e-0`, sombras planas, duraciones 150/260/400, `--escalon` 40 ms, `--tactil` 44 px y `--vivo`. Contraste AA verificado (texto-1..3, acento, cian, estados sobre fondo, superficie 1–3).
+- Fuentes: `@fontsource-variable/geist` instalada; Geist en la interfaz y Bricolage en los títulos. Inter queda instalada solo como fuente elegible del editor de imágenes.
+- Componentes: `Boton` (lima plano, 44 px, chico 36 con zona de toque de 44, barrido lima en primario y marca), `PuntoEstado` con el «en vivo» de C (ondas), y radios/colores sueltos pasados a tokens en Avisos, Esqueleto, EstadoVacio, Pestanas, Pagina, CostoAnuncio, MiniaturaVideo e Interruptor. `base.css`: la entrada escalonada usa `translate` (no pisa el hover) y `--escalon`; selección en lima.
+- 272 esquinas escritas a mano en pantallas y marco pasadas a la escala con `diseno/herramientas/aplanar-radios.py` (respeta CRLF; fuera la Oficina). Menú de la cuenta sin sombra corrida ni rosa.
+- Logo: `app/public/kads-icono.svg` y sus PNG 32/180/512 con el isotipo de A; `?v=corte-1` en `Logo.jsx` e `index.html`.
+- Catálogo `#/componentes`: marca, colores, tipografía, esquinas, espacios y sombras, movimiento (las 3 animaciones en vivo). `DISENO.md` en la raíz.
+- Tema «juego» retirado: borrados `tema-juego.css`, `PortadaJuego.jsx`, `public/arte/ciudad-creativa.jpg`; `datos/tema.js` y el script de `index.html` solo aceptan oscuro/claro/auto (lo guardado como «juego» u otro valor pasa a oscuro y se borra `kads:tema-juego`); Ajustes → Apariencia con Oscuro, Claro y Automático; botón de tema claro ↔ oscuro; Inicio usa su cabecera normal en los dos temas.
+- `app/herramientas/probar-diseno.cjs` reemplaza a `probar-diseno-juego.cjs`.
+
+Pruebas (modo prueba, sin gasto): `npm run build` OK; `abrir-pantallas.cjs` 21/21; `probar-diseno.cjs` todo bien (23 rutas × 2 temas, migración «juego» → oscuro, Apariencia, automático, botón de tema, fuentes, esquinas ≤ 4 px en 86 piezas, 44 px, barrido y ondas, reducir movimiento); capturas antes/después en `diseno/capturas/fase-2/`.
+
+Límites y pendientes:
+- Revisión del PR (commit 7cc2b3f): burbujas del usuario en los chats de Imágenes e Investigación, el aviso de la Oficina y el hover del menú de cuenta pasan a lima de fondo con texto negro (estaban por debajo de AA). `probar-oficina.mjs` ya no lee `tema-juego.css`: comprueba que no exista (12/14; las 2 fallas de salas «Próximamente» ya estaban en `main`). La ficha de la Oficina apunta a `probar-diseno.cjs`.
+- La escena 3D de la Oficina conserva su modo «neón» en el código, pero ya no se alcanza (sin tema «juego» queda en día/noche). No se tocó.
+- Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
+- No se probó en la Mac real del usuario.
+
+### 2026-12-02 · Fase 3: el marco (menú, barra, pestañas de sección, Valentina)
+
+Terminado:
+- **Menú** (`marco/MenuLateral.jsx`): las 11 entradas aprobadas en 4 grupos (sin título · Crear · Tu contenido · Resultados) y el botón lima «Crear anuncio» arriba (lleva a `#/nuevo`, igual que «Anuncio de video»). `ILUMINA` decide qué entrada se enciende para las pantallas que salieron del menú (Estilos y Sketch → Anuncio de video; Chat de imágenes e Inspiración → Anuncios de imagen; Progreso, Editor, Cambiar producto y Carpetas → Mis anuncios; Ajustes, Saldo, Shopify, Aprendizajes, Usuarios y Perfil → ninguna). Se quitó el bloque «Tu cuenta» del menú (vive en la barra). Siguen «Te necesita», «En producción», «a medio camino» (ahora lleva a En marcha) y el pie de conexiones.
+- **Pestañas de sección** (`marco/PestanasSeccion.jsx`, con el componente `Pestanas`): Anuncio de video (Nuevo anuncio · Estilos · Sketch de comedia), Anuncios de imagen (Tus lotes · Chat de imágenes), Mis anuncios (Todos · En marcha · Editor · Carpetas) y Ajustes (Ajustes · Saldo y costos · Shopify · Aprendizajes). Salen solo en las pantallas de primer nivel de cada sección, respetan los permisos de la cuenta y solo cambian de ruta. Las entradas Anuncio de video, Anuncios de imagen y Mis anuncios se ven si la cuenta abre alguna de sus pestañas y llevan a la primera que puede abrir (un empleado con solo «Editor» entra por Mis anuncios → Editor). Quien no abre Ajustes ve Shopify y Aprendizajes en el menú de su cuenta.
+- **Rutas** (`App.jsx`, `datos/rutas.js`): `#/tablero` redirige a Mis anuncios, a su pestaña En marcha `#/anuncios/en-marcha` (la misma pantalla de antes; con su `?consulta`, sin dejar historial: propiedad `redirigir` de RUTAS). En marcha se abre con el permiso `anuncios` o el viejo `tablero` (propiedad `secciones` de RUTAS). `enlace.tablero()` ahora da `/anuncios`; Inicio («Ver progreso», cifras) usa `enlace.enMarcha()`. Las 29 rutas viejas probadas abren algo (ninguna «No encuentro esta pantalla»).
+- **Barra** (`marco/BarraArriba.jsx`): un solo foco, la píldora «en vivo» (`.barra__vivo`, punto lima que late con `PuntoEstado tono="vivo"`, nuevo tono en `Insignia.css`) con «N en producción» y, si algo te necesita, su parte en rojo en la misma píldora; lleva a En marcha. Lo demás en silencio (`.barra__silencio`): salud de plataformas solo con el punto mientras todo anda (el texto vuelve si algo falla), Valentina, tema, Actualizar (su punto ya no late) y la cuenta (inicial y «Activar cuentas» en gris).
+- **Menú de la cuenta** (`marco/MenuCuenta.jsx`): suma Ajustes y Saldo y costos (este con su permiso).
+- **Valentina** (`marco/AvisoCoordinadora.jsx` + `aviso-coordinadora.css`): dejó de flotar abajo a la derecha; es un botón con su cara en la barra (36 px con zona de 44), con el número en rojo y sin latido; su aviso y su chat bajan desde ahí con fondo sólido, por `createPortal` al body (fijos, z `--z-aviso`), así el menú lateral no los tapa en ventanas angostas. Ahora también está en Chat de imágenes (ya no tapa el campo); en la Oficina no sale. La lógica (Dale, leído, tarjeta) no cambió.
+- **Transiciones**: la entrada de cada pantalla usa `translate` (no `transform`), la píldora en vivo entra con 260 ms y el aviso/chat de Valentina con 260 ms; con «reducir movimiento» todas valen 1 ms (comprobado: `.pagina` 0,001 s).
+
+Revisión `qa`: primero «no listo» (una cuenta con solo «Progreso» quedaba sin acceso; empleados sin la sección madre perdían Editor, Shopify, Chat de imágenes, Carpetas o Aprendizajes; en ventanas angostas el menú tapaba el chat de Valentina). Corregido como se describe arriba y probado con cuentas simuladas (`/api/acceso/yo`) y a 390–1024 px.
+
+Pruebas (modo prueba, sin gasto): `npm run build` OK; recorrido de 29 rutas viejas y nuevas (destino, entrada iluminada y pestaña); Valentina abre su chat desde la barra; menú de la cuenta con Ajustes y Saldo; capturas antes/después en `diseno/capturas/fase-3/` (antes = fase 2 con Progreso en `#/tablero`; después con `#/anuncios/en-marcha`), oscuro y claro.
+
+Límites y pendientes (para otros agentes, no se tocó su lógica):
+- **datos-guardado / motor-produccion**: «Carpetas como filtro» de Mis anuncios. Por ahora es una pestaña que abre la pantalla Carpetas; falta el filtro por carpeta dentro de Anuncios.
+- **motor-produccion**: la pantalla En marcha (Tablero) todavía se titula «Mis anuncios» por dentro; conviene «En marcha». El Editor por anuncio ya es un botón en la entrega; `#/editor` (editor general y Cambiar producto) queda como pestaña de Mis anuncios.
+- **video-creativo**: «Estilos como paso de Anuncio de video» hoy es una pestaña; si se quiere como paso dentro de Nuevo anuncio, es suyo.
+- **plataforma**: el punto rojo «Falta configurar algo» que tenía Ajustes en el menú ya no se ve ahí (las faltas siguen en el pie de conexiones del menú). `permisos.js` aún tiene la sección `tablero`; la página de entrar (`lib/acceso.js`) sigue rosa.
+- **oficina**: «Dale» de la tarjeta de Valentina debería mandar `aprobar:{id,huella}`.
+- Menú plegado y ventana angosta: revisados en capturas de 1440; no se probó en la Mac real del usuario.
+
 ### Decisiones del usuario sobre diseño (2026-12-02, encargo E4)
 
 - Marca: **A · Corte** (Bricolage Grotesque + Geist; negro, blanco y lima `#9DF626`), con el punto «en vivo» de C (ondas que se abren).
 - La Ciudad creativa (tema «juego», portada rosa ilustrada) **se retira por completo**. Quedan dos temas, oscuro y claro de la marca A; el oscuro es el predeterminado.
 - **Menos redondez:** esquinas casi rectas, radios de 0 a 4 px en tarjetas, botones, campos, chips y modales; solo los avatares y los puntos de estado siguen redondos.
 - El menú nuevo de las maquetas **no está aprobado todavía**: va en la fase 3.
+- (Más tarde, el mismo día) **Menú aprobado para la fase 3**: 11 entradas + «Crear anuncio». Inicio / Crear: Anuncio de video, Anuncios de imagen, Investigación, Landings, Embudo de WhatsApp / Tu contenido: Mis anuncios, Productos, Biblioteca / Resultados: Meta Ads (S.E.P), Oficina. Lo que sale queda accesible (Chat de imágenes pestaña de imagen; Estilos paso de video; Progreso → Mis anuncios; Editor botón en cada anuncio; Carpetas filtro; Shopify y Aprendizajes en Ajustes; Saldo en el menú de la cuenta). Barra con un solo foco, Valentina sin tapar contenido, transiciones que se apagan con «reducir movimiento» y todas las rutas `#/` viejas siguen abriendo algo.
 
 ### 2026-12-02 · E4 (PR #271 al día)
 

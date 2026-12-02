@@ -1217,7 +1217,7 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 }
 
 /* (2026-11-20) lo que entrega el agente de variaciones */
-.agl { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, #A3FF12 35%, var(--borde-2)); background: color-mix(in srgb, #A3FF12 5%, var(--superficie-1)); }
+.agl { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-4); border: 1px solid color-mix(in srgb, #A3FF12 35%, var(--borde-2)); background: color-mix(in srgb, #A3FF12 5%, var(--superficie-1)); }
 .agl__titulo { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A3FF12; }
 .agl__resumen { margin: 0; font-size: 15px; font-weight: 700; }
 .agl__ref p { margin: 0 0 6px; font-size: 13px; color: var(--texto-2); }
@@ -1227,7 +1227,7 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .agl__cols ul { margin: 4px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--texto-2); }
 .agl__facetas, .agl__espera { margin: 0; font-size: 12.5px; color: var(--texto-3); }
 .agl__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.agl__lista li { display: grid; grid-template-columns: 190px 1fr 1fr; gap: 10px; font-size: 12.5px; color: var(--texto-2); padding: 7px 10px; border-radius: 10px; background: var(--superficie-2, rgba(255, 255, 255, 0.04)); }
+.agl__lista li { display: grid; grid-template-columns: 190px 1fr 1fr; gap: 10px; font-size: 12.5px; color: var(--texto-2); padding: 7px 10px; border-radius: var(--r-4); background: var(--superficie-2, rgba(255, 255, 255, 0.04)); }
 @media (max-width: 760px) { .agl__lista li { grid-template-columns: 1fr; } }
 .agl__nivel { font-weight: 800; color: var(--texto-1); }
 .agl__nivel--A { color: #A3FF12; }
@@ -1240,28 +1240,28 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .agl__datos dt { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-3); }
 .agl__datos dd { margin: 2px 0 0; font-size: 13px; color: var(--texto-1); }
 .lote-var__venta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 0 2px; }
-.lote-var__nota { flex: none; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lote-var__nota { flex: none; padding: 1px 7px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .lote-var__nota--alta { background: color-mix(in srgb, #22c55e 18%, transparent); color: #16a34a; }
 .lote-var__nota--media { background: color-mix(in srgb, #eab308 18%, transparent); color: #a16207; }
 .lote-var__nota--baja { background: color-mix(in srgb, #ef4444 16%, transparent); color: #dc2626; }
 .lote-var__porque { flex-basis: 100%; margin: 0; color: var(--texto-2); }
 
 /* (2026-11-26b) Comparación con la estructura ganadora (ComparacionLote.jsx) */
-.cmp { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--borde-2); background: var(--superficie-1); }
+.cmp { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-1); }
 .cmp__ayuda { margin: 0; font-size: 13px; color: var(--texto-2); }
 .cmp__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; }
-.cmp__item { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--borde-2); min-width: 0; }
+.cmp__item { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--r-4); border: 1px solid var(--borde-2); min-width: 0; }
 .cmp__item--pasa { border-color: color-mix(in srgb, #22c55e 45%, var(--borde-2)); }
 .cmp__item--rehacer { border-color: color-mix(in srgb, #ef4444 45%, var(--borde-2)); }
 .cmp__cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
-.cmp__estado { margin-left: auto; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.cmp__estado { margin-left: auto; padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; }
 .cmp__estado--pasa { background: color-mix(in srgb, #22c55e 18%, transparent); color: #16a34a; }
 .cmp__estado--rehacer { background: color-mix(in srgb, #ef4444 16%, transparent); color: #dc2626; }
 .cmp__estado--espera { background: rgba(var(--tinte-rgb), 0.06); color: var(--texto-3); }
-.cmp__montaje { width: 100%; height: auto; border-radius: 8px; display: block; }
+.cmp__montaje { width: 100%; height: auto; border-radius: var(--r-4); display: block; }
 .cmp__par { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.cmp__par img { width: 100%; height: auto; border-radius: 8px; }
-.cmp__falta { display: grid; place-items: center; border-radius: 8px; background: rgba(var(--tinte-rgb), 0.05); color: var(--texto-3); }
+.cmp__par img { width: 100%; height: auto; border-radius: var(--r-4); }
+.cmp__falta { display: grid; place-items: center; border-radius: var(--r-4); background: rgba(var(--tinte-rgb), 0.05); color: var(--texto-3); }
 .cmp__puntajes { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px 8px; }
 .cmp__puntajes div { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
 .cmp__puntajes dt { color: var(--texto-2); }
@@ -1275,12 +1275,12 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .sup__resumen { margin: 0; font-size: 14px; font-weight: 600; }
 .sup__reglas { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .sup__reglas small { color: var(--texto-3); }
-.sup__marca { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: color-mix(in srgb, #A3FF12 20%, transparent); color: #5c8f0a; }
+.sup__marca { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: var(--r-pill); font-size: 11px; font-weight: 800; background: color-mix(in srgb, #A3FF12 20%, transparent); color: #5c8f0a; }
 .sup__marca--repite { background: color-mix(in srgb, #f59e0b 20%, transparent); color: #b45309; }
 
 /* (2026-11-26g) el anuncio dentro de «¿Regenerar esta imagen?» */
 .lote-regenerar__cuerpo { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.lote-regenerar__anuncio { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--borde-2); background: var(--superficie-2); position: sticky; top: 0; }
+.lote-regenerar__anuncio { display: block; border-radius: var(--r-4); overflow: hidden; border: 1px solid var(--borde-2); background: var(--superficie-2); position: sticky; top: 0; }
 .lote-regenerar__anuncio img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
 .lote-regenerar__anuncio--vertical img { max-height: 62vh; }
 @media (max-width: 760px) {
@@ -1290,13 +1290,13 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 }
 
 /* (2026-11-26h) las imágenes adjuntas al pedir un cambio */
-.lote-regenerar__adjuntos { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; border: 1px dashed var(--borde-2); }
+.lote-regenerar__adjuntos { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-4); border: 1px dashed var(--borde-2); }
 .lote-regenerar__adjuntos-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lote-regenerar__adjunto { position: relative; width: 64px; height: 64px; }
-.lote-regenerar__adjunto img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; border: 2px solid var(--acento); display: block; }
+.lote-regenerar__adjunto img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-4); border: 2px solid var(--acento); display: block; }
 .lote-regenerar__adjunto button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 0; background: #0b0b0b; color: #fff; cursor: pointer; }
 .lote-regenerar__piezas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.lote-regenerar__piezas button { width: 40px; height: 40px; padding: 2px; border-radius: 8px; border: 1px solid var(--borde-2); background: var(--superficie-2); cursor: pointer; }
+.lote-regenerar__piezas button { width: 40px; height: 40px; padding: 2px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2); cursor: pointer; }
 .lote-regenerar__piezas button.activo { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
 .lote-regenerar__piezas img { width: 100%; height: 100%; object-fit: contain; }
 .lote-regenerar__falta { font-size: 12.5px; color: #f59e0b; font-weight: 600; }
@@ -1312,13 +1312,13 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .lote-regenerar__tamanos .fila { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* (2026-11-26i) «Más imágenes en este lote» y «Más como esta» */
-.lote-var__variante { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--fondo-3, rgba(127, 127, 127, 0.12)); color: var(--texto-2); }
+.lote-var__variante { flex: none; padding: 1px 7px; border-radius: var(--r-pill); background: var(--fondo-3, rgba(127, 127, 127, 0.12)); color: var(--texto-2); }
 .lote-var__mas { margin-left: auto; flex: none; }
 .lote-mas { display: flex; flex-direction: column; gap: 14px; }
 .lote-mas__bases { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
-.lote-mas__base { position: relative; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--fondo-2); cursor: pointer; aspect-ratio: 1; }
+.lote-mas__base { position: relative; padding: 0; border: 2px solid transparent; border-radius: var(--r-4); overflow: hidden; background: var(--fondo-2); cursor: pointer; aspect-ratio: 1; }
 .lote-mas__base img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lote-mas__base span { position: absolute; left: 4px; bottom: 4px; padding: 0 5px; border-radius: 6px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; }
+.lote-mas__base span { position: absolute; left: 4px; bottom: 4px; padding: 0 5px; border-radius: var(--r-2); background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; }
 .lote-mas__base--activa { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
 .lote-mas__base:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .lote-mas__cantidad { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

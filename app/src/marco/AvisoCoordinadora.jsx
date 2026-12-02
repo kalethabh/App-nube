@@ -2,9 +2,11 @@
 // coordinadora me escriba o necesite alguna aprobación»): una burbuja abajo a la derecha con su cara y un número (sus
 // mensajes que no has leído + lo que espera tu sí). Cuando te escribe sola (un guion listo con su costo, algo que
 // terminó o se frenó) sale una tarjeta con lo que dice; si es una aprobación, con «Dale» ahí mismo. Tocar la burbuja
-// abre su chat flotante, el mismo de la oficina (Chat.jsx): le respondes sin salir de donde estás.
+// abre su chat, el mismo de la oficina (Chat.jsx): le respondes sin salir de donde estás. Desde la fase 3 del
+// rediseño (2026-12-02) vive en la barra de arriba (BarraArriba.jsx) en vez de flotar abajo a la derecha tapando botones.
 // En la oficina no sale (allí está su chat). Lo leído se recuerda en este navegador (coordinadora:visto).
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { pedirNuevo, useDatos } from '../datos/api.js';
 import { Chat } from '../pantallas/oficina/Chat.jsx';
@@ -29,6 +31,7 @@ const guardar = (v) => {
 const dinero = (n) => `US$${(Math.round(Number(n) * 100) / 100).toFixed(2)}`;
 
 export function AvisoCoordinadora({ oculto = false }) {
+  // (fase 3) vive en la barra de arriba; su aviso y su chat bajan desde su botón
   const { datos, recargar } = useDatos('oficina:chat', () => pedirNuevo('/api/oficina/chat'), { cadaMs: 8000 });
   const [abierto, setAbierto] = useState(false);
   const [visto, setVisto] = useState(leer);
@@ -88,7 +91,11 @@ export function AvisoCoordinadora({ oculto = false }) {
   const pend = pendientes.at(-1);
 
   return (
-    <div className="avc" style={{ '--color': quien.color }}>
+    <div className="avc">
+      {/* el aviso y el chat van al body: así nada (el menú lateral, la barra) los tapa en una ventana angosta */}
+      {abierto || (tarjeta && !abierto)
+        ? createPortal(
+      <div className="avc__flota">
       {abierto ? (
         <div className="avc__panel of--pro" role="dialog" aria-label={`Chat con ${quien.nombre}`}>
           <Chat coordinadora={quien} onCerrar={() => setAbierto(false)} />
@@ -115,8 +122,12 @@ export function AvisoCoordinadora({ oculto = false }) {
           </div>
         </div>
       ) : null}
-      <button type="button" className={`avc__burbuja${numero ? ' avc__burbuja--avisa' : ''}${abierto ? ' avc__burbuja--abierta' : ''}`} onClick={() => (abierto ? setAbierto(false) : abrir())} aria-label={abierto ? `Cerrar el chat con ${quien.nombre}` : `Hablar con ${quien.nombre}${numero ? ` (${numero} sin ver)` : ''}`} title={`Hablar con ${quien.nombre}`}>
-        {abierto ? <X size={20} /> : <span aria-hidden="true">{quien.avatar}</span>}
+      </div>,
+            document.body
+          )
+        : null}
+      <button type="button" className={`avc__burbuja${abierto ? ' avc__burbuja--abierta' : ''}`} aria-expanded={abierto} onClick={() => (abierto ? setAbierto(false) : abrir())} aria-label={abierto ? `Cerrar el chat con ${quien.nombre}` : `Hablar con ${quien.nombre}${numero ? ` (${numero} sin ver)` : ''}`} title={`Hablar con ${quien.nombre}`}>
+        {abierto ? <X size={18} /> : <span className="avc__cara" aria-hidden="true">{quien.avatar}</span>}
         {numero && !abierto ? <b className="avc__numero">{numero > 9 ? '9+' : numero}</b> : null}
         {datos?.pensando && !abierto ? <i className="avc__pensando" aria-hidden="true" /> : null}
       </button>
