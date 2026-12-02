@@ -1,0 +1,63 @@
+/* Kads Studio · Dirección A «Corte» · tokens (fase 1, propuesta)
+   Tipografías: Bricolage Grotesque (@fontsource-variable/bricolage-grotesque) y Geist (@fontsource-variable/geist), SIL OFL 1.1. */
+:root {
+  --fuente-titulo: 'Bricolage Grotesque', Georgia, serif;
+  --fuente-texto: 'Geist', system-ui, sans-serif;
+  --radio-s: 2px;
+  --radio-m: 4px;
+  --radio-l: 4px;
+  --radio-boton: 2px;
+  --radio-pildora: 2px;
+  --peso-titulo: 760;
+  --tracking-titulo: -0.025em;
+  --caso-titulo: none;
+  --titulo-estilo: normal;
+  --dur-rapida: 150ms;
+  --dur-media: 260ms;
+  --dur-lenta: 400ms;
+  --curva-salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --curva-entrada: cubic-bezier(0.64, 0, 0.78, 0);
+  --borde-ancho: 1px;
+}
+[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #0A0A0B;
+  --superficie: #131315;
+  --superficie-2: #1B1B1E;
+  --borde: #2A2A2E;
+  --borde-fuerte: #3A3A40;
+  --texto: #F4F4F2;
+  --texto-2: #A1A1A6;
+  --acento: #9DF626;
+  --acento-fondo: #9DF626;
+  --sobre-acento: #0A0A0B;
+  --acento-suave: rgba(157, 246, 38, 0.12);
+  --acento-2: #F4F4F2;
+  --ok: #9DF626;
+  --aviso: #F5C451;
+  --error: #FF5D5D;
+  --sombra: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 32px rgba(0,0,0,0.45);
+  --logo-acento: #9DF626;
+  --marca-tinta: #F4F4F2;
+}
+[data-tema='claro'] {
+  color-scheme: light;
+  --fondo: #FAFAF7;
+  --superficie: #FFFFFF;
+  --superficie-2: #F1F1EC;
+  --borde: #E3E3DC;
+  --borde-fuerte: #CFCFC6;
+  --texto: #0A0A0B;
+  --texto-2: #5C5C63;
+  --acento: #3D7A0C;
+  --acento-fondo: #9DF626;
+  --sobre-acento: #0A0A0B;
+  --acento-suave: rgba(157, 246, 38, 0.22);
+  --acento-2: #0A0A0B;
+  --ok: #3D7A0C;
+  --aviso: #8A5C00;
+  --error: #C62828;
+  --sombra: 0 1px 2px rgba(10,10,11,0.06), 0 10px 28px rgba(10,10,11,0.07);
+  --logo-acento: #3D7A0C;
+  --marca-tinta: #0A0A0B;
+}

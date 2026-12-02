@@ -8,7 +8,7 @@
 //   <Competencia id={productoId} pais={paisDeLaInvestigacion} T={ComponenteDeTexto} />
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { CircleAlert, ExternalLink, LoaderCircle, Radar, RotateCcw } from 'lucide-react';
-import { Boton, CampoTexto, Interruptor, useAvisos } from '../../componentes/index.js';
+import { Boton, CampoTexto, Interruptor, Modal, useAvisos } from '../../componentes/index.js';
 import { apiInvestigacion, useCompetencia } from '../../datos/investigacion.js';
 import { Indice } from './Indice.jsx';
 import { fechaRelativa } from '../../datos/formato.js';
@@ -360,10 +360,12 @@ function Lanzar({ id, pais, previa, alLanzar, hay: yaHay }) {
   const [donde, setDonde] = useState(previa?.pais || pais || 'Colombia');
   const [bt, setBt] = useState(Boolean(previa?.brandtracker));
   const [ocupado, setOcupado] = useState(false);
+  const [pidiendo, setPidiendo] = useState(null); // { retomar } mientras se espera tu sí a los créditos
   const lanzar = async (retomar = false) => {
+    setPidiendo(null);
     setOcupado(true);
     try {
-      await apiInvestigacion.competir(id, { enlace: enlace.trim(), producto: producto.trim(), pais: donde.trim(), brandtracker: bt, retomar });
+      await apiInvestigacion.competir(id, { enlace: enlace.trim(), producto: producto.trim(), pais: donde.trim(), brandtracker: bt, retomar, confirmoCreditos: true });
       await alLanzar?.();
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar la investigación', texto: e?.message || 'Vuelve a intentarlo.' });
@@ -384,15 +386,33 @@ function Lanzar({ id, pais, previa, alLanzar, hay: yaHay }) {
         Hace las 6 etapas de una vez con tu TrendTrack (el conector de tu cuenta de Claude). Una investigación completa gasta entre 450 y 650 créditos de TrendTrack y tarda de 30 a 90 minutos.
       </p>
       <div className="tt-lanzar__botones">
-        <Boton variante="primario" icono={Radar} onClick={() => lanzar(false)} cargando={ocupado} disabled={enlace.trim().length < 3}>
+        <Boton variante="primario" icono={Radar} onClick={() => setPidiendo({ retomar: false })} cargando={ocupado} disabled={enlace.trim().length < 3}>
           {yaHay ? 'Investigar de nuevo' : 'Investigar la competencia'}
         </Boton>
         {previa?.estado === 'error' && previa?.enlace ? (
-          <Boton variante="secundario" icono={RotateCcw} onClick={() => lanzar(true)} disabled={ocupado}>
+          <Boton variante="secundario" icono={RotateCcw} onClick={() => setPidiendo({ retomar: true })} disabled={ocupado}>
             Seguir desde donde quedó
           </Boton>
         ) : null}
       </div>
+      <Modal
+        abierto={Boolean(pidiendo)}
+        onCerrar={() => setPidiendo(null)}
+        titulo="¿Gastar créditos de TrendTrack?"
+        descripcion={`Entre 450 y 650 créditos de TrendTrack${bt ? ', más lo que cueste agregar la marca a tu brandtracker' : ''}. Tarda de 30 a 90 minutos. Sin tu sí no consulto TrendTrack.`}
+        icono={CircleAlert}
+        tamano="chico"
+        pie={
+          <>
+            <Boton variante="fantasma" onClick={() => setPidiendo(null)}>
+              Cancelar
+            </Boton>
+            <Boton variante="primario" onClick={() => lanzar(Boolean(pidiendo?.retomar))}>
+              Sí, gastar los créditos
+            </Boton>
+          </>
+        }
+      />
     </div>
   );
 }

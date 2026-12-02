@@ -1,0 +1,72 @@
+{
+  "$comment": "La tabla antes/después del encargo E9 (AG-copy) con el producto de copy-ejemplo.json. «hoy» es lo que sale hoy; «nuevo» lo escribió AG-copy siguiendo tarea-copy.md. probar-copy.mjs comprueba que el detector rechaza cada «hoy» y deja pasar cada «nuevo».",
+  "imagen": [
+    {
+      "hoy": { "titulo": "Una forma de cuidar tu rutina: 1", "origen": "lib/imagen-ads/titulos.js en modo prueba (texto literal)" },
+      "nuevo": { "id": "C1", "titulo": "LEVANTA TUS GLÚTEOS", "subtitulo": "Más redondos y firmes en solo 4 semanas, para volver a lucir tus jeans con seguridad", "angulo": "resultado", "deseo": "volver a lucir sus jeans con seguridad", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["S1", "D1"], "explicacion": "S1 es el deseo dicho por clientas; D1 es el jean que queda grande atrás" },
+        "instruccion_visual": { "quien": "mujer colombiana de 32 años, del avatar", "que_se_ve": "sus glúteos más redondos y firmes llenando el jean atrás, de perfil", "donde": "frente al espejo de su cuarto", "emocion": "seguridad, se sonríe a sí misma", "texto": "Mujer de 32 años de perfil frente al espejo de su cuarto; el jean se ve lleno atrás, glúteos redondos y firmes; sonríe segura." } }
+    },
+    {
+      "hoy": { "titulo": "Una forma de cuidar tu rutina: 2", "origen": "lib/imagen-ads/titulos.js en modo prueba (texto literal)" },
+      "nuevo": { "id": "C2", "titulo": "POR FIN EL JEAN SE LLENA ATRÁS", "subtitulo": "Glúteos con forma en 4 semanas para ponerte tus jeans sin taparte", "angulo": "emocion", "deseo": "ponerse sus jeans sin taparse con la blusa", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["F1", "S1"], "explicacion": "F1 es la frase textual «quiero que el jean se llene atrás»" },
+        "instruccion_visual": { "quien": "mujer de 35 años con blusa corta metida en el jean", "que_se_ve": "el jean lleno atrás, glúteos con forma, sin blusa larga tapando", "donde": "saliendo de su casa en Medellín", "emocion": "alivio y orgullo", "texto": "Toma casera desde atrás: mujer de 35 años con blusa corta metida en el jean, que se llena atrás; mira por encima del hombro con orgullo." } }
+    },
+    {
+      "hoy": { "titulo": "Tu rutina más sencilla", "origen": "probar-titulos-imagen.mjs (texto de muestra que hoy pasa la validación)" },
+      "nuevo": { "id": "C3", "titulo": "NO ES GENÉTICA. ES PROTEÍNA.", "subtitulo": "Colágeno y proteína para glúteos firmes en 4 semanas, sin vivir en el gym", "angulo": "mecanismo", "deseo": "tener glúteos firmes sin vivir en el gimnasio", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["D3", "O1"], "explicacion": "D3: hacen sentadillas y no ven cambio en los glúteos; O1: ya probaron de todo" },
+        "instruccion_visual": { "quien": "mujer de 30 años en ropa de gimnasio", "que_se_ve": "dos fotos: glúteos planos el día 1 y glúteos firmes en la semana 4, con las gomitas al lado", "donde": "un gimnasio de barrio", "emocion": "sorpresa", "texto": "Antes y después lado a lado en un gimnasio de barrio: glúteos planos el día 1, firmes en la semana 4; el frasco de gomitas en primer plano." } }
+    },
+    {
+      "hoy": { "titulo": "Cuida tu rutina", "origen": "probar-titulos-imagen.mjs (texto de muestra que hoy pasa la validación)" },
+      "nuevo": { "id": "C4", "titulo": "DESPUÉS DE LOS 30: GLÚTEO PLANO", "subtitulo": "Recupera su forma redonda en solo 4 semanas y vuelve a usar vestidos ajustados", "angulo": "segmento", "deseo": "ponerse vestido ajustado sin taparse", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["D2", "S2"], "explicacion": "D2: después de los 30 perdieron forma; S2: quieren ponerse vestido ajustado" },
+        "instruccion_visual": { "quien": "mujer de 38 años", "que_se_ve": "glúteos con forma redonda en un vestido ajustado", "donde": "lista para una fiesta familiar", "emocion": "se siente bonita otra vez", "texto": "Mujer de 38 años en vestido ajustado, de perfil, glúteos con forma redonda; lista para una fiesta familiar, se siente bonita." } }
+    },
+    {
+      "hoy": { "titulo": "Conoce el producto", "origen": "probar-titulos-imagen.mjs (texto secundario de muestra)" },
+      "nuevo": { "id": "C5", "titulo": "TU PROGRAMA CURVAS DE 3 MESES", "subtitulo": "Glúteos más firmes desde la semana 4 para lucir tus jeans con seguridad", "angulo": "oferta", "deseo": "lucir sus jeans con seguridad", "tiempo": "3 meses, se nota desde la semana 4",
+        "respaldo": { "hallazgos": ["S1"], "explicacion": "S1, el deseo central; el tiempo sale de la dosis (un frasco por mes, x3)" },
+        "instruccion_visual": { "quien": "los 3 frascos de Curvas Plus y una mujer de fondo", "que_se_ve": "los 3 frascos en fila y detrás glúteos firmes en jeans", "donde": "tocador de su casa", "emocion": "decisión", "texto": "Bodegón: los 3 frascos en fila sobre un tocador; detrás, desenfocada, una mujer con jeans y glúteos firmes." } }
+    }
+  ],
+  "landing": [
+    {
+      "seccion": "hero",
+      "hoy": { "titulo": "Recupera tu figura y siéntete bien contigo misma", "subtitulo": "Curvas Plus, tu aliado natural para el bienestar", "origen": "ejemplo típico: textos.js copia tal cual los títulos de la investigación, sin revisarlos" },
+      "nuevo": { "id": "C1", "titulo": "Glúteos más redondos y firmes en 4 semanas", "subtitulo": "Para volver a lucir tus jeans con seguridad, sin vivir en el gym", "angulo": "resultado", "deseo": "volver a lucir sus jeans con seguridad", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["S1", "D3"], "explicacion": "S1 es el deseo; D3 dice que el gym solo no les funcionó" },
+        "instruccion_visual": { "quien": "mujer colombiana de 32 años", "que_se_ve": "glúteos redondos y firmes en jeans, con el frasco en la mano", "donde": "calle de su barrio, de día", "emocion": "seguridad", "texto": "Mujer de 32 años caminando por su barrio en jeans, glúteos redondos y firmes, con el frasco de Curvas Plus en la mano." } }
+    },
+    {
+      "seccion": "dolor",
+      "hoy": { "titulo": "¿Te miras al espejo y sientes que tus glúteos perdieron forma?", "subtitulo": "No eres la única", "origen": "la skill de investigación pide hoy que la opción 1 de la sección de dolor sea una pregunta" },
+      "nuevo": { "id": "C2", "titulo": "Ese jean que te queda grande atrás tiene arreglo", "subtitulo": "Glúteos con forma en solo 4 semanas para volver a llenarlo sin taparte con la blusa", "angulo": "emocion", "deseo": "llenar el jean sin taparse con la blusa", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["D1", "F1"], "explicacion": "D1 y F1 son el jean que queda grande atrás, dicho por clientas" },
+        "instruccion_visual": { "quien": "mujer de 34 años", "que_se_ve": "el jean que le queda grande atrás y, al lado, el mismo jean lleno con glúteos con forma", "donde": "probador de un almacén", "emocion": "de frustración a alivio", "texto": "Dos tomas en un probador: el jean le queda grande atrás; semanas después, el mismo jean lleno, glúteos con forma; alivio." } }
+    },
+    {
+      "seccion": "beneficios",
+      "hoy": { "titulo": "Beneficios que vas a amar", "subtitulo": "100 % natural para tu cuerpo", "origen": "ejemplo típico de bloque de beneficios sin deseo ni tiempo" },
+      "nuevo": { "id": "C3", "titulo": "Glúteos firmes y levantados desde la semana 4", "subtitulo": "Colágeno y proteína para que el vestido ajustado te quede como antes", "angulo": "mecanismo", "deseo": "que el vestido ajustado le quede como antes", "tiempo": "desde la semana 4",
+        "respaldo": { "hallazgos": ["S2", "D2"], "explicacion": "S2: ponerse vestido ajustado; D2: perdieron forma después de los 30" },
+        "instruccion_visual": { "quien": "mujer de 36 años", "que_se_ve": "glúteos firmes y levantados en un vestido ajustado, con íconos de colágeno y proteína", "donde": "sala de su casa", "emocion": "se siente bonita", "texto": "Mujer de 36 años en vestido ajustado, glúteos firmes y levantados; a un lado, íconos de colágeno y proteína." } }
+    },
+    {
+      "seccion": "uso",
+      "hoy": { "titulo": "Fácil de usar todos los días", "subtitulo": "Solo 2 gomitas al día", "origen": "ejemplo típico de modo de uso sin deseo" },
+      "nuevo": { "id": "C4", "titulo": "2 gomitas al día, glúteos firmes en 4 semanas", "subtitulo": "Un frasco te dura el mes: sigue el tratamiento y luce tus jeans con seguridad", "angulo": "resultado", "deseo": "lucir sus jeans con seguridad", "tiempo": "4 semanas",
+        "respaldo": { "hallazgos": ["S1"], "explicacion": "S1 es el deseo; la dosis sale del producto" },
+        "instruccion_visual": { "quien": "mano de mujer y su desayuno", "que_se_ve": "2 gomitas en la mano junto al tinto y, al fondo, jeans colgados", "donde": "cocina de su casa por la mañana", "emocion": "constancia tranquila", "texto": "Mano con 2 gomitas junto al tinto en la cocina, por la mañana; al fondo, los jeans colgados que quiere volver a lucir." } }
+    },
+    {
+      "seccion": "oferta",
+      "hoy": { "titulo": "Aprovecha esta oferta especial", "subtitulo": "Por tiempo limitado", "origen": "ejemplo típico de bloque de oferta" },
+      "nuevo": { "id": "C5", "titulo": "3 meses para glúteos redondos que se notan", "subtitulo": "Tratamiento completo x3 por $189.900: pagas al recibir y el envío es gratis", "angulo": "oferta", "deseo": "lucir glúteos redondos con el jean y el vestido", "tiempo": "3 meses",
+        "respaldo": { "hallazgos": ["S1", "D2"], "explicacion": "S1 es el deseo; D2, recuperar la forma; el x3 cubre los 3 meses" },
+        "instruccion_visual": { "quien": "los 3 frascos y una mujer de 33 años", "que_se_ve": "los 3 frascos con la etiqueta «Tratamiento completo x3» y glúteos redondos en jeans al fondo", "donde": "tocador de su cuarto", "emocion": "decisión", "texto": "Los 3 frascos con «Tratamiento completo x3 $189.900» resaltado; al fondo, mujer con jeans y glúteos redondos." } }
+    }
+  ]
+}

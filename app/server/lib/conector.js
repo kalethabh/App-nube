@@ -159,13 +159,14 @@ const HERRAMIENTAS = [
   },
   {
     name: 'investigar',
-    description: 'Lanza la investigación de un producto: las DOS partes a la vez (el mercado y la competencia en TrendTrack). Tarda de 30 a 90 minutos; no cobra imágenes (usa la cuenta de Claude del servidor). Luego léela con leer_investigacion.',
+    description: 'Lanza la investigación de mercado de un producto (si ya hay una vigente, de menos de 30 días y del mismo país, la reutiliza). La competencia en TrendTrack NO se lanza desde aquí: gasta créditos y la confirma el usuario en la app. Tarda de 10 a 30 minutos; no cobra imágenes (usa la cuenta de Claude del servidor). Luego léela con leer_investigacion.',
     inputSchema: { type: 'object', properties: { productoId: { type: 'string' }, pais: { type: 'string', description: 'Ej. Colombia' }, competencia: { type: 'string', description: 'Opcional: link de TrendTrack o dominio de la tienda de la competencia.' } }, required: ['productoId'] },
     correr: async ({ productoId, pais = null, competencia = '' }) => {
       const p = await productoConNombre(productoId);
       const { investigarTodo } = await import('./oficina-chat.js');
-      const r = await investigarTodo(p.id, { pais: texto(pais, 60) || null, competencia: texto(competencia, 400) });
-      return `Listo: arrancó la investigación de ${p.nombre} (mercado${r.competencia?.error ? `; la de la competencia no pudo arrancar: ${r.competencia.error}` : ' y competencia, a la vez'}). Tarda de 30 a 90 minutos. Se ve en ${enlace(`/investigacion/${p.id}`)}`;
+      const r = await investigarTodo(p.id, { pais: texto(pais, 60) || null });
+      if (r.mercado?.reutilizada) return `Ya hay una investigación vigente de ${p.nombre} (${r.mercado.edadDias} días; vale ${r.mercado.dias}), no repetí nada. Para rehacerla, el usuario toca «Actualizar investigación» en ${enlace(`/investigacion/${p.id}`)}. La competencia en TrendTrack gasta créditos: la lanza él desde ahí, con su sí.`;
+      return `Listo: arrancó la investigación de mercado de ${p.nombre}. Tarda de 10 a 30 minutos. La competencia en TrendTrack gasta créditos y no arranca sola: el usuario la lanza desde ${enlace(`/investigacion/${p.id}`)} con su sí. Se ve en esa misma pantalla.`;
     },
   },
   {
@@ -275,6 +276,7 @@ const HERRAMIENTAS = [
         pais: { type: 'string' },
         publico: { type: 'string' },
         idea: { type: 'string' },
+        intencion: { type: 'string', enum: ['solo_titulos', 'variacion_fiel', 'explorar_ideas'], description: 'solo_titulos: el mismo anuncio de referencia con otros títulos (nada más cambia); variacion_fiel: muy parecidas; explorar_ideas: conceptos nuevos (por defecto)' },
       },
       required: ['productoId'],
     },
@@ -291,7 +293,8 @@ const HERRAMIENTAS = [
         refBytes = buf;
       }
       const { loteDeImagenes } = await import('./oficina-chat.js');
-      const r = await loteDeImagenes({ productoId: a.productoId, cantidad: a.cantidad, formato: a.formato, pais: a.pais, publico: a.publico, idea: a.idea }, null, { refBytes });
+      // (2026-12-02) con el agente de variaciones, como dice la herramienta; «solo títulos» o «variación fiel» mandan sobre su reparto A/B/C
+      const r = await loteDeImagenes({ productoId: a.productoId, cantidad: a.cantidad, formato: a.formato, pais: a.pais, publico: a.publico, idea: a.idea, modo: 'agente', ...(a.intencion ? { intencion: a.intencion } : {}) }, null, { refBytes });
       if (r.costo === null) throw new Error('No pude calcular el costo de las imágenes. Intenta otra vez en un rato.');
       return `Preparado el lote ${r.lote}: ${r.cantidad} imágenes de ${r.producto.nombre}${r.conRef ? ' (variaciones de la referencia)' : ' (desde la investigación de mercado)'}. COSTO: ${dinero(r.costo)}. Muéstraselo al usuario y, SOLO si dice que sí, llama a generar_imagenes con lote = ${r.lote} y costo_confirmado = ${r.costo} (en dólares).`;
     },

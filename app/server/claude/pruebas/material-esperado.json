@@ -290,6 +290,13 @@
         { "enLineas": "^2\\. ", "como": "segun-extension", "comoTexto": "texto", "nota": "su imagen, la foto del producto y el manifiesto" },
         { "enLineas": "^3\\. Las reglas del estilo están en", "como": "texto", "nota": "la skill: «léelas si hace falta»" }
       ]
+    },
+    {
+      "id": "copy",
+      "tipo": "copy",
+      "donde": "lib/copy/index.js escribirCopy · tarea-copy.md (la piden lib/imagen-ads/copy-lote.js: lotes rápidos y «solo títulos» del chat)",
+      "reconocer": "^TAREA: copy",
+      "deben": []
     }
   ]
 }

@@ -28,6 +28,7 @@ import { textoCuerpo, textoMomentos } from './cuerpo.js';
 import { textoTitulosMayaverra } from './titulares.js';
 import { textoParaClaude } from '../aprendizajes.js';
 import { PAISES } from './precios.js';
+import { textoContrato, nivelesDeLaIntencion, erroresPlanIntencion } from './intencion.js';
 
 export const HERRAMIENTAS = ['Read', 'Glob', 'Grep', 'Write', 'Edit'];
 export const SKILL = 'anuncios-imagen-ads';
@@ -124,7 +125,8 @@ export function nivelesDelAgente(n) {
 
 function textoAgenteEstrategia(lote, brief) {
   const n = Number(brief.cantidad) || 1;
-  const niveles = nivelesDelAgente(n);
+  // (2026-12-02) el pedido explícito («solo títulos», «variación fiel») manda sobre el reparto: todas A
+  const niveles = nivelesDeLaIntencion(brief, nivelesDelAgente(n));
   const cuenta = (x) => niveles.filter((y) => y === x).length;
   if (brief.modo !== 'variantes') return textoAgenteInvestigacion(lote, brief, n, cuenta);
   return `
@@ -365,7 +367,7 @@ export function sesionEstrategia({ carpeta, lote, brief }) {
   return {
     tipo: 'estrategia',
     ids,
-    prompt: textoClaude('tarea-imagen-ads-estrategia', valores) + textoModo(brief) + (esDelAgente(brief) ? textoAgenteEstrategia(lote, brief) : '') + textoVariado(lote, brief) + textoEstructuras(brief, lote, refsEstructuras) + (usaEstructuras(brief) ? textoManualMayaverra() : '') + (usaEstructuras(brief) || esVariado(brief) ? textoCuerpo(brief) + textoMomentos() + textoTitulosMayaverra(brief) : '') + textoVenta(brief) + `\n${DETALLE_VISUAL}\n\n${DISENO_LIMPIO}\n` + textoReglasImagen() + textoAprendizajesGenerales() + textoValidados(lote, validados) + textoTitulosElegidos(brief),
+    prompt: textoClaude('tarea-imagen-ads-estrategia', valores) + textoContrato(brief) + textoModo(brief) + (esDelAgente(brief) ? textoAgenteEstrategia(lote, brief) : '') + textoVariado(lote, brief) + textoEstructuras(brief, lote, refsEstructuras) + (usaEstructuras(brief) ? textoManualMayaverra() : '') + (usaEstructuras(brief) || esVariado(brief) ? textoCuerpo(brief) + textoMomentos() + textoTitulosMayaverra(brief) : '') + textoVenta(brief) + `\n${DETALLE_VISUAL}\n\n${DISENO_LIMPIO}\n` + textoReglasImagen() + textoAprendizajesGenerales() + textoValidados(lote, validados) + textoTitulosElegidos(brief),
     escribe: ['producto.json', 'estrategia.json', 'plan.json', ...ids.map((v) => `${v}.json`), 'app/imagen-ads/bloqueo.json', ...(esDelAgente(brief) ? ['analisis-ganador.json'] : [])],
     maxTurnos: 80 + 2 * k + 2 * validados.length,
     timeoutMin: Math.min(120, 25 + 0.4 * n),
@@ -374,7 +376,11 @@ export function sesionEstrategia({ carpeta, lote, brief }) {
     esfuerzo: 'alto',
     verificar: async () => {
       const r = await verificarSesion({ carpeta, brief, tipo: 'estrategia', ids });
-      if (!r.ok || !esDelAgente(brief)) return r;
+      if (!r.ok) return r;
+      // (2026-12-02) el contrato de intención: con «solo títulos» o «variación fiel», nada de B/C ni otras variables
+      const delContrato = erroresPlanIntencion(leerJSON(R.plan(carpeta)), brief);
+      if (delContrato.length) return { ...r, ok: false, errores: delContrato.slice(0, 12) };
+      if (!esDelAgente(brief)) return r;
       // el agente: su análisis del ganador y el nivel, el cambio y la hipótesis de cada variación
       const errores = [];
       const a = leerJSON(path.join(carpeta, 'analisis-ganador.json'));
@@ -438,6 +444,7 @@ export function sesionPrompts({ carpeta, lote, brief, ids }) {
     prompt:
       textoClaude('tarea-imagen-ads-prompts', { lote, ids: listaDeIds(ids), variaciones: JSON.stringify(variaciones, null, 2), logo: textoLogo(brief) }) +
       textoTitulosElegidos(brief) +
+      textoContrato(brief) +
       textoVariadoPrompts(lote, brief) +
       `\n${DETALLE_VISUAL}\n\n${DISENO_LIMPIO}\n` +
       textoReglasImagen() +

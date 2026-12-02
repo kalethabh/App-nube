@@ -66,7 +66,7 @@ const conRespuesta = (d) => d && !d.pensando && respuesta(d);
 
 // lo que la prueba toca y deja como estaba
 const APRENDIZAJES = path.join(RAIZ, 'mis_archivos', 'biblioteca', 'aprendizajes');
-const RESPALDOS = [path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`, 'config.json'), path.join(APRENDIZAJES, 'general.md'), path.join(APRENDIZAJES, 'claymation.md'), path.join(RAIZ, 'temp', '_oficina', 'chat.json'), path.join(RAIZ, 'temp', '_oficina', 'aprendido.json'), path.join(RAIZ, 'temp', '_oficina', 'votos-imagenes.json')];
+const RESPALDOS = [path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`, 'config.json'), path.join(APRENDIZAJES, 'general.md'), path.join(APRENDIZAJES, 'claymation.md'), path.join(RAIZ, 'temp', '_oficina', 'chat.json'), path.join(RAIZ, 'temp', '_oficina', 'aprendido.json'), path.join(RAIZ, 'temp', '_oficina', 'votos-imagenes.json'), path.join(RAIZ, 'temp', '_oficina', 'aprobaciones.json')];
 const antes = new Map(RESPALDOS.map((f) => [f, fs.existsSync(f) ? fs.readFileSync(f) : null]));
 const oficinaExistia = fs.existsSync(path.join(RAIZ, 'temp', '_oficina'));
 
@@ -266,6 +266,48 @@ async function principal() {
   check('Dictar por voz (el respaldo grabado) devuelve el texto', r.st === 200 && /dictado por voz/.test(r.datos?.texto || ''), r);
   r = await pedir('/api/oficina/chat/voz', { cuerpo: Buffer.alloc(10, 1), headers: { 'Content-Type': 'audio/webm' } });
   check('Un audio vacío se rechaza (400)', r.st === 400, r);
+
+  // ------------------------------------------------------------ (2026-12-02) aprobar antes de gastar
+  // dos lotes esperando su sí (con el mismo título): un «dale» a secas pide elegir; el botón aprueba ESE con su versión;
+  // el mismo botón dos veces no lo arranca otra vez; con uno solo esperando, nombrarlo basta
+  const lotesSi = [];
+  for (let k = 0; k < 2; k++) {
+    await pedir('/api/oficina/chat', { json: { texto: 'Hazme 3 imágenes con esta referencia', adjuntos: [img.datos.id] } });
+    c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+    const acc = respuesta(c)?.acciones?.find((a) => a.tipo === 'imagenes');
+    if (acc?.lote) {
+      creados.lotes.push(acc.lote);
+      lotesSi.push(acc.lote);
+    }
+  }
+  const conductorDe = (lote) => fs.existsSync(path.join(RAIZ, 'temp', lote, 'app', 'conductor.json'));
+  const p1 = c.pendientes?.find((p) => p.id === lotesSi[0]);
+  check('Dos costos esperando tu sí, cada uno con su versión (huella)', lotesSi.length === 2 && c.pendientes?.length === 2 && c.pendientes.every((p) => /^[a-f0-9]{16}$/.test(p.huella || '') && p.costo > 0), c.pendientes);
+  await pedir('/api/oficina/chat', { json: { texto: 'dale' } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  m = respuesta(c);
+  check('«dale» con dos costos pendientes: pide elegir y no arranca ninguno', /2 cosas esperando tu sí/.test(m?.texto || '') && /¿Cuál produzco\?/.test(m.texto) && !m.acciones?.some((a) => a.ok && /Generando/.test(a.titulo)) && !lotesSi.some(conductorDe) && c.pendientes?.length === 2, m);
+  r = await pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${p1?.titulo}`, aprobar: { id: lotesSi[0], huella: 'f'.repeat(16) } } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  m = respuesta(c);
+  check('El botón de una versión que ya no es la que hay no arranca nada', r.st === 200 && /cambió/.test(m?.texto || '') && !conductorDe(lotesSi[0]), m);
+  const antesDelDale = c.mensajes.length;
+  const dosToques = await Promise.all([0, 1].map(() => pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${p1?.titulo}`, aprobar: { id: lotesSi[0], huella: p1?.huella } } })));
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, (d) => d && !d.pensando && d.mensajes?.slice(antesDelDale).some((x) => x.de === 'coordinadora' && !x.aviso));
+  const tras = c.mensajes.slice(antesDelDale).filter((x) => x.de === 'coordinadora' && !x.aviso);
+  m = tras.find((x) => /Va, arranco/.test(x.texto));
+  check('El botón «Dale» aprueba ESE lote (sin pasar por la IA) y el otro sigue esperando', /Va, arranco/.test(m?.texto || '') && m.acciones?.[0]?.lote === lotesSi[0] && conductorDe(lotesSi[0]) && !conductorDe(lotesSi[1]) && c.pendientes?.length === 1 && c.pendientes[0].id === lotesSi[1], { tras, pendientes: c.pendientes });
+  check('…el mismo botón tocado dos veces a la vez lo arranca UNA vez (el otro espera o dice que ya va)', tras.filter((x) => /Va, arranco/.test(x.texto)).length === 1 && dosToques.every((x) => x.st === 200 || x.st === 409), { st: dosToques.map((x) => x.st), tras: tras.map((x) => x.texto) });
+  await pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${p1?.titulo}`, aprobar: { id: lotesSi[0], huella: p1?.huella } } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  m = respuesta(c);
+  const registroAp = JSON.parse(fs.readFileSync(path.join(RAIZ, 'temp', '_oficina', 'aprobaciones.json'), 'utf8')).aprobaciones.filter((x) => x.encargoId === lotesSi[0]);
+  check('…ni repetido después: «ya se está produciendo» y una sola aprobación anotada (con versión y costo máximo)', /ya se está produciendo/.test(m?.texto || '') && registroAp.length === 1 && registroAp[0].huella === p1?.huella && registroAp[0].costoMax === p1?.costo && registroAp[0].origen === 'boton', { texto: m?.texto, registroAp });
+  await pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${c.pendientes?.[0]?.titulo}` } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  m = respuesta(c);
+  check('Con uno solo esperando, nombrarlo por escrito lo aprueba', m?.acciones?.some((a) => a.ok && a.lote === lotesSi[1]) && conductorDe(lotesSi[1]) && !c.pendientes?.length, m);
+  for (const lote of lotesSi) await esperar(5, async () => (await pedir(`/api/imagen-ads/${lote}`)).datos, (d) => d?.conductor?.estado === 'listo');
 
   r = await pedir('/api/oficina/chat', { json: { texto: 'dale' } });
   c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);

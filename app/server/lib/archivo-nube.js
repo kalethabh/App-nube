@@ -205,15 +205,19 @@ export function crearArchivador({ temp, output, ocupado = () => false, guardarMa
       [campo]: [...new Set([...(anterior[campo] || []), entrada.rel])], fecha: new Date().toISOString() };
   }
 
-  async function respaldar({ destino, liberarEspacio = false, alLiberar }) {
+  /**
+   * extras: medios de fuera de temp/ y output/ que solo se COPIAN (nunca se libera el original): los videos de los clips
+   * de la Biblioteca y los de las Carpetas (2026-12-02; antes no tenían ninguna copia). [{ abs, rel }] -> <destino>/<rel>.
+   */
+  async function respaldar({ destino, liberarEspacio = false, alLiberar, extras = [] }) {
     const base = fs.realpathSync(destino);
     if (!fs.statSync(base).isDirectory()) throw new Error('La carpeta elegida no está disponible.');
     if ([temp, output].some((p) => dentro(path.resolve(p), base) || dentro(base, path.resolve(p)))) throw new Error('Elige una carpeta fuera de los archivos de trabajo de la app.');
     const resumen = { copiados: 0, liberados: 0, bytes: 0, fallos: [] };
     let cambiosVerificados = 0;
     const slugs = trabajos();
-    async function uno(slug, f, esFinal = false) {
-      const destinoArchivo = path.join(base, esFinal ? 'videos-finales' : slug, ...f.rel.split('/'));
+    async function uno(slug, f, esFinal = false, destinoFijo = null) {
+      const destinoArchivo = destinoFijo || path.join(base, esFinal ? 'videos-finales' : slug, ...f.rel.split('/'));
       try {
         const v = leerVerificados();
         const clave = `${f.abs}\n${destinoArchivo}`;
@@ -241,7 +245,7 @@ export function crearArchivador({ temp, output, ocupado = () => false, guardarMa
           resumen.liberados++;
           resumen.bytes += prueba.bytes;
         }
-      } catch (e) { resumen.fallos.push({ archivo: `${slug || 'videos-finales'}/${f.rel}`, mensaje: e.message }); }
+      } catch (e) { resumen.fallos.push({ archivo: destinoFijo ? f.rel : `${slug || 'videos-finales'}/${f.rel}`, mensaje: e.message }); }
       await new Promise((r) => setImmediate(r));
     }
     for (const slug of slugs) {
@@ -255,6 +259,11 @@ export function crearArchivador({ temp, output, ocupado = () => false, guardarMa
         const slug = slugs.filter((s) => e.name.startsWith(`${s}_`)).sort((a, b) => b.length - a.length)[0] || null;
         await uno(slug, { abs: path.join(output, e.name), rel: e.name }, true);
       }
+    }
+    for (const f of extras) {
+      if (!f || typeof f.abs !== 'string' || !relativo(f.rel) || !MEDIO.test(f.rel)) continue;
+      if (dentro(path.resolve(f.abs), base) || path.resolve(f.abs) === base) continue;
+      await uno(null, { abs: f.abs, rel: f.rel }, false, path.join(base, ...f.rel.split('/')));
     }
     if (cambiosVerificados) guardarVerificados();
     return resumen;

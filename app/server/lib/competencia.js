@@ -61,6 +61,13 @@ function leerParcial(id) {
   return etapas.length ? { ...d, etapas, incompleta: true } : null;
 }
 
+/** Cuándo terminó la investigación de la competencia hecha y para qué país (E8: para reutilizarla si sigue vigente). */
+export function estadoVigente(id) {
+  const t = leerTarea(id);
+  if (!t || t.estado === 'investigando' || !leer(id)) return { fin: null };
+  return { fin: t.fin || null, pais: t.pais || null };
+}
+
 export function estado(id) {
   if (!leerProducto(id)) return null;
   const t = leerTarea(id);
