@@ -4,6 +4,16 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 ---
 
+## Registrar la fase 4 «Resultados»: se cierra la fase 4 (2026-12-02)
+
+Rama `ag/contexto/registrar-resultados`.
+
+- `CAMBIOS.md`: línea del #304 arriba de «### Sin publicar todavía». `VERSION` sigue en `2026-12-01h`.
+- `contexto/indice.md`: la fase 4 del rediseño queda cerrada; el primer pendiente pasa a ser la Oficina en torre (paso 1: 3 propuestas con capturas, sin construir hasta que el usuario elija).
+- Límites: solo texto. Revisó `qa`.
+
+---
+
 ## Cómo preparar el entorno de la nube, en AGENTS.md y el índice (2026-12-02)
 
 Rama `ag/contexto/preparar-nube`. Pedido del usuario.
