@@ -1,0 +1,103 @@
+# Contexto · Datos y guardado
+
+Dueño: `datos-guardado`. Alcance: Productos, Biblioteca, Carpetas, Aprendizajes, guardado y nube.
+Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fecha: qué quedó terminado, cómo se probó y sus
+límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
+Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
+
+---
+
+## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
+
+Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.
+
+Antes: `2026-11-18x`: VER LO QUE ESTÁ EN LA NUBE: `lib/en-la-nube.js` (lee temp/<slug>/app/en-la-nube.json sin importar guardado.js: `archivoEnNube`, `finalEnNube` (slug por prefijo más largo), `finalesEnNube`, `enLaNube`). `rutas/archivos.js` y `rutas/miniaturas.js` sirven la copia de la nube si falta el archivo local (Range incluido). `lib/anuncios.js`: `versionesDe` suma los finales que solo están en la nube (`enLaNube: true`, antes el anuncio quedaba «en producción» al liberar el MP4), `leerCarpeta` suma img/ y video/ de la marca, `firmaDe` mira en-la-nube.json, el resumen trae `enLaNube`. Pantalla: marca «En la nube» en Anuncios y aviso más corto en la entrega. LANDINGS: `#/landings` (próximamente, `pantallas/landings/`), menú «Landings» con «Pronto» (`item.pronto`). Pruebas: probar-nube-ver 8/8 (anuncio y nube falsos, app real en 4482), humo 86/86, pantallas 14/14. 
+
+---
+
+## Borrar carpetas y generaciones (2026-11-24s)
+
+Implementación: [PR #206](https://github.com/kalethabh/App-nube/pull/206).
+Distribución: [v2026-11-24s](https://github.com/kalethabh/kads-studio/releases/tag/v2026-11-24s).
+
+La release pública r ya existía desde antes del merge de PR #206, con el paquete anterior.
+Se reserva **s** con [PR #207](https://github.com/kalethabh/App-nube/pull/207) para que las copias con r detecten también el cambio; no se reemplaza silenciosamente r.
+
+Pedido: permitir borrar carpetas o generaciones. La entrada compartida de las seis secciones de generación
+ahora tiene «Borrar generación» en cada tarjeta y «Borrar carpeta» tanto fuera como dentro de la carpeta.
+La carpeta agrupa referencias por producto/proyecto; borrar carpeta quita sus generaciones de la sección
+(y del estilo visible, si está filtrado), no el producto ni generaciones de otras secciones.
+
+- Modal con nombre, número y lista exacta. Cancelar no muta; cerrar está bloqueado durante la solicitud.
+  Diseño comprobado en claro/oscuro y móvil, incluidos botones sin desborde.
+- `POST /api/generaciones/:tipo/borrar` protegido por origen de la app. Recibe IDs explícitos + grupo;
+  valida tipo, pertenencia y existencia de todos antes de mover ninguno. No descubre proyectos nuevos para
+  añadirlos a una confirmación anterior. Máximo 500 proyectos por solicitud.
+- Revisa cola/conductor, sesiones de guion/voz, imágenes y títulos del Embudo, Sketch, Cambiar producto,
+  actividad de landing y subida a tienda. Si uno está activo se rechaza todo el alcance antes de mover.
+- Usa la papelera existente `temp/_descartados/`; videos, Sketch y Cambiar producto mueven además sus
+  salidas propias de `output/`. No cambia biblioteca, productos, investigación, copias guardadas o tiendas.
+  No elimina páginas publicadas ni copias remotas. Recuperación manual con el mecanismo existente de papelera;
+  esta entrega no incorpora una pantalla para restaurar.
+- Movimientos sin esperas entre prevalidación y ejecución. Si falla el sistema de archivos a mitad, devuelve
+  IDs eliminados y errores por proyecto; el modal deja solo los pendientes para reintentar. Actualiza listas.
+- Validación sin gasto: fixtures reales para las seis familias, archivos en papelera, salidas propias,
+  borrado conjunto y conservación de proyectos fuera del alcance; rechazo de carpetas ajenas, tipos/IDs
+  inválidos y proyectos activos/desaparecidos antes de mover. Chrome en seis secciones: cancelar, error 409,
+  borrado individual y de carpeta; ruta rechaza origen externo. Embudo **59/59**, incluido rechazo de borrado
+  con varias secciones generándose. Compilación correcta. Humo rápido **85/86**: único fallo por Python del sistema 3.9.6, inferior al 3.10–3.13 requerido (mismo límite del equipo, sin cambios de instalación). Fallo parcial de archivo abierto probado con fixture. No se borraron proyectos reales del usuario.
+
+## Carpetas por producto o proyecto en generación (2026-11-24o)
+
+Implementación: [PR #203](https://github.com/kalethabh/App-nube/pull/203).
+Distribución: [v2026-11-24o](https://github.com/kalethabh/kads-studio/releases/tag/v2026-11-24o).
+
+Pedido confirmado: «Sí, carpetas por producto o proyecto». Se abre primero el índice de carpetas, no el
+formulario. Alcance: `/imagenes`, `/nuevo` (también un estilo concreto), `/embudo-whatsapp`, `/landings`,
+`/sketch` y `/cambiar`. Investigación ya tenía su índice por producto; Biblioteca y Shopify mantienen sus
+funciones propias. No se crean carpetas con nombres libres ni se mueven archivos: el usuario eligió agrupación
+por producto/proyecto, no un administrador de carpetas manuales.
+
+- `pantallas/generacion/` contiene entrada compartida, normalización de resúmenes y cuadrícula de carpetas.
+  Lee las APIs existentes y agrupa por **productoId**, nunca solo por nombre. Proyectos antiguos sin vínculo
+  de producto tienen su propia carpeta por identificador. Los productos homónimos no se mezclan.
+- Enlaces persistentes: `?carpeta=producto:<id>` o `?carpeta=proyecto:<id>`. Dentro se listan sus generaciones
+  con estado, fecha y enlace al detalle existente. Búsqueda independiente de carpetas/proyectos; al navegar
+  se limpia la búsqueda anterior. Los nombres se actualizan con el catálogo de productos.
+- App envuelve las seis entradas: `?crear=1` abre su formulario; detalles y enlaces antiguos con producto,
+  pasos, anuncios o simulación conservan acceso directo. Un estilo en `/nuevo?estilo=...` filtra sus videos;
+  continuidad también se filtra. Crear desde carpeta de imágenes/videos pasa producto; video conserva estilo.
+- Sketch y Cambiar producto exponen su productoId ya guardado en la lista; Embudo añade estado de trabajo.
+  Sus formularios de creación ya no repiten las listas planas de otros proyectos.
+- Landings separa creación y detalle con `/landings?proyecto=<id>`, abre su vista previa y conserva medir,
+  analizar, descargar, Shopify y borrar dentro del proyecto. Al crear navega a su detalle. Shopify sigue
+  dedicado a conectar tiendas; los cambios en tiendas siguen en `/landings/tiendas`.
+- Validación: prueba de interfaz con fixtures de las **seis secciones**, agrupación de dos proyectos del
+  mismo producto, homónimos con IDs distintos, proyectos antiguos sin producto, filtro por estilo,
+  búsqueda, recarga de carpeta, enlaces de creación, detalle de landing, seis formularios, temas oscuro/claro
+  y móvil 390 px sin desborde, sin errores de página ni solicitudes de generación. Chrome local real con
+  datos sintéticos; no se probaron generaciones de pago. Build y extracción/prompt del Embudo pasan.
+  Regresión del Embudo **39/39** y su interfaz pasan entrando por las nuevas carpetas.
+
+### Los personajes de cada anuncio se guardan solos como avatar (2026-11-13)
+
+- Al terminar un anuncio (fuera del modo prueba), `guardarPersonajesDelAnuncio` (lib/biblioteca.js, llamado desde
+  conductor.js junto a la música) crea un avatar con sus hojas de personajes. Los asigna a los roles de `ROLES_AVATAR`:
+  primero por id y si no por orden, y el resto como extras hasta el límite del estilo. Queda `origen: <slug>` en avatar.json
+  para no repetirlo. No guarda nada si el anuncio ya usaba un avatar de la biblioteca o si faltan los roles obligatorios.
+- `personajesDelAnuncio` solo toma referencias de tipo personaje (no lugares u objetos). Si el anuncio ya se archivó en
+  la nube (`app/en-la-nube.json`), copia la imagen de vuelta a temp/ desde esa carpeta. Antes el botón «Guardar sus
+  personajes como avatar» decía «Ese anuncio no tiene hojas de personajes» en los anuncios archivados.
+
+### Carpeta de guardado configurable (2026-11-11b)
+
+**Ajustes → Guardado** permite guardar los medios en este computador, usar la detección de Drive o elegir una
+carpeta sincronizada (Google Drive para escritorio, Dropbox, OneDrive). No es una conexión directa a la API de Drive:
+el cliente de escritorio sincroniza las copias y la app sigue produciendo/editando con archivos temporales locales.
+La selección vive solo en este equipo (`app/.guardado-config.json`, ignorado y protegido de actualizaciones).
+`lib/almacenamiento.js` valida la carpeta y abre el selector nativo; `lib/archivo-nube.js` copia y recupera con
+verificación de contenido y ubicaciones por archivo. Una carpeta nueva conserva copia local por defecto; liberar
+espacio es opcional para videos con restauración integrada. Los lotes de imágenes, Cambiar producto y Sketch se
+copian sin borrar sus originales. Cambiar de carpeta mantiene recuperables las ubicaciones archivadas anteriores.
+Los modelos se eligen en **Ajustes → Modelos** o junto al costo antes de aprobar un anuncio.
+

@@ -1,0 +1,63 @@
+# Contexto · Investigación
+
+Dueño: `investigacion`. Alcance: Investigación de mercado, TrendTrack y competencia.
+Lo escribe solo el chat AG-investigacion. Cada entrada nueva va arriba, con fecha: qué quedó terminado, cómo se probó y sus
+límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
+Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
+
+---
+
+## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
+
+Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.
+
+Antes: `2026-11-30a`: **(1) Celular en la investigación**: `investigacion.css`; a ≤900 px `.inv-cabeza` en columna estirada y sus hijos con `max-width: 100%`; a ≤640 px «Volver a investigar» (`.inv-otra__caja`) se abre en el flujo (antes absoluto con `left: 0`, salía 154 px) y los botones de la cabecera y de «Lo que resaltaste» parten su texto. Desborde medido en 0 a 390 y 360 px (claro/juego, caja abierta/cerrada); antes, 56-154 px. **(2) «Agregar»/«Clonar» más rápidos**: medido en los Agregar del usuario (`sesion.json`, 2026-11-18 a 21): 6,3 a 17,1 min y 32-56 turnos, porque la IA abría cada fotograma y cada tira de a una (una vuelta por Read). `clonar.js`: `armarHojasMovimiento(dirRef)` junta las tiras de `tomas/movimiento/` en `hoja-movimiento-N.jpg` (720 de ancho, ~4 tiras verticales por hoja, numeradas con drawtext; sin drawtext, sin número; índice `hojas.json`), después del análisis o si ya estaba; `textoMirarEnTandas` va en las 3 variantes del prompt (Agregar, guion propio sin transcripción, Clonar): varias Read por paso, 8-12 imágenes a la vez, las hojas en vez de las tiras sueltas. Lo mismo en el Paso 2 de las skills `anuncios-agregar` y `anuncios-clonacion`. `Guiones.jsx`: con video (`agregar`, `brief.agregar` o `respuestas.clonar`) «suele tardar de 6 a 18 min». SIN MEDIR con Claude real: el próximo Agregar del usuario dirá los turnos en `sesion.json` (antes 32-56). Pruebas: probar-agregar (con hojas y tandas), probar-investigacion-chat, humo rápido, diseño juego, build. 
+Antes: `2026-11-29e`: **chat de titulares al final de la investigación de mercado** («Pregúntale a tu investigación», `src/pantallas/investigacion/ChatInvestigacion.jsx` + `chat-investigacion.css`, debajo de la parte 2 y fuera de `inv-cuerpo`: no se resalta ni se imprime). Servidor `app/server/lib/investigacion-chat.js`: uno por producto en `temp/_productos/<id>/investigacion/` (`chat.json` tope 200, `chat-adjuntos/<id>/`, `chat-contexto.md` armado antes de cada respuesta con `investigacion.aMarkdown` + `competencia.aMarkdown` + `ganchosValidados` + ficha + `textoVenta(ajustesDe)` + `textoTitulosMayaverra` + `REGLAS_CONVERSION`); contesta `lanzarSesion` de `motor-ia.js` con `claude/tarea-investigacion-chat.md` → JSON `{ respuesta, propuestas: [{ angulo, titulo, subtitulo, contenido }] }` (verificado, 1 corrección); «pensando» por producto (409). Rutas en `rutas/investigacion.js`: GET/POST/DELETE `/api/investigacion/:id/chat`, POST `…/chat/adjuntos` (raw, `x-nombre`, sin videos), POST `…/chat/voz`, PUT `…/chat/:mensaje/:i` (me gusta / no me gusta con porqué → `investigacion.anotarAprendizajeTexto`, que llega a los siguientes mensajes), GET `/archivos/investigacion-chat/:id/:adj/:archivo` (permisos: sección `investigacion`). Refactor compartido: `lib/adjuntos-chat.js` (guardar adjuntos, usado también por `oficina-chat.js`) y `src/pantallas/oficina/chat-comun.jsx` (`useDictado` con `urlVoz`, `Adjunto`). Claude falso: rama «chat de investigación». Pruebas: probar-investigacion-chat 31/31 (nueva), probar-oficina-chat 54/54, andromeda 17/17, permisos OK, humo rápido 86/86, diseño juego OK, build OK; capturas juego/claro 1440/390. Pendiente aparte (ya existía): la cabecera de la investigación desborda 56 px a 390 px. 
+Antes: `2026-11-24a`: TRENDTRACK SE NEGABA EN LA INVESTIGACIÓN («no pudo con TrendTrack»: cada consulta rechazada antes de salir). Claude Code nombra las herramientas de un conector de claude.ai `mcp__claude_ai_<nombre>__<herramienta>` y el permiso tiene que coincidir letra por letra: la app lo tenía fijo como «TrendTrack» y el conector del usuario se llama «Trendtrack». `lib/trendtrack-conector.js` (`SERVIDORES` con todas las formas del nombre, `TT` el de hoy, `ttTodas` para los permisos, `esTT` para reconocerla): `competencia.js` (investigación) y `ganadores.js` (Mejores anuncios / Inspiración) permiten y reconocen cualquiera; la tarea y el prompt piden el nombre nuevo y, si no aparece, buscan «trendtrack». Pruebas: probar-inspiracion 133/133, probar-investigacion-andromeda 17/17, humo rápido 86/86. 
+Antes: `2026-11-20c`: ÍNDICE COMPACTO de la investigación: `.tt .tt-etapas` (competencia.css, al final) es una fila flex con scroll horizontal (máscara en los bordes, sin barra) en vez de la grilla de 6 columnas; MercadoApp.jsx y Competencia.jsx centran la pestaña activa (`indice` ref + `scrollTo`). En ≤760 px: cabecera en columna, anuncios/hooks/avatares a una columna y escala más chica (sin desborde a 390 px). 
+Antes: `2026-11-19o`: INVESTIGACIÓN: la parte 1 se dibuja con `MercadoApp.jsx` (estilo tt- de Competencia.jsx: cabecera, pestañas por sección, bloques; `Maqueta` exportada de Documento.jsx para la guía) y el PDF de siempre (Documento.jsx) queda solo para imprimir (`.inv-solo-impresion` / `.inv-solo-pantalla`). `POST /api/investigacion/:id` lanza también `competencia.investigar(..., { enlace: competencia, buscar: true })` (sin marca, la IA busca en TrendTrack la tienda que más vende algo así; `_armarSesion` exportada para pruebas); formularios con «Competencia a investigar». Las dos tareas piden búsquedas en paralelo («Rápido y completo»). 
+Antes: `2026-11-18`: investigación de mercado con «Conceptos para Meta (Andromeda)». 
+
+---
+
+### Investigación de mercado: Conceptos para Meta (Andromeda) (2026-11-18, versión 2026-11-18)
+
+- Pedido: agregar a la investigación de mercado lo de la clase «Meta Andromeda aplicado a Colombia» (el creativo es la
+  segmentación, facetas del cliente, contexto y momento, matriz creativa de 4 variables, IA con contexto, estructura y
+  señal contraentrega).
+- Skill `investigacion-mercado`: sección 3b nueva y parte 16 de la estructura (fuentes pasa a 17). En la app es la
+  sección 15 del JSON «documento», después de la de copy/guía visual: 15.1 caja, 15.2 tabla de facetas, 15.3 tabla de
+  momentos, 15.4 matriz # / Faceta / Problema / Contexto / Formato / Hook (8 filas), 15.5 ficha estructura y señal,
+  15.6 prompt con contexto, caja de cuidado. `tarea-investigacion-mercado.md` la pide.
+- `lib/investigacion.js`: `erroresAndromeda` (facetas, momentos y matriz de 6+ filas) se exige en `verificar` de las
+  investigaciones nuevas, no al leer (las viejas se siguen viendo). `investigar(id, { soloAndromeda })` lanza
+  `tarea-investigacion-andromeda.md`: solo Read/Edit del JSON, sin internet, 25 min máx., también con ChatGPT; copia de
+  respaldo y vuelta atrás si falla. `tarea.modo = 'andromeda'`.
+- Pantalla: botón «Agregar conceptos para Meta (Andromeda)» en la cabecera de una investigación «documento» que no la
+  tiene, y su pantalla de espera. `Documento.jsx` numera bien las hojas de las secciones que van después de la guía.
+- Pruebas: `probar-investigacion-andromeda.mjs` 9/9 (nuevo), humo 85/85, build. No probado con una sesión real de la IA.
+
+### Investigación con TrendTrack en modo claro (2026-11-16, versión 2026-11-16d)
+
+- `app/src/pantallas/investigacion/competencia.css` (bloque `.tt`, la segunda parte del informe) tenía sus colores
+  oscuros fijos. Ahora usa variables propias (`--tinte`, `--fondo`, `--barra-etapas`, `--th-fondo`, `--th-tinta`)
+  y `[data-tema='claro'] .tt` redefine tintas, tarjetas y los cuatro colores de significado en tonos oscuros.
+  El PDF de la primera parte (`documento.css`) conserva su diseño propio de documento.
+- Prueba: capturas de Playwright del informe de un producto con las 6 etapas, en claro y oscuro (cabecera, etapas,
+  tablas, escalas, barras, cajas de riesgo/oportunidad); compilación correcta y sin errores en la página.
+
+### Mejores anuncios: ganadores de TrendTrack (2026-11-14)
+
+- Sección nueva `#/ganadores` (menú Crear → «Mejores anuncios»): anuncios de Meta que están funcionando, buscados en
+  TrendTrack con filtros (países, palabra, nicho, formato, días activo, orden, cantidad, uno por marca). Desde cada
+  uno: «Adaptar a mi producto» (baja el video a `temp/_referencias/` y abre Nuevo anuncio con `?referencia=subido:…`,
+  que queda como video para clonar), «Guardar» (`mis_archivos/ganadores/guardados.json`) y copiar el texto.
+- TrendTrack va por el **conector de claude.ai** del usuario, sin claves: `lib/ganadores.js` abre una sesión headless
+  con `lanzarSesion({ conectores: true, permitidas: [ToolSearch, search_ads, check_credits] })` (sin
+  `--strict-mcp-config`; con dontAsk todo lo demás se rechaza) y lee la respuesta cruda con el nuevo
+  `o.alResultadoHerramienta` de `lib/claude.js` (Claude no copia nada). Unos 9 s por búsqueda.
+- Créditos: 1,5 por anuncio devuelto. Cada búsqueda queda en caché 12 h (`temp/_ganadores/busquedas/`): repetirla o
+  abrirla desde «Búsquedas recientes» no gasta. Tope 20 por búsqueda. En modo prueba los resultados son simulados.
+- TrendTrack a veces ignora `max_ads_per_brand` (con «Más duplicados» devolvió 6 del mismo anunciante): la pantalla
+  agrupa por página y muestra «+N variantes».
+

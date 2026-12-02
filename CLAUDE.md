@@ -4,7 +4,7 @@
 
 Lo de abajo es para cuando el usuario te habla en Claude Code dentro de esta carpeta.
 
-Antes de desarrollar, lee `AGENTS.md` y `CONTEXTO-PROYECTO.md`: también se aplican al trabajar con Codex u otro asistente.
+Antes de desarrollar, lee `AGENTS.md` y `contexto/indice.md`: también se aplican al trabajar con Codex u otro asistente.
 El usuario pidió mantener y subir siempre el contexto para poder continuar desde otra conversación o equipo.
 
 ## Qué es esta carpeta
@@ -23,7 +23,7 @@ La app «Kads Studio» (los lanzadores conservan el nombre «Abrir Anuncios con 
 4. **El guardado**: la app sube a GitHub cada 2 minutos lo liviano. Los medios siguen lo elegido en Ajustes → Guardado: local, Drive automático o carpeta sincronizada personalizada. Una carpeta de nube nueva conserva copia local por defecto; liberar espacio es opcional para videos con restauración integrada. `temp/<slug>/app/en-la-nube.json` registra lo archivado. Antes de tocar un anuncio archivado, tráelo de vuelta con la app. Los lotes de imágenes, Cambiar producto y Sketch conservan sus archivos locales aunque se respalden. No hagas commits ni push fuera del trabajo autorizado; el usuario sí autorizó mantener y subir siempre el contexto de desarrollo y seguir el flujo de PRs acordado.
 5. Lo propio del usuario (notas, fotos, scripts) va en `mis_archivos/`. Antes de empezar un anuncio lee `mis_archivos/preferencias.md` (sus preferencias para todos los anuncios) y las reglas aprendidas en `mis_archivos/biblioteca/aprendizajes/` (`general.md`, una por estilo con el nombre de la skill sin "anuncios-", y la bitácora `generaciones.md`).
 6. **`mis_archivos/biblioteca/` es su propio repositorio** (`biblioteca-anuncios`, privado, el mismo de IA-VID-AUTOMATIC): avatares, audios, clips, imágenes y aprendizajes de las dos apps. La app lo sincroniza sola; no corras git ahí.
-7. **Contexto al día y en GitHub**: después de cada cambio, actualiza y publica `CONTEXTO-PROYECTO.md` con lo terminado, las pruebas, sus límites y los pendientes. La instrucción permanente está en `AGENTS.md`; no dependas de la memoria de una conversación.
+7. **Contexto al día y en GitHub**: después de cada cambio, registra el cambio en `contexto/<seccion>.md` y publícalo con lo terminado, las pruebas, sus límites y los pendientes. La instrucción permanente está en `AGENTS.md`; no dependas de la memoria de una conversación.
 
 ## Lo que se sumó desde IA-VID-AUTOMATIC (2026-11-08)
 
@@ -39,3 +39,24 @@ La app «Kads Studio» (los lanzadores conservan el nombre «Abrir Anuncios con 
 - **Paquete para compartir** (`npm run paquete`, `app/herramientas/paquete-compartir.mjs`): un zip limpio (`anuncios-con-ia-app.zip`, en el Escritorio) sin `.env`, `temp/`, `output/` ni `mis_archivos/`, con preferencias en blanco y la guía `EMPIEZA-AQUI.md`. Cada persona usa sus claves y su cuenta de Claude o ChatGPT; sin repositorio, todo queda en su computador.
 - **Instalar con un comando** (`npm run publicar`, `app/herramientas/publicar-version.mjs`): sube el paquete limpio como versión `v<VERSION>` al repositorio **público** `kalethabh/kads-studio` (solo instaladores y zips; el código de trabajo sigue en App-nube, privado) junto con `instalar/` (README, `instalar-mac.sh`, `instalar-windows.ps1` y su prueba en Mac y Windows). Cualquiera instala o actualiza con `curl -fsSL https://raw.githubusercontent.com/kalethabh/kads-studio/main/instalar-mac.sh | bash` (Mac: crea «Kads Studio» en ~/Applications) o `irm https://raw.githubusercontent.com/kalethabh/kads-studio/main/instalar-windows.ps1 | iex` (Windows: accesos en Escritorio y menú Inicio). Al actualizar no toca `temp/`, `output/`, `.env`, `mis_archivos/` ni los ajustes (las mismas reglas que `delAlumno` de `actualizar.js`). Después de cambiar VERSION, `npm run publicar`.
 - **En un servidor** (`DESPLEGAR.md`, `deploy/instalar.sh`): la app como servicio en Ubuntu, detrás de Caddy (HTTPS y contraseña), con `ANUNCIOS_DOMINIO` (`app/server/lib/servidor.js` acepta ese nombre de host y origen). Ahí «Actualizar» reinicia la app sola.
+
+## Equipo de desarrollo (agentes en `.claude/agents/dev/`)
+
+Solo para desarrollo en Claude Code; en MODO APP no aplica. Cuando el usuario pida un cambio, dile primero en una línea qué agente lo toma.
+
+| Si el pedido es sobre… | Agente |
+|---|---|
+| Algo que toca varias secciones, una función nueva o "¿dónde iría esto?" | `arquitecto` (planea, no edita) |
+| Cómo se ve y qué tan fácil es de usar: marca, colores, tipografía, componentes, menú, navegación, animaciones; rediseños de cualquier pantalla | `diseno` |
+| Nuevo anuncio, estilos, subestilos, guion, Cambiar producto, Sketch | `video-creativo` |
+| Generar, montar, exportar, Producción, Progreso, Entrega, Editor | `motor-produccion` |
+| Anuncios de imagen, Chat de imágenes, Inspiración | `imagenes` |
+| Investigación de mercado, TrendTrack, competencia | `investigacion` |
+| Landings, Embudo de WhatsApp, S.E.P, Shopify, Telegram | `ventas` |
+| Oficina virtual y los agentes que trabajan dentro de la app | `oficina` |
+| Productos, Biblioteca, Carpetas, Aprendizajes, guardado y nube | `datos-guardado` |
+| Arranque, Ajustes, Saldo, cuentas, Actualizar, instaladores, despliegue, extensión | `plataforma` |
+
+Flujo de cada cambio: `arquitecto` (si toca más de una sección) → agente dueño → `qa` → `contexto`. Un cambio se da por terminado cuando `qa` dice "listo". Para trabajo en paralelo de dos agentes sobre archivos distintos, pide que corran en worktrees separados.
+
+Contexto: lee `contexto/indice.md` y solo el `contexto/<seccion>.md` de lo que vas a tocar. `CONTEXTO-PROYECTO.md` es demasiado grande para leerlo entero: búscalo con Grep.
