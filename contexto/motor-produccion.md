@@ -31,7 +31,7 @@ parecidos con la diferencia de precio, sin cambiar de modelo ni cobrar sin mi s�
   este» abre la confirmación con lo que se cobra al seguir y «Sí, usar … y continuar». Sin elegir, «Continuar» sigue
   con el mismo modelo.
 - **Omni Flash 1.1** entró a `porPieza` (`omni11`) para que haya 2 opciones cuando Omni 1.2 y Kling fallan en una toma
-  narrada (si no, solo queda Grok Imagine 1.5). Commit aparte; pregunta abierta al usuario. El 1.1 no se ha probado en
+  narrada (si no, solo queda Grok Imagine 1.5). Aprobado por el usuario el 2026-12-02. El 1.1 no se ha probado en
   real desde 2026-11-13.
 - **Pruebas que estaban desactualizadas:** `probar-modelos.js` (7 fallas: la cascada esperada no conocía
   `modelo_video` de Agregar; ahora usa `conModeloPedido`) → 1075/1075. `probar-integracion-kads.js` (la capa de voz
