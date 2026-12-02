@@ -9,7 +9,7 @@ import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useState, u
 import { RefreshCw, SearchX, TriangleAlert } from 'lucide-react';
 import { MenuLateral } from './marco/MenuLateral.jsx';
 import { BarraArriba } from './marco/BarraArriba.jsx';
-import { AvisoCoordinadora } from './marco/AvisoCoordinadora.jsx';
+import { PestanasSeccion } from './marco/PestanasSeccion.jsx';
 import { ContextoBarra } from './componentes/BarraSuperior.jsx';
 import { Boton } from './componentes/Boton.jsx';
 import { EstadoVacio } from './componentes/EstadoVacio.jsx';
@@ -88,7 +88,9 @@ export const RUTAS = [
   { patron: '/carpetas', Pantalla: Carpetas, menu: 'carpetas', titulo: 'Carpetas', migas: () => [{ texto: 'Carpetas' }] },
   { patron: '/carpetas/:id', Pantalla: Carpetas, menu: 'carpetas', titulo: 'Carpeta', migas: () => [{ texto: 'Carpetas', href: enlace.carpetas() }, { texto: 'Carpeta' }] },
   { patron: '/productos', Pantalla: Productos, menu: 'productos', titulo: 'Productos', migas: () => [{ texto: 'Productos' }] },
-  { patron: '/tablero', Pantalla: Tablero, menu: 'tablero', titulo: 'Mis anuncios', migas: () => [{ texto: 'Mis anuncios' }] },
+  // (2026-12-02, fase 3) «Progreso» salió del menú: #/tablero lleva a Mis anuncios (los enlaces viejos siguen andando)
+  // y su pantalla vive como la pestaña «En marcha» de Mis anuncios
+  { patron: '/tablero', redirigir: '/anuncios', menu: 'anuncios', titulo: 'Mis anuncios' },
   { patron: '/nuevo', Pantalla: VideosConCarpetas, menu: 'nuevo', titulo: 'Nuevo anuncio', migas: () => [MIS_ANUNCIOS, { texto: 'Nuevo anuncio' }] },
   {
     patron: '/anuncio/:slug',
@@ -106,7 +108,8 @@ export const RUTAS = [
   },
   { patron: '/anuncio/:slug/editor', Pantalla: Editor, menu: 'tablero', titulo: 'Editor', completa: true },
   { patron: '/estilos', Pantalla: Estilos, menu: 'estilos', titulo: 'Estilos', migas: () => [{ texto: 'Estilos' }] },
-  { patron: '/anuncios', Pantalla: Anuncios, menu: 'anuncios', titulo: 'Anuncios', migas: () => [{ texto: 'Anuncios' }] },
+  { patron: '/anuncios/en-marcha', Pantalla: Tablero, menu: 'anuncios', titulo: 'En marcha', migas: () => [MIS_ANUNCIOS, { texto: 'En marcha' }] },
+  { patron: '/anuncios', Pantalla: Anuncios, menu: 'anuncios', titulo: 'Mis anuncios', migas: () => [{ texto: 'Mis anuncios' }] },
   { patron: '/editor', Pantalla: EditorVideos, menu: 'editor', titulo: 'Editor', migas: () => [{ texto: 'Editor' }] },
   { patron: '/aprendizajes', Pantalla: Aprendizajes, menu: 'aprendizajes', titulo: 'Aprendizajes', migas: () => [{ texto: 'Aprendizajes' }] },
   { patron: '/sketch', Pantalla: SketchConCarpetas, menu: 'nuevo', titulo: 'Sketch de comedia', migas: () => [{ texto: 'Sketch de comedia' }] },
@@ -299,6 +302,12 @@ export default function App() {
     return null;
   }, [camino]);
 
+  // una ruta vieja que ahora vive en otra parte (#/tablero -> Mis anuncios): se reemplaza sin dejar historial
+  useEffect(() => {
+    const destino = actual?.ruta.redirigir;
+    if (destino) ir(`${destino}${consulta?.toString?.() ? `?${consulta.toString()}` : ''}`, { reemplazar: true });
+  }, [actual, consulta]);
+
   // cada pantalla nueva arranca arriba y con sus migas por defecto
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -329,7 +338,7 @@ export default function App() {
         <Pantalla key={camino} params={actual.params} consulta={consulta} />
       </Suspense>
     </AtajaErrores>
-  ) : camino === '/' ? null : (
+  ) : camino === '/' || actual?.ruta.redirigir ? null : (
     <NoEncontrada />
   );
 
@@ -349,15 +358,14 @@ export default function App() {
         <MenuLateral activo={actual?.ruta.menu} plegado={plegado} onPlegar={plegar} />
         <div className="principal">
           {/* en el tablero el gran "Nuevo anuncio" ya está en la portada: no se repite arriba */}
-          <BarraArriba migas={migas} ocultarNuevo={actual?.ruta.menu === 'nuevo' || actual?.ruta.patron === '/tablero' || actual?.ruta.patron === '/inicio' || actual?.ruta.patron === '/imagenes' || actual?.ruta.patron === '/imagenes/nuevo'} />
+          <BarraArriba migas={migas} sinCoordinadora={actual?.ruta.patron === '/oficina'} ocultarNuevo={actual?.ruta.menu === 'nuevo' || actual?.ruta.patron === '/tablero' || actual?.ruta.patron === '/inicio' || actual?.ruta.patron === '/imagenes' || actual?.ruta.patron === '/imagenes/nuevo'} />
           <main className="principal__contenido" id="contenido">
             {tienePermiso(cuenta)?<Actualizaciones />:null}
             {tienePermiso(cuenta,'landings')?<NotificacionesLanding />:null}
             <BandaGlobalModoPrueba />
+            {cuenta && autorizada ? <PestanasSeccion patron={actual?.ruta.patron} /> : null}
             {pantalla}
           </main>
-          {/* la coordinadora flotante en todas las pantallas (en la oficina ya está su chat) */}
-          {tienePermiso(cuenta)?<AvisoCoordinadora oculto={actual?.ruta.patron === '/oficina' || String(actual?.ruta.patron || '').startsWith('/chat-imagenes')} />:null}
           {/* en Ajustes la bienvenida se abre con su botón; en las demás pantallas, sola la primera vez */}
           {tienePermiso(cuenta) && actual?.ruta.menu !== 'ajustes' ? (
             <Suspense fallback={null}>

@@ -308,14 +308,15 @@ kbd {
 }
 
 /* ---------------------------------------------------------------- animaciones compartidas */
+/* (fase 3) con la propiedad translate y no transform: no pisa el transform de nada de la pantalla */
 @keyframes entrar-pagina {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 8px;
   }
   to {
     opacity: 1;
-    transform: none;
+    translate: none;
   }
 }
 @keyframes aparecer {

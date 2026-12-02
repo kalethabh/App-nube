@@ -4,10 +4,10 @@
 //   · prendido: tu inicial (y «Admin» si eres el administrador) → tu nombre, correo y rol, Mi perfil, Usuarios (con
 //     las cuentas que esperan tu aprobación), Cuentas y accesos y Cerrar sesión.
 import { useEffect, useRef, useState } from 'react';
-import { LockOpen, LogOut, Settings, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { LockOpen, LogOut, Settings, ShieldCheck, UserRound, Users, Wallet } from 'lucide-react';
 import { pedirNuevo, useDatos } from '../datos/api.js';
 import { useAvisos } from '../componentes/index.js';
-import { useCuenta } from '../datos/cuenta.js';
+import { useCuenta, tienePermiso } from '../datos/cuenta.js';
 
 export const NOMBRE_ROL = { owner: 'Administrador', socio: 'Socio', empleado: 'Empleado', pendiente: 'Pendiente', rechazado: 'Rechazado' };
 export const inicialDe = (c) => String(c?.nombre || c?.correo || '?').trim().slice(0, 1).toUpperCase() || '?';
@@ -89,6 +89,19 @@ export function MenuCuenta() {
 
   if (!cuenta) return null;
   const ir = () => setAbierto(false);
+  // (fase 3, 2026-12-02) Ajustes y Saldo salieron del menú lateral: viven aquí, en tu cuenta
+  const generales = (
+    <>
+      <a role="menuitem" className="cuenta-menu__item" href="#/ajustes" onClick={ir}>
+        <Settings size={16} aria-hidden="true" /> Ajustes
+      </a>
+      {tienePermiso(cuenta, 'saldo') ? (
+        <a role="menuitem" className="cuenta-menu__item" href="#/saldo" onClick={ir}>
+          <Wallet size={16} aria-hidden="true" /> Saldo y costos
+        </a>
+      ) : null}
+    </>
+  );
 
   return (
     <div className="cuenta-menu" ref={caja}>
@@ -122,6 +135,7 @@ export function MenuCuenta() {
               <a role="menuitem" className="cuenta-menu__item" href="#/perfil" onClick={ir}>
                 <UserRound size={16} aria-hidden="true" /> Mi perfil
               </a>
+              {generales}
               {dueno ? (
                 <>
                   <a role="menuitem" className="cuenta-menu__item" href="#/usuarios" onClick={ir}>
@@ -149,6 +163,7 @@ export function MenuCuenta() {
               <a role="menuitem" className="cuenta-menu__item" href="#/perfil" onClick={ir}>
                 <UserRound size={16} aria-hidden="true" /> Mi perfil
               </a>
+              {generales}
             </>
           )}
         </div>

@@ -1,12 +1,12 @@
 import { useCuenta,tienePermiso,seccionesDePantalla } from '../datos/cuenta.js';
 import { useEffect, useState } from 'react';
-import { Building2, MessagesSquare, CirclePause, Clapperboard, House, LayoutTemplate, MessageCircle, Package, Rocket, Scissors, GraduationCap, Images, LayoutGrid, Library, Palette, Wallet, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Settings, Users, ShoppingBag, Telescope, FolderOpen } from 'lucide-react';
+import { Building2, CirclePause, Clapperboard, House, LayoutTemplate, MessageCircle, Package, Rocket, Images, LayoutGrid, Library, PanelLeftClose, PanelLeftOpen, Plus, Telescope } from 'lucide-react';
 import { Logo } from '../componentes/Logo.jsx';
 import { Tooltip } from '../componentes/Tooltip.jsx';
 import { VistaPrevia } from '../componentes/VistaPrevia.jsx';
 import { BarraDeProgreso } from '../componentes/BarraDeProgreso.jsx';
 import { PuntoEstado } from '../componentes/Insignia.jsx';
-import { miniatura, pedirNuevo, useDatos, useEstado } from '../datos/api.js';
+import { miniatura, useEstado } from '../datos/api.js';
 import { useEnProduccion } from '../datos/produccion.js';
 import { enlace } from '../datos/rutas.js';
 import { dolares, useSaldo, vozLibre } from '../datos/saldo.js';
@@ -14,58 +14,58 @@ import { porcentaje } from '../datos/formato.js';
 import { mayuscula, useAlCambiarConexiones, useMotor } from '../pantallas/ajustes/datos.js';
 import { useMotorImagenes } from '../pantallas/ajustes/ChatGPTImagenes.jsx';
 
-// El menú, en grupos como en IA-VID-AUTOMATIC: "Nuevo anuncio" arriba, en grande; después lo que se hace primero.
+// El menú (fase 3 del rediseño, 2026-12-02, aprobado por el usuario): 11 entradas y el botón «Crear anuncio».
+//   Inicio / Crear: Anuncio de video, Anuncios de imagen, Investigación, Landings, Embudo de WhatsApp /
+//   Tu contenido: Mis anuncios, Productos, Biblioteca / Resultados: Meta Ads (S.E.P), Oficina.
+// Lo que salió sigue a un toque: Estilos y Sketch como pestañas de Anuncio de video; Chat de imágenes, de Anuncios de
+// imagen; Progreso («En marcha»), Editor y Carpetas, de Mis anuncios (marco/PestanasSeccion.jsx); Ajustes, Saldo,
+// Shopify y Aprendizajes en el menú de tu cuenta y las pestañas de Ajustes. Las rutas #/ viejas siguen abriendo.
+const CREAR_ANUNCIO = { id: 'crear', texto: 'Crear anuncio', icono: Plus, href: enlace.nuevo(), especial: true };
 const GRUPOS = [
   {
     titulo: null,
-    items: [
-      { id: 'nuevo', texto: 'Nuevo anuncio', icono: Plus, href: enlace.nuevo(), especial: true },
-      { id: 'inicio', texto: 'Inicio', icono: House, href: enlace.inicio() },
-      // (2026-11-19q) tus agentes: el trabajo de la app, con nombre y personaje
-      { id: 'oficina', texto: 'Oficina virtual', icono: Building2, href: enlace.oficina() },
-    ],
+    items: [{ id: 'inicio', texto: 'Inicio', icono: House, href: enlace.inicio() }],
   },
   {
     titulo: 'Crear',
     items: [
-      // (Inspiración, oculta a pedido del usuario el 2026-11-18: la pantalla sigue en #/inspiracion)
+      { id: 'video', texto: 'Anuncio de video', icono: Clapperboard, href: enlace.nuevo() },
       { id: 'imagenes', texto: 'Anuncios de imagen', icono: Images, href: enlace.imagenes() },
-      // (2026-11-27a) conversas con tu IA y crea imágenes con todo lo que sabe de cómo las quieres
-      { id: 'chat-imagenes', texto: 'Chat de imágenes', icono: MessagesSquare, href: enlace.chatImagenes() },
-      { id: 'investigacion', texto: 'Investigación de mercado', icono: Telescope, href: enlace.investigacion() },
-      { id: 'estilos', texto: 'Estilos', icono: Palette, href: enlace.estilos() },
-      // (Cambiar el producto vive en Estilos, como un especial: 2026-11-18z)
-      { id: 'whatsapp', texto: 'Embudo', icono: MessageCircle, href: enlace.embudoWhatsapp() },
+      { id: 'investigacion', texto: 'Investigación', icono: Telescope, href: enlace.investigacion() },
       { id: 'landings', texto: 'Landings', icono: LayoutTemplate, href: enlace.landings() },
-      { id: 'sep', texto: 'S.E.P', icono: Rocket, href: enlace.sep() },
+      { id: 'whatsapp', texto: 'Embudo de WhatsApp', icono: MessageCircle, href: enlace.embudoWhatsapp() },
     ],
   },
   {
     titulo: 'Tu contenido',
     items: [
+      { id: 'anuncios', texto: 'Mis anuncios', icono: LayoutGrid, href: enlace.anuncios() },
       { id: 'productos', texto: 'Productos', icono: Package, href: enlace.productos() },
-      { id: 'anuncios', texto: 'Anuncios', icono: Clapperboard, href: enlace.anuncios() },
-      { id: 'editor', texto: 'Editor', icono: Scissors, href: enlace.editorVideos() },
       { id: 'biblioteca', texto: 'Biblioteca', icono: Library, href: enlace.biblioteca() },
-      { id: 'carpetas', texto: 'Carpetas', icono: FolderOpen, href: enlace.carpetas() },
-      { id: 'shopify', texto: 'Shopify', icono: ShoppingBag, href: enlace.shopify() },
     ],
   },
   {
-    titulo: 'Seguimiento',
+    titulo: 'Resultados',
     items: [
-      { id: 'tablero', texto: 'Progreso', icono: LayoutGrid, href: enlace.tablero() },
-      { id: 'saldo', texto: 'Saldo y costos', icono: Wallet, href: enlace.saldo() },
-    ],
-  },
-  {
-    titulo: 'Ajustes',
-    items: [
-      { id: 'aprendizajes', texto: 'Aprendizajes', icono: GraduationCap, href: enlace.aprendizajes() },
-      { id: 'ajustes', texto: 'Ajustes', icono: Settings, href: enlace.ajustes() },
+      { id: 'sep', texto: 'Meta Ads (S.E.P)', icono: Rocket, href: enlace.sep() },
+      // (2026-11-19q) tus agentes: el trabajo de la app, con nombre y personaje
+      { id: 'oficina', texto: 'Oficina', icono: Building2, href: enlace.oficina() },
     ],
   },
 ];
+
+// Qué entrada se ilumina para cada pantalla (el «menu» de cada ruta en App.jsx): lo que salió del menú enciende la
+// entrada donde vive ahora. Ajustes, Saldo, Shopify, Aprendizajes, Usuarios y Perfil viven en tu cuenta: ninguna.
+const ILUMINA = {
+  nuevo: 'video',
+  estilos: 'video',
+  'chat-imagenes': 'imagenes',
+  inspiracion: 'imagenes',
+  tablero: 'anuncios',
+  editor: 'anuncios',
+  carpetas: 'anuncios',
+};
+export const entradaDelMenu = (menu) => ILUMINA[menu] || menu;
 
 const ETAPAS = { guion: 'Guion listo', voz: 'Voz', imagenes: 'Imágenes', videos: 'Videos', revision: 'Revisión', montaje: 'Montaje' };
 
@@ -158,7 +158,7 @@ function ItemMenu({ item, activo, plegado, extra }) {
 function MedioCaminoMini({ lista, plegado }) {
   const texto = `${lista.length} ${lista.length === 1 ? 'quedó' : 'quedaron'} a medio camino`;
   const fila = (
-    <a href={enlace.tablero()} className="medio-mini" aria-label={`${texto}: no se están produciendo. Ver en Mis anuncios`}>
+    <a href={enlace.enMarcha()} className="medio-mini" aria-label={`${texto}: no se están produciendo. Ver en Mis anuncios`}>
       <span className="medio-mini__fotos" aria-hidden="true">
         {lista.slice(0, 3).map((a) => (
           <span key={a.slug} className="medio-mini__foto">
@@ -203,32 +203,6 @@ function Conexion({ ok, nombre, para, falta = 'Falta', plegado }) {
   );
 }
 
-/** (2026-11-25a) La cuenta, en la app en un servidor con ingreso (lib/acceso.js): { activo, correo, nombre, rol }. */
-function BloqueCuenta({ cuenta, plegado, activo }) {
-  // (2026-11-28d) el administrador ve cuántas cuentas esperan su aprobación
-  const { datos: lista } = useDatos(`usuarios-lista-${cuenta.rol === 'owner' ? 1 : 0}`, () => (cuenta.rol === 'owner' ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 60000 });
-  const pendientes = (lista?.usuarios || []).filter((u) => u.rol === 'pendiente').length;
-  const salir = async () => {
-    try {
-      await fetch('/api/acceso/salir', { method: 'POST', headers: { Accept: 'application/json' } });
-    } finally {
-      location.href = '/entrar';
-    }
-  };
-  return (
-    <div className="nav__grupo">
-      {!plegado ? <span className="nav__grupo-titulo">Tu cuenta</span> : null}
-      {cuenta.rol === 'owner' ? <ItemMenu item={{ id: 'usuarios', texto: 'Usuarios', icono: Users, href: '#/usuarios' }} activo={activo === 'usuarios'} plegado={plegado} extra={pendientes ? <span className="nav__cuenta" title={`${pendientes} ${pendientes === 1 ? 'cuenta espera' : 'cuentas esperan'} tu aprobación`}>{pendientes}</span> : null} /> : null}
-      <button type="button" className="nav__item" onClick={salir} title={cuenta.correo || ''} style={{ background: 'none', border: 0, width: '100%', textAlign: 'left', font: 'inherit', color: 'inherit', cursor: 'pointer' }}>
-        <span className="nav__icono" aria-hidden="true">
-          <LogOut size={18} strokeWidth={2} />
-        </span>
-        <span className="nav__texto">Salir{cuenta.nombre ? ` (${cuenta.nombre})` : ''}</span>
-      </button>
-    </div>
-  );
-}
-
 export function MenuLateral({ activo, plegado, onPlegar }) {
   const cuenta = useCuenta();
   // lo mismo que cuentan la barra de arriba y el tablero (src/datos/produccion.js). Mientras algo se produce se
@@ -260,7 +234,6 @@ export function MenuLateral({ activo, plegado, onPlegar }) {
   const claveVoz = estado ? Boolean(estado.claves?.elevenlabs) : null;
   // Claude: instalado y con la sesion iniciada. Si la sesion no se pudo comprobar, no se marca como falta.
   const claudeOk = motor.revisando ? null : motor.listo;
-  const falta = estado && (!claveKie || !claveVoz || claudeOk === false);
 
   return (
     <aside className={`menu${plegado ? ' menu--plegado' : ''}`} aria-label="Menú principal">
@@ -282,6 +255,11 @@ export function MenuLateral({ activo, plegado, onPlegar }) {
       </div>
 
       <nav className="nav">
+        {tienePermiso(cuenta, ...seccionesDePantalla(CREAR_ANUNCIO.href)) ? (
+          <div className="nav__grupo nav__grupo--crear">
+            <ItemMenu item={CREAR_ANUNCIO} activo={false} plegado={plegado} />
+          </div>
+        ) : null}
         {GRUPOS.map(g=>({...g,items:g.items.filter(i=>tienePermiso(cuenta,...seccionesDePantalla(i.href)))})).filter(g=>g.items.length).map((g) => (
           <div key={g.titulo || 'arriba'} className="nav__grupo">
             {g.titulo && !plegado ? <span className="nav__grupo-titulo">{g.titulo}</span> : null}
@@ -289,20 +267,18 @@ export function MenuLateral({ activo, plegado, onPlegar }) {
               <ItemMenu
                 key={item.id}
                 item={item}
-                activo={activo === item.id}
+                activo={entradaDelMenu(activo) === item.id}
                 plegado={plegado}
                 extra={
                   item.id === 'anuncios' && totalAnuncios !== null ? (
                     <span className="nav__contador t-num">{totalAnuncios}</span>
-                  ) : item.id === 'ajustes' && falta ? (
-                    <PuntoEstado tono="error" etiqueta="Falta configurar algo" />
                   ) : null
                 }
               />
             ))}
           </div>
         ))}
-        {cuenta?.activo ? <BloqueCuenta cuenta={cuenta} plegado={plegado} activo={activo} /> : null}
+        {/* (fase 3) tu cuenta (Usuarios, Ajustes, Saldo, Cerrar sesión) vive en la barra de arriba: MenuCuenta.jsx */}
       </nav>
 
       {necesitan.length ? (

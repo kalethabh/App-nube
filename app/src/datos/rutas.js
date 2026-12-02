@@ -71,7 +71,10 @@ export const rutas = {
   shopifyCarpeta: (id) => `/shopify/${encodeURIComponent(id)}`,
   carpetas: () => '/carpetas',
   carpeta: (id) => `/carpetas/${s(id)}`,
-  tablero: () => '/tablero',
+  // (2026-12-02, fase 3) «Progreso» salió del menú: #/tablero lleva a Mis anuncios y su pantalla vive como la
+  // pestaña «En marcha» de Mis anuncios
+  tablero: () => '/anuncios',
+  enMarcha: () => '/anuncios/en-marcha',
   nuevo: (consulta) => `/nuevo${consulta ? `?${new URLSearchParams(consulta)}` : ''}`,
   anuncio: (slug) => `/anuncio/${s(slug)}`,
   produccion: (slug) => `/anuncio/${s(slug)}/produccion`,

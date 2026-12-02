@@ -114,8 +114,14 @@ node diseno/herramientas/capturar-pantallas.cjs <carpeta> [rutas…]  # capturas
 
 Las dos pruebas de Playwright buscan el paquete `playwright`; con solo `playwright-core` se puede pasar un puente por `NODE_PATH`.
 
+## El marco (fase 3)
+
+- **Menú**: 11 entradas y el botón «Crear anuncio». Inicio / Crear: Anuncio de video, Anuncios de imagen, Investigación, Landings, Embudo de WhatsApp / Tu contenido: Mis anuncios, Productos, Biblioteca / Resultados: Meta Ads (S.E.P), Oficina. Una pantalla nueva no suma una entrada: va como pestaña de su sección (`app/src/marco/PestanasSeccion.jsx`) o en el menú de la cuenta.
+- **Pestañas de sección**: Anuncio de video, Anuncios de imagen, Mis anuncios y Ajustes. Salen en las pantallas de primer nivel, no en las de detalle.
+- **Barra de arriba**: un solo foco, la píldora «en vivo» de producción (y lo que te necesita, en la misma). Todo lo demás de la barra va en gris y quieto. Valentina vive en la barra; nada flota tapando la pantalla.
+- **Rutas viejas**: nunca se rompen. Si una pantalla cambia de lugar, su ruta vieja redirige (`redirigir` en `RUTAS` de `App.jsx`).
+
 ## Lo que viene
 
-- **Fase 3**: el marco, es decir menú (el propuesto en las maquetas aún no está aprobado), barra superior, transiciones y avisos.
 - **Fase 4**: las pantallas por grupos (Crear → Tu contenido → Seguimiento y Ajustes → Oficina). Se quitan los ~440 colores escritos a mano y se revisan los `50 %` que no son ni avatares ni puntos.
 - **Fase 5**: pulido.

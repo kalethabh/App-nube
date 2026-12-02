@@ -824,3 +824,124 @@
 .cuenta-menu__apagado span { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); }
 @media (max-width: 720px) { .cuenta-menu__texto { display: none; } .cuenta-menu__boton { padding: 0 4px; } .cuenta-menu__boton--apagado { padding: 0 10px; } }
 .cuenta-menu__quien .cuenta-menu__inicial--grande { font-size: 20px; color: var(--texto-sobre-acento); overflow-wrap: normal; }
+
+/* ---------------------------------------------------------------- fase 3 (2026-12-02): la barra con un solo foco */
+/* La única píldora con color: el punto «en vivo» de producción (lima que late) y, si algo te necesita, su parte en rojo.
+   Todo lo demás de la barra (salud, coordinadora, tema, actualizar, cuenta) va en silencio, del mismo gris. */
+.barra__vivo {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  border-radius: var(--r-2);
+  font-size: var(--t-chico);
+  font-weight: var(--peso-medio);
+  color: var(--texto-1);
+  background: var(--superficie-2);
+  box-shadow: inset 0 0 0 1px var(--acento-borde);
+  overflow: hidden;
+  animation: barra-vivo-entra var(--dur-medio) var(--curva-salida) backwards;
+  transition: box-shadow var(--dur-rapido) var(--curva-suave), background var(--dur-rapido) var(--curva-suave);
+}
+.barra__vivo:hover {
+  background: var(--superficie-3);
+  box-shadow: inset 0 0 0 1px var(--acento);
+}
+.barra__vivo:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+.barra__vivo--necesita {
+  box-shadow: inset 0 0 0 1px var(--error-borde);
+}
+.barra__vivo--necesita:hover {
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+.barra__vivo-parte {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.barra__vivo-parte + .barra__vivo-parte {
+  border-left: 1px solid var(--borde-2);
+}
+.barra__vivo-parte--necesita {
+  background: var(--error-suave);
+}
+.barra__vivo .punto {
+  width: 7px;
+  height: 7px;
+}
+@keyframes barra-vivo-entra {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+.barra__silencio {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+/* la salud de las plataformas: solo el punto mientras todo anda; con el texto cuando algo falla */
+.barra__silencio .salud__boton {
+  background: transparent;
+  box-shadow: none;
+}
+.barra__silencio .salud__boton:hover,
+.barra__silencio .salud__boton[aria-expanded='true'] {
+  background: rgba(var(--tinte-rgb), 0.06);
+}
+.barra__silencio .salud__boton--ok .salud__texto,
+.barra__silencio .salud__boton--neutro .salud__texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* el aviso de «hay una versión nueva» es un punto quieto: lo único que late en la barra es «en vivo» */
+.barra__silencio .barra__actualizar-punto {
+  animation: none;
+  box-shadow: 0 0 0 2px var(--fondo-1);
+}
+@media (max-width: 720px) {
+  .barra__vivo-texto {
+    display: none;
+  }
+  .barra__vivo-parte {
+    padding: 0 10px;
+  }
+}
+
+/* ---------------------------------------------------------------- pestañas de cada sección (PestanasSeccion.jsx) */
+.subsecciones {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin: 0 auto;
+  padding: var(--e-4) var(--gutter) 0;
+}
+.subsecciones + .pagina {
+  padding-top: var(--e-6);
+}
+/* tu cuenta en la barra: la inicial en gris (el lima de la barra es solo para «en vivo»); grande y en lima dentro de la caja */
+.barra__silencio .cuenta-menu__boton .cuenta-menu__inicial {
+  color: var(--texto-1);
+  background: var(--superficie-3);
+  box-shadow: inset 0 0 0 1px var(--borde-2);
+}
+.barra__silencio .cuenta-menu__boton--apagado {
+  background: var(--superficie-2);
+  box-shadow: inset 0 0 0 1px var(--borde-2);
+}
+.barra__silencio .cuenta-menu__boton--apagado svg {
+  color: var(--texto-2);
+}
+.barra__silencio .cuenta-menu__boton:hover,
+.barra__silencio .cuenta-menu__boton[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1px var(--borde-3);
+}
+.barra__vivo-parte .t-num + .barra__vivo-texto {
+  margin-left: -4px;
+}
