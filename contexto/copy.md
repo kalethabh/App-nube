@@ -54,7 +54,8 @@ Pedido del usuario: los títulos y textos de las landings, del embudo de WhatsAp
 ## Pendientes para conectar (cada dueño en su rama)
 
 1. `imagenes` (E-siguiente, contrato de intención): `lib/imagen-ads/titulos.js` debe pedir los títulos con `escribirCopy({ destino: 'imagen' })` y usar `instruccion_visual.texto` en el prompt de la imagen; `probar-titulos-imagen.mjs` usa hoy textos de muestra genéricos («Cuida tu rutina») que el detector rechaza.
-2. `ventas`: `lib/embudo/textos.js` (hoy copia literal los títulos de la investigación) y la tarea de landings deben pasar por `revisarOpcion` o pedirle al cerebro las secciones (`destino: 'landing'`, `seccion`).
+2. `ventas`: landings y embudo deben pedir su copy al agente de la plataforma, `escribirPaquete({ entrada, lote })` de `lib/copy/paquete.js`, con la investigación del producto (y `promesa_anuncio` / `angulo_campana` si existen), mostrar la `**negrita**` y las marcas «[falta dato: …]». Hoy ninguna pantalla lo usa: `lib/embudo/textos.js` copia literal los títulos de la investigación.
+   Límites conocidos (qa): el detector no rechaza un «usted» en WhatsApp ni paráfrasis de la lista «evitar»; un tiempo marcado como hipótesis cuenta como dato.
 3. `video-creativo`: los ganchos de `lib/ganchos.js` con `destino: 'gancho'`.
 4. `investigacion`: cambiar la opción 1 de dolor de la skill a afirmación.
 5. Al conectar: registrar «TAREA: copy» en el reconocedor del Codex falso (`app/herramientas/codex/unidad-falso.mjs`; ese chequeo ya fallaba antes por 4 tareas de investigación).
