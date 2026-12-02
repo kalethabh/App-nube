@@ -13,7 +13,7 @@ import { RAIZ } from '../rutas.js';
 import { textoClaude, prohibidasComunes } from '../claude.js';
 import { segmentoValido } from '../archivos.js';
 import { modoPrueba } from '../procesos.js';
-import { LIMITES, bloqueOferta, llevaOferta, normalizarEntrada, frasesParaResena } from './contrato.js';
+import { LIMITES, bloqueOferta, llevaOferta, normalizarEntrada, frasesParaResena, conFaltaDato } from './contrato.js';
 import { revisarSalida } from './detector.js';
 
 export * from './contrato.js';
@@ -45,7 +45,7 @@ const REGLAS_DESTINO = {
 export function textoTarea(entrada, carpeta) {
   const lim = LIMITES[entrada.destino];
   const oferta = llevaOferta(entrada)
-    ? `9. **Oferta fija:** en \`bloque_oferta\` escribe exactamente «${bloqueOferta(entrada.oferta)}» (con el precio real). Va resaltado sin exagerar; no inventes descuentos, unidades de regalo ni urgencias que no estén en la oferta.`
+    ? `9. **Oferta fija:** en \`bloque_oferta\` escribe exactamente «${bloqueOferta(entrada.oferta, { conFaltaDato: conFaltaDato(entrada) })}» (con el precio real; si no hay precio, la marca de falta dato). Va resaltado sin exagerar; no inventes descuentos, unidades de regalo ni urgencias que no estén en la oferta.`
     : '9. Este destino no lleva el bloque de oferta: `bloque_oferta` es null.';
   return textoClaude('tarea-copy', {
     carpeta,
@@ -101,6 +101,9 @@ export function simularCopy(entrada) {
     } else if (destino === 'resena') {
       titulo = h.texto;
       subtitulo = `Comentario real · ${recortar(h.fuente, 6)}`;
+    } else if (destino === 'imagen_landing') {
+      titulo = recortar(`${cap(resultado)} ${sufijo}`.trim(), LIMITES.imagen_landing.titulo.palabras);
+      subtitulo = recortar(`${cap(enTiempo)} para ${deseo}`, LIMITES.imagen_landing.subtitulo.palabras);
     } else {
       const lim = LIMITES[destino];
       titulo = recortar(`${cap(resultado)} ${enTiempo} ${sufijo}`.trim(), lim.titulo.palabras);
@@ -124,7 +127,7 @@ export function simularCopy(entrada) {
       },
     };
   });
-  return { destino, mecanismo: p.mecanismo || `(simulado) ${resultado}`, bloque_oferta: llevaOferta(entrada) ? bloqueOferta(entrada.oferta) : null, opciones };
+  return { destino, mecanismo: p.mecanismo || `(simulado) ${resultado}`, bloque_oferta: llevaOferta(entrada) ? bloqueOferta(entrada.oferta, { conFaltaDato: conFaltaDato(entrada) }) : null, opciones };
 }
 
 // ---------------------------------------------------------------- correr la tarea

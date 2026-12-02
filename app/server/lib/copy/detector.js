@@ -25,9 +25,12 @@
 //   revisarOpcion(opcion, entrada)  → [{ regla, mensaje }]
 //   revisarSalida(salida, entrada)  → { ok, errores: ['C2 · generico: …'], avisos: [] }
 import { cargarEsquema, validarEsquema } from '../claude.js';
-import { ANGULOS, LIMITES, bloqueOferta, llevaOferta, frasesParaResena } from './contrato.js';
+import { ANGULOS, LIMITES, bloqueOferta, llevaOferta, frasesParaResena, FALTA_DATO, conFaltaDato } from './contrato.js';
 
-export const TIEMPO = /\b(\d+\s*(d[ií]as?|semanas?|meses|mes|horas?)|(un|una|dos|tres|cuatro)\s+(d[ií]as?|semanas?|mes(es)?)|semana\s*\d+|d[ií]a\s*\d+|mes\s*\d+|en solo|24 horas|desde la (primera|segunda) semana)\b/i;
+export const TIEMPO = /\b(\d+\s*(d[ií]as?|semanas?|meses|mes|horas?)|(un|una|dos|tres|cuatro)\s+(d[ií]as?|semanas?|mes(es)?)|semanas?\s*\d+|d[ií]as?\s*\d+|mes(es)?\s*\d+|en solo|24 horas|desde la (primera|segunda) semana|(los |las )?primer(os|as|a|o)? (d[ií]as|semanas?|mes))\b/i;
+/** Dice el tiempo, o marca que falta el dato del tiempo. */
+const tieneTiempo = (s) => TIEMPO.test(s) || /\[falta dato: tiempo/i.test(s);
+const sinFaltaDato = (s) => String(s || '').replace(new RegExp(FALTA_DATO.source, 'gi'), ' ');
 const PROMESA = [
   [/\bcura(r|n|s)?\b|\bsana(r)? (para siempre|del todo)/i, 'promete curar'],
   [/para siempre|definitivamente|de por vida/i, 'promete un resultado para siempre'],
@@ -104,7 +107,9 @@ export function revisarOpcion(op, entrada) {
 
   // respaldo en la investigación
   const ids = Array.isArray(op?.respaldo?.hallazgos) ? op.respaldo.hallazgos : [];
-  const todos = new Map((entrada.investigacion?.hallazgos || []).map((h) => [h.id, h]));
+  // los tiempos de transformación del bloque «para el copy» (T1, T2…) también se pueden citar
+  const tiempos = (entrada.tiempos || []).filter((t) => t.id).map((t) => ({ id: t.id, tipo: 'tiempo', texto: `${t.resultado} ${t.tiempo}`, estado: t.estado }));
+  const todos = new Map([...(entrada.investigacion?.hallazgos || []), ...tiempos].map((h) => [h.id, h]));
   const citados = ids.map((id) => todos.get(id)).filter(Boolean);
   const inventados = ids.filter((id) => !todos.has(id));
   if (!ids.length) e.push({ regla: 'respaldo', mensaje: 'no dice qué hallazgo de la investigación lo sostiene' });
@@ -120,8 +125,8 @@ export function revisarOpcion(op, entrada) {
   if (lim) e.push(...largo('título', titulo, lim.titulo), ...(subtitulo || lim.subtitulo.min ? largo('subtítulo', subtitulo, lim.subtitulo) : []));
 
   // tiempo de transformación
-  if (destino === 'imagen' && !TIEMPO.test(subtitulo)) e.push({ regla: 'tiempo', mensaje: `el subtítulo «${subtitulo}» no dice el tiempo de transformación (deseo principal + tiempo + deseo central)` });
-  if (destino === 'landing' && !TIEMPO.test(promesa)) e.push({ regla: 'tiempo', mensaje: `«${titulo}» + «${subtitulo}» no dice el tiempo: en la landing va beneficio principal + tiempo de transformación + deseo central` });
+  if (destino === 'imagen' && !tieneTiempo(subtitulo)) e.push({ regla: 'tiempo', mensaje: `el subtítulo «${subtitulo}» no dice el tiempo de transformación (deseo principal + tiempo + deseo central)` });
+  if (destino === 'landing' && !tieneTiempo(promesa)) e.push({ regla: 'tiempo', mensaje: `«${titulo}» + «${subtitulo}» no dice el tiempo: en la landing va beneficio principal + tiempo de transformación + deseo central` });
   if (['imagen', 'landing'].includes(destino) && !String(op?.tiempo || '').trim()) e.push({ regla: 'tiempo', mensaje: 'falta el campo «tiempo»' });
 
   // promesas que Meta o la ley rechazan
@@ -133,6 +138,10 @@ export function revisarOpcion(op, entrada) {
     const cifra = normal(c).replace(/^[-+]/, '').replace(/\s+/g, '');
     if (!new RegExp(`(^|[^0-9.,])${cifra.replace(/[.*+?^${}()|[\]\\%]/g, '\\$&')}`).test(datos)) e.push({ regla: 'promesa', mensaje: `la cifra «${c.trim()}» no sale de la investigación: sin dato, promesa suave («desde la semana 3 muchas notan…»)` });
   }
+  // falta dato: lo que la investigación no trae no se inventa
+  const faltanDatos = entrada.faltan_datos || [];
+  if (faltanDatos.includes('tiempo') && TIEMPO.test(sinFaltaDato(promesa))) e.push({ regla: 'inventado', mensaje: `la investigación no trae el tiempo de transformación: escribe «[falta dato: tiempo]» en vez de «${sinFaltaDato(promesa).match(TIEMPO)[0]}»` });
+  if (faltanDatos.includes('precio') && /\$\s?\d/.test(todo)) e.push({ regla: 'inventado', mensaje: 'no hay precio en la oferta: escribe «[falta dato: precio]»' });
   const conGarantia = /garant/i.test(`${entrada.oferta?.garantia || ''} ${(entrada.oferta?.sellos || []).join(' ')}`);
   if (!conGarantia && /garantiz|100\s?%/i.test(todo)) e.push({ regla: 'promesa', mensaje: '«garantizado» o «100 %» solo con una garantía real en la oferta' });
 
@@ -156,7 +165,7 @@ export function revisarOpcion(op, entrada) {
   }
   if (destino === 'imagen_landing') {
     // 2. imagen de landing: beneficio principal + tiempo de transformación + deseo central del avatar
-    if (!TIEMPO.test(promesa)) e.push({ regla: 'tiempo', mensaje: `«${titulo}» + «${subtitulo}» no dice el tiempo de transformación` });
+    if (!tieneTiempo(promesa)) e.push({ regla: 'tiempo', mensaje: `«${titulo}» + «${subtitulo}» no dice el tiempo de transformación (o «[falta dato: tiempo]»)` });
     const central = entrada.deseo_central || (entrada.investigacion?.hallazgos || []).filter((h) => h.tipo === 'deseo').map((h) => h.texto).join(' ');
     if (central && !comparten(raices(`${promesa} ${deseo}`), raices(central))) e.push({ regla: 'deseo_central', mensaje: `no trabaja el deseo central del avatar («${central.slice(0, 90)}»)` });
   }
@@ -192,7 +201,7 @@ export function revisarSalida(salida, entrada) {
   if (salida.destino !== entrada.destino) errores.push(`destino: tiene que ser «${entrada.destino}»`);
   if (ops.length < entrada.cantidad) errores.push(`opciones: pidieron ${entrada.cantidad} y hay ${ops.length}`);
   if (llevaOferta(entrada)) {
-    const esperado = bloqueOferta(entrada.oferta);
+    const esperado = bloqueOferta(entrada.oferta, { conFaltaDato: conFaltaDato(entrada) });
     if (String(salida.bloque_oferta || '').trim() !== esperado) errores.push(`bloque_oferta: tiene que decir exactamente «${esperado}»`);
   }
   const ids = new Set(), titulos = new Set();

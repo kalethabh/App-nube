@@ -111,7 +111,7 @@ export function extrasParaCopy(inv) {
   return {
     avatar: a ? { nombre: txt(a.nombre), apodo: txt(a.apodo), edad: txt(a.edad), ocupacion: txt(a.ocupacion), momento: txt(a.momento) } : null,
     deseo_central: txt(inv.deseo_central?.texto ?? inv.deseo_central) || null,
-    tiempos: lista(inv.tiempos).map((t) => ({ resultado: txt(t.resultado), tiempo: txt(t.tiempo), origen: txt(t.origen), estado: t.estado === 'respaldado' ? 'respaldado' : 'hipotesis' })).filter((t) => t.tiempo),
+    tiempos: lista(inv.tiempos).map((t) => ({ id: /^T\d{1,3}$/.test(txt(t.id)) ? txt(t.id) : undefined, resultado: txt(t.resultado), tiempo: txt(t.tiempo), origen: txt(t.origen), estado: t.estado === 'respaldado' ? 'respaldado' : 'hipotesis' })).filter((t) => t.tiempo),
     jerga: lista(inv.jerga).map((j) => ({ dice: txt(j.dice), significa: txt(j.significa) })).filter((j) => j.dice),
     evitar: lista(inv.evitar).map((x) => ({ no_decir: txt(x.no_decir), decir: txt(x.decir) })).filter((x) => x.no_decir),
   };
@@ -130,11 +130,21 @@ export function formatoPrecio(p) {
 }
 
 /** El bloque de oferta fijo del usuario: «Tratamiento completo x3 $[precio]». '' si no hay precio real. */
-export function bloqueOferta(oferta) {
+export function bloqueOferta(oferta, { conFaltaDato = false } = {}) {
   const precio = formatoPrecio(oferta?.precio);
   const unidades = Number(oferta?.unidades) || 3;
-  return precio ? `Tratamiento completo x${unidades} ${precio}` : '';
+  if (!precio) return conFaltaDato ? `Tratamiento completo x${unidades} ${faltaDato('precio')}` : '';
+  return `Tratamiento completo x${unidades} ${precio}`;
 }
+
+/**
+ * «Falta dato» (regla 1 del agente, 2026-12-02): en landing, imágenes de landing, reseñas y WhatsApp, lo que la
+ * investigación no trae (el tiempo, el precio) no se inventa ni bloquea: se escribe la marca «[falta dato: …]».
+ * La pauta de Meta (imagen) sigue bloqueándose sin precio, porque esa imagen sale publicada tal cual.
+ */
+export const faltaDato = (que) => `[falta dato: ${que}]`;
+export const FALTA_DATO = /\[falta dato: [^\]]+\]/i;
+export const conFaltaDato = (e) => ['landing', 'imagen_landing', 'embudo', 'resena'].includes(e?.destino);
 
 /** Qué destinos y secciones llevan el bloque de oferta. */
 export const llevaOferta = (e) => e.destino === 'imagen' || (e.destino === 'landing' && ['hero', 'oferta'].includes(e.seccion));
@@ -168,7 +178,11 @@ export function normalizarEntrada(crudo = {}) {
   if (!destino) faltan.push(`destino (uno de: ${DESTINOS.join(', ')})`);
   if (!entrada.producto.nombre) faltan.push('el nombre del producto');
   if (!entrada.investigacion.hallazgos.length) faltan.push('la investigación del producto (dolores, deseos y frases del cliente)');
-  if (destino && llevaOferta(entrada) && !entrada.oferta.precio) faltan.push('el precio real del tratamiento x3');
+  // lo que falta y se marca «[falta dato: …]» en vez de bloquear
+  entrada.faltan_datos = [];
+  if (!entrada.oferta.precio) entrada.faltan_datos.push('precio');
+  if (!entrada.producto.tiempo && !entrada.tiempos.length) entrada.faltan_datos.push('tiempo');
+  if (destino && llevaOferta(entrada) && !entrada.oferta.precio && !conFaltaDato(entrada)) faltan.push('el precio real del tratamiento x3');
   if (['landing', 'embudo'].includes(destino) && !entrada.seccion) faltan.push('la sección de la landing o el paso del embudo');
   if (destino === 'imagen' && !entrada.investigacion.hallazgos.some((h) => h.tipo === 'dolor')) faltan.push('los puntos de dolor de la investigación (cada título de pauta nace de uno)');
   if (destino === 'imagen_landing' && !entrada.deseo_central && !entrada.investigacion.hallazgos.some((h) => h.tipo === 'deseo')) faltan.push('el deseo central del avatar');

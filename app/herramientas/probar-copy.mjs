@@ -18,8 +18,10 @@ const tabla = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-tabl
 const entradaDe = (destino, extra = {}) => normalizarEntrada({ ...ejemplo, destino, cantidad: 5, ...extra }).entrada;
 const reglas = (op, e) => revisarOpcion(op, e).map((x) => x.regla);
 const buena = tabla.imagen[0].despues;
-const aguaje = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-aguaje.json'), 'utf8'));
-const tablaAguaje = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-tabla-aguaje.json'), 'utf8'));
+const paquete = await import('../server/lib/copy/paquete.js');
+// Una investigación SIN tiempo, SIN precio y SIN frases reales: el agente marca «falta dato», no inventa.
+const sinDatos = { ...ejemplo, deseo_central: undefined, producto: { ...ejemplo.producto, tiempo: '' }, oferta: { ...ejemplo.oferta, precio: '' },
+  investigacion: { hallazgos: ejemplo.investigacion.hallazgos.map((h) => (h.tipo === 'frase' ? { ...h, estado: 'hipotesis', fuente: '' } : h)) } };
 // Lo que salía antes de imagen-ads en modo prueba y en sus pruebas: genérico.
 const HOY_GENERICOS = ['Una forma de cuidar tu rutina: 1', 'Una forma de cuidar tu rutina: 2', 'Tu rutina más sencilla', 'Cuida tu rutina', 'Conoce el producto'];
 
@@ -166,6 +168,11 @@ test('contrato: lee directo el bloque «para el copy» de AG-investigacion', () 
   assert.equal(entrada.tiempos[0].tiempo, '4 semanas');
   assert.equal(entrada.evitar[0].no_decir, 'nalgas');
   assert.deepEqual(revisarOpcion(buena, entrada), []);
+  // los tiempos del bloque (T1…) se pueden citar como respaldo
+  assert.deepEqual(revisarOpcion({ ...buena, respaldo: { hallazgos: ['D1', 'S1', 'T1'], explicacion: 'T1: 4 semanas' } }, entrada), []);
+  assert.ok(revisarOpcion({ ...buena, respaldo: { hallazgos: ['D1', 'T9'], explicacion: 'x y' } }, entrada).some((x) => x.regla === 'respaldo'));
+  // tiempos como los dice la investigación
+  for (const t of ['las primeras semanas', 'semanas 1 y 2', 'desde la semana 3', 'los primeros días']) assert.match(t, copy.TIEMPO, t);
 });
 
 test('respuestas del usuario: palabras prohibidas, nada de antes/después, cifras con dato y preguntas solo de cierre', () => {
@@ -184,35 +191,66 @@ test('respuestas del usuario: palabras prohibidas, nada de antes/después, cifra
   assert.ok(!reglas({ ...buena, subtitulo: 'Garantía 100 % de devolución para lucir tus jeans con seguridad en 4 semanas' }, conGarantia).includes('promesa'), 'el 100 % de una garantía real');
   assert.ok(!con({ instruccion_visual: { ...buena.instruccion_visual, que_se_ve: buena.instruccion_visual.que_se_ve + ', antes de salir se mira al espejo y después sonríe' } }).includes('visual'), 'una escena con antes y después en la frase no es un antes/después');
   // WhatsApp: pregunta de cierre sí (en el cierre); cualquier otra no
-  const w = tablaAguaje.whatsapp[4].despues;
-  const eA = (seccion) => normalizarEntrada({ ...aguaje, destino: 'embudo', seccion, cantidad: 1 }).entrada;
-  assert.deepEqual(reglas(w, eA('cierre')), []);
-  assert.ok(reglas(w, eA('dolor')).includes('pregunta'), 'fuera del cierre');
-  assert.ok(reglas({ ...w, titulo: '¿Quieres más curvas con tu plan de curvas?' }, eA('cierre')).includes('pregunta'), 'pregunta que no es de cierre');
+  const w = { ...tabla.whatsapp[4].despues, titulo: '¿Para qué ciudad te envío tus gomitas para lucir tus jeans?' };
+  const eW = (seccion) => entradaDe('embudo', { seccion, cantidad: 1 });
+  assert.deepEqual(reglas(w, eW('cierre')), []);
+  assert.ok(reglas(w, eW('dolor')).includes('pregunta'), 'fuera del cierre');
+  assert.ok(reglas({ ...w, titulo: '¿Quieres lucir tus jeans con seguridad?' }, eW('cierre')).includes('pregunta'), 'pregunta que no es de cierre');
   // landing hero: misma promesa del anuncio
-  const h = tablaAguaje.landing[0].despues;
-  const hero = (promesa_anuncio) => normalizarEntrada({ ...aguaje, destino: 'landing', seccion: 'hero', cantidad: 1, promesa_anuncio }).entrada;
-  assert.ok(!reglas(h, hero('MÁS CURVAS SIN QUIRÓFANO')).includes('congruencia'));
+  const h = tabla.landing[0].despues;
+  const hero = (promesa_anuncio) => entradaDe('landing', { seccion: 'hero', cantidad: 1, promesa_anuncio });
+  assert.ok(!reglas(h, hero('LEVANTA TUS GLÚTEOS')).includes('congruencia'));
   assert.ok(reglas(h, hero('DEJA DE COMPARARTE CON LAS DE INSTAGRAM')).includes('congruencia'));
 });
 
-test('tabla Aguaje Complex: 5 pauta, 5 landing y 5 WhatsApp pasan; las reseñas se bloquean (frases parafraseadas)', () => {
-  const E = (destino, extra = {}) => normalizarEntrada({ ...aguaje, destino, cantidad: 1, ...extra }).entrada;
-  for (const [k, destino] of [['imagen', 'imagen'], ['landing', 'landing'], ['whatsapp', 'embudo']]) {
-    assert.equal(tablaAguaje[k].length, 5, k);
-    for (const f of tablaAguaje[k]) {
-      const e = E(destino, { seccion: f.seccion, angulo_campana: tablaAguaje.angulo_campana, promesa_anuncio: tablaAguaje.imagen[2].despues.titulo });
-      assert.deepEqual(revisarOpcion(f.despues, e).map((x) => `${x.regla}: ${x.mensaje}`), [], `${k} «${f.despues.titulo}»`);
-      assert.ok(f.usa && f.regla && f.antes.titulo, `${k}: falta antes, dolor/deseo o regla`);
-    }
-  }
-  // en pauta, cada título sale de un dolor distinto
-  assert.equal(new Set(tablaAguaje.imagen.map((f) => f.despues.respaldo.hallazgos.find((id) => id.startsWith('D')))).size, 5);
-  // los titulares de antes no salían de un dolor ni decían el tiempo
-  assert.ok(tablaAguaje.imagen.every((f) => reglas({ ...f.despues, ...f.antes, subtitulo: '' }, E('imagen')).includes('tiempo')));
-  // sin precio real no hay bloque de oferta: la pauta pide el precio
-  assert.match(normalizarEntrada({ ...aguaje, destino: 'imagen' }).faltan.join(), /precio real/);
-  assert.match(normalizarEntrada({ ...aguaje, destino: 'resena' }).faltan.join(), /frases reales/);
+test('falta dato: sin tiempo ni precio no se inventan, se marcan', () => {
+  const e = normalizarEntrada({ ...sinDatos, destino: 'landing', seccion: 'hero', cantidad: 1 });
+  assert.deepEqual(e.faltan, [], 'la landing no se bloquea por falta de precio');
+  assert.deepEqual(e.entrada.faltan_datos, ['precio', 'tiempo']);
+  const op = { ...tabla.landing[0].despues, titulo: '**Glúteos redondos y firmes** en [falta dato: tiempo]', subtitulo: 'En 4 semanas, para volver a lucir tus jeans con seguridad' };
+  assert.deepEqual(reglas(op, e.entrada).filter((r) => r !== 'deseo_central'), ['inventado'], 'el subtítulo no puede decir «4 semanas»');
+  const bien = { ...op, subtitulo: 'Para volver a lucir tus jeans con seguridad, sin vivir en el gym', tiempo: '[falta dato: tiempo]' };
+  assert.deepEqual(reglas(bien, e.entrada), []);
+  assert.ok(reglas({ ...bien, subtitulo: 'Tu tratamiento por $189.900 para lucir tus jeans con seguridad' }, e.entrada).includes('inventado'), 'precio inventado');
+  const r = revisarSalida({ destino: 'landing', mecanismo: 'proteína', bloque_oferta: 'Tratamiento completo x3 [falta dato: precio]', opciones: [bien] }, e.entrada);
+  assert.equal(r.ok, true, r.errores.join('\n'));
+  // la pauta de Meta sí se bloquea sin precio (la imagen sale publicada tal cual)
+  assert.match(normalizarEntrada({ ...sinDatos, destino: 'imagen' }).faltan.join(), /precio real/);
+});
+
+test('agente de copy: con cualquier investigación entrega landing, imágenes, reseñas y WhatsApp', async (t) => {
+  // con todos los datos
+  const lleno = paquete.simularPaquete(ejemplo);
+  assert.equal(lleno.partes.length, paquete.PARTES.length);
+  assert.deepEqual(lleno.faltan_datos, []);
+  let r = paquete.revisarPaquete(lleno, ejemplo);
+  assert.equal(r.ok, true, r.errores.join('\n'));
+  assert.ok(lleno.partes.find((p) => p.destino === 'resena').opciones.length > 0, 'con frases reales hay reseñas');
+  // sin tiempo, sin precio y sin frases reales
+  const vacio = paquete.simularPaquete(sinDatos);
+  assert.deepEqual(vacio.faltan_datos, ['precio', 'tiempo', paquete.FALTA_FRASES]);
+  r = paquete.revisarPaquete(vacio, sinDatos);
+  assert.equal(r.ok, true, r.errores.join('\n'));
+  const res = vacio.partes.find((p) => p.destino === 'resena');
+  assert.deepEqual(res.opciones, []);
+  assert.match(res.falta_dato, /falta dato: frases reales/);
+  // una reseña inventada no pasa
+  const inventada = { ...vacio, partes: vacio.partes.map((p) => (p.destino === 'resena' ? { ...p, opciones: [buena], falta_dato: undefined } : p)) };
+  assert.equal(paquete.revisarPaquete(inventada, sinDatos).ok, false);
+  // falta una parte
+  assert.equal(paquete.revisarPaquete({ ...lleno, partes: lleno.partes.slice(1) }, ejemplo).ok, false);
+  // la tarea no deja marcas sueltas y nombra las reglas fijas
+  const tarea = paquete.textoTareaPaquete(sinDatos, 'temp/_copy/app/copy-paquete');
+  assert.doesNotMatch(tarea, /\{\{\w+\}\}/);
+  assert.match(tarea, /falta dato: tiempo/);
+  assert.match(tarea, /guia-maestra-landing-joaquin-buelvas\.html/);
+  assert.match(tarea, /«precio», «tiempo», «frases reales de clientes»/);
+  // corre de punta a punta en modo prueba, sin IA
+  const lote = `_probar-copy-paquete-${process.pid}`;
+  t.after(() => fs.rmSync(path.join(RAIZ, 'temp', lote), { recursive: true, force: true }));
+  const corrida = await paquete.escribirPaquete({ entrada: sinDatos, lote });
+  assert.equal(corrida.ok, true, corrida.errores.join('\n'));
+  assert.ok(fs.existsSync(path.join(RAIZ, 'temp', lote, 'app/copy-paquete/salida.json')));
 });
 
 test('tarea: el texto sale sin marcas sueltas y con las reglas del usuario', () => {

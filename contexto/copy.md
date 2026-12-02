@@ -31,8 +31,25 @@ Pedido del usuario: los títulos y textos de las landings, del embudo de WhatsAp
 - **Tabla antes/después** (5 pauta, 5 landing, 5 WhatsApp, con dolor/deseo y regla de cada uno) en `app/herramientas/datos-prueba/copy-tabla.json`, con el producto de ejemplo (no real).
 - **Pruebas:** `ANUNCIOS_MODO_PRUEBA=1 node app/herramientas/probar-copy.mjs` → 14/14. `probar-contrato-intencion.mjs` → 81 bien, 1 mal («La app de prueba arranca»: falta un módulo en este equipo, falla igual en main).
 - **Respuestas del usuario (2026-12-02, 2.ª vuelta):** en el método (sección 5). El detector suma: «elimina», «quema grasa», «adiós a» y «nalga(s)» prohibidas; nunca antes y después en la instrucción visual; cifras (cm, tallas, %) solo si están en la investigación o el producto; en WhatsApp solo preguntas de cierre (ciudad, dirección, unidades) y solo en un paso de cierre (`seccion` con «cierre», «pedido» o «datos»); hero de landing con `promesa_anuncio` → regla `congruencia`. **Entrada nueva opcional `promesa_anuncio`** (para conectar en landings, cuenta A).
-- **Tabla con Aguaje Complex** en `app/herramientas/datos-prueba/copy-tabla-aguaje.json` (y `copy-aguaje.json`, sacado de su investigación real del 2026-11-21). El «antes» de imagen son los titulares del lote real de la app; el de landing y WhatsApp, los títulos de la investigación. Precio del x3: falta (va `$[precio]`). Reseñas: bloqueadas, porque esa investigación tiene solo frases parafraseadas.
 - **Límites:** la guía `mis_archivos/guia-maestra-landing-joaquin-buelvas.html` no está en el repo todavía (los 8 deseos se escribieron con los nombres clásicos, por confirmar). El detector sigue siendo por palabras: «se nota el dolor» = comparte una raíz con el dolor citado.
+
+## El agente de copy de la plataforma (2026-12-02, corrección de rumbo del usuario)
+
+- **Qué es:** el copy no se hace para un producto. Es un agente que sirve para **todos**: entra la investigación de mercado (y la oferta o el precio si vienen) y salen los copies de landing y de WhatsApp con el método del usuario. Se quitó Aguaje de las reglas, los ejemplos y las pruebas.
+- **Código:** `app/server/lib/copy/paquete.js`:
+  - `PARTES`: hero, dolor, beneficios, uso y oferta de la landing con 2 opciones cada una; 3 imágenes de landing; hasta 3 reseñas; 5 mensajes de WhatsApp (bienvenida, dolor, beneficios, oferta y cierre);
+  - `escribirPaquete({ entrada, lote })`: corre la tarea `claude/tarea-copy-paquete.md` y en modo prueba la simula;
+  - `revisarPaquete`: pasa cada parte por el detector;
+  - `simularPaquete` y `faltanDatosDe`.
+  
+  La salida es `{ faltan_datos, partes: [{ destino, seccion, mecanismo, bloque_oferta, opciones, falta_dato? }] }` y queda en `temp/<lote>/app/copy-paquete/`.
+- **«Falta dato»** (`contrato.js`: `faltaDato`, `FALTA_DATO`, `conFaltaDato`): en landing, imagen de landing, reseñas y WhatsApp, lo que no trae la investigación no se inventa ni bloquea; se escribe «[falta dato: tiempo]» o «[falta dato: precio]». El bloque de oferta queda «Tratamiento completo x3 [falta dato: precio]». El detector marca como `inventado`:
+  - un tiempo escrito cuando falta el tiempo;
+  - un «$número» cuando falta el precio.
+  
+  La pauta de Meta (`imagen`) sí se sigue bloqueando sin precio, porque esa imagen sale publicada tal cual.
+- **Pruebas:** `probar-copy.mjs` → 15/15.
+- **Corrida de prueba con 2 investigaciones reales del repo** (VitalDrops y Aguaje Complex, sin IA de pago): salidas en la carpeta del proyecto, `copy/agente/`.
 
 ## Pendientes para conectar (cada dueño en su rama)
 
