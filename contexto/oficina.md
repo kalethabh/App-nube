@@ -7,6 +7,20 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Oficina en torre, paso 1: 3 propuestas sin construir (rama `ag/oficina/torre`)
+
+Kaleth pidió rehacer la Oficina por completo como una torre en corte (un piso por departamento, lobby abajo, personajes
+originales nuevos, ascensor para los encargos, acercarse a un piso con su chat), con marca Corte y bien en oscuro y claro.
+Se conservan hablar con Valentina, encargos, votos, el estado de cada trabajo, «Dale» con huella, el costo antes de gastar
+y la bienvenida de nombres (solo cambia la piel).
+
+- **Hecho:** 3 maquetas HTML (no tocan la app) en `diseno/capturas/oficina-torre/propuestas/` con 18 capturas: 1 maqueta
+  isométrica, 2 corte con personajes redondeados, 3 torre de líneas con personajes planos. Generador
+  `diseno/herramientas/armar-torre.mjs` (+ `torre/*.js`) y `capturar-torre.cjs`. AG-diseno las revisó; se corrigieron los
+  encimados, los emojis del voto, las pantallas cian y el parecido de los personajes con juguetes o juegos conocidos.
+- **Pendiente:** que Kaleth elija una. Paso 2: construirla liviana (sin tarjeta gráfica potente), `probar-oficina` pasando,
+  qa «listo» y capturas antes/después antes de fusionar.
+
 ## 2026-12-02 · El costo del video viene en rango: la oferta usa el máximo (rama `ag/oficina/costo-rango`)
 
 Fallo encontrado al probar el conector: `costoDelAnuncio` devuelve `dolares` como rango `{ min, max }`, no como número. `Number(c.dolares)` daba NaN en `actualDe` (aprobar un video) y en la oferta del guion de `seguimiento()`: la oferta del video se quedaba «calculando» para siempre (o mostraba US$NaN) y no se podía aprobar.
