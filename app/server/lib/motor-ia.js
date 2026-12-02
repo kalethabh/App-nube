@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { leerConfig, guardarConfig } from './config.js';
 import { lanzarSesion as lanzarConClaude, estadoClaude, olvidarEstadoClaude } from './claude.js';
 import { activas, sesionesEnCurso } from './ia/fila.js';
+import { anotarSesion } from './ia/fallas.js';
 
 export { prohibidasComunes, enTerminales, describirHerramienta } from './claude.js';
 export { sesionesEnCurso, sesionActiva, cancelarSesion } from './ia/fila.js';
@@ -207,6 +208,12 @@ export async function lanzarSesion(o) {
     r = typeof codex?.lanzarSesion === 'function' ? await codex.lanzarSesion(o) : sinIA(o, { error: MENSAJE_SIN_CODEX });
   } else r = sinIA(o, { sinMotor: true, error: MENSAJE_SIN_MOTOR });
   if (r && typeof r === 'object') r.motor = motor;
+  // (2026-12-01a) el «Estado de la IA» de la Oficina cuenta las fallas seguidas de cada IA (lib/ia/fallas.js)
+  try {
+    anotarSesion(motor, r);
+  } catch {
+    /* nunca frena la tarea */
+  }
   return r;
 }
 

@@ -2,11 +2,16 @@
 //   GET /api/oficina            -> { configurada, nombre, agentes, resumen }
 //   PUT /api/oficina/agentes    { agentes: { [id]: { nombre, avatar } }, nombreOficina? }  -> lo mismo, al día
 //   PUT /api/oficina/zonas      { zonas: [{ id | nueva, lugar, nombre?, color?, tipo? }] }  (diseñar la oficina)
-//   GET /api/oficina/chat · POST /api/oficina/chat { texto, adjuntos: [id] } · DELETE /api/oficina/chat   (lib/oficina-chat.js)
+//   GET /api/oficina/chat · POST /api/oficina/chat { texto, adjuntos: [id], aprobar?: { id, huella } } · DELETE /api/oficina/chat   (lib/oficina-chat.js)
+//     (aprobar: el botón «Dale» de un pendiente; lo aprueba la app con la versión que viste, sin pasar por la IA)
 //   POST /api/oficina/chat/adjuntos (el archivo en crudo, su nombre en x-nombre) -> { id, nombre, tipo, url }
 //   GET /archivos/oficina/adjuntos/:id/:archivo
 //   POST /api/oficina/chat/voz (el audio grabado, en crudo) -> { texto }   (dictar por voz, el respaldo)
 //   GET/POST /api/anuncios/:slug/opinion { voto: 'bien'|'mal', partes, texto, paraTodos }  (el 👍/👎 que enseña)
+//   (2026-12-01a) ESTADO DE LA IA (lib/estado-ia.js):
+//   GET /api/oficina/estado-ia[?fresco=1]   -> { general, escribe, modelos, kie, voz, sugerencias }
+//   GET /api/oficina/estado-ia/en-vivo       Server-Sent Events: cada cambio, al instante
+//   POST /api/oficina/estado-ia/cambiar      { tipo: 'motor', motor } | { tipo: 'modelo', categoria, opcion } -> lo mismo
 import express from 'express';
 import { soloDesdeLaApp } from '../lib/productos.js';
 import { oficina, guardarAgentes, guardarZonas } from '../lib/oficina.js';
@@ -47,7 +52,7 @@ export default function rutasOficina(app) {
   // (2026-11-21d) el semáforo de las imágenes del chat: 🟢 bien / 🔴 mal (y «nada» para quitarlo)
   app.get('/api/oficina/imagenes/:lote/votos', conErrores(async (req) => (await import('../lib/oficina-votos.js')).votosDelLote(String(req.params.lote))));
   app.post('/api/oficina/imagenes/voto', soloDesdeLaApp, json, conErrores(async (req) => (await import('../lib/oficina-votos.js')).votar(req.body || {})));
-  app.post('/api/oficina/chat', soloDesdeLaApp, json, conErrores((req) => enviar(req.body?.texto, req.body?.adjuntos)));
+  app.post('/api/oficina/chat', soloDesdeLaApp, json, conErrores((req) => enviar(req.body?.texto, req.body?.adjuntos, req.body?.aprobar)));
   app.post(
     '/api/oficina/chat/adjuntos',
     soloDesdeLaApp,
@@ -66,6 +71,20 @@ export default function rutasOficina(app) {
     res.sendFile(f, { headers: { 'Cache-Control': 'private, max-age=86400' } });
   });
   app.delete('/api/oficina/chat', soloDesdeLaApp, conErrores(() => borrarChat()));
+  const estadoIA = () => import('../lib/estado-ia.js');
+  app.get('/api/oficina/estado-ia/en-vivo', async (req, res) => {
+    const { escucharEstadoIA } = await estadoIA();
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+    res.write('retry: 5000\n\n');
+    const dejar = escucharEstadoIA((valor) => res.write(`data: ${JSON.stringify(valor)}\n\n`));
+    const latido = setInterval(() => res.write(': sigo\n\n'), 25000);
+    req.on('close', () => {
+      clearInterval(latido);
+      dejar();
+    });
+  });
+  app.get('/api/oficina/estado-ia', conErrores(async (req) => (await estadoIA()).estadoDeLaIA({ fresco: req.query.fresco === '1' })));
+  app.post('/api/oficina/estado-ia/cambiar', soloDesdeLaApp, json, conErrores(async (req) => (await estadoIA()).cambiar(req.body || {})));
   app.get('/api/anuncios/:slug/opinion', conErrores((req) => ({ opinion: opinionDe(req.params.slug) || null })));
   app.post('/api/anuncios/:slug/opinion', soloDesdeLaApp, json, conErrores((req) => opinar({ ...(req.body || {}), slug: req.params.slug })));
 }

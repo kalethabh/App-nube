@@ -1,0 +1,26 @@
+{
+  "$comment": "Producto e investigación DE EJEMPLO para probar el cerebro de copy (probar-copy.mjs). No es una investigación real: las fuentes y fechas son de muestra.",
+  "producto": {
+    "nombre": "Curvas Plus",
+    "que_es": "gomitas con colágeno y proteína para glúteos y piernas",
+    "zona": "glúteos",
+    "resultado": "glúteos más redondos y firmes",
+    "mecanismo": "el músculo del glúteo se aplana por falta de proteína y colágeno",
+    "tiempo": "4 semanas",
+    "dosis": "2 gomitas al día, un frasco por mes"
+  },
+  "oferta": { "precio": 189900, "unidades": 3, "texto": "Tratamiento completo x3", "garantia": "", "sellos": ["Pagas al recibir", "Envío gratis"] },
+  "pais": "Colombia",
+  "investigacion": {
+    "hallazgos": [
+      { "id": "D1", "tipo": "dolor", "texto": "El jean me queda grande atrás y se me ve todo plano", "fuente": "reddit.com/r/Colombia (ejemplo)", "fecha": "2026-11-20", "estado": "respaldado" },
+      { "id": "D2", "tipo": "dolor", "texto": "Después de los 30 los glúteos se me cayeron y perdieron forma", "fuente": "reseñas de Amazon (ejemplo)", "fecha": "2026-11-18", "estado": "respaldado" },
+      { "id": "D3", "tipo": "dolor", "texto": "Hago sentadillas todos los días y no veo cambio en los glúteos", "fuente": "comentarios de TikTok (ejemplo)", "fecha": "2026-11-22", "estado": "respaldado" },
+      { "id": "S1", "tipo": "deseo", "texto": "Volver a lucir mis jeans con seguridad", "fuente": "reseñas de Amazon (ejemplo)", "fecha": "2026-11-18", "estado": "respaldado" },
+      { "id": "S2", "tipo": "deseo", "texto": "Ponerme vestido ajustado sin taparme con la blusa", "fuente": "comentarios de Instagram (ejemplo)", "fecha": "2026-11-21", "estado": "respaldado" },
+      { "id": "O1", "tipo": "objecion", "texto": "Ya probé de todo y nada me sirvió para los glúteos", "fuente": "chats de WhatsApp (ejemplo)", "fecha": "2026-11-25", "estado": "respaldado" },
+      { "id": "F1", "tipo": "frase", "texto": "Quiero que el jean se llene atrás", "fuente": "comentarios de TikTok (ejemplo)", "fecha": "2026-11-22", "estado": "respaldado" },
+      { "id": "F2", "tipo": "frase", "texto": "Me da pena ponerme vestido, se me ve todo caído", "fuente": "", "fecha": "", "estado": "hipotesis" }
+    ]
+  }
+}

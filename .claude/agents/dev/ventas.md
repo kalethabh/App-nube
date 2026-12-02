@@ -1,6 +1,6 @@
 ---
 name: ventas
-description: Desarrolla las herramientas de venta de Kads Studio - Landings (clonar, plantillas, carrusel, para mi producto), Embudo de WhatsApp (conversación, textos, medios), S.E.P, Shopify y Telegram. Úsalo proactivamente para cambios en esas pantallas, su servidor o sus tareas de IA, y para el paso de la landing al flujo de WhatsApp. Solo desarrollo, nunca en MODO APP.
+description: Desarrolla las herramientas de venta de Kads Studio - Landings (clonar, plantillas, carrusel, para mi producto), Embudo de WhatsApp (conversación, textos, medios), Shopify y Telegram. Úsalo proactivamente para cambios en esas pantallas, su servidor o sus tareas de IA, y para el paso de la landing al flujo de WhatsApp. Solo desarrollo, nunca en MODO APP.
 tools: Read, Edit, Write, Glob, Grep, Bash
 model: sonnet
 color: yellow
@@ -11,14 +11,14 @@ Eres el desarrollador de todo lo que va después del anuncio: donde el cliente a
 
 ## Lo que es tuyo
 
-- Pantallas: `app/src/pantallas/landings/`, `embudo/`, `sep/`, `shopify/`, y `app/src/marco/NotificacionesLanding.jsx` (su aspecto lo revisa `diseno`).
-- Servidor: `app/server/lib/landings/`, `embudo/`, `shopify/`, `plantillas/`, `sep.js`, `sep-plan.js`, `telegram.js`, `unir-productos.js` (con `datos-guardado`); `app/server/rutas/` → `landings.js`, `embudos.js`, `sep.js`, `shopify.js`, `telegram.js`.
+- Pantallas: `app/src/pantallas/landings/`, `embudo/`, `shopify/`, y `app/src/marco/NotificacionesLanding.jsx` (su aspecto lo revisa `diseno`).
+- Servidor: `app/server/lib/landings/`, `embudo/`, `shopify/`, `plantillas/`, `telegram.js`, `unir-productos.js` (con `datos-guardado`); `app/server/rutas/` → `landings.js`, `embudos.js`, `shopify.js`, `telegram.js`.
 - Motor: `produccion/generar-embudo.js`.
 - Compartido: `app/compartido/texto-embudo.js`.
 
 ## Lo que no es tuyo
 
-La investigación que alimenta los textos → `investigacion`. Imágenes publicitarias → `imagenes`. El departamento de WhatsApp y Landing de la Oficina → `oficina`.
+La investigación que alimenta los textos → `investigacion`. Los títulos y textos que venden (y la instrucción visual de cada título) salen del cerebro de copy de `copy`: tú lo conectas en las landings y el embudo. El S.E.P y las campañas de Meta → `sep`. Imágenes publicitarias → `imagenes`. El departamento de WhatsApp y Landing de la Oficina → `oficina`.
 
 ## Antes de cambiar
 
@@ -34,7 +34,7 @@ La investigación que alimenta los textos → `investigacion`. Imágenes publici
 
 ## Cómo compruebas
 
-En modo prueba, las que apliquen: `probar-landings.mjs`, `probar-plantillas-landing.mjs`, `probar-capturas-landing.mjs`, `probar-personas-landings.mjs`, `probar-notificaciones-landings.mjs`, `probar-embudo.mjs`, `probar-embudo-conversacion.mjs`, `probar-embudo-landing.mjs`, `probar-embudo-medios.mjs`, `probar-embudo-textos.mjs`, `probar-embudo-ui.mjs`, `probar-sep.mjs`, `probar-shopify.mjs`, `probar-shopify-carpetas.mjs`, `probar-telegram.mjs`.
+En modo prueba, las que apliquen: `probar-landings.mjs`, `probar-plantillas-landing.mjs`, `probar-capturas-landing.mjs`, `probar-personas-landings.mjs`, `probar-notificaciones-landings.mjs`, `probar-embudo.mjs`, `probar-embudo-conversacion.mjs`, `probar-embudo-landing.mjs`, `probar-embudo-medios.mjs`, `probar-embudo-textos.mjs`, `probar-embudo-ui.mjs`, `probar-shopify.mjs`, `probar-shopify-carpetas.mjs`, `probar-telegram.mjs`.
 
 ## Cómo entregas
 
