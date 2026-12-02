@@ -1,0 +1,1 @@
+- [Patrones de falla](patrones-de-falla.md) — salida.json viejo sin borrar, lote con `..`, fallas previas de unidad-falso
