@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · La pestaña «En marcha» se titula «En marcha» (rama `ag/motor-produccion/titulo-en-marcha`)
+
+- Pedido: «la pantalla "En marcha" se sigue titulando "Mis anuncios" por dentro; que su título y su texto digan "En
+  marcha" y expliquen en una línea qué se ve ahí. Solo el texto; no toques el estilo».
+- `app/src/pantallas/tablero/Portada.jsx`: título «En marcha» y la línea «Lo que se está haciendo ahora, lo que te
+  necesita para seguir y lo último que quedó listo.» (más «Lo que te necesita va primero.» si hay algo). Las cifras,
+  el collage y los estilos quedan igual. El comentario de cabecera de `tablero/index.jsx` dice dónde vive ahora.
+- No tocado: `App.jsx` (de plataforma; la ruta ya se llamaba «En marcha» en la pestaña y las migas).
+- Pruebas: `cd app && npx vite build` pasa; revisión de qa.
+
 ## 2026-12-02 · Modelos parecidos cuando uno falla varias veces + pruebas del motor al día (rama `ag/motor-produccion/modelos-parecidos`)
 
 Pedido: «pon al día las pruebas desactualizadas del motor y, cuando un modelo falle varias veces, ofrece 2 modelos

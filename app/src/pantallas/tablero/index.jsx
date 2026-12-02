@@ -1,4 +1,4 @@
-// TABLERO ("Mis anuncios", #/tablero): la pantalla de inicio.
+// TABLERO: la pestaña «En marcha» de Mis anuncios (#/anuncios/en-marcha; #/tablero lleva aquí).
 //   1. Portada: saludo, cifras del momento y el gran "Nuevo anuncio".
 //   2. Te necesitan: los anuncios frenados (un paso falló o el saldo de kie no alcanza), con "Continuar".
 //   3. En producción: fichas con avance en palabras, piezas y tiempo.
