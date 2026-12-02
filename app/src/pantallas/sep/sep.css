@@ -1,6 +1,8 @@
 /* S.E.P (pantallas/sep/index.jsx). (2026-12-02, fase 4) colores de la marca Corte, por tema desde tokens.css:
    ingresos/compras --vivo (lima) · gasto --cian. Estados: bien/aviso/mal (--ok/--aviso/--error) con ícono + texto. */
 .sep { --s-ingresos: var(--vivo); --s-gasto: var(--cian); --bien: var(--ok); --mal: var(--error); }
+/* (2026-12-02) en claro el gasto va en gris oscuro: con el verde de la marca se distingue por el tono y por la línea punteada */
+[data-tema='claro'] .sep { --s-gasto: var(--texto-2); }
 
 .sep-controles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
 .sep-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--texto-3); }
@@ -32,7 +34,7 @@
 .sep-graf__hit { fill: transparent; }
 .sep-graf__linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sep-graf__linea--ingresos { stroke: var(--s-ingresos); }
-.sep-graf__linea--gasto { stroke: var(--s-gasto); }
+.sep-graf__linea--gasto { stroke: var(--s-gasto); stroke-dasharray: 5 4; }
 .sep-graf__cruz { stroke: var(--borde-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .sep-graf__punto { stroke: var(--superficie-1); stroke-width: 2; }
 .sep-graf__punto--ingresos { fill: var(--s-ingresos); }
@@ -42,7 +44,7 @@
 .sep-leyenda { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
 .sep-leyenda__ingresos, .sep-leyenda__gasto { display: inline-block; width: 12px; height: 3px; border-radius: var(--r-0); }
 .sep-leyenda__ingresos { background: var(--s-ingresos); }
-.sep-leyenda__gasto { background: var(--s-gasto); margin-left: 6px; }
+.sep-leyenda__gasto { background: repeating-linear-gradient(90deg, var(--s-gasto) 0 4px, transparent 4px 6px); margin-left: 6px; }
 
 .sep-sistema { display: flex; flex-direction: column; gap: 10px; }
 .sep-sistema__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

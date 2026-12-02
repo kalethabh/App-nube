@@ -80,9 +80,14 @@ Rama `ag/diseno/fase-4-resultados`. Solo presentación; ninguna pantalla cambió
 
 Revisión `qa`: «listo». Pruebas: build OK; abrir-pantallas OK; probar-diseno «Todo bien»; probar-oficina 22/22; probar-sep 31/0; probar-sep-ventanas 33/0; sin avisos de React en modo desarrollo. Contraste de insignias de 5,1:1 o más en los dos temas.
 
-Límites: en claro, la línea de ingresos (lima) y la de gasto (cian) del S.E.P tienen casi la misma luminosidad; se distinguen por el tono y la leyenda. Los colores de cada agente o departamento (rosa o lila en algunos) son su identidad y no se tocaron.
+**Ajustes pedidos por el usuario al revisar el PR #304 (2026-12-02):**
+- S.E.P en claro: ingresos en el verde de la marca (`--vivo`) y gasto en gris oscuro (`--texto-2`) con línea punteada (`stroke-dasharray: 5 4`), también en la muestra de la leyenda. Se distinguen sin depender del color. Solo `sep.css`; `index.jsx` (cuenta B) sin tocar. En oscuro, el gasto sigue en cian, también punteado.
+- Colores de agentes y departamentos: cada uno conserva su tono, en versión apagada que combina con Corte (sin rosa ni lila brillantes). La tabla `APAGADO` de `server/lib/oficina.js` pasa los 13 colores vivos a su versión apagada, también los que alguien ya había guardado en Diseñar (`sinLima`). Se cambiaron los literales de `oficina.js`, `oficina-produccion.js`, la paleta de `Disenar.jsx`, el dorado de `paleta3d.js` y el respaldo de `AvisoCoordinadora.jsx`. Ejemplos: Arte/Anuncios de imagen `#f472b6` → `#a5707e` (rosa viejo), Edición/Análisis `#c084fc` → `#8a80a8` (lila gris), Video `#60a5fa` → `#6487ad`, coordinación `#ffc774` → `#b08a45`. Contraste: 4,9 a 7,6:1 sobre el fondo oscuro y 2,5 a 3,9:1 sobre el claro. Por eso, en claro, el rol de «Nombres y personajes» mezcla su color con `--texto-1` para leerse.
+- Capturas nuevas `*-oficina-bienvenida.jpg` (antes y después, oscuro y claro). Se cierran el aviso de actualización y la bienvenida de la app («Conecta tu IA») y queda abierta la de la Oficina.
 
-Capturas antes/después en `diseno/capturas/fase-4-resultados/`, en oscuro y claro. Las de `*-oficina-escena` muestran la oficina con la bienvenida cerrada; las de antes salen de un worktree de main en otro puerto.
+Límites: los objetos decorativos de la escena 3D (flores y juguetes de colores) no se tocaron. Al abrir Diseñar, un color vivo guardado se ve ya apagado y se guarda así.
+
+Capturas de antes y después en `diseno/capturas/fase-4-resultados/`, en oscuro y claro. Las de `*-oficina-escena` muestran la oficina con la bienvenida cerrada. Las de antes salen de un worktree de main en otro puerto.
 
 ### 2026-12-02 · Fase 4, grupo «Tu contenido» (Mis anuncios, Productos, Biblioteca)
 

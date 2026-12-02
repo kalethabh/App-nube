@@ -15,7 +15,7 @@ const POR_DEFECTO = {
   tinta: '#090610',
   papel: '#fff4e9',
   rosa: '#ff73b8',
-  dorado: '#ffc774',
+  dorado: '#b08a45', // (2026-12-02) apagado, como el color de la coordinación
   turquesa: '#69eadb',
   superficie: '#150d27',
   fuente: "'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif",
