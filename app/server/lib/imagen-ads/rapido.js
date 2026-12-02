@@ -24,6 +24,7 @@ import { leerSkill } from './verificar.js';
 import { contextoCreativo, MOMENTOS } from './angulo-producto.js';
 import { fichaDe } from './plantillas-referencia.js';
 import { leerMapa, variedad } from './replicar.js';
+import { esSoloTitulos, compararSoloTitulos } from './intencion.js';
 
 const corto = (t, max) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, max);
 const sinComillas = (t) => corto(t, 200).replace(/^["«“']+|["»”']+$/g, '').trim();
@@ -41,6 +42,13 @@ export function titularesDelLote(carpeta, brief, n) {
     vistos.add(x.toLowerCase());
     salida.push({ titulo: x.length > 90 ? `${x.slice(0, 87).replace(/\s+\S*$/, '')}…` : x, base });
   };
+  // (2026-12-02) PRIMERO el cerebro de copy (lib/copy, lo pide copia-lote.js antes de armar el lote): cada título con
+  // su respaldo en la investigación. Si lo tiene, los títulos salen solo de ahí.
+  for (const o of Array.isArray(brief?.copy?.opciones) ? brief.copy.opciones : []) {
+    const h = Array.isArray(o?.respaldo?.hallazgos) ? o.respaldo.hallazgos.join(', ') : '';
+    sumar(o?.titulo, `cerebro de copy${o?.angulo ? ` · ${o.angulo}` : ''}${h ? ` · hallazgos ${h}` : ''}`);
+  }
+  if (salida.length) return Array.from({ length: n }, (_, i) => salida[i % salida.length]);
   const ganchos = brief?.ganchos ? leerJSON(path.join(carpeta, brief.ganchos))?.ganchos || [] : [];
   for (const g of ganchos) sumar(g.gancho, `${g.id || 'gancho'} · investigación con TrendTrack${g.evidencia ? `: ${corto(g.evidencia, 120)}` : ''}`);
   const ficha = brief?.productoId ? leerFicha(brief.productoId) : null;
@@ -98,7 +106,8 @@ export function prepararRapido(carpeta, brief) {
   const publico = corto(brief.datos?.publico || ficha.publico || '', 200);
   const pais = corto(brief.datos?.pais || ficha.pais || '', 60);
   // (las plantillas de referencia se copian como Variantes: mismo diseño, otro producto, textos y paleta)
-  const modo = brief.modo === 'variantes' && brief.replicar ? 'replicar' : brief.modo === 'variantes' || brief.desdePlantillas ? 'copiar' : 'inspirar';
+  // (2026-12-02) «solo títulos» (intencion.js): el anuncio base entero, con otro titular y nada más
+  const modo = esSoloTitulos(brief) ? 'solo_titulos' : brief.modo === 'variantes' && brief.replicar ? 'replicar' : brief.modo === 'variantes' || brief.desdePlantillas ? 'copiar' : 'inspirar';
   const propias = new Set(brief.referenciasPropias || []);
   const conceptoDeRef = (k) => (brief.modo === 'variantes' && Array.isArray(brief.conceptosReferencias) ? String(brief.conceptosReferencias[k - 1] || '').trim() : '');
   const { angulos } = leerSkill();
@@ -148,7 +157,7 @@ export function prepararRapido(carpeta, brief) {
     caracteristicas: almenos4(caracteristicas, ['Producto real de la foto', 'Empaque original', 'Uso diario', 'Envío a domicilio']),
   });
   guardarJSON(R.estrategia(carpeta), {
-    resumen: `Modo rápido: ${n} ${modo === 'replicar' ? 'réplicas exactas de tu anuncio validado (cambian la modelo, el escenario, la pose y el titular)' : modo === 'copiar' ? 'variaciones de lo que ya te funciona' : 'anuncios nuevos inspirados en anuncios validados'}, con un titular distinto en cada una.`,
+    resumen: modo === 'solo_titulos' ? `Solo títulos: ${n} ${n === 1 ? 'copia' : 'copias'} de tu anuncio base con otro titular; el producto, la promesa, la escena, la oferta y la composición quedan iguales. Ojo: la imagen se vuelve a dibujar copiando la base, así que no se garantiza que cada píxel quede idéntico.` : `Modo rápido: ${n} ${modo === 'replicar' ? 'réplicas exactas de tu anuncio validado (cambian la modelo, el escenario, la pose y el titular)' : modo === 'copiar' ? 'variaciones de lo que ya te funciona' : 'anuncios nuevos inspirados en anuncios validados'}, con un titular distinto en cada una.`,
     paleta: [{ hex: '#000000', nombre: 'la del empaque del producto' }, { hex: '#FFFFFF', nombre: 'la de cada referencia' }],
     tipografia: 'la de cada referencia',
     estilo: modo !== 'inspirar' ? 'el de cada referencia' : 'inspirado en cada referencia',
@@ -166,9 +175,10 @@ export function prepararRapido(carpeta, brief) {
       referencia: ref,
       angulo_id: angulos.has(angulo_id) ? angulo_id : [...angulos.keys()][0] || 'beneficio-principal',
       angulo: angulos.get(angulo_id)?.nombre || angulo_id,
-      concepto: modo === 'replicar' ? 'Réplica exacta del anuncio validado' : modo === 'copiar' ? 'Variación del creativo que ya funciona' : 'Anuncio nuevo inspirado en un anuncio validado',
+      ...(modo === 'solo_titulos' ? { nivel: 'A', variables: ['titulo'], cambio: 'Solo el titular', hipotesis: 'Otro titular con la misma promesa vende mejor' } : {}),
+      concepto: modo === 'solo_titulos' ? 'Mismo anuncio, otro titular' : modo === 'replicar' ? 'Réplica exacta del anuncio validado' : modo === 'copiar' ? 'Variación del creativo que ya funciona' : 'Anuncio nuevo inspirado en un anuncio validado',
       titular: brief.variacionesChat?.[i]?.titular ? corto(brief.variacionesChat[i].titular, 140) : replicar ? corto((mapas[i % refs.length]?.titulares || [])[Math.floor(i / refs.length)] || mapas[i % refs.length]?.titular_original, 120) : corto(titularDe(i), 90) || titulares[i].titulo,
-      escena: modo === 'replicar' ? `${combos[i]?.escenario} · ${combos[i]?.pose}` : modo === 'copiar' ? 'la de la referencia' : 'nueva, del mismo tipo que la referencia',
+      escena: modo === 'solo_titulos' ? 'la del anuncio base, igual' : modo === 'replicar' ? `${combos[i]?.escenario} · ${combos[i]?.pose}` : modo === 'copiar' ? 'la de la referencia' : 'nueva, del mismo tipo que la referencia',
       camara: 'la de la referencia',
       base_titular: titulares[i].base,
     };
@@ -184,6 +194,10 @@ export function prepararRapido(carpeta, brief) {
       usados.set(k, j + 1);
       const titulos = (m.titulares || []).map((t) => corto(t, 120)).filter(Boolean);
       guardarJSON(R.v(carpeta, x.id), variacionReplicar({ id: x.id, mapa: m, combo: combos[i], titular: titulos[j % titulos.length] || m.titular_original, nombre }));
+      return;
+    }
+    if (modo === 'solo_titulos') {
+      guardarJSON(R.v(carpeta, x.id), variacionSoloTitulos({ id: x.id, titular: x.titular, nombre }));
       return;
     }
     if (creativo) {
@@ -329,4 +343,49 @@ export function variacionDePlantilla({ id, i, titular, nombre, publico, pais, be
     app_rapido: 'plantilla',
     app_concepto: concepto ? { faceta: concepto.faceta, contexto: concepto.contexto } : { momento: MOMENTOS[i % MOMENTOS.length] },
   };
+}
+
+/**
+ * (2026-12-02) «SOLO TÍTULOS» (intencion.js): la pieza es el anuncio base (la referencia) entero, con otro titular. Todas
+ * las piezas de un lote salen de esta misma plantilla, así que comparadas entre sí solo cambia el titular
+ * (compararSoloTitulos). La imagen se vuelve a dibujar: el modelo copia la base, sin garantía de píxel idéntico.
+ */
+export function variacionSoloTitulos({ id, titular, nombre }) {
+  return {
+    ad_info: { variation_id: id },
+    global_identity: { color_palette: 'exactly the colors of the base ad', text_typography: 'exactly the typography of the base ad' },
+    visual_prompt: [
+      `Product: ${nombre}. The FIRST attached image is the BASE AD of this same product: reproduce it EXACTLY.`,
+      'Keep identical: the product (same bottle, label, size and place), the people (same person, pose, clothes and expression), the scene and background, the lighting, the offer, every block and its position, size and colors, and EVERY other text letter by letter.',
+      'The ONLY change is the wording of the main headline, given below, in the same place, size, font and color as the main headline of the base ad.',
+    ].join('\n'),
+    text_layers: [
+      { reference_function: 'main headline', reference_position: 'exactly where the main headline of the base ad is', text: titular, text_style: 'exactly the style, size, casing and color of the main headline of the base ad' },
+    ],
+    mandatory_visual_elements: ['the real product exactly as it appears in the base ad'],
+    final_generation_exclusions: ['any new block, text, person, product, price or claim', 'any change to the offer, the scene or the layout', 'misspelled words'],
+    reference_structure_analysis: { forbidden_additions: ['anything that is not in the base ad'], detected_visual_blocks: [] },
+    language_rule: 'All visible text in Spanish.',
+    app_rapido: 'solo_titulos',
+  };
+}
+
+/** Con «solo títulos»: cada pieza contra la primera de su mismo anuncio base. -> [errores] (vacío = cumple). */
+export function verificarSoloTitulosDelLote(carpeta) {
+  const plan = leerJSON(R.plan(carpeta));
+  const bases = new Map();
+  const vistos = new Set();
+  const errores = [];
+  for (const x of plan?.variaciones || []) {
+    const ad = leerJSON(R.v(carpeta, x.id));
+    if (!ad) { errores.push(`${x.id}: falta su archivo.`); continue; }
+    if (ad.app_rapido !== 'solo_titulos') { errores.push(`${x.id}: no salió del anuncio base.`); continue; }
+    const titular = String(ad.text_layers?.[0]?.text || '').trim().toLowerCase();
+    if (vistos.has(titular)) errores.push(`${x.id}: repite el titular «${ad.text_layers[0].text}».`);
+    vistos.add(titular);
+    const base = bases.get(x.referencia);
+    if (!base) { bases.set(x.referencia, ad); continue; }
+    for (const e of compararSoloTitulos(base, ad)) errores.push(`${x.id}: ${e}`);
+  }
+  return errores;
 }

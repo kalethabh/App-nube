@@ -47,7 +47,9 @@ import { revisionSimulada, revisionDeLaTanda } from '../imagen-ads/revision-simu
 import { loteAnterior, usadosDe, armarInforme, piezasPorHacer, faltaDelBorrador } from '../imagen-ads/lotes.js';
 import { nombreIA, datosIA, alPreguntarLotesOcupados } from '../motor-ia.js';
 import { motorDeImagenes, entornoParaImagenes, entornoParaFlow, codexParaImagenes } from '../motor-imagenes.js';
-import { prepararRapido } from '../imagen-ads/rapido.js';
+import { prepararRapido, verificarSoloTitulosDelLote } from '../imagen-ads/rapido.js';
+import { pedirCopyDelLote } from '../imagen-ads/copy-lote.js';
+import { esSoloTitulos } from '../imagen-ads/intencion.js';
 import { pendientesMas, prepararVariantes, verificarMas, unirMas, sesionMas } from '../imagen-ads/mas.js';
 import { fusionarTamanosViejos } from '../imagen-ads/tamanos-viejos.js';
 import * as plantillas from '../imagen-ads/plantillas.js';
@@ -299,7 +301,25 @@ async function estrategia(ctx) {
   }
   if (b.rapido && !existe(R.bloqueo(c))) {
     ctx.avance(b.replicar ? 'Preparando las réplicas de tu anuncio validado' : 'Preparando tus variaciones');
+    // (2026-12-02) los títulos salen del cerebro de copy (salvo la réplica, que usa el mapa, y los que escribiste tú)
+    if (!b.replicar && !(b.variacionesChat || []).some((x) => x?.titular)) {
+      ctx.avance('Escribiendo los títulos con la investigación');
+      await pedirCopyDelLote(c, b, ctx.slug);
+      anotarRegistro(c, 'E001', { copy: b.copy?.opciones?.length || 0, faltan: b.copy?.faltan || [] });
+    }
+    // (2026-12-02) «solo títulos» sin títulos del cerebro de copy ni escritos por ti: no se inventan (ni se repiten)
+    if (esSoloTitulos(b) && !b.copy?.opciones?.length && !(b.variacionesChat || []).some((x) => x?.titular)) {
+      anotarRegistro(c, 'E001', { soloTitulos: true, ok: false, faltan: b.copy?.faltan || [], errores: b.copy?.errores || [] });
+      if (!(b.copy?.faltan || []).length) return error('La IA no pudo escribir los títulos esta vez. Toca «Continuar» para intentarlo de nuevo. No se generó nada.', 'contrato');
+      return error(`No te invento títulos: para escribirlos con respaldo falta ${b.copy.faltan.join(', ')}. Haz la investigación del producto o escribe tú los títulos. No se generó nada.`, 'contrato');
+    }
     const r = prepararRapido(c, b);
+    // (2026-12-02) «solo títulos»: cada pieza es el anuncio base con otro titular, o no se genera nada
+    if (esSoloTitulos(b)) {
+      const rotos = r.ok ? verificarSoloTitulosDelLote(c) : [r.motivo];
+      anotarRegistro(c, 'E001', { soloTitulos: true, ok: !rotos.length, errores: rotos.slice(0, 10) });
+      if (rotos.length) return error(`No pude armar «solo títulos» sin tocar el resto del anuncio (${rotos[0]}). No se generó nada.`, 'contrato');
+    }
     if (r.ok) {
       const lote = leerJSON(R.lote(c));
       if (lote && !lote.fiel) guardarJSON(R.lote(c), { ...lote, fiel: true }); // el motor adjunta la referencia de cada una
@@ -312,6 +332,8 @@ async function estrategia(ctx) {
       }
       anotarRegistro(c, 'E001', { rapido: true, errores: v.errores.slice(0, 10) });
     } else anotarRegistro(c, 'E001', { rapido: false, motivo: r.motivo });
+    // («solo títulos» no cae a la estrategia libre: ahí la IA podría cambiar la escena o la composición)
+    if (esSoloTitulos(b)) return error('No pude armar «solo títulos» con tu anuncio base. No se generó nada.', 'contrato');
     // no se pudo: el lote sigue como siempre, con la estrategia de la IA
     b.rapido = false;
     b.fiel = b.modo === 'variantes';

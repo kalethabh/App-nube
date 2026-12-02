@@ -32,6 +32,7 @@ import { ajustesDe, guardarAjustes } from './ajustes-producto.js';
 import { paisDe, normalizarOferta } from './precios.js';
 import { historialDe } from './ventas.js';
 import { estructurasAlAzar } from './estructuras.js';
+import { aplicarIntencion, faltaParaIntencion, resolverIntencion } from './intencion.js';
 import {
   FAMILIA, RE_LOTE, RE_PIEZA, RE_V, R, POSICIONES, NOMBRE_POSICION, MAXIMO_VARIACIONES, MAXIMO_REFERENCIAS, carpetaDe, guardarJSON, idsDelLote,
   vDe, formatoDe, piezaId, ordenDePiezas, ordenDeV, fotoDelLote, formatosDe, nombreFormato,
@@ -349,6 +350,10 @@ export function crearLote(cuerpo = {}) {
     guardarJSON(path.join(R.entrada(carpeta), 'ganchos.json'), { ganchos });
     brief.ganchos = 'entrada/ganchos.json';
   }
+  // (2026-12-02) EL CONTRATO DE INTENCIÓN (intencion.js): «solo títulos», «variación fiel» o «explorar ideas». El pedido
+  // explícito manda sobre el reparto A/B/C, vecinas/conceptos y la réplica con otra modelo.
+  const intencion = resolverIntencion({ pedido: cuerpo.intencion, texto: typeof cuerpo.textoPedido === 'string' ? cuerpo.textoPedido : '' });
+  if (intencion) aplicarIntencion(brief, intencion);
   guardarJSON(R.brief(carpeta), brief);
   return { lote, brief };
 }
@@ -442,6 +447,9 @@ export function faltaDelBorrador(carpeta, brief) {
   const faltan = (brief?.referencias || []).filter((r) => !existe(path.join(carpeta, r))).length;
   if (faltan) return faltan === 1 ? 'Falta subir una referencia.' : `Faltan subir ${faltan} referencias.`;
   // «Variantes» sale SIEMPRE de un creativo que ya te funciona (sin eso no hay de dónde variar)
+  // (2026-12-02) «solo títulos» y «variación fiel» necesitan el anuncio base
+  const faltaBase = faltaParaIntencion(brief || {});
+  if (faltaBase) return faltaBase;
   if (brief?.modo === 'variantes' && !(brief.referencias || []).length) return 'Elige al menos un anuncio que ya te funcione.';
   // el agente sin referencia trabaja desde la investigación de mercado del producto
   if (brief?.agente === 'variaciones' && brief.modo !== 'variantes' && !brief.investigacion) return 'Este producto todavía no tiene investigación de mercado: hazla primero (o sube un anuncio de referencia).';
