@@ -42,3 +42,10 @@ Rama `ag/sep/ventanas`. Es solo una propuesta: la app sigue decidiendo como ante
 - Prueba: `node app/herramientas/probar-sep-ventanas.mjs` (19/19; `--tabla` imprime la tabla). `probar-sep.mjs` sigue 30/30 (no se tocó `sep.js`).
 - Para aplicarla si el usuario dice sí: en `sep.js` pedir siempre al menos `last_14d` para la serie, agregar `adset_id` a los campos (hoy se agrupa por nombre de conjunto), usar `decidirVentanas` en `informe()` y mostrar en la pantalla las 3 ventanas y el bloque de conjuntos/campañas. Lo visual lo revisa `diseno`.
 - Preguntas al usuario: (1) ¿aprueba los umbrales? (2) Las acciones de `decidir()` dicen «súbele el presupuesto 20–30 %», pero su método del copiloto dice «escalar = duplicar, nunca +20 %»: la propuesta usa duplicar; ¿se cambia también en las decisiones de hoy? (3) Las compras de los últimos 3 días pueden llegar tarde a Meta (atribución): ¿se deja la ventana de 3 días solo como aviso los primeros días o decide igual? (4) ¿«Una campaña nueva no se toca en sus primeros 3 días» se vuelve regla (forzar «probando»)? Hoy la propuesta no conoce la fecha de creación.
+
+### Entrega a la cuenta B (2026-12-02)
+
+El S.E.P pasó a la cuenta B (estrategia, ver `contexto/trabajo-en-paralelo.md`). AG-sep se detuvo: el PR #280 queda abierto, sin fusionar, para que la cuenta B lo retome.
+- Hecho: `lib/sep-ventanas.js` (sin conectar) y `herramientas/probar-sep-ventanas.mjs`. Pruebas: probar-sep-ventanas 19/19 y probar-sep 30/30 en modo prueba; qa dijo «listo».
+- Preguntas del usuario sin responder: los umbrales; «escalar» (+20–30 % o duplicar); si la ventana de 3 días decide o solo avisa; si una campaña nueva no se toca sus primeros 3 días.
+- Falta tocar al aplicarla: `lib/sep.js` (serie de al menos 14 días, `adset_id` en los campos, `decidirVentanas` en `informe()`, exigir `campanaId`), `rutas/sep.js` si cambia la respuesta, `pantallas/sep/` (3 ventanas y bloque de conjuntos y campañas, con revisión de `diseno`), `lib/sep-plan.js` si «escalar» cambia en el copiloto, y `probar-sep.mjs`.
