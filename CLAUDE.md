@@ -4,7 +4,7 @@
 
 Lo de abajo es para cuando el usuario te habla en Claude Code dentro de esta carpeta.
 
-Antes de desarrollar, lee `AGENTS.md` y `CONTEXTO-PROYECTO.md`: también se aplican al trabajar con Codex u otro asistente.
+Antes de desarrollar, lee `AGENTS.md` y `contexto/indice.md`: también se aplican al trabajar con Codex u otro asistente.
 El usuario pidió mantener y subir siempre el contexto para poder continuar desde otra conversación o equipo.
 
 ## Qué es esta carpeta
@@ -23,7 +23,7 @@ La app «Kads Studio» (los lanzadores conservan el nombre «Abrir Anuncios con 
 4. **El guardado**: la app sube a GitHub cada 2 minutos lo liviano. Los medios siguen lo elegido en Ajustes → Guardado: local, Drive automático o carpeta sincronizada personalizada. Una carpeta de nube nueva conserva copia local por defecto; liberar espacio es opcional para videos con restauración integrada. `temp/<slug>/app/en-la-nube.json` registra lo archivado. Antes de tocar un anuncio archivado, tráelo de vuelta con la app. Los lotes de imágenes, Cambiar producto y Sketch conservan sus archivos locales aunque se respalden. No hagas commits ni push fuera del trabajo autorizado; el usuario sí autorizó mantener y subir siempre el contexto de desarrollo y seguir el flujo de PRs acordado.
 5. Lo propio del usuario (notas, fotos, scripts) va en `mis_archivos/`. Antes de empezar un anuncio lee `mis_archivos/preferencias.md` (sus preferencias para todos los anuncios) y las reglas aprendidas en `mis_archivos/biblioteca/aprendizajes/` (`general.md`, una por estilo con el nombre de la skill sin "anuncios-", y la bitácora `generaciones.md`).
 6. **`mis_archivos/biblioteca/` es su propio repositorio** (`biblioteca-anuncios`, privado, el mismo de IA-VID-AUTOMATIC): avatares, audios, clips, imágenes y aprendizajes de las dos apps. La app lo sincroniza sola; no corras git ahí.
-7. **Contexto al día y en GitHub**: después de cada cambio, actualiza y publica `CONTEXTO-PROYECTO.md` con lo terminado, las pruebas, sus límites y los pendientes. La instrucción permanente está en `AGENTS.md`; no dependas de la memoria de una conversación.
+7. **Contexto al día y en GitHub**: después de cada cambio, registra el cambio en `contexto/<seccion>.md` y publícalo con lo terminado, las pruebas, sus límites y los pendientes. La instrucción permanente está en `AGENTS.md`; no dependas de la memoria de una conversación.
 
 ## Lo que se sumó desde IA-VID-AUTOMATIC (2026-11-08)
 
