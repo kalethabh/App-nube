@@ -8,7 +8,7 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 Rama `ag/contexto/registrar-fase-4`.
 
-- `CAMBIOS.md`: nueva sección «Sin publicar todavía» arriba, con una línea por PR fusionado desde `2026-12-01h` (#263, #269 a #275, #277 a #285, #287 a #289, #291 a #295). `VERSION` no cambió (sigue `2026-12-01h`); al publicar, esa sección pasa a la versión nueva.
+- `CAMBIOS.md`: nueva sección «### Sin publicar todavía» arriba (con ###, para que el modal de Actualizar no la tome como versión), con una línea por PR fusionado desde `2026-12-01h` (#263, #269 a #275, #277 a #285, #287 a #289, #291 a #295). `VERSION` no cambió (sigue `2026-12-01h`); al publicar, esa sección pasa a la versión nueva.
 - `contexto/indice.md`: fecha, estado general, decisiones vigentes (fusión por los hilos, dos cuentas, marca Corte) y los 10 pendientes al día.
 - El #292 se confirmó antes de fusionar: «En producción» y «N en producción» siguen; capturas en `diseno/capturas/fase-4/despues-en-produccion/`.
 - Límites: solo texto; no hay código que probar. Revisó `qa`.

@@ -2,7 +2,7 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
-## Sin publicar todavía · en `main` después de 2026-12-01h
+### Sin publicar todavía · en `main` después de 2026-12-01h
 
 Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
 
@@ -16,7 +16,7 @@ Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publ
 - **#287 · Producción:** si un modelo de video falla varias veces en una toma, la app ofrece 2 modelos parecidos con su precio y la diferencia; nada cambia sin tu sí.
 - **#283 · Anuncios de imagen:** respetan lo que pides: «solo títulos» (todo igual menos el titular), variación fiel o explorar ideas.
 - **#282 · Diseño, fase 3:** el marco nuevo, con el menú de 11 entradas, el botón «Crear anuncio» y la barra de arriba con el punto «en vivo».
-- **#280 · S.E.P:** ventanas de 3, 5 y 14 días con las reglas del usuario.
+- **#280 · S.E.P:** ventanas de 3, 5 y 14 días con las reglas del usuario (aún sin conectar a la app). Lo que sí cambia: para escalar, el consejo ya no es subir el presupuesto un 20-30 %, sino duplicar el conjunto ganador.
 - **#279 · Biblioteca y Carpetas:** lo que borras va a una papelera con «Devolver» y «Deshacer», y los videos de los clips se copian a tu carpeta de nube.
 - **#278 · Oficina:** antes de producir, la aprobación revisa que el encargo y el costo sigan siendo los mismos.
 - **#277 · Investigación:** TrendTrack solo se usa con tu sí a los créditos; reutiliza la investigación reciente y guarda la evidencia de cada hallazgo.
