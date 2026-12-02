@@ -187,11 +187,19 @@ export function Chat({ coordinadora, onCerrar, inicial = '' }) {
     }
   };
 
-  const enviar = async (t = texto) => {
+  // (2026-12-02) { aprobar: { id, huella } }: el «Dale» de un pendiente (lo aprueba la app con la versión que viste);
+  // no se lleva lo que estabas escribiendo ni tus adjuntos
+  const enviar = async (t = texto, { aprobar = null } = {}) => {
     const limpio = t.trim();
     if ((!limpio && !adjuntos.length) || enviando || pensando || subiendo) return;
     setEnviando(true);
     try {
+      if (aprobar) {
+        await pedirNuevo('/api/oficina/chat', { metodo: 'POST', cuerpo: { texto: limpio, aprobar } });
+        setRapido(true);
+        await recargar?.();
+        return;
+      }
       if (voz.estado === 'escuchando' || voz.estado === 'grabando') voz.alternar();
       await pedirNuevo('/api/oficina/chat', { metodo: 'POST', cuerpo: { texto: limpio, adjuntos: adjuntos.map((a) => a.id) } });
       setTexto('');
@@ -316,7 +324,7 @@ export function Chat({ coordinadora, onCerrar, inicial = '' }) {
               <span>
                 {p.titulo} · <strong>{dinero(p.costo)}</strong>
               </span>
-              <button type="button" onClick={() => enviar(`Dale, produce ${p.titulo} (${dinero(p.costo)})`)} disabled={enviando}>
+              <button type="button" onClick={() => enviar(`Dale, produce ${p.titulo} (${dinero(p.costo)})`, { aprobar: { id: p.id, huella: p.huella } })} disabled={enviando}>
                 Dale
               </button>
             </div>

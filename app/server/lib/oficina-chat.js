@@ -30,6 +30,7 @@ import { ErrorApp, escribirJSON, listarProductos } from './productos.js';
 import { lanzarSesion as preguntarIA, prohibidasComunes, nombreIA } from './motor-ia.js';
 import { agregarRegla } from './aprendizajes.js';
 import { guardarAdjunto, metaDe, rutaDe, RE_ADJUNTO } from './adjuntos-chat.js';
+import * as aprob from './oficina-aprobaciones.js';
 
 const DIR = path.join(TEMP, '_oficina');
 const CHAT = path.join(DIR, 'chat.json');
@@ -182,7 +183,7 @@ export async function chat() {
       return x;
     })
   );
-  const pendientes = c.encargos.filter((e) => e.estado === 'espera-si').map((e) => ({ id: e.id, titulo: e.titulo, costo: e.costo }));
+  const pendientes = c.encargos.filter((e) => e.estado === 'espera-si').map((e) => ({ id: e.id, titulo: e.titulo, costo: e.costoMax ?? e.costo, huella: e.huella || null }));
   let quien = null;
   try {
     quien = (await import('./oficina.js')).coordinadora();
@@ -356,6 +357,36 @@ function cambiarEncargo(id, cambios) {
   return e;
 }
 
+// (2026-12-02) APROBAR ANTES DE GASTAR (lib/oficina-aprobaciones.js): la aprobación amarrada a la versión y al costo
+// máximo que viste, un solo arranque aunque llegue dos veces, y nada se reintenta solo tras un reinicio.
+async function depsAprobar() {
+  const { leerConductor } = await import('./conductor.js');
+  return {
+    leerChat,
+    guardarChat,
+    cambiar: cambiarEncargo,
+    producir,
+    actual: aprob.actualDe,
+    hayProduccion: (e) => Boolean(leerConductor(e.tipo === 'imagenes' ? e.lote : e.slug)),
+    registrar: (x) => aprob.registrar(x),
+  };
+}
+/** Aprueba y produce lo que espera tu sí (ver aprobar() en oficina-aprobaciones.js). */
+export async function aprobarEncargo(id, opciones = {}) {
+  return aprob.aprobar(String(id || ''), opciones, await depsAprobar());
+}
+/** Lo que quedó «aprobando» cuando la app se apagó: nunca se produce solo (ver recuperar()). */
+export async function recuperarAprobaciones() {
+  const hechos = aprob.recuperar(await depsAprobar());
+  const avisos = hechos.filter((h) => h.aviso);
+  if (avisos.length) {
+    const c = leerChat();
+    for (const h of avisos) decir(c, h.aviso);
+    guardarChat(c);
+  }
+  return hechos;
+}
+
 /** Las DOS partes de la investigación a la vez (el mercado y la competencia en TrendTrack), como la pantalla. */
 export async function investigarTodo(productoId, { pais = null, competencia = '' } = {}) {
   const inv = await import('./investigacion.js');
@@ -429,6 +460,18 @@ export async function loteDeImagenes(a, ctx, { refBytes = null } = {}) {
 
 /** El «sí» del usuario: aprueba y produce lo que esperaba (ya vio el costo). e: { tipo: 'imagenes', lote, costo } | { slug } */
 export async function producir(e) {
+  // (2026-12-02) el mismo lote o anuncio no arranca dos veces a la vez (dos «dale» casi juntos, el chat y el conector)
+  const clave = e.tipo === 'imagenes' ? e.lote : e.slug;
+  if (arrancando.has(clave)) throw new Error('ya lo estoy arrancando');
+  arrancando.add(clave);
+  try {
+    await arrancar(e);
+  } finally {
+    arrancando.delete(clave);
+  }
+}
+const arrancando = new Set();
+async function arrancar(e) {
   const { esperarFamilias, iniciarProduccion, leerConductor } = await import('./conductor.js');
   await esperarFamilias();
   if (e.tipo === 'imagenes') {
@@ -451,10 +494,17 @@ export async function producir(e) {
 async function ejecutar(acciones, ctx) {
   const hechas = [];
   const avisos = [];
+  let noArranco = false; // un «producir» que la app no dejó pasar: lo que ella dijo («va, arranco») ya no vale
   const ids = new Set(ctx.productos.map((p) => p.id));
   const nombreDe = (id) => ctx.productos.find((p) => p.id === id)?.nombre || id;
   for (const a of (Array.isArray(acciones) ? acciones : []).slice(0, 8)) {
     if (!a || typeof a !== 'object') continue;
+    // (2026-12-02) cada acción, con lo obligatorio completo antes de hacer nada (oficina-aprobaciones.js ESQUEMAS)
+    const falta = aprob.validarAccion(a);
+    if (falta) {
+      hechas.push({ tipo: String(a.tipo || 'accion').slice(0, 40), titulo: `No la hice: ${falta}.`, ok: false });
+      continue;
+    }
     try {
       if (a.tipo === 'crear-anuncio') {
         const { crearAnuncio, ESTILOS } = await import('./anuncios-nuevos.js');
@@ -538,24 +588,35 @@ async function ejecutar(acciones, ctx) {
         if (!leerChat().encargos.some((e) => e.id === x.slug && !['listo', 'cancelado'].includes(e.estado))) encargar({ id: x.slug, tipo: 'video', slug: x.slug, productoId: x.productoId, titulo: x.tituloGuion || x.titulo || x.slug });
         hechas.push({ tipo: 'anuncio', titulo: `Lo sigo yo: ${x.tituloGuion || x.titulo || x.slug}`, href: `#/anuncio/${x.slug}`, slug: x.slug, ok: true });
       } else if (a.tipo === 'producir') {
-        const e = leerChat().encargos.find((x) => x.id === String(a.id || ''));
-        if (!e) throw new Error('No encuentro eso entre lo que sigo.');
-        if (e.estado !== 'espera-si') throw new Error(e.estado === 'produciendo' ? 'ya se está produciendo' : 'todavía no te dije el costo');
-        await producir(e);
-        cambiarEncargo(e.id, { estado: 'produciendo', aprobado: ahora() });
+        // (2026-12-02) con varios esperando tu sí, un «dale» que no nombra uno solo NO produce: te pide elegir
+        const todos = leerChat().encargos;
+        const elige = aprob.decideElDale({ texto: ctx.texto || '', pendientes: todos, id: String(a.id) });
+        if (!elige.ok) {
+          if (!avisos.includes(elige.texto)) avisos.push(elige.texto);
+          noArranco = true;
+          continue;
+        }
+        const r = await aprobarEncargo(a.id, { origen: 'chat', mensajeId: ctx.mensajeId || null });
+        if (!r.ok) {
+          noArranco = true;
+          if (!avisos.includes(r.texto)) avisos.push(r.texto);
+          throw new Error(r.texto.replace(/\.$/, ''));
+        }
+        const e = r.e;
         hechas.push(e.tipo === 'imagenes' ? { tipo: 'imagenes', titulo: `Generando ${e.titulo}`, href: `#/imagenes/${e.lote}`, lote: e.lote, ok: true } : { tipo: 'anuncio', titulo: `Produciendo ${e.titulo}`, href: `#/anuncio/${e.slug}/produccion`, slug: e.slug, ok: true });
       } else if (a.tipo === 'imagenes') {
         if (!ids.has(a.productoId)) throw new Error('No encuentro ese producto.');
         const r = await loteDeImagenes(a, ctx);
         const titulo = `${r.cantidad} imágenes de ${r.producto.nombre}${r.chat ? ' (variaciones de tu anuncio)' : r.conRef ? ' (variaciones de tu referencia)' : ''}`;
         if (r.costo === null) throw new Error('No pude calcular el costo de las imágenes. Intenta otra vez en un rato.');
+        const act = await aprob.actualDe({ tipo: 'imagenes', lote: r.lote });
         if (r.costo === 0) {
-          encargar({ id: r.lote, tipo: 'imagenes', lote: r.lote, productoId: r.producto.id, titulo, costo: 0, estado: 'espera-si' });
-          await producir({ tipo: 'imagenes', lote: r.lote, costo: 0 });
-          cambiarEncargo(r.lote, { estado: 'produciendo', aprobado: ahora() });
+          encargar({ id: r.lote, tipo: 'imagenes', lote: r.lote, productoId: r.producto.id, titulo, ...aprob.oferta({ huella: act.huella, costo: 0 }) });
+          const ok = await aprobarEncargo(r.lote, { origen: 'sin-costo', mensajeId: ctx.mensajeId || null });
+          if (!ok.ok) throw new Error(ok.texto.replace(/\.$/, ''));
           hechas.push({ tipo: 'imagenes', titulo: `Generando ${titulo} (sin costo por imagen)`, href: `#/imagenes/${r.lote}`, lote: r.lote, ok: true, ...(r.chat ? { enChat: true } : {}) });
         } else {
-          encargar({ id: r.lote, tipo: 'imagenes', lote: r.lote, productoId: r.producto.id, titulo, costo: r.costo, estado: 'espera-si', costoAvisado: ahora() });
+          encargar({ id: r.lote, tipo: 'imagenes', lote: r.lote, productoId: r.producto.id, titulo, ...aprob.oferta({ huella: act.huella, costo: r.costo }) });
           hechas.push({ tipo: 'imagenes', titulo: `${titulo} · ${dinero(r.costo)}`, href: `#/imagenes/${r.lote}`, lote: r.lote, ok: true, ...(r.chat ? { enChat: true } : {}) });
           avisos.push(`Las ${r.cantidad} imágenes salen en ${dinero(r.costo)}. ¿Le doy?`);
         }
@@ -604,7 +665,7 @@ async function ejecutar(acciones, ctx) {
       hechas.push({ tipo: a.tipo, titulo: `${que}: ${e.message}`, ok: false });
     }
   }
-  return { hechas, avisos };
+  return { hechas, avisos, noArranco };
 }
 
 // ---------------------------------------------------------------- la autoevaluación de una entrega
@@ -632,6 +693,9 @@ async function responder() {
   try {
     const ctx = await contexto();
     const c = leerChat();
+    // (2026-12-02) el mensaje que contesta: un «dale» se juzga con SUS palabras (oficina-aprobaciones.js decideElDale)
+    const tuyo = [...c.mensajes].reverse().find((m) => m.de === 'tu');
+    Object.assign(ctx, { texto: tuyo?.texto || '', mensajeId: tuyo?.id || null });
     let r = { ok: false };
     try {
       r = await preguntarIA({
@@ -658,7 +722,9 @@ async function responder() {
     if (texto) {
       const r2 = await ejecutar(d?.acciones, ctx);
       acciones = r2.hechas;
-      if (r2.avisos.length) texto = `${texto} ${r2.avisos.join(' ')}`;
+      // (2026-12-02) si un «producir» no pasó (pide elegir, cambió, subió o ya estaba), no dice que arrancó
+      if (r2.noArranco) texto = r2.avisos.join(' ') || 'No arranqué nada todavía.';
+      else if (r2.avisos.length) texto = `${texto} ${r2.avisos.join(' ')}`;
       const e = d?.entrega && typeof d.entrega === 'object' ? { titulo: limpio(d.entrega.titulo, 120) || 'Entrega', texto: limpio(d.entrega.texto, 30000), ...notaDe(d.entrega.criterios) } : null;
       if (e?.texto) entrega = e;
     }
@@ -675,17 +741,45 @@ async function responder() {
   }
 }
 
-export async function enviar(texto, adjuntos = []) {
+export async function enviar(texto, adjuntos = [], aprobar = null) {
   const adj = (Array.isArray(adjuntos) ? adjuntos : []).slice(0, MAX_ADJUNTOS).map(String).filter((id) => metaAdjunto(id));
   const t = limpio(texto, 2000) || (adj.length ? '(te pasé estos archivos)' : '');
   if (!t) throw new ErrorApp(400, 'Escribe tu mensaje.');
+  // (2026-12-02) el botón «Dale» manda cuál apruebas y la versión que viste: lo hace la app, sin pasar por la IA
+  const boton = aprobar && typeof aprobar === 'object' ? { id: limpio(aprobar.id, 120), huella: /^[a-f0-9]{8,64}$/.test(String(aprobar.huella || '')) ? String(aprobar.huella) : null } : null;
+  if (aprobar && !boton?.id) throw new ErrorApp(400, 'Falta qué apruebas.');
   if (pensando) throw new ErrorApp(409, 'La coordinadora todavía te está contestando. Espera un momento.');
   const c = leerChat();
-  c.mensajes.push({ id: crypto.randomBytes(5).toString('hex'), de: 'tu', texto: t, ...(adj.length ? { adjuntos: adj } : {}), fecha: ahora() });
+  const id = crypto.randomBytes(5).toString('hex');
+  c.mensajes.push({ id, de: 'tu', texto: t, ...(adj.length ? { adjuntos: adj } : {}), ...(boton ? { aprueba: boton.id } : {}), fecha: ahora() });
   guardarChat(c);
   pensando = true;
-  responder();
+  if (boton) aprobarConBoton(boton, id);
+  else responder();
   return chat();
+}
+
+/** El «Dale» de un pendiente: aprueba ESE (con su versión) y la coordinadora contesta con lo que pasó. Nunca tira. */
+async function aprobarConBoton({ id, huella }, mensajeId) {
+  let texto = '';
+  let acciones = [];
+  try {
+    const r = await aprobarEncargo(id, { origen: 'boton', mensajeId, huella });
+    const e = r.e;
+    if (r.ok) {
+      texto = `Va, arranco ${e.titulo} 💪`;
+      acciones = [e.tipo === 'imagenes' ? { tipo: 'imagenes', titulo: `Generando ${e.titulo}`, href: `#/imagenes/${e.lote}`, lote: e.lote, ok: true } : { tipo: 'anuncio', titulo: `Produciendo ${e.titulo}`, href: `#/anuncio/${e.slug}/produccion`, slug: e.slug, ok: true }];
+    } else texto = r.texto;
+  } catch (err) {
+    console.error('[oficina-chat] aprobar', err);
+    texto = 'Algo falló de mi lado y no arranqué nada. ¿Le das otra vez?';
+  } finally {
+    const c = leerChat();
+    c.mensajes.push({ id: crypto.randomBytes(5).toString('hex'), de: 'coordinadora', texto, acciones, fecha: ahora() });
+    guardarChat(c);
+    pensando = false;
+    seguimiento();
+  }
 }
 
 // ---------------------------------------------------------------- el seguimiento: lo que ella encargó, hasta entregarlo
@@ -698,6 +792,12 @@ export async function seguimiento() {
   if (siguiendo) return;
   siguiendo = true;
   try {
+    // (2026-12-02) lo que quedó «aprobando» cuando la app se apagó: vuelve a esperar tu sí (nunca se produce solo)
+    try {
+      await recuperarAprobaciones();
+    } catch (e) {
+      console.error('[oficina-chat] recuperar aprobaciones', e?.message || e);
+    }
     // (2026-11-20j) cualquier guion RECIÉN listo para aprobar (de las últimas 24 h, hecho en Nuevo anuncio, la oficina
     // o el conector) también lo sigue ella: te avisa con el costo y lo produce con tu sí desde el chat
     try {
@@ -757,7 +857,7 @@ export async function seguimiento() {
             const { costoDelAnuncio } = await import('./costo-estimado.js');
             const costo = await costoDelAnuncio(e.slug, { esperarMs: 90000 });
             if (!costo?.disponible || !(Number(costo.dolares) >= 0)) continue; // todavía calculando: en la próxima vuelta
-            nuevos.push({ id: e.id, cambios: { estado: 'espera-si', costo: Number(costo.dolares), costoAvisado: ahora(), titulo }, texto: `Ya quedó el guion de ${titulo} 🙌 Producirlo sale como ${dinero(costo.dolares)}. Léelo si quieres y me dices: ¿le doy?`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
+            nuevos.push({ id: e.id, cambios: { ...aprob.oferta({ huella: aprob.huellaDeVideo(e.slug), costo: Number(costo.dolares) }), titulo }, texto: `Ya quedó el guion de ${titulo} 🙌 Producirlo sale como ${dinero(costo.dolares)}. Léelo si quieres y me dices: ¿le doy?`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
           } else if (g?.estado === 'error' && e.estado !== 'error') {
             nuevos.push({ id: e.id, cambios: { estado: 'error', error: g.error?.mensaje || null }, texto: `Se me trabó el guion de ${titulo}${g.error?.mensaje ? `: ${g.error.mensaje}` : ''}. Míralo aquí y lo reintentas, o dime y lo vemos.`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
           }

@@ -184,6 +184,8 @@ Las duraciones son rangos de trabajo orientativos; dependen del piloto y no cons
 | 4. Extensión y aprendizaje | P1/P2 · después del piloto | Memoria estructurada; contratos para investigación/video; experimentos con métricas reales cuando existan. | El piloto pasa criterios y conserva compatibilidad; se distinguen resultados medidos de preferencias. |
 | 5. Nuevos departamentos | P2 · condicionado a demanda | Integrar landing; luego evaluar WhatsApp y análisis con herramientas, permisos y criterios propios. | Cada cadena tiene tareas reales y pruebas; nunca marcar «disponible» solo por tener personajes. |
 
+**Avance (2026-12-02):** P0 votos propios primero, hecho (PR #263; falta marcar y limitar los ajenos). P0 validar la acción completa, hecho en la Oficina (rama `ag/oficina/validar-acciones`: aprobación con huella y costo máximo, «dale» con varios pendientes pide elegir, un solo arranque y recuperación sin reintentos; detalle en `contexto/oficina.md`). P0 fidelidad: a cargo de AG-imagenes. P0 estado por entregas aceptadas: pendiente.
+
 ### Primer paquete listo para desarrollar
 
 Cambios acotados: `oficina-votos.js`, contratos de encargo/acciones, rutas de imagen y pruebas de fidelidad. Añadir campos compatibles con lotes antiguos, sin reescribir su historial. El directorio y nombre final de los nuevos módulos se decide con los patrones del código durante implementación.
