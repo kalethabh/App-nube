@@ -22,7 +22,7 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
 | 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema «juego» | Hecha (2026-12-02, E4, rama `ag/diseno/fase-2-sistema`) |
 | 3 | Marco: menú, barra superior, transiciones, avisos | Hecha (2026-12-02, rama `ag/diseno/fase-3-marco`; menú aprobado por el usuario) |
-| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Pendiente |
+| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Grupo «Crear», Ajustes y la página de entrar: hechos (2026-12-02, rama `ag/diseno/fase-4-crear`). Faltan Tu contenido, Seguimiento y Oficina |
 | 5 | Pulido | Pendiente |
 
 ### Fase 1 (2026-12-01, E2)
@@ -59,6 +59,31 @@ Límites y pendientes:
 - La escena 3D de la Oficina conserva su modo «neón» en el código, pero ya no se alcanza (sin tema «juego» queda en día/noche). No se tocó.
 - Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
 - No se probó en la Mac real del usuario.
+
+### 2026-12-02 · Fase 4, grupo «Crear» (más Ajustes y la página de entrar)
+
+Rama `ag/diseno/fase-4-crear`. Solo presentación: textos, orden, variantes de botón y colores; ninguna pantalla cambió su lógica ni sus llamadas.
+
+Terminado:
+- **Encabezados más cortos** en Inicio, Nuevo anuncio/Estilos, Anuncios de imagen (lotes y «Crear»), Chat de imágenes, Investigación, Landings, Embudo de WhatsApp y el portal de carpetas (`pantallas/generacion/`, compartido por imágenes, videos, embudo, landings, sketch y cambiar): sin sobretítulos repetidos y una descripción de una frase.
+- **Una acción principal por pantalla**: en Inicio solo «Nuevo anuncio» es lima (Investigar y Anuncios de imagen pasan a fantasma; «Activar» del aviso de cuentas, secundario). En Chat de imágenes «Nuevo chat» es lima solo cuando ya hay chats (si no, manda el campo). En el portal de carpetas, «Borrar carpeta» pasa a fantasma y el borrar de cada tarjeta es un ícono discreto arriba a la derecha que se pone rojo al pasar.
+- **Estados vacíos que dicen qué hacer**: carpetas («Aún no tienes carpetas · Crea uno nuevo y aparecerá aquí…»; el «Crear» de arriba pasa a secundario para que la acción del centro sea la única lima), Inicio sin anuncios («Toca «Nuevo anuncio»…»), Chat sin chats, y el formulario de imágenes sin productos (antes «Primero crea tu producto en Nuevo anuncio (paso 1)»; ahora «Aún no tienes productos…» con el botón «Agregar un producto» a `#/productos`). La barra de búsqueda de carpetas no sale si no hay carpetas.
+- **Colores a fichas de la marca**: los hex y dorados/rosados sueltos de landings, embudo (salvo el simulador de WhatsApp, a propósito), investigación, nuevo anuncio, chat, carpetas y ajustes pasan a `--ok`, `--aviso`, `--error`, `--acento`, `--cian`, `--texto-sobre-acento`. Las esquinas del formulario de imágenes (`.enc-*` de `oficina/oficina.css`, que lo comparte) pasan a `--r-2`/`--r-4`.
+- **Ajustes**: el índice va en tres grupos («Para crear», «Tu app», «Integraciones»; los títulos se ocultan en ventana angosta); el encabezado queda con el título y sus pastillas (sin sobretítulo, sin descripción y sin «Ver la bienvenida», que sigue en «Acerca de»). Apariencia perdió el rosa del modo claro.
+- **Página de entrar** (`app/server/lib/acceso.js`, `pagina()`): de rosa «Ciudad creativa» a Corte (negro/blanco/lima, oscuro o claro según el computador, esquinas 2-4 px, foco lima, «Kads **Studio**») y textos de una línea. Las funciones y formularios no cambiaron.
+
+Capturas antes/después en `diseno/capturas/fase-4/` (oscuro y claro, 1440 px; «antes» desde un worktree de main en otro puerto, porque el servidor rearma `app/dist` solo; la página de entrar se dibujó con un script porque con el ingreso apagado `/entrar` redirige).
+
+Revisión `qa`: primero «no listo» por un aviso de `key` de React en el índice de Ajustes (solo en modo desarrollo); corregido, junto con el texto del estado vacío de carpetas y su segundo botón lima.
+
+Pruebas (modo prueba, sin gasto): `npm run build` OK; `abrir-pantallas.cjs` 21/21 y 6/6 extra; `probar-diseno.cjs` «Todo bien»; `probar-acceso.mjs` 57/0; `probar-oficina.mjs` 22/22; Ajustes navega sus 10 secciones a 1280 y 800 px; borrar carpeta abre el modal sin abrir la carpeta.
+
+Límites y pendientes (para otros agentes):
+- **investigacion (cuenta B)**: en sus pantallas solo se tocaron textos del encabezado y dos colores; el resto queda para cuando la cuenta B libere la sección. En claro, el número de `.inv-alertas__n` (texto negro sobre `--aviso`) da ~3,4:1, igual que antes; `.inv-veredicto--aviso` aún tiene un tinte dorado fijo.
+- **imagenes**: el formulario de imágenes vive en `oficina/oficina.css` (`.enc-*`); conviene moverlo a su propia hoja. El flujo «producto primero» (crear el producto sin salir del formulario) es suyo.
+- **plataforma**: `lib/acceso.js` es suyo; el cambio es solo de estilo y textos. La página de entrar no carga las fuentes de la app (usa Geist/Bricolage si están instaladas y si no la del sistema).
+- **ventas**: los colores del simulador de WhatsApp del embudo quedaron como están (imitan WhatsApp).
+- Siguen: grupo «Tu contenido» (Mis anuncios, Productos, Biblioteca), «Resultados» (S.E.P, Oficina) y el resto de Ajustes (Saldo, Shopify, Aprendizajes).
 
 ### 2026-12-02 · Fase 3: el marco (menú, barra, pestañas de sección, Valentina)
 

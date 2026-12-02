@@ -142,7 +142,7 @@ export default function PantallaImagenes({ consulta }) {
     <div className="pagina img img-portada">
       <CabeceraPagina
         titulo="Anuncios de imagen"
-        descripcion="Sube la foto de tu producto y la IA arma un lote de anuncios listos para publicar, en cuadrado y, si quieres, también en vertical."
+        descripcion="Sube la foto de tu producto y la IA arma un lote de anuncios listos para publicar."
         extra={
           simulando ? (
             <VistaPrevia
