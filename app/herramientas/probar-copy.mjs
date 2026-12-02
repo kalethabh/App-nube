@@ -18,6 +18,8 @@ const tabla = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-tabl
 const entradaDe = (destino, extra = {}) => normalizarEntrada({ ...ejemplo, destino, cantidad: 5, ...extra }).entrada;
 const reglas = (op, e) => revisarOpcion(op, e).map((x) => x.regla);
 const buena = tabla.imagen[0].despues;
+const aguaje = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-aguaje.json'), 'utf8'));
+const tablaAguaje = JSON.parse(fs.readFileSync(path.join(AQUI, 'datos-prueba/copy-tabla-aguaje.json'), 'utf8'));
 // Lo que salía antes de imagen-ads en modo prueba y en sus pruebas: genérico.
 const HOY_GENERICOS = ['Una forma de cuidar tu rutina: 1', 'Una forma de cuidar tu rutina: 2', 'Tu rutina más sencilla', 'Cuida tu rutina', 'Conoce el producto'];
 
@@ -164,6 +166,48 @@ test('contrato: lee directo el bloque «para el copy» de AG-investigacion', () 
   assert.equal(entrada.tiempos[0].tiempo, '4 semanas');
   assert.equal(entrada.evitar[0].no_decir, 'nalgas');
   assert.deepEqual(revisarOpcion(buena, entrada), []);
+});
+
+test('respuestas del usuario: palabras prohibidas, nada de antes/después, cifras con dato y preguntas solo de cierre', () => {
+  const e = entradaDe('imagen');
+  const con = (cambio) => reglas({ ...buena, ...cambio }, e);
+  for (const sub of ['Elimina el jean flojo en 4 semanas para lucir tus jeans con seguridad', 'Quema grasa y luce tus jeans con seguridad en solo 4 semanas', 'Adiós a los jeans flojos: glúteos firmes en 4 semanas con seguridad', 'Nalgas redondas en 4 semanas para lucir tus jeans con seguridad']) {
+    assert.ok(con({ subtitulo: sub }).includes('promesa'), sub);
+  }
+  assert.ok(con({ instruccion_visual: { ...buena.instruccion_visual, texto: 'Antes y después de la misma mujer con el jean lleno atrás' } }).includes('visual'));
+  assert.ok(con({ subtitulo: '3 cm más de glúteos en 4 semanas para lucir tus jeans con seguridad' }).includes('promesa'), 'cifra sin dato');
+  const conDato = entradaDe('imagen', { investigacion: { hallazgos: [...ejemplo.investigacion.hallazgos, { id: 'D9', tipo: 'dolor', texto: 'Clientas cuentan 3 cm más de glúteos en el jean', fuente: 'reseñas de Amazon', fecha: '2026-11-20', estado: 'respaldado' }] } });
+  assert.ok(!reglas({ ...buena, subtitulo: '3 cm más de glúteos en 4 semanas para lucir tus jeans con seguridad' }, conDato).includes('promesa'), 'cifra con dato');
+  // WhatsApp: pregunta de cierre sí (en el cierre); cualquier otra no
+  const w = tablaAguaje.whatsapp[4].despues;
+  const eA = (seccion) => normalizarEntrada({ ...aguaje, destino: 'embudo', seccion, cantidad: 1 }).entrada;
+  assert.deepEqual(reglas(w, eA('cierre')), []);
+  assert.ok(reglas(w, eA('dolor')).includes('pregunta'), 'fuera del cierre');
+  assert.ok(reglas({ ...w, titulo: '¿Quieres más curvas con tu plan de curvas?' }, eA('cierre')).includes('pregunta'), 'pregunta que no es de cierre');
+  // landing hero: misma promesa del anuncio
+  const h = tablaAguaje.landing[0].despues;
+  const hero = (promesa_anuncio) => normalizarEntrada({ ...aguaje, destino: 'landing', seccion: 'hero', cantidad: 1, promesa_anuncio }).entrada;
+  assert.ok(!reglas(h, hero('MÁS CURVAS SIN QUIRÓFANO')).includes('congruencia'));
+  assert.ok(reglas(h, hero('DEJA DE COMPARARTE CON LAS DE INSTAGRAM')).includes('congruencia'));
+});
+
+test('tabla Aguaje Complex: 5 pauta, 5 landing y 5 WhatsApp pasan; las reseñas se bloquean (frases parafraseadas)', () => {
+  const E = (destino, extra = {}) => normalizarEntrada({ ...aguaje, destino, cantidad: 1, ...extra }).entrada;
+  for (const [k, destino] of [['imagen', 'imagen'], ['landing', 'landing'], ['whatsapp', 'embudo']]) {
+    assert.equal(tablaAguaje[k].length, 5, k);
+    for (const f of tablaAguaje[k]) {
+      const e = E(destino, { seccion: f.seccion, angulo_campana: tablaAguaje.angulo_campana, promesa_anuncio: tablaAguaje.imagen[2].despues.titulo });
+      assert.deepEqual(revisarOpcion(f.despues, e).map((x) => `${x.regla}: ${x.mensaje}`), [], `${k} «${f.despues.titulo}»`);
+      assert.ok(f.usa && f.regla && f.antes.titulo, `${k}: falta antes, dolor/deseo o regla`);
+    }
+  }
+  // en pauta, cada título sale de un dolor distinto
+  assert.equal(new Set(tablaAguaje.imagen.map((f) => f.despues.respaldo.hallazgos.find((id) => id.startsWith('D')))).size, 5);
+  // los titulares de antes no salían de un dolor ni decían el tiempo
+  assert.ok(tablaAguaje.imagen.every((f) => reglas({ ...f.despues, ...f.antes, subtitulo: '' }, E('imagen')).includes('tiempo')));
+  // sin precio real no hay bloque de oferta: la pauta pide el precio
+  assert.match(normalizarEntrada({ ...aguaje, destino: 'imagen' }).faltan.join(), /precio real/);
+  assert.match(normalizarEntrada({ ...aguaje, destino: 'resena' }).faltan.join(), /frases reales/);
 });
 
 test('tarea: el texto sale sin marcas sueltas y con las reglas del usuario', () => {

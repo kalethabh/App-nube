@@ -8,6 +8,7 @@
 //     destino: 'imagen' (pauta de Meta) | 'imagen_landing' (imágenes de la landing) | 'landing' (títulos de la landing)
 //              | 'embudo' (WhatsApp) | 'gancho' (video) | 'resena' (reseñas con frases reales de clientes),
 //     angulo_campana: 'resultado' | 'mecanismo' | ... (imagen: el ángulo de la campaña; todos los títulos van a él),
+//     promesa_anuncio: 'la promesa del anuncio que trae a la persona' (landing hero: tiene que repetirla),
 //     seccion: 'hero' | 'dolor' | 'beneficios' | 'ingredientes' | 'uso' | 'oferta' | ... (solo landing y embudo),
 //     cantidad: 1..12 opciones,
 //     pais: 'Colombia' (por defecto),
@@ -158,6 +159,7 @@ export function normalizarEntrada(crudo = {}) {
     },
     investigacion: { hallazgos: hallazgosDeInvestigacion(crudo.investigacion) },
     angulo_campana: ANGULOS.includes(crudo.angulo_campana) ? crudo.angulo_campana : null,
+    promesa_anuncio: txt(crudo.promesa_anuncio) || null,
     avatar: null, deseo_central: null, tiempos: [], jerga: [], evitar: [],
   };
   Object.assign(entrada, Object.fromEntries(Object.entries(extrasParaCopy(crudo.investigacion)).filter(([, v]) => v != null)));

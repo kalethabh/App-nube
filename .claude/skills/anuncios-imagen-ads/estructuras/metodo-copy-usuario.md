@@ -64,17 +64,24 @@ siguiente sin saltos (anuncio → landing → WhatsApp con la misma promesa, el 
 4. Elegir el deseo básico del que tira y escribir la instrucción visual que muestra literalmente la promesa.
 5. Pasarlo por el detector; lo que falla se corrige o se descarta.
 
-## 5. Pendiente de que el usuario confirme (va la opción por defecto)
+## 5. Sus respuestas (2026-12-02, hilo AG-copy)
 
-Le pregunté en el hilo AG-copy (2026-12-02) y todavía no respondió:
+| Tema | Lo que dijo | Cómo lo aplica la app |
+|---|---|---|
+| Con qué arranca un título | En **pauta de Meta**, con el punto de dolor específico del ángulo, aterrizado («NO ES GRASA. ES AGUA»). En **landing**, con beneficio principal + tiempo + deseo. La **frase de la clienta**, en reseñas y testimonios. Nada genérico. | Regla 1 (`dolor`) y regla 3; reseñas con regla 4 |
+| Cómo le habla | **De tú** en los titulares. En reseñas **habla ella** (primera persona), con frases reales de Reddit, Amazon, TikTok o eBay. | Tarea |
+| Palabras de Colombia | **cola**, **barriga**, **hinchazón**. **Nunca «nalgas»** (ni «nalga»). | El detector rechaza «nalga(s)» |
+| Promesa | **Con número solo cuando tiene el dato**; si no, **suave** con su tiempo («desde la semana 3 muchas notan…»). Nunca: **cura, milagro, elimina, quema grasa, adiós a**. | `promesa`: cifras (cm, tallas, %) que no están en la investigación y esas palabras |
+| Qué muestra la imagen | En **pauta**, el **momento del dolor o de la emoción**. En **landing**, beneficio + tiempo de transformación + deseo central. **Nunca antes y después de la misma persona** (Meta lo rechaza). | `visual` rechaza «antes y después» |
+| WhatsApp | **Solo preguntas para cerrar** (ciudad, unidades). | `pregunta`: solo en el paso de cierre y sobre ciudad, dirección o unidades |
+| Primer título de la landing | **La misma promesa del anuncio**, como propuesta de valor, con lo más destacado en **negrita**. | `congruencia` (con `promesa_anuncio`) y `negrita` |
+| Producto para la tabla | **Aguaje Complex** (`app/herramientas/datos-prueba/copy-tabla-aguaje.json`). | Falta el precio real del x3 |
 
-| Pregunta | Por defecto hasta que responda |
-|---|---|
-| Con qué arranca un título que vende | Desde el dolor (regla 1) hacia el resultado que se ve |
-| Tú, usted o primera persona | De tú |
-| Palabras de Colombia (cola/glúteos, barriga/abdomen, hinchazón/retención) | Las del bloque «para el copy» (jerga) |
-| Qué tan fuerte la promesa y qué palabras evita | Agresiva con tiempo exacto (manual Mayaverra); las prohibidas de la sección 2 |
-| Qué muestra la imagen | Lo que promete el título, literal (antes/después cuando el título lo pide) |
-| ¿Preguntas en WhatsApp? | No: afirmativo también ahí |
-| Primer título de la landing | La misma promesa del anuncio (congruencia) |
-| 3 títulos que le vendieron y 3 que no | Faltan: con ellos se ajusta este método |
+**Esto cambia el manual de Mayaverra:** en esta app no van fotos de antes y después de la misma persona, y la promesa
+no es «agresiva» por defecto: lleva número solo con dato. Lo demás del manual (fijar producto, oferta y enemigo, y
+variar el resto) sigue.
+
+**Aguaje Complex** (`mis_archivos/preferencias.md`): en las imágenes se ve solo el frasco cerrado, nunca cápsulas
+sueltas. El texto sí puede decir «cápsulas».
+
+**Falta todavía:** sus 3 títulos que vendieron y 3 que no, y el precio real del tratamiento x3 de Aguaje Complex.

@@ -20,6 +20,10 @@ Su método completo está en `.claude/skills/anuncios-imagen-ads/estructuras/met
 - **De qué deseo profundo tira.** Cada opción apunta a uno de los 8 deseos básicos (escríbelo en `deseo_basico`): vivir_mas, comer_beber, sin_miedo_ni_dolor, atraer_pareja, comodidad, ganar_estar_a_la_altura, proteger_a_los_suyos, aprobacion_social.
 - **Con las palabras del cliente.** Usa las frases (F) y la jerga de la entrada tal como las dice la gente; respeta la lista `evitar` (no_decir → decir).
 - **Fluidez y congruencia.** La landing repite la promesa del anuncio que trajo a la persona; cada texto lleva al siguiente sin saltos.
+- **De tú** en los titulares (las reseñas hablan en primera persona, porque son de la clienta).
+- **Palabras de Colombia:** «cola», «barriga», «hinchazón». Nunca «nalga» ni «nalgas». Nunca: «cura», «milagro», «elimina», «quema grasa», «adiós a».
+- **Promesa:** con un número (cm, tallas, %) solo si el dato está en la investigación o el producto; si no, suave y con tiempo («desde la semana 3 muchas notan…»).
+- **Nunca antes y después de la misma persona** (Meta lo rechaza): en pauta, la imagen muestra el momento del dolor o de la emoción; en la landing, el beneficio con su tiempo y el deseo central.
 
 1. **Afirmativo y hacia el deseo.** Ningún título ni subtítulo es una pregunta. Si un hallazgo viene como pregunta («¿Te pasa que…?»), conviértelo en afirmación («Tu jean vuelve a llenarse atrás»).
 2. **Sale de la investigación.** Cada opción se apoya en uno o más hallazgos y los cita por id en `respaldo.hallazgos`, con una frase que diga qué parte la sostiene. Usa las palabras del cliente (las frases F) cuando puedas. Si no hay hallazgos que lo sostengan, no lo escribas.

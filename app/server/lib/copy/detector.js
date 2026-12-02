@@ -14,6 +14,10 @@
 //   angulo     no es un ángulo válido, o (imagen con angulo_campana) no va directo al ángulo de la campaña
 //   deseo_central (imagen de landing) no trabaja el deseo central del avatar (regla 2)
 //   negrita    (título de landing) no marca en **negrita** lo más destacado (regla 3)
+//   congruencia (hero de landing, con promesa_anuncio) no repite la promesa del anuncio que trajo a la persona
+//   Además (respuestas del usuario 2026-12-02): nunca «elimina», «quema grasa», «adiós a» ni «nalga»; nunca antes y
+//   después de la misma persona; cifras (cm, tallas, %) solo si están en la investigación; en WhatsApp solo preguntas
+//   de cierre (ciudad, dirección, unidades) en el paso de cierre.
 //   resena     (reseña) no usa, palabra por palabra, una frase real de cliente con fuente pública (regla 4)
 // Y en el lote: títulos repetidos, un solo ángulo para todo (salvo con angulo_campana), o sin el mecanismo fijo.
 // El método completo: .claude/skills/anuncios-imagen-ads/estructuras/metodo-copy-usuario.md
@@ -30,7 +34,18 @@ const PROMESA = [
   [/milagr/i, 'habla de milagros'],
   [/\b\d+\s?(kg|kilos?|libras?)\b/i, 'pone kilos que no salen de la investigación'],
   [/\btu (grasa|flacidez|celulitis|gordura|papada)\b/i, 'señala el cuerpo de quien mira'],
+  // palabras que el usuario nunca usa (respuestas del 2026-12-02)
+  [/\belimin/i, 'dice «elimina» (el usuario nunca lo usa)'],
+  [/quem\w* (la )?grasa/i, 'dice «quema grasa» (el usuario nunca lo usa)'],
+  [/\badi[oó]s a\b/i, 'dice «adiós a» (el usuario nunca lo usa)'],
+  [/\bnalgas?\b/i, 'dice «nalga»: el usuario dice «cola»'],
 ];
+/** Antes y después de la misma persona: el usuario no lo usa nunca (Meta lo rechaza). */
+const ANTES_DESPUES = /antes\s*(y|\/|vs\.?|e)\s*despu[eé]s|before\s*(and|\/|&)?\s*after|\bantes\b[^.]{0,40}\bdespu[eé]s\b/i;
+/** Una cifra de medida (cm, tallas, %) solo vale si sale de la investigación (4b); si no, promesa suave (4c). */
+const CIFRA = /[-+]?\d+([.,]\d+)?\s?(cm|cent[ií]metros?|tallas?|%|por ciento)/gi;
+/** En WhatsApp solo se pregunta para cerrar: ciudad, dirección, unidades. */
+const PREGUNTA_CIERRE = /ciudad|direcci[oó]n|cu[aá]nt[oa]s|unidades|frascos|env[ií]o|te lo (env[ií]o|mando|despacho)|a d[oó]nde/i;
 // frases que salen en cualquier anuncio de cualquier cosa
 const FRASE_GENERICA = /\b(mejora tu (bienestar|vida|salud|rutina)|cuida(r)? tu (rutina|cuerpo|salud|bienestar)|una forma de|tu (mejor )?aliad[oa]|cambia(r)? tu vida|transforma(r)? tu vida|lo que (tu cuerpo )?necesitas|descubre (el|la|los|las|nuestro|nuestra)|conoce (el|la|nuestro|nuestra)|calidad (premium|garantizada)|el mejor producto|resultados incre[ií]bles|siente la diferencia|tu rutina m[aá]s|siente(te)? (bien|mejor))\b/i;
 const DESEO_VAGO = /^(el |la |tu |su )?(bienestar|salud|calidad de vida|sentirse (bien|mejor)|sentirte (bien|mejor)|verse bien|verte bien|mejor versi[oó]n|felicidad|belleza)\.?$/i;
@@ -97,7 +112,8 @@ export function revisarOpcion(op, entrada) {
   else if (!comparten(raices(`${promesa} ${deseo}`), raices(citados.map((h) => h.texto).join(' ')))) e.push({ regla: 'respaldo', mensaje: `el texto no tiene que ver con lo que dicen ${ids.join(', ')}` });
 
   // afirmativo
-  if (/[¿?]/.test(titulo) || /[¿?]/.test(subtitulo)) e.push({ regla: 'pregunta', mensaje: `«${/[¿?]/.test(titulo) ? titulo : subtitulo}» es una pregunta: escríbelo afirmativo, hacia el deseo` });
+  const preguntaDeCierre = destino === 'embudo' && /cierre|cerrar|pedido|datos/i.test(entrada.seccion || '') && [titulo, subtitulo].filter((x) => /[¿?]/.test(x)).every((x) => PREGUNTA_CIERRE.test(x));
+  if (!preguntaDeCierre && (/[¿?]/.test(titulo) || /[¿?]/.test(subtitulo))) e.push({ regla: 'pregunta', mensaje: `«${/[¿?]/.test(titulo) ? titulo : subtitulo}» es una pregunta: escríbelo afirmativo, hacia el deseo` });
 
   // corto para celular
   const lim = LIMITES[destino];
@@ -111,6 +127,10 @@ export function revisarOpcion(op, entrada) {
   // promesas que Meta o la ley rechazan
   const todo = `${promesa} ${op?.instruccion_visual?.texto || ''}`;
   for (const [re, porque] of PROMESA) if (re.test(todo)) e.push({ regla: 'promesa', mensaje: `${porque}: «${todo.match(re)[0]}»` });
+  const datos = normal((entrada.investigacion?.hallazgos || []).map((h) => h.texto).join(' ') + ' ' + JSON.stringify(entrada.producto || {})).replace(/\s+/g, '');
+  for (const c of todo.match(CIFRA) || []) {
+    if (!datos.includes(normal(c).replace(/^[-+]/, '').replace(/\s+/g, ''))) e.push({ regla: 'promesa', mensaje: `la cifra «${c.trim()}» no sale de la investigación: sin dato, promesa suave («desde la semana 3 muchas notan…»)` });
+  }
   const conGarantia = /garant/i.test(`${entrada.oferta?.garantia || ''} ${(entrada.oferta?.sellos || []).join(' ')}`);
   if (!conGarantia && /garantiz|100\s?%/i.test(todo)) e.push({ regla: 'promesa', mensaje: '«garantizado» o «100 %» solo con una garantía real en la oferta' });
 
@@ -118,6 +138,7 @@ export function revisarOpcion(op, entrada) {
   const iv = op?.instruccion_visual || {};
   const faltan = ['quien', 'que_se_ve', 'donde', 'emocion'].filter((k) => !String(iv[k] || '').trim());
   if (faltan.length) e.push({ regla: 'visual', mensaje: `a la instrucción visual le falta: ${faltan.join(', ')}` });
+  else if (ANTES_DESPUES.test(`${iv.que_se_ve} ${iv.texto || ''}`)) e.push({ regla: 'visual', mensaje: 'nunca antes y después de la misma persona (Meta lo rechaza): muestra el momento del dolor o la emoción' });
   else if (!comparten(raices(iv.que_se_ve), raices(`${promesa} ${deseo}`))) e.push({ regla: 'visual', mensaje: `lo que se ve («${iv.que_se_ve}») no muestra lo que promete «${titulo}»` });
 
   if (!ANGULOS.includes(op?.angulo)) e.push({ regla: 'angulo', mensaje: `el ángulo tiene que ser uno de: ${ANGULOS.join(', ')}` });
@@ -143,6 +164,10 @@ export function revisarOpcion(op, entrada) {
     const sueltos = (tituloCrudo.match(/\*\*/g) || []).length % 2;
     if (!negritas.length || sueltos) e.push({ regla: 'negrita', mensaje: `«${tituloCrudo}» no marca lo más destacado en **negrita**` });
     else if (palabras(negritas.join(' ')).length >= palabras(titulo).length) e.push({ regla: 'negrita', mensaje: `«${tituloCrudo}» pone todo en negrita: resalta solo lo más destacado` });
+  }
+  if (destino === 'landing' && entrada.seccion === 'hero' && entrada.promesa_anuncio && !comparten(raices(promesa), raices(entrada.promesa_anuncio))) {
+    // 7a: el hero repite la promesa del anuncio que trajo a la persona
+    e.push({ regla: 'congruencia', mensaje: `el hero no repite la promesa del anuncio («${entrada.promesa_anuncio}»)` });
   }
   if (destino === 'resena') {
     // 4. reseñas con frases reales de clientes (Reddit, Amazon, TikTok, eBay…), nunca inventadas
