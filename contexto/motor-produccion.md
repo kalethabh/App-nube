@@ -7,6 +7,41 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Modelos parecidos cuando uno falla varias veces + pruebas del motor al día (rama `ag/motor-produccion/modelos-parecidos`)
+
+Pedido: «pon al día las pruebas desactualizadas del motor y, cuando un modelo falle varias veces, ofrece 2 modelos
+parecidos con la diferencia de precio, sin cambiar de modelo ni cobrar sin mi sí».
+
+- **Lo que anota el motor:** `produccion/fallos-modelos.js` + `generar-videos.js` (en `generarConCascada` y
+  `generarBloqueR`): cada pedido que kie dice que falló se anota por clip y modelo en `video/fallos-modelos.json`,
+  sumando corridas. El clip que sale se borra; sin pendientes, el archivo se borra. «Sigue en kie», «pagada sin bajar»
+  y «creación incierta» no cuentan (no son fallos del modelo).
+- **La oferta:** `app/server/lib/modelos-parecidos.js`. Con `VECES_PARA_OFRECER` = 2 pedidos fallidos o más en un clip
+  (tomas y B-roll; no ganchos ni pasos de continuidad), hasta `CUANTOS` = 2 modelos de `porPieza` que puedan hacer ese
+  clip (`motivoParaSaltar`: imagen final, referencias; duración; si la pieza habla, que genere el diálogo), sin los
+  que ya fallaron ni el que ya va primero. Orden: los que hablan igual que el que falló, después el precio más cercano.
+  Cada uno con créditos, US$ y diferencia contra el que falló (`creditosClip`, la misma tabla que cobra el motor).
+- **El sí:** `GET/POST /api/anuncios/:slug/modelos-parecidos` (`rutas/produccion.js`). El POST pide `{ archivo, modelo,
+  creditos }` con el precio visto; se niega si el precio cambió, si el anuncio corre o está en la fila, si el clip
+  tiene `<clip>.kie-pendiente.json` (cambiar de modelo lo pediría otra vez: se pagarían dos) o si el modelo no estaba
+  en la oferta. Solo escribe `"modelo_video"` en esa toma o B-roll (el campo de Agregar: `cascadaDelTrabajo` lo pone
+  primero) y lo anota en `app/modelos-parecidos.json`. No genera ni cobra: el clip se pide al «Continuar».
+- **Pantalla:** en la tarjeta «Se trabó» de Producción (`Lateral.jsx` → `ModelosParecidos`, `index.jsx`,
+  `produccion.css` con `prod-parecidos__*`; componentes existentes). Cada opción con su precio y diferencia; «Usar
+  este» abre la confirmación con lo que se cobra al seguir y «Sí, usar … y continuar». Sin elegir, «Continuar» sigue
+  con el mismo modelo.
+- **Omni Flash 1.1** entró a `porPieza` (`omni11`) para que haya 2 opciones cuando Omni 1.2 y Kling fallan en una toma
+  narrada (si no, solo queda Grok Imagine 1.5). Commit aparte; pregunta abierta al usuario. El 1.1 no se ha probado en
+  real desde 2026-11-13.
+- **Pruebas que estaban desactualizadas:** `probar-modelos.js` (7 fallas: la cascada esperada no conocía
+  `modelo_video` de Agregar; ahora usa `conModeloPedido`) → 1075/1075. `probar-integracion-kads.js` (la capa de voz
+  ahora trae `censuras` y `nivel`) → 7/7. `probar-estimar-costo.js` ya pasaba (175/175).
+- **Prueba nueva:** `produccion/pruebas/probar-modelos-parecidos.js` (10/10): el motor de verdad contra el kie
+  simulado con Omni y Kling fallando anota los fallos; la oferta; los que no sirven; la tarea pendiente; el sí con
+  precio; y al seguir el clip sale con Grok Imagine 1.5 con un solo pedido.
+- **Límites:** todo simulado; falta verlo en la Mac con un fallo real de kie. La oferta solo aparece en la tarjeta de
+  error del anuncio (no en la Oficina ni en el Editor).
+
 ## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
 
 Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.
