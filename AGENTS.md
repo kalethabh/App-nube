@@ -10,6 +10,8 @@ como parte de generar un anuncio.
   describe el estado actual, las decisiones y los pendientes. `CONTEXTO-PROYECTO.md` es una copia congelada: búscalo con Grep.
 - Habla en español sencillo: el usuario no es programador.
 - Conserva el diseño de Kads Studio salvo que el usuario pida modificarlo.
+- **En la nube** (Claude Code en la web): antes de correr pruebas, deja listo el entorno con `bash app/inicio/preparar-nube.sh`
+  (`--revisar` solo dice qué falta). Qué instala y cómo correr cada prueba en modo prueba: `PRUEBAS-EN-LA-NUBE.md`.
 
 ## Mantener y subir el contexto
 

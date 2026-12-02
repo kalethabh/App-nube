@@ -4,7 +4,7 @@
 //   2. Cada producto con sus videos, lotes de imágenes, investigación e inversión; al abrirlo, lo generado.
 //   3. «Unir»: elige dos o más productos y con cuál te quedas (POST /api/organizar-productos/unir). Nada se borra.
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Clapperboard, Combine, Images, Package, Telescope } from 'lucide-react';
+import { Check, ChevronDown, Clapperboard, Combine, Images, Package, Plus, Telescope } from 'lucide-react';
 import { Boton, CabeceraPagina, Esqueleto, EstadoVacio, Modal, useAvisos } from '../../componentes/index.js';
 import { invalidar, miniatura, pedirNuevo, useAnuncios, useDatos } from '../../datos/api.js';
 import { useLotes } from '../../datos/imagenes.js';
@@ -160,7 +160,7 @@ export default function Productos() {
   if (!lista.length) {
     return (
       <div className="pagina pagina--angosta">
-        <EstadoVacio icono={Package} titulo="Todavía no tienes productos" descripcion="Se crean solos cuando haces tu primer anuncio." />
+        <EstadoVacio icono={Package} titulo="Todavía no tienes productos" descripcion="Se crean en el primer paso de cada anuncio, con su nombre y su foto." acciones={<Boton variante="primario" icono={Plus} href={enlace.nuevo()}>Crear un anuncio</Boton>} />
       </div>
     );
   }
@@ -171,7 +171,7 @@ export default function Productos() {
     <div className="pagina pr">
       <CabeceraPagina
         titulo="Productos"
-        descripcion="Todo lo que generaste, por producto."
+        descripcion="Todo lo que generaste, por producto. Se crean en el primer paso de cada anuncio."
         acciones={
           eligiendo ? (
             <div className="pr-acciones">

@@ -54,10 +54,10 @@ function Lista() {
   const carpetas = datos?.carpetas || [];
   return (
     <div className="pagina cp pila" style={{ '--hueco': 'var(--e-5)' }}>
-      <CabeceraPagina sobretitulo="Tu contenido" titulo="Carpetas" descripcion="Una carpeta por producto (o como quieras), con sus imágenes y sus videos. Guarda ahí lo que te gusta desde Anuncios de imagen o desde la entrega de un video, y descárgala entera cuando la necesites." />
+      <CabeceraPagina titulo="Carpetas" descripcion="Junta tus imágenes y videos por producto y descarga la carpeta entera cuando la necesites." />
       <NuevaCarpeta alCrear={(c) => (window.location.hash = enlace.carpeta(c.id))} />
       {!carpetas.length && !cargando ? (
-        <EstadoVacio icono={FolderOpen} titulo="Todavía no tienes carpetas" descripcion="Crea la primera arriba; después, en cada imagen o video, toca «Guardar en carpeta»." />
+        <EstadoVacio icono={FolderOpen} titulo="Todavía no tienes carpetas" descripcion="Ponle nombre arriba y créala. Después, en cada imagen o video, toca «Guardar en carpeta»." />
       ) : (
         <div className="cp-grilla">
           {carpetas.map((c) => (
@@ -169,9 +169,8 @@ function Detalle({ id }) {
       }}
     >
       <CabeceraPagina
-        sobretitulo="Carpeta"
         titulo={datos?.nombre || '…'}
-        descripcion="Arrastra aquí imágenes o videos, o súbelos con el botón. Cada uno va solo a «Imágenes» o a «Videos»."
+        descripcion="Arrastra aquí imágenes o videos, o súbelos con el botón."
         acciones={
           <div className="cp-acciones">
             <input ref={elegir} type="file" multiple hidden accept="image/*,video/*" onChange={(e) => { subir(e.target.files); e.target.value = ''; }} />

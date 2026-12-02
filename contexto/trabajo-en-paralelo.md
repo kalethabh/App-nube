@@ -54,7 +54,7 @@ Excepción: registrar una ruta o pantalla nueva es una sola línea y se permite;
 1. `git merge origin/main` en tu rama y vuelve a correr tus pruebas en modo prueba.
 2. `qa` dice «listo».
 3. Fusiona (o deja el PR para el usuario, según lo que haya autorizado esa cuenta).
-4. **Borra la rama después de fusionar.** Así `quien-trabaja.mjs` solo muestra lo que de verdad está en curso.
+4. **La rama se borra sola:** GitHub la borra al fusionar el PR (opción del repositorio activada). Los hilos no pueden borrar ramas: si queda alguna vieja, la borra el usuario. Una rama ya fusionada no sale en `quien-trabaja.mjs`.
 
 ## 6. Cada mañana y cada noche
 
