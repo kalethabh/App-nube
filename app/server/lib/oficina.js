@@ -26,18 +26,21 @@ import { OUTPUT } from './rutas.js';
 
 // Los agentes y su trabajo. `pasos`: los pasos de producción que hace (por su id: lib/familias/*.js PASOS).
 // (2026-11-28a) la coordinación y la sala de estar ya no van en el lima de la marca vieja: el dorado de «Ciudad creativa»
-const DORADO = '#ffc774';
-const sinLima = (c) => (/^#(a3e635|a3ff12)$/i.test(String(c || '')) ? DORADO : c);
-const COLOR_DEP = { video: '#60a5fa', imagen: '#f472b6', investigacion: '#fb923c', landing: '#38bdf8', whatsapp: '#22c55e', analisis: '#c084fc', coordinacion: DORADO };
+const DORADO = '#b08a45';
+// (2026-12-02) colores apagados que combinan con la marca Corte: cada agente y departamento conserva su tono,
+// sin rosa ni lila brillantes. Los colores vivos que alguien ya guardó se pasan a su versión apagada.
+const APAGADO = { '#ffc774': '#b08a45', '#fbbf24': '#a8843a', '#f472b6': '#a5707e', '#60a5fa': '#6487ad', '#c084fc': '#8a80a8', '#2dd4bf': '#4f9488', '#fb923c': '#bb7a48', '#38bdf8': '#5490a6', '#22c55e': '#679567', '#a78bfa': '#7f7aa6', '#fb7185': '#b06b6b', '#f59e0b': '#a07a3c', '#facc15': '#9a8838' };
+const sinLima = (c) => (/^#(a3e635|a3ff12)$/i.test(String(c || '')) ? DORADO : APAGADO[String(c || '').toLowerCase()] || c);
+const COLOR_DEP = { video: '#6487ad', imagen: '#a5707e', investigacion: '#bb7a48', landing: '#5490a6', whatsapp: '#679567', analisis: '#8a80a8', coordinacion: DORADO };
 export const NOMBRE_DEP = { video: 'Anuncios de video', imagen: 'Anuncios de imagen', investigacion: 'Investigación de mercado', landing: 'Landing pages', whatsapp: 'Embudos de WhatsApp', analisis: 'Análisis y optimización', coordinacion: 'Coordinación' };
 export const AGENTES = [
   { id: 'coordinacion', dep: 'coordinacion', genero: 'mujer', rol: 'Coordinadora', depto: 'Dirección', nombre: 'Valentina', avatar: '👩‍💼', color: DORADO, hace: 'Reparte el trabajo, revisa el costo y te avisa lo que espera tu decisión.' },
-  { id: 'guion', dep: 'video', estacion: 'v-guion', genero: 'hombre', rol: 'Guionista', depto: 'Guiones', nombre: 'Mateo', avatar: '✍️', color: '#fbbf24', hace: 'Escribe los guiones de cada estilo con tu investigación y tus aprendizajes.' },
-  { id: 'arte', dep: 'video', estacion: 'v-imagenes', genero: 'mujer', rol: 'Directora de arte', depto: 'Arte', nombre: 'Lucía', avatar: '🎨', color: '#f472b6', hace: 'Crea las personas, los lugares y la imagen de cada escena, y los anuncios de imagen.' },
-  { id: 'video', dep: 'video', estacion: 'v-produccion', genero: 'hombre', rol: 'Productor de video', depto: 'Producción', nombre: 'Andrés', avatar: '🎬', color: '#60a5fa', hace: 'Genera los clips, las voces y la música de cada anuncio.' },
-  { id: 'edicion', dep: 'video', estacion: 'v-edicion', genero: 'mujer', rol: 'Editora', depto: 'Edición', nombre: 'Camila', avatar: '✂️', color: '#c084fc', hace: 'Arma el montaje, los subtítulos y exporta los videos.' },
-  { id: 'calidad', dep: 'video', estacion: 'v-revision', genero: 'hombre', rol: 'Revisor de calidad', depto: 'Calidad', nombre: 'Tomás', avatar: '🔍', color: '#2dd4bf', hace: 'Revisa cada imagen y cada clip antes de entregar, y deja avisos.' },
-  { id: 'investigacion', dep: 'investigacion', estacion: 'r-recopilacion', genero: 'mujer', rol: 'Investigadora', depto: 'Investigación', nombre: 'Sofía', avatar: '🔭', color: '#fb923c', hace: 'Investiga tu mercado y tu competencia en TrendTrack.' },
+  { id: 'guion', dep: 'video', estacion: 'v-guion', genero: 'hombre', rol: 'Guionista', depto: 'Guiones', nombre: 'Mateo', avatar: '✍️', color: '#a8843a', hace: 'Escribe los guiones de cada estilo con tu investigación y tus aprendizajes.' },
+  { id: 'arte', dep: 'video', estacion: 'v-imagenes', genero: 'mujer', rol: 'Directora de arte', depto: 'Arte', nombre: 'Lucía', avatar: '🎨', color: '#a5707e', hace: 'Crea las personas, los lugares y la imagen de cada escena, y los anuncios de imagen.' },
+  { id: 'video', dep: 'video', estacion: 'v-produccion', genero: 'hombre', rol: 'Productor de video', depto: 'Producción', nombre: 'Andrés', avatar: '🎬', color: '#6487ad', hace: 'Genera los clips, las voces y la música de cada anuncio.' },
+  { id: 'edicion', dep: 'video', estacion: 'v-edicion', genero: 'mujer', rol: 'Editora', depto: 'Edición', nombre: 'Camila', avatar: '✂️', color: '#8a80a8', hace: 'Arma el montaje, los subtítulos y exporta los videos.' },
+  { id: 'calidad', dep: 'video', estacion: 'v-revision', genero: 'hombre', rol: 'Revisor de calidad', depto: 'Calidad', nombre: 'Tomás', avatar: '🔍', color: '#4f9488', hace: 'Revisa cada imagen y cada clip antes de entregar, y deja avisos.' },
+  { id: 'investigacion', dep: 'investigacion', estacion: 'r-recopilacion', genero: 'mujer', rol: 'Investigadora', depto: 'Investigación', nombre: 'Sofía', avatar: '🔭', color: '#bb7a48', hace: 'Investiga tu mercado y tu competencia en TrendTrack.' },
   // (2026-11-20) los agentes de cada estación de las cadenas de producción (lib/oficina-produccion.js)
   ...[
     ['v-plan', 'video', 'Planificador de producción', 'Julián', 'hombre', '🗂️', 'Revisa el guion, tu saldo, la voz y los tiempos antes de gastar.'],

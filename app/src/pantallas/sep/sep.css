@@ -1,7 +1,8 @@
-/* S.E.P (pantallas/sep/index.jsx). Colores de las series validados con la guía dataviz:
-   ingresos/compras #65a30d · gasto #2563eb (claro) / #3b82f6 (oscuro). Estados: bien/aviso/mal con ícono + texto. */
-.sep { --s-ingresos: #65a30d; --s-gasto: #3b82f6; --bien: #22c55e; --aviso: #f59e0b; --mal: #ef4444; }
-[data-tema='claro'] .sep { --s-gasto: #2563eb; --bien: #15803d; --aviso: #b45309; --mal: #dc2626; }
+/* S.E.P (pantallas/sep/index.jsx). (2026-12-02, fase 4) colores de la marca Corte, por tema desde tokens.css:
+   ingresos/compras --vivo (lima) · gasto --cian. Estados: bien/aviso/mal (--ok/--aviso/--error) con ícono + texto. */
+.sep { --s-ingresos: var(--vivo); --s-gasto: var(--cian); --bien: var(--ok); --mal: var(--error); }
+/* (2026-12-02) en claro el gasto va en gris oscuro: con el verde de la marca se distingue por el tono y por la línea punteada */
+[data-tema='claro'] .sep { --s-gasto: var(--texto-2); }
 
 .sep-controles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
 .sep-campo { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--texto-3); }
@@ -33,7 +34,7 @@
 .sep-graf__hit { fill: transparent; }
 .sep-graf__linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .sep-graf__linea--ingresos { stroke: var(--s-ingresos); }
-.sep-graf__linea--gasto { stroke: var(--s-gasto); }
+.sep-graf__linea--gasto { stroke: var(--s-gasto); stroke-dasharray: 5 4; }
 .sep-graf__cruz { stroke: var(--borde-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .sep-graf__punto { stroke: var(--superficie-1); stroke-width: 2; }
 .sep-graf__punto--ingresos { fill: var(--s-ingresos); }
@@ -41,9 +42,9 @@
 .sep-graf__tip { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border-radius: var(--r-4); background: var(--superficie-3); border: 1px solid var(--borde-2); color: var(--texto-1); font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); z-index: 2; }
 .sep-graf__tip span { display: flex; align-items: center; gap: 6px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .sep-leyenda { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
-.sep-leyenda__ingresos, .sep-leyenda__gasto { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+.sep-leyenda__ingresos, .sep-leyenda__gasto { display: inline-block; width: 12px; height: 3px; border-radius: var(--r-0); }
 .sep-leyenda__ingresos { background: var(--s-ingresos); }
-.sep-leyenda__gasto { background: var(--s-gasto); margin-left: 6px; }
+.sep-leyenda__gasto { background: repeating-linear-gradient(90deg, var(--s-gasto) 0 4px, transparent 4px 6px); margin-left: 6px; }
 
 .sep-sistema { display: flex; flex-direction: column; gap: 10px; }
 .sep-sistema__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -66,9 +67,9 @@
 .sep-card__estado { position: absolute; top: 10px; right: 10px; padding: 3px 9px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 11.5px; font-weight: 700; }
 .sep-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; white-space: nowrap; background: var(--superficie-3); color: var(--texto-1); }
 .sep-card__media .sep-badge { position: absolute; left: 10px; bottom: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
-.sep-badge--bien { background: var(--bien); color: #04210f; }
-.sep-badge--aviso { background: var(--aviso); color: #2a1700; }
-.sep-badge--mal { background: var(--mal); color: #fff; }
+.sep-badge--bien { background: var(--bien); color: var(--fondo-1); }
+.sep-badge--aviso { background: var(--aviso); color: var(--fondo-1); }
+.sep-badge--mal { background: var(--mal); color: var(--fondo-1); }
 .sep-card__cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 14px; flex: 1; }
 .sep-card__nombre { margin: 0; font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sep-card__campana { margin: -6px 0 0; font-size: 12px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -117,8 +118,8 @@
 .sep-kpis--cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sep-kpi__de { font-size: 15px; color: var(--texto-3); font-weight: 600; }
 .sep-plan__aviso { margin: 0; padding: 10px 14px; border-radius: var(--r-4); border: 1px solid color-mix(in srgb, var(--bien) 45%, transparent); background: color-mix(in srgb, var(--bien) 10%, transparent); color: var(--texto-1); font-size: 13.5px; }
-.sep-plan__barra-progreso { display: block; height: 6px; border-radius: 4px; background: var(--superficie-2); overflow: hidden; }
-.sep-plan__barra-progreso i { display: block; height: 100%; border-radius: 4px; background: var(--s-gasto); transition: width 0.4s ease; }
+.sep-plan__barra-progreso { display: block; height: 6px; border-radius: var(--r-0); background: var(--superficie-2); overflow: hidden; }
+.sep-plan__barra-progreso i { display: block; height: 100%; border-radius: var(--r-0); background: var(--s-gasto); transition: width 0.4s ease; }
 .sep-plan__barra-progreso i.ok { background: var(--bien); }
 .sep-plan__fuego { color: var(--aviso); vertical-align: -3px; }
 .sep-plan__columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
@@ -161,8 +162,8 @@
 .sep-copiloto__msj { max-width: 76%; padding: 9px 13px; border-radius: var(--r-4); font-size: 13.5px; line-height: 1.5; }
 .sep-copiloto__msj p { margin: 0; white-space: pre-wrap; }
 .sep-copiloto__msj small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--texto-3); }
-.sep-copiloto__msj--tu { align-self: flex-end; background: var(--s-gasto); color: #fff; border-bottom-right-radius: 4px; }
-.sep-copiloto__msj--tu small { color: rgba(255, 255, 255, 0.75); }
+.sep-copiloto__msj--tu { align-self: flex-end; background: var(--acento-boton); color: var(--texto-sobre-acento); border-bottom-right-radius: var(--r-0); }
+.sep-copiloto__msj--tu small { color: color-mix(in srgb, var(--texto-sobre-acento) 70%, transparent); }
 .sep-copiloto__msj--el { align-self: flex-start; background: var(--superficie-2); color: var(--texto-1); border-bottom-left-radius: 4px; }
 .sep-copiloto__pensando .puntos i { animation: sep-punto 1.2s infinite; font-style: normal; }
 .sep-copiloto__pensando .puntos i:nth-child(2) { animation-delay: 0.2s; }

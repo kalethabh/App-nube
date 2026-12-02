@@ -29,7 +29,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'video',
     nombre: 'Anuncios de video',
-    color: '#60a5fa',
+    color: '#6487ad',
     estaciones: [
       { id: 'v-guion', nombre: 'Guion y estructura', icono: 'documento', agente: 'guion', hace: 'Escribe el guion con tu investigación y tus aprendizajes; lo apruebas tú.' },
       { id: 'v-plan', nombre: 'Plan de producción', icono: 'reloj', agente: 'v-plan', hace: 'Revisa el guion, tu saldo, la voz y los tiempos antes de gastar.' },
@@ -42,7 +42,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'imagen',
     nombre: 'Anuncios de imagen',
-    color: '#f472b6',
+    color: '#a5707e',
     estaciones: [
       { id: 'i-investigacion', nombre: 'Investigación', icono: 'lupa', agente: 'i-investigacion', hace: 'Prepara el lote: tu producto, su investigación y las plantillas elegidas.' },
       { id: 'i-estrategia', nombre: 'Estrategia creativa', icono: 'varita', agente: 'i-estrategia', hace: 'Elige los ángulos, los dolores y la promesa de cada variación.' },
@@ -55,7 +55,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'investigacion',
     nombre: 'Investigación de mercado',
-    color: '#fb923c',
+    color: '#bb7a48',
     estaciones: [
       { id: 'r-recopilacion', nombre: 'Recopilación', icono: 'lupa', agente: 'investigacion', hace: 'Busca en internet, Reddit y reseñas lo que dice tu mercado.' },
       { id: 'r-competencia', nombre: 'Competencia', icono: 'grafico', agente: 'r-competencia', hace: 'Investiga en TrendTrack la tienda y los anuncios que más venden.' },
@@ -67,7 +67,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'landing',
     nombre: 'Landing pages',
-    color: '#38bdf8',
+    color: '#5490a6',
     href: '#/landings',
     estaciones: [
       { id: 'l-investigacion', nombre: 'Investigación de producto', icono: 'lupa', agente: 'l-investigacion', hace: 'Lee la plantilla, tu producto y su investigación.' },
@@ -81,7 +81,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'whatsapp',
     nombre: 'Embudos de WhatsApp',
-    color: '#22c55e',
+    color: '#679567',
     href: '#/embudo-whatsapp',
     estaciones: [
       { id: 'w-estrategia', nombre: 'Estrategia conversacional', icono: 'mensaje', agente: 'w-estrategia', hace: 'Elige el ángulo, el tono y la oferta de la conversación con tu investigación.' },
@@ -95,7 +95,7 @@ export const DEPARTAMENTOS = [
   {
     id: 'analisis',
     nombre: 'Análisis y optimización',
-    color: '#c084fc',
+    color: '#8a80a8',
     pronto: true,
     href: '#/sep',
     estaciones: [
