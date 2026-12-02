@@ -37,7 +37,7 @@ La cadena que cada departamento dispara (imagen, video, investigación, landing,
 
 ## Cómo compruebas
 
-En modo prueba: `node app/herramientas/probar-oficina.mjs`, `probar-oficina-produccion.mjs`, `probar-oficina-chat.mjs` (tarda varios minutos) y `node app/herramientas/probar-diseno-juego.cjs` si tocaste la escena.
+En modo prueba: `node app/herramientas/probar-oficina.mjs`, `probar-oficina-produccion.mjs`, `probar-oficina-chat.mjs` (tarda varios minutos) y `node app/herramientas/probar-diseno.cjs` si tocaste la escena.
 
 ## Cómo entregas
 

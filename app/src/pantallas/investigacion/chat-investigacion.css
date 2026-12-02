@@ -19,14 +19,14 @@
 
 .ic-msg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ic-msg--tu { align-self: flex-end; max-width: min(78%, 640px); align-items: flex-end; }
-.ic-msg--tu .ic-msg__texto { background: var(--acento); color: var(--texto-sobre-acento); border-radius: 16px 16px 4px 16px; }
+.ic-msg--tu .ic-msg__texto { background: var(--acento-fondo); color: var(--texto-sobre-acento); border-radius: var(--r-4) var(--r-4) var(--r-0) var(--r-4); }
 .ic-msg--ia { align-self: stretch; }
-.ic-msg--ia > .ic-msg__texto { align-self: flex-start; max-width: min(88%, 760px); background: var(--superficie-2); color: var(--texto-1); border-radius: 16px 16px 16px 4px; }
+.ic-msg--ia > .ic-msg__texto { align-self: flex-start; max-width: min(88%, 760px); background: var(--superficie-2); color: var(--texto-1); border-radius: var(--r-4) var(--r-4) var(--r-4) var(--r-0); }
 .ic-msg__texto { margin: 0; padding: 10px 14px; font-size: var(--t-chico); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ic-msg__adjuntos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .ic-msg__adjuntos a { color: inherit; text-decoration: none; }
 .ic-msg__foto img { display: block; max-width: 180px; max-height: 180px; border-radius: var(--r-m); object-fit: cover; border: 1px solid var(--borde-2); }
-.ic-msg--pensando { flex-direction: row; align-items: center; gap: 5px; align-self: flex-start; padding: 10px 14px; border-radius: 16px; background: var(--superficie-2); }
+.ic-msg--pensando { flex-direction: row; align-items: center; gap: 5px; align-self: flex-start; padding: 10px 14px; border-radius: var(--r-4); background: var(--superficie-2); }
 .ic-msg--pensando span { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); animation: ic-punto 1.2s infinite ease-in-out; }
 .ic-msg--pensando span:nth-child(2) { animation-delay: 0.15s; }
 .ic-msg--pensando span:nth-child(3) { animation-delay: 0.3s; }
@@ -85,7 +85,7 @@
 
 /* la ficha del adjunto (la misma de la oficina, chat-comun.jsx) */
 .ic .of-adj { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 8px 4px 4px; border-radius: var(--r-m); border: 1px solid var(--borde-2); background: var(--acento-suave); font-size: 12px; color: var(--texto-1); }
-.ic .of-adj img { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; }
+.ic .of-adj img { width: 30px; height: 30px; border-radius: var(--r-2); object-fit: cover; }
 .ic .of-adj > svg { margin-left: 4px; flex: none; }
 .ic .of-adj span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ic .of-adj button { display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; padding: 0; opacity: 0.7; }

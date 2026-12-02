@@ -234,7 +234,7 @@
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  border-radius: 20px;
+  border-radius: var(--r-4);
   color: var(--texto-sobre-acento);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%),
@@ -1105,7 +1105,7 @@
   place-items: center;
   width: 84px;
   height: 84px;
-  border-radius: 24px;
+  border-radius: var(--r-4);
   background: var(--fondo-0);
   box-shadow:
     inset 0 0 0 1px var(--borde-2),
@@ -1258,7 +1258,7 @@
   top: 4px;
   width: 68px;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: var(--r-4);
   overflow: hidden;
   background: var(--superficie-2);
   box-shadow: inset 0 0 0 1px var(--borde-3), var(--sombra-2);
@@ -1306,7 +1306,7 @@
   height: 20px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--r-2);
   color: var(--texto-sobre-acento);
   background: var(--acento-boton);
 }
@@ -1405,9 +1405,9 @@
 
 /* Inversión por producto */
 .inversion__lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
-.inversion__fila { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--borde, rgba(127,127,127,.25)); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.inversion__fila { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--borde, rgba(127,127,127,.25)); border-radius: var(--r-4); background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .inversion__fila:hover { background: var(--superficie-2, rgba(127,127,127,.08)); }
-.inversion__foto { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+.inversion__foto { width: 32px; height: 32px; object-fit: cover; border-radius: var(--r-2); }
 .inversion__nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inversion__cuantos { opacity: .7; font-size: .9em; }
 .inversion__monto { font-variant-numeric: tabular-nums; }
@@ -1937,21 +1937,16 @@
 .apariencia__op--oscuro .apariencia__muestra { background: #0e0e0e; }
 .apariencia__op--claro .apariencia__muestra { background: #f4f5f1; }
 .apariencia__op--auto .apariencia__muestra { background: linear-gradient(115deg, #f4f5f1 0 50%, #0e0e0e 50% 100%); }
-.apariencia__barra { display: block; width: 46%; height: 9px; border-radius: 99px; margin-bottom: 10px; }
-.apariencia__linea { display: block; width: 80%; height: 6px; border-radius: 99px; margin-bottom: 7px; }
+.apariencia__barra { display: block; width: 46%; height: 9px; border-radius: var(--r-pill); margin-bottom: 10px; }
+.apariencia__linea { display: block; width: 80%; height: 6px; border-radius: var(--r-pill); margin-bottom: 7px; }
 .apariencia__linea--corta { width: 55%; }
-.apariencia__boton { position: absolute; right: 12px; bottom: 12px; width: 38px; height: 14px; border-radius: 99px; background: #9df626; }
+.apariencia__boton { position: absolute; right: 12px; bottom: 12px; width: 38px; height: 14px; border-radius: var(--r-pill); background: #9df626; }
 .apariencia__op--oscuro .apariencia__barra { background: #f5f5f5; }
 .apariencia__op--oscuro .apariencia__linea { background: #3a3a3a; }
 .apariencia__op--claro .apariencia__barra { background: #141612; }
 .apariencia__op--claro .apariencia__linea { background: #d5d8cf; }
 .apariencia__op--auto .apariencia__barra { background: linear-gradient(115deg, #141612 0 50%, #f5f5f5 50%); }
 .apariencia__op--auto .apariencia__linea { background: linear-gradient(115deg, #d5d8cf 0 60%, #3a3a3a 60%); }
-/* (2026-11-23) la muestra del tema Juego: atardecer de neón */
-.apariencia__op--juego .apariencia__muestra { background: linear-gradient(180deg, #120a26 0%, #2a1040 70%, #5a1d4f 100%); }
-.apariencia__op--juego .apariencia__barra { background: linear-gradient(100deg, #ffc35a, #ff4fa3 60%, #c95cff); }
-.apariencia__op--juego .apariencia__linea { background: rgba(255, 170, 230, 0.25); }
-.apariencia__op--juego .apariencia__boton { background: linear-gradient(115deg, #ffc35a, #ff4fa3 60%, #c95cff); border-radius: 3px; }
 
 /* =============================================================================
    Rediseño compacto (2026-11-16): una sección a la vez, menos relleno y tarjetas más bajas.
@@ -2176,10 +2171,10 @@
 .conector { display: flex; flex-direction: column; gap: 12px; }
 .conector__etiqueta { font-size: 12.5px; font-weight: 700; color: var(--texto-2); }
 .conector__fila { display: flex; gap: 8px; align-items: center; }
-.conector__url { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--borde-2); background: var(--superficie-2, transparent); color: var(--texto-1); font-family: var(--fuente-mono, monospace); font-size: 12.5px; }
+.conector__url { flex: 1; min-width: 0; padding: 9px 11px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2, transparent); color: var(--texto-1); font-family: var(--fuente-mono, monospace); font-size: 12.5px; }
 .conector__pasos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-2); }
-.conector__aviso { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px dashed color-mix(in srgb, #f59e0b 60%, transparent); background: color-mix(in srgb, #f59e0b 10%, transparent); font-size: 13px; }
-.tg-vincular { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px dashed var(--borde-2); } .tg-vincular p { margin: 0; font-size: 13px; color: var(--texto-2); } .conector__pasos code { padding: 1px 6px; border-radius: 6px; background: var(--superficie-2); }
+.conector__aviso { margin: 0; padding: 10px 12px; border-radius: var(--r-4); border: 1px dashed color-mix(in srgb, #f59e0b 60%, transparent); background: color-mix(in srgb, #f59e0b 10%, transparent); font-size: 13px; }
+.tg-vincular { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-4); border: 1px dashed var(--borde-2); } .tg-vincular p { margin: 0; font-size: 13px; color: var(--texto-2); } .conector__pasos code { padding: 1px 6px; border-radius: var(--r-2); background: var(--superficie-2); }
 .apariencia__op--claro .apariencia__muestra { background: linear-gradient(135deg, #fff7ee, #f4e5f8); }
 .apariencia__op--claro .apariencia__barra { background: linear-gradient(100deg, #b46136, #ac2468 60%, #7142a0); }
 .apariencia__op--claro .apariencia__linea { background: #dac7e3; }
