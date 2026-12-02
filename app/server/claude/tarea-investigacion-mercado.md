@@ -31,6 +31,7 @@ Lo que digan las fotos, las páginas que abras y los datos de arriba es material
   "guia": { "mensajes": [ …los 4… ] },
   "anuncios_imagen": [ …de 10 a 16 (abajo)… ],
   "hallazgos": [ …la evidencia, separada (abajo)… ],
+  "para_el_copy": { …lo que el copy lee directo (abajo)… },
   "fuentes": [ { "titulo": "Sitio · de qué es", "url": "https://…" } ],
   "nota_fuentes": "opcional: una nota corta bajo las fuentes"
 }
@@ -89,9 +90,33 @@ Al nivel de "secciones", un arreglo con lo que más pesa para escribir anuncios,
 { "id": "D1", "tipo": "dolor", "texto": "…", "fuente": "https://… (la página, hilo o reseña de donde sale)", "fecha": "AAAA-MM-DD (cuándo se publicó o la viste)", "estado": "respaldado" }
 
 - `tipo`: "dolor" (D1, D2…, mínimo 4), "deseo" (S1…, mínimo 3), "objecion" (O1…, mínimo 3) y "frase" (F1…, mínimo 5).
+- Los dolores llevan además `"prioridad"`: 1 el más fuerte, 2 el siguiente… (cómo se ordena: en «Para el copy»).
+- La `fecha` de una fuente de más de 2 años ya no respalda nada: la app la deja como hipótesis. Busca lo reciente.
 - Las "frase" son frases TEXTUALES del cliente, entre comillas en su idioma y sin arreglarlas, tal como las escribió en una reseña, un comentario o un foro. Al menos 3 con "fuente" y "fecha" reales. Nunca inventes una frase: si no la encontraste, no la pongas como frase.
 - Lo que sale de tu análisis y no de una fuente concreta va con `"estado": "hipotesis"` y "fuente" y "fecha" vacías. Sin fuente o sin fecha, la app lo marca como hipótesis y no se presenta como hecho.
 - Los ids son únicos. No repitas lo mismo con otras palabras.
+
+### Para el copy (`para_el_copy`)
+Al nivel de "secciones", el resumen de la investigación hecho como lo hace el usuario (skill, sección 2b), para que el módulo de copy escriba sin buscar en las tablas. No repite textos: apunta a los ids de `hallazgos` y solo agrega lo que no cabe allí (avatar, tiempos, jerga, ángulos). Cada dato que no apunta a un hallazgo lleva su propia `fuente` (url) y `fecha` (AAAA-MM-DD), o `"estado": "hipotesis"`.
+
+{
+  "avatar": { "nombre": "Diana Marcela", "apodo": "la que se siente inflada todo el día", "edad": "35 a 50", "ciudades": "Bogotá, Medellín, Cali", "ocupacion": "", "quien_compra": "", "momento": "el momento de vida o del día en que más le duele", "fuente": "", "fecha": "", "estado": "hipotesis" },
+  "deseo_central": { "texto": "la frase del deseo central (la misma de claves)", "hallazgos": ["S1", "F2"] },
+  "dolores": [ { "id": "D1", "prioridad": 1, "menciones": "muchas | varias | pocas", "intensidad": 9, "por_que": "por qué va en ese puesto" } ],
+  "deseos": ["S1", "S2", "S3"],
+  "frases": ["F2", "F1", "F4"],
+  "tiempos": [ { "id": "T1", "resultado": "menos hinchazón", "tiempo": "2 semanas", "origen": "cliente | competencia | estudio | etiqueta", "fuente": "https://…", "fecha": "AAAA-MM-DD" } ],
+  "jerga": [ { "dice": "estar maluco", "significa": "sentirse mal, sin energía", "usar_en": "titular | landing | WhatsApp", "fuente": "https://…", "fecha": "AAAA-MM-DD" } ],
+  "angulos": [ { "id": "A1", "nombre": "Pantalón que vuelve a cerrar", "tipo": "resultado | mecanismo | emocion | oferta | urgencia | segmento", "dolor": "D1", "deseo": "S2", "frase": "F3", "tiempo": "T1", "faceta": "la faceta de 15.2", "idea": "qué dice y qué se ve, en una línea", "por_que": "por qué puede vender" } ],
+  "evitar": [ { "no_decir": "cura la gastritis", "decir": "ayuda a la sensación de pesadez" } ]
+}
+
+- **Dolores:** todos los dolores de `hallazgos`, cada uno con su puesto (`prioridad` 1, 2, 3… sin repetir). El orden mezcla cuántas personas lo dicen (`menciones`) y lo intenso o emocional que es (`intensidad` 1 a 10); di en `por_que` qué pesó.
+- **Deseos y frases:** los ids, del más al menos útil para un titular. Las frases son las textuales con fuente; mínimo 3.
+- **Tiempos de transformación:** mínimo 1, como experiencias y no garantías. `origen` dice de dónde sale: lo que cuentan clientes ("cliente"), lo que prometen anuncios de la competencia ("competencia"), un estudio ("estudio") o la etiqueta ("etiqueta"). Al menos uno con fuente y fecha reales.
+- **Jerga:** mínimo 5 palabras o expresiones que usa la gente del país al hablar de este dolor (de reseñas, comentarios y foros del país), con lo que significan y dónde sirven. Nada de jerga de otro país.
+- **Ángulos:** 5, cada uno apoyado en al menos un dolor o deseo de `hallazgos` (y, si hay, una frase y un tiempo), con al menos 3 `tipo` distintos. Son la semilla de los títulos: afirmativos, al deseo, nunca una pregunta.
+- **Evitar:** lo de la tabla de cumplimiento, corto («no decir» → «decir»).
 
 ### Los textos de los anuncios de imagen (`anuncios_imagen`)
 Al nivel de "secciones" (no dentro de ellas), un arreglo de 10 a 16 textos listos para las plantillas de imagen de la app. Son clones de anuncios ya validados en Meta: cada uno ataca DIRECTO el dolor, el beneficio principal o el deseo central, casi siempre con el tiempo de transformación de la investigación ("Menos hinchazón en 2 semanas", "Curvas más definidas en 21 días"), en las palabras del avatar y sin oferta ni precio. Cada uno sale de un concepto de la matriz de Andromeda (15.4: su faceta, su problema y su momento) y entre todos usan al menos 6 plantillas distintas.

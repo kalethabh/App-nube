@@ -79,15 +79,40 @@ const fechaIso = (v) => {
   return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '';
 };
 
-/** Limpia un hallazgo. Sin fuente o sin fecha, es «hipotesis» (nunca se presenta como hecho). */
-export function limpiarHallazgo(h, indice = 0) {
+/** (AG-investigacion, 2026-12-02) Una fuente de más de 2 años ya no cuenta como respaldo: queda como hipótesis.
+ *  Valor por defecto mientras el usuario no diga otro (pregunta 2 del hilo «AG-investigacion»). */
+export const ANTIGUEDAD_MAX_DIAS = 730;
+
+/** ¿Esta fecha (AAAA-MM-DD) es demasiado vieja para respaldar algo? Una fecha del futuro tampoco vale. */
+export function fechaVencida(fecha, ahora = Date.now()) {
+  const t = Date.parse(fecha);
+  if (!Number.isFinite(t)) return true;
+  return t > ahora + DIA || ahora - t > ANTIGUEDAD_MAX_DIAS * DIA;
+}
+
+/** Fuente, fecha y estado de cualquier afirmación: sin fuente, sin fecha o con fecha vencida, es «hipotesis». */
+export function respaldoDe(x, ahora = Date.now()) {
+  const fuente = txt(x?.fuente, 300);
+  const fecha = fechaIso(x?.fecha);
+  const respaldado = Boolean(fuente) && Boolean(fecha) && !fechaVencida(fecha, ahora) && x?.estado !== 'hipotesis';
+  return { fuente, fecha, estado: respaldado ? 'respaldado' : 'hipotesis' };
+}
+
+/** Limpia un hallazgo. Sin fuente, sin fecha o con una fuente de más de 2 años, es «hipotesis» (nunca se presenta
+ *  como hecho). `prioridad` (1 = el más fuerte) es opcional y solo la usan los dolores. */
+export function limpiarHallazgo(h, indice = 0, ahora = Date.now()) {
   const tipo = TIPOS_HALLAZGO.includes(h?.tipo) ? h.tipo : null;
   const texto = txt(h?.texto, 400);
   if (!tipo || !texto) return null;
-  const fuente = txt(h?.fuente, 300);
-  const fecha = fechaIso(h?.fecha);
-  const respaldado = Boolean(fuente) && Boolean(fecha) && h?.estado !== 'hipotesis';
-  return { id: txt(h?.id, 12) || `${PREFIJO[tipo]}${indice + 1}`, tipo, texto, fuente, fecha, estado: respaldado ? 'respaldado' : 'hipotesis' };
+  const r = respaldoDe(h, ahora);
+  const prioridad = Number(h?.prioridad);
+  return {
+    id: txt(h?.id, 12) || `${PREFIJO[tipo]}${indice + 1}`,
+    tipo,
+    texto,
+    ...r,
+    ...(Number.isInteger(prioridad) && prioridad >= 1 && prioridad <= 50 ? { prioridad } : {}),
+  };
 }
 
 const separar = (hallazgos) => ({
