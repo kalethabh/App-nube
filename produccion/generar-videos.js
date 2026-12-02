@@ -2661,7 +2661,11 @@ async function cli() {
     avisarMedirTomasH(log, manifiesto, carpetaArg, console.log);
   } catch (e) {
     console.error(`\n  SE DETUVO\n\n  ${e.message}\n`);
-    guardarFallosModelos(dirVideo, ctx.fallosDeModelos, log.map((x) => x.archivo));
+    const inciertos = (e.fallidos || (e.trabajo ? [{ trabajo: e.trabajo, error: e }] : []))
+      .filter((f) => f.error?.claseFallo === 'creacion-incierta')
+      .map((f) => f.trabajo?.archivo)
+      .filter(Boolean);
+    guardarFallosModelos(dirVideo, ctx.fallosDeModelos, log.map((x) => x.archivo), inciertos);
     if (log.length) {
       guardarLog(true);
       const cr = log.reduce((s, x) => s + (x.creditos || 0), 0);

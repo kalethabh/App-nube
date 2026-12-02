@@ -94,6 +94,12 @@ for (const n of [1, 2]) {
 
 // ------------------------------------------------------------------ el motor contra el simulado
 const dirCache = fs.mkdtempSync(path.join(os.tmpdir(), 'kie-sim-parecidos-'));
+// El motor exige un .env en su raiz (cargarEnv) y el de verdad no se toca: corre una COPIA de produccion/ en una raiz
+// aparte con un .env de claves falsas; su temp/ apunta al temp/ del repo (ahi vive el anuncio de prueba).
+const raizMotor = fs.mkdtempSync(path.join(os.tmpdir(), 'motor-parecidos-'));
+fs.cpSync(path.join(RAIZ, 'produccion'), path.join(raizMotor, 'produccion'), { recursive: true, filter: (f) => !f.includes(`${path.sep}pruebas${path.sep}`) });
+fs.writeFileSync(path.join(raizMotor, '.env'), 'KIE_API_KEY=clave-falsa-de-prueba-0000\nELEVENLABS_API_KEY=clave-falsa-de-prueba-0000\n');
+fs.symlinkSync(path.join(RAIZ, 'temp'), path.join(raizMotor, 'temp'), 'dir');
 async function correrMotor(fallaModelos, args = []) {
   const sim = await iniciar({ escala: 0.01, fallos: { fallaModelos }, dirCache });
   const base = `http://127.0.0.1:${sim.puerto}`;
@@ -101,7 +107,7 @@ async function correrMotor(fallaModelos, args = []) {
     const env = { ...process.env, KIE_BASE_URL: base, KIE_BASE_ARCHIVOS_URL: base, KIE_API_KEY: 'clave-falsa-de-prueba-0000', ANUNCIOS_MODO_PRUEBA: '1' };
     delete env.RESOLUCION_VIDEO;
     const salida = await new Promise((ok) => {
-      const p = spawn(process.execPath, [path.join(RAIZ, 'produccion', 'generar-videos.js'), path.join('temp', slug), '--si', ...args], { cwd: RAIZ, env });
+      const p = spawn(process.execPath, [path.join(raizMotor, 'produccion', 'generar-videos.js'), path.join('temp', slug), '--si', ...args], { cwd: raizMotor, env });
       let texto = '';
       p.stdout.on('data', (d) => (texto += d));
       p.stderr.on('data', (d) => (texto += d));
@@ -166,6 +172,30 @@ await caso('el anuncio de prueba (Omni y Kling ya fallaron): los que quedan, con
   assert.ok(!o.parecidos.some((p) => p.id === 'pixverse-v6/transition'), 'PixVerse necesita imagen final: no sirve para una toma A');
 });
 
+await caso('Omni y Kling fallaron 3 veces cada uno: se compara contra Omni, el que pide «Continuar»', () => {
+  const m = { estilo: 'crochet', modo_audio: 'voz_en_off', tomas: [{ n: 1, tipo: 'A' }] };
+  const clip = { n: 1, clase: 'toma', segundos: 6, modelos: { [OMNI]: { veces: 3, ultimo: '2026-12-02T10:00:00Z' }, [KLING]: { veces: 3, ultimo: '2026-12-02T10:05:00Z' } } };
+  const o = lib.ofertaDelClip('toma-1.mp4', clip, m, {}, null);
+  assert.equal(o.veces, 6);
+  assert.equal(o.fallo.id, OMNI, 'el ultimo en fallar fue Kling, pero Continuar empieza con Omni');
+  assert.equal(o.fallo.veces, 3);
+  assert.equal(o.fallo.creditos, cr(OMNI));
+  for (const p of o.parecidos) assert.equal(p.diferencia, Math.round((cr(p.id) - cr(OMNI)) * 100) / 100);
+  assert.deepEqual(o.probados.map((x) => x.veces), [3, 3]);
+  assert.equal(lib.ofertaDelClip('toma-1.mp4', { ...clip, incierta: '2026-12-02T10:06:00Z' }, m, {}, null), null, 'con la ultima creacion perdida, sin oferta');
+});
+
+await caso('la clave, el saldo y el limite de velocidad de kie no cuentan como fallo del modelo', () => {
+  const c = new Map();
+  const t = { archivo: 'toma-1.mp4', n: 1, clase: 'toma' };
+  anotarFalloDeModelo(c, t, OMNI, new Error('kie devolvio HTTP 429 Too Many Requests'));
+  anotarFalloDeModelo(c, t, OMNI, { failMsg: 'insufficient credits' });
+  anotarFalloDeModelo(c, t, OMNI, new Error('(401) invalid api key'));
+  assert.equal(c.size, 0);
+  anotarFalloDeModelo(c, t, OMNI, new Error('Internal Error, Please try again later.'), 'servidor');
+  assert.equal(c.get('toma-1.mp4').modelos[OMNI].veces, 1);
+});
+
 await caso('una pieza que habla no recibe modelos sin habla; una por referencias, ninguno que pida frames', () => {
   const m = { estilo: 'talking-object-pixar', modo_audio: 'dialogo_nativo', tomas: [{ n: 1, tipo: 'A' }] };
   const fallos = { modelos: { [OMNI]: { veces: 3, ultimo: '2026-12-02T10:00:00Z' } }, n: 1, clase: 'toma', segundos: 6 };
@@ -226,7 +256,7 @@ await caso('con el si: solo esa toma pide Grok Imagine 1.5 primero; lo demas igu
   assert.equal(cascadaDelTrabajo(e, despues, { ...despues.tomas[1], clase: 'toma' })[0], OMNI);
   const h = leer(path.join(carpeta, 'app', 'modelos-parecidos.json'));
   assert.equal(h.elegidos.at(-1).modelo, GROK15);
-  assert.equal(h.elegidos.at(-1).fallo, KLING);
+  assert.equal(h.elegidos.at(-1).fallo, OMNI, 'se compara contra el que pide «Continuar»');
   // ya elegido y sin probar: no se ofrece otra vez el mismo
   assert.ok(!lib.ofertasDelAnuncio(slug).ofertas[0]?.parecidos.some((p) => p.id === GROK15));
 });
@@ -247,6 +277,8 @@ await caso('la toma 1 sale con Grok Imagine 1.5 y se borra de los fallos', () =>
 
 fs.rmSync(carpeta, { recursive: true, force: true });
 fs.rmSync(dirCache, { recursive: true, force: true });
+fs.unlinkSync(path.join(raizMotor, 'temp')); // el enlace, no el temp/ del repo
+fs.rmSync(raizMotor, { recursive: true, force: true });
 if (mal.length) {
   console.log(`\nFALLARON ${mal.length} de ${bien + mal.length}:\n  - ${mal.join('\n  - ')}`);
   process.exit(1);

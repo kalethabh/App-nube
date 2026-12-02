@@ -20,7 +20,10 @@ parecidos con la diferencia de precio, sin cambiar de modelo ni cobrar sin mi s�
   (tomas y B-roll; no ganchos ni pasos de continuidad), hasta `CUANTOS` = 2 modelos de `porPieza` que puedan hacer ese
   clip (`motivoParaSaltar`: imagen final, referencias; duración; si la pieza habla, que genere el diálogo), sin los
   que ya fallaron ni el que ya va primero. Orden: los que hablan igual que el que falló, después el precio más cercano.
-  Cada uno con créditos, US$ y diferencia contra el que falló (`creditosClip`, la misma tabla que cobra el motor).
+  Cada uno con créditos, US$ y diferencia contra el modelo con que «Continuar» lo volvería a pedir (el primero de su
+  cascada que lo puede hacer; no el último en fallar). La tarjeta dice cuántas veces falló cada modelo.
+  No cuentan la clave, el saldo ni el límite de velocidad de kie (`NO_ES_DEL_MODELO`), y un clip cuya última creación
+  se perdió queda con `incierta`: sin oferta (pedir otro podría pagar dos).
 - **El sí:** `GET/POST /api/anuncios/:slug/modelos-parecidos` (`rutas/produccion.js`). El POST pide `{ archivo, modelo,
   creditos }` con el precio visto; se niega si el precio cambió, si el anuncio corre o está en la fila, si el clip
   tiene `<clip>.kie-pendiente.json` (cambiar de modelo lo pediría otra vez: se pagarían dos) o si el modelo no estaba
@@ -36,7 +39,8 @@ parecidos con la diferencia de precio, sin cambiar de modelo ni cobrar sin mi s�
 - **Pruebas que estaban desactualizadas:** `probar-modelos.js` (7 fallas: la cascada esperada no conocía
   `modelo_video` de Agregar; ahora usa `conModeloPedido`) → 1075/1075. `probar-integracion-kads.js` (la capa de voz
   ahora trae `censuras` y `nivel`) → 7/7. `probar-estimar-costo.js` ya pasaba (175/175).
-- **Prueba nueva:** `produccion/pruebas/probar-modelos-parecidos.js` (10/10): el motor de verdad contra el kie
+- **Prueba nueva:** `produccion/pruebas/probar-modelos-parecidos.js` (12/12; corre una copia del motor con un `.env`
+  falso en una carpeta aparte, así no depende del `.env` real): el motor de verdad contra el kie
   simulado con Omni y Kling fallando anota los fallos; la oferta; los que no sirven; la tarea pendiente; el sí con
   precio; y al seguir el clip sale con Grok Imagine 1.5 con un solo pedido.
 - **Límites:** todo simulado; falta verlo en la Mac con un fallo real de kie. La oferta solo aparece en la tarjeta de

@@ -155,11 +155,11 @@ export function ModelosParecidos({ slug, alSeguir }) {
         return (
           <div key={o.archivo} className="prod-parecidos__clip">
             <strong className="prod-causa__titulo">
-              {o.que.charAt(0).toUpperCase() + o.que.slice(1)}: {o.fallo.nombre} falló {o.veces} veces
+              {o.que.charAt(0).toUpperCase() + o.que.slice(1)}: falló {o.veces} veces
             </strong>
             <p className="prod-rechazo__linea">
-              Puedes seguir con {o.fallo.nombre} (toca «Continuar») o probar uno parecido.
-              {o.fallo.creditos !== null ? ` Con ${o.fallo.nombre} este clip cuesta ${o.fallo.creditos} créditos.` : ''} No se cambia nada sin tu sí.
+              Fallaron: {o.probados.map((x) => `${x.nombre} (${x.veces} ${x.veces === 1 ? 'vez' : 'veces'})`).join(', ')}. «Continuar» lo vuelve a pedir con {o.fallo.nombre}
+              {o.fallo.creditos !== null ? `, que cuesta ${o.fallo.creditos} créditos` : ''}; o prueba uno parecido. No se cambia nada sin tu sí.
             </p>
             <ul className="prod-parecidos__lista">
               {o.parecidos.map((p) => {

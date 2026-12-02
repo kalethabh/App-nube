@@ -71,17 +71,23 @@ export function ofertaDelClip(archivo, clip, m, eleccion, dirVideo) {
     .filter((x) => x.veces > 0);
   const total = probados.reduce((s, x) => s + x.veces, 0);
   if (total < VECES_PARA_OFRECER) return null;
-  // el que fallo: el ultimo al que se le pidio (el que hoy va primero para ese clip)
-  const fallo = [...probados].sort((a, b) => String(b.ultimo).localeCompare(String(a.ultimo)))[0];
+  // el ultimo intento se perdio al crear (kie pudo crearlo y cobrarlo): no se ofrece pedir otro
+  if (clip.incierta) return null;
   const piezaConClase = { ...pp.pieza, clase: pp.clase, ...(pp.clase === 'broll' ? { tipo: 'broll' } : {}) };
   const categoria = categoriaDeVideo(m, piezaConClase);
   const sonido = categoria === 'brollHablado' ? false : undefined;
   const pideDialogo = CON_DIALOGO.has(categoria) && pp.clase !== 'broll';
+  // La comparacion es contra lo que pasa si NO eliges nada: «Continuar» vuelve a pedir el clip con el primer modelo
+  // de su cascada que lo puede hacer. Ese es «el que fallo» de la tarjeta, con SUS fallos y SU precio.
+  const cascadaHoy = cascadaDeLaPieza(eleccion, m, piezaConClase);
+  const primeroHoy = cascadaHoy.find((id) => precio(id, clip, sonido) !== null) ?? cascadaHoy[0];
+  const delPrimero = probados.find((x) => x.id === primeroHoy);
+  // ya elegiste otro modelo y todavia no se probo: no se vuelve a ofrecer hasta que falle
+  if (!delPrimero) return null;
+  const fallo = delPrimero;
   const costoFallo = precio(fallo.id, clip, sonido);
   const yaFallaron = new Set(probados.map((x) => x.id));
   const dialogoFallo = esModeloConDialogo(fallo.id);
-  // el modelo que hoy va primero para esa pieza (si ya se eligio otro y todavia no se probo, no se ofrece de nuevo)
-  const primeroHoy = cascadaDeLaPieza(eleccion, m, piezaConClase)[0];
   const candidatos = modelosPorPieza()
     .filter(({ id }) => !yaFallaron.has(id) && id !== primeroHoy)
     .map(({ clave, id }) => ({ clave, id, creditos: precio(id, clip, sonido), dialogo: esModeloConDialogo(id) === true }))
@@ -117,6 +123,7 @@ export function ofertaDelClip(archivo, clip, m, eleccion, dirVideo) {
     que,
     segundos: clip.segundos ?? null,
     veces: total,
+    // con «Continuar» (sin elegir nada) se vuelve a pedir con este, por este precio
     fallo: { id: fallo.id, nombre: fallo.nombre, veces: fallo.veces, creditos: costoFallo, usd: costoFallo === null ? null : dolares(costoFallo), motivo: fallo.motivo },
     probados: probados.map(({ id, nombre, veces }) => ({ id, nombre, veces })),
     parecidos,
@@ -177,7 +184,7 @@ export function elegirModeloParecido(slug, { archivo, modelo, creditos } = {}, {
   if (!pp) throw new ErrorParecido('No encuentro ese clip en el manifiesto.', 404);
   const antes = pp.pieza.modelo_video ?? null;
   pp.pieza.modelo_video = elegido.modelo;
-  const sangria = (/^\{\r?\n(\s+)"/.exec(crudo) || [])[1] ?? '';
+  const sangria = (/^\uFEFF?\{\r?\n(\s+)"/.exec(crudo) || [])[1] ?? '  ';
   const tmp = `${ruta}.tmp-${process.pid}`;
   fs.writeFileSync(tmp, JSON.stringify(m, null, sangria) + (crudo.endsWith('\n') ? '\n' : ''));
   fs.renameSync(tmp, ruta);

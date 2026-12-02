@@ -12,7 +12,8 @@
 //
 // Solo cuentan los pedidos que kie recibio y dijo que fallaron (no cobran). Lo
 // que sigue en kie, lo pagado sin bajar y la creacion incierta no son fallos
-// del modelo y no se anotan. Un clip que sale bien se borra del archivo.
+// del modelo y no se anotan, ni la clave, el saldo o el limite de velocidad de kie. Un clip que sale bien se borra del
+// archivo; uno cuya ultima creacion se perdio queda con "incierta" (la app no ofrece pedir otro).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -30,12 +31,16 @@ const leer = (ruta) => {
 /** Lo anotado de un anuncio (dirVideo = temp/<slug>/video). Nunca lanza. */
 export const leerFallosModelos = (dirVideo) => leer(path.join(dirVideo, ARCHIVO_FALLOS));
 
+// Lo que no es culpa del modelo (otro modelo fallaria igual): la clave, el saldo, el limite de velocidad de kie.
+const NO_ES_DEL_MODELO = /\b(401|402|429)\b|too many requests|rate.?limit|insufficient|not enough (credits?|balance)|saldo|api.?key|unauthori[sz]ed|IP whitelist/i;
+
 /**
  * Un pedido fallido de esta corrida, en memoria (se guarda todo junto al final
  * con guardarFallosModelos). `corrida` es un Map que vive en el ctx del motor.
  */
 export function anotarFalloDeModelo(corrida, trabajo, modelo, error, clase = null) {
   if (!corrida || !trabajo?.archivo || !modelo) return;
+  if (NO_ES_DEL_MODELO.test(`${error?.failCode ?? ''} ${error?.failMsg ?? ''} ${error?.message ?? error ?? ''}`)) return;
   let c = corrida.get(trabajo.archivo);
   if (!c) {
     c = {
@@ -64,7 +69,7 @@ export function anotarFalloDeModelo(corrida, trabajo, modelo, error, clase = nul
  * los clips que salieron (`hechos`: archivos de los clips generados). Si no
  * queda nada, borra el archivo. Nunca lanza: anotar no puede frenar al motor.
  */
-export function guardarFallosModelos(dirVideo, corrida, hechos = []) {
+export function guardarFallosModelos(dirVideo, corrida, hechos = [], inciertos = []) {
   try {
     const ruta = path.join(dirVideo, ARCHIVO_FALLOS);
     const d = leer(ruta);
@@ -76,6 +81,8 @@ export function guardarFallosModelos(dirVideo, corrida, hechos = []) {
       }
       d.clips[archivo] = { ...c, modelos };
     }
+    // la creacion se perdio (kie pudo crearla y cobrarla): mientras sea asi, la app no ofrece pedir otra
+    for (const archivo of inciertos) if (d.clips[archivo]) d.clips[archivo].incierta = new Date().toISOString();
     for (const archivo of hechos) delete d.clips[archivo];
     if (!Object.keys(d.clips).length) {
       fs.rmSync(ruta, { force: true });
