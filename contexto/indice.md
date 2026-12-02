@@ -42,7 +42,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 4. Ofrecer modelos parecidos cuando uno falla varias veces, con la diferencia de precio. — `motor-produccion`
 5. «Estado de la IA» en tiempo real (kie.ai, ElevenLabs, Claude/ChatGPT); confirmar qué cubre el #263. — `oficina` / `plataforma`
 6. Confirmar en la Mac: subtítulos en «Mejor calidad», primer sketch completo con Claude real y la lista blanca de IP de kie.ai. — `motor-produccion` / `video-creativo`
-7. S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly. — `ventas`
+7. S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly. — `sep`
 8. Piloto de variaciones fieles de imagen (modos explícitos), recomendado en el diagnóstico de agentes. — `oficina` / `imagenes`
 9. Alimentar `mis_archivos/estructuras/` y las referencias de diseño por estilo desde TrendTrack, con un botón en la app. — `video-creativo`
 10. Publicar en iComfly los flujos de WhatsApp exportados (hoy queda el JSON/CSV para importar). — `ventas`
@@ -57,7 +57,9 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 | `contexto/motor-produccion.md` | `motor-produccion` | Generar, montar, exportar, Editor |
 | `contexto/imagenes.md` | `imagenes` | Anuncios de imagen, plantillas, Inspiración |
 | `contexto/investigacion.md` | `investigacion` | Investigación de mercado, TrendTrack |
-| `contexto/ventas.md` | `ventas` | Landings, Embudo de WhatsApp, S.E.P, Shopify |
+| `contexto/ventas.md` | `ventas` | Landings, Embudo de WhatsApp, Shopify (y las entradas del S.E.P hasta 2026-12-02) |
+| `contexto/copy.md` | `copy` | Cerebro de copy: títulos y textos que venden en imagen, landing y embudo |
+| `contexto/sep.md` | `sep` | S.E.P: testeo, escalado y optimización de campañas de Meta |
 | `contexto/oficina.md` | `oficina` | Oficina virtual y agentes de la app |
 | `contexto/datos-guardado.md` | `datos-guardado` | Productos, Biblioteca, Carpetas, guardado y nube |
 | `contexto/plataforma.md` | `plataforma` | Arranque, Ajustes, cuentas, Actualizar, instaladores, despliegue |
