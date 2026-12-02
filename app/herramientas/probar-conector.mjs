@@ -187,7 +187,7 @@ async function principal() {
   // el Claude falso escribe el guion copiando la muestra temp/befen-regulador-apetito; si no está en este equipo, se arma
   // una muestra pasajera con el manifiesto de otro claymation de temp/ (se borra al final); sin ninguno, se salta esa parte
   const MUESTRA = path.join(RAIZ, 'temp', 'befen-regulador-apetito');
-  if (!fs.existsSync(path.join(MUESTRA, 'manifiesto.json'))) {
+  if (!fs.existsSync(MUESTRA)) { // solo si la carpeta no existe: nunca se escribe ni se borra una carpeta que ya estaba
     const otro = fs.readdirSync(path.join(RAIZ, 'temp')).filter((n) => /claymation/.test(n)).map((n) => path.join(RAIZ, 'temp', n, 'manifiesto.json')).find((f) => fs.existsSync(f));
     if (otro) {
       fs.mkdirSync(MUESTRA, { recursive: true });
