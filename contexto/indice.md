@@ -14,7 +14,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 
 ## Estado general
 
-- **Diseño (rediseño con la marca A · Corte, 2026-12-02):** fase 1 identidad (#271), fase 2 sistema de diseño (#273), fase 3 el marco con el menú de 11 entradas (#282), fase 4 grupo «Crear» (#292: menos texto, una acción principal por pantalla, estados vacíos, Ajustes agrupado y página para entrar en Corte) y fase 4 grupo «Tu contenido» (#299: Mis anuncios, En marcha, Productos, Biblioteca y Carpetas). Sigue la fase 4 «Resultados» (Meta Ads S.E.P y Oficina), con capturas que el usuario revisa antes de fusionar.
+- **Diseño (rediseño con la marca A · Corte, 2026-12-02):** fase 1 identidad (#271), fase 2 sistema de diseño (#273), fase 3 el marco con el menú de 11 entradas (#282), fase 4 grupo «Crear» (#292: menos texto, una acción principal por pantalla, estados vacíos, Ajustes agrupado y página para entrar en Corte), fase 4 grupo «Tu contenido» (#299: Mis anuncios, En marcha, Productos, Biblioteca y Carpetas) y fase 4 grupo «Resultados» (#304: colores de la marca en Meta Ads S.E.P sin cambiar textos ni funcionamiento; Oficina sin restos de la Ciudad creativa y escena clara en blanco hueso y grafito). **La fase 4 quedó cerrada.** Sigue el encargo de la Oficina en torre: primero 3 propuestas con capturas, sin construir nada hasta que el usuario elija.
 - **Datos y guardado:** papelera recuperable (#279), 30 días con tope de 5 GB y vaciado solo con copia verificada y su clic (#289), aviso al 80 % (#291), y carpetas como filtro ligadas a un producto (#294).
 - **Oficina:** Landings trabajando, votos propios primero y Estado de la IA en vivo (#263); aprobar valida la acción completa (#278) y el «Dale» lleva la huella de la oferta mostrada (#295). El costo del video, que viene en rango, se lee por su máximo (#300).
 - **Motor y video:** modelos parecidos con su precio cuando uno falla varias veces (#287), título «En marcha» (#293) y skills de entrevista y podcast recortadas a 40 KB (#288).
@@ -40,7 +40,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 
 ## Pendientes principales
 
-1. Fase 4 «Resultados» del rediseño: Meta Ads (S.E.P) y Oficina, con capturas de antes y después que el usuario revisa antes de fusionar. En S.E.P (cuenta B) solo colores y fuentes de la marca, sin cambiar textos ni cómo funciona. — `diseno`
+1. Oficina en torre, paso 1: solo 3 propuestas con capturas; no se construye nada hasta que el usuario elija. — `diseno` / `oficina`
 2. El resto de Ajustes en la marca Corte (Saldo, Shopify, Aprendizajes), según `contexto/diseno.md`. — `diseno`
 3. Revisar en la Mac la página para entrar con las fuentes de la marca (#296). — `plataforma`
 4. Conectar el método de copy del usuario (#290) en imágenes, landings y embudo cuando la cuenta B lo entregue. — `imagenes` / `ventas`
