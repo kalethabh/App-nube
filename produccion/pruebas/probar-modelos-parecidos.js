@@ -26,6 +26,7 @@ const RAIZ = path.resolve(AQUI, '..', '..');
 const OMNI = 'google/gemini-omni-flash-1-2';
 const KLING = 'kling-3.0/video';
 const GROK15 = 'grok-imagine-video-1-5-preview';
+const OMNI11 = 'google/gemini-omni-flash-1-1';
 
 let bien = 0;
 const mal = [];
@@ -141,9 +142,10 @@ await caso('Omni fallo 3 veces en una toma narrada: 2 parecidos (Grok Imagine 1.
   assert.equal(o.veces, 3);
   assert.equal(o.fallo.id, OMNI);
   assert.equal(o.fallo.creditos, cr(OMNI));
-  assert.deepEqual(o.parecidos.map((p) => p.id), [GROK15, KLING]);
+  // los que hablan como Omni primero (Grok Imagine 1.5 y Omni Flash 1.1), por el precio mas cercano
+  assert.deepEqual(o.parecidos.map((p) => p.id).sort(), [GROK15, OMNI11].sort());
   for (const p of o.parecidos) assert.equal(p.diferencia, Math.round((cr(p.id) - cr(OMNI)) * 100) / 100);
-  assert.ok(o.parecidos[0].diferencia < 0, 'Grok Imagine 1.5 es mas barato que Omni');
+  assert.ok(o.parecidos.find((p) => p.id === GROK15).diferencia < 0, 'Grok Imagine 1.5 es mas barato que Omni');
 });
 
 await caso('el anuncio de prueba (Omni y Kling ya fallaron): los que quedan, con su precio y la diferencia', () => {
@@ -153,7 +155,7 @@ await caso('el anuncio de prueba (Omni y Kling ya fallaron): los que quedan, con
   const o = ofertas[0];
   assert.equal(o.archivo, 'toma-1.mp4');
   assert.equal(o.veces, 2);
-  assert.ok(o.parecidos.length >= 1 && o.parecidos.length <= 2);
+  assert.deepEqual(o.parecidos.map((p) => p.id).sort(), [GROK15, OMNI11].sort(), 'siempre 2: Grok Imagine 1.5 y Omni Flash 1.1');
   for (const p of o.parecidos) {
     assert.ok(![OMNI, KLING].includes(p.id), 'no ofrece los que ya fallaron');
     assert.equal(p.creditos, cr(p.id));
@@ -173,7 +175,8 @@ await caso('una pieza que habla no recibe modelos sin habla; una por referencias
   const ugc = { estilo: 'ugc', modo_audio: 'dialogo_nativo', tomas: [{ n: 1, tipo: 'R' }] };
   const oR = lib.ofertaDelClip('toma-1.mp4', { ...fallos, tipo: 'R', referencias: true }, ugc, {}, null);
   assert.ok(oR, 'tenia que haber oferta');
-  assert.ok(oR.parecidos.every((p) => p.id === 'grok-imagine/image-to-video'), JSON.stringify(oR.parecidos));
+  // por referencias solo sirven los que reciben imagenes de referencia (Grok v1 y Omni 1.1; no Kling, PixVerse ni Grok 1.5)
+  assert.deepEqual(oR.parecidos.map((p) => p.id).sort(), ['grok-imagine/image-to-video', OMNI11].sort(), JSON.stringify(oR.parecidos));
 });
 
 await caso('un fallo solo, un gancho o un paso de continuidad: sin oferta', () => {

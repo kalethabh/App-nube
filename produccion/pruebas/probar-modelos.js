@@ -636,7 +636,7 @@ bloque('modelo_video por toma y por B-roll', () => {
     broll: [{ n: 1, duracion: 3, modelo_video: 'grok15' }, { n: 2, duracion: 3, modelo_video: 'kling-3.0/video' }, { n: 3, duracion: 3 }],
   };
   const e = ELECCION_POR_DEFECTO;
-  caso('la lista sale del catalogo (porPieza)', () => assert.deepEqual(Object.keys(MODELOS_POR_PIEZA).sort(), ['grok', 'grok15', 'kling', 'omni', 'pixverse']));
+  caso('la lista sale del catalogo (porPieza)', () => assert.deepEqual(Object.keys(MODELOS_POR_PIEZA).sort(), ['grok', 'grok15', 'kling', 'omni', 'omni11', 'pixverse']));
   caso('modeloDePieza: clave, id de kie y desconocido', () => {
     assert.equal(modeloDePieza('grok15'), GROK15);
     assert.equal(modeloDePieza(KLING), KLING);
