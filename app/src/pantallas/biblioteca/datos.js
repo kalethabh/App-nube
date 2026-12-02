@@ -58,6 +58,7 @@ export const papelera = {
     invalidar('carpetas');
     return x;
   }),
+  vaciar: (ids) => pedir('/api/papelera/vaciar', { metodo: 'POST', cuerpo: { confirmar: true, ids } }).then(listo),
   borrarParaSiempre: (id) => pedir(`/api/papelera/${encodeURIComponent(id)}`, { metodo: 'DELETE', cuerpo: { confirmar: true } }).then(listo),
 };
 

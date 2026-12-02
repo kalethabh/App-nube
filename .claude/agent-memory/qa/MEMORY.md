@@ -1,0 +1,1 @@
+- [Pruebas con la forma real de los datos](feedback_pruebas_con_forma_real.md) — fixtures simplificados y «eso va por GitHub» sin verificar ocultaron fallas de la papelera; tip Playwright
