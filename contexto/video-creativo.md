@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Skills de entrevista y podcast recortadas (AG-video-creativo, rama `ag/video-creativo/recortar-skills`)
+
+- **Qué cambió**: `anuncios-entrevista/SKILL.md` pasó de 148 KB a 40 KB y `anuncios-podcast/SKILL.md` de 117 KB a 40 KB. El detalle largo se movió, sin cambiarle una letra, a `apoyo/` dentro de cada skill: entrevista → `clips-y-entrega.md` (Producción de los clips, Formato de entrega, Lo que falla), `manifiesto.md` (Sección G) y `producir.md` (Lo que vale en A y en B, Si elige A/B/C); podcast → `entrega.md` (Formato de entrega, Lo que falla), `manifiesto.md` y `producir.md`. En el SKILL.md queda, en el lugar de cada parte, un aviso con la ruta completa y cuándo leerla (`<!-- movido: apoyo/… -->`), y arriba un índice de los archivos de apoyo (`<!-- añadido -->`). Los archivos siguen con CRLF, como estaban.
+- **App**: `materialPropio` (`lib/anuncios-nuevos.js`) le pega a ChatGPT, en el guion y en los cambios, los `.md` de `<skill>/apoyo/` que siempre se usan (entrega/clips y manifiesto, igual que cuando estaban en el SKILL.md); `producir.md` va «a pedido». Claude ya podía leerlos (`Read(./.claude/skills/<skill>/**)`). En `familias/hablado.js`, las tareas «rechazo» y «revisar-clips» nombran también `apoyo/producir.md`, donde quedaron «Si Omni falla» y «La revisión de cada clip».
+- **Prueba** (qa: listo): `node app/herramientas/probar-skills-recortadas.mjs [--guardar <dir>]` (modo prueba, no llama a ninguna IA): rearma cada skill con su SKILL.md y sus archivos de apoyo y comprueba que es byte por byte la de antes (sha1 guardado); que cada archivo de apoyo está avisado con su ruta; y arma la tarea del guion de 2 ejemplos (un podcast real, `aguaje-complex-10x-podcast-20261113-1712`, y una entrevista con el formulario lleno): la tarea es idéntica a la de antes, ChatGPT recibe los apoyos a pedido y Claude y ChatGPT pueden leerlos. 32/32; también probar-material 10/10, probar-voces-hosts 9/9, probar-permisos y skills-sync bien. No corridas aquí: prueba-humo, probar-agregar y probar-replicar (falta remotion/node_modules y la interfaz armada en el contenedor). Antes y después guardados en la carpeta del proyecto `video-creativo/recorte-skills/`.
+- **Límite**: en modo prueba el guion lo escribe un Claude falso que copia una muestra, así que no dice nada de la calidad; lo que se probó es que la IA recibe exactamente las mismas instrucciones. Falta ver un guion real escrito con la skill recortada (gasta la cuenta de Claude o ChatGPT, no saldo de kie).
+- **Siguiente**: si sale bien, hacer lo mismo con las otras skills grandes. El paquete para compartir y el instalador llevan los `apoyo/` solos (toman lo que está en git).
+
+---
+
 ## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
 
 Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.
