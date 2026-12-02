@@ -405,7 +405,7 @@ export default function Landings({ consulta }) {
   };
   return (
     <div className="pagina ld pila" style={{ '--hueco': 'var(--e-5)' }}>
-      <CabeceraPagina sobretitulo={proyecto ? "ANÁLISIS / LANDING" : "Crear"} titulo={proyecto ? landings[0]?.titulo || "Tu landing" : "Landings"} descripcion={proyecto ? "Revisa cada sección con su captura, entiende su mensaje y consulta las mejoras sugeridas. La vista completa está disponible debajo del análisis." : "Pega la dirección de una landing y, si quieres, escribe qué cambiarle. La app la clona funcionando igual que la original y te muestra qué tan rápido carga."} />
+      <CabeceraPagina titulo={proyecto ? landings[0]?.titulo || "Tu landing" : "Landings"} descripcion={proyecto ? "Cada sección con su captura, su mensaje y cómo mejorarla. La landing completa está abajo." : "Pega la dirección de una landing: la app la clona y te dice qué tan rápido carga."} />
       {!proyecto ? <section className="ld-nueva">
         <div className="ld-segmento" role="group" aria-label="Clonar o crear">
           <button type="button" className={forma === 'clonar' ? 'activo' : ''} aria-pressed={forma === 'clonar'} onClick={() => setForma('clonar')}>Clonar tal cual</button>

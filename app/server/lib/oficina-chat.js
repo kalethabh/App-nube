@@ -183,7 +183,8 @@ export async function chat() {
       return x;
     })
   );
-  const pendientes = c.encargos.filter((e) => e.estado === 'espera-si').map((e) => ({ id: e.id, titulo: e.titulo, costo: e.costoMax ?? e.costo, huella: e.huella || null }));
+  // (2026-12-02) huella = la de la oferta que se muestra (versión + costo máximo + los otros pendientes): huellaDeOferta()
+  const pendientes = aprob.pendientesDe(c.encargos);
   let quien = null;
   try {
     quien = (await import('./oficina.js')).coordinadora();
@@ -596,7 +597,8 @@ async function ejecutar(acciones, ctx) {
           noArranco = true;
           continue;
         }
-        const r = await aprobarEncargo(a.id, { origen: 'chat', mensajeId: ctx.mensajeId || null });
+        // (2026-12-02) amarrado a lo que esperaba tu sí cuando mandaste el mensaje (no a lo que haya cambiado mientras pensaba)
+        const r = await aprobarEncargo(a.id, { origen: 'chat', mensajeId: ctx.mensajeId || null, huella: ctx.vio?.[String(a.id)] || null, exigir: true });
         if (!r.ok) {
           noArranco = true;
           if (!avisos.includes(r.texto)) avisos.push(r.texto);
@@ -695,7 +697,7 @@ async function responder() {
     const c = leerChat();
     // (2026-12-02) el mensaje que contesta: un «dale» se juzga con SUS palabras (oficina-aprobaciones.js decideElDale)
     const tuyo = [...c.mensajes].reverse().find((m) => m.de === 'tu');
-    Object.assign(ctx, { texto: tuyo?.texto || '', mensajeId: tuyo?.id || null });
+    Object.assign(ctx, { texto: tuyo?.texto || '', mensajeId: tuyo?.id || null, vio: tuyo?.vio || {} });
     let r = { ok: false };
     try {
       r = await preguntarIA({
@@ -751,7 +753,9 @@ export async function enviar(texto, adjuntos = [], aprobar = null) {
   if (pensando) throw new ErrorApp(409, 'La coordinadora todavía te está contestando. Espera un momento.');
   const c = leerChat();
   const id = crypto.randomBytes(5).toString('hex');
-  c.mensajes.push({ id, de: 'tu', texto: t, ...(adj.length ? { adjuntos: adj } : {}), ...(boton ? { aprueba: boton.id } : {}), fecha: ahora() });
+  // (2026-12-02) lo que esperaba tu sí al mandarlo: un «dale» escrito aprueba solo esa oferta (huellasVistas)
+  const vio = boton ? {} : aprob.huellasVistas(c.encargos);
+  c.mensajes.push({ id, de: 'tu', texto: t, ...(adj.length ? { adjuntos: adj } : {}), ...(boton ? { aprueba: boton.id, huella: boton.huella } : {}), ...(Object.keys(vio).length ? { vio } : {}), fecha: ahora() });
   guardarChat(c);
   pensando = true;
   if (boton) aprobarConBoton(boton, id);
@@ -764,7 +768,7 @@ async function aprobarConBoton({ id, huella }, mensajeId) {
   let texto = '';
   let acciones = [];
   try {
-    const r = await aprobarEncargo(id, { origen: 'boton', mensajeId, huella });
+    const r = await aprobarEncargo(id, { origen: 'boton', mensajeId, huella, exigir: true });
     const e = r.e;
     if (r.ok) {
       texto = `Va, arranco ${e.titulo} 💪`;

@@ -50,9 +50,8 @@ export default function Investigaciones() {
   return (
     <div className="pagina inv pila" style={{ '--hueco': 'var(--e-6)' }}>
       <CabeceraPagina
-        sobretitulo="Crear"
         titulo="Investigación de mercado"
-        descripcion="Sube la foto de tu producto y la IA investiga su mercado: qué quiere tu cliente, qué le duele, tu competencia y con qué mensajes venderlo. Se hace una vez por producto y tus anuncios la usan."
+        descripcion="Qué quiere tu cliente, qué le duele y con qué mensajes venderle. Una vez por producto: tus anuncios la usan."
       />
 
       <Tarjeta variante="elevada" className="inv-nueva">

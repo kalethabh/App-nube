@@ -1409,9 +1409,9 @@
   border-radius: var(--r-pill);
   font-size: var(--t-micro);
   font-weight: var(--peso-semi);
-  color: #2a1a00;
-  background: linear-gradient(135deg, #ffd27a, #f7b84b);
-  box-shadow: 0 4px 12px -4px rgba(247, 184, 75, 0.7);
+  color: var(--aviso);
+  background: var(--aviso-suave);
+  box-shadow: inset 0 0 0 1px var(--aviso-borde);
   text-shadow: none;
 }
 
@@ -2908,7 +2908,7 @@
 .nv-voz-guion__titulo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-chico); font-weight: var(--peso-semi); color: var(--texto-1); }
 .nv-voz-guion__nota { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: var(--t-mini); color: var(--texto-2); line-height: 1.4; overflow-wrap: anywhere; }
 .nv-voz-guion__nota svg { flex-shrink: 0; margin-top: 2px; color: var(--acento); }
-.nv-voz-guion__nota--error { color: var(--peligro, #e5484d); }
+.nv-voz-guion__nota--error { color: var(--error); }
 
 /* ---- editar a mano lo que se dice (Guiones.jsx) */
 .nv-editar-mano { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); margin: var(--e-3) 0 var(--e-1); padding: 0 var(--e-5); }
@@ -2961,7 +2961,7 @@
 .nv-actuacion::before { content: '🎭 '; font-style: normal; }
 .nv-persona { display: flex; flex-direction: column; gap: var(--e-3); margin-top: var(--e-3); }
 .nv-persona__ficha { display: flex; gap: var(--e-3); justify-content: space-between; align-items: flex-start; padding: var(--e-3); border-radius: var(--r-m, 10px); border: 1px solid var(--borde-2); border-left: 3px solid var(--acento, #a3e635); background: var(--superficie-1); }
-.nv-persona__ficha--b { border-left-color: var(--acento-2, #60a5fa); }
+.nv-persona__ficha--b { border-left-color: var(--cian); }
 .nv-persona__dato { margin: 4px 0 0; font-size: var(--t-chico, 13px); color: var(--texto-2); }
 .nv-persona__etiqueta { font-weight: 600; color: var(--texto-1); }
 .nv-persona__lineas { list-style: decimal; margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--e-3); }
@@ -2981,9 +2981,9 @@
 /* (2026-11-19s) editar y regenerar las imágenes de apoyo */
 .nv-broll__acciones { margin-left: auto; display: inline-flex; gap: 4px; }
 .nv-broll__boton { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--borde-2); background: none; color: var(--texto-2); font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-.nv-broll__boton:hover { color: var(--texto-1); border-color: var(--acento, #a3e635); }
+.nv-broll__boton:hover { color: var(--texto-1); border-color: var(--acento); }
 .nv-broll__etiqueta { width: 100%; }
-.nv-broll--editando { border-style: solid; border-color: color-mix(in srgb, var(--acento, #a3e635) 45%, var(--borde-2)); }
+.nv-broll--editando { border-style: solid; border-color: color-mix(in srgb, var(--acento) 45%, var(--borde-2)); }
 .nv-broll__editar { position: relative; display: flex; gap: 6px; align-items: flex-start; }
 .nv-broll__editar > :first-child { flex: 1; }
 

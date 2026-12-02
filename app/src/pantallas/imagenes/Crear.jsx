@@ -23,7 +23,7 @@ export default function PantallaCrearImagenes({ consulta }) {
         </Boton>
         <CabeceraPagina
           titulo="Crear anuncios de imagen"
-          descripcion="Elige cómo, tu producto y cuántos. La IA hace el resto, revisa cada imagen y te muestra el costo antes de empezar."
+          descripcion="Elige cómo, tu producto y cuántos. Verás el costo antes de empezar."
           extra={
             simulando ? (
               <VistaPrevia
