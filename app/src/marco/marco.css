@@ -818,7 +818,7 @@
 .cuenta-menu__item--salir svg { color: var(--error); }
 .cuenta-menu__item--principal { color: var(--texto-sobre-acento); background: var(--acento-fondo); }
 .cuenta-menu__item--principal svg { color: currentColor; }
-.cuenta-menu__item--principal:hover, .cuenta-menu__item--principal:focus-visible { background: var(--acento-hover); color: var(--texto-sobre-acento); }
+.cuenta-menu__item--principal:hover, .cuenta-menu__item--principal:focus-visible { background: var(--acento-boton-hover); color: var(--texto-sobre-acento); }
 .cuenta-menu__apagado { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; }
 .cuenta-menu__apagado strong { font-size: 14px; color: var(--texto-1); }
 .cuenta-menu__apagado span { font-size: 12.5px; line-height: 1.45; color: var(--texto-2); }

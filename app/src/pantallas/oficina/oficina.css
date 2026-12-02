@@ -409,7 +409,7 @@ a.o3-zona:hover { background: var(--superficie-3); }
 .of-minimapa__logo { fill: var(--superficie-1); stroke: var(--acento); stroke-width: 0.3; }
 .of-minimapa__sala text { font-size: 1.5px; }
 /* el aviso de arriba cuando pasa algo importante (termina, se devuelve, se frena, entra un trabajo) */
-.of-toast { position: absolute; top: 92px; left: 50%; z-index: 6; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 4px; font-size: 14px; font-weight: 800; color: var(--texto-sobre-acento); background: var(--ciudad-rosa, var(--acento)); border: 2px solid var(--of-tinta); box-shadow: 3px 3px 0 var(--of-tinta); animation: of-toast 4.5s ease forwards; pointer-events: none; white-space: nowrap; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; }
+.of-toast { position: absolute; top: 92px; left: 50%; z-index: 6; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 4px; font-size: 14px; font-weight: 800; color: var(--texto-sobre-acento); background: var(--acento-fondo); border: 2px solid var(--of-tinta); box-shadow: 3px 3px 0 var(--of-tinta); animation: of-toast 4.5s ease forwards; pointer-events: none; white-space: nowrap; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; }
 .of-toast--error { background: var(--error); color: #fff; }
 .of-toast--devuelve { background: var(--ciudad-dorado, var(--aviso)); color: #241300; }
 .of-toast__icono { font-size: 18px; }

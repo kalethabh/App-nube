@@ -18,8 +18,8 @@
 .chat-img__msj { max-width: min(760px, 88%); padding: 10px 14px; border-radius: var(--r-4); font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px; }
 .chat-img__msj p { margin: 0; white-space: pre-wrap; }
 .chat-img__msj small { font-size: 10.5px; color: var(--texto-3); }
-.chat-img__msj--tu { align-self: flex-end; background: var(--acento); color: #fff; border-bottom-right-radius: 4px; }
-.chat-img__msj--tu small { color: rgba(255, 255, 255, 0.78); }
+.chat-img__msj--tu { align-self: flex-end; background: var(--acento-fondo); color: var(--texto-sobre-acento); border-bottom-right-radius: 4px; }
+.chat-img__msj--tu small { color: var(--texto-sobre-acento); opacity: 0.72; }
 .chat-img__msj--ia { align-self: flex-start; background: var(--superficie-2, rgba(127, 127, 127, 0.1)); color: var(--texto-1); border-bottom-left-radius: 4px; }
 .chat-img__pensando .puntos i { animation: chat-img-punto 1.2s infinite; font-style: normal; }
 .chat-img__pensando .puntos i:nth-child(2) { animation-delay: 0.2s; }
