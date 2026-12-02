@@ -1,4 +1,4 @@
-// Arriba del tablero: saludo, las cifras del momento, el gran "Nuevo anuncio" y un collage con las muestras de
+// Arriba del tablero: las cifras del momento, el gran "Nuevo anuncio" y un collage con las muestras de
 // los estilos (GET /api/estilos; el del frente se reproduce solo, sin sonido).
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';

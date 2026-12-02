@@ -610,7 +610,7 @@ export default function Biblioteca() {
               Nuevo avatar
             </Boton>
           ) : pestana === 'musica' ? (
-            <Boton variante={datos?.audios?.length ? 'primario' : 'secundario'} icono={Upload} onClick={() => setSubirMusica(true)}>
+            <Boton variante={audios.length ? 'primario' : 'secundario'} icono={Upload} onClick={() => setSubirMusica(true)}>
               Subir música
             </Boton>
           ) : null

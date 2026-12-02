@@ -893,7 +893,7 @@
 .tb-eq__paso { flex: 1; height: 5px; border-radius: var(--r-pill); background: var(--superficie-3); }
 .tb-eq__paso--hecho { background: var(--color); }
 .tb-eq__paso--trabajando, .tb-eq__paso--revisando, .tb-eq__paso--corrigiendo { background: linear-gradient(90deg, var(--color), color-mix(in srgb, var(--color) 30%, transparent), var(--color)); background-size: 200% 100%; animation: tb-eq-corre 1.6s linear infinite; }
-.tb-eq__paso--corrigiendo { --color: var(--aviso); }
+.tb-eq__paso--corrigiendo { --color: var(--vivo); }
 .tb-eq__paso--revisando { --color: var(--cian); }
 .tb-eq__paso--error { background: var(--error); }
 .tb-eq__paso--esperando { background: var(--aviso); }

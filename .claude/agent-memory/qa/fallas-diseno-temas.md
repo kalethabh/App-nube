@@ -14,6 +14,7 @@ Al revisar cambios de diseño (tokens, temas), buscar siempre:
 
 - Los avisos de key de React solo salen en modo desarrollo: abrir-pantallas (que usa dist/) no los ve. Para verlos, levantar otro servidor con `ANUNCIOS_MODO_PRUEBA=1 PUERTO=4473 node app/server/index.js --dev` y escuchar la consola con Playwright (fase 4: el índice de Ajustes devolvía `[titulo, <button key>]` y el título no tenía key). Al terminar, detenerlo por su PID (`kill <pid>`), no con pkill.
 - Textos de estados vacíos compartidos por varios tipos (generacion/index.jsx, TIPOS): revisar el género/número para cada tipo («Crea el primero» no sirve para «landing» ni concuerda con «carpetas»).
+- «Un solo botón lima» con variante condicional (primario si hay elementos, secundario si está vacío): comprobar que la condición use la MISMA lista que decide el estado vacío (la filtrada por estilo/carpeta), no la lista cruda. Fase 4 «Tu contenido»: Subir música usaba `datos?.audios?.length` y el vacío `audios` filtrado → dos limas al filtrar por un estilo sin música.
 
 **Why:** en la fase 2 del rediseño las dos cosas pasaron y el build y abrir-pantallas igual pasaban.
 **How to apply:** en todo cambio de tokens.css/tema.js, además del build, correr las pruebas que mencionan el archivo tocado y el grep de contraste.

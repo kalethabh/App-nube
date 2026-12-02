@@ -66,7 +66,7 @@ Rama `ag/diseno/fase-4-contenido`. Solo presentación: textos, variantes de bot�
 
 Terminado:
 - **Mis anuncios** (`pantallas/anuncios/`): el título dice «Mis anuncios», igual que el menú (antes «Tus anuncios»), y la línea de abajo se acortó («N en esta app · N en tu GitHub»). El estado vacío dice qué hacer y tiene su botón.
-- **En marcha** (`tablero/Portada.jsx`): se quitó el saludo con la fecha encima del título, que ya está en Inicio. El texto del #293 sigue igual. Los colores del equipo trabajando (`tablero.css`, `.tb-eq__*`) usan ahora las fichas `--error`, `--aviso` y `--cian`.
+- **En marcha** (`tablero/Portada.jsx`): se quitó el saludo con la fecha encima del título, que ya está en Inicio. El texto del #293 sigue igual. Los colores del equipo trabajando (`tablero.css`, `.tb-eq__*`) usan ahora las fichas `--error`, `--aviso`, `--vivo` (corrigiendo) y `--cian` (revisando).
 - **Productos**: el encabezado explica dónde nacen los productos («Se crean en el primer paso de cada anuncio»). El estado vacío tiene el botón «Crear un anuncio», que lleva a `#/nuevo`; antes no tenía ninguna acción.
 - **Biblioteca**:
   - La descripción quedó en una frase.
@@ -74,6 +74,8 @@ Terminado:
   - «Nuevo avatar» y «Subir música» de arriba pasan a secundarios mientras la lista está vacía, para que solo quede en lima el botón del centro.
   - Una esquina de «Lo que me funciona» pasa a `--r-4`.
 - **Carpetas**: sin sobretítulos y con textos de una línea. Los lima y el `#111` sueltos pasan a `--acento` y `--texto-sobre-acento`.
+
+Revisión `qa`: «no listo» por un caso de dos botones lima en Música con un filtro de estilo sin pistas (el botón de arriba miraba la lista sin filtrar); corregido. Pruebas: `npm run build` OK; `abrir-pantallas.cjs` 23/23; `probar-diseno.cjs` «Todo bien»; sin avisos de React en modo desarrollo.
 
 Capturas antes/después en `diseno/capturas/fase-4-contenido/`, en oscuro y claro, con 4 anuncios en producción.
 
