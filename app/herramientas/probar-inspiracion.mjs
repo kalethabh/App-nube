@@ -22,6 +22,11 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { argumentosBusqueda, deFacebook, filtrosLimpios, leerRespuestaBusqueda, medioPermitido, normalizarAnuncio, traerMedio } from '../server/lib/ganadores.js';
 import { FORMATOS, clasificarPorTexto, leerRespuestaMarcas, normalizarMarca, pareceCancion } from '../server/lib/inspiracion.js';
+// (E8) Esta prueba comprueba el camino REAL de Meta contra un Graph API falso en 127.0.0.1; con el modo prueba de la app
+// puesto (ANUNCIOS_MODO_PRUEBA=1, como pide el equipo) esa parte devolvería resultados simulados y la prueba fallaba.
+// Aquí solo se apaga en ESTE proceso: nada sale a internet (Graph y snapshot apuntan al servidor falso) y la app que
+// arranca más abajo lleva su propio ANUNCIOS_MODO_PRUEBA=1.
+delete process.env.ANUNCIOS_MODO_PRUEBA;
 import { _paraPruebas as clavesParaPruebas, limpiarClave } from '../server/lib/claves.js';
 import { _paraPruebas as metaParaPruebas, buscarEnMeta, errorDeMeta, extraerMediosSnapshot, filtrosMeta, leerRespuestaMeta, medioDeMeta, normalizarMeta, parametrosMeta } from '../server/lib/meta-biblioteca.js';
 import { codigoCorrecto, fechaDeTexto, validarImportacion } from '../server/lib/desde-chrome.js';

@@ -2,7 +2,9 @@
 //
 //   GET  /api/investigacion                      -> { productos: [{ id, nombre, foto, estado, fecha, veredicto, pais, resaltados }], motor }
 //   GET  /api/investigacion/:id                  -> { producto, tarea, investigacion, resaltados }
-//   POST /api/investigacion/:id  { pais?, soloAndromeda? }  lanza la investigación (10 a 30 minutos; no espera) -> { tarea }
+//   POST /api/investigacion/:id  { pais?, soloAndromeda?, actualizar?, conCompetencia?, confirmoCreditos?, competencia?, brandtracker? }  lanza la investigación (10 a 30 minutos; no espera) -> { tarea, mercado, competencia }
+//                                                 (E8: reutiliza la vigente salvo `actualizar`; la competencia solo con conCompetencia Y confirmoCreditos)
+//   GET  /api/investigacion/:id/costo?pais=&brandtracker=1  -> { creditos, dias, mercado, competencia }   PUT .../vigencia { dias }   GET .../evidencia
 //                                                 (soloAndromeda: le agrega a la hecha los conceptos para Meta, unos minutos)
 //   PUT  /api/investigacion/:id/resaltados { resaltados: [{ id?, texto, seccion?, nota? }] } -> { resaltados }
 //   PUT  /api/investigacion/:id/anuncios/:i { textos }  corrige un texto de anuncio (queda como aprendizaje) -> { anuncio }
@@ -21,6 +23,8 @@ import { motorElegido } from '../lib/motor-ia.js';
 import * as inv from '../lib/investigacion.js';
 import * as competencia from '../lib/competencia.js';
 import * as chatInv from '../lib/investigacion-chat.js';
+import { lanzar } from '../lib/investigacion-lanzar.js';
+import { estimarCreditos, guardarVigenciaDias, leerVigenciaDias, vigencia } from '../lib/investigacion-politica.js';
 
 const crudo = express.raw({ type: () => true, limit: '40mb' });
 
@@ -51,21 +55,29 @@ export default function rutasInvestigacion(app) {
     res.set('Cache-Control', 'no-store').json(e);
   }));
 
+  // (E8) Lo que se lanza lo decide lib/investigacion-lanzar.js: reutiliza lo vigente (`actualizar: true` la rehace) y la
+  // competencia en TrendTrack solo corre con `conCompetencia: true` Y `confirmoCreditos: true` (el sí al estimado).
   app.post('/api/investigacion/:id', soloDesdeLaApp, conErrores((req, res) => {
-    const b = req.body || {};
-    const r = inv.investigar(elId(req), { pais: b.pais || null, soloAndromeda: b.soloAndromeda === true });
-    // (2026-11-19o) «que haga todo de una»: con la investigación de mercado arranca a la vez la de la competencia en
-    // TrendTrack (la marca que pegaste o, sin marca, la que más vende algo como tu producto). Si no se puede (sin
-    // Claude o ya en marcha), la de mercado sigue igual.
-    let comp = null;
-    if (b.soloAndromeda !== true && b.conCompetencia !== false) {
-      try {
-        comp = competencia.investigar(elId(req), { enlace: String(b.competencia || ''), pais: b.pais || '', buscar: true });
-      } catch (e) {
-        comp = { error: e.message };
-      }
-    }
-    res.status(202).json({ ...r, competencia: comp });
+    const r = lanzar(elId(req), req.body || {}, { mercado: inv, competencia });
+    res.status(r.mercado?.reutilizada ? 200 : 202).json(r);
+  }));
+
+  // cuánto costaría la competencia, cuánto lleva hecho lo vigente y la evidencia para copy
+  app.get('/api/investigacion/:id/costo', conErrores((req, res) => {
+    const id = elId(req);
+    const dias = leerVigenciaDias(id);
+    res.set('Cache-Control', 'no-store').json({
+      creditos: estimarCreditos({ brandtracker: req.query.brandtracker === '1' }),
+      dias,
+      mercado: vigencia({ ...inv.estadoVigente(id), pedido: req.query.pais || inv.estadoVigente(id).pais, dias }),
+      competencia: vigencia({ ...competencia.estadoVigente(id), pedido: req.query.pais || competencia.estadoVigente(id).pais, dias }),
+    });
+  }));
+  app.put('/api/investigacion/:id/vigencia', soloDesdeLaApp, conErrores((req, res) => res.json({ dias: guardarVigenciaDias(elId(req), req.body?.dias) })));
+  app.get('/api/investigacion/:id/evidencia', conErrores((req, res) => {
+    const e = inv.evidenciaDe(elId(req));
+    if (!e) throw new ErrorApp(404, 'Este producto todavía no tiene investigación.');
+    res.set('Cache-Control', 'no-store').json(e);
   }));
 
   app.get('/api/investigacion/:id/competencia', conErrores((req, res) => {
@@ -76,6 +88,8 @@ export default function rutasInvestigacion(app) {
 
   app.post('/api/investigacion/:id/competencia', soloDesdeLaApp, conErrores((req, res) => {
     const c = req.body || {};
+    // (E8) gasta créditos de TrendTrack: sin el sí del usuario al estimado no se llama
+    if (c.confirmoCreditos !== true) return res.status(428).json({ error: 'Confirma los créditos de TrendTrack antes de investigar la competencia.', necesitaConfirmar: true, creditos: estimarCreditos({ brandtracker: c.brandtracker === true }) });
     res.status(202).json(competencia.investigar(elId(req), { enlace: c.enlace, producto: c.producto, pais: c.pais, brandtracker: c.brandtracker === true, retomar: c.retomar === true }));
   }));
 
