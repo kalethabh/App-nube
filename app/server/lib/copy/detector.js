@@ -10,12 +10,18 @@
 //   promesa    promete lo que Meta o la ley rechazan (cura, para siempre, garantizado sin garantía, kilos)
 //   visual     la instrucción visual no muestra lo que promete el título
 //   oferta     (imagen, landing hero u oferta) falta el bloque «Tratamiento completo x3 $[precio]» con el precio real
-// Y en el lote: títulos repetidos, un solo ángulo para todo, o sin el mecanismo fijo del método Mayaverra.
+//   dolor      (imagen de pauta) el título no nace de un punto de dolor de la investigación (regla 1 del usuario, 2026-12-02)
+//   angulo     no es un ángulo válido, o (imagen con angulo_campana) no va directo al ángulo de la campaña
+//   deseo_central (imagen de landing) no trabaja el deseo central del avatar (regla 2)
+//   negrita    (título de landing) no marca en **negrita** lo más destacado (regla 3)
+//   resena     (reseña) no usa, palabra por palabra, una frase real de cliente con fuente pública (regla 4)
+// Y en el lote: títulos repetidos, un solo ángulo para todo (salvo con angulo_campana), o sin el mecanismo fijo.
+// El método completo: .claude/skills/anuncios-imagen-ads/estructuras/metodo-copy-usuario.md
 //
 //   revisarOpcion(opcion, entrada)  → [{ regla, mensaje }]
 //   revisarSalida(salida, entrada)  → { ok, errores: ['C2 · generico: …'], avisos: [] }
 import { cargarEsquema, validarEsquema } from '../claude.js';
-import { ANGULOS, LIMITES, bloqueOferta, llevaOferta } from './contrato.js';
+import { ANGULOS, LIMITES, bloqueOferta, llevaOferta, frasesParaResena } from './contrato.js';
 
 export const TIEMPO = /\b(\d+\s*(d[ií]as?|semanas?|meses|mes|horas?)|(un|una|dos|tres|cuatro)\s+(d[ií]as?|semanas?|mes(es)?)|semana\s*\d+|d[ií]a\s*\d+|mes\s*\d+|en solo|24 horas|desde la (primera|segunda) semana)\b/i;
 const PROMESA = [
@@ -37,9 +43,12 @@ const normal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').t
 const palabras = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 /** Las raíces (5 letras) de las palabras con contenido de un texto. */
 export function raices(s) {
-  return new Set(normal(s).split(/[^a-zñ0-9]+/).filter((w) => w.length >= 4 && !VACIAS.has(w)).map((w) => w.slice(0, 5)));
+  return new Set(normal(s).split(/[^a-zñ0-9]+/).map((w) => (w.length > 4 ? w.replace(/s$/, '') : w)).filter((w) => w.length >= 4 && !VACIAS.has(w)).map((w) => w.slice(0, 5)));
 }
 const comparten = (a, b) => [...a].some((x) => b.has(x));
+const sinNegrita = (s) => String(s || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+/** Texto para buscar una frase dentro de otra: sin tildes, sin signos, espacios simples. */
+const plano = (s) => normal(sinNegrita(s)).replace(/[^a-z0-9ñ]+/g, ' ').trim();
 
 /** Las palabras propias del producto y de su investigación: lo que hace que un título no sirva para otro producto. */
 export function vocabulario(entrada) {
@@ -61,8 +70,9 @@ function largo(campo, texto, lim) {
 export function revisarOpcion(op, entrada) {
   const e = [];
   const destino = entrada.destino;
-  const titulo = String(op?.titulo || '').trim();
-  const subtitulo = String(op?.subtitulo || '').trim();
+  const tituloCrudo = String(op?.titulo || '').trim();
+  const titulo = sinNegrita(tituloCrudo);
+  const subtitulo = sinNegrita(op?.subtitulo);
   const deseo = String(op?.deseo || '').trim();
   const promesa = `${titulo} ${subtitulo}`;
   const rPromesa = raices(promesa);
@@ -111,6 +121,36 @@ export function revisarOpcion(op, entrada) {
   else if (!comparten(raices(iv.que_se_ve), raices(`${promesa} ${deseo}`))) e.push({ regla: 'visual', mensaje: `lo que se ve («${iv.que_se_ve}») no muestra lo que promete «${titulo}»` });
 
   if (!ANGULOS.includes(op?.angulo)) e.push({ regla: 'angulo', mensaje: `el ángulo tiene que ser uno de: ${ANGULOS.join(', ')}` });
+
+  // REGLAS DEL USUARIO (2026-12-02), por encima de las anteriores
+  const rTodo = raices(`${promesa} ${deseo} ${iv.que_se_ve || ''}`);
+  if (destino === 'imagen') {
+    // 1. pauta de Meta: nace de un punto de dolor específico y va directo al ángulo de la campaña
+    const dolores = citados.filter((h) => h.tipo === 'dolor');
+    if (!dolores.length) e.push({ regla: 'dolor', mensaje: `«${titulo}» no nace de un punto de dolor: cita en el respaldo el dolor (D) del que sale` });
+    else if (!comparten(rTodo, raices(dolores.map((h) => h.texto).join(' ')))) e.push({ regla: 'dolor', mensaje: `«${titulo}» no se nota que sale de ${dolores.map((h) => h.id).join(', ')} («${dolores[0].texto}»)` });
+    if (entrada.angulo_campana && op?.angulo !== entrada.angulo_campana) e.push({ regla: 'angulo', mensaje: `la campaña es de ángulo «${entrada.angulo_campana}»: este título va por «${op?.angulo}»` });
+  }
+  if (destino === 'imagen_landing') {
+    // 2. imagen de landing: beneficio principal + tiempo de transformación + deseo central del avatar
+    if (!TIEMPO.test(promesa)) e.push({ regla: 'tiempo', mensaje: `«${titulo}» + «${subtitulo}» no dice el tiempo de transformación` });
+    const central = entrada.deseo_central || (entrada.investigacion?.hallazgos || []).filter((h) => h.tipo === 'deseo').map((h) => h.texto).join(' ');
+    if (central && !comparten(raices(`${promesa} ${deseo}`), raices(central))) e.push({ regla: 'deseo_central', mensaje: `no trabaja el deseo central del avatar («${central.slice(0, 90)}»)` });
+  }
+  if (destino === 'landing') {
+    // 3. título de landing: propuesta de valor + deseo del avatar, lo más destacado en **negrita**
+    const negritas = [...tituloCrudo.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1].trim()).filter(Boolean);
+    const sueltos = (tituloCrudo.match(/\*\*/g) || []).length % 2;
+    if (!negritas.length || sueltos) e.push({ regla: 'negrita', mensaje: `«${tituloCrudo}» no marca lo más destacado en **negrita**` });
+    else if (palabras(negritas.join(' ')).length >= palabras(titulo).length) e.push({ regla: 'negrita', mensaje: `«${tituloCrudo}» pone todo en negrita: resalta solo lo más destacado` });
+  }
+  if (destino === 'resena') {
+    // 4. reseñas con frases reales de clientes (Reddit, Amazon, TikTok, eBay…), nunca inventadas
+    const reales = new Map(frasesParaResena(entrada.investigacion?.hallazgos).map((h) => [h.id, h]));
+    const usadas = ids.map((id) => reales.get(id)).filter(Boolean);
+    if (!usadas.length) e.push({ regla: 'resena', mensaje: 'la reseña no cita una frase real de cliente (F) con fuente pública (Reddit, Amazon, TikTok, eBay…)' });
+    else if (!usadas.some((h) => plano(titulo).includes(plano(h.texto)))) e.push({ regla: 'resena', mensaje: `la reseña no trae palabra por palabra la frase real («${usadas[0].texto}»): se puede recortar alrededor, no cambiar` });
+  }
   return e;
 }
 
@@ -141,6 +181,6 @@ export function revisarSalida(salida, entrada) {
   }
   // método Mayaverra: un mecanismo fijo, ángulos que cambian
   const angulos = new Set(ops.map((o) => o.angulo));
-  if (ops.length >= 4 && angulos.size < 3) errores.push(`lote: ${ops.length} opciones con solo ${angulos.size} ángulo(s); varía el gancho (resultado, mecanismo, emoción, oferta, urgencia, segmento)`);
+  if (!entrada.angulo_campana && ops.length >= 4 && angulos.size < 3) errores.push(`lote: ${ops.length} opciones con solo ${angulos.size} ángulo(s); varía el gancho (resultado, mecanismo, emoción, oferta, urgencia, segmento)`);
   return { ok: !errores.length, errores: errores.slice(0, 40), avisos };
 }
