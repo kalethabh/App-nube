@@ -7,6 +7,43 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## Papelera recuperable de Biblioteca y Carpetas, y respaldo de los videos de clips (2026-12-02)
+
+Rama `ag/datos-guardado/papelera` (encargo D del modo autónomo). Pedido: «papelera recuperable para carpetas, avatares y
+clips de la Biblioteca, y respaldo de los clips. Nada se borra sin poder recuperarlo».
+
+- **Papelera** (`lib/papelera-recuperable.js`): borrar un avatar, una música, una imagen o un clip de la Biblioteca, una
+  carpeta entera o un archivo de una carpeta ya no usa `rmSync`: se mueve a `temp/_papelera/<id>/piezas/` con
+  `elemento.json` (tipo, nombre, fecha, peso y la ruta de origen de cada pieza, escrito ANTES de mover). Si una pieza no
+  se puede mover, lo ya movido vuelve. Restaurar no pisa nada (409 si hay algo con el mismo nombre) y termina una
+  restauración cortada a mitad. Las apps de prueba usan `temp/_modo-prueba-<puerto>/papelera`. `temp/_papelera/` está en
+  `.gitignore`: es de este computador.
+- **Rutas** (`rutas/papelera.js`): `GET /api/papelera`, `POST /api/papelera/:id/restaurar` (pide sincronizar la biblioteca
+  si vuelve algo suyo), `DELETE /api/papelera/:id` con `{ confirmar: true }`. Las de borrar de Biblioteca y Carpetas
+  devuelven `papelera: <id>`. Escrituras protegidas por origen de la app.
+- **Pantalla**: pestaña «Papelera» en Biblioteca (`pantallas/biblioteca/Papelera.jsx`; también `#/biblioteca?pestana=papelera`)
+  con «Devolver» y «Borrar para siempre» (confirmación). Los avisos de borrar en Biblioteca y Carpetas traen «Deshacer».
+  Sin componentes nuevos compartidos.
+- **Respaldo de clips**: `archivador.respaldar({ extras })` copia (verificado, nunca libera) los videos de
+  `mis_archivos/biblioteca/clips/` a `<carpeta de nube>/biblioteca/clips/<estilo>/` y los de las Carpetas a
+  `<carpeta de nube>/carpetas/<id>/videos/`. Antes no tenían ninguna copia (fuera del `.gitignore` de los dos repos y del
+  archivado). Un clip borrado conserva su copia en la nube.
+- **Datos que ya existían**: no cambian de lugar ni de forma. Lo borrado antes de este cambio no se puede recuperar
+  desde la pantalla (para la biblioteca queda el historial de su repositorio, salvo los .mp4).
+- **Pruebas (modo prueba, sin gasto)**: `node --test app/herramientas/probar-papelera.mjs` 9/9 (incluye rutas fuera de la
+  app, registro alterado, falla a mitad y respaldo de extras); `node app/herramientas/probar-papelera-app.mjs` 21/21 con la
+  app real (biblioteca y papelera aisladas, origen externo rechazado); regresión: `probar-archivo-nube` 30/30,
+  `probar-almacenamiento` 14/14, `probar-nube` 10/10, `probar-nube-ver` 8/8, `probar-nube-cliente` OK.
+  No se corrió `probar-carpetas.mjs` (escribe un `.env` falso si falta) ni `probar-nube-motor.mjs` (exige contenedor desechable).
+- **Límites**: no probado en la Mac ni con Drive real. Los clips solo se copian a la nube; traerlos de vuelta en otro
+  computador sigue siendo a mano (pendiente).
+- **Preguntas al usuario**: (1) ¿cuántos días se guarda lo de la papelera antes de vaciarse sola? Provisional: nunca se
+  vacía sola. (2) ¿un límite de espacio para la papelera? Provisional: ninguno; la pestaña muestra cuánto ocupa.
+- **Pendiente**: borrar anuncios (`temp/_descartados/`) y generaciones siguen con su papelera propia sin pantalla para
+  restaurar; se podrían sumar a esta. Traer de vuelta un clip desde la nube cuando falta el .mp4.
+
+---
+
 ## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
 
 Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.

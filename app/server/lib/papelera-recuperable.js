@@ -87,7 +87,9 @@ export function crearPapelera({ dir, raiz }) {
    */
   function enviar({ tipo, nombre, detalle = '', rutas }) {
     const base = raizReal();
-    const lista = [...new Set((rutas || []).map((r) => path.resolve(r)))].filter((r) => fs.existsSync(r));
+    // la carpeta que la contiene, con sus enlaces resueltos (como la raíz): si la app se abre por un enlace, igual cuadra
+    const real = (r) => path.join(fs.realpathSync(path.dirname(path.resolve(r))), path.basename(r));
+    const lista = [...new Set((rutas || []).filter((r) => fs.existsSync(r)).map(real))];
     if (!lista.length) return null;
     for (const r of lista) if (!dentro(base, r) || dentro(path.resolve(dir), r) || r === path.resolve(dir)) throw error(400, 'Eso no se puede mandar a la papelera.');
     const id = nuevoId();
