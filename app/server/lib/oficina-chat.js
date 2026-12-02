@@ -822,6 +822,9 @@ export async function seguimiento() {
     }
     const activos = leerChat().encargos.filter((e) => !['listo', 'cancelado'].includes(e.estado));
     if (!activos.length) return;
+    // (2026-12-02) cómo estaba cada uno al empezar: calcular un costo puede tardar hasta 90 s y en ese rato lo pudiste
+    // cancelar o aprobar; lo que cambió mientras tanto no se pisa
+    const estabaEn = new Map(activos.map((e) => [e.id, e.estado]));
     const { leerConductor } = await import('./conductor.js');
     const nuevos = []; // { id, cambios, texto, accion }
     for (const e of activos) {
@@ -860,8 +863,10 @@ export async function seguimiento() {
           if (g?.estado === 'listo' && g.puedeAprobar && e.estado === 'escribiendo') {
             const { costoDelAnuncio } = await import('./costo-estimado.js');
             const costo = await costoDelAnuncio(e.slug, { esperarMs: 90000 });
-            if (!costo?.disponible || !(Number(costo.dolares) >= 0)) continue; // todavía calculando: en la próxima vuelta
-            nuevos.push({ id: e.id, cambios: { ...aprob.oferta({ huella: aprob.huellaDeVideo(e.slug), costo: Number(costo.dolares) }), titulo }, texto: `Ya quedó el guion de ${titulo} 🙌 Producirlo sale como ${dinero(costo.dolares)}. Léelo si quieres y me dices: ¿le doy?`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
+            // (2026-12-02) `dolares` viene como rango { min, max }: la oferta es el máximo (dolaresMaximos)
+            const maximo = costo?.disponible ? aprob.dolaresMaximos(costo) : null;
+            if (maximo === null) continue; // todavía calculando: en la próxima vuelta
+            nuevos.push({ id: e.id, cambios: { ...aprob.oferta({ huella: aprob.huellaDeVideo(e.slug), costo: maximo }), titulo }, texto: `Ya quedó el guion de ${titulo} 🙌 Producirlo sale como máximo ${dinero(maximo)}. Léelo si quieres y me dices: ¿le doy?`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
           } else if (g?.estado === 'error' && e.estado !== 'error') {
             nuevos.push({ id: e.id, cambios: { estado: 'error', error: g.error?.mensaje || null }, texto: `Se me trabó el guion de ${titulo}${g.error?.mensaje ? `: ${g.error.mensaje}` : ''}. Míralo aquí y lo reintentas, o dime y lo vemos.`, accion: { tipo: 'anuncio', titulo: `Guion de ${titulo}`, href: `#/nuevo?producto=${encodeURIComponent(x.productoId)}&paso=2&anuncios=${e.slug}`, slug: e.slug, ok: true } });
           }
@@ -881,7 +886,7 @@ export async function seguimiento() {
     const siguen = [];
     for (const n of nuevos) {
       const e = c.encargos.find((x) => x.id === n.id);
-      if (!e) continue;
+      if (!e || e.estado !== estabaEn.get(n.id)) continue;
       Object.assign(e, n.cambios);
       if (n.texto) decir(c, n.texto, n.accion ? [n.accion] : []);
       if (n.sigue) siguen.push(n.sigue);
