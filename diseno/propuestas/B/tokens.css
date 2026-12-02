@@ -1,0 +1,62 @@
+/* Kads Studio · Dirección B «Taller» · tokens (fase 1, propuesta)
+   Tipografías: Fraunces (@fontsource-variable/fraunces) y Instrument Sans (@fontsource-variable/instrument-sans), SIL OFL 1.1. */
+:root {
+  --fuente-titulo: 'Fraunces', Georgia, serif;
+  --fuente-texto: 'Instrument Sans', system-ui, sans-serif;
+  --radio-s: 10px;
+  --radio-m: 16px;
+  --radio-l: 24px;
+  --radio-boton: 999px;
+  --peso-titulo: 560;
+  --tracking-titulo: -0.015em;
+  --caso-titulo: none;
+  --titulo-estilo: normal;
+  --dur-rapida: 180ms;
+  --dur-media: 320ms;
+  --dur-lenta: 400ms;
+  --curva-salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --curva-entrada: cubic-bezier(0.7, 0, 0.84, 0);
+  --borde-ancho: 1px;
+}
+[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #14120F;
+  --superficie: #1D1A16;
+  --superficie-2: #26221D;
+  --borde: #36302A;
+  --borde-fuerte: #4A4239;
+  --texto: #F3ECE0;
+  --texto-2: #B3A895;
+  --acento: #FF8566;
+  --acento-fondo: #C8432D;
+  --sobre-acento: #FFF8EE;
+  --acento-suave: rgba(255, 133, 102, 0.12);
+  --acento-2: #A9BE97;
+  --ok: #A9BE97;
+  --aviso: #E9B45A;
+  --error: #FF6B5B;
+  --sombra: 0 1px 0 rgba(255,240,220,0.04) inset, 0 14px 36px rgba(0,0,0,0.4);
+  --logo-acento: #FF8566;
+  --marca-tinta: #F3ECE0;
+}
+[data-tema='claro'] {
+  color-scheme: light;
+  --fondo: #F6F1E8;
+  --superficie: #FFFCF6;
+  --superficie-2: #EFE7DA;
+  --borde: #E0D5C3;
+  --borde-fuerte: #CDBFA9;
+  --texto: #1C1A17;
+  --texto-2: #6B6255;
+  --acento: #B33A25;
+  --acento-fondo: #C8432D;
+  --sobre-acento: #FFF8EE;
+  --acento-suave: rgba(200, 67, 45, 0.10);
+  --acento-2: #55693F;
+  --ok: #55693F;
+  --aviso: #8A5A00;
+  --error: #B3261E;
+  --sombra: 0 1px 2px rgba(60,40,20,0.06), 0 14px 32px rgba(60,40,20,0.08);
+  --logo-acento: #C8432D;
+  --marca-tinta: #1C1A17;
+}
