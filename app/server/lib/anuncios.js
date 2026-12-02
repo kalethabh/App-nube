@@ -428,6 +428,7 @@ export function resumenAnuncio(slug, archivosOutput = listar(OUTPUT)) {
 
   const valor = {
     slug,
+    productoId: leerJSON(path.join(c.dir, 'app', 'brief.json'))?.productoId || null, // para filtrar por carpeta (carpeta ↔ producto)
     titulo: tituloDe(slug, m, c.dir),
     estilo: estilo.clave,
     estiloNombre: estilo.nombre,

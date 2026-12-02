@@ -14,6 +14,7 @@ import { huellaAsync } from './archivo-nube.js';
 
 export const DIAS_EN_PAPELERA = 30;
 export const TOPE_BYTES = 5 * 1024 ** 3;
+export const AVISO_DESDE = 0.8; // con el 80 % del tope se avisa al usuario para que la vacíe él
 const DIA_MS = 86400000;
 // Lo que NO exige copia en la CARPETA de la nube (se decide por el LUGAR, no solo por la extensión):
 //  - dentro de la biblioteca, lo que no es video: su repositorio sí sube imágenes y .json, pero solo cuenta si de verdad está
@@ -157,6 +158,7 @@ export function crearLimpieza({ papelera, carpetaNube, copiaEnGit = async () => 
       dias,
       tope,
       pasadoDelTope,
+      casiLlena: bytes >= tope * AVISO_DESDE,
       aVaciar: lista.filter((e) => e.aVaciar).map((e) => e.id),
       bytesAVaciar: lista.filter((e) => e.aVaciar).reduce((s, e) => s + e.bytes, 0),
       sinCopiaVencidos,

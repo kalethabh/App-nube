@@ -85,6 +85,11 @@ export function Papelera({ alCambiar }) {
       <p className="bib-nota">
         {elementos.length} {elementos.length === 1 ? 'cosa' : 'cosas'} · {tam(datos.bytes)} de {tam(datos.tope)} en este computador. Se guardan {datos.dias} días; después, o si se pasa del tope, se puede vaciar lo más viejo que ya tenga copia en la nube, y siempre te lo muestro antes. Lo que no tiene copia nunca se borra solo.
       </p>
+      {datos.casiLlena && (
+        <p className="bib-nota" role="alert">
+          La papelera va por más del 80 % de su tope ({tam(datos.bytes)} de {tam(datos.tope)}). Vacíala cuando quieras: nunca se vacía sola.
+        </p>
+      )}
       {propuestos.length > 0 && (
         <Tarjeta relleno="chico" className="bib-pista">
           <div className="bib-pista__textos">
