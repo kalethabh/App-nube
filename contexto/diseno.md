@@ -78,6 +78,8 @@ Revisión `qa`: primero «no listo» por un aviso de `key` de React en el índic
 
 Pruebas (modo prueba, sin gasto): `npm run build` OK; `abrir-pantallas.cjs` 21/21 y 6/6 extra; `probar-diseno.cjs` «Todo bien»; `probar-acceso.mjs` 57/0; `probar-oficina.mjs` 22/22; Ajustes navega sus 10 secciones a 1280 y 800 px; borrar carpeta abre el modal sin abrir la carpeta.
 
+Lo «en producción» (lista del menú lateral y píldora «N en producción» de la barra) no cambió: en las capturas de «después» no salía porque los anuncios de prueba llevaban más de 15 min sin cambios (`MINUTOS_ACTIVO`, `rutas/tablero.js`) y pasan a «a medio camino». Con 4 anuncios en producción salen los dos: `diseno/capturas/fase-4/despues-en-produccion/`.
+
 Límites y pendientes (para otros agentes):
 - **investigacion (cuenta B)**: en sus pantallas solo se tocaron textos del encabezado y dos colores; el resto queda para cuando la cuenta B libere la sección. En claro, el número de `.inv-alertas__n` (texto negro sobre `--aviso`) da ~3,4:1, igual que antes; `.inv-veredicto--aviso` aún tiene un tinte dorado fijo.
 - **imagenes**: el formulario de imágenes vive en `oficina/oficina.css` (`.enc-*`); conviene moverlo a su propia hoja. El flujo «producto primero» (crear el producto sin salir del formulario) es suyo.
