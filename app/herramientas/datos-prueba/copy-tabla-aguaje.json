@@ -458,7 +458,7 @@
       "despues": {
         "id": "C5",
         "titulo": "¿Para qué ciudad te envío tu plan de curvas?",
-        "subtitulo": "Lo despacho hoy y pagas cuando lo recibas en tu casa, para empezar a verte con más curvas y segura.",
+        "subtitulo": "Te lo envío y pagas cuando lo recibas en tu casa, para empezar a verte con más curvas y segura.",
         "angulo": "urgencia",
         "deseo": "verse con más curvas y sentirse segura",
         "tiempo": "3 meses",
@@ -471,7 +471,7 @@
         },
         "instruccion_visual": {
           "quien": "asesora",
-          "que_se_ve": "el paquete listo para despacho",
+          "que_se_ve": "el paquete listo para enviar con su plan de curvas",
           "donde": "imagen del mensaje",
           "emocion": "seguridad",
           "texto": "Foto del paquete listo para salir con el frasco cerrado, sin cápsulas sueltas."

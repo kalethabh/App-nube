@@ -178,6 +178,11 @@ test('respuestas del usuario: palabras prohibidas, nada de antes/después, cifra
   assert.ok(con({ subtitulo: '3 cm más de glúteos en 4 semanas para lucir tus jeans con seguridad' }).includes('promesa'), 'cifra sin dato');
   const conDato = entradaDe('imagen', { investigacion: { hallazgos: [...ejemplo.investigacion.hallazgos, { id: 'D9', tipo: 'dolor', texto: 'Clientas cuentan 3 cm más de glúteos en el jean', fuente: 'reseñas de Amazon', fecha: '2026-11-20', estado: 'respaldado' }] } });
   assert.ok(!reglas({ ...buena, subtitulo: '3 cm más de glúteos en 4 semanas para lucir tus jeans con seguridad' }, conDato).includes('promesa'), 'cifra con dato');
+  const con13 = entradaDe('imagen', { investigacion: { hallazgos: [...ejemplo.investigacion.hallazgos, { id: 'D9', tipo: 'dolor', texto: 'Una clienta cuenta 13 cm más', fuente: 'reseñas de Amazon', fecha: '2026-11-20', estado: 'respaldado' }] } });
+  assert.ok(reglas({ ...buena, subtitulo: '3 cm más de glúteos en 4 semanas para lucir tus jeans con seguridad' }, con13).includes('promesa'), '13 cm no respalda 3 cm');
+  const conGarantia = entradaDe('imagen', { oferta: { ...ejemplo.oferta, garantia: 'Garantía 100 % de devolución de tu dinero' } });
+  assert.ok(!reglas({ ...buena, subtitulo: 'Garantía 100 % de devolución para lucir tus jeans con seguridad en 4 semanas' }, conGarantia).includes('promesa'), 'el 100 % de una garantía real');
+  assert.ok(!con({ instruccion_visual: { ...buena.instruccion_visual, que_se_ve: buena.instruccion_visual.que_se_ve + ', antes de salir se mira al espejo y después sonríe' } }).includes('visual'), 'una escena con antes y después en la frase no es un antes/después');
   // WhatsApp: pregunta de cierre sí (en el cierre); cualquier otra no
   const w = tablaAguaje.whatsapp[4].despues;
   const eA = (seccion) => normalizarEntrada({ ...aguaje, destino: 'embudo', seccion, cantidad: 1 }).entrada;

@@ -41,7 +41,7 @@ const PROMESA = [
   [/\bnalgas?\b/i, 'dice «nalga»: el usuario dice «cola»'],
 ];
 /** Antes y después de la misma persona: el usuario no lo usa nunca (Meta lo rechaza). */
-const ANTES_DESPUES = /antes\s*(y|\/|vs\.?|e)\s*despu[eé]s|before\s*(and|\/|&)?\s*after|\bantes\b[^.]{0,40}\bdespu[eé]s\b/i;
+const ANTES_DESPUES = /antes\s*(y|\/|vs\.?|e|-)\s*despu[eé]s|before\s*(and|\/|&|-)?\s*after/i;
 /** Una cifra de medida (cm, tallas, %) solo vale si sale de la investigación (4b); si no, promesa suave (4c). */
 const CIFRA = /[-+]?\d+([.,]\d+)?\s?(cm|cent[ií]metros?|tallas?|%|por ciento)/gi;
 /** En WhatsApp solo se pregunta para cerrar: ciudad, dirección, unidades. */
@@ -127,9 +127,11 @@ export function revisarOpcion(op, entrada) {
   // promesas que Meta o la ley rechazan
   const todo = `${promesa} ${op?.instruccion_visual?.texto || ''}`;
   for (const [re, porque] of PROMESA) if (re.test(todo)) e.push({ regla: 'promesa', mensaje: `${porque}: «${todo.match(re)[0]}»` });
-  const datos = normal((entrada.investigacion?.hallazgos || []).map((h) => h.texto).join(' ') + ' ' + JSON.stringify(entrada.producto || {})).replace(/\s+/g, '');
+  const o = entrada.oferta || {};
+  const datos = ` ${normal([...(entrada.investigacion?.hallazgos || []).map((h) => h.texto), JSON.stringify(entrada.producto || {}), o.garantia, o.texto, ...(o.sellos || [])].join(' ')).replace(/\s+/g, '')} `;
   for (const c of todo.match(CIFRA) || []) {
-    if (!datos.includes(normal(c).replace(/^[-+]/, '').replace(/\s+/g, ''))) e.push({ regla: 'promesa', mensaje: `la cifra «${c.trim()}» no sale de la investigación: sin dato, promesa suave («desde la semana 3 muchas notan…»)` });
+    const cifra = normal(c).replace(/^[-+]/, '').replace(/\s+/g, '');
+    if (!new RegExp(`(^|[^0-9.,])${cifra.replace(/[.*+?^${}()|[\]\\%]/g, '\\$&')}`).test(datos)) e.push({ regla: 'promesa', mensaje: `la cifra «${c.trim()}» no sale de la investigación: sin dato, promesa suave («desde la semana 3 muchas notan…»)` });
   }
   const conGarantia = /garant/i.test(`${entrada.oferta?.garantia || ''} ${(entrada.oferta?.sellos || []).join(' ')}`);
   if (!conGarantia && /garantiz|100\s?%/i.test(todo)) e.push({ regla: 'promesa', mensaje: '«garantizado» o «100 %» solo con una garantía real en la oferta' });
