@@ -111,7 +111,7 @@ Al nivel de "secciones", el resumen de la investigación hecho como lo hace el u
   "evitar": [ { "no_decir": "cura la gastritis", "decir": "ayuda a la sensación de pesadez" } ]
 }
 
-- **Dolores:** todos los dolores de `hallazgos`, cada uno con su puesto (`prioridad` 1, 2, 3… sin repetir). El orden mezcla cuántas personas lo dicen (`menciones`) y lo intenso o emocional que es (`intensidad` 1 a 10); di en `por_que` qué pesó.
+- **Dolores:** todos los dolores de `hallazgos` (mínimo 4), cada uno una sola vez y con su puesto (el mismo `prioridad` que le pusiste en `hallazgos`) (`prioridad` 1, 2, 3… sin repetir). El orden mezcla cuántas personas lo dicen (`menciones`) y lo intenso o emocional que es (`intensidad` 1 a 10); di en `por_que` qué pesó.
 - **Deseos y frases:** los ids, del más al menos útil para un titular. Las frases son las textuales con fuente; mínimo 3.
 - **Tiempos de transformación:** mínimo 1, como experiencias y no garantías. `origen` dice de dónde sale: lo que cuentan clientes ("cliente"), lo que prometen anuncios de la competencia ("competencia"), un estudio ("estudio") o la etiqueta ("etiqueta"). Al menos uno con fuente y fecha reales.
 - **Jerga:** mínimo 5 palabras o expresiones que usa la gente del país al hablar de este dolor (de reseñas, comentarios y foros del país), con lo que significan y dónde sirven. Nada de jerga de otro país.

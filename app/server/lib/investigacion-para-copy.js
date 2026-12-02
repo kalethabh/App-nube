@@ -179,13 +179,16 @@ export function erroresParaCopy(inv) {
   falta('angulos', pc.angulos.length, m.angulos, 'ángulos con "nombre" y al menos un "dolor" o "deseo" que exista en "hallazgos"');
   const prios = pc.dolores.map((d) => d.prioridad);
   if (new Set(prios).size !== prios.length) e.push('"para_el_copy.dolores": cada dolor tiene una "prioridad" distinta (1, 2, 3…).');
-  const malos = lista(crudo.dolores).length - pc.dolores.length;
+  const idsDolor = lista(crudo.dolores).map((d) => ref(d?.id));
+  const repetidos = idsDolor.filter((id, i) => id && idsDolor.indexOf(id) !== i);
+  if (repetidos.length) e.push(`"para_el_copy.dolores": ${[...new Set(repetidos)].join(', ')} está repetido (cada dolor va una sola vez).`);
+  const malos = idsDolor.filter((id) => !pc.dolores.some((d) => d.id === id)).length;
   if (malos > 0) e.push(`"para_el_copy.dolores": ${malos} no apuntan a un dolor que exista en "hallazgos" (usa sus ids: D1, D2…).`);
   const sinApoyo = pc.angulos.filter((g) => !g.dolor && !g.deseo).map((g) => g.id);
   if (sinApoyo.length) e.push(`"para_el_copy.angulos": ${sinApoyo.join(', ')} no se apoyan en ningún dolor o deseo de "hallazgos".`);
   const tiposAng = new Set(pc.angulos.map((g) => g.tipo));
   if (pc.angulos.length >= m.angulos && tiposAng.size < 3) e.push('"para_el_copy.angulos": usa al menos 3 tipos distintos (resultado, mecanismo, emocion, oferta, urgencia, segmento).');
-  if (pc.tiempos.length && !pc.tiempos.some((t) => t.estado === 'respaldado')) e.push('"para_el_copy.tiempos": al menos uno con "fuente" y "fecha" reales (si solo hay de la competencia, márcalo "origen": "competencia").');
+  if (pc.tiempos.length && !pc.tiempos.some((t) => t.estado === 'respaldado')) e.push('"para_el_copy.tiempos": al menos uno con "fuente" y "fecha" reales de los últimos 2 años (si solo hay de la competencia, márcalo "origen": "competencia").');
   return e.slice(0, 10);
 }
 

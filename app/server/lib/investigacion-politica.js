@@ -160,7 +160,7 @@ export function erroresEvidencia(inv) {
     if (n < MIN_HALLAZGOS[t]) errores.push(`"hallazgos": van al menos ${MIN_HALLAZGOS[t]} ${nombre[t]} (hay ${n}).`);
   }
   const respaldadas = ev.frases.filter((h) => h.estado === 'respaldado').length;
-  if (respaldadas < MIN_FRASES_RESPALDADAS) errores.push(`"hallazgos": al menos ${MIN_FRASES_RESPALDADAS} frases textuales con "fuente" (url) y "fecha" (AAAA-MM-DD) (hay ${respaldadas}). Lo que no tiene fuente va como hipótesis, no como frase del cliente.`);
+  if (respaldadas < MIN_FRASES_RESPALDADAS) errores.push(`"hallazgos": al menos ${MIN_FRASES_RESPALDADAS} frases textuales con "fuente" (url) y "fecha" (AAAA-MM-DD) de los últimos 2 años (hay ${respaldadas}). Lo que no tiene fuente va como hipótesis, no como frase del cliente.`);
   const ids = ev.hallazgos.map((h) => h.id);
   if (new Set(ids).size !== ids.length) errores.push('"hallazgos": cada "id" es único (D1, D2, S1, O1, F1…).');
   const sinTipo = (inv.hallazgos || []).length - ev.hallazgos.length;
