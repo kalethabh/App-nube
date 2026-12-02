@@ -4,6 +4,16 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 ---
 
+## Cómo preparar el entorno de la nube, en AGENTS.md y el índice (2026-12-02)
+
+Rama `ag/contexto/preparar-nube`. Pedido del usuario.
+
+- `AGENTS.md` y `contexto/indice.md` (Probar sin gastar) nombran `bash app/inicio/preparar-nube.sh` y `PRUEBAS-EN-LA-NUBE.md`.
+- `contexto/trabajo-en-paralelo.md` §5.4 ya no manda a borrar la rama: GitHub la borra sola al fusionar (`delete_branch_on_merge` activado, comprobado con `gh api`). El índice dice lo mismo.
+- Límites: solo texto. Revisó `qa`.
+
+---
+
 ## Registrar la fase 4 «Tu contenido» y lo fusionado después del #297 (2026-12-02)
 
 Rama `ag/contexto/registrar-tu-contenido`.
