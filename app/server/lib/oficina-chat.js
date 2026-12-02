@@ -302,7 +302,7 @@ Tu equipo ahora:
 ${equipo.join('\n') || '(todos libres)'}
 
 Lo que tú estás siguiendo (id | qué | estado${enCurso.some((e) => e.costo != null) ? ' | costo' : ''}):
-${enCurso.map((e) => `${e.id} | ${e.titulo} | ${{ escribiendo: 'escribiendo el guion', 'espera-si': 'ESPERA EL SÍ DEL USUARIO para producir', produciendo: 'produciéndose', error: `se frenó${e.error ? `: ${e.error}` : ''}`, pausado: 'en pausa: el usuario tiene que entrar a decidir algo' }[e.estado] || e.estado}${e.costo != null ? ` | ${dinero(e.costo)}` : ''}`).join('\n') || '(nada)'}
+${enCurso.map((e) => `${e.id} | ${e.titulo} | ${{ escribiendo: 'escribiendo el guion', 'espera-si': 'ESPERA EL SÍ DEL USUARIO para producir', aprobando: 'ya aprobado: arrancando (NO lo produzcas otra vez)', produciendo: 'produciéndose', error: `se frenó${e.error ? `: ${e.error}` : ''}`, pausado: 'en pausa: el usuario tiene que entrar a decidir algo' }[e.estado] || e.estado}${e.costo != null ? ` | ${dinero(e.costo)}` : ''}`).join('\n') || '(nada)'}
 
 Los últimos anuncios de video (slug | título | estilo | producto | estado):
 ${anuncios.map((a) => `${a.slug} | ${a.tituloGuion || a.titulo} | ${a.estilo} | ${a.productoId} | ${a.estado}${a.etapa ? ` (${a.etapa})` : ''}`).join('\n') || '(ninguno)'}
