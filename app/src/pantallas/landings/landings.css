@@ -16,25 +16,25 @@
 .ld-item__url { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--texto-3); text-decoration: none; }
 .ld-item__meta { font-size: 12px; color: var(--texto-3); }
 .ld-estado { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; background: var(--superficie-3); color: var(--texto-1); }
-.ld-estado--lista { background: rgba(34, 197, 94, 0.16); color: #16a34a; }
-.ld-estado--error { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.ld-estado--lista { background: var(--ok-suave); color: var(--ok); }
+.ld-estado--error { background: var(--error-suave); color: var(--error); }
 .ld-progreso { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--texto-3); display: flex; flex-direction: column; gap: 2px; }
 .ld-progreso__ahora { color: var(--texto-1); font-weight: 600; }
-.ld-error { display: flex; gap: 6px; align-items: center; margin: 0; color: #ef4444; font-size: 13px; }
+.ld-error { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--error); font-size: 13px; }
 .ld-datos { display: grid; grid-template-columns: repeat(2, minmax(150px, 190px)) 1fr; gap: 12px; align-items: stretch; }
 .ld-medidor { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-radius: var(--r-4); background: var(--superficie-2); text-align: center; }
 .ld-medidor__titulo { font-size: 12px; font-weight: 800; color: var(--texto-2); }
 .ld-medidor__aro { width: 76px; height: 76px; transform: rotate(-90deg); }
 .ld-medidor__fondo { fill: none; stroke: var(--borde-2); stroke-width: 3; }
 .ld-medidor__valor { fill: none; stroke-width: 3; stroke-linecap: round; }
-.ld-medidor--bien .ld-medidor__valor { stroke: #16a34a; }
-.ld-medidor--medio .ld-medidor__valor { stroke: #f59e0b; }
-.ld-medidor--mal .ld-medidor__valor { stroke: #ef4444; }
+.ld-medidor--bien .ld-medidor__valor { stroke: var(--ok); }
+.ld-medidor--medio .ld-medidor__valor { stroke: var(--aviso); }
+.ld-medidor--mal .ld-medidor__valor { stroke: var(--error); }
 .ld-medidor__numero { position: absolute; top: 44px; font-size: 22px; font-variant-numeric: tabular-nums; }
 .ld-medidor small { font-size: 11px; color: var(--texto-3); }
-.ld-medidor--error small { color: #ef4444; }
-.ld-ok { color: #16a34a !important; font-weight: 800; }
-.ld-bajo { color: #ef4444 !important; font-weight: 800; }
+.ld-medidor--error small { color: var(--error); }
+.ld-ok { color: var(--ok) !important; font-weight: 800; }
+.ld-bajo { color: var(--error) !important; font-weight: 800; }
 .ld-pesos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; }
 .ld-pesos div { padding: 8px 10px; border-radius: var(--r-4); background: var(--superficie-2); }
 .ld-pesos dt { font-size: 11px; font-weight: 700; color: var(--texto-3); }
@@ -133,11 +133,11 @@
 /* (2026-12-01) Con mi plantilla (MisPlantillas.jsx) */
 .ld-plantillas { display: flex; flex-direction: column; gap: 10px; }
 .ld-plantilla { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r-4); border: 1px solid var(--borde-1); background: var(--superficie-2); }
-.ld-plantilla--elegida { border-color: var(--acento, #a3e635); box-shadow: 0 0 0 1px var(--acento, #a3e635) inset; }
+.ld-plantilla--elegida { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
 .ld-plantilla .ld-analisis { margin-top: 0; background: var(--superficie-1); }
 .ld-plantilla__subir { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .ld-plantilla__subir > :first-child { flex: 1 1 220px; min-width: 0; }
 .ld-plantilla__ejemplo { display: block; color: var(--texto-3); font-style: italic; }
-.ld-fidelidad { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; font-weight: 600; color: #16a34a; }
-.ld-fidelidad--mal { color: #f59e0b; }
+.ld-fidelidad { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; font-weight: 600; color: var(--ok); }
+.ld-fidelidad--mal { color: var(--aviso); }
 @media (max-width: 520px) { .ld-segmento { display: flex; flex-wrap: wrap; } .ld-segmento button { flex: 1 1 auto; height: auto; min-height: 30px; padding: 6px 10px; line-height: 1.25; } }

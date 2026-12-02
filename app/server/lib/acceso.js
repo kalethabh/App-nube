@@ -25,6 +25,7 @@ import { leerDelEnv } from './claves.js';
 import { DOMINIO, PUERTA } from './servidor.js';
 import { anotarAdmin, avisarSolicitud, nombreAdmin } from './solicitudes.js';
 import * as locales from './cuentas-locales.js';
+import { CSS_FUENTES, ETIQUETAS_PRECARGA } from './fuentes-entrar.js';
 
 // (2026-11-28d) También se prende desde Ajustes › Cuentas y accesos (lib/cuentas-config.js), que guarda las dos en el
 // .env: en tu Mac el servidor no carga el .env en su entorno, así que aquí se lee aparte. Lo del entorno (systemd,
@@ -85,7 +86,7 @@ const CON_ACCESO = new Set(['owner', 'socio', 'empleado']);
 // ajustes, claves, la IA conectada, actualizar, guardado, GitHub, el conector, Telegram y conectar o quitar tiendas
 const SOLO_DUENO_ESCRIBIR = [/^\/api\/(ajustes|actualizar|claves|claude|ia|github|guardado|conector|telegram|_nube|anuncios-github|cuentas|flow)(\/|$)/, /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/];
 // lo que no pide ingreso: la página de entrar y sus pedidos
-const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|codigo|verificar|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/];
+const LIBRES = [/^\/entrar$/, /^\/api\/acceso\/(entrar|registro|salir|apagar-local|codigo|verificar|google(?:\/callback)?)$/, /^\/kads-icono\.svg$/, /^\/favicon\.(ico|svg|png)$/, /^\/entrar-fuentes\/[\w.-]+\.woff2$/];
 
 const C_SESION = 'kads_sesion';
 const C_LOCAL = 'kads_local';
@@ -254,24 +255,28 @@ const ESPERA = `<script>setInterval(async()=>{try{const r=await fetch('/api/acce
 // ---------------------------------------------------------------- las páginas (sin la interfaz: se ven sin sesión)
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function pagina(titulo, cuerpo, { req = null } = {}) {
-  // (2026-11-28d) con el diseño de la app («Ciudad creativa»): tinta violeta, rosa, sombra corrida y el logo de Kads
+  // (2026-11-28d; 2026-12-02 fase 4 del rediseño) con la marca de la app, «Corte»: negro, blanco y lima, esquinas de
+  // 2-4 px y el logo de Kads, en oscuro o claro según el computador (antes: rosa de la «Ciudad creativa»)
+  // (2026-12-02) con sus letras de verdad, Geist y Bricolage Grotesque, servidas por la app (lib/fuentes-entrar.js)
   const apagar = req && apagableAqui(req)
     ? `<form class="local" method="post" action="/api/acceso/apagar-local" onsubmit="return confirm('¿Apagar el ingreso con cuenta en este computador? La app vuelve a abrir sin pedir cuenta.')"><p class="suave">¿No puedes entrar? Esto solo aparece en tu propio computador.</p><button class="sec">Apagar el ingreso en este computador</button></form>`
     : '';
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">
-<style>:root{--bg:#100b18;--fg:#fff3fb;--suave:#bdadce;--linea:#9a71b158;--acento:#ff73b8;--sobre:#1c0b1a;--tinta:#090610;--tarjeta:#1a1128;--campo:#110e19;--cian:#69eadb;color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#f5eff8;--fg:#291930;--suave:#735c7a;--linea:#a07bac55;--acento:#ff8ec6;--sobre:#291930;--tinta:#b79ac2;--tarjeta:#fff9fd;--campo:#fffaff;--cian:#087c79;color-scheme:light}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:radial-gradient(ellipse at 100% 0%,#ff73b81f,transparent 55%),var(--bg);color:var(--fg);font:15px/1.5 'Inter Variable',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
-main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:440px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:6px;padding:28px;box-shadow:5px 5px 0 var(--tinta)}
-.marca{display:flex;align-items:center;gap:12px;margin-bottom:14px}.marca img{width:44px;height:44px;border-radius:8px}.marca span{font:500 10px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--cian)}
-h1{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',Inter,system-ui,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:0}.suave{color:var(--suave);font-size:13.5px}
-label{display:grid;gap:4px;margin-top:12px;font-size:13.5px;font-weight:600}input,select{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:4px;background:var(--campo);color:var(--fg)}
-button,.google{font:800 13px/1 inherit;font-family:inherit;text-transform:uppercase;letter-spacing:.025em;margin-top:16px;width:100%;padding:13px;border:2px solid var(--tinta);border-radius:4px;background:var(--acento);color:var(--sobre);cursor:pointer;box-shadow:3px 3px 0 var(--tinta)}
-button:hover,.google:hover{filter:brightness(1.08)}button.sec{background:transparent;color:var(--fg);border:1px solid var(--linea);box-shadow:none;text-transform:none;font-weight:700;margin-top:8px}a{color:var(--acento)}
-.google{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:800}.google svg{flex:none;background:#fff;border-radius:50%;padding:2px}
-.o{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--suave);font-size:12.5px}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
-.error{color:#ff5d7a;font-size:13.5px;min-height:1.2em;margin:10px 0 0}.local{margin-top:22px;padding-top:12px;border-top:1px dashed var(--linea)}</style></head>
-<body><main><div class="marca"><img src="/kads-icono.svg" alt=""><span>Kads Studio</span></div><h1>${esc(titulo)}</h1>${cuerpo}${apagar}</main></body></html>`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">${ETIQUETAS_PRECARGA}
+<style>${CSS_FUENTES}
+:root{--bg:#0a0a0b;--fg:#f4f4f2;--suave:#b4b4b8;--linea:rgba(255,255,255,.12);--acento:#9df626;--acento-texto:#9df626;--sobre:#0a0a0b;--tarjeta:#131315;--campo:#1b1b1e;--error:#ff5d5d;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#fafaf7;--fg:#0a0a0b;--suave:#3f3f45;--linea:rgba(10,10,11,.14);--acento:#9df626;--acento-texto:#376e0b;--sobre:#0a0a0b;--tarjeta:#fff;--campo:#f4f4ef;--error:#c62828;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 'Geist Variable',Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:420px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:4px;padding:32px 28px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:20px}.marca img{width:40px;height:40px;border-radius:4px}.marca span{font-weight:700;font-size:15px;letter-spacing:-.01em}.marca span b{color:var(--acento-texto);font-weight:700}
+h1{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',system-ui,sans-serif;font-size:26px;font-weight:760;letter-spacing:-.025em;line-height:1.1;margin:0}.suave{color:var(--suave);font-size:14px}
+label{display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:600}input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--linea);border-radius:2px;background:var(--campo);color:var(--fg)}input:focus,select:focus,button:focus-visible,.google:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+button,.google{font:600 14px/1 inherit;font-family:inherit;margin-top:18px;width:100%;min-height:44px;padding:13px;border:0;border-radius:2px;background:var(--acento);color:var(--sobre);cursor:pointer;transition:filter .15s}
+button:hover,.google:hover{filter:brightness(1.06)}button.sec{background:transparent;color:var(--fg);border:1px solid var(--linea);margin-top:8px}a{color:var(--acento-texto)}
+.google{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}.google svg{flex:none;background:#fff;border-radius:50%;padding:2px}
+.o{display:flex;align-items:center;gap:10px;margin:20px 0 0;color:var(--suave);font-size:13px}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
+.error{color:var(--error);font-size:14px;min-height:1.2em;margin:10px 0 0}.local{margin-top:24px;padding-top:14px;border-top:1px solid var(--linea)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style></head>
+<body><main><div class="marca"><img src="/kads-icono.svg" alt=""><span>Kads <b>Studio</b></span></div><h1>${esc(titulo)}</h1>${cuerpo}${apagar}</main></body></html>`;
 }
 
 const LOGO_GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -279,7 +284,7 @@ const LOGO_GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden
 const PAGINA_ENTRAR = (volver, req = null) =>
   pagina(
     'Entra a tu cuenta',
-    `<p class="suave">Usa tu cuenta de Google o tu correo. Si eres nuevo, al entrar le llega tu solicitud al administrador: cuando te apruebe y elija tus secciones, podrás usar la app.</p>
+    `<p class="suave">Entra con Google o con tu correo. Si eres nuevo, el administrador aprueba tu acceso.</p>
 <a class="google" href="/api/acceso/google?volver=${encodeURIComponent(volver)}">${LOGO_GOOGLE}<span>Continuar con Google</span></a><p class="o">o con tu correo</p>
 <form id="f"><div id="soloRegistro" hidden><label>Nombre<input id="nombre" autocomplete="name"></label></div>
 <label>Correo<input id="correo" type="email" autocomplete="email" required></label>
@@ -301,7 +306,7 @@ catch{$('err').textContent='Sin conexión con la app.';}finally{$('b').disabled=
 const PAGINA_ENTRAR_LOCAL = (volver, req = null) =>
   pagina(
     'Entra a Kads Studio',
-    `<p class="suave">Escribe tu nombre y tu correo: te llega un código para entrar. Si es tu primera vez, tu solicitud le llega al administrador; cuando te apruebe y elija tus secciones, entras.</p>
+    `<p class="suave">Te llega un código a tu correo para entrar. Si es tu primera vez, el administrador aprueba tu acceso.</p>
 <form id="f1"><label>Tu nombre<input id="nombre" autocomplete="name" maxlength="80"></label>
 <label>Tu correo<input id="correo" type="email" autocomplete="email" required maxlength="160"></label>
 <p class="error" id="err1" role="alert"></p><button id="b1">Enviarme el código</button></form>

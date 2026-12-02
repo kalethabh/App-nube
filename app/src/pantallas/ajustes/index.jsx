@@ -5,8 +5,8 @@
 // Preferencias (idioma, mercado y subtítulos por defecto) se quitó: el idioma y el mercado salen de la ficha de cada
 // producto y los subtítulos se cambian en el editor (Diego, 2026-10-26: "si no se va a usar, hay que quitarlo").
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Cloud, Send, Cpu, Info, ShieldCheck, SunMoon, PlugZap, SlidersHorizontal, Sparkles, Wallet } from 'lucide-react';
-import { Boton, CabeceraPagina, PuntoEstado, useAvisos } from '../../componentes/index.js';
+import { Bot, Cloud, Send, Cpu, Info, ShieldCheck, SunMoon, PlugZap, SlidersHorizontal, Wallet } from 'lucide-react';
+import { CabeceraPagina, PuntoEstado, useAvisos } from '../../componentes/index.js';
 import { useEstado } from '../../datos/api.js';
 import { ir, rutas } from '../../datos/rutas.js';
 import { idioma as nombreIdioma } from '../../datos/formato.js';
@@ -25,26 +25,30 @@ import { Bienvenida } from './Bienvenida.jsx';
 import { ESTILOS_SUBTITULOS } from './Subtitulos.jsx';
 import './ajustes.css';
 
+// (2026-12-02, fase 4) en tres grupos, lo que más se usa primero: lo que la app necesita para crear, cómo trabaja
+// en tu equipo y las integraciones. «Ver la bienvenida» vive en Acerca de.
 const SECCIONES = [
-  { id: 'conexiones', texto: 'Conexiones', icono: PlugZap },
-  { id: 'modelos', texto: 'Modelos', icono: SlidersHorizontal },
-  { id: 'tu-pc', texto: 'Tu PC', icono: Cpu },
-  { id: 'guardado', texto: 'Guardado', icono: Cloud },
-  { id: 'inversion', texto: 'Inversión', icono: Wallet },
-  { id: 'telegram', texto: 'Telegram', icono: Send },
-  { id: 'conector', texto: 'Conector para Claude', icono: Bot },
-  { id: 'cuentas', texto: 'Cuentas y accesos', icono: ShieldCheck },
-  { id: 'apariencia', texto: 'Apariencia', icono: SunMoon },
-  { id: 'acerca', texto: 'Acerca de', icono: Info },
+  { id: 'conexiones', texto: 'Conexiones', icono: PlugZap, grupo: 'Para crear' },
+  { id: 'modelos', texto: 'Modelos', icono: SlidersHorizontal, grupo: 'Para crear' },
+  { id: 'guardado', texto: 'Guardado', icono: Cloud, grupo: 'Para crear' },
+  { id: 'inversion', texto: 'Inversión', icono: Wallet, grupo: 'Para crear' },
+  { id: 'tu-pc', texto: 'Tu PC', icono: Cpu, grupo: 'Tu app' },
+  { id: 'cuentas', texto: 'Cuentas y accesos', icono: ShieldCheck, grupo: 'Tu app' },
+  { id: 'apariencia', texto: 'Apariencia', icono: SunMoon, grupo: 'Tu app' },
+  { id: 'telegram', texto: 'Telegram', icono: Send, grupo: 'Integraciones' },
+  { id: 'conector', texto: 'Conector para Claude', icono: Bot, grupo: 'Integraciones' },
+  { id: 'acerca', texto: 'Acerca de', icono: Info, grupo: 'Integraciones' },
 ];
 
 function Indice({ activa, metas, alIr }) {
   return (
     <nav className="indice" aria-label="Secciones de ajustes">
-      {SECCIONES.map((s) => {
+      {SECCIONES.map((s, i) => {
         const Icono = s.icono;
         const meta = metas[s.id];
-        return (
+        const titulo = s.grupo !== SECCIONES[i - 1]?.grupo ? <span key={`g-${s.grupo}`} className="indice__grupo">{s.grupo}</span> : null;
+        return [
+          titulo,
           <button key={s.id} type="button" className={`indice__item${activa === s.id ? ' indice__item--activo' : ''}`} aria-current={activa === s.id ? 'true' : undefined} onClick={() => alIr(s.id)}>
             <span className="indice__icono" aria-hidden="true">
               <Icono size={16} strokeWidth={2} />
@@ -58,8 +62,8 @@ function Indice({ activa, metas, alIr }) {
                 </span>
               ) : null}
             </span>
-          </button>
-        );
+          </button>,
+        ];
       })}
     </nav>
   );
@@ -214,9 +218,7 @@ export default function Ajustes({ consulta }) {
   return (
     <div className="pagina ajustes">
       <CabeceraPagina
-        sobretitulo="Ajustes"
         titulo={titulo}
-        descripcion="Tus claves nunca se muestran: solo si están guardadas o faltan."
         extra={
           conexiones ? (
             <div className="ajustes__resumen">
@@ -232,11 +234,6 @@ export default function Ajustes({ consulta }) {
               })}
             </div>
           ) : null
-        }
-        acciones={
-          <Boton variante="secundario" icono={Sparkles} onClick={abrirBienvenida}>
-            Ver la bienvenida
-          </Boton>
         }
       />
 

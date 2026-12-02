@@ -7,6 +7,27 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Letras de la marca en la página para entrar (rama `ag/plataforma/fuentes-entrar`)
+
+**Qué quedó:** las páginas que el servidor arma sin sesión (`/entrar`, «Solicitud enviada», errores de acceso: `pagina()`
+de `lib/acceso.js`) ya cargan Geist (texto) y Bricolage Grotesque (títulos), los mismos woff2 de `@fontsource-variable`
+que usa la interfaz. Antes nombraban esas letras pero no las cargaban, así que se veían con las del sistema.
+- `lib/fuentes-entrar.js`: lee el `index.css` de `@fontsource-variable/geist` y `/bricolage-grotesque`, se queda con las
+  4 caras de latín y latín extendido (`*-latin(-ext)-wght-normal.woff2`) y las reescribe a `/entrar-fuentes/<archivo>`.
+  Exporta `CSS_FUENTES` (va dentro del `<style>` de `pagina()`), `ETIQUETAS_PRECARGA` (preload de las 2 de latín) y
+  `archivoFuente(nombre)` (solo los de la lista). Si faltan los paquetes no rompe: CSS vacío y letras del sistema.
+- `rutas/fuentes-entrar.js`: `GET /entrar-fuentes/:nombre` → `font/woff2`, caché 7 días; cualquier otro nombre 404.
+- `LIBRES` de `acceso.js` suma `/^\/entrar-fuentes\/[\w.-]+\.woff2$/` (sin sesión). Sin internet: nada de Google Fonts.
+
+**Pruebas (modo prueba, nube Linux):** nueva `app/herramientas/probar-fuentes-entrar.mjs` 20/20 (cuentas locales en un
+`.env` de prueba, persona «de fuera» por proxy: 4 caras solo latín, 2 preloads, woff2 sin sesión con caché y firma
+`wOF2`, cirílico y rutas con `..` no salen, la API sigue en 401, y en Chromium oscuro y claro las dos letras quedan
+`loaded` y son las del texto y el título). Contra la página de antes (#292 sin este cambio) la misma prueba da 10 mal, así
+que sí detecta la falta. `probar-acceso` 57/57, `probar-cuentas-locales` 46/46.
+Capturas en `diseno/capturas/fase-4/entrar-fuentes-{antes,despues,comparar}-{oscuro,claro}.png`.
+**Límites:** probado en Linux; en la Mac y en Windows es el mismo servidor de Node y los mismos archivos de
+`node_modules`. `CAPTURAS=<carpeta>` en la prueba vuelve a sacar las capturas.
+
 ## 2026-12-02 · Entorno de la nube para las pruebas (rama `ag/plataforma/entorno-nube`)
 
 **Qué quedó:** `app/inicio/preparar-nube.sh` deja un contenedor de Claude Code en la nube (Linux) listo para correr las
