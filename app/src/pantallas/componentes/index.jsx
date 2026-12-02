@@ -1,6 +1,7 @@
-// #/componentes — Guía de diseño interna: todas las piezas compartidas con sus variantes.
-// Sirve para revisar el diseño de un vistazo. No aparece en el menú.
+// #/componentes — Guía de diseño interna (marca «Corte»): tokens, piezas compartidas y movimiento.
+// Sirve para revisar el diseño de un vistazo. No aparece en el menú. La guía escrita está en DISENO.md.
 import { useState } from 'react';
+import { Logo } from '../../componentes/Logo.jsx';
 import {
   Bell,
   Captions,
@@ -51,9 +52,10 @@ const COLORES = [
   ['Superficie 2', '--superficie-2'],
   ['Superficie 3', '--superficie-3'],
   ['Superficie 4', '--superficie-4'],
-  ['Azul Toma', '--acento'],
-  ['Azul fuerte', '--acento-fuerte'],
-  ['Cian Cabezal', '--cian'],
+  ['Lima (fondo)', '--acento-fondo'],
+  ['Lima (texto)', '--acento'],
+  ['En vivo', '--vivo'],
+  ['Cian · generando', '--cian'],
   ['Listo', '--ok'],
   ['Se arregló sola', '--aviso'],
   ['Te necesita / falló', '--error'],
@@ -61,6 +63,25 @@ const COLORES = [
   ['Texto 2', '--texto-2'],
   ['Texto 3', '--texto-3'],
   ['Texto 4', '--texto-4'],
+];
+
+const RADIOS = [
+  ['0', '--r-0', 'Barras, pistas, piezas pegadas'],
+  ['2 px', '--r-2', 'Botones, campos, chips, pestañas'],
+  ['4 px', '--r-4', 'Tarjetas, miniaturas, modales'],
+  ['Círculo', '--r-circulo', 'Solo avatares y puntos de estado'],
+];
+const ESPACIOS = ['--e-1', '--e-2', '--e-3', '--e-4', '--e-6', '--e-8', '--e-10', '--e-12', '--e-16'];
+const SOMBRAS = [
+  ['Sombra 1', '--sombra-1'],
+  ['Sombra 2', '--sombra-2'],
+  ['Sombra 3', '--sombra-3'],
+  ['Flotante', '--sombra-flotante'],
+];
+const DURACIONES = [
+  ['Rápido · 150 ms', '--dur-rapido', 'hover, presionar'],
+  ['Medio · 260 ms', '--dur-medio', 'menús, pestañas, entradas'],
+  ['Lento · 400 ms', '--dur-lento', 'modales, paneles, barrido'],
 ];
 
 const TIPOS = [
@@ -85,6 +106,7 @@ export default function Componentes() {
   const [interruptor, setInterruptor] = useState(true);
   const [modal, setModal] = useState(false);
   const [chips, setChips] = useState({ voz: true, hablado: false, cantado: false });
+  const [entrada, setEntrada] = useState(0);
   const muestras = (datos?.anuncios || []).filter((a) => a.destacado && a.estado === 'listo').slice(0, 5);
   const enProduccion = (datos?.anuncios || []).find((a) => a.estado === 'en-produccion' && a.miniatura);
 
@@ -93,11 +115,26 @@ export default function Componentes() {
       <CabeceraPagina
         sobretitulo="Interno"
         titulo="Guía de diseño"
-        descripcion="Las piezas compartidas de la app con todas sus variantes. Todo sale de src/estilos/tokens.css y src/componentes/."
+        descripcion="La marca «Corte» y las piezas compartidas con todas sus variantes. Todo sale de src/estilos/tokens.css y src/componentes/; la guía escrita está en DISENO.md."
         acciones={<VistaPrevia texto="Solo para revisar" explicacion="Esta página no aparece en el menú: es para ver todas las piezas juntas." />}
       />
 
-      <Seccion titulo="Colores" descripcion="Grafito neutro para que brillen los videos, azul con degradado para la acción, cian para lo que se mueve.">
+      <Seccion titulo="Marca" descripcion="«Corte»: negro de estudio, blanco de pantalla y el lima solo donde hay que actuar. La K con la pierna en lima es el corte que frena el scroll.">
+        <Tarjeta>
+          <div className="guia__marca">
+            <div className="guia__logo guia__logo--oscuro"><Logo tamano={72} /><span className="guia__nombre">kads <b>studio</b></span></div>
+            <div className="guia__logo guia__logo--claro"><Logo tamano={72} /><span className="guia__nombre">kads <b>studio</b></span></div>
+            <ul className="guia__reglas t-chico">
+              <li>Un solo botón lima por zona: la acción principal.</li>
+              <li>El lima como fondo siempre lleva texto negro; como texto, solo en oscuro.</li>
+              <li>Esquinas de 0, 2 o 4 px. Redondo solo lo que es una persona o un estado.</li>
+              <li>Títulos en Bricolage Grotesque, todo lo demás en Geist. Nunca en mayúsculas sostenidas, salvo etiquetas de 11 px.</li>
+            </ul>
+          </div>
+        </Tarjeta>
+      </Seccion>
+
+      <Seccion titulo="Colores" descripcion="Negro neutro para que brillen los videos, lima para la acción, cian para lo que se está generando.">
         <div className="guia__colores">
           {COLORES.map(([nombre, v]) => (
             <div key={v} className="guia__color">
@@ -108,7 +145,7 @@ export default function Componentes() {
           ))}
           <div className="guia__color">
             <span className="guia__muestra" style={{ background: 'var(--acento-boton)' }} />
-            <span className="guia__color-nombre">Botón primario</span>
+            <span className="guia__color-nombre">Botón principal</span>
             <span className="t-mini t-mono">--acento-boton</span>
           </div>
           <div className="guia__color">
@@ -119,7 +156,7 @@ export default function Componentes() {
         </div>
       </Seccion>
 
-      <Seccion titulo="Tipografía" descripcion="Inter en títulos y en la interfaz, Geist Mono en tiempos y números.">
+      <Seccion titulo="Tipografía" descripcion="Bricolage Grotesque en títulos, Geist en la interfaz y Geist Mono en tiempos y números. Las tres con licencia SIL OFL 1.1, instaladas en la app.">
         <Tarjeta>
           <div className="guia__tipos">
             {TIPOS.map(([nombre, clase, texto]) => (
@@ -132,7 +169,83 @@ export default function Componentes() {
         </Tarjeta>
       </Seccion>
 
-      <Seccion titulo="Botones" descripcion="Un primario por zona. El de marca, solo para el gran “Sí”.">
+      <Seccion titulo="Esquinas" descripcion="Casi rectas: orden y precisión.">
+        <div className="guia__radios">
+          {RADIOS.map(([nombre, v, uso]) => (
+            <div key={v} className="guia__radio">
+              <span className="guia__radio-muestra" style={{ borderRadius: `var(${v})` }} />
+              <strong className="t-chico">{nombre}</strong>
+              <span className="t-mini t-mono">{v}</span>
+              <span className="t-mini">{uso}</span>
+            </div>
+          ))}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Espacios y sombras" descripcion="Todo en una rejilla de 4 px. La profundidad sale de la superficie y el borde; las sombras son pocas y planas.">
+        <div className="rejilla" style={{ '--min': '320px', '--hueco': 'var(--e-6)' }}>
+          <Tarjeta>
+            <div className="guia__espacios">
+              {ESPACIOS.map((v) => (
+                <div key={v} className="guia__espacio">
+                  <span className="guia__espacio-barra" style={{ width: `var(${v})` }} />
+                  <span className="t-mini t-mono">{v}</span>
+                </div>
+              ))}
+            </div>
+          </Tarjeta>
+          <div className="guia__sombras">
+            {SOMBRAS.map(([nombre, v]) => (
+              <div key={v} className="guia__sombra" style={{ boxShadow: `var(${v})` }}>
+                <strong className="t-chico">{nombre}</strong>
+                <span className="t-mini t-mono">{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Movimiento" descripcion="De 150 a 400 ms, solo transform y opacity, y todo se apaga con «reducir movimiento» del computador. Lo que se repite es solo lo que indica trabajo en curso.">
+        <div className="rejilla" style={{ '--min': '280px', '--hueco': 'var(--e-5)' }}>
+          <Tarjeta>
+            <TarjetaCabecera titulo="1 · Barrido lima" subtitulo="Pasa el mouse por el botón principal: una franja de luz lo cruza." />
+            <div className="fila" style={{ marginTop: 'var(--e-4)' }}>
+              <Boton variante="primario" icono={Plus}>
+                Crear anuncio
+              </Boton>
+            </div>
+          </Tarjeta>
+          <Tarjeta>
+            <TarjetaCabecera titulo="2 · Entrada escalonada" subtitulo="Al abrir una pantalla, los bloques suben 8 px uno detrás de otro (40 ms entre cada uno)." />
+            <div key={entrada} className="escalonado guia__entrada">
+              {['Producto', 'Estilo', 'Detalles', 'Producir'].map((t) => (
+                <span key={t} className="guia__bloque t-chico">{t}</span>
+              ))}
+            </div>
+            <Boton variante="secundario" tamano="chico" onClick={() => setEntrada((n) => n + 1)}>
+              Repetir
+            </Boton>
+          </Tarjeta>
+          <Tarjeta>
+            <TarjetaCabecera titulo="3 · En vivo" subtitulo="Mientras algo se produce, el punto emite ondas que se abren y se desvanecen." />
+            <div className="pila" style={{ '--hueco': 'var(--e-3)', marginTop: 'var(--e-4)' }}>
+              <span className="fila t-chico" style={{ '--hueco': '10px' }}>
+                <PuntoEstado estado="generando" /> Generando los clips 8 de 14
+              </span>
+              <span className="fila t-chico" style={{ '--hueco': '10px' }}>
+                <PuntoEstado tono="acento" latido etiqueta="En vivo" /> 3 en producción
+              </span>
+            </div>
+          </Tarjeta>
+        </div>
+        <div className="guia__duraciones">
+          {DURACIONES.map(([nombre, v, uso]) => (
+            <span key={v} className="t-mini"><strong>{nombre}</strong> · <span className="t-mono">{v}</span> · {uso}</span>
+          ))}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Botones" descripcion="Un primario (lima) por zona. El de marca, solo para el gran “Sí”. Todos miden 44 px o más para tocarlos.">
         <Tarjeta>
           <div className="pila" style={{ '--hueco': 'var(--e-5)' }}>
             <div className="fila fila--envolver">

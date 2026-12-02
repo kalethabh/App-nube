@@ -43,7 +43,7 @@
 .vacio__aro {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
+  border-radius: var(--r-4);
   border: 1px solid rgba(var(--tinte-rgb), 0.06);
 }
 .vacio__aro--1 {
@@ -71,7 +71,7 @@
   height: 56px;
   display: grid;
   place-items: center;
-  border-radius: 18px;
+  border-radius: var(--r-4);
   color: var(--c);
   background: linear-gradient(180deg, var(--superficie-3), var(--superficie-2));
   box-shadow:
@@ -83,7 +83,7 @@
 .vacio--compacto .vacio__icono {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--r-4);
 }
 .vacio__titulo {
   font-size: var(--t-h4);

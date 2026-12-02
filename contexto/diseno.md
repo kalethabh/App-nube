@@ -20,7 +20,7 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
-| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) | Pendiente |
+| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema «juego» | Hecha (2026-12-02, E4, rama `ag/diseno/fase-2-sistema`) |
 | 3 | Marco: menú, barra superior, transiciones, avisos | Pendiente |
 | 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Pendiente |
 | 5 | Pulido | Pendiente |
@@ -39,6 +39,26 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 - Pruebas: `node diseno/herramientas/probar-maquetas.cjs` → 27/27 (sin errores de consola, 2 fuentes cargadas, pantallas, tema y navegación, las 3 animaciones de cada dirección se mueven, nada se sale de su columna, todo lo que se toca mide 44 px o más, con «reducir movimiento» todo visible; `SIN_CAPTURAS=1` prueba sin reescribir las PNG). Contraste AA verificado para todos los colores de texto sobre fondo, tarjetas y botón. `capturar-pantallas.cjs` → 36/36 pantallas abren sin errores.
 - Revisión `qa`: primero «no listo» (subrayado de B en 600 ms, cifras de C que cambiaban el texto en 700 ms y objetivos de menos de 44 px); corregido: subrayado en 400 ms, C pasó a «Cifras que ruedan» (dígitos con transform y opacity, 300 ms) y todos los objetivos a 44 px. Excepción escrita en las fichas: los indicadores de trabajo en curso se repiten en bucle.
 - No se tocó `app/`.
+
+### 2026-12-02 · E4 · Fase 2: sistema de diseño y retiro del tema «juego»
+
+Terminado:
+- `app/src/estilos/tokens.css` reescrito con la marca A «Corte»: mismos nombres de variables (las pantallas no cambian) con los colores de A en oscuro (predeterminado) y claro, radios 0/2/4 (`--r-0`, `--r-2`, `--r-4`; los viejos `--r-xs…--r-2xl` y `--r-pill` apuntan a ellos; `--r-circulo` solo para avatares y puntos), espacios con `--e-0`, sombras planas, duraciones 150/260/400, `--escalon` 40 ms, `--tactil` 44 px y `--vivo`. Contraste AA verificado (texto-1..3, acento, cian, estados sobre fondo, superficie 1–3).
+- Fuentes: `@fontsource-variable/geist` instalada; Geist en la interfaz y Bricolage en los títulos. Inter queda instalada solo como fuente elegible del editor de imágenes.
+- Componentes: `Boton` (lima plano, 44 px, chico 36 con zona de toque de 44, barrido lima en primario y marca), `PuntoEstado` con el «en vivo» de C (ondas), y radios/colores sueltos pasados a tokens en Avisos, Esqueleto, EstadoVacio, Pestanas, Pagina, CostoAnuncio, MiniaturaVideo e Interruptor. `base.css`: la entrada escalonada usa `translate` (no pisa el hover) y `--escalon`; selección en lima.
+- 272 esquinas escritas a mano en pantallas y marco pasadas a la escala con `diseno/herramientas/aplanar-radios.py` (respeta CRLF; fuera la Oficina). Menú de la cuenta sin sombra corrida ni rosa.
+- Logo: `app/public/kads-icono.svg` y sus PNG 32/180/512 con el isotipo de A; `?v=corte-1` en `Logo.jsx` e `index.html`.
+- Catálogo `#/componentes`: marca, colores, tipografía, esquinas, espacios y sombras, movimiento (las 3 animaciones en vivo). `DISENO.md` en la raíz.
+- Tema «juego» retirado: borrados `tema-juego.css`, `PortadaJuego.jsx`, `public/arte/ciudad-creativa.jpg`; `datos/tema.js` y el script de `index.html` solo aceptan oscuro/claro/auto (lo guardado como «juego» u otro valor pasa a oscuro y se borra `kads:tema-juego`); Ajustes → Apariencia con Oscuro, Claro y Automático; botón de tema claro ↔ oscuro; Inicio usa su cabecera normal en los dos temas.
+- `app/herramientas/probar-diseno.cjs` reemplaza a `probar-diseno-juego.cjs`.
+
+Pruebas (modo prueba, sin gasto): `npm run build` OK; `abrir-pantallas.cjs` 21/21; `probar-diseno.cjs` todo bien (23 rutas × 2 temas, migración «juego» → oscuro, Apariencia, automático, botón de tema, fuentes, esquinas ≤ 4 px en 86 piezas, 44 px, barrido y ondas, reducir movimiento); capturas antes/después en `diseno/capturas/fase-2/`.
+
+Límites y pendientes:
+- `app/herramientas/probar-oficina.mjs` (de AG-oficina) leía `estilos/tema-juego.css` (líneas 34-35) y ahora se cae. Sin esas dos líneas da 11/13, con las mismas 2 fallas de datos que ya tenía `main` (12/14). Pedido a AG-oficina.
+- La escena 3D de la Oficina conserva su modo «neón» en el código, pero ya no se alcanza (sin tema «juego» queda en día/noche). No se tocó.
+- Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
+- No se probó en la Mac real del usuario.
 
 ### Decisiones del usuario sobre diseño (2026-12-02, encargo E4)
 

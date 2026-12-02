@@ -9,12 +9,12 @@
 }
 .esqueleto--texto {
   height: 12px;
-  border-radius: 5px;
+  border-radius: var(--r-2);
 }
 .esqueleto--circulo {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--r-circulo); /* el lugar de un avatar */
   flex: none;
 }
 .esqueleto--miniatura {

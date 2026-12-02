@@ -39,7 +39,7 @@
   left: calc((var(--alto) - var(--perilla)) / 2);
   width: var(--perilla);
   height: var(--perilla);
-  border-radius: 50%;
+  border-radius: 1px;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.2);
   transition: transform var(--dur-medio) var(--curva-resorte);
@@ -49,7 +49,7 @@
 }
 .interruptor[aria-checked='true'] .interruptor__pista {
   background: var(--acento-fuerte);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 16px -4px var(--acento);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 .interruptor[aria-checked='true'] .interruptor__perilla {
   transform: translateX(calc(var(--ancho) - var(--alto)));
