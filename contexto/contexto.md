@@ -4,6 +4,17 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 ---
 
+## Registrar la fase 4 «Tu contenido» y lo fusionado después del #297 (2026-12-02)
+
+Rama `ag/contexto/registrar-tu-contenido`.
+
+- `CAMBIOS.md`: seis líneas nuevas arriba de «### Sin publicar todavía» (#296, #298, #299, #300, #301, #302). `VERSION` sigue en `2026-12-01h`.
+- `contexto/indice.md`: estado de diseño (fase 4 «Tu contenido»), oficina, imágenes y plataforma; decisión del usuario: crear productos sin pasar por un anuncio queda para después; pendientes al día (fase 4 «Resultados»). El enlace del formulario de imágenes quedó resuelto en el #302.
+- Límites: solo texto. Revisó `qa`.
+- Siguiente: registrar la fase 4 «Resultados» cuando se fusione.
+
+---
+
 ## Registrar la fase 4 «Crear» y lo fusionado el 2026-12-02 (2026-12-02)
 
 Rama `ag/contexto/registrar-fase-4`.
