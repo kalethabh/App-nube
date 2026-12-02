@@ -64,6 +64,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 | `contexto/datos-guardado.md` | `datos-guardado` | Productos, Biblioteca, Carpetas, guardado y nube |
 | `contexto/plataforma.md` | `plataforma` | Arranque, Ajustes, cuentas, Actualizar, instaladores, despliegue |
 | `contexto/contexto.md` | `contexto` | Registro de los encargos de AG-contexto |
+| `contexto/trabajo-en-paralelo.md` | `contexto` | Reglas para trabajar con dos cuentas de Claude sin cruzarse |
 | `contexto/chats-ag.md` | central | Arranque de cada chat AG y los encargos |
 | `contexto/historial/` | `contexto` | Entradas de más de un mes, solo consulta |
 
