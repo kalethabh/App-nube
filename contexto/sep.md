@@ -12,11 +12,11 @@ Las entradas del S.E.P hasta 2026-12-02 siguen en `contexto/ventas.md` (busca «
 
 ## Pendientes conocidos
 
-- Las reglas del usuario piden mirar ventanas de 3, 5 y 14 días; `lib/sep.js` usa 7, 14, 30 y 90. Propuesta escrita y probada (abajo), esperando el sí del usuario.
+- Conectar las ventanas 3/5/14 (ya aprobadas, abajo) a la app: `lib/sep.js` (serie de al menos 14 días, `adset_id` y `created_time` de anuncio, conjunto y campaña, `revisarDeAbajoArriba` en `informe()`), `rutas/sep.js` y la pantalla (3 ventanas, aviso de 3 días, bloque de conjuntos y campañas, con revisión de `diseno`). La pantalla `pantallas/sep/index.jsx` aún dice en su comentario de arriba «subir presupuesto y duplicar».
 - S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly.
 - Que «escalar» y «variar» pidan solas las variaciones a `imagenes` y `video-creativo`.
 
-## Propuesta de ventanas 3/5/14 y revisión anuncio → conjunto → campaña (2026-12-02, AG-sep, SIN APLICAR)
+## Ventanas 3/5/14 y revisión anuncio → conjunto → campaña (2026-12-02, AG-sep; aprobadas, ver «Respuestas del usuario» al final)
 
 Rama `ag/sep/ventanas`. Es solo una propuesta: la app sigue decidiendo como antes. Nada la llama todavía.
 
@@ -49,3 +49,17 @@ El S.E.P pasó a la cuenta B (estrategia, ver `contexto/trabajo-en-paralelo.md`)
 - Hecho: `lib/sep-ventanas.js` (sin conectar) y `herramientas/probar-sep-ventanas.mjs`. Pruebas: probar-sep-ventanas 19/19 y probar-sep 30/30 en modo prueba; qa dijo «listo».
 - Preguntas del usuario sin responder: los umbrales; «escalar» (+20–30 % o duplicar); si la ventana de 3 días decide o solo avisa; si una campaña nueva no se toca sus primeros 3 días.
 - Falta tocar al aplicarla: `lib/sep.js` (serie de al menos 14 días, `adset_id` en los campos, `decidirVentanas` en `informe()`, exigir `campanaId`), `rutas/sep.js` si cambia la respuesta, `pantallas/sep/` (3 ventanas y bloque de conjuntos y campañas, con revisión de `diseno`), `lib/sep-plan.js` si «escalar» cambia en el copiloto, y `probar-sep.mjs`.
+
+### Respuestas del usuario y cambios (2026-12-02, AG-sep · cuenta B, PR #280)
+
+Reglas aprobadas por el usuario (mandan sobre cualquier umbral por defecto):
+1. **Umbrales aprobados** tal como están arriba.
+2. **Escalar = duplicar el conjunto ganador** (una copia con su propio presupuesto) y dejar el original quieto; **nunca subir +20 %**. Cambiado también en la regla de hoy: `decidir()` de `lib/sep.js` ya no dice «súbele 20–30 %»; ahora dice «Duplica su conjunto… deja el original quieto» y «Nunca le subas +20 %». `sep-plan.js` (copiloto) ya decía duplicar.
+3. **Los últimos 3 días avisan, nunca pausan solos.** Pueden marcar «variar» o «sostener» (bloquean escalar, o sostienen si se recuperan), pero pausar lo deciden solo 5 y 14 días: `pausar` = malo en 5 días y no ganador en 14 (si los últimos 3 días ya están en el objetivo, se sostiene y se mira mañana). Cada decisión trae `aviso3` cuando los 3 días salen mal.
+4. **Lo nuevo no se toca en sus primeros 3 días** (campaña, conjunto o anuncio): sale «probando» aunque tenga malos números. Usa `creado`, `conjuntoCreado` y `campanaCreada` del anuncio (el `created_time` de Meta); sin esas fechas no se aplica. `sep.js` todavía no las pide: va con la conexión.
+
+Cambios en `lib/sep-ventanas.js`: `esNuevo()`, `decidirVentanas(a, obj, { hoy })` y `revisarDeAbajoArriba(lista, obj, { hoy })`; cada conjunto trae `duplicar` y `ganadores`; un conjunto o campaña nueva sale `probando`; el presupuesto liberado va «a la copia del conjunto» del ganador. Sigue SIN conectarse a la app.
+
+Tabla actualizada (`--tabla`): las 5 decisiones no cambian con las respuestas; cambia lo que se hace. «Despegó tarde» → duplicar el Conjunto C (copia con su propio presupuesto, original quieto) y los ~25/día liberados van a esa copia. «Ganador que se cae», «Mal día suelto», «Dejó de vender» y «Nunca rindió» llevan aviso de 3 días, pero ninguno se pausa por 3 días solos (los dos que se pausan son malos en 5 y 14).
+
+Pruebas (modo prueba, sin Meta): `node app/herramientas/probar-sep-ventanas.mjs --tabla` → 33/33; `node app/herramientas/probar-sep.mjs` → 31/31.

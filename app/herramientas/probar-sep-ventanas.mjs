@@ -1,4 +1,6 @@
-// Prueba de la PROPUESTA de ventanas del S.E.P (lib/sep-ventanas.js, todavía NO conectada a la app).
+// Prueba de las ventanas 3/5/14 del S.E.P (lib/sep-ventanas.js, aprobadas por el usuario el 2026-12-02; todavía NO
+// conectadas a la app). Incluye las 4 respuestas del usuario: umbrales, escalar = duplicar el conjunto, 3 días solo
+// avisan y lo nuevo no se toca en sus primeros 3 días.
 //   node app/herramientas/probar-sep-ventanas.mjs           -> las pruebas
 //   node app/herramientas/probar-sep-ventanas.mjs --tabla   -> además imprime la tabla de antes y después
 // 5 anuncios simulados de 30 días (no se llama a Meta ni se cobra nada). «Antes» = `decidir()` de hoy con el rango
@@ -87,18 +89,52 @@ const todoMalo = prop.revisarDeAbajoArriba([SIMULADOS[2], { ...SIMULADOS[4], ...
 check('Campaña con todos sus conjuntos malos: ahí sí se apaga', todoMalo.campanas[0].tipo === 'pausar', todoMalo.campanas);
 check('El presupuesto que se libera va a lo que está para escalar', rev.presupuesto.liberadoPorDia === 25 && rev.presupuesto.va.join() === 'Despegó tarde', rev.presupuesto);
 
+// ---------------------------------------------------------------- las 4 respuestas del usuario (2026-12-02)
+// Una serie de 14 días con gasto y compras por día a mano (cada compra vale 40).
+const serieA = (gastos, compras) => gastos.map((gasto, i) => ({ fecha: `2026-11-${String(i + 1).padStart(2, '0')}`, gasto, compras: compras[i], ingresos: compras[i] * 40, impresiones: gasto * 85, clics: Math.round(gasto * 85 * 0.015) }));
+const ceros = (n) => Array(n).fill(0);
+
+// Regla 2: escalar = duplicar el conjunto; nunca +20 %.
+const acc4 = despues[4].acciones.join(' ');
+check('Escalar dice duplicar el conjunto y dejar el original quieto', /Duplica su conjunto/.test(acc4) && /original quieto/.test(acc4), despues[4].acciones);
+check('…y nunca manda subirle el presupuesto un 20 %', !/sube|súbele|20–30/i.test(acc4) && /Nunca le subas \+20 %/.test(acc4), despues[4].acciones);
+const conjC = rev.conjuntos.find((c) => c.conjunto === 'Conjunto C');
+check('El conjunto del ganador queda marcado para duplicar', conjC.duplicar === true && conjC.ganadores.join() === 'Despegó tarde' && !rev.conjuntos.filter((c) => c !== conjC).some((c) => c.duplicar), rev.conjuntos.map((c) => [c.conjunto, c.duplicar]));
+check('El presupuesto liberado va a la copia del conjunto ganador', /copia del conjunto/.test(rev.presupuesto.nota), rev.presupuesto.nota);
+const hoySep = (await import(path.join(APP, 'server', 'lib', 'sep.js')))._paraPruebas.decidir;
+const accHoy = hoySep({ gasto: 100, compras: 20, ingresos: 600, roas: 6, cpa: 5, ctr: 2, frecuencia: 1.4, serie: Array.from({ length: 6 }, () => ({ compras: 2, impresiones: 1000, clics: 20 })) }, obj);
+check('La regla de hoy (sep.js) también escala duplicando, sin +20–30 %', accHoy.tipo === 'escalar' && /Duplica su conjunto/.test(accHoy.acciones.join(' ')) && !/20–30/.test(accHoy.acciones.join(' ')), accHoy.acciones);
+
+// Regla 3: los 3 días avisan, nunca pausan solos; pausar lo deciden 5 y 14 días.
+check('Los últimos 3 días malos dejan un aviso', !!despues[1].aviso3 && !!despues[2].aviso3 && !despues[4].aviso3);
+check('Ningún anuncio se pausa con 5 días buenos (3 días nunca apagan solos)', rev.anuncios.filter((a) => a.decision.tipo === 'pausar').every((a) => a.decision.ventanas.v5.roas < 2 * 0.6));
+const pausa514 = prop.decidirVentanas({ nombre: 'Malo en 5 y 14', frecuencia: 1, serie: serieA(Array(14).fill(20), [...ceros(11), 0, 1, 1]) }, obj);
+check('Malo en 5 y 14 días: se pausa aunque los 3 días no salgan tan mal', pausa514.tipo === 'pausar' && pausa514.ventanas.v3.roas === 1.33, pausa514);
+const recupera = prop.decidirVentanas({ nombre: 'Se recupera', frecuencia: 1, serie: serieA([...Array(9).fill(20), 100, 100, 20, 20, 20], [...ceros(11), 1, 1, 1]) }, obj);
+check('Malo en 5 días pero los 3 últimos se recuperan: sostener, no pausar', recupera.tipo === 'sostener' && recupera.razones.some((r) => /se recuperan/.test(r)), recupera);
+
+// Regla 4: lo nuevo no se toca en sus primeros 3 días.
+const hoy = '2026-12-02T12:00:00Z';
+const malo = SIMULADOS[4];
+check('Anuncio de 1 día con malos números: «probando», no pausar', prop.decidirVentanas({ ...malo, creado: '2026-12-01T09:00:00Z' }, obj, { hoy }).tipo === 'probando');
+check('Conjunto nuevo (2 días): sus anuncios salen «probando»', prop.decidirVentanas({ ...malo, conjuntoCreado: '2026-11-30T09:00:00Z' }, obj, { hoy }).tipo === 'probando');
+check('Con 3 días cumplidos ya se decide normal', prop.decidirVentanas({ ...malo, creado: '2026-11-29T09:00:00Z' }, obj, { hoy }).tipo === 'pausar');
+const revNueva = prop.revisarDeAbajoArriba([{ ...SIMULADOS[2], campanaCreada: '2026-12-01' }, { ...SIMULADOS[4], ...C1, campanaCreada: '2026-12-01' }], obj, { hoy });
+check('Campaña nueva: ni ella ni sus conjuntos se apagan («probando»)', revNueva.campanas[0].tipo === 'probando' && revNueva.conjuntos.every((c) => c.tipo === 'probando') && revNueva.anuncios.every((a) => a.decision.tipo === 'probando'), revNueva);
+check('Sin fecha de creación la regla no inventa nada', prop.esNuevo({}, hoy) === null);
+
 // ---------------------------------------------------------------- la tabla
 if (process.argv.includes('--tabla')) {
   const r = (n) => Math.round(n * 100) / 100;
   const roas30 = (l) => r(l.reduce((t, a) => t + metricas(a).ingresos, 0) / l.reduce((t, a) => t + metricas(a).gasto, 0));
-  console.log('\n| # | Anuncio | Conjunto · Campaña | ROAS 30 d | ROAS 14 d | ROAS 5 d | ROAS 3 d | Antes (30 d) | Después (3/5/14) |');
-  console.log('|---|---|---|---|---|---|---|---|---|');
+  console.log('\n| # | Anuncio | Conjunto · Campaña | ROAS 30 d | ROAS 14 d | ROAS 5 d | ROAS 3 d | Antes (30 d) | Después (3/5/14) | Qué hacer |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|');
   for (const a of rev.anuncios) {
     const v = a.decision.ventanas;
-    console.log(`| ${a.id} | ${a.nombre} | ${a.conjunto} · ${a.campana} | ${metricas(a).roas} | ${v.v14.roas} | ${v.v5.roas} | ${v.v3.roas} | ${antes[a.id].tipo} | **${a.decision.tipo}** |`);
+    console.log(`| ${a.id} | ${a.nombre} | ${a.conjunto} · ${a.campana} | ${metricas(a).roas} | ${v.v14.roas} | ${v.v5.roas} | ${v.v3.roas} | ${antes[a.id].tipo} | **${a.decision.tipo}** | ${a.decision.acciones[0]}${a.decision.aviso3 ? ' (aviso de 3 días)' : ''} |`);
   }
   console.log('\n| Nivel | Antes | Después |\n|---|---|---|');
-  for (const c of rev.conjuntos) console.log(`| ${c.conjunto} | no se revisa | ${c.tipo}: ${c.razon} |`);
+  for (const c of rev.conjuntos) console.log(`| ${c.conjunto} | no se revisa | ${c.tipo}${c.duplicar ? ' + duplicar (copia con su propio presupuesto)' : ''}: ${c.razon} |`);
   for (const c of rev.campanas) {
     const l = SIMULADOS.filter((a) => a.campana === c.campana);
     console.log(`| Campaña ${c.campana} | no se revisa (ROAS 30 d: ${roas30(l)}) | ${c.tipo}: ${c.razon} |`);
