@@ -6,7 +6,7 @@
 // (arriba a la derecha, junto al botón «Crear anuncios de imagen») y es lo primero que leen tus anuncios de imagen de este producto.
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Copy, Download, ExternalLink, Highlighter, Images, LoaderCircle, Megaphone, RotateCcw, Star, Telescope, TriangleAlert, X } from 'lucide-react';
-import { Boton, CampoTexto, Esqueleto, EstadoVacio, useAvisos } from '../../componentes/index.js';
+import { Boton, CampoTexto, Esqueleto, EstadoVacio, Interruptor, Modal, useAvisos } from '../../componentes/index.js';
 import { invalidar } from '../../datos/api.js';
 import { CLAVE_INVESTIGACIONES, apiInvestigacion, claveInvestigacion, useInvestigacion } from '../../datos/investigacion.js';
 import { fechaRelativa } from '../../datos/formato.js';
@@ -586,6 +586,11 @@ export default function PantallaInforme({ params }) {
   const [pais, setPais] = useState('');
   const [competencia, setCompetencia] = useState('');
   const [lanzando, setLanzando] = useState(false);
+  // (E8) la competencia (TrendTrack) gasta créditos: opcional, apagada si ya hay una investigación vigente, y siempre con tu sí
+  const [conComp, setConComp] = useState(null); // null = el valor por defecto según lo que ya hay
+  const [confirmar, setConfirmar] = useState(null); // { actualizar } mientras se muestra el estimado
+  const [creditos, setCreditos] = useState(null);
+  const [dias, setDias] = useState('');
   const [resaltados, setResaltados] = useState(null);
   useEffect(() => {
     if (datos?.resaltados) setResaltados((r) => r ?? datos.resaltados);
@@ -637,10 +642,20 @@ export default function PantallaInforme({ params }) {
     setFlotante(null);
   };
 
-  const investigar = async ({ andromeda = false } = {}) => {
+  const vig = datos?.vigencia || null;
+  const hayVigente = Boolean(vig?.hay && vig?.vigente);
+  const quiereComp = conComp ?? !hayVigente;
+  useEffect(() => {
+    if (datos?.vigencia?.dias) setDias((d) => d || String(datos.vigencia.dias));
+  }, [datos]);
+
+  const lanzarYa = async ({ andromeda = false, actualizar = false, confirmoCreditos = false } = {}) => {
     setLanzando(true);
     try {
-      await (andromeda ? apiInvestigacion.agregarAndromeda(id) : apiInvestigacion.investigar(id, pais.trim(), competencia.trim()));
+      const r = await (andromeda
+        ? apiInvestigacion.agregarAndromeda(id)
+        : apiInvestigacion.investigar(id, pais.trim(), competencia.trim(), { actualizar, conCompetencia: quiereComp, confirmoCreditos }));
+      if (r?.mercado?.reutilizada) aviso({ tipo: 'ok', titulo: 'Usé tu investigación vigente', texto: `Tiene ${r.mercado.edadDias} día${r.mercado.edadDias === 1 ? '' : 's'} y vale ${r.mercado.dias}. Si quieres rehacerla, toca «Actualizar investigación».` });
       invalidar(claveInvestigacion(id));
       invalidar(CLAVE_INVESTIGACIONES);
       await recargar?.();
@@ -648,6 +663,29 @@ export default function PantallaInforme({ params }) {
       aviso({ tipo: 'error', titulo: andromeda ? 'No pude agregar los conceptos para Meta' : 'No pude empezar la investigación', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
       setLanzando(false);
+      setConfirmar(null);
+    }
+  };
+  // con la competencia encendida, primero se muestra el costo y se espera tu sí
+  const investigar = async ({ andromeda = false, actualizar = false } = {}) => {
+    if (andromeda || !quiereComp) return lanzarYa({ andromeda, actualizar });
+    try {
+      const c = await apiInvestigacion.costo(id, pais.trim(), false);
+      setCreditos(c.creditos);
+      if (c.competencia?.hay && c.competencia?.vigente && !actualizar) return lanzarYa({ actualizar }); // ya está hecha: no gasta
+    } catch {
+      setCreditos({ min: 450, max: 650, texto: 'Entre 450 y 650 créditos de TrendTrack.' });
+    }
+    setConfirmar({ actualizar });
+  };
+  const guardarDias = async () => {
+    const n = Number(dias);
+    if (!Number.isInteger(n) || n < 1 || n > 365 || n === vig?.dias) return;
+    try {
+      await apiInvestigacion.vigencia(id, n);
+      await recargar?.();
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude guardar los días', texto: e?.message || 'Vuelve a intentarlo.' });
     }
   };
 
@@ -694,12 +732,40 @@ export default function PantallaInforme({ params }) {
 
   const formulario = (
     <div className="inv-empezar__campos">
-      <CampoTexto etiqueta="País" opcional placeholder="Colombia" maxLength={60} value={pais} onChange={(e) => setPais(e.target.value)} disabled={lanzando} ayuda="Sin país, la investigación es general." />
-      <CampoTexto etiqueta="Competencia a investigar" opcional placeholder="Link de TrendTrack o dominio de la tienda" maxLength={400} value={competencia} onChange={(e) => setCompetencia(e.target.value)} disabled={lanzando} ayuda="Se investiga a la vez, en TrendTrack. Si la dejas vacía, la IA busca la tienda que más vende algo como tu producto." />
-      <Boton variante="primario" icono={inv ? RotateCcw : Telescope} onClick={() => investigar()} cargando={lanzando}>
-        {inv ? 'Volver a investigar' : tarea.estado === 'error' ? 'Reintentar' : 'Investigar este producto'}
+      <CampoTexto etiqueta="País" opcional placeholder="Colombia" maxLength={60} value={pais} onChange={(e) => setPais(e.target.value)} disabled={lanzando} ayuda="Sin país se entiende Colombia." />
+      <Interruptor
+        activado={quiereComp}
+        onCambio={setConComp}
+        deshabilitado={lanzando}
+        etiqueta="Investigar también la competencia en TrendTrack"
+        descripcion={hayVigente ? 'Apagado porque ya tienes una investigación vigente. Gasta créditos de TrendTrack y te pido tu sí antes.' : 'Gasta créditos de TrendTrack (te muestro cuántos y te pido tu sí antes).'}
+      />
+      {quiereComp ? <CampoTexto etiqueta="Competencia a investigar" opcional placeholder="Link de TrendTrack o dominio de la tienda" maxLength={400} value={competencia} onChange={(e) => setCompetencia(e.target.value)} disabled={lanzando} ayuda="Si la dejas vacía, la IA busca la tienda que más vende algo como tu producto." /> : null}
+      {inv ? <CampoTexto etiqueta="Sigue vigente (días)" type="number" min={1} max={365} value={dias} onChange={(e) => setDias(e.target.value)} onBlur={guardarDias} disabled={lanzando} ayuda="Una investigación más nueva que esto se reutiliza en vez de repetirse." /> : null}
+      <Boton variante="primario" icono={inv ? RotateCcw : Telescope} onClick={() => investigar({ actualizar: true })} cargando={lanzando}>
+        {inv ? 'Actualizar investigación' : tarea.estado === 'error' ? 'Reintentar' : 'Investigar este producto'}
       </Boton>
     </div>
+  );
+  const modalCreditos = (
+    <Modal
+      abierto={Boolean(confirmar)}
+      onCerrar={() => setConfirmar(null)}
+      titulo="¿Gastar créditos de TrendTrack?"
+      descripcion={`${creditos?.texto || 'Entre 450 y 650 créditos de TrendTrack.'} Tarda de 30 a 90 minutos. Sin tu sí no consulto TrendTrack.`}
+      icono={CircleAlert}
+      tamano="chico"
+      pie={
+        <>
+          <Boton variante="fantasma" onClick={() => setConfirmar(null)}>
+            Cancelar
+          </Boton>
+          <Boton variante="primario" cargando={lanzando} onClick={() => lanzarYa({ actualizar: confirmar?.actualizar, confirmoCreditos: true })}>
+            Sí, gastar los créditos
+          </Boton>
+        </>
+      }
+    />
   );
 
   if (!inv) {
@@ -716,6 +782,7 @@ export default function PantallaInforme({ params }) {
           <p className="t-2">Este producto todavía no tiene investigación de mercado. Se hace una sola vez, con su foto, y tarda de 10 a 30 minutos.</p>
         )}
         {formulario}
+        {modalCreditos}
       </div>
     );
   }
@@ -730,11 +797,15 @@ export default function PantallaInforme({ params }) {
               <h1 className="inv-cabeza__titulo">{producto.nombre}</h1>
               <details className="inv-otra">
                 <summary>
-                  <RotateCcw size={14} strokeWidth={2} aria-hidden="true" /> Volver a investigar
+                  <RotateCcw size={14} strokeWidth={2} aria-hidden="true" /> Actualizar investigación
                 </summary>
                 <div className="inv-otra__caja">
-                  <p className="t-chico t-2">Reemplaza esta investigación por una nueva (lo que resaltaste se conserva).</p>
+                  <p className="t-chico t-2">
+                    {vig?.hay ? `Esta investigación tiene ${vig.edadDias} día${vig.edadDias === 1 ? '' : 's'} y ${vig.vigente ? 'sigue vigente' : 'ya no está vigente'}. ` : ''}
+                    Actualizarla la reemplaza por una nueva (lo que resaltaste se conserva).
+                  </p>
                   {formulario}
+                  {modalCreditos}
                 </div>
               </details>
             </div>

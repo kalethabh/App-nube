@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { RAIZ, SKILLS, TEMP, PUERTO_DE_PRUEBA } from './rutas.js';
 import { ESTILOS } from './estilos.js';
+import { papelera } from './papelera-recuperable.js';
 
 // Solo la prueba optativa del embudo: biblioteca aislada, sin tocar ni sincronizar la del usuario.
 const bibliotecaAislada = process.env.ANUNCIOS_MODO_PRUEBA === '1' && process.env.ANUNCIOS_BIBLIOTECA_PRUEBA === '1';
@@ -419,11 +420,14 @@ export function editarAvatar(estilo, id, { nombre, descripciones } = {}) {
   return leerAvatar(carpeta, id);
 }
 
+/** Lo manda a la papelera (temp/_papelera): se puede devolver desde Biblioteca → Papelera. */
 export function borrarAvatar(estilo, id) {
   const carpeta = carpetaDeEstilo(estilo);
   if (!carpeta || !ID.test(String(id || ''))) throw Object.assign(new Error('Avatar inválido.'), { status: 400 });
-  fs.rmSync(path.join(DIR_AVATARES, carpeta, id), { recursive: true, force: true });
+  const a = leerAvatar(carpeta, id);
+  const enPapelera = papelera.enviar({ tipo: 'avatar', nombre: a?.nombre || id, detalle: carpeta, rutas: [path.join(DIR_AVATARES, carpeta, id)] });
   pedirSincronizacion();
+  return enPapelera;
 }
 
 // ---------------------------------------------------------------- audios
@@ -494,12 +498,17 @@ export function guardarAudio({ estilo, nombre, tipo = 'musica', ruta, notas, ori
   return listarAudios(carpeta).find((a) => a.id === id && a.estilo === carpeta);
 }
 
+/** Los archivos de un id en una carpeta de la biblioteca (<id>.mp3 + <id>.json, <id>.mp4 + .png + .json…). */
+const archivosDeId = (dir, id) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.startsWith(`${id}.`)).map((f) => path.join(dir, f)) : []);
+
 export function borrarAudio(estilo, id) {
   const carpeta = estilo === 'general' ? 'general' : carpetaDeEstilo(estilo);
   if (!carpeta || !ID.test(String(id || ''))) throw Object.assign(new Error('Audio inválido.'), { status: 400 });
   const dir = path.join(DIR_AUDIOS, carpeta);
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (f.startsWith(`${id}.`)) fs.rmSync(path.join(dir, f), { force: true });
+  const j = leerJSON(path.join(dir, `${id}.json`)) || {};
+  const enPapelera = papelera.enviar({ tipo: 'audio', nombre: j.nombre || id, detalle: carpeta, rutas: archivosDeId(dir, id) });
   pedirSincronizacion();
+  return enPapelera;
 }
 
 // ---------------------------------------------------------------- los personajes de los anuncios de referencia
@@ -734,12 +743,27 @@ export function listarClips() {
   return out.sort((a, b) => b.creado - a.creado);
 }
 
-/** Borra una imagen o un clip de la biblioteca (todos sus archivos con ese id). */
+/** Manda a la papelera una imagen o un clip de la biblioteca (todos sus archivos con ese id, el .mp4 incluido). */
 export function borrarDeCarpeta(clase, estilo, id) {
   if (!['imagenes', 'clips'].includes(clase) || !ID.test(String(estilo || '')) || !ID.test(String(id || ''))) throw Object.assign(new Error('Inválido.'), { status: 400 });
   const dir = path.join(DIR_BIBLIOTECA, clase, estilo);
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (f.startsWith(`${id}.`)) fs.rmSync(path.join(dir, f), { force: true });
+  const j = leerJSON(path.join(dir, `${id}.json`)) || {};
+  const enPapelera = papelera.enviar({ tipo: clase === 'clips' ? 'clip' : 'imagen', nombre: j.nombre || id, detalle: estilo, rutas: archivosDeId(dir, id) });
   pedirSincronizacion();
+  return enPapelera;
+}
+
+/** Los videos de los clips (no van al repositorio de la biblioteca: pesan mucho). Los respalda lib/guardado.js. */
+export function videosDeClips() {
+  const base = path.join(DIR_BIBLIOTECA, 'clips');
+  if (!fs.existsSync(base)) return [];
+  const out = [];
+  for (const estilo of fs.readdirSync(base).filter((e) => ID.test(e))) {
+    const dir = path.join(base, estilo);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const f of fs.readdirSync(dir)) if (/\.(mp4|mov|webm|m4v)$/i.test(f) && fs.statSync(path.join(dir, f)).isFile()) out.push({ abs: path.join(dir, f), rel: `biblioteca/clips/${estilo}/${f}` });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- aprendizajes y preferencias (para verlos y editarlos)

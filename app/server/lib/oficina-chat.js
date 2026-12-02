@@ -315,8 +315,8 @@ Puedes pedirle a la app estas acciones (la app las hace, le muestra el enlace y 
 - { "tipo": "crear-anuncio", "productoId": "<id>", "estilo": "<clave>", "cantidad": 1-${MAX_ANUNCIOS}, "duracion": "<lo que pidió, ej. 1:50>" | null, "respuestas": { "<campo>": "<valor>" }, "idea": "<el ángulo, lo que pidió y lo que sacaste de sus archivos>", "video": "<id de un VIDEO que adjuntó>" | null, "conservar_gancho": false } → un anuncio de video: tu equipo escribe el guion (gratis). Si ese producto todavía no tiene la «ficha lista para video», pídelo igual: la app arma la ficha primero (lee su página, sus fotos y lo que contó) y después escribe el guion sola; dile que primero arma la ficha y después el guion y tú le avisas el costo antes de producir. CON "video": la app CLONA ese video (lo analiza toma por toma, transcribe lo que se dice y el guionista replica su estructura, ritmo y gancho en el estilo pedido, con la duración pedida). En los estilos CANTADOS (musical, historias-musicales) también funciona: la app transcribe la LETRA del video y el guionista la copia palabra por palabra cambiando solo el producto (la opción 1 de la letra); la imagen de esos estilos es animada (crochet, plastilina o 3D), no video real: si el original es video real, díselo en una frase y sigue. Úsalo cuando adjunta un video y pide «uno igual», «replica la estructura», «como este»: NO le digas que lo suba en otro lado, hazlo tú. MUY IMPORTANTE: si pide REPLICARLO TAL CUAL, CLONARLO o «igual a este» y NO nombra un estilo de la lista, usa "estilo": "agregar": se hace con el MISMO look y la MISMA estructura de SU video (si en el video hablan personas en cámara, en el anuncio hablan ellas mismas con su voz, nunca voz en off; si es animado, animado igual; mismas tomas, acciones, ritmo, textos y gancho), no con uno de nuestros estilos. En «agregar» no hace falta preguntar nada más (el formato y la voz los saca la app del video). Solo si nombra un estilo («en Zack», «en Pixar»), usa ese estilo con el video. "conservar_gancho": true solo si pide dejar el gancho y el ángulo tal cual.
 Lo obligatorio de un estilo: si falta, propón la opción más común y pregúntala en UNA frase («¿fondo de estudio limpio o con la grilla azul?»). Si dice «decide tú», «como quieras» o algo así, elige tú y créalo.
 - { "tipo": "producir", "id": "<id de lo que estás siguiendo>" } → SOLO si eso ESPERA EL SÍ y el usuario acaba de decir que sí (dale, hazlo, de una, ok, sí, está bien, apruébalo, me gusta…) después de ver el costo. Es APROBAR: el guion queda aprobado, se lo pasas al equipo y arranca la producción (ahí se cobra). Si hay varias cosas esperando y no queda claro cuál aprueba, pregunta cuál. Si aprueba algo que todavía no le dijiste cuánto cuesta (un guion que no estás siguiendo), usa "seguir" con su slug: tú le dices el costo enseguida y espera su sí.
-- { "tipo": "imagenes", "productoId": "<id con foto>", "cantidad": 1-${MAX_IMAGENES}, "formato": "1:1" | "9:16" | "ambos", "referencia": "<id de una imagen que adjuntó>" | null, "pais": "<país>" | null, "publico": "<público>" | null, "idea": "<lo que pidió, con la oferta y el precio si los dijo>", "modo": "replicar" | "desde0" | "agente" | null, "variaciones": [ { "titular": "<el titular de esa variación>", "cambio": "<qué cambia en esa imagen: la modelo, el lugar, la pose, el ángulo del titular…>" } ] | null, "indicaciones": "<lo que pidió para todas>" | null } → anuncios de imagen. VARIACIONES EN EL CHAT (lo de siempre cuando te pasa SU anuncio ganador y te pide variaciones, con la cantidad y las indicaciones que diga): escribe tú misma "variaciones" (una por imagen, tantas como pidió) y la app las genera de una, sin pasos de estrategia, y le salen aquí en el chat con su semáforo 🟢/🔴. Cada titular JUEGA con el titular ganador sin perder su esencia (misma promesa, mismo deseo, mismo plazo si lo tiene; otras palabras u otro orden: si el ganador dice «Obtén unos glúteos, piernas y caderas con más volumen en 7 días», juega con eso), nunca algo genérico. Si hay antes y después, que se note de una (en el después, el cambio del cuerpo bien visible; dos momentos claramente distintos). Sigue lo que le gustó y evita lo que no (abajo, sus votos). Sin "variaciones", como antes: CON su imagen de referencia, por defecto «replicar»: su anuncio validado EXACTO (mismas zonas, letras, colores, oferta y ángulo) y solo cambian la modelo, el escenario, la pose y la redacción del titular. SIN referencia, por defecto «desde0»: anuncios nuevos con 6 zonas (gancho, visual, 2-3 beneficios, frasco con sello, oferta «TRATAMIENTO COMPLETO X3 $precio · Pagas al recibir», un CTA) en formatos distintos, desde la investigación (si no la tiene, primero investigar; pídele el precio si no lo sabes). "agente" solo si pide variaciones creativas más libres. La app le muestra el costo y espera su sí.
-- { "tipo": "investigar", "productoId": "<id>", "pais": "<país>" | null, "competencia": "<link de TrendTrack o tienda>" | null } → las DOS partes de la investigación a la vez: el mercado y la competencia en TrendTrack (sin costo de imágenes).
+- { "tipo": "imagenes", "productoId": "<id con foto>", "cantidad": 1-${MAX_IMAGENES}, "formato": "1:1" | "9:16" | "ambos", "referencia": "<id de una imagen que adjuntó>" | null, "pais": "<país>" | null, "publico": "<público>" | null, "idea": "<lo que pidió, con la oferta y el precio si los dijo>", "modo": "replicar" | "desde0" | "agente" | null, "intencion": "solo_titulos" | "variacion_fiel" | "explorar_ideas" | null, "variaciones": [ { "titular": "<el titular de esa variación>", "cambio": "<qué cambia en esa imagen: la modelo, el lugar, la pose, el ángulo del titular…>" } ] | null, "indicaciones": "<lo que pidió para todas>" | null } → anuncios de imagen. VARIACIONES EN EL CHAT (lo de siempre cuando te pasa SU anuncio ganador y te pide variaciones, con la cantidad y las indicaciones que diga): escribe tú misma "variaciones" (una por imagen, tantas como pidió) y la app las genera de una, sin pasos de estrategia, y le salen aquí en el chat con su semáforo 🟢/🔴. Cada titular JUEGA con el titular ganador sin perder su esencia (misma promesa, mismo deseo, mismo plazo si lo tiene; otras palabras u otro orden: si el ganador dice «Obtén unos glúteos, piernas y caderas con más volumen en 7 días», juega con eso), nunca algo genérico. Si hay antes y después, que se note de una (en el después, el cambio del cuerpo bien visible; dos momentos claramente distintos). Sigue lo que le gustó y evita lo que no (abajo, sus votos). INTENCIÓN (manda sobre el modo y el reparto A/B/C): si pide el MISMO anuncio con otros títulos («solo cambia el título», «mismo anuncio, otros títulos»), "intencion": "solo_titulos" y en "variaciones" solo los titulares (sin "cambio": producto, promesa, escena, oferta y composición quedan iguales); si pide que se parezcan mucho, "variacion_fiel"; si pide ideas o conceptos nuevos, "explorar_ideas". Sin "variaciones", como antes: CON su imagen de referencia, por defecto «replicar»: su anuncio validado EXACTO (mismas zonas, letras, colores, oferta y ángulo) y solo cambian la modelo, el escenario, la pose y la redacción del titular. SIN referencia, por defecto «desde0»: anuncios nuevos con 6 zonas (gancho, visual, 2-3 beneficios, frasco con sello, oferta «TRATAMIENTO COMPLETO X3 $precio · Pagas al recibir», un CTA) en formatos distintos, desde la investigación (si no la tiene, primero investigar; pídele el precio si no lo sabes). "agente" solo si pide variaciones creativas más libres. La app le muestra el costo y espera su sí.
+- { "tipo": "investigar", "productoId": "<id>", "pais": "<país>" | null } → la investigación de mercado (sin costo de imágenes; si ya hay una vigente de menos de 30 días la reutiliza). La competencia en TrendTrack gasta créditos y NO la lanzas tú: dile al usuario que la lance desde la pantalla de la investigación, donde ve cuántos créditos y la confirma.
 Si te pide ANALIZAR o revisar una investigación (qué ángulo usar, qué dice del cliente, ideas de anuncios…), lee con Read su archivo (abajo) y contesta con lo que dice de verdad, sin inventar; si el análisis es largo, va en "entrega".
 Las investigaciones que puedes leer (mercado + competencia en un solo archivo):
 ${(invs || []).map((x) => `${x.id} | ${x.nombre} | ${x.ruta}`).join('\n') || '(ninguna todavía)'}
@@ -387,17 +387,13 @@ export async function recuperarAprobaciones() {
   return hechos;
 }
 
-/** Las DOS partes de la investigación a la vez (el mercado y la competencia en TrendTrack), como la pantalla. */
-export async function investigarTodo(productoId, { pais = null, competencia = '' } = {}) {
+/** La investigación de mercado del producto (reutiliza la vigente). (E8) La competencia en TrendTrack gasta créditos: aquí
+ *  NUNCA corre; el usuario la lanza desde la pantalla de la investigación, con el estimado y su sí. */
+export async function investigarTodo(productoId, { pais = null } = {}) {
   const inv = await import('./investigacion.js');
-  const r = inv.investigar(productoId, { pais });
-  let comp = null;
-  try {
-    comp = (await import('./competencia.js')).investigar(productoId, { enlace: String(competencia || ''), pais: pais || '', buscar: true });
-  } catch (e) {
-    comp = { error: e.message };
-  }
-  return { ...r, competencia: comp };
+  const comp = await import('./competencia.js');
+  const { lanzar } = await import('./investigacion-lanzar.js');
+  return lanzar(productoId, { pais, conCompetencia: false }, { mercado: inv, competencia: comp });
 }
 
 /**
@@ -415,6 +411,9 @@ export async function loteDeImagenes(a, ctx, { refBytes = null } = {}) {
   // (2026-11-21d) VARIACIONES EN EL CHAT: ella misma escribe cada variación (titular y qué cambia) y la app las genera
   // de una (modo rápido, sin estrategia ni revisión): salen en el chat con su semáforo y quedan en Anuncios de imagen
   const chat = conRef && Array.isArray(a.variaciones) && a.variaciones.some((v) => v && String(v.titular || '').trim());
+  // (2026-12-02, AG-imagenes) el contrato de intención: el campo de la acción o lo que se lee en el pedido
+  const { resolverIntencion } = await import('./imagen-ads/intencion.js');
+  const intencion = resolverIntencion({ pedido: a.intencion, texto: [a.idea, a.indicaciones].filter(Boolean).join(' ') });
   if (!conRef && !p.investigacion) throw new Error(`${p.nombre} todavía no tiene investigación de mercado: hazla primero o pásame un anuncio de referencia.`);
   const variacionesChat = chat ? a.variaciones.filter((v) => v && String(v.titular || '').trim()).slice(0, MAX_IMAGENES).map((v) => ({ titular: limpio(v.titular, 140), cambio: limpio(v.cambio, 500) })) : null;
   const cantidad = chat ? variacionesChat.length : Math.max(1, Math.min(MAX_IMAGENES, Number(a.cantidad) || 5));
@@ -433,6 +432,7 @@ export async function loteDeImagenes(a, ctx, { refBytes = null } = {}) {
     fiel: conRef,
     usarInvestigacion: true,
     ...(conRef ? { referenciasPropias: [], conceptosReferencias: [limpio(a.idea, 300)], refs: [] } : {}),
+    ...(intencion ? { intencion } : {}),
   });
   const { R, carpetaDe, guardarJSON } = await import('./imagen-ads/disco.js');
   const carpeta = carpetaDe(r.lote);
@@ -563,8 +563,8 @@ async function ejecutar(acciones, ctx) {
         }
       } else if (a.tipo === 'investigar') {
         if (!ids.has(a.productoId)) throw new Error('No encuentro ese producto.');
-        await investigarTodo(a.productoId, { pais: a.pais ? limpio(a.pais, 60) : null, competencia: a.competencia ? limpio(a.competencia, 400) : '' });
-        hechas.push({ tipo: 'investigar', titulo: `Investigación de ${nombreDe(a.productoId)} (mercado y competencia)`, href: `#/investigacion/${a.productoId}`, ok: true });
+        await investigarTodo(a.productoId, { pais: a.pais ? limpio(a.pais, 60) : null });
+        hechas.push({ tipo: 'investigar', titulo: `Investigación de mercado de ${nombreDe(a.productoId)} (la competencia en TrendTrack gasta créditos: la lanzas tú desde la pantalla)`, href: `#/investigacion/${a.productoId}`, ok: true });
       } else if (a.tipo === 'recrear') {
         if (!ids.has(a.productoId)) throw new Error('No encuentro ese producto.');
         const { recrearAnuncio } = await import('./anuncios-nuevos.js');

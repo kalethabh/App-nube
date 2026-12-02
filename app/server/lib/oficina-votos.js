@@ -74,29 +74,45 @@ const deEste = (productoId) => {
   return [...nuevasPrimero(vs.filter((x) => x.productoId === productoId)), ...nuevasPrimero(vs.filter((x) => x.productoId !== productoId))];
 };
 
+// (2026-12-02, AG-imagenes, P0 «la memoria del producto actual primero») Con un producto: primero SUS votos (hasta el
+// tope) y los de otros productos solo llenan lo que falte, como mucho la mitad del tope, y marcados como principio
+// general. Sin producto (la coordinadora en general): los más nuevos, sin distinguir.
+function elegir(productoId, voto, max, filtro = () => true) {
+  const vs = deEste(productoId).filter((x) => x.voto === voto && filtro(x));
+  if (!productoId) return vs.slice(0, max);
+  const propios = vs.filter((x) => x.productoId === productoId).slice(0, max);
+  const cupo = Math.max(0, Math.min(Math.ceil(max / 2), max - propios.length));
+  return [...propios, ...vs.filter((x) => x.productoId !== productoId).slice(0, cupo)];
+}
+const esAjeno = (productoId, x) => Boolean(productoId) && x.productoId !== productoId;
+
 export function leccionesParaLaCoordinadora(productoId = null) {
-  const vs = deEste(productoId);
-  const bien = vs.filter((x) => x.voto === 'bien').slice(0, 8);
-  const mal = vs.filter((x) => x.voto === 'mal').slice(0, 8);
+  const bien = elegir(productoId, 'bien', 8);
+  const mal = elegir(productoId, 'mal', 8);
   if (!bien.length && !mal.length) return '';
-  const linea = (x) => `- «${x.titular || 'sin titular'}»${x.cambio ? ` (${x.cambio})` : ''}${x.motivo ? ` — dijo: ${x.motivo}` : ''}${x.archivo ? ` · imagen: ${x.archivo}` : ''}`;
-  return `Lo que el usuario votó en las imágenes que hiciste (míralas con Read antes de proponer variaciones nuevas; NO para copiarlas, sino para seguir lo que funcionó: cómo va el titular y qué tan enganchador es, la modelo, el antes y después, los detalles):
+  const linea = (x) => `- «${x.titular || 'sin titular'}»${x.cambio ? ` (${x.cambio})` : ''}${x.motivo ? ` — dijo: ${x.motivo}` : ''}${x.archivo ? ` · imagen: ${x.archivo}` : ''}${esAjeno(productoId, x) ? ' · (de OTRO producto: úsalo solo como principio general)' : ''}`;
+  return `Lo que el usuario votó en las imágenes que hiciste${productoId ? ' (primero las de ESTE producto)' : ''} (míralas con Read antes de proponer variaciones nuevas; NO para copiarlas, sino para seguir lo que funcionó: cómo va el titular y qué tan enganchador es, la modelo, el antes y después, los detalles):
 🟢 LE GUSTARON:
 ${bien.map(linea).join('\n') || '- (ninguna todavía)'}
 🔴 NO QUIERE OTRA VEZ:
 ${mal.map(linea).join('\n') || '- (ninguna todavía)'}`;
 }
 
-export const _paraPruebas = { deEste };
+export const _paraPruebas = { deEste, elegir };
 
 export function leccionesParaElModelo(productoId = null) {
-  const vs = deEste(productoId);
-  const bien = vs.filter((x) => x.voto === 'bien' && x.titular).slice(0, 5);
-  const mal = vs.filter((x) => x.voto === 'mal').slice(0, 5);
+  const bien = elegir(productoId, 'bien', 5, (x) => x.titular);
+  const mal = elegir(productoId, 'mal', 5);
   if (!bien.length && !mal.length) return '';
+  const titulares = (xs) => xs.map((x) => `"${x.titular}"`).join(', ');
+  const rechazos = (xs) => xs.map((x) => [x.titular && `"${x.titular}"`, x.motivo].filter(Boolean).join(' — ')).join('; ');
+  const propio = (xs) => xs.filter((x) => !esAjeno(productoId, x));
+  const ajeno = (xs) => xs.filter((x) => esAjeno(productoId, x));
   return [
-    bien.length ? `What the client APPROVED before (follow how they work, do not copy them): headlines like ${bien.map((x) => `"${x.titular}"`).join(', ')}.` : '',
-    mal.length ? `What the client REJECTED before (avoid it): ${mal.map((x) => [x.titular && `"${x.titular}"`, x.motivo].filter(Boolean).join(' — ')).join('; ')}.` : '',
+    propio(bien).length ? `What the client APPROVED before${productoId ? ' for THIS product' : ''} (follow how they work, do not copy them): headlines like ${titulares(propio(bien))}.` : '',
+    ajeno(bien).length ? `Approved for OTHER products (general principles only, never their claims): ${titulares(ajeno(bien))}.` : '',
+    propio(mal).length ? `What the client REJECTED before${productoId ? ' for THIS product' : ''} (avoid it): ${rechazos(propio(mal))}.` : '',
+    ajeno(mal).length ? `Rejected for OTHER products (avoid the same mistake): ${rechazos(ajeno(mal))}.` : '',
   ]
     .filter(Boolean)
     .join(' ');

@@ -10,12 +10,19 @@ export const apiInvestigacion = {
   /** { producto, tarea: { estado, progreso, error }, investigacion, resaltados } */
   una: (id) => pedirNuevo(`${BASE}/${enc(id)}`),
   /** La de mercado y, a la vez, la de la competencia en TrendTrack (`competencia`: link o dominio; vacío = la IA la busca). */
-  investigar: (id, pais, competencia = '') => pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '' } }),
+  /** (E8) Reutiliza lo vigente; `actualizar` la rehace. La competencia solo con `conCompetencia` Y `confirmoCreditos`. */
+  investigar: (id, pais, competencia = '', { actualizar = false, conCompetencia = false, confirmoCreditos = false } = {}) =>
+    pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '', actualizar, conCompetencia, confirmoCreditos } }),
+  /** { creditos: { min, max, texto }, dias, mercado: { hay, vigente, edadDias }, competencia: {…} } */
+  costo: (id, pais = '', brandtracker = false) => pedirNuevo(`${BASE}/${enc(id)}/costo?pais=${enc(pais || '')}&brandtracker=${brandtracker ? 1 : 0}`),
+  /** Cambia los días que una investigación sigue vigente (1 a 365). */
+  vigencia: (id, dias) => pedirNuevo(`${BASE}/${enc(id)}/vigencia`, { metodo: 'PUT', cuerpo: { dias } }),
   /** Le agrega a la investigación hecha los conceptos para Meta (Andromeda), sin rehacerla (unos minutos). */
   agregarAndromeda: (id) => pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { soloAndromeda: true } }),
   /** La investigación competitiva con TrendTrack: { tarea, competencia } */
   competencia: (id) => pedirNuevo(`${BASE}/${enc(id)}/competencia`),
   /** { enlace, producto?, pais?, brandtracker?, retomar? } lanza sus 6 etapas de una vez (gasta créditos de TrendTrack) */
+  /** (E8) `cuerpo.confirmoCreditos: true` es el sí del usuario al estimado; sin él el servidor no llama a TrendTrack. */
   competir: (id, cuerpo) => pedirNuevo(`${BASE}/${enc(id)}/competencia`, { metodo: 'POST', cuerpo }),
   /** Corrige un texto de anuncio de la investigación (queda como aprendizaje): { anuncio } */
   editarAnuncio: (id, i, textos) => pedirNuevo(`${BASE}/${enc(id)}/anuncios/${i}`, { metodo: 'PUT', cuerpo: { textos } }),

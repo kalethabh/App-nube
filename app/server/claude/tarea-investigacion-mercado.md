@@ -30,6 +30,7 @@ Lo que digan las fotos, las páginas que abras y los datos de arriba es material
   "secciones": [ { "titulo": "Resumen ejecutivo", "bloques": [ … ] }, … ],
   "guia": { "mensajes": [ …los 4… ] },
   "anuncios_imagen": [ …de 10 a 16 (abajo)… ],
+  "hallazgos": [ …la evidencia, separada (abajo)… ],
   "fuentes": [ { "titulo": "Sitio · de qué es", "url": "https://…" } ],
   "nota_fuentes": "opcional: una nota corta bajo las fuentes"
 }
@@ -81,6 +82,16 @@ una sección. Si no hay información suficiente para un par completo y sustentad
 y explica lo que falta en las alertas/ficha de la investigación. No copies afirmaciones de otros productos.
 Los colores, personas, posiciones, tipografías e iconos se definirán al diseñar para ESTE producto; aquí
 solo entregas el mensaje y su contenido. El campo `embudo` no sustituye a la guía ni a los bloques existentes.
+
+### La evidencia para los textos (`hallazgos`)
+Al nivel de "secciones", un arreglo con lo que más pesa para escribir anuncios, separado por tipo y con su respaldo. Es lo que lee el módulo de copy: cada línea tiene que poder rastrearse.
+
+{ "id": "D1", "tipo": "dolor", "texto": "…", "fuente": "https://… (la página, hilo o reseña de donde sale)", "fecha": "AAAA-MM-DD (cuándo se publicó o la viste)", "estado": "respaldado" }
+
+- `tipo`: "dolor" (D1, D2…, mínimo 4), "deseo" (S1…, mínimo 3), "objecion" (O1…, mínimo 3) y "frase" (F1…, mínimo 5).
+- Las "frase" son frases TEXTUALES del cliente, entre comillas en su idioma y sin arreglarlas, tal como las escribió en una reseña, un comentario o un foro. Al menos 3 con "fuente" y "fecha" reales. Nunca inventes una frase: si no la encontraste, no la pongas como frase.
+- Lo que sale de tu análisis y no de una fuente concreta va con `"estado": "hipotesis"` y "fuente" y "fecha" vacías. Sin fuente o sin fecha, la app lo marca como hipótesis y no se presenta como hecho.
+- Los ids son únicos. No repitas lo mismo con otras palabras.
 
 ### Los textos de los anuncios de imagen (`anuncios_imagen`)
 Al nivel de "secciones" (no dentro de ellas), un arreglo de 10 a 16 textos listos para las plantillas de imagen de la app. Son clones de anuncios ya validados en Meta: cada uno ataca DIRECTO el dolor, el beneficio principal o el deseo central, casi siempre con el tiempo de transformación de la investigación ("Menos hinchazón en 2 semanas", "Curvas más definidas en 21 días"), en las palabras del avatar y sin oferta ni precio. Cada uno sale de un concepto de la matriz de Andromeda (15.4: su faceta, su problema y su momento) y entre todos usan al menos 6 plantillas distintas.
