@@ -22,9 +22,13 @@ function caso(t, opciones = {}) {
   let t0 = Date.now();
   const l = crearLimpieza({ papelera: p, carpetaNube: () => nube, ahora: () => t0, ...opciones });
   const clip = (nombre, contenido, conCopia = true) => {
-    const origen = escribir(path.join(raiz, 'mis_archivos', 'biblioteca', 'clips', 'pixar', nombre), contenido);
+    // un clip real: su .mp4, su portada .png y su .json (solo el video va a la nube)
+    const dirClips = path.join(raiz, 'mis_archivos', 'biblioteca', 'clips', 'pixar');
+    const base = nombre.replace(/\.mp4$/, '');
+    const origen = escribir(path.join(dirClips, nombre), contenido);
+    const rutas = [origen, escribir(path.join(dirClips, `${base}.png`), 'portada'), escribir(path.join(dirClips, `${base}.json`), '{}')];
     if (conCopia) escribir(path.join(nube, 'biblioteca', 'clips', 'pixar', nombre), contenido);
-    return p.enviar({ tipo: 'clip', nombre, rutas: [origen] });
+    return p.enviar({ tipo: 'clip', nombre, rutas });
   };
   return { raiz, nube, p, l, clip, avanzar: (dias) => (t0 += dias * 86400000) };
 }
@@ -70,7 +74,7 @@ test('sin carpeta de nube nada tiene copia ni se vacía', async (t) => {
 });
 
 test('pasado del tope se propone lo más viejo con copia, y lo sin copia nunca', async (t) => {
-  const { l, clip, avanzar, p } = caso(t, { tope: 25 });
+  const { l, clip, avanzar, p } = caso(t, { tope: 35 });
   const sin = clip('sin.mp4', 'S'.repeat(20), false); // el más viejo, pero sin copia
   avanzar(1);
   const viejo = clip('viejo.mp4', 'V'.repeat(20));
@@ -86,7 +90,7 @@ test('pasado del tope se propone lo más viejo con copia, y lo sin copia nunca',
   const plan = await l.plan();
   assert.ok(plan.aVaciar.includes(viejo.id) && !plan.aVaciar.includes(sin.id));
   assert.equal(plan.elementos.find((e) => e.id === viejo.id).aVaciar, 'tope');
-  // 60 bytes, tope 25: se vacía el viejo (40 quedan) y el nuevo (20 quedan, que es la del sin copia); queda bajo el tope
+  // cada clip pesa 30 bytes (video, portada y json): 90 con tope 35; se vacían el viejo y el nuevo y queda el sin copia (30)
   assert.deepEqual([...plan.aVaciar].sort(), [viejo.id, nuevo.id].sort());
   assert.equal(plan.pasadoDelTope, false);
 });
@@ -108,4 +112,15 @@ test('antes de los 30 días vaciar no borra nada', async (t) => {
   const r = await l.vaciar([e.id]);
   assert.equal(r.vaciados, 0);
   assert.equal(p.listar().elementos.length, 1);
+});
+
+test('un avatar o una imagen sin ningún video nunca tiene copia, aunque pase el tiempo', async (t) => {
+  const { raiz, l, p, avanzar } = caso(t);
+  const av = path.join(raiz, 'mis_archivos', 'biblioteca', 'avatares', 'ugc', 'laura');
+  escribir(path.join(av, 'persona.png'), 'png');
+  const e = p.enviar({ tipo: 'avatar', nombre: 'Laura', rutas: [av] });
+  avanzar(90);
+  const plan = await l.plan();
+  assert.equal(plan.elementos.find((x) => x.id === e.id).copia, false);
+  assert.deepEqual(plan.aVaciar, []);
 });

@@ -100,7 +100,7 @@ export function Papelera({ alCambiar }) {
       )}
       {(datos.sinCopiaVencidos > 0 || datos.pasadoDelTope) && (
         <p className="bib-nota" role="alert">
-          {datos.sinCopiaVencidos > 0 && `${datos.sinCopiaVencidos} ${datos.sinCopiaVencidos === 1 ? 'cosa cumplió' : 'cosas cumplieron'} los ${datos.dias} días pero no ${datos.sinCopiaVencidos === 1 ? 'tiene' : 'tienen'} copia en la nube, así que no se ${datos.sinCopiaVencidos === 1 ? 'vacía' : 'vacían'} solas. `}
+          {datos.sinCopiaVencidos > 0 && `${datos.sinCopiaVencidos} ${datos.sinCopiaVencidos === 1 ? 'cosa cumplió' : 'cosas cumplieron'} los ${datos.dias} días pero no ${datos.sinCopiaVencidos === 1 ? 'tiene' : 'tienen'} copia en la nube, así que no se ${datos.sinCopiaVencidos === 1 ? 'vacía sola' : 'vacían solas'}. `}
           {datos.pasadoDelTope && `La papelera pasa del tope de ${tam(datos.tope)} y no hay más con copia para vaciar: revisa lo que no tiene copia y devuélvelo o bórralo tú.`}
           {!datos.nube && ' No hay una carpeta de nube elegida (Ajustes → Guardado).'}
         </p>

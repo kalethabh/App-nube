@@ -1,0 +1,1 @@
+- [Pruebas con la forma real de los datos](feedback_pruebas_con_forma_real.md) — fixtures simplificados ocultaron que clips reales (mp4+png+json) nunca tenían copia; tip Playwright
