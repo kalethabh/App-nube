@@ -81,6 +81,7 @@ try {
   const serieQuieta = dias.map((d) => ({ fecha: d, compras: 2, impresiones: 1000, clics: 20 }));
   const base = { gasto: 100, compras: 20, ingresos: 600, roas: 6, cpa: 5, ctr: 2, frecuencia: 1.4, serie: serieQuieta };
   check('Escalar: ROAS alto, ventas sostenidas, sin fatiga', decidir(base, obj).tipo === 'escalar');
+  check('Escalar = duplicar el conjunto y dejar el original quieto; nunca +20 % (regla del usuario)', /Duplica su conjunto/.test(decidir(base, obj).acciones.join(' ')) && !/20–30|súbele/.test(decidir(base, obj).acciones.join(' ')), decidir(base, obj).acciones);
   check('Variar: rinde pero la frecuencia pasa de 2,5', decidir({ ...base, frecuencia: 3 }, obj).tipo === 'variar');
   check('Variar: rinde pero el CTR cayó', decidir({ ...base, serie: dias.map((d, i) => ({ fecha: d, compras: 2, impresiones: 1000, clics: 40 - i * 7 })) }, obj).tipo === 'variar');
   check('Sostener: cerca del objetivo', decidir({ ...base, roas: 2.1, ingresos: 210 }, obj).tipo === 'sostener');
