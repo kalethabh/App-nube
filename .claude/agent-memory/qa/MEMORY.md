@@ -1,1 +1,3 @@
 - [Pruebas con la forma real de los datos](feedback_pruebas_con_forma_real.md) — fixtures simplificados y «eso va por GitHub» sin verificar ocultaron fallas de la papelera; tip Playwright
+- [Fallas del marco y permisos](fallas-marco-permisos.md) — probar empleados con secciones sueltas y paneles de la barra en 390-800 px
+- [Fallas de diseño y temas](fallas-diseno-temas.md) — pruebas que leen archivos borrados y texto fijo sobre --acento al cambiar temas
