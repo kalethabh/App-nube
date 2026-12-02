@@ -39,3 +39,24 @@ La app «Kads Studio» (los lanzadores conservan el nombre «Abrir Anuncios con 
 - **Paquete para compartir** (`npm run paquete`, `app/herramientas/paquete-compartir.mjs`): un zip limpio (`anuncios-con-ia-app.zip`, en el Escritorio) sin `.env`, `temp/`, `output/` ni `mis_archivos/`, con preferencias en blanco y la guía `EMPIEZA-AQUI.md`. Cada persona usa sus claves y su cuenta de Claude o ChatGPT; sin repositorio, todo queda en su computador.
 - **Instalar con un comando** (`npm run publicar`, `app/herramientas/publicar-version.mjs`): sube el paquete limpio como versión `v<VERSION>` al repositorio **público** `kalethabh/kads-studio` (solo instaladores y zips; el código de trabajo sigue en App-nube, privado) junto con `instalar/` (README, `instalar-mac.sh`, `instalar-windows.ps1` y su prueba en Mac y Windows). Cualquiera instala o actualiza con `curl -fsSL https://raw.githubusercontent.com/kalethabh/kads-studio/main/instalar-mac.sh | bash` (Mac: crea «Kads Studio» en ~/Applications) o `irm https://raw.githubusercontent.com/kalethabh/kads-studio/main/instalar-windows.ps1 | iex` (Windows: accesos en Escritorio y menú Inicio). Al actualizar no toca `temp/`, `output/`, `.env`, `mis_archivos/` ni los ajustes (las mismas reglas que `delAlumno` de `actualizar.js`). Después de cambiar VERSION, `npm run publicar`.
 - **En un servidor** (`DESPLEGAR.md`, `deploy/instalar.sh`): la app como servicio en Ubuntu, detrás de Caddy (HTTPS y contraseña), con `ANUNCIOS_DOMINIO` (`app/server/lib/servidor.js` acepta ese nombre de host y origen). Ahí «Actualizar» reinicia la app sola.
+
+## Equipo de desarrollo (agentes en `.claude/agents/dev/`)
+
+Solo para desarrollo en Claude Code; en MODO APP no aplica. Cuando el usuario pida un cambio, dile primero en una línea qué agente lo toma.
+
+| Si el pedido es sobre… | Agente |
+|---|---|
+| Algo que toca varias secciones, una función nueva o "¿dónde iría esto?" | `arquitecto` (planea, no edita) |
+| Cómo se ve y qué tan fácil es de usar: marca, colores, tipografía, componentes, menú, navegación, animaciones; rediseños de cualquier pantalla | `diseno` |
+| Nuevo anuncio, estilos, subestilos, guion, Cambiar producto, Sketch | `video-creativo` |
+| Generar, montar, exportar, Producción, Progreso, Entrega, Editor | `motor-produccion` |
+| Anuncios de imagen, Chat de imágenes, Inspiración | `imagenes` |
+| Investigación de mercado, TrendTrack, competencia | `investigacion` |
+| Landings, Embudo de WhatsApp, S.E.P, Shopify, Telegram | `ventas` |
+| Oficina virtual y los agentes que trabajan dentro de la app | `oficina` |
+| Productos, Biblioteca, Carpetas, Aprendizajes, guardado y nube | `datos-guardado` |
+| Arranque, Ajustes, Saldo, cuentas, Actualizar, instaladores, despliegue, extensión | `plataforma` |
+
+Flujo de cada cambio: `arquitecto` (si toca más de una sección) → agente dueño → `qa` → `contexto`. Un cambio se da por terminado cuando `qa` dice "listo". Para trabajo en paralelo de dos agentes sobre archivos distintos, pide que corran en worktrees separados.
+
+Contexto: lee `contexto/indice.md` y solo el `contexto/<seccion>.md` de lo que vas a tocar. `CONTEXTO-PROYECTO.md` es demasiado grande para leerlo entero: búscalo con Grep.
