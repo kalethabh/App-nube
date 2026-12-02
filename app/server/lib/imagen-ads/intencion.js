@@ -58,7 +58,7 @@ const RE_ESTILO_TITULAR = new RegExp(
   `\\b(?:rojo|roja|azul|verde|amarillo|amarilla|blanco|blanca|negro|negra|gris|dorado|dorada|morado|morada|rosado|rosada|rosa|naranja|beige|celeste|fucsia|violeta|lila|turquesa|plateado|plateada|marron|cafe|coral|negrita|cursiva|italica|subrayad[oa]|mayusculas?|minusculas?|grande|pequen[oa]|chic[oa]|grues[oa]|delgad[oa]|tamano|arriba|abajo|centrad[oa]|izquierda|derecha|sombra|borde|contorno|resaltad[oa]|agranda|achica|mueve|sube|baja)\\b` +
     `|${T}\\s+(?:a|en|mas|menos|sin|con)\\b(?!\\s+(?:la\\s+)?(?:v\\d|imagen\\s+v?\\d|pieza))` +
     `|\\bsin\\s+(?:mas|otro|el\\s+resto\\s+del?)\\s+texto`
-    + `|\\bdeja(?:r|me)?\\s+solo\\b|\\bquede\\s+solo\\b|\\bnada\\s+mas\\b|\\bsin\\s+(?:subtitulos?|beneficios|lo\\s+demas|el\\s+resto)\\b|\\bde\\s+(?:lugar|posicion|sitio)\\b`
+    + `|\\bdeja(?:r|me)?\\s+solo\\b|\\bquede\\s+solo\\b|\\bnada\\s+mas\\b|\\bsin\\s+(?:subtitulos?|beneficios|lo\\s+demas|el\\s+resto)\\b|\\bde\\s+(?:lugar|posicion|sitio|ubicacion)\\b|\\bal\\s+(?:centro|medio|lado)\\b|\\bque\\s+(?:no\\s+)?se\\s+(?:lea|vea)\\b`
 );
 // …y además tiene que pedir TEXTO NUEVO (3.ª revisión de qa: la lista de ediciones nunca cierra del todo, así que «solo
 // títulos» exige una señal positiva): títulos citados, otros/nuevos/distintos junto al título, una cantidad, «por …» o
