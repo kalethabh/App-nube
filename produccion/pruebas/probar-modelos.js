@@ -44,6 +44,7 @@ import {
   MODELOS_POR_PIEZA,
   modeloDePieza,
   modeloParaClip,
+  conModeloPedido,
   modeloPedido,
   nombreModelo,
   normalizarEleccion,
@@ -86,7 +87,13 @@ function bloque(titulo, fn) {
 seccion('1. Sin modelos.json, todo como antes');
 
 /** La cascada que usaba el motor antes de la eleccion (generar-videos.js en HEAD 0685d86). */
+// La de siempre, con el modelo propio de la toma o el B-roll primero si el
+// manifiesto lo pide ("modelo_video", estilo Agregar; ver la seccion 8 bis).
 function cascadaDeHoy(m, t) {
+  return conModeloPedido(cascadaDeSiempre(m, t), modeloPedido(m, t));
+}
+
+function cascadaDeSiempre(m, t) {
   if (m.continuidad != null) return [OMNI, KLING];
   const hablado = ['podcast', 'entrevista'].includes(m.estilo);
   if (t.tipo === 'R' || t.clase === 'gancho') return [OMNI]; // generarBloqueR con MODELO_VIDEO_UGC
