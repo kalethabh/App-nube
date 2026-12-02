@@ -276,6 +276,7 @@ const HERRAMIENTAS = [
         pais: { type: 'string' },
         publico: { type: 'string' },
         idea: { type: 'string' },
+        intencion: { type: 'string', enum: ['solo_titulos', 'variacion_fiel', 'explorar_ideas'], description: 'solo_titulos: el mismo anuncio de referencia con otros títulos (nada más cambia); variacion_fiel: muy parecidas; explorar_ideas: conceptos nuevos (por defecto)' },
       },
       required: ['productoId'],
     },
@@ -292,7 +293,8 @@ const HERRAMIENTAS = [
         refBytes = buf;
       }
       const { loteDeImagenes } = await import('./oficina-chat.js');
-      const r = await loteDeImagenes({ productoId: a.productoId, cantidad: a.cantidad, formato: a.formato, pais: a.pais, publico: a.publico, idea: a.idea }, null, { refBytes });
+      // (2026-12-02) con el agente de variaciones, como dice la herramienta; «solo títulos» o «variación fiel» mandan sobre su reparto A/B/C
+      const r = await loteDeImagenes({ productoId: a.productoId, cantidad: a.cantidad, formato: a.formato, pais: a.pais, publico: a.publico, idea: a.idea, modo: 'agente', ...(a.intencion ? { intencion: a.intencion } : {}) }, null, { refBytes });
       if (r.costo === null) throw new Error('No pude calcular el costo de las imágenes. Intenta otra vez en un rato.');
       return `Preparado el lote ${r.lote}: ${r.cantidad} imágenes de ${r.producto.nombre}${r.conRef ? ' (variaciones de la referencia)' : ' (desde la investigación de mercado)'}. COSTO: ${dinero(r.costo)}. Muéstraselo al usuario y, SOLO si dice que sí, llama a generar_imagenes con lote = ${r.lote} y costo_confirmado = ${r.costo} (en dólares).`;
     },

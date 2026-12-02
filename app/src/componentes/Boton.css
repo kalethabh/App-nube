@@ -1,8 +1,10 @@
+/* Botones · marca «Corte»: esquinas casi rectas, lima plano para la acción principal y nada que brille de más.
+   Alto normal = 44 px (lo mínimo que se toca); el chico mide 36 y agranda su zona de toque con ::before. */
 .boton {
-  --alto: 40px;
+  --alto: var(--tactil);
   --px: 16px;
   --hueco-boton: 8px;
-  --radio: var(--r-m);
+  --radio: var(--r-2);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -12,6 +14,7 @@
   padding: 0 var(--px);
   border-radius: var(--radio);
   border: 1px solid transparent;
+  font-family: var(--fuente-ui);
   font-size: var(--t-ui);
   font-weight: var(--peso-semi);
   line-height: 1;
@@ -21,15 +24,15 @@
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background var(--dur-rapido) var(--curva-suave),
+    background-color var(--dur-rapido) var(--curva-suave),
     border-color var(--dur-rapido) var(--curva-suave),
     color var(--dur-rapido) var(--curva-suave),
-    box-shadow var(--dur-medio) var(--curva-suave),
-    transform var(--dur-rapido) var(--curva-suave),
+    box-shadow var(--dur-rapido) var(--curva-suave),
+    transform var(--dur-instante) var(--curva-suave),
     opacity var(--dur-rapido);
 }
 .boton:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px);
 }
 .boton:focus-visible {
   outline: none;
@@ -56,17 +59,20 @@
 
 /* tamaños */
 .boton--chico {
-  --alto: 32px;
+  --alto: 36px;
   --px: 12px;
   --hueco-boton: 6px;
-  --radio: var(--r-s);
   font-size: var(--t-chico);
+}
+.boton--chico::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--alto) - var(--tactil)) / 2) 0;
 }
 .boton--grande {
   --alto: 48px;
   --px: 22px;
   --hueco-boton: 10px;
-  --radio: var(--r-l);
   font-size: var(--t-cuerpo);
 }
 .boton--bloque {
@@ -76,36 +82,41 @@
   width: var(--alto);
   padding: 0;
 }
+.boton--chico.boton--solo-icono::before {
+  inset: calc((var(--alto) - var(--tactil)) / 2);
+}
 
-/* primario: azul Toma, con su degradado */
+/* primario: lima plano con texto negro. Al pasar el mouse, una franja de luz lo cruza (el «barrido lima»). */
 .boton--primario {
+  overflow: hidden;
   background: var(--acento-boton);
   color: var(--texto-sobre-acento);
-  text-shadow: 0 1px 1px rgba(8, 18, 70, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    var(--brillo-acento);
+}
+.boton--primario::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 .boton--primario:hover:not(:disabled) {
   background: var(--acento-boton-hover);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    var(--brillo-acento-fuerte);
+}
+.boton--primario:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform var(--dur-lento) var(--curva-salida);
 }
 .boton--primario:focus-visible {
-  box-shadow: var(--anillo-foco), var(--brillo-acento);
+  box-shadow: var(--anillo-foco);
 }
 
-/* secundario: superficie con filo de luz */
+/* secundario: superficie con borde fino */
 .boton--secundario {
   background: var(--superficie-3);
   border-color: var(--borde-2);
   color: var(--texto-1);
-  box-shadow: var(--resalte-superior), var(--sombra-1);
 }
 .boton--secundario:hover:not(:disabled) {
   background: var(--superficie-4);
@@ -129,41 +140,34 @@
   color: var(--error);
 }
 .boton--peligro:hover:not(:disabled) {
-  background: rgba(255, 93, 93, 0.2);
-  border-color: rgba(255, 93, 93, 0.6);
+  background: var(--error-suave);
+  border-color: var(--error);
   color: var(--error);
 }
 
-/* marca: el degradado de la app, para el gran "Producir N anuncios" (uno por pantalla como mucho).
-   Un poco más hondo que --marca-degradado para que el texto blanco se lea en todo el botón. */
+/* marca: el gran «Producir N anuncios» (uno por pantalla como mucho). El degradado lima y un barrido más ancho. */
 .boton--marca {
+  overflow: hidden;
   background: var(--marca-degradado);
   color: var(--texto-sobre-acento);
   font-weight: var(--peso-fuerte);
-  text-shadow: 0 1px 2px rgba(8, 18, 70, 0.4);
-  overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 12px 34px -10px rgba(var(--marca-2-rgb), 0.8);
+  box-shadow: var(--brillo-acento);
 }
 .boton--marca::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  transform: translateX(-110%);
-  transition: transform 0.75s var(--curva-salida);
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+  transform: translateX(-120%);
+  pointer-events: none;
 }
 .boton--marca:hover:not(:disabled)::after {
-  transform: translateX(110%);
+  transform: translateX(120%);
+  transition: transform var(--dur-lento) var(--curva-salida);
 }
 .boton--marca:hover:not(:disabled) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 16px 44px -10px rgba(var(--marca-2-rgb), 0.95);
+  box-shadow: var(--brillo-acento-fuerte);
 }
 
 .boton--cargando {

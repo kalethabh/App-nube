@@ -12,6 +12,7 @@
 .insignia--error, .punto--error, .chip--error,
 .insignia--necesita, .punto--necesita { --c: var(--error); --c-suave: var(--error-suave); --c-borde: var(--error-borde); }
 .insignia--acento, .punto--acento, .chip--acento { --c: var(--acento); --c-suave: var(--acento-suave); --c-borde: var(--acento-borde); }
+.punto--vivo { --c: var(--vivo); --c-suave: var(--acento-suave); --c-borde: var(--acento-borde); }
 .insignia--neutro { --c: var(--texto-2); }
 
 /* ---------------------------------------------------------------- insignia */
@@ -61,17 +62,42 @@
 
 /* ---------------------------------------------------------------- punto */
 .punto {
+  position: relative;
   display: inline-block;
   width: 8px;
   height: 8px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--r-circulo); /* los puntos de estado siguen redondos */
   background: var(--c);
   color: var(--c);
   box-shadow: 0 0 0 3px var(--c-suave);
 }
+/* «En vivo» (tomado de la dirección C): dos ondas que se abren y se desvanecen mientras algo se produce.
+   Es un indicador de trabajo en curso: se repite en bucle (la única excepción a los 150–400 ms). */
 .punto--latido {
-  animation: latido 1.8s var(--curva-suave) infinite;
+  box-shadow: none;
+}
+.punto--latido::before,
+.punto--latido::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--c);
+  animation: onda-vivo 1.8s var(--curva-salida) infinite;
+  pointer-events: none;
+}
+.punto--latido::after {
+  animation-delay: 0.9s;
+}
+@keyframes onda-vivo {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .punto--latido::before,
+  .punto--latido::after { animation: none; opacity: 0; }
+  .punto--latido { box-shadow: 0 0 0 3px var(--c-suave); }
 }
 
 /* ---------------------------------------------------------------- chip */
@@ -124,7 +150,6 @@
   color: var(--texto-1);
   background: var(--acento-suave);
   border-color: var(--acento-borde);
-  box-shadow: 0 0 16px -6px var(--acento);
 }
 .chip--activo svg {
   color: var(--acento);
@@ -141,5 +166,5 @@
   font-weight: var(--peso-semi);
   font-variant-numeric: tabular-nums;
   color: var(--texto-2);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--tinte-rgb), 0.07);
 }

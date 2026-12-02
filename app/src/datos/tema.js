@@ -1,7 +1,8 @@
-// El tema de la app: 'juego' (el de siempre desde 2026-11-23: neón de atardecer, como un videojuego), 'oscuro', 'claro'
-// o 'auto' (claro u oscuro según el computador). Se guarda en este navegador y se aplica en
-// <html data-tema="claro|oscuro"> (los colores salen de estilos/tokens.css). index.html lo aplica antes de pintar
-// para que no parpadee. El editor de video pide quedarse oscuro (forzarOscuro) mientras está abierto.
+// El tema de la app: 'oscuro' (el predeterminado), 'claro' o 'auto' (claro u oscuro según el computador).
+// Se guarda en este navegador y se aplica en <html data-tema="oscuro|claro"> (los colores salen de
+// estilos/tokens.css). index.html lo aplica antes de pintar para que no parpadee. El editor de video pide
+// quedarse oscuro (forzarOscuro) mientras está abierto.
+// (2026-12-02) Se retiró el tema «juego» (Ciudad creativa): quien lo tenía guardado pasa a 'oscuro' sin error.
 import { useSyncExternalStore } from 'react';
 
 const CLAVE = 'kads:tema';
@@ -9,14 +10,14 @@ const consultaClaro = typeof window !== 'undefined' && window.matchMedia ? windo
 const oyentes = new Set();
 let forzado = 0;
 
-const VALIDOS = new Set(['juego', 'claro', 'oscuro', 'auto']);
-// (2026-11-23) el tema «Juego» llega una vez a quien tenía el oscuro de siempre; después manda lo que elija
-const MIGRADO = 'kads:tema-juego';
+const VALIDOS = new Set(['claro', 'oscuro', 'auto']);
+
+// Lo guardado que ya no existe (el «juego» o cualquier valor raro) se cambia una vez por el oscuro.
 function migrar() {
   try {
-    if (window.localStorage.getItem(MIGRADO)) return;
-    window.localStorage.setItem(MIGRADO, '1');
-    if (window.localStorage.getItem(CLAVE) === 'oscuro') window.localStorage.setItem(CLAVE, 'juego');
+    const v = window.localStorage.getItem(CLAVE);
+    if (v !== null && !VALIDOS.has(v)) window.localStorage.setItem(CLAVE, 'oscuro');
+    window.localStorage.removeItem('kads:tema-juego');
   } catch {
     /* sin almacenamiento */
   }
@@ -26,25 +27,24 @@ if (typeof window !== 'undefined') migrar();
 export function temaElegido() {
   try {
     const v = window.localStorage.getItem(CLAVE);
-    return VALIDOS.has(v) ? v : 'juego';
+    return VALIDOS.has(v) ? v : 'oscuro';
   } catch {
-    return 'juego';
+    return 'oscuro';
   }
 }
 
-/** El que se ve ahora: 'juego', 'claro' u 'oscuro'. */
+/** El que se ve ahora: 'claro' u 'oscuro'. */
 export function temaActual() {
   const e = temaElegido();
-  return e === 'auto' ? (consultaClaro?.matches ? 'claro' : 'juego') : e;
+  return e === 'auto' ? (consultaClaro?.matches ? 'claro' : 'oscuro') : e;
 }
 
 function aplicar() {
-  const actual = temaActual();
-  const t = forzado > 0 && actual !== 'juego' ? 'oscuro' : actual;
+  const t = forzado > 0 ? 'oscuro' : temaActual();
   const html = document.documentElement;
   if (html.dataset.tema !== t) html.dataset.tema = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'claro' ? '#f5eff8' : t === 'juego' ? '#0b0616' : '#050505');
+  if (meta) meta.setAttribute('content', t === 'claro' ? '#fafaf7' : '#0a0a0b');
   const esquema = document.querySelector('meta[name="color-scheme"]');
   if (esquema) esquema.setAttribute('content', t === 'claro' ? 'light' : 'dark');
   oyentes.forEach((f) => f());
@@ -52,7 +52,7 @@ function aplicar() {
 
 export function elegirTema(t) {
   try {
-    window.localStorage.setItem(CLAVE, t);
+    window.localStorage.setItem(CLAVE, VALIDOS.has(t) ? t : 'oscuro');
   } catch {
     /* sin almacenamiento: solo en esta visita */
   }
@@ -75,9 +75,9 @@ function suscribir(f) {
   oyentes.add(f);
   return () => oyentes.delete(f);
 }
-/** { elegido: 'juego'|'claro'|'oscuro'|'auto', actual: 'juego'|'claro'|'oscuro' } y se actualiza solo. */
+/** { elegido: 'claro'|'oscuro'|'auto', actual: 'claro'|'oscuro' } y se actualiza solo. */
 export function useTema() {
-  const elegido = useSyncExternalStore(suscribir, temaElegido, () => 'juego');
-  const actual = useSyncExternalStore(suscribir, temaActual, () => 'juego');
+  const elegido = useSyncExternalStore(suscribir, temaElegido, () => 'oscuro');
+  const actual = useSyncExternalStore(suscribir, temaActual, () => 'oscuro');
   return { elegido, actual };
 }

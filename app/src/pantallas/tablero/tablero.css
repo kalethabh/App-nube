@@ -506,7 +506,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 9 / 16;
-  border-radius: 5px;
+  border-radius: var(--r-2);
   overflow: hidden;
   background: var(--superficie-3);
   box-shadow: inset 0 0 0 1px var(--borde-1);
@@ -604,7 +604,7 @@
   width: 40px;
   aspect-ratio: 9 / 16;
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--r-2);
   overflow: hidden;
   background: var(--superficie-3);
   box-shadow: 0 0 0 1px var(--borde-1);
@@ -876,12 +876,12 @@
 
 /* (2026-11-20i) Tu equipo trabajando ahora (EquipoTrabajando.jsx) */
 .tb-eq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--e-3, 12px); }
-.tb-eq__item { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px 16px; border-radius: 14px; border: 1px solid var(--borde-1); background: var(--superficie-1); color: var(--texto-1); text-decoration: none; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
+.tb-eq__item { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px 16px; border-radius: var(--r-4); border: 1px solid var(--borde-1); background: var(--superficie-1); color: var(--texto-1); text-decoration: none; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
 .tb-eq__item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--color); }
 .tb-eq__item:hover { border-color: color-mix(in srgb, var(--color) 55%, var(--borde-2)); transform: translateY(-1px); }
 .tb-eq__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tb-eq__dep { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--color) 70%, var(--texto-2)); }
-.tb-eq__estado { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--color) 16%, transparent); color: var(--texto-1); }
+.tb-eq__estado { padding: 2px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--color) 16%, transparent); color: var(--texto-1); }
 .tb-eq__estado--activo::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--color); vertical-align: 1px; animation: tb-eq-late 1.4s ease-in-out infinite; }
 .tb-eq__estado--error, .tb-eq__estado--te-necesita { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
 .tb-eq__estado--pausado { background: rgba(245, 158, 11, 0.15); color: #d97706; }
@@ -890,7 +890,7 @@
 .tb-eq__ahora span { margin-right: 4px; }
 .tb-eq__cadena { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 .tb-eq__cadena small { margin-left: 4px; font-size: 11px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
-.tb-eq__paso { flex: 1; height: 5px; border-radius: 999px; background: var(--superficie-3); }
+.tb-eq__paso { flex: 1; height: 5px; border-radius: var(--r-pill); background: var(--superficie-3); }
 .tb-eq__paso--hecho { background: var(--color); }
 .tb-eq__paso--trabajando, .tb-eq__paso--revisando, .tb-eq__paso--corrigiendo { background: linear-gradient(90deg, var(--color), color-mix(in srgb, var(--color) 30%, transparent), var(--color)); background-size: 200% 100%; animation: tb-eq-corre 1.6s linear infinite; }
 .tb-eq__paso--corrigiendo { --color: #fb923c; }

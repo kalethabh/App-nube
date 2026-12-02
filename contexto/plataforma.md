@@ -7,6 +7,38 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Entorno de la nube para las pruebas (rama `ag/plataforma/entorno-nube`)
+
+**Qué quedó:** `app/inicio/preparar-nube.sh` deja un contenedor de Claude Code en la nube (Linux) listo para correr las
+pruebas en modo prueba, y `PRUEBAS-EN-LA-NUBE.md` lo explica (incluida la línea para el «Setup script» del entorno).
+Cada paso se salta si ya está; `--rapido` omite el modelo de recorte y el sketch; `--revisar` solo informa.
+1. Node.js 24 (la versión de `AIA_NODE_VERSION` de `programas-mac.sh`, huella sha256 de nodejs.org) en `/opt/kads-node24`,
+   primero en el PATH vía `~/.bashrc`/`~/.profile`. Sin Node 24 la guardia de red del modo prueba (`NODE_USE_ENV_PROXY`) no
+   corta y la parte del anuncio de la prueba de humo falla.
+2. Python: `rembg onnxruntime pillow numpy` (los de `AIA_PAQUETES_PYTHON`), el modelo `birefnet-general-lite` en
+   `~/.rembg/models` y `.venv-sketch` (`produccion/sketch-entorno.js --instalar`).
+3. `node app/inicio/preparar-app.mjs` (npm ci en `remotion/` y `app/`, build). Corre con Node 24, así la huella de
+   `node_modules` queda con node24.
+4. Navegador de Remotion: `remotion.media` no resuelve en la nube (ENOTFOUND). Se llama a `downloadBrowser` de
+   `@remotion/renderer` con `version: TESTED_VERSION`, que baja la MISMA versión (149.0.7790.0) del CDN de Google
+   (chrome-for-testing) y escribe el `VERSION` que espera Remotion. Respaldo: enlaza el headless shell de Playwright de
+   `/opt/pw-browsers` (158, otra versión: queda como aviso). `KADS_NUBE_SIN_CDN=1` fuerza el respaldo para probarlo.
+5. Fotos simuladas: todas las imágenes `mis_archivos/…` que nombran los JSON de `.claude/skills` y no existen (hoy las 55
+   de `mis_archivos/biblioteca/referencias/mayaverra/`), como cuadros de color con su nombre y un `LEEME-SIMULADAS.txt`.
+   Solo en la nube (`CLAUDE_CODE_REMOTE=true` o `/root/.ccr`; `KADS_PREPARAR_NUBE=1` lo fuerza) y si
+   `mis_archivos/biblioteca/.git` no existe. Esa carpeta está en `.gitignore`.
+Playwright no necesitó nada: `playwright-core` 1.63 usa chromium 1243, el mismo de `/opt/pw-browsers`.
+
+**Pruebas (contenedor de la nube, Node 24.22.1):** script desde cero 47 s con todo → 8 listos, 0 fallas; segunda corrida
+16 s; `--revisar` 8/0; respaldo de Playwright con `KADS_NUBE_SIN_CDN=1` → aviso y `remotion compositions` lista
+`Anuncio`/`AnuncioEditado` con ese navegador. `HUMO_FORZAR=1 prueba-humo.mjs` 248/250 con y sin las fotos simuladas: las 2
+que fallan son de Anuncios de imagen (la revisión simulada deja todo «listo» y «Copiar prompt» no trae «EXACT VISIBLE
+TEXT»), iguales sin las fotos, así que no son del entorno (para `imagenes`/`copy`; posible efecto del #275).
+**Límites:** solo Linux de la nube; no cambia nada en la Mac ni en Windows. El entorno del proyecto AG no tiene «Setup
+script» propio (usa el predeterminado): hasta que el usuario lo agregue, cada hilo corre el script a mano.
+**Pendiente:** que el usuario pegue la línea de `PRUEBAS-EN-LA-NUBE.md` en el Setup script; que `contexto` mencione el
+script en `AGENTS.md`/`indice.md`.
+
 ## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
 
 Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.

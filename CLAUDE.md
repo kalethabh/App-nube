@@ -61,4 +61,6 @@ Solo para desarrollo en Claude Code; en MODO APP no aplica. Cuando el usuario pi
 
 Flujo de cada cambio: `arquitecto` (si toca más de una sección) → agente dueño → `qa` → `contexto`. Un cambio se da por terminado cuando `qa` dice "listo". Para trabajo en paralelo de dos agentes sobre archivos distintos, pide que corran en worktrees separados.
 
+**Dos cuentas en paralelo:** el usuario trabaja con dos cuentas de Claude a la vez. Antes de empezar cualquier encargo, sigue `contexto/trabajo-en-paralelo.md`: qué agentes son de cada cuenta, `node app/herramientas/quien-trabaja.mjs --chequear <lo que vas a tocar>` y el commit `[RESERVA]` al crear tu rama.
+
 Contexto: lee `contexto/indice.md` y solo el `contexto/<seccion>.md` de lo que vas a tocar. `CONTEXTO-PROYECTO.md` es demasiado grande para leerlo entero: búscalo con Grep.
