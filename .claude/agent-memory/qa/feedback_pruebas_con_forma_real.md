@@ -11,4 +11,6 @@ Comprueba que los datos de las pruebas tengan la misma forma que lo que la app p
 
 **How to apply:** cuando una función decide algo según los archivos (copia, tamaño, tipo), arma el caso con los archivos que deja el código que los crea, no con los del archivo de prueba.
 
+Segunda vuelta del mismo PR: el arreglo exigía copia solo a videos y audios porque «las imágenes van por GitHub». Eso vale para los clips de la biblioteca, pero no para `temp/_carpetas/*/imagenes/`, que están en .gitignore y no se copian a la nube. Una carpeta entera con un video copiado se vaciaba y sus fotos se perdían. Cuando un cambio dice «eso ya está en X», compruébalo con `git check-ignore -v` y con el código de guardado, para cada tipo de elemento.
+
 Tip de Playwright en modo prueba: aparece una bienvenida («Conecta tu IA») que tapa la pantalla. Ciérrala con «Ahora no» antes de hacer clic. Playwright está en /opt/node-tools/node_modules/playwright.

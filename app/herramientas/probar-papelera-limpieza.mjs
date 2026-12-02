@@ -124,3 +124,30 @@ test('un avatar o una imagen sin ningún video nunca tiene copia, aunque pase el
   assert.equal(plan.elementos.find((x) => x.id === e.id).copia, false);
   assert.deepEqual(plan.aVaciar, []);
 });
+
+test('una carpeta con una foto que solo existe aquí no tiene copia, aunque su video sí', async (t) => {
+  const { raiz, nube, l, p, avanzar } = caso(t);
+  const c = path.join(raiz, 'temp', '_carpetas', 'mi-carpeta');
+  escribir(path.join(c, 'carpeta.json'), '{}');
+  escribir(path.join(c, 'imagenes', 'foto-unica.png'), 'foto');
+  escribir(path.join(c, 'videos', 'v.mp4'), 'video');
+  escribir(path.join(nube, 'carpetas', 'mi-carpeta', 'videos', 'v.mp4'), 'video');
+  const e = p.enviar({ tipo: 'carpeta', nombre: 'mi-carpeta', rutas: [c] });
+  avanzar(40);
+  const plan = await l.plan();
+  assert.equal(plan.elementos.find((x) => x.id === e.id).copia, false);
+  assert.deepEqual(plan.aVaciar, []);
+  assert.equal((await l.vaciar([e.id])).vaciados, 0);
+  assert.equal(p.listar().elementos.length, 1);
+});
+
+test('una carpeta solo con videos copiados sí tiene copia', async (t) => {
+  const { raiz, nube, l, p, avanzar } = caso(t);
+  const c = path.join(raiz, 'temp', '_carpetas', 'solo-videos');
+  escribir(path.join(c, 'carpeta.json'), '{}');
+  escribir(path.join(c, 'videos', 'v.mp4'), 'video');
+  escribir(path.join(nube, 'carpetas', 'solo-videos', 'videos', 'v.mp4'), 'video');
+  const e = p.enviar({ tipo: 'carpeta', nombre: 'solo-videos', rutas: [c] });
+  avanzar(40);
+  assert.deepEqual((await l.plan()).aVaciar, [e.id]);
+});

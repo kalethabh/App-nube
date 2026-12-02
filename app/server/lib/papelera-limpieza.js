@@ -3,10 +3,10 @@
 // ya tiene copia verificada en la carpeta de la nube. Lo que no tiene copia nunca se vacía solo: la pantalla avisa.
 // Nada se borra sin que el usuario lo vea y lo confirme en la pantalla de la papelera (POST /api/papelera/vaciar).
 //
-// «Tiene copia» = el elemento tiene al menos un video o audio y cada uno existe en la carpeta de la nube, en el
+// «Tiene copia» = el elemento tiene al menos un archivo que no viaja por GitHub y todos ellos existen en la carpeta de la nube, en el
 // mismo lugar donde el guardado lo copia (guardado.js: videosDeClips / videosDeCarpetas), con el mismo tamaño y sha256.
-// Las imágenes y los .json de un clip o de una carpeta viajan por GitHub y no se exigen. Un avatar, una música o una
-// imagen sin ningún video no tienen copia en la carpeta de la nube: cuentan como «sin copia» y no se vacían solos.
+// Las imágenes y los .json de la biblioteca viajan por GitHub y no se exigen; las fotos de una carpeta sí. Un avatar, una música o
+// una imagen de la biblioteca no tienen nada que copiar en la nube: cuentan como «sin copia» y no se vacían solos.
 import fs from 'node:fs';
 import path from 'node:path';
 import { huellaAsync } from './archivo-nube.js';
@@ -14,8 +14,13 @@ import { huellaAsync } from './archivo-nube.js';
 export const DIAS_EN_PAPELERA = 30;
 export const TOPE_BYTES = 5 * 1024 ** 3;
 const DIA_MS = 86400000;
-// Lo pesado que solo vive en la carpeta de la nube (GitHub no sube videos ni audios). Imágenes, .json y .md van a GitHub.
-const PESADO = /\.(mp4|mov|webm|m4v|mp3|wav|m4a|aac|ogg|flac)$/i;
+// Lo que NO exige copia en la nube porque viaja por GitHub (se decide por el LUGAR, no solo por la extensión): dentro de la
+// biblioteca todo menos los videos (el .gitignore de su repositorio solo excluye mp4/mov/webm) y el carpeta.json de una
+// carpeta. Todo lo demás (por ejemplo las fotos de temp/_carpetas/<id>/imagenes/, que el .gitignore deja solo en este
+// computador) necesita su copia verificada, y hoy el guardado no copia esas fotos: la carpeta cuenta «sin copia».
+const VIDEO_BIBLIOTECA = /\.(mp4|mov|webm|m4v)$/i;
+const exentoDeCopia = (rel) =>
+  (/^mis_archivos\/biblioteca\//.test(rel) && !VIDEO_BIBLIOTECA.test(rel)) || /^temp\/_carpetas\/[^/]+\/carpeta\.json$/.test(rel);
 
 /** De dónde sale en la carpeta de la nube un archivo de la app (null = no se copia allí). */
 export function destinoEnNube(origenRel) {
@@ -77,7 +82,7 @@ export function crearLimpieza({ papelera, carpetaNube, dias = DIAS_EN_PAPELERA, 
       if (typeof p?.guardado !== 'string' || path.basename(p.guardado) !== p.guardado) return false;
       // origen de la pieza + lo que cuelga de ella (una carpeta entera trae sus subcarpetas)
       for (const f of archivosDe(path.join(c, 'piezas', p.guardado), String(p.origen), [])) {
-        if (PESADO.test(f.rel)) medios.push(f);
+        if (!exentoDeCopia(f.rel)) medios.push(f);
       }
     }
     if (!medios.length) return false;

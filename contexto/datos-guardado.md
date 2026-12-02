@@ -12,10 +12,11 @@ primero lo más viejo, pero solo lo que ya tiene copia en la nube; lo que no tie
 antes de vaciar algo se lo muestra en la pantalla de la papelera.
 
 - `lib/papelera-limpieza.js` (nuevo): `plan()` marca cada elemento con `copia`, `venceEn` (días) y `aVaciar` (`vencido` a los
-  30 días, `tope` si se pasa de 5 GB, lo más viejo primero). «Tiene copia» = todo archivo de medios del elemento (menos
-  .json/.md/.txt) existe en la carpeta de la nube donde el guardado lo copia (`biblioteca/clips/<estilo>/`, `carpetas/<id>/videos/`)
-  con el mismo tamaño y sha256. Avatares, música e imágenes no se copian a esa carpeta: cuentan como «sin copia» y nunca se
-  vacían solos. `vaciar(ids)` vuelve a calcular el plan y borra solo lo propuesto hoy.
+  30 días, `tope` si se pasa de 5 GB, lo más viejo primero). «Tiene copia» = todo archivo del elemento que no viaja por GitHub existe en la carpeta de la nube donde el guardado lo copia
+  (`biblioteca/clips/<estilo>/`, `carpetas/<id>/videos/`) con el mismo tamaño y sha256. Se decide por el lugar: en la biblioteca
+  solo los videos exigen copia (su repositorio sí sube imágenes y .json); en una carpeta todo salvo `carpeta.json` (el
+  `.gitignore` deja sus fotos solo en este computador y el guardado no las copia, así que una carpeta con fotos cuenta «sin copia»).
+  Avatares, música e imágenes de la biblioteca no tienen nada que copiar: «sin copia», no se vacían solos. `vaciar(ids)` vuelve a calcular el plan y borra solo lo propuesto hoy.
 - `rutas/papelera.js`: `GET /api/papelera` devuelve el plan; `POST /api/papelera/vaciar` (`{confirmar:true, ids}`, solo desde la app).
 - Pantalla (Biblioteca → Papelera): cada elemento dice si tiene copia y cuándo se puede vaciar; un recuadro «N cosas listas
   para vaciar» abre una confirmación con la lista; avisos cuando hay vencidos sin copia, se pasa del tope o no hay carpeta de nube.
