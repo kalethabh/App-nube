@@ -21,8 +21,10 @@ import { escribirZip, esEjecutable } from './zip.mjs';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CARPETA = 'Anuncios con IA';
 
-// lo que nunca va (además de lo que no está en el repositorio)
-const FUERA = [/^instalar\//, /^mis_archivos\//, /^temp\//, /^output\//, /^respaldos\//, /^CONTEXTO-PROYECTO\.md$/, /^app\/esp\.png$/, /^\.github\//, /^\.claude\/settings\.local\.json$/, /(^|\/)\.env$/];
+// lo que nunca va (además de lo que no está en el repositorio). contexto/, .claude/agents/dev/ y diseno/ son el trabajo
+// interno de desarrollo (los agentes AG y su contexto): no son parte de la app. .claude/settings.json sí va: protege
+// el .env de quien instale.
+const FUERA = [/^instalar\//, /^mis_archivos\//, /^temp\//, /^output\//, /^respaldos\//, /^CONTEXTO-PROYECTO\.md$/, /^app\/esp\.png$/, /^\.github\//, /^\.claude\/settings\.local\.json$/, /(^|\/)\.env$/, /^contexto\//, /^\.claude\/agents\/dev\//, /^diseno\//];
 
 const PREFERENCIAS = `# Mis preferencias
 

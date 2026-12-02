@@ -1,7 +1,8 @@
 # Publica SOLA la versión nueva de Kads Studio.
 #
 # Cada 10 minutos mira el repositorio privado de la app (kalethabh/App-nube, rama main). Si desde la última versión
-# publicada cambió algo de la app (no cuentan los guardados automáticos de anuncios ni las preferencias), arma el
+# publicada cambió algo de la app (no cuentan los guardados automáticos de anuncios, las preferencias ni el trabajo
+# interno de desarrollo: contexto/, .claude/agents/dev/ y diseno/), arma el
 # paquete limpio (el mismo de «npm run paquete»), lo publica aquí como versión nueva y pone al día los instaladores.
 # Quien instaló la app con el comando la recibe con el botón «Actualizar».
 #
@@ -55,7 +56,7 @@ jobs:
           if [ "$NUEVO" = "$VIEJO" ]; then echo "Nada nuevo."; echo "publicar=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git clone --quiet --filter=blob:none --no-checkout "$APP" "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
-          FUERA=(':!temp' ':!mis_archivos' ':!output' ':!respaldos' ':!.github' ':!instalar/.github' ':!CONTEXTO-PROYECTO.md' ':!VERSION' ':!CAMBIOS.md')
+          FUERA=(':!temp' ':!mis_archivos' ':!output' ':!respaldos' ':!.github' ':!instalar/.github' ':!CONTEXTO-PROYECTO.md' ':!VERSION' ':!CAMBIOS.md' ':!contexto' ':!.claude/agents/dev' ':!diseno')
           if [ -n "$VIEJO" ] && git cat-file -e "$VIEJO^{commit}" 2>/dev/null; then
             CAMBIOS=$(git diff --name-only "$VIEJO" "$NUEVO" -- . "${FUERA[@]}" | head -200)
             git log --no-merges --format='%s' "$VIEJO..$NUEVO" -- . "${FUERA[@]}" | grep -v '^Guardado automático' | head -30 > "$RUNNER_TEMP/titulos.txt" || true
