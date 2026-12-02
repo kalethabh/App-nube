@@ -55,7 +55,7 @@ Terminado:
 Pruebas (modo prueba, sin gasto): `npm run build` OK; `abrir-pantallas.cjs` 21/21; `probar-diseno.cjs` todo bien (23 rutas × 2 temas, migración «juego» → oscuro, Apariencia, automático, botón de tema, fuentes, esquinas ≤ 4 px en 86 piezas, 44 px, barrido y ondas, reducir movimiento); capturas antes/después en `diseno/capturas/fase-2/`.
 
 Límites y pendientes:
-- `app/herramientas/probar-oficina.mjs` (de AG-oficina) leía `estilos/tema-juego.css` (líneas 34-35) y ahora se cae. Sin esas dos líneas da 11/13, con las mismas 2 fallas de datos que ya tenía `main` (12/14). Pedido a AG-oficina.
+- Revisión del PR (commit 7cc2b3f): burbujas del usuario en los chats de Imágenes e Investigación, el aviso de la Oficina y el hover del menú de cuenta pasan a lima de fondo con texto negro (estaban por debajo de AA). `probar-oficina.mjs` ya no lee `tema-juego.css`: comprueba que no exista (12/14; las 2 fallas de salas «Próximamente» ya estaban en `main`). La ficha de la Oficina apunta a `probar-diseno.cjs`.
 - La escena 3D de la Oficina conserva su modo «neón» en el código, pero ya no se alcanza (sin tema «juego» queda en día/noche). No se tocó.
 - Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
 - No se probó en la Mac real del usuario.
