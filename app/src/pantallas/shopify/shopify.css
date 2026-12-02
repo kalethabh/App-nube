@@ -78,7 +78,7 @@
 .sh-carpeta-form { padding: 22px; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; background: var(--superficie-1); border: 1px solid var(--acento-borde); border-radius: var(--r-l); }
 .sh-carpeta-form > .campo { min-width: min(100%, 260px); flex: 1; }
 .sh-negocios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; }
-.sh-negocio { display: flex; flex-direction: column; gap: 18px; padding: 26px; min-height: 250px; position: relative; overflow: hidden; border: 1px solid var(--borde-3); border-radius: 8px; color: var(--texto-1); text-align: left; font: inherit; cursor: pointer; background: linear-gradient(125deg, var(--superficie-2), var(--superficie-1)); box-shadow: 4px 4px 0 var(--ciudad-tinta, #090610); transition: transform 160ms ease, border-color 160ms ease; }
+.sh-negocio { display: flex; flex-direction: column; gap: 18px; padding: 26px; min-height: 250px; position: relative; overflow: hidden; border: 1px solid var(--borde-3); border-radius: 8px; color: var(--texto-1); text-align: left; font: inherit; cursor: pointer; background: linear-gradient(125deg, var(--superficie-2), var(--superficie-1)); box-shadow: var(--sombra-1); transition: transform 160ms ease, border-color 160ms ease; }
 .sh-negocio::after { content: ''; position: absolute; top: -40px; right: -50px; width: 160px; height: 200px; transform: rotate(25deg); background: var(--acento-suave); border-left: 1px solid var(--acento-borde); pointer-events: none; }
 .sh-negocio:hover { transform: translateY(-3px); border-color: var(--acento); }
 .sh-negocio:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; }

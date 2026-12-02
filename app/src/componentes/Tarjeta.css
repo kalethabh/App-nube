@@ -42,9 +42,8 @@
 .tarjeta--destacada {
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, rgba(var(--acento-rgb), 0.06), transparent 45%) padding-box,
     linear-gradient(var(--superficie-1), var(--superficie-1)) padding-box,
-    linear-gradient(140deg, rgba(var(--marca-1-rgb), 0.75), rgba(var(--marca-3-rgb), 0.4) 38%, rgba(var(--tinte-rgb), 0.06) 72%) border-box;
+    linear-gradient(var(--acento-borde), var(--acento-borde)) border-box;
   box-shadow: var(--resalte-superior), var(--sombra-2);
 }
 
@@ -70,7 +69,6 @@
 .tarjeta--seleccionada:hover {
   border-color: var(--acento-borde);
   background-color: var(--superficie-1);
-  background-image: linear-gradient(180deg, rgba(var(--acento-rgb), 0.09), transparent 60%);
   box-shadow: 0 0 0 1px var(--acento-borde), var(--brillo-acento);
 }
 

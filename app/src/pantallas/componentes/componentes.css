@@ -38,3 +38,49 @@
 .guia__ancho {
   grid-column: 1 / -1;
 }
+.guia__radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--e-4);
+}
+.guia__radio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.guia__radio-muestra {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 4px;
+  border: 1px solid var(--borde-3);
+  background: var(--superficie-2);
+}
+.guia__movimientos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--e-5);
+}
+.guia__movimiento {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.guia__pista {
+  position: relative;
+  height: 24px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--borde-2);
+}
+.guia__bola {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  background: var(--acento-fondo);
+  transition: transform var(--d) var(--curva-salida);
+}
+.guia__movimiento:hover .guia__bola {
+  transform: translateX(160px);
+}

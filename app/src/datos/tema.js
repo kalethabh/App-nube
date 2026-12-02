@@ -1,7 +1,9 @@
-// El tema de la app: 'juego' (el de siempre desde 2026-11-23: neón de atardecer, como un videojuego), 'oscuro', 'claro'
-// o 'auto' (claro u oscuro según el computador). Se guarda en este navegador y se aplica en
-// <html data-tema="claro|oscuro"> (los colores salen de estilos/tokens.css). index.html lo aplica antes de pintar
-// para que no parpadee. El editor de video pide quedarse oscuro (forzarOscuro) mientras está abierto.
+// El tema de la app: 'oscuro' (el predeterminado), 'claro' o 'auto' (claro u oscuro según el computador). Los dos son
+// la marca A «Corte» (2026-12-02). Se guarda en este navegador y se aplica en <html data-tema="claro|oscuro"> (los
+// colores salen de estilos/tokens.css). index.html lo aplica antes de pintar para que no parpadee. El editor de video
+// pide quedarse oscuro (forzarOscuro) mientras está abierto.
+// La Ciudad creativa (tema 'juego') se retiró: quien la tenía elegida, o cualquier valor que ya no existe, pasa a
+// 'oscuro' sin error (y se limpia la marca vieja de la migración 'kads:tema-juego').
 import { useSyncExternalStore } from 'react';
 
 const CLAVE = 'kads:tema';
@@ -9,14 +11,14 @@ const consultaClaro = typeof window !== 'undefined' && window.matchMedia ? windo
 const oyentes = new Set();
 let forzado = 0;
 
-const VALIDOS = new Set(['juego', 'claro', 'oscuro', 'auto']);
-// (2026-11-23) el tema «Juego» llega una vez a quien tenía el oscuro de siempre; después manda lo que elija
-const MIGRADO = 'kads:tema-juego';
+const VALIDOS = new Set(['claro', 'oscuro', 'auto']);
+const PREDETERMINADO = 'oscuro';
+
 function migrar() {
   try {
-    if (window.localStorage.getItem(MIGRADO)) return;
-    window.localStorage.setItem(MIGRADO, '1');
-    if (window.localStorage.getItem(CLAVE) === 'oscuro') window.localStorage.setItem(CLAVE, 'juego');
+    const v = window.localStorage.getItem(CLAVE);
+    if (v !== null && !VALIDOS.has(v)) window.localStorage.setItem(CLAVE, PREDETERMINADO); // 'juego' u otro viejo
+    window.localStorage.removeItem('kads:tema-juego');
   } catch {
     /* sin almacenamiento */
   }
@@ -26,33 +28,33 @@ if (typeof window !== 'undefined') migrar();
 export function temaElegido() {
   try {
     const v = window.localStorage.getItem(CLAVE);
-    return VALIDOS.has(v) ? v : 'juego';
+    return VALIDOS.has(v) ? v : PREDETERMINADO;
   } catch {
-    return 'juego';
+    return PREDETERMINADO;
   }
 }
 
-/** El que se ve ahora: 'juego', 'claro' u 'oscuro'. */
+/** El que se ve ahora: 'claro' u 'oscuro'. */
 export function temaActual() {
   const e = temaElegido();
-  return e === 'auto' ? (consultaClaro?.matches ? 'claro' : 'juego') : e;
+  return e === 'auto' ? (consultaClaro?.matches ? 'claro' : 'oscuro') : e;
 }
 
 function aplicar() {
-  const actual = temaActual();
-  const t = forzado > 0 && actual !== 'juego' ? 'oscuro' : actual;
+  const t = forzado > 0 ? 'oscuro' : temaActual();
   const html = document.documentElement;
   if (html.dataset.tema !== t) html.dataset.tema = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'claro' ? '#f5eff8' : t === 'juego' ? '#0b0616' : '#050505');
+  if (meta) meta.setAttribute('content', t === 'claro' ? '#fafaf7' : '#0a0a0b');
   const esquema = document.querySelector('meta[name="color-scheme"]');
   if (esquema) esquema.setAttribute('content', t === 'claro' ? 'light' : 'dark');
   oyentes.forEach((f) => f());
 }
 
 export function elegirTema(t) {
+  const valor = VALIDOS.has(t) ? t : PREDETERMINADO;
   try {
-    window.localStorage.setItem(CLAVE, t);
+    window.localStorage.setItem(CLAVE, valor);
   } catch {
     /* sin almacenamiento: solo en esta visita */
   }
@@ -75,9 +77,9 @@ function suscribir(f) {
   oyentes.add(f);
   return () => oyentes.delete(f);
 }
-/** { elegido: 'juego'|'claro'|'oscuro'|'auto', actual: 'juego'|'claro'|'oscuro' } y se actualiza solo. */
+/** { elegido: 'claro'|'oscuro'|'auto', actual: 'claro'|'oscuro' } y se actualiza solo. */
 export function useTema() {
-  const elegido = useSyncExternalStore(suscribir, temaElegido, () => 'juego');
-  const actual = useSyncExternalStore(suscribir, temaActual, () => 'juego');
+  const elegido = useSyncExternalStore(suscribir, temaElegido, () => PREDETERMINADO);
+  const actual = useSyncExternalStore(suscribir, temaActual, () => PREDETERMINADO);
   return { elegido, actual };
 }

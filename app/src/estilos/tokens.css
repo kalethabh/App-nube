@@ -1,129 +1,136 @@
 /* =============================================================================
-   Kads Studio by Kalethabh — tokens de diseño
-   La marca de Kalethabh (la misma de IA-VID-AUTOMATIC): negro, blanco y verde lima
-   #9DF626 para la acción, siempre con texto negro encima. El cian "Cabezal" sigue
-   marcando lo que se está moviendo (generando, progreso, cabezal del editor).
-   (Antes: un azul "Toma"; las variables se llaman igual para no tocar cada pantalla.)
-   TODAS las pantallas usan estas variables: nunca un color, radio o sombra a mano.
-   Ver DISENO.md.
+   Kads Studio · tokens de diseño · Marca A «Corte» (2026-12-02, encargo E4)
+   La sala de edición de Kads: negro de estudio, blanco de pantalla y un lima #9DF626 que solo
+   aparece donde hay que actuar (siempre con texto negro encima). Esquinas casi rectas: orden y
+   precisión. Títulos en Bricolage Grotesque, texto en Geist (las dos SIL OFL 1.1, instaladas con
+   @fontsource en main.jsx, sin internet).
+   TODAS las pantallas usan estas variables: nunca un color, radio, sombra o duración a mano.
+   La guía completa (cuándo usar cada cosa) está en DISENO.md, en la raíz del repositorio.
    ============================================================================= */
 
-/* Dos temas: oscuro (el de siempre) y claro. El tema lo pone datos/tema.js en <html data-tema="claro|oscuro">
-   (Ajustes → Apariencia y el botón de la barra de arriba). Un bloque con data-tema="oscuro" (el editor de video)
-   se queda oscuro aunque la app esté en claro. */
+/* Dos temas: oscuro (el predeterminado) y claro. datos/tema.js pone <html data-tema="oscuro|claro">
+   (Ajustes → Apariencia y el botón de la barra de arriba). Un bloque con data-tema="oscuro" (el editor
+   de video) se queda oscuro aunque la app esté en claro. */
 :root,
 [data-tema='oscuro'] {
   color-scheme: dark;
 
   /* ---------------------------------------------------------------- fondos y superficies
-     Del más hondo al más alto. Cada capa se separa por luz (más clara), no por sombra sola. */
+     Del más hondo al más alto. Cada capa se separa por luz (un poco más clara) y un borde fino. */
   --fondo-0: #000000;            /* lienzo del editor, detrás del video */
-  --fondo-1: #050505;            /* fondo de la app */
-  --fondo-2: #0a0a0a;            /* menú lateral */
-  --superficie-1: #0e0e0e;       /* tarjetas */
-  --superficie-2: #171717;       /* tarjeta elevada, campos, hover de fila */
-  --superficie-3: #1f1f1f;       /* chips, botón secundario, pistas del editor */
-  --superficie-4: #2a2a2a;       /* presionado, hover sobre superficie-3 */
-  --vidrio: rgba(14, 14, 14, 0.78);          /* barras flotantes con blur */
-  --vidrio-aviso: rgba(30, 30, 40, 0.9);     /* las notificaciones (Avisos.css), con blur */
-  --vidrio-panel: rgba(15, 15, 20, 0.94);    /* paneles laterales flotantes (Producción → una pieza) */
-  --fondo-tooltip: #262632;                  /* los tooltips (Tooltip.css) */
-  --vidrio-oscuro: rgba(0, 0, 0, 0.55);      /* chips sobre miniaturas */
-  --velo: rgba(0, 0, 0, 0.74);               /* detrás de un modal */
+  --fondo-1: #0a0a0b;            /* fondo de la app */
+  --fondo-2: #0e0e10;            /* menú lateral */
+  --superficie-1: #131315;       /* tarjetas */
+  --superficie-2: #1b1b1e;       /* tarjeta hundida, campos, hover de fila */
+  --superficie-3: #232327;       /* chips, botón secundario, pistas del editor */
+  --superficie-4: #2e2e33;       /* presionado, hover sobre superficie-3 */
+  --vidrio: rgba(10, 10, 11, 0.82);          /* barras flotantes con blur */
+  --vidrio-aviso: rgba(27, 27, 30, 0.94);    /* las notificaciones (Avisos.css), con blur */
+  --vidrio-panel: rgba(19, 19, 21, 0.96);    /* paneles laterales flotantes */
+  --fondo-tooltip: #232327;                  /* los tooltips (Tooltip.css) */
+  --vidrio-oscuro: rgba(0, 0, 0, 0.6);       /* chips sobre miniaturas, en los dos temas */
+  --velo: rgba(0, 0, 0, 0.72);               /* detrás de un modal */
 
-  /* ---------------------------------------------------------------- bordes (luz, no gris) */
-  --borde-1: rgba(255, 255, 255, 0.06);      /* separadores, borde de tarjeta */
-  --borde-2: rgba(255, 255, 255, 0.1);       /* campos, botones secundarios */
-  --borde-3: rgba(255, 255, 255, 0.16);      /* hover */
-  --borde-4: rgba(255, 255, 255, 0.24);      /* foco suave, seleccionado neutro */
-  --resalte-superior: inset 0 1px 0 rgba(255, 255, 255, 0.05); /* filo de luz arriba de cada superficie */
+  /* ---------------------------------------------------------------- bordes (líneas finas de 1 px) */
+  --borde-1: rgba(255, 255, 255, 0.08);      /* separadores, borde de tarjeta (≈ #2A2A2E) */
+  --borde-2: rgba(255, 255, 255, 0.12);      /* campos, botones secundarios */
+  --borde-3: rgba(255, 255, 255, 0.2);       /* hover */
+  --borde-4: rgba(255, 255, 255, 0.3);       /* seleccionado neutro */
+  --resalte-superior: inset 0 1px 0 rgba(255, 255, 255, 0.04); /* filo de luz arriba de cada superficie */
 
-  /* ---------------------------------------------------------------- texto */
-  --texto-1: #f5f5f5;            /* títulos y texto principal */
-  --texto-2: #b5b5b5;            /* texto secundario (contraste 9:1 sobre superficie-1) */
-  --texto-3: #8f8f8f;            /* ayudas, metadatos (4.7:1, AA) */
-  --texto-4: #5c5c5c;            /* deshabilitado, marcadores; nunca para texto que haya que leer */
-  --texto-sobre-acento: #0a0a0a; /* el blanco no se lee sobre el lima */
+  /* ---------------------------------------------------------------- texto
+     Contraste sobre --superficie-1: texto-1 17:1, texto-2 7,4:1, texto-3 5,2:1 (AA). */
+  --texto-1: #f4f4f2;            /* títulos y texto principal */
+  --texto-2: #a1a1a6;            /* texto secundario */
+  --texto-3: #8d8d93;            /* ayudas, metadatos */
+  --texto-4: #57575d;            /* deshabilitado, marcadores; nunca para texto que haya que leer */
+  --texto-sobre-acento: #0a0a0b; /* el blanco no se lee sobre el lima */
 
   /* ---------------------------------------------------------------- para los dos temas
-     --tinte-rgb: el color de los velos y bordes suaves sobre las superficies (blanco en oscuro, negro en claro).
+     --tinte-rgb: el color de los velos suaves sobre las superficies (blanco en oscuro, negro en claro).
      Úsalo así: rgba(var(--tinte-rgb), 0.05). Encima de un video o una foto, en cambio, va blanco de verdad. */
   --tinte-rgb: 255, 255, 255;
-  --acento-fondo: #9df626;       /* el lima como FONDO (puntos, barras, marcas), siempre con texto negro encima */
-  --menu-fondo-fin: #0c0c10;
-  --scroll-hover: #3b3b4b;
-  --campo-foco: #1c1c26;
-  --texto-marca: linear-gradient(135deg, #c8fc80 0%, #9df626 60%);
-  --semaforo-sobra: #7bdc3a;
-  --semaforo-justo: #ffa53a;
+  --acento-fondo: #9df626;       /* el lima como FONDO (botón, puntos, barras), siempre con texto negro encima */
+  --menu-fondo-fin: #0e0e10;
+  --scroll-hover: #44444b;
+  --campo-fondo: #1b1b1e;       /* el fondo de los campos de texto */
+  --campo-foco: #1b1b1e;
+  --texto-marca: linear-gradient(#9df626, #9df626); /* texto en lima (background-clip: text) */
+  --semaforo-sobra: #9df626;
+  --semaforo-justo: #f5c451;
 
-  /* ---------------------------------------------------------------- marca: azul "Toma"
-     Azul con degradado (celeste -> azul rey -> índigo). Se separa del cian "Cabezal" por tono
-     (más índigo, 225°+ contra 192°) y por luz (más hondo): el cian es lo que se mueve, el azul es acción.
-     Para luces y sombras en otros archivos: rgba(var(--acento-rgb), 0.08), nunca un rgba escrito a mano. */
-  --acento: #9df626;             /* iconos, enlaces, indicador activo, foco (5,8:1 sobre el fondo) */
+  /* ---------------------------------------------------------------- marca: el lima
+     Plano, sin degradados ni brillos de neón. Para velos: rgba(var(--acento-rgb), 0.12). */
+  --acento: #9df626;             /* iconos, enlaces, indicador activo, foco (14:1 sobre el fondo) */
   --acento-hover: #b3f950;
-  --acento-fuerte: #86e012;      /* fondo sólido con texto blanco (5,1:1) */
+  --acento-fuerte: #86e012;
   --acento-rgb: 157, 246, 38;
   --acento-suave: rgba(157, 246, 38, 0.12);
   --acento-suave-2: rgba(157, 246, 38, 0.2);
   --acento-borde: rgba(157, 246, 38, 0.45);
-  --acento-boton: linear-gradient(135deg, #b8fb5c 0%, #9df626 55%, #86e012 100%);
-  --acento-boton-hover: linear-gradient(135deg, #c8fc80 0%, #aaf73f 55%, #92e81f 100%);
+  --acento-boton: #9df626;
+  --acento-boton-hover: #b3f950;
 
-  /* degradado de la marca (logo, momentos especiales: "Producir N anuncios", portada vacía) */
-  --marca-degradado: linear-gradient(135deg, #c8fc80 0%, #9df626 55%, #86e012 100%);
-  --marca-1: #c8fc80;            /* celeste */
-  --marca-2: #9df626;            /* azul rey */
-  --marca-3: #86e012;            /* índigo */
-  --marca-1-rgb: 200, 252, 128;
+  /* la marca en momentos especiales (logo, «Producir N anuncios»): el mismo lima, plano */
+  --marca-degradado: linear-gradient(#9df626, #9df626);
+  --marca-1: #b3f950;
+  --marca-2: #9df626;
+  --marca-3: #86e012;
+  --marca-1-rgb: 179, 249, 80;
   --marca-2-rgb: 157, 246, 38;
   --marca-3-rgb: 134, 224, 18;
 
-  /* ---------------------------------------------------------------- secundario: cian "Cabezal" */
-  --cian: #3ccff3;               /* generando, progreso, cabezal y selección del editor */
+  /* ---------------------------------------------------------------- segundo color: blanco de pantalla
+     Para lo que debe destacar sin ser una acción (cifras, selección neutra). */
+  --acento-2: #f4f4f2;
+
+  /* ---------------------------------------------------------------- «en vivo»: lo que se está moviendo
+     (generando, progreso, cabezal del editor). Un cian frío, aparte del lima de la acción. */
+  --cian: #3ccff3;
   --cian-rgb: 60, 207, 243;
   --cian-suave: rgba(60, 207, 243, 0.12);
   --cian-borde: rgba(60, 207, 243, 0.4);
 
   /* ---------------------------------------------------------------- estados
-     verde = listo · cian = generando · ámbar = se arregló sola · rojo = te necesita / falló
+     lima = listo · cian = generando · ámbar = se arregló sola · rojo = te necesita / falló
      Siempre con icono y texto: el color nunca va solo. */
-  --ok: #34d39a;
-  --ok-suave: rgba(52, 211, 154, 0.12);
-  --ok-borde: rgba(52, 211, 154, 0.38);
+  --ok: #9df626;
+  --ok-suave: rgba(157, 246, 38, 0.12);
+  --ok-borde: rgba(157, 246, 38, 0.4);
   --generando: var(--cian);
   --generando-suave: var(--cian-suave);
   --generando-borde: var(--cian-borde);
-  --aviso: #f7b84b;
-  --aviso-suave: rgba(247, 184, 75, 0.12);
-  --aviso-borde: rgba(247, 184, 75, 0.38);
+  --aviso: #f5c451;
+  --aviso-suave: rgba(245, 196, 81, 0.12);
+  --aviso-borde: rgba(245, 196, 81, 0.38);
   --error: #ff5d5d;
+  --error-rgb: 255, 93, 93;
   --error-suave: rgba(255, 93, 93, 0.12);
   --error-borde: rgba(255, 93, 93, 0.4);
   --necesita: var(--error);
   --necesita-suave: var(--error-suave);
   --necesita-borde: var(--error-borde);
-  --neutro: #8a8a9c;
-  --neutro-suave: rgba(138, 138, 156, 0.12);
-  --neutro-borde: rgba(138, 138, 156, 0.3);
+  --neutro: #8d8d93;
+  --neutro-suave: rgba(141, 141, 147, 0.12);
+  --neutro-borde: rgba(141, 141, 147, 0.3);
 
   /* colores de pistas del editor (línea de tiempo) */
   --pista-video: #3a7bfd;
   --pista-broll: #8b5cf6;
   --pista-voz: #34d39a;
   --pista-musica: #f7b84b;
-  --pista-subtitulos: #f472b6;   /* rosa: distinto del lima de la marca, el azul (video), el violeta (B-roll) y el ámbar (música) */
+  --pista-subtitulos: #f472b6;
   --pista-textos: #3ccff3;
-  --pista-censuras: #ff5d5d;     /* rojo: lo que pita o calla en la voz */
-  --pista-audios: #ff8a4c;       /* naranja: tus audios (efectos de sonido) */
+  --pista-censuras: #ff5d5d;
+  --pista-audios: #ff8a4c;
 
   /* ---------------------------------------------------------------- tipografía */
-  --fuente-titulo: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif; /* Inter en todo, como IA-VID-AUTOMATIC */
-  --fuente-ui: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fuente-titulo: 'Bricolage Grotesque Variable', 'Geist Variable', system-ui, sans-serif;
+  --fuente-ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-texto: var(--fuente-ui);
   --fuente-mono: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* escala (px): 11 · 12 · 13 · 14 · 15 · 17 · 20 · 24 · 30 · 38 · 52 */
+  /* escala (px): 11 · 12 · 13 · 14 · 15 · 17 · 20 · 24 · 30 · 36 · 52 */
   --t-micro: 11px;     /* etiquetas en mayúsculas, contadores */
   --t-mini: 12px;      /* metadatos, insignias */
   --t-chico: 13px;     /* ayudas, texto de tabla */
@@ -133,19 +140,19 @@
   --t-h4: 20px;
   --t-h3: 24px;
   --t-h2: 30px;
-  --t-h1: 34px;
+  --t-h1: 36px;
   --t-portada: 52px;
 
-  --peso-normal: 420;
-  --peso-medio: 520;
+  --peso-normal: 400;
+  --peso-medio: 500;
   --peso-semi: 600;
   --peso-fuerte: 700;
-  --peso-titulo: 700;  /* Inter en títulos */
+  --peso-titulo: 760;  /* Bricolage Grotesque, firme pero no negra */
 
-  --interlineado-titulo: 1.12;
+  --interlineado-titulo: 1.08;
   --interlineado-ui: 1.4;
   --interlineado-cuerpo: 1.6;
-  --tracking-titulo: -0.03em;
+  --tracking-titulo: -0.025em;
   --tracking-etiqueta: 0.08em;
 
   /* ---------------------------------------------------------------- espacios (rejilla de 4 px) */
@@ -162,37 +169,45 @@
   --e-16: 64px;
   --e-20: 80px;
 
-  /* ---------------------------------------------------------------- radios */
-  --r-xs: 6px;    /* insignias chicas, kbd */
-  --r-s: 8px;     /* botones chicos, chips */
-  --r-m: 10px;    /* botones, campos */
-  --r-l: 14px;    /* tarjetas, miniaturas */
-  --r-xl: 20px;   /* paneles grandes, modales */
-  --r-2xl: 28px;  /* portada, estado vacío grande */
-  --r-pill: 999px;
+  /* ---------------------------------------------------------------- radios: casi rectos
+     Escala de tres pasos: 0 · 2 · 4. Solo los avatares y los puntos de estado son redondos. */
+  --r-0: 0;             /* barras pegadas a un borde, tablas, separadores */
+  --r-1: 2px;           /* botones, campos, chips, insignias, pestañas */
+  --r-2: 4px;           /* tarjetas, miniaturas, modales, paneles */
+  --r-redondo: 50%;     /* SOLO avatares y puntos de estado */
+  /* nombres de antes (los usan las pantallas): todos caen en la escala nueva */
+  --r-xs: var(--r-1);
+  --r-s: var(--r-1);
+  --r-m: var(--r-1);
+  --r-l: var(--r-2);
+  --r-xl: var(--r-2);
+  --r-2xl: var(--r-2);
+  --r-pill: var(--r-1); /* chips y contadores ya no son píldoras */
 
-  /* ---------------------------------------------------------------- sombras y brillos
-     En oscuro la profundidad sale de 3 cosas juntas: superficie más clara + filo de luz
-     arriba + sombra larga y suave. */
-  --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --sombra-2: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
-  --sombra-3: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 28px 60px -18px rgba(0, 0, 0, 0.75);
-  --sombra-flotante: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 70px -12px rgba(0, 0, 0, 0.85);
-  --brillo-acento: 0 10px 34px -12px rgba(157, 246, 38, 0.55);
-  --brillo-acento-fuerte: 0 0 0 1px rgba(157, 246, 38, 0.5), 0 10px 40px -8px rgba(157, 246, 38, 0.6);
-  --brillo-cian: 0 0 0 1px rgba(60, 207, 243, 0.45), 0 8px 26px -8px rgba(60, 207, 243, 0.55);
+  /* ---------------------------------------------------------------- sombras
+     En oscuro la profundidad sale de la superficie más clara + el borde; la sombra solo despega lo que flota. */
+  --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sombra-2: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --sombra-3: 0 8px 20px -8px rgba(0, 0, 0, 0.6), 0 28px 60px -20px rgba(0, 0, 0, 0.75);
+  --sombra-flotante: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 64px -16px rgba(0, 0, 0, 0.85);
+  --brillo-acento: 0 0 0 0 transparent;                 /* Corte no usa brillos de neón */
+  --brillo-acento-fuerte: 0 0 0 1px rgba(157, 246, 38, 0.5);
+  --brillo-cian: 0 0 0 1px rgba(60, 207, 243, 0.45);
   --anillo-foco: 0 0 0 2px var(--fondo-1), 0 0 0 4px var(--acento);
 
-  /* ---------------------------------------------------------------- movimiento */
+  /* ---------------------------------------------------------------- movimiento
+     150 a 400 ms, solo transform y opacity; se apaga con «reducir movimiento». */
   --curva-salida: cubic-bezier(0.22, 1, 0.36, 1);   /* lo que entra: rápido y frena suave */
-  --curva-entrada: cubic-bezier(0.55, 0, 1, 0.45);  /* lo que sale */
+  --curva-entrada: cubic-bezier(0.64, 0, 0.78, 0);  /* lo que sale */
   --curva-suave: cubic-bezier(0.4, 0, 0.2, 1);      /* cambios de estado */
-  --curva-resorte: cubic-bezier(0.34, 1.56, 0.64, 1); /* toques con rebote (interruptor, pop) */
-  --dur-instante: 90ms;
-  --dur-rapido: 140ms;   /* hover, presionar */
-  --dur-medio: 220ms;    /* abrir menús, pestañas */
-  --dur-lento: 340ms;    /* modales, paneles */
-  --dur-escena: 520ms;   /* entrada de pantalla, miniaturas que aparecen */
+  --curva-resorte: cubic-bezier(0.34, 1.3, 0.64, 1); /* toques con un rebote corto (interruptor) */
+  --dur-instante: 150ms; /* presionar */
+  --dur-rapido: 150ms;   /* hover, fundidos de color */
+  --dur-medio: 260ms;    /* abrir menús, pestañas, entrada escalonada */
+  --dur-lento: 400ms;    /* modales, paneles, barrido del botón */
+  --dur-escena: 400ms;   /* entrada de pantalla */
+  --escalon: 40ms;       /* retraso entre bloques que aparecen uno detrás de otro */
+  --dur-vivo: 1600ms;    /* el bucle del punto «en vivo» (solo mientras algo se produce) */
 
   /* ---------------------------------------------------------------- medidas de la app */
   --ancho-menu: 252px;
@@ -200,6 +215,7 @@
   --alto-barra: 60px;
   --ancho-contenido: 1440px;
   --gutter: 40px;
+  --objetivo-minimo: 44px; /* todo lo que se toca mide al menos esto */
 
   --z-barra: 20;
   --z-menu: 30;
@@ -211,173 +227,84 @@
 
 
 /* =============================================================================
-   TEMA CLARO. Mismas variables, otros valores. El lima sigue siendo la marca, pero como
-   FONDO (botones, marcas, barras) con texto negro; para texto e íconos va un verde hondo que
-   se lee sobre blanco (5,3:1). Contrastes AA: texto-1 16:1, texto-2 8:1, texto-3 4,8:1.
+   TEMA CLARO. Mismas variables, otros valores. El lima sigue siendo el botón (con texto negro);
+   para texto, iconos y estados «listo» va un verde hondo que se lee sobre blanco (5,3:1).
+   Contraste sobre blanco: texto-1 19:1, texto-2 6,6:1, texto-3 5,2:1 (AA).
    ============================================================================= */
 [data-tema='claro'] {
   color-scheme: light;
 
-  --fondo-0: #e7e9e3;
-  --fondo-1: #f4f5f1;
-  --fondo-2: #fbfbf9;
+  --fondo-0: #e8e8e2;
+  --fondo-1: #fafaf7;
+  --fondo-2: #f4f4ef;
   --superficie-1: #ffffff;
-  --superficie-2: #f3f4f0;
-  --superficie-3: #eaebe6;
-  --superficie-4: #dfe1db;
-  --vidrio: rgba(255, 255, 255, 0.82);
-  --vidrio-aviso: rgba(255, 255, 255, 0.94);
-  --vidrio-panel: rgba(255, 255, 255, 0.96);
+  --superficie-2: #f1f1ec;
+  --superficie-3: #e8e8e2;
+  --superficie-4: #dcdcd4;
+  --vidrio: rgba(250, 250, 247, 0.86);
+  --vidrio-aviso: rgba(255, 255, 255, 0.96);
+  --vidrio-panel: rgba(255, 255, 255, 0.97);
   --fondo-tooltip: #ffffff;
-  --vidrio-oscuro: rgba(0, 0, 0, 0.55);
-  --velo: rgba(24, 28, 20, 0.42);
+  --vidrio-oscuro: rgba(0, 0, 0, 0.6);
+  --velo: rgba(10, 10, 11, 0.4);
 
-  --borde-1: rgba(0, 0, 0, 0.08);
-  --borde-2: rgba(0, 0, 0, 0.13);
-  --borde-3: rgba(0, 0, 0, 0.2);
-  --borde-4: rgba(0, 0, 0, 0.3);
-  --resalte-superior: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --borde-1: rgba(10, 10, 11, 0.1);   /* ≈ #E3E3DC */
+  --borde-2: rgba(10, 10, 11, 0.16);  /* ≈ #CFCFC6 */
+  --borde-3: rgba(10, 10, 11, 0.26);
+  --borde-4: rgba(10, 10, 11, 0.38);
+  --resalte-superior: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
-  --texto-1: #141612;
-  --texto-2: #42463d;
-  --texto-3: #636a5c;
-  --texto-4: #a1a699;
-  --texto-sobre-acento: #0a0a0a;
+  --texto-1: #0a0a0b;
+  --texto-2: #5c5c63;
+  --texto-3: #66666d;
+  --texto-4: #a3a3a9;
+  --texto-sobre-acento: #0a0a0b;
 
-  --tinte-rgb: 0, 0, 0;
+  --tinte-rgb: 10, 10, 11;
   --acento: #3d7a0c;
   --acento-hover: #33680a;
+  --acento-fuerte: #33680a;
+  --acento-rgb: 61, 122, 12;
   --acento-fondo: #9df626;
-  --acento-suave: rgba(108, 186, 20, 0.14);
-  --acento-suave-2: rgba(108, 186, 20, 0.24);
-  --acento-borde: rgba(78, 150, 10, 0.5);
-  --menu-fondo-fin: #f4f5f1;
-  --scroll-hover: #b9bdb3;
+  --acento-suave: rgba(157, 246, 38, 0.22);
+  --acento-suave-2: rgba(157, 246, 38, 0.34);
+  --acento-borde: rgba(61, 122, 12, 0.5);
+  --acento-boton: #9df626;
+  --acento-boton-hover: #8ee617;
+  --acento-2: #0a0a0b;
+  --menu-fondo-fin: #f4f4ef;
+  --scroll-hover: #b4b4ac;
+  --campo-fondo: #ffffff;
   --campo-foco: #ffffff;
-  --texto-marca: linear-gradient(135deg, #5b9c12 0%, #3d7a0c 60%);
-  --semaforo-sobra: #2f8a0a;
-  --semaforo-justo: #b45f00;
+  --texto-marca: linear-gradient(#3d7a0c, #3d7a0c);
+  --semaforo-sobra: #3d7a0c;
+  --semaforo-justo: #8a5c00;
 
-  --cian: #0a87a9;
-  --cian-suave: rgba(10, 135, 169, 0.1);
-  --cian-borde: rgba(10, 135, 169, 0.35);
-  --ok: #0d8a5f;
-  --ok-suave: rgba(13, 138, 95, 0.1);
-  --ok-borde: rgba(13, 138, 95, 0.35);
-  --aviso: #a86200;
-  --aviso-suave: rgba(214, 140, 20, 0.13);
-  --aviso-borde: rgba(168, 98, 0, 0.35);
-  --error: #cc2f2a;
-  --error-suave: rgba(204, 47, 42, 0.08);
-  --error-borde: rgba(204, 47, 42, 0.35);
-  --neutro: #64647a;
-  --neutro-suave: rgba(100, 100, 122, 0.1);
-  --neutro-borde: rgba(100, 100, 122, 0.3);
+  --cian: #0a7c9c;
+  --cian-rgb: 10, 124, 156;
+  --cian-suave: rgba(10, 124, 156, 0.1);
+  --cian-borde: rgba(10, 124, 156, 0.35);
+  --ok: #3d7a0c;
+  --ok-suave: rgba(157, 246, 38, 0.22);
+  --ok-borde: rgba(61, 122, 12, 0.4);
+  --aviso: #8a5c00;
+  --aviso-suave: rgba(214, 150, 20, 0.14);
+  --aviso-borde: rgba(138, 92, 0, 0.35);
+  --error: #c62828;
+  --error-rgb: 198, 40, 40;
+  --error-suave: rgba(198, 40, 40, 0.08);
+  --error-borde: rgba(198, 40, 40, 0.35);
+  --neutro: #66666d;
+  --neutro-suave: rgba(102, 102, 109, 0.1);
+  --neutro-borde: rgba(102, 102, 109, 0.3);
 
-  --sombra-1: 0 1px 2px rgba(20, 28, 10, 0.07);
-  --sombra-2: 0 1px 3px rgba(20, 28, 10, 0.07), 0 12px 28px -12px rgba(20, 28, 10, 0.16);
-  --sombra-3: 0 6px 16px -6px rgba(20, 28, 10, 0.14), 0 26px 56px -20px rgba(20, 28, 10, 0.24);
-  --sombra-flotante: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 24px 60px -16px rgba(20, 28, 10, 0.28);
-  --brillo-acento: 0 10px 28px -14px rgba(110, 190, 20, 0.6);
-  --brillo-acento-fuerte: 0 0 0 1px rgba(78, 150, 10, 0.45), 0 10px 32px -10px rgba(110, 190, 20, 0.5);
-  --brillo-cian: 0 0 0 1px rgba(10, 135, 169, 0.35), 0 8px 22px -10px rgba(10, 135, 169, 0.35);
-}
-
-/* =============================================================================
-   TEMA JUEGO (2026-11-23): «que parezca un juego». Noche tropical de ciudad costera, neón rosa y
-   atardecer (naranja → rosa → violeta), un turquesa de mar para lo que se mueve y vidrio en las
-   tarjetas. Estilo propio (sin nombres, logos, letras ni arte de ningún juego). Es oscuro: lo que no
-   se cambia aquí es lo del tema oscuro. Los adornos (fondo, HUD, títulos) van en estilos/tema-juego.css.
-   Contraste AA: texto-1 17:1, texto-2 10:1, texto-3 5:1 sobre superficie-1; texto oscuro sobre el rosa 6,5:1.
-   ============================================================================= */
-[data-tema='juego'] {
-  color-scheme: dark;
-  --fuente-titulo: 'Bricolage Grotesque Variable', 'Inter Variable', sans-serif;
-  --r-xs: 3px;
-  --r-s: 4px;
-  --r-m: 6px;
-  --r-l: 8px;
-  --r-xl: 12px;
-  --r-2xl: 12px;
-  --t-h1: 40px;
-  --peso-titulo: 800;
-  --texto-3: #bdadce;
-
-  --fondo-0: #04020a;
-  --fondo-1: #0b0616;
-  --fondo-2: #0f0920;
-  --superficie-1: #150d27;
-  --superficie-2: #1d1334;
-  --superficie-3: #271a43;
-  --superficie-4: #322254;
-  --vidrio: rgba(19, 11, 36, 0.72);
-  --vidrio-aviso: rgba(28, 16, 50, 0.9);
-  --vidrio-panel: rgba(18, 10, 34, 0.94);
-  --fondo-tooltip: #2a1b48;
-  --velo: rgba(6, 2, 14, 0.76);
-
-  --borde-1: rgba(255, 170, 230, 0.08);
-  --borde-2: rgba(255, 170, 230, 0.14);
-  --borde-3: rgba(255, 170, 230, 0.22);
-  --borde-4: rgba(255, 170, 230, 0.32);
-  --resalte-superior: inset 0 1px 0 rgba(255, 200, 240, 0.07);
-
-  --texto-1: #fff3fb;
-  --texto-2: #d6c4e8;
-  --texto-3: #bdadce;
-  --texto-4: #6d5b88;
-  --texto-sobre-acento: #14051f;
-
-  --acento: #ff4fa3;
-  --acento-hover: #ff76b8;
-  --acento-fuerte: #e8288a;
-  --acento-rgb: 255, 79, 163;
-  --acento-fondo: #ff4fa3;
-  --acento-suave: rgba(255, 79, 163, 0.13);
-  --acento-suave-2: rgba(255, 79, 163, 0.22);
-  --acento-borde: rgba(255, 79, 163, 0.5);
-  --acento-boton: linear-gradient(115deg, #ffc35a 0%, #ff6a8e 48%, #ff4fa3 70%, #c95cff 100%);
-  --acento-boton-hover: linear-gradient(115deg, #ffd27f 0%, #ff83a2 48%, #ff6cb4 70%, #d57bff 100%);
-  --marca-degradado: linear-gradient(115deg, #ffc35a 0%, #ff6a8e 45%, #ff4fa3 65%, #b45cff 100%);
-  --texto-marca: linear-gradient(100deg, #ffc35a 0%, #ff6a8e 40%, #ff4fa3 62%, #c95cff 100%);
-  --marca-1: #ffc35a;
-  --marca-2: #ff4fa3;
-  --marca-3: #b45cff;
-  --marca-1-rgb: 255, 195, 90;
-  --marca-2-rgb: 255, 79, 163;
-  --marca-3-rgb: 180, 92, 255;
-  --menu-fondo-fin: #130a26;
-  --scroll-hover: #4a3672;
-  --campo-foco: #22163d;
-  --semaforo-sobra: #3ef0a8;
-  --semaforo-justo: #ffb347;
-
-  --cian: #29f0dc;
-  --cian-rgb: 41, 240, 220;
-  --cian-suave: rgba(41, 240, 220, 0.12);
-  --cian-borde: rgba(41, 240, 220, 0.42);
-  --ok: #3ef0a8;
-  --ok-suave: rgba(62, 240, 168, 0.12);
-  --ok-borde: rgba(62, 240, 168, 0.4);
-  --aviso: #ffb347;
-  --aviso-suave: rgba(255, 179, 71, 0.13);
-  --aviso-borde: rgba(255, 179, 71, 0.4);
-  --error: #ff4d6d;
-  --error-suave: rgba(255, 77, 109, 0.13);
-  --error-borde: rgba(255, 77, 109, 0.45);
-  --neutro: #9d8cb8;
-  --neutro-suave: rgba(157, 140, 184, 0.12);
-  --neutro-borde: rgba(157, 140, 184, 0.3);
-
-  --peso-titulo: 800;
-  --tracking-titulo: -0.01em;
-
-  --sombra-2: 0 2px 6px rgba(4, 0, 12, 0.4), 0 14px 30px -10px rgba(4, 0, 12, 0.7);
-  --sombra-3: 0 8px 20px -6px rgba(4, 0, 12, 0.6), 0 28px 60px -18px rgba(4, 0, 12, 0.85);
-  --sombra-flotante: 0 0 0 1px rgba(255, 170, 230, 0.1), 0 24px 70px -12px rgba(4, 0, 12, 0.9);
-  --brillo-acento: 0 10px 34px -12px rgba(255, 79, 163, 0.7);
-  --brillo-acento-fuerte: 0 0 0 1px rgba(255, 79, 163, 0.6), 0 10px 40px -8px rgba(255, 106, 142, 0.75);
-  --brillo-cian: 0 0 0 1px rgba(41, 240, 220, 0.5), 0 8px 26px -8px rgba(41, 240, 220, 0.6);
+  --sombra-1: 0 1px 2px rgba(10, 10, 11, 0.06);
+  --sombra-2: 0 1px 2px rgba(10, 10, 11, 0.06), 0 10px 28px -12px rgba(10, 10, 11, 0.12);
+  --sombra-3: 0 6px 16px -6px rgba(10, 10, 11, 0.12), 0 26px 56px -20px rgba(10, 10, 11, 0.2);
+  --sombra-flotante: 0 0 0 1px rgba(10, 10, 11, 0.08), 0 24px 60px -16px rgba(10, 10, 11, 0.24);
+  --brillo-acento: 0 0 0 0 transparent;
+  --brillo-acento-fuerte: 0 0 0 1px rgba(61, 122, 12, 0.45);
+  --brillo-cian: 0 0 0 1px rgba(10, 124, 156, 0.35);
 }
 
 @media (max-width: 1100px) {
@@ -400,32 +327,6 @@
     --dur-medio: 1ms;
     --dur-lento: 1ms;
     --dur-escena: 1ms;
+    --escalon: 0ms;
   }
-}
-
-/* Ciudad creativa · día. Comparte identidad y estructura con la ciudad nocturna. */
-[data-tema='claro'] {
-  --fuente-titulo: 'Bricolage Grotesque Variable', 'Inter Variable', sans-serif;
-  --r-xs: 3px; --r-s: 4px; --r-m: 6px; --r-l: 8px; --r-xl: 12px; --r-2xl: 12px;
-  --peso-titulo: 800; --tracking-titulo: -.01em;
-  --fondo-0: #e9e0ef; --fondo-1: #f5eff8; --fondo-2: #fff9fd;
-  --superficie-1: #fffbfe; --superficie-2: #f0e7f4; --superficie-3: #e8dceb; --superficie-4: #dccde4;
-  --vidrio: rgba(255, 249, 253, .9); --vidrio-panel: rgba(255, 249, 253, .96);
-  --vidrio-aviso: rgba(255, 249, 253, .97); --fondo-tooltip: #fff9fd; --velo: #25143070;
-  --texto-1: #291930; --texto-2: #594460; --texto-3: #735c7a; --texto-4: #a38aa9;
-  --texto-sobre-acento: #251027; --tinte-rgb: 41, 25, 48;
-  --borde-1: #6c42751a; --borde-2: #6c427533; --borde-3: #6c42754d; --borde-4: #6c427580;
-  --acento: #ac2468; --acento-hover: #8d1954; --acento-fuerte: #8d1954; --acento-rgb: 172, 36, 104;
-  --acento-fondo: #ff8ec6; --acento-suave: #c8378210; --acento-suave-2: #c8378222; --acento-borde: #b82d7755;
-  --acento-boton: linear-gradient(115deg, #ffce8d, #ff93c9 65%, #d2a3ee);
-  --acento-boton-hover: linear-gradient(115deg, #ffdbad, #ffacd6 65%, #e0b9f5);
-  --marca-1: #ffb96b; --marca-2: #f852a5; --marca-3: #a36ae3;
-  --marca-degradado: linear-gradient(110deg, #ffb96b, #f852a5 55%, #a36ae3);
-  --texto-marca: linear-gradient(100deg, #a24a13, #ac2468 60%, #7142a0);
-  --menu-fondo-fin: #f4eaf7; --campo-foco: #fffaff; --scroll-hover: #baa1c4;
-  --cian: #067c7a; --cian-rgb: 6, 124, 122; --cian-suave: #067c7a14; --cian-borde: #067c7a55;
-  --ok: #17764f; --ok-suave: #17764f14; --ok-borde: #17764f55;
-  --sombra-1: 0 1px 2px #32193e0a;
-  --sombra-2: 0 6px 24px -12px #4c285c33; --sombra-3: 0 15px 40px -20px #4c285c55;
-  --brillo-acento: 0 10px 25px -15px #ac246844; --brillo-acento-fuerte: 0 0 0 1px #ac246855, 0 10px 25px -15px #ac246844;
 }

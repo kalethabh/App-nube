@@ -3,6 +3,7 @@
 export { Boton } from './Boton.jsx';
 export { Tarjeta, TarjetaCabecera } from './Tarjeta.jsx';
 export { Insignia, PuntoEstado, Chip, ESTADOS } from './Insignia.jsx';
+export { EnVivo } from './EnVivo.jsx';
 export { BarraDeProgreso } from './BarraDeProgreso.jsx';
 export { Pestanas } from './Pestanas.jsx';
 export { Modal } from './Modal.jsx';

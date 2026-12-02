@@ -1,0 +1,47 @@
+/* El punto «en vivo» (tomado de la dirección C y llevado a la marca A): ondas que se abren con transform y opacity. */
+.en-vivo {
+  --c: var(--acento-fondo);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  font-size: var(--t-chico);
+  font-weight: var(--peso-medio);
+  color: var(--texto-1);
+}
+.en-vivo--cian {
+  --c: var(--cian);
+}
+.en-vivo--error {
+  --c: var(--error);
+}
+.en-vivo__punto {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: var(--r-redondo);
+  background: var(--c);
+}
+.en-vivo:not(.en-vivo--activo) .en-vivo__punto {
+  background: var(--texto-4);
+}
+.en-vivo__onda {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-redondo);
+  border: 1px solid var(--c);
+  opacity: 0;
+  pointer-events: none;
+}
+.en-vivo--activo .en-vivo__onda {
+  animation: onda-vivo var(--dur-vivo) var(--curva-salida) infinite;
+}
+.en-vivo--activo .en-vivo__onda--2 {
+  animation-delay: calc(var(--dur-vivo) / 2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .en-vivo__onda {
+    display: none;
+  }
+}

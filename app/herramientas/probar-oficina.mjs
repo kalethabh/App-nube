@@ -31,8 +31,8 @@ check('Los departamentos en construcción tienen a sus agentes quietos («pronto
   check('Los archivos de la oficina no traen el lima de la marca vieja (todo sale del tema)', !conLima.length, conLima);
   const css = fs.readFileSync(new URL('oficina.css', carpeta), 'utf8');
   check('Los paneles ya no se fuerzan a oscuro y la escena lee su paleta del tema', !/color-scheme:\s*dark/.test(css) && /--of-panel/.test(css) && fs.readFileSync(new URL('Oficina3D.jsx', carpeta), 'utf8').includes('paletaDeEscena'), null);
-  const tj = fs.readFileSync(new URL('../src/estilos/tema-juego.css', import.meta.url), 'utf8');
-  check('Los parches de la oficina salieron de tema-juego.css (viven en oficina.css)', !/\.(of|o3)-/.test(tj), null);
+  // (2026-12-02) tema-juego.css se retiró con la Ciudad creativa: la oficina toma todo de tokens.css y oficina.css
+  check('La oficina ya no depende de tema-juego.css (se retiró)', !fs.existsSync(new URL('../src/estilos/tema-juego.css', import.meta.url)), null);
 }
 // la pantalla grande: el último clip o imagen (el más nuevo, sin los vacíos)
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oficina-'));

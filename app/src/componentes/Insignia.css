@@ -65,7 +65,7 @@
   width: 8px;
   height: 8px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--r-redondo);
   background: var(--c);
   color: var(--c);
   box-shadow: 0 0 0 3px var(--c-suave);
@@ -124,7 +124,6 @@
   color: var(--texto-1);
   background: var(--acento-suave);
   border-color: var(--acento-borde);
-  box-shadow: 0 0 16px -6px var(--acento);
 }
 .chip--activo svg {
   color: var(--acento);

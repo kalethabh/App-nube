@@ -19,7 +19,7 @@
 
 .ic-msg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ic-msg--tu { align-self: flex-end; max-width: min(78%, 640px); align-items: flex-end; }
-.ic-msg--tu .ic-msg__texto { background: var(--acento); color: var(--texto-sobre-acento); border-radius: 16px 16px 4px 16px; }
+.ic-msg--tu .ic-msg__texto { background: var(--acento-fondo); color: var(--texto-sobre-acento); border-radius: 16px 16px 4px 16px; }
 .ic-msg--ia { align-self: stretch; }
 .ic-msg--ia > .ic-msg__texto { align-self: flex-start; max-width: min(88%, 760px); background: var(--superficie-2); color: var(--texto-1); border-radius: 16px 16px 16px 4px; }
 .ic-msg__texto { margin: 0; padding: 10px 14px; font-size: var(--t-chico); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }

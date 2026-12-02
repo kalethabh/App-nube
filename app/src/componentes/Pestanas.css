@@ -70,9 +70,8 @@
 .pestanas--subrayado .pestanas__indicador {
   bottom: -1px;
   height: 2px;
-  border-radius: 2px 2px 0 0;
+  border-radius: var(--r-0);
   background: var(--acento-fondo);
-  box-shadow: 0 0 12px var(--acento);
 }
 
 /* segmentado: cambiar de vista (como un interruptor de varias opciones) */
@@ -91,13 +90,13 @@
 .pestanas--segmentado .pestana {
   height: 32px;
   padding: 0 14px;
-  border-radius: 7px;
+  border-radius: var(--r-1);
   font-size: var(--t-chico);
 }
 .pestanas--segmentado .pestanas__indicador {
   top: 3px;
   bottom: 3px;
-  border-radius: 7px;
+  border-radius: var(--r-1);
   background: var(--superficie-3);
   box-shadow: var(--resalte-superior), 0 1px 3px rgba(0, 0, 0, 0.45);
   border: 1px solid var(--borde-2);

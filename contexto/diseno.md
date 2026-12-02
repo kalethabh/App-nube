@@ -11,7 +11,7 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes/`, `app/src/marco/`, fuentes, logo, `DISENO.md`) y presentación de todas las pantallas. La lógica y `app/server/` son de cada sección.
 
-### Estado actual de la app (antes del rediseño)
+### Estado de la app antes de la fase 2
 
 - Tema predeterminado «juego» (Ciudad creativa: rosa/violeta, portada ilustrada) y su versión clara; tema «oscuro» clásico con lima `#9DF626`. Títulos en Bricolage Grotesque y texto en Inter (genérica). Unos 443 colores escritos a mano en las pantallas. No existe `DISENO.md`.
 
@@ -20,7 +20,7 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
-| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) | Pendiente |
+| 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema juego | Hecha en PR (2026-12-02, E4), espera fusión después del #271 |
 | 3 | Marco: menú, barra superior, transiciones, avisos | Pendiente |
 | 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Pendiente |
 | 5 | Pulido | Pendiente |
@@ -39,6 +39,21 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 - Pruebas: `node diseno/herramientas/probar-maquetas.cjs` → 27/27 (sin errores de consola, 2 fuentes cargadas, pantallas, tema y navegación, las 3 animaciones de cada dirección se mueven, nada se sale de su columna, todo lo que se toca mide 44 px o más, con «reducir movimiento» todo visible; `SIN_CAPTURAS=1` prueba sin reescribir las PNG). Contraste AA verificado para todos los colores de texto sobre fondo, tarjetas y botón. `capturar-pantallas.cjs` → 36/36 pantallas abren sin errores.
 - Revisión `qa`: primero «no listo» (subrayado de B en 600 ms, cifras de C que cambiaban el texto en 700 ms y objetivos de menos de 44 px); corregido: subrayado en 400 ms, C pasó a «Cifras que ruedan» (dígitos con transform y opacity, 300 ms) y todos los objetivos a 44 px. Excepción escrita en las fichas: los indicadores de trabajo en curso se repiten en bucle.
 - No se tocó `app/`.
+
+### 2026-12-02 · E4 fase 2: sistema de diseño de la marca A (rama `ag/diseno/fase-2-sistema`)
+
+- `app/src/estilos/tokens.css` reescrito con la marca A «Corte»: colores de oscuro (predeterminado) y claro, lima plano sin degradados ni brillos, escala de radios `--r-0` (0), `--r-1` (2 px), `--r-2` (4 px) y `--r-redondo` (solo avatares y puntos de estado); los nombres viejos (`--r-xs` … `--r-pill`) apuntan a la escala nueva para no romper pantallas. Espacios en rejilla de 4, sombras más sobrias, duraciones 150/260/400 ms, `--escalon` 40 ms, `--dur-vivo`, `--objetivo-minimo` 44 px, `--campo-fondo`, `--acento-2`, `--error-rgb`. Se borró el bloque del tema juego y la «Ciudad · día» del claro.
+- Fuentes: Bricolage Grotesque (títulos) y Geist (texto, `@fontsource-variable/geist` nuevo), Geist Mono para números; Inter queda instalada solo para el editor de imágenes. Licencia SIL OFL 1.1 verificada en el `LICENSE` del paquete.
+- `base.css`: fondo plano (sin focos de color ni grano), títulos con el peso y espaciado de tokens, escalonado con `--escalon`, animación `onda-vivo`.
+- Componentes: Botón primario y de marca en lima plano con el «barrido lima» al pasar el mouse; sin brillos en tarjetas, pestañas, interruptor ni modales; radios escritos a mano pasados a tokens (Avisos, Esqueleto, EstadoVacío, Página, Pestañas, Insignia, Interruptor, Miniatura, CostoAnuncio). Nuevo `EnVivo.jsx` (punto con ondas, el «en vivo» de C).
+- Logo: `app/public/kads-icono.svg` es el isotipo A (K blanca con el corte lima, radio 4/64) y se regeneraron los PNG de 32, 180 y 512.
+- Catálogo `#/componentes`: colores de la marca, esquinas, movimiento (con `EnVivo`) y tipografía nuevos.
+- `DISENO.md` (raíz): la guía completa de la marca y el sistema.
+- Tema juego retirado: se borraron `estilos/tema-juego.css`, `pantallas/inicio/PortadaJuego.jsx`, `public/arte/` (ilustración) y `app/herramientas/probar-diseno-juego.cjs`. `datos/tema.js` e `index.html` solo aceptan oscuro, claro y auto; «juego» o cualquier valor desconocido pasa a oscuro y se borra `kads:tema-juego`. Ajustes → Apariencia: Oscuro, Claro, Automático. Botón de la barra y la Oficina alternan claro ↔ oscuro (la escena 3D no se tocó; su modo «neón» queda sin uso).
+- Pruebas: `npm run build` pasó; `abrir-pantallas.cjs` 21/21 OK; `diseno/herramientas/probar-tema.cjs` 5/5 (juego, oscuro, claro, basura y vacío); `diseno/herramientas/capturar-fase2.cjs` 12/12 antes y 12/12 después (Inicio, Nuevo anuncio y `#/componentes`, oscuro y claro, 1440 y 1280) en `diseno/capturas/fase-2/`.
+- Revisión `qa`: primero «no listo» (probar-oficina leía `tema-juego.css` borrado; burbujas de los chats de Imágenes e Investigación, el botón principal del menú de cuenta y el aviso de la Oficina con texto ilegible sobre el acento). Corregido: probar-oficina comprueba que el archivo ya no existe (12/14; las 2 fallas de salas «Próximamente» ya estaban en `main`), las burbujas y botones usan `--acento-fondo` con `--texto-sobre-acento`, y Shopify perdió la sombra violeta.
+- Pendientes de la Ciudad creativa fuera de `app/src`: la página de entrar (`app/server/lib/acceso.js`, de `plataforma`) sigue rosa y violeta; la escena 3D de la Oficina (no se tocó) ya no usa su modo neón y se ve con la noche del tema oscuro, avisar a `oficina`.
+- Límites: quedan radios y colores escritos a mano dentro de las pantallas (se limpian en la fase 4); el menú y la barra no cambiaron (fase 3). Probado solo en modo prueba en la nube, no en la Mac.
 
 ### Decisiones del usuario sobre diseño (2026-12-02, encargo E4)
 

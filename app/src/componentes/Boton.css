@@ -29,7 +29,7 @@
     opacity var(--dur-rapido);
 }
 .boton:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px);
 }
 .boton:focus-visible {
   outline: none;
@@ -77,27 +77,32 @@
   padding: 0;
 }
 
-/* primario: azul Toma, con su degradado */
-.boton--primario {
+/* primario: el lima plano de la marca, con texto negro. Al pasar el mouse lo cruza una franja de luz
+   (el «barrido lima»: transform, 400 ms; con «reducir movimiento» no se mueve). */
+.boton--primario,
+.boton--marca {
   background: var(--acento-boton);
   color: var(--texto-sobre-acento);
-  text-shadow: 0 1px 1px rgba(8, 18, 70, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    var(--brillo-acento);
+  overflow: hidden;
 }
-.boton--primario:hover:not(:disabled) {
+.boton--primario::after,
+.boton--marca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.boton--primario:hover:not(:disabled),
+.boton--marca:hover:not(:disabled) {
   background: var(--acento-boton-hover);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    var(--brillo-acento-fuerte);
 }
-.boton--primario:focus-visible {
-  box-shadow: var(--anillo-foco), var(--brillo-acento);
+.boton--primario:hover:not(:disabled)::after,
+.boton--marca:hover:not(:disabled)::after {
+  transform: translateX(110%);
+  transition: transform var(--dur-lento) var(--curva-salida);
 }
 
 /* secundario: superficie con filo de luz */
@@ -105,7 +110,6 @@
   background: var(--superficie-3);
   border-color: var(--borde-2);
   color: var(--texto-1);
-  box-shadow: var(--resalte-superior), var(--sombra-1);
 }
 .boton--secundario:hover:not(:disabled) {
   background: var(--superficie-4);
@@ -129,41 +133,14 @@
   color: var(--error);
 }
 .boton--peligro:hover:not(:disabled) {
-  background: rgba(255, 93, 93, 0.2);
-  border-color: rgba(255, 93, 93, 0.6);
+  background: rgba(var(--error-rgb), 0.2);
+  border-color: rgba(var(--error-rgb), 0.6);
   color: var(--error);
 }
 
-/* marca: el degradado de la app, para el gran "Producir N anuncios" (uno por pantalla como mucho).
-   Un poco más hondo que --marca-degradado para que el texto blanco se lea en todo el botón. */
+/* marca: el gran «Producir N anuncios» (uno por pantalla como mucho). El mismo lima, más firme. */
 .boton--marca {
-  background: var(--marca-degradado);
-  color: var(--texto-sobre-acento);
   font-weight: var(--peso-fuerte);
-  text-shadow: 0 1px 2px rgba(8, 18, 70, 0.4);
-  overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 12px 34px -10px rgba(var(--marca-2-rgb), 0.8);
-}
-.boton--marca::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
-  transform: translateX(-110%);
-  transition: transform 0.75s var(--curva-salida);
-}
-.boton--marca:hover:not(:disabled)::after {
-  transform: translateX(110%);
-}
-.boton--marca:hover:not(:disabled) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 16px 44px -10px rgba(var(--marca-2-rgb), 0.95);
 }
 
 .boton--cargando {

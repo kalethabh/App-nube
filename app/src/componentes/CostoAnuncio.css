@@ -8,7 +8,7 @@
 .costo__nota { font-size: var(--t-mini); color: var(--texto-3); }
 .costo--corto { border-color: var(--error-borde); }
 .costo-saldo { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: var(--t-chico); }
-.costo-saldo__punto { width: 8px; height: 8px; border-radius: 50%; align-self: center; background: var(--texto-3); flex: none; }
+.costo-saldo__punto { width: 8px; height: 8px; border-radius: var(--r-redondo); align-self: center; background: var(--texto-3); flex: none; }
 .costo-saldo strong { font-variant-numeric: tabular-nums; }
 .costo-saldo--sobra { color: var(--semaforo-sobra); }
 .costo-saldo--sobra .costo-saldo__punto { background: #7bdc3a; box-shadow: 0 0 8px rgba(123, 220, 58, 0.6); }

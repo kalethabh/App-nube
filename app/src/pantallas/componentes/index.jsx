@@ -24,6 +24,7 @@ import {
   CabeceraPagina,
   CampoTexto,
   Chip,
+  EnVivo,
   ESTADOS,
   Esqueleto,
   EstadoVacio,
@@ -47,13 +48,14 @@ import './componentes.css';
 const COLORES = [
   ['Fondo', '--fondo-1'],
   ['Menú', '--fondo-2'],
-  ['Superficie 1', '--superficie-1'],
-  ['Superficie 2', '--superficie-2'],
+  ['Superficie 1 · tarjetas', '--superficie-1'],
+  ['Superficie 2 · hundida', '--superficie-2'],
   ['Superficie 3', '--superficie-3'],
   ['Superficie 4', '--superficie-4'],
-  ['Azul Toma', '--acento'],
-  ['Azul fuerte', '--acento-fuerte'],
-  ['Cian Cabezal', '--cian'],
+  ['Lima · botón', '--acento-fondo'],
+  ['Acento · texto e iconos', '--acento'],
+  ['Blanco de pantalla', '--acento-2'],
+  ['En vivo · generando', '--cian'],
   ['Listo', '--ok'],
   ['Se arregló sola', '--aviso'],
   ['Te necesita / falló', '--error'],
@@ -63,9 +65,22 @@ const COLORES = [
   ['Texto 4', '--texto-4'],
 ];
 
+const RADIOS = [
+  ['0', '--r-0', 'Barras pegadas a un borde, tablas'],
+  ['2 px', '--r-1', 'Botones, campos, chips, pestañas'],
+  ['4 px', '--r-2', 'Tarjetas, miniaturas, modales'],
+  ['Redondo', '--r-redondo', 'Solo avatares y puntos de estado'],
+];
+
+const MOVIMIENTO = [
+  ['Rápido · 150 ms', '--dur-rapido', 'Hover, presionar, fundidos de color'],
+  ['Medio · 260 ms', '--dur-medio', 'Menús, pestañas, entrada escalonada'],
+  ['Lento · 400 ms', '--dur-lento', 'Modales, paneles, barrido del botón'],
+];
+
 const TIPOS = [
   ['Portada · 52', 't-portada', 'Tu anuncio, listo'],
-  ['Título 1 · 38', 't-h1', 'Mis anuncios'],
+  ['Título 1 · 36', 't-h1', 'Mis anuncios'],
   ['Título 2 · 30', 't-h2', 'En producción'],
   ['Título 3 · 24', 't-h3', 'Crema hidratante · Rutina de noche'],
   ['Título 4 · 20', 't-h4', 'Cambios rápidos'],
@@ -97,7 +112,7 @@ export default function Componentes() {
         acciones={<VistaPrevia texto="Solo para revisar" explicacion="Esta página no aparece en el menú: es para ver todas las piezas juntas." />}
       />
 
-      <Seccion titulo="Colores" descripcion="Grafito neutro para que brillen los videos, azul con degradado para la acción, cian para lo que se mueve.">
+      <Seccion titulo="Colores" descripcion="Marca A «Corte»: negro de estudio, blanco de pantalla y el lima solo donde hay que actuar (siempre con texto negro encima). El cian marca lo que se está generando.">
         <div className="guia__colores">
           {COLORES.map(([nombre, v]) => (
             <div key={v} className="guia__color">
@@ -111,15 +126,44 @@ export default function Componentes() {
             <span className="guia__color-nombre">Botón primario</span>
             <span className="t-mini t-mono">--acento-boton</span>
           </div>
-          <div className="guia__color">
-            <span className="guia__muestra" style={{ background: 'var(--marca-degradado)' }} />
-            <span className="guia__color-nombre">Degradado de marca</span>
-            <span className="t-mini t-mono">--marca-degradado</span>
-          </div>
         </div>
       </Seccion>
 
-      <Seccion titulo="Tipografía" descripcion="Inter en títulos y en la interfaz, Geist Mono en tiempos y números.">
+      <Seccion titulo="Esquinas" descripcion="Casi rectas: orden y precisión. Tres pasos, y redondo solo para avatares y puntos de estado.">
+        <div className="guia__radios">
+          {RADIOS.map(([nombre, v, uso]) => (
+            <div key={v} className="guia__radio">
+              <span className="guia__radio-muestra" style={{ borderRadius: `var(${v})` }} />
+              <span className="guia__color-nombre">{nombre}</span>
+              <span className="t-mini t-mono">{v}</span>
+              <span className="t-mini">{uso}</span>
+            </div>
+          ))}
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Movimiento" descripcion="Solo transform y opacity, de 150 a 400 ms, con la curva --curva-salida. Todo se apaga con «reducir movimiento»; lo único que se repite es el punto en vivo mientras algo se produce.">
+        <Tarjeta>
+          <div className="pila" style={{ '--hueco': 'var(--e-5)' }}>
+            <div className="guia__movimientos">
+              {MOVIMIENTO.map(([nombre, v, uso]) => (
+                <div key={v} className="guia__movimiento" style={{ '--d': `var(${v})` }}>
+                  <span className="guia__pista"><span className="guia__bola" /></span>
+                  <span className="guia__color-nombre">{nombre}</span>
+                  <span className="t-mini">{uso}</span>
+                </div>
+              ))}
+            </div>
+            <div className="fila fila--envolver" style={{ '--hueco': 'var(--e-6)' }}>
+              <EnVivo>3 en producción</EnVivo>
+              <EnVivo tono="cian">Generando clips</EnVivo>
+              <EnVivo activo={false}>En pausa</EnVivo>
+            </div>
+          </div>
+        </Tarjeta>
+      </Seccion>
+
+      <Seccion titulo="Tipografía" descripcion="Bricolage Grotesque en los títulos, Geist en la interfaz y el texto, Geist Mono en tiempos y números.">
         <Tarjeta>
           <div className="guia__tipos">
             {TIPOS.map(([nombre, clase, texto]) => (
@@ -132,7 +176,7 @@ export default function Componentes() {
         </Tarjeta>
       </Seccion>
 
-      <Seccion titulo="Botones" descripcion="Un primario por zona. El de marca, solo para el gran “Sí”.">
+      <Seccion titulo="Botones" descripcion="Un primario por zona, en lima plano; al pasar el mouse lo cruza una franja de luz. El de marca, solo para el gran “Sí”.">
         <Tarjeta>
           <div className="pila" style={{ '--hueco': 'var(--e-5)' }}>
             <div className="fila fila--envolver">
@@ -329,7 +373,7 @@ export default function Componentes() {
         </div>
       </Seccion>
 
-      <Seccion titulo="Miniaturas de video" descripcion="Pasa el mouse: el video arranca sin sonido y la línea azul muestra cuánto va.">
+      <Seccion titulo="Miniaturas de video" descripcion="Pasa el mouse: el video arranca sin sonido y la línea muestra cuánto va.">
         <div className="rejilla-videos" style={{ '--min': '170px' }}>
           {muestras.map((a, i) => (
             <MiniaturaVideo

@@ -220,8 +220,8 @@ export default function Oficina() {
   const [escena, setEscena] = useState(null); // la tarjeta de la toma de «Presentar»
   // (2026-11-20e) el día y la noche de la oficina son el tema de la app (claro = día, oscuro = noche): uno solo
   const { actual: temaApp } = useTema();
-  // (2026-11-23) con el tema «Juego» la noche es de neón (rosa y violeta)
-  const modo = temaApp === 'claro' ? 'dia' : temaApp === 'juego' ? 'neon' : 'noche';
+  // (2026-12-02) la Ciudad creativa (tema «juego», noche de neón) se retiró: queda día (claro) o noche (oscuro)
+  const modo = temaApp === 'claro' ? 'dia' : 'noche';
   const [foco, setFoco] = useState(null);
   const [posiciones, setPosiciones] = useState({});
   const [eventos, setEventos] = useState([]); // las transferencias reales que vio la oficina desde que la abriste
@@ -318,7 +318,7 @@ export default function Oficina() {
     const t = setTimeout(() => setAviso3d(null), 4500);
     return () => clearTimeout(t);
   }, [aviso3d]);
-  const cambiarModo = (m) => elegirTema(m === 'dia' ? 'claro' : 'juego');
+  const cambiarModo = (m) => elegirTema(m === 'dia' ? 'claro' : 'oscuro');
   const cambiarVista = (v) => {
     setElegido(null);
     setFoco(null);

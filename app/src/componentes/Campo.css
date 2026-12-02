@@ -22,10 +22,9 @@
   display: flex;
   align-items: center;
   min-height: 42px;
-  background: var(--superficie-2);
+  background: var(--campo-fondo);
   border: 1px solid var(--borde-2);
   border-radius: var(--r-m);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
   transition:
     border-color var(--dur-rapido) var(--curva-suave),
     box-shadow var(--dur-medio) var(--curva-suave),
@@ -37,7 +36,7 @@
 .campo__control:focus-within {
   border-color: var(--acento-borde);
   background: var(--campo-foco);
-  box-shadow: 0 0 0 3px var(--acento-suave), inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 3px var(--acento-suave);
 }
 .campo__entrada {
   flex: 1;

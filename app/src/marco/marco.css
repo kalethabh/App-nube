@@ -817,7 +817,7 @@
 .cuenta-menu__item:hover, .cuenta-menu__item:focus-visible { background: var(--superficie-3); outline: none; }
 .cuenta-menu__item--salir { margin-top: 4px; border-top: 1px solid var(--borde-1); border-radius: 0 0 var(--r-m) var(--r-m); color: var(--error); }
 .cuenta-menu__item--salir svg { color: var(--error); }
-.cuenta-menu__item--principal { color: var(--texto-sobre-acento); background: var(--ciudad-rosa, var(--acento)); }
+.cuenta-menu__item--principal { color: var(--texto-sobre-acento); background: var(--acento-fondo); }
 .cuenta-menu__item--principal svg { color: currentColor; }
 .cuenta-menu__item--principal:hover, .cuenta-menu__item--principal:focus-visible { background: var(--acento-hover); color: var(--texto-sobre-acento); }
 .cuenta-menu__apagado { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; }

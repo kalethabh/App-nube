@@ -1,12 +1,11 @@
-// Ajustes → Apariencia: modo claro, oscuro o automático (el de la Mac). Se guarda en este navegador.
-import { Gamepad2, Monitor, Moon, Sun } from 'lucide-react';
+// Ajustes → Apariencia: oscuro (predeterminado), claro o automático (el de la Mac). Se guarda en este navegador.
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { Seccion } from '../../componentes/index.js';
 import { elegirTema, useTema } from '../../datos/tema.js';
 
 const OPCIONES = [
-  { id: 'juego', texto: 'Ciudad · oscuro', detalle: 'Predeterminado. Ilustraciones, noche y acentos de atardecer', icono: Gamepad2 },
-  { id: 'claro', texto: 'Ciudad · claro', detalle: 'La misma ciudad, con luz de día y superficies claras', icono: Sun },
-  { id: 'oscuro', texto: 'Oscuro clásico', detalle: 'La apariencia anterior, en negro y verde', icono: Moon },
+  { id: 'oscuro', texto: 'Oscuro', detalle: 'Predeterminado. Negro de estudio con el lima de Kads', icono: Moon },
+  { id: 'claro', texto: 'Claro', detalle: 'Blanco de pantalla, la misma marca', icono: Sun },
   { id: 'auto', texto: 'Automático', detalle: 'Igual que tu computador (cambia solo)', icono: Monitor },
 ];
 
