@@ -1,6 +1,6 @@
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
-Última actualización: 2026-12-01 (2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
+Última actualización: 2026-12-01 (equipo de agentes de desarrollo y chats AG; 2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
 
 **Para la conversación nueva:** lee `AGENTS.md`, este archivo y `CLAUDE.md` antes de tocar nada. Responde siempre en español
 sencillo: no soy programador.
@@ -12,6 +12,21 @@ Al terminar cada cambio de desarrollo o decisión relevante, actualizar este arc
 cambios, siguiendo el flujo de PRs. Registrar lo terminado, los enlaces disponibles, las pruebas y sus límites,
 los pendientes y el siguiente paso. Comprobar que el contexto actualizado esté en `main` antes de decir que está
 publicado. La regla también está en `AGENTS.md` y `CLAUDE.md` para otros asistentes y conversaciones.
+
+## Equipo de agentes de desarrollo y chats AG (2026-12-01)
+
+Pedido: un agente por sección de la app, uno de diseño con permiso para rediseñar todo (marca, tipografía profesional,
+animaciones, facilidad de uso) y un chat de Claude Code por agente, llamado «AG-<agente>», coordinados desde un chat central.
+
+- 11 subagentes en `.claude/agents/dev/`: arquitecto, diseno, video-creativo, motor-produccion, imagenes, investigacion,
+  ventas, oficina, datos-guardado, plataforma, qa, contexto. Cada uno con sus archivos, reglas, pruebas y `memory: project`.
+- `CLAUDE.md`: sección «Equipo de desarrollo» con la tabla de quién se encarga de qué y el flujo dueño → qa → contexto.
+- `.claude/settings.json`: niega leer o editar `.env` (también aplica a las sesiones de la app, que usan `--setting-sources project`).
+- `contexto/indice.md` (plantilla con marcadores [FALTA]) y `contexto/chats-ag.md` (prompt de arranque de cada chat AG y los
+  encargos E1 y E2). Cada chat AG trabaja en ramas `ag/<agente>/<tema>`, escribe solo `contexto/<seccion>.md` y abre PR.
+- Validación: solo archivos de texto; se comprobó que existen las rutas que nombran los agentes. No se corrieron pruebas de la
+  app porque no cambia código. Los agentes no se probaron todavía dentro de Claude Code.
+- Siguiente: E1 (AG-contexto divide este archivo en `contexto/`) y E2 (AG-diseno, fase 1: auditoría y 3 identidades de marca).
 
 ## Landing completa → conversación de WhatsApp con todas sus fotos y videos (2026-12-01f)
 
