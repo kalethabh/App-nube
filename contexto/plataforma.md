@@ -7,6 +7,30 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · El conector de Claude aprueba con huella (rama `ag/plataforma/conector-huella`)
+
+**Qué quedó:** como el «Dale» de la Oficina (#295), el conector (`lib/conector.js`) ya no produce solo con
+`costo_confirmado`: también pide la `huella` de lo que se le mostró al usuario.
+- `ver_anuncio` (guion listo) y `crear_imagenes` dicen el costo y `huella = <16 letras>`. La huella es
+  `huellaDe({ tipo, slug|lote, version, costo })` con `huellaDeVideo(slug)` (el guion) o `actualDe({tipo:'imagenes'})`
+  (el pedido del lote) de `lib/oficina-aprobaciones.js` (solo se importan; no se tocó ese archivo).
+- `producir_anuncio` y `generar_imagenes` tienen `huella` obligatoria en su esquema. Sin huella, o si el guion, el lote o el
+  precio cambiaron desde que se mostró, no arrancan y responden con el costo y la huella de ahora para volver a preguntar.
+  `generar_imagenes` además revisa el costo antes de llamar a `producir` y, si el lote ya se está generando, contesta sin
+  cobrar otra vez.
+- ARREGLO: `costoDelAnuncio` da `dolares` como rango `{ min, max }`; el conector lo leía como número (salía NaN y
+  «US$NaN»). Ahora usa el máximo. Lo mismo pasa en `oficina-aprobaciones.js` `actualDe` y en `oficina-chat.js` (la oferta
+  del video tras el guion): avisado a `oficina`.
+
+**Pruebas (modo prueba, nube Linux):** `probar-conector.mjs` 36/36 (8 nuevas: huella en `crear_imagenes`; sin huella, con
+una inventada y con la de antes de cambiar el lote no genera y da la nueva; costo menor se niega; con costo y huella
+genera; repetir no cobra; con el guion listo `ver_anuncio` da costo y huella; `producir_anuncio` sin huella o con la de
+antes de cambiar el guion se niega). Si el equipo no tiene la muestra `temp/befen-regulador-apetito` (la que copia el
+Claude falso), la prueba arma una pasajera con el manifiesto de otro claymation de `temp/` y la borra al final; sin
+ninguno, se salta la parte del video y lo dice.
+**Límites:** no se probó con el Claude real de claude.ai: un chat ya abierto con el conector necesita recargar la lista
+de herramientas para ver el campo `huella`.
+
 ## 2026-12-02 · Letras de la marca en la página para entrar (rama `ag/plataforma/fuentes-entrar`)
 
 **Qué quedó:** las páginas que el servidor arma sin sesión (`/entrar`, «Solicitud enviada», errores de acceso: `pagina()`
