@@ -7,6 +7,10 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## Sin productos, el formulario lleva a Nuevo anuncio (2026-12-02, rama `ag/imagenes/sin-producto-nuevo`)
+
+Pedido (lo encontró AG-diseno): con cero productos, el botón del formulario «Crear anuncios de imagen» mandaba a Productos, pero los productos se crean en Nuevo anuncio. Ahora `FormularioAgente.jsx` muestra «Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.» y el botón «Crear mi producto» lleva a `enlace.nuevo({})`. Vale también para el «Encargar» de la Oficina, que usa el mismo formulario.
+
 ## Contrato de intención, títulos del cerebro de copy y lecciones del producto primero (2026-12-02, encargo E, rama `ag/imagenes/contrato-intencion`)
 
 Pedido (cola del usuario, punto E): el contrato de intención («solo títulos», «variación fiel», «explorar ideas»); el pedido explícito manda sobre el reparto A/B/C; en «solo títulos» quedan fijos producto, promesa, escena, oferta y composición; las lecciones del producto actual primero; los títulos del cerebro de copy. P0 de `ESTRATEGIA-AGENTES.md` §4.
