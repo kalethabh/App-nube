@@ -6,6 +6,7 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 
 Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
 
+- **#304 · Diseño, fase 4 «Resultados» (cierra la fase 4):** Meta Ads (S.E.P) toma los colores de la marca sin cambiar textos ni cómo funciona (en claro, ingresos en verde y gasto en gris oscuro punteado). La Oficina pierde los restos de la Ciudad creativa: esquinas casi rectas, bienvenida en una frase, colores de agentes y departamentos apagados, y en modo claro la escena pasa a blanco hueso y grafito.
 - **#299 · Diseño, fase 4 «Tu contenido»:** Mis anuncios se titula igual que el menú; En marcha deja el saludo con la fecha (ya está en Inicio); Productos dice dónde nacen y, si no hay, ofrece «Crear un anuncio»; Biblioteca y Carpetas con textos de una línea, pantallas vacías que dicen qué hacer, «Subir música» en Música y un solo botón lima por pantalla.
 - **#302 · Anuncios de imagen:** sin productos, el formulario (y el «Encargar» de la Oficina) explica que se crean en Nuevo anuncio, y «Crear mi producto» abre directo el paso «Tu producto».
 - **#301 · Anuncios de imagen:** los estilos del formulario pasan a su propia hoja; se ve exactamente igual.
