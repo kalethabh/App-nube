@@ -30,7 +30,11 @@ export default function rutasCarpetas(app) {
   app.get('/api/carpetas', r(() => c.listar()));
   app.post('/api/carpetas', soloDesdeLaApp, json, r((req) => c.crear(req.body || {})));
   app.get('/api/carpetas/:id', r((req) => c.leer(req.params.id)));
-  app.put('/api/carpetas/:id', soloDesdeLaApp, json, r((req) => c.renombrar(req.params.id, req.body?.nombre)));
+  app.put('/api/carpetas/:id', soloDesdeLaApp, json, r((req) => {
+    // PUT con nombre renombra; con productoId (o null) liga la carpeta a un producto
+    if (req.body && 'productoId' in req.body) c.ligarProducto(req.params.id, req.body.productoId);
+    return req.body?.nombre === undefined ? c.leer(req.params.id) : c.renombrar(req.params.id, req.body.nombre);
+  }));
   app.delete('/api/carpetas/:id', soloDesdeLaApp, r((req) => c.borrar(req.params.id)));
   app.post(
     '/api/carpetas/:id/archivos',

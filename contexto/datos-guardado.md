@@ -5,6 +5,26 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Carpetas como filtro en Mis anuncios y Biblioteca (2026-12-02)
+
+Rama `ag/datos-guardado/carpetas-filtro`. Pedido del usuario: un selector «Carpeta: todas / <nombre>» arriba de la lista en
+Mis anuncios y en Biblioteca, en vez de una pestaña aparte (la pestaña Carpetas se queda para crear y borrar). Decisión del
+usuario sobre el vínculo: **la carpeta se liga a un producto** (`carpeta.json.productoId`, que ya existía y casi no se usaba).
+
+- `lib/carpetas.js` `ligarProducto(id, productoId|null)` y validación de producto al crear; `PUT /api/carpetas/:id` acepta
+  `productoId` (o `nombre`). `resumenAnuncio` suma `productoId` (del `brief.json`) para poder filtrar.
+- Pantalla Carpetas: elegir el producto al crear la carpeta y cambiarlo dentro de ella («Sin producto» la suelta).
+- `pantallas/carpetas/FiltroCarpeta.jsx` (componentes existentes, sin estilos nuevos): Mis anuncios filtra por `productoId`;
+  Biblioteca filtra Imágenes y Clips por el nombre del producto (guardan el nombre, no el id). Avatares y música no tienen
+  producto: no se filtran. Una carpeta sin producto no filtra y la pantalla lo dice. La elección se recuerda mientras la
+  app esté abierta (`sessionStorage`).
+- Datos existentes: las carpetas actuales quedan «sin producto» hasta que el usuario les elija uno.
+- Pruebas (modo prueba): `node --test app/herramientas/probar-carpetas-producto.mjs` 3/3, build de Vite correcto,
+  `probar-papelera-app.mjs` 21/21. Límites: no se renombra una carpeta desde la pantalla (solo existe en el servidor); clips e
+  imágenes antiguos sin producto escrito no salen al filtrar por una carpeta.
+
+---
+
 ## Papelera: aviso al pasar del 80 % del tope (2026-12-02)
 
 Rama `ag/datos-guardado/papelera-aviso`. El usuario confirmó que cada vaciado espera su clic (nunca se vacía solo) y pidió
