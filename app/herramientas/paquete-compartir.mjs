@@ -23,7 +23,8 @@ const CARPETA = 'Anuncios con IA';
 
 // lo que nunca va (además de lo que no está en el repositorio). contexto/, .claude/agents/dev/ y diseno/ son el trabajo
 // interno de desarrollo (los agentes AG y su contexto): no son parte de la app. .claude/settings.json sí va: protege
-// el .env de quien instale.
+// el .env de quien instale. Si agregas aquí otra carpeta interna, agrégala también a FUERA en
+// instalar/.github/workflows/publicar-solo.yml (para que cambiarla no publique una versión nueva).
 const FUERA = [/^instalar\//, /^mis_archivos\//, /^temp\//, /^output\//, /^respaldos\//, /^CONTEXTO-PROYECTO\.md$/, /^app\/esp\.png$/, /^\.github\//, /^\.claude\/settings\.local\.json$/, /(^|\/)\.env$/, /^contexto\//, /^\.claude\/agents\/dev\//, /^diseno\//];
 
 const PREFERENCIAS = `# Mis preferencias

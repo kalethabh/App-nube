@@ -56,6 +56,7 @@ jobs:
           if [ "$NUEVO" = "$VIEJO" ]; then echo "Nada nuevo."; echo "publicar=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git clone --quiet --filter=blob:none --no-checkout "$APP" "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
+          # lo interno de desarrollo va igual en FUERA de app/herramientas/paquete-compartir.mjs
           FUERA=(':!temp' ':!mis_archivos' ':!output' ':!respaldos' ':!.github' ':!instalar/.github' ':!CONTEXTO-PROYECTO.md' ':!VERSION' ':!CAMBIOS.md' ':!contexto' ':!.claude/agents/dev' ':!diseno')
           if [ -n "$VIEJO" ] && git cat-file -e "$VIEJO^{commit}" 2>/dev/null; then
             CAMBIOS=$(git diff --name-only "$VIEJO" "$NUEVO" -- . "${FUERA[@]}" | head -200)
