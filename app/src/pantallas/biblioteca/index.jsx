@@ -501,6 +501,9 @@ function PorEstilo({ lista, clase, children }) {
 
 // ---------------------------------------------------------------- la pantalla
 
+// Una sola vez por sesión (mientras la app esté abierta), aunque se salga y se vuelva a entrar a Biblioteca.
+let avisadaLlena = false;
+
 export default function Biblioteca() {
   const hash = useHash();
   const desde = useMemo(() => partirRuta(hash).consulta.get('desde'), [hash]);
@@ -520,6 +523,22 @@ export default function Biblioteca() {
   const [renombrar, setRenombrar] = useState(null);
   const [sincronizando, setSincronizando] = useState(false);
   const { aviso } = useAvisos();
+
+  // La papelera pasó del 80 % de su tope: se avisa una vez por sesión para que el usuario la vacíe (nunca se vacía sola).
+  useEffect(() => {
+    if (!datosPapelera?.casiLlena || avisadaLlena) return;
+    avisadaLlena = true;
+    aviso({
+      tipo: 'aviso',
+      titulo: 'La papelera casi se llena',
+      texto: 'Va por más del 80 % de su tope. Revísala en Biblioteca → Papelera y vacíala cuando quieras.',
+      duracion: 0,
+      accion: { etiqueta: 'Abrir papelera', alHacer: () => {
+          window.location.hash = '#/biblioteca?pestana=papelera';
+          setPestana('papelera');
+        } },
+    });
+  }, [datosPapelera?.casiLlena, aviso]);
 
   useEffect(() => {
     if (desde) setNuevo(true);

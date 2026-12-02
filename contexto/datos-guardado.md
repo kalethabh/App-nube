@@ -5,6 +5,15 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Papelera: aviso al pasar del 80 % del tope (2026-12-02)
+
+Rama `ag/datos-guardado/papelera-aviso`. El usuario confirmó que cada vaciado espera su clic (nunca se vacía solo) y pidió
+un aviso en la app cuando la papelera pase del 80 % de los 5 GB. `plan()` trae `casiLlena`; Biblioteca muestra un aviso fijo
+una vez por sesión («La papelera casi se llena», con botón «Abrir papelera») y la pestaña Papelera una nota. #289 fusionado.
+Pruebas: `probar-papelera-limpieza.mjs` 13/13. Límite: el aviso solo sale dentro de Biblioteca; no hay aún un centro de avisos global.
+
+---
+
 ## Papelera: 30 días, tope de 5 GB y vaciado solo de lo que tiene copia (2026-12-02)
 
 Rama `ag/datos-guardado/papelera-30-dias`. Regla del usuario: 30 días en la papelera y tope de 5 GB; si se pasa, se vacía

@@ -192,3 +192,11 @@ test('con git de verdad: solo cuenta lo que ya está subido, idéntico y en la r
   assert.equal(await ya(rel('no-existe.json'), abs('no-existe.json')), false);
   assert.equal(await crearCopiaEnGit({ dirBiblioteca: path.join(raiz, 'otra') })(rel('x.json'), abs('x.json')), false); // sin repositorio
 });
+
+test('avisa cuando la papelera pasa del 80 % del tope, y no antes', async (t) => {
+  const { l, clip } = caso(t, { tope: 200 });
+  clip('a.mp4', 'A'.repeat(100)); // 100 + 8 + 2 = 110 bytes: 55 %
+  assert.equal((await l.plan()).casiLlena, false);
+  clip('b.mp4', 'B'.repeat(60)); // 110 + 70 = 180: 90 %
+  assert.equal((await l.plan()).casiLlena, true);
+});
