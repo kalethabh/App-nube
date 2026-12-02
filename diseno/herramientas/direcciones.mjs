@@ -12,7 +12,7 @@ export const DIRECCIONES = {
     iconos: { trazo: 1.75, extremo: 'square', union: 'miter', duotono: false, descripcion: 'Lineales de 1,75 px con esquinas vivas y extremos rectos, en una cuadrícula de 24 px. El lima solo en el icono del elemento activo.' },
     tokens: {
       comun: {
-        '--radio-s': '8px', '--radio-m': '12px', '--radio-l': '18px', '--radio-boton': '10px',
+        '--radio-s': '2px', '--radio-m': '4px', '--radio-l': '4px', '--radio-boton': '2px', '--radio-pildora': '2px',
         '--peso-titulo': '760', '--tracking-titulo': '-0.025em', '--caso-titulo': 'none', '--titulo-estilo': 'normal',
         '--dur-rapida': '150ms', '--dur-media': '260ms', '--dur-lenta': '400ms',
         '--curva-salida': 'cubic-bezier(0.22, 1, 0.36, 1)', '--curva-entrada': 'cubic-bezier(0.64, 0, 0.78, 0)',
@@ -35,7 +35,7 @@ export const DIRECCIONES = {
     animaciones: [
       { id: 'barrido', nombre: 'Barrido lima', que: 'Al pasar el mouse por el botón principal, una franja de luz lo cruza de izquierda a derecha (transform, 400 ms).' },
       { id: 'escalonada', nombre: 'Entrada escalonada', que: 'Al abrir una pantalla, los bloques suben 8 px y aparecen uno detrás de otro cada 40 ms (transform y opacity, 260 ms).' },
-      { id: 'pulso', nombre: 'Progreso con pulso', que: 'Las barras de «En producción» llevan un brillo que avanza en bucle y el punto «en vivo» late; dice que la app está trabajando.' },
+      { id: 'pulso', nombre: 'Progreso y señal en vivo', que: 'Las barras de «En producción» llevan un brillo que avanza en bucle y el punto «en vivo» emite ondas que se abren (tomado de C); dice que la app está trabajando.' },
     ],
     css: `
 .marca-fondo { background: radial-gradient(900px 400px at 85% -10%, var(--acento-suave), transparent 60%); }
@@ -47,6 +47,11 @@ export const DIRECCIONES = {
 .tarjeta--camino:hover { border-top-color: var(--acento-fondo); }
 .nav__item--activo { box-shadow: inset 2px 0 0 var(--acento-fondo); }
 .cifra__valor { font-family: var(--fuente-titulo); }
+/* El punto «en vivo» de la dirección C: ondas que se abren y se desvanecen */
+.vivo .vivo__punto { animation: none; }
+.vivo .vivo__punto::before, .vivo .vivo__punto::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--acento); animation: onda 1.8s var(--curva-salida) infinite; }
+.vivo .vivo__punto::after { animation-delay: 0.9s; }
+@keyframes onda { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
 `,
   },
 

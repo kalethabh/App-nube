@@ -50,8 +50,8 @@ const logos = {};
 
 // A · Corte: la K con su pierna en lima = el corte que frena el scroll
 {
-  const iso = `<rect width="64" height="64" rx="16" fill="#0B0B0C"/>
-<rect x="16" y="14" width="9.5" height="36" rx="2" fill="#FFFFFF"/>
+  const iso = `<rect width="64" height="64" rx="4" fill="#0B0B0C"/>
+<rect x="16" y="14" width="9.5" height="36" rx="0.5" fill="#FFFFFF"/>
 <path d="M27 31.5 L40.5 14 H51 L33.5 37 Z" fill="#FFFFFF"/>
 <path d="M30.5 34.5 L51 50 H40 L26.5 39.5 Z" fill="#9DF626"/>`;
   const k = trazo(bricolage, 'kads', 80, 44, 46, -0.6);

@@ -42,7 +42,7 @@ Títulos en peso 760, espaciado -0.025em, en minúsculas normales (sin mayúscul
 
 ## Forma
 
-Radios 8px / 12px / 18px; botones con radio 10px. Duraciones 150ms / 260ms / 400ms con la curva `cubic-bezier(0.22, 1, 0.36, 1)`.
+Radios 2px / 4px / 4px; botones con radio 2px. Duraciones 150ms / 260ms / 400ms con la curva `cubic-bezier(0.22, 1, 0.36, 1)`.
 
 ## Iconos
 
@@ -52,7 +52,7 @@ Lineales de 1,75 px con esquinas vivas y extremos rectos, en una cuadrícula de 
 
 1. **Barrido lima.** Al pasar el mouse por el botón principal, una franja de luz lo cruza de izquierda a derecha (transform, 400 ms).
 2. **Entrada escalonada.** Al abrir una pantalla, los bloques suben 8 px y aparecen uno detrás de otro cada 40 ms (transform y opacity, 260 ms).
-3. **Progreso con pulso.** Las barras de «En producción» llevan un brillo que avanza en bucle y el punto «en vivo» late; dice que la app está trabajando.
+3. **Progreso y señal en vivo.** Las barras de «En producción» llevan un brillo que avanza en bucle y el punto «en vivo» emite ondas que se abren (tomado de C); dice que la app está trabajando.
 
 Todas usan solo `transform`/`translate` y `opacity`, duran entre 150 y 400 ms y se apagan con «reducir movimiento» del sistema. Excepción a propósito: los indicadores de trabajo en curso (el brillo de las barras de progreso y el punto «en vivo») se repiten en bucle mientras algo se está produciendo. Los cambios de color al pasar el mouse son fundidos de 150 ms, no movimiento.
 

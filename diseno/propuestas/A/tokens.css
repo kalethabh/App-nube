@@ -3,10 +3,11 @@
 :root {
   --fuente-titulo: 'Bricolage Grotesque', Georgia, serif;
   --fuente-texto: 'Geist', system-ui, sans-serif;
-  --radio-s: 8px;
-  --radio-m: 12px;
-  --radio-l: 18px;
-  --radio-boton: 10px;
+  --radio-s: 2px;
+  --radio-m: 4px;
+  --radio-l: 4px;
+  --radio-boton: 2px;
+  --radio-pildora: 2px;
   --peso-titulo: 760;
   --tracking-titulo: -0.025em;
   --caso-titulo: none;

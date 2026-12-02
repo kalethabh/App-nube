@@ -284,7 +284,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav__item:hover { background: var(--superficie-2); color: var(--texto); }
 .nav__item--activo { background: var(--superficie-2); color: var(--texto); }
 .nav__item--activo .icono { color: var(--acento); }
-.nav__cuenta { margin-left: auto; font-size: 12px; color: var(--texto-2); background: var(--superficie-2); border-radius: 999px; padding: 1px 8px; }
+.nav__cuenta { margin-left: auto; font-size: 12px; color: var(--texto-2); background: var(--superficie-2); border-radius: var(--radio-pildora); padding: 1px 8px; }
 .lateral__pie { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-top: var(--borde-ancho) solid var(--borde); }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acento-fondo); color: var(--sobre-acento); font-weight: 700; font-family: var(--fuente-titulo); }
 .lateral__pie p { margin: 0; font-size: 13px; line-height: 1.3; } .lateral__pie small { color: var(--texto-2); }
@@ -299,7 +299,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .contenido { position: relative; max-width: 1200px; margin: 0 auto; padding: 36px 36px 64px; }
 .vivo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--acento); }
 .vivo__punto { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }
-.vivo--chip { padding: 0 12px; height: 32px; border-radius: 999px; border: var(--borde-ancho) solid var(--borde); color: var(--texto); }
+.vivo--chip { padding: 0 12px; height: 32px; border-radius: var(--radio-pildora); border: var(--borde-ancho) solid var(--borde); color: var(--texto); }
 .cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .cabecera--simple { align-items: center; }
 .cabecera__acciones { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -342,7 +342,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .prod__nombre { margin: 0; font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .prod__nombre span { font-weight: 400; color: var(--texto-2); font-size: 13px; }
 .prod__paso { margin: 2px 0 8px; font-size: 13px; color: var(--texto-2); }
 .prod__falta { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-2); } .prod__falta .icono { width: 16px; height: 16px; }
-.barra { position: relative; height: 6px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+.barra { position: relative; height: 6px; border-radius: var(--radio-pildora); background: var(--superficie-2); overflow: hidden; }
 .barra > span { position: absolute; inset: 0; border-radius: inherit; background: var(--acento-fondo); transform-origin: left; transform: scaleX(calc(var(--pct) / 100)); overflow: hidden; }
 .barra > span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent); transform: translateX(-100%); animation: avanza 1.8s var(--curva-salida) infinite; }
 @keyframes avanza { to { transform: translateX(100%); } }
@@ -355,10 +355,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mini__arte { transform: translateY(6px); filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
 .mini__estilo, .mini__dur { position: absolute; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 6px; }
 .mini__estilo { top: 8px; left: 8px; } .mini__dur { bottom: 8px; right: 8px; font-variant-numeric: tabular-nums; }
-.mini__play { position: absolute; bottom: 8px; left: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.9); color: #111; }
-.pasos { display: flex; gap: 6px; list-style: none; margin: 0; padding: 4px; border-radius: 999px; border: var(--borde-ancho) solid var(--borde); background: var(--superficie); }
-.paso { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 14px; color: var(--texto-2); }
-.paso__n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--superficie-2); }
+.mini__play { position: absolute; bottom: 8px; left: 8px; width: 26px; height: 26px; border-radius: var(--radio-pildora); display: grid; place-items: center; background: rgba(255,255,255,0.9); color: #111; }
+.pasos { display: flex; gap: 6px; list-style: none; margin: 0; padding: 4px; border-radius: var(--radio-pildora); border: var(--borde-ancho) solid var(--borde); background: var(--superficie); }
+.paso { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: var(--radio-pildora); font-size: 14px; color: var(--texto-2); }
+.paso__n { width: 26px; height: 26px; border-radius: var(--radio-pildora); display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--superficie-2); }
 .paso__n .icono { width: 15px; height: 15px; }
 .paso--hecho { color: var(--texto); } .paso--hecho .paso__n { background: var(--acento-suave); color: var(--acento); }
 .paso--actual { background: var(--superficie-2); color: var(--texto); font-weight: 600; } .paso--actual .paso__n { background: var(--acento-fondo); color: var(--sobre-acento); }
@@ -376,7 +376,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .estilo:hover { border-color: var(--borde-fuerte); }
 .estilo--elegido { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento), var(--sombra); }
 .estilo__arte { position: relative; height: 92px; border-radius: var(--radio-s); background: linear-gradient(160deg, var(--m1), var(--m2)); display: grid; place-items: center; margin-bottom: 4px; }
-.estilo__check { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--acento-fondo); color: var(--sobre-acento); }
+.estilo__check { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: var(--radio-pildora); display: grid; place-items: center; background: var(--acento-fondo); color: var(--sobre-acento); }
 .estilo__check .icono { width: 15px; height: 15px; }
 .estilo__nombre { font-weight: 700; font-size: 15px; padding: 0 2px; }
 .estilo__texto { font-size: 13px; color: var(--texto-2); padding: 0 2px; line-height: 1.4; }
@@ -427,7 +427,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .aviso-img__pie { margin: 6px 0 0; font-size: 10.5px; opacity: 0.85; }
 .aviso-img--cargando, .aviso-img--cola { aspect-ratio: 16 / 10; background: var(--superficie-2); color: var(--texto-2); justify-content: center; font-size: 13px; }
 .brillo { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, var(--acento-suave) 50%, transparent 80%); transform: translateX(-100%); animation: avanza 1.4s linear infinite; }
-.insignia { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--superficie-2); color: var(--texto-2); }
+.insignia { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--radio-pildora); background: var(--superficie-2); color: var(--texto-2); }
 .insignia--ok { background: var(--acento-suave); color: var(--acento); }
 .insignia--vivo { color: var(--acento-2); }
 .pantalla { display: none; }
@@ -464,7 +464,7 @@ function armar(letra, dir) {
   const caras = [fontFace(dir.fuentes.titulo), fontFace(dir.fuentes.texto)];
   if (dir.fuentes.titulo.italica) caras.push(fontFace(dir.fuentes.titulo, 'italic', dir.fuentes.titulo.italica));
   const css = `${caras.join('\n')}
-:root { --fuente-titulo: '${dir.fuentes.titulo.familia}', Georgia, serif; --fuente-texto: '${dir.fuentes.texto.familia}', system-ui, sans-serif; ${vars(dir.tokens.comun)} }
+:root { --radio-pildora: 999px; --fuente-titulo: '${dir.fuentes.titulo.familia}', Georgia, serif; --fuente-texto: '${dir.fuentes.texto.familia}', system-ui, sans-serif; ${vars(dir.tokens.comun)} }
 [data-tema='oscuro'] { color-scheme: dark; ${vars(dir.tokens.oscuro)} }
 [data-tema='claro'] { color-scheme: light; ${vars(dir.tokens.claro)} }
 ${CSS_BASE}
