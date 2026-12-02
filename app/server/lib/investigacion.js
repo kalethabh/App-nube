@@ -27,6 +27,7 @@ import { PRODUCTOS, ErrorApp, escribirJSON, idValido, leerProducto, leerFicha, r
 import { POR_ID as PLANTILLA_POR_ID, PLANTILLAS_ANGULO, limpiarTextos, plantillasParaLaIA } from './imagen-ads/catalogo-plantillas.js';
 import { DIR_APRENDIZAJES } from './aprendizajes.js';
 import { pedirSincronizacion } from './biblioteca.js';
+import { erroresEvidencia, evidenciaDe as evidenciaDeDoc, leerVigenciaDias, vigencia as calcularVigencia } from './investigacion-politica.js';
 
 export const SKILL = 'investigacion-mercado';
 const dir = (id) => path.join(PRODUCTOS, id, 'investigacion');
@@ -222,6 +223,21 @@ const vistaDeTarea = (t) =>
     ? { estado: t.estado, modo: t.modo || null, progreso: (t.progreso || []).slice(-12), error: t.error || null, limite: Boolean(t.limite), reinicio: t.reinicio || null, inicio: t.inicio || null, fin: t.fin || null, pais: t.pais || null }
     : { estado: 'sin', progreso: [], error: null };
 
+/** Cuándo terminó la investigación hecha y de qué país (para saber si sigue vigente): { fin, pais } o { fin: null }. */
+export function estadoVigente(id) {
+  if (!idValido(id) || !existe(rutaInv(id))) return { fin: null };
+  const t = leerTarea(id);
+  if (t?.estado === 'investigando') return { fin: null };
+  const inv = leerInvestigacion(id);
+  return inv ? { fin: t?.fin || null, pais: inv.pais || t?.pais || null } : { fin: null };
+}
+
+/** La evidencia (dolores, deseos, objeciones y frases con fuente y fecha) de la investigación de un producto, o null. */
+export function evidenciaDe(id) {
+  if (!idValido(id)) return null;
+  return evidenciaDeDoc(leerInvestigacion(id));
+}
+
 export function estado(id) {
   const p = leerProducto(id);
   if (!p) return null;
@@ -232,6 +248,8 @@ export function estado(id) {
     tarea: vistaDeTarea(t),
     investigacion: t?.estado === 'investigando' ? null : leerInvestigacion(id),
     resaltados: leerResaltados(id),
+    // (E8) cuánto lleva hecha y si sigue vigente (para ofrecer «Actualizar investigación» en vez de repetirla)
+    vigencia: calcularVigencia({ ...estadoVigente(id), pedido: estadoVigente(id).pais, dias: leerVigenciaDias(id) }),
     // las plantillas de los textos de anuncios, con sus campos (para editarlos en la pantalla)
     plantillas: Object.fromEntries(PLANTILLAS_ANGULO.map((p) => [p, { id: p, nombre: PLANTILLA_POR_ID.get(p).nombre, campos: PLANTILLA_POR_ID.get(p).campos }])),
   };
@@ -332,7 +350,7 @@ function armarSesion(id, { pais, retomar }) {
       if (crudo && crudo.formato !== 'documento') return { ok: false, errores: ['"formato" tiene que ser "documento" (el formato de la tarea).'] };
       const v = validarInvestigacion(id);
       if (!v.ok) return { ok: false, errores: v.errores.slice(0, 15) };
-      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos)];
+      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos), ...erroresEvidencia(v.datos)];
       return e.length ? { ok: false, errores: e } : { ok: true };
     },
   };

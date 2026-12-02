@@ -159,13 +159,14 @@ const HERRAMIENTAS = [
   },
   {
     name: 'investigar',
-    description: 'Lanza la investigación de un producto: las DOS partes a la vez (el mercado y la competencia en TrendTrack). Tarda de 30 a 90 minutos; no cobra imágenes (usa la cuenta de Claude del servidor). Luego léela con leer_investigacion.',
+    description: 'Lanza la investigación de mercado de un producto (si ya hay una vigente, de menos de 30 días y del mismo país, la reutiliza). La competencia en TrendTrack NO se lanza desde aquí: gasta créditos y la confirma el usuario en la app. Tarda de 10 a 30 minutos; no cobra imágenes (usa la cuenta de Claude del servidor). Luego léela con leer_investigacion.',
     inputSchema: { type: 'object', properties: { productoId: { type: 'string' }, pais: { type: 'string', description: 'Ej. Colombia' }, competencia: { type: 'string', description: 'Opcional: link de TrendTrack o dominio de la tienda de la competencia.' } }, required: ['productoId'] },
     correr: async ({ productoId, pais = null, competencia = '' }) => {
       const p = await productoConNombre(productoId);
       const { investigarTodo } = await import('./oficina-chat.js');
-      const r = await investigarTodo(p.id, { pais: texto(pais, 60) || null, competencia: texto(competencia, 400) });
-      return `Listo: arrancó la investigación de ${p.nombre} (mercado${r.competencia?.error ? `; la de la competencia no pudo arrancar: ${r.competencia.error}` : ' y competencia, a la vez'}). Tarda de 30 a 90 minutos. Se ve en ${enlace(`/investigacion/${p.id}`)}`;
+      const r = await investigarTodo(p.id, { pais: texto(pais, 60) || null });
+      if (r.mercado?.reutilizada) return `Ya hay una investigación vigente de ${p.nombre} (${r.mercado.edadDias} días; vale ${r.mercado.dias}), no repetí nada. Para rehacerla, el usuario toca «Actualizar investigación» en ${enlace(`/investigacion/${p.id}`)}. La competencia en TrendTrack gasta créditos: la lanza él desde ahí, con su sí.`;
+      return `Listo: arrancó la investigación de mercado de ${p.nombre}. Tarda de 10 a 30 minutos. La competencia en TrendTrack gasta créditos y no arranca sola: el usuario la lanza desde ${enlace(`/investigacion/${p.id}`)} con su sí. Se ve en esa misma pantalla.`;
     },
   },
   {
