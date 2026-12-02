@@ -110,13 +110,17 @@ async function reenviarLoNuevo(c) {
     if (m.entrega?.texto) texto += `\n\n— ${m.entrega.titulo}${m.entrega.nota ? ` (nota ${m.entrega.nota}/10)` : ''} —\n${m.entrega.texto}`;
     await mandar(c.chatId, texto);
   }
-  // lo que espera tu sí: un botón por cada cosa
+  // lo que espera tu sí: un botón por cada oferta. (2026-12-02) El botón lleva la huella de lo que muestra (versión,
+  // costo y los otros pendientes): si algo cambia, sale un botón nuevo y el viejo ya no aprueba (la coordinadora pregunta otra vez).
+  const dales = { ...(c.dales || {}) };
   for (const p of (d.pendientes || []).slice(-3)) {
-    if ((c.botones || []).includes(p.id)) continue;
-    await mandar(c.chatId, `⏳ Espera tu sí: ${p.titulo} · ${dinero(p.costo)}`, { reply_markup: { inline_keyboard: [[{ text: `✅ Dale · ${dinero(p.costo)}`, callback_data: `dale:${p.id}`.slice(0, 64) }]] } });
-    c.botones = [...(c.botones || []), p.id].slice(-30);
+    if (!p.huella || (c.botones || []).includes(p.huella)) continue;
+    await mandar(c.chatId, `⏳ Espera tu sí: ${p.titulo} · ${dinero(p.costo)}`, { reply_markup: { inline_keyboard: [[{ text: `✅ Dale · ${dinero(p.costo)}`, callback_data: `dale:${p.huella}` }]] } });
+    c.botones = [...(c.botones || []), p.huella].slice(-30);
+    dales[p.huella] = p.id;
   }
-  guardar({ ...leer(), ultimoVisto: mensajes.at(-1).id, botones: c.botones || [] });
+  const vivos = new Set(c.botones || []);
+  guardar({ ...leer(), ultimoVisto: mensajes.at(-1).id, botones: c.botones || [], dales: Object.fromEntries(Object.entries(dales).filter(([h]) => vivos.has(h))) });
 }
 
 // ---------------------------------------------------------------- recibir
@@ -136,10 +140,13 @@ async function atender(u, c) {
     const q = u.callback_query;
     if (String(q.message?.chat?.id) !== String(c.chatId)) return;
     await api('answerCallbackQuery', { callback_query_id: q.id, text: 'Va 👍' }).catch(() => {});
-    const id = String(q.data || '').replace(/^dale:/, '');
+    // (2026-12-02) el botón aprueba solo la oferta que mostraba (su huella); la app decide, no la IA
+    const dato = String(q.data || '').replace(/^dale:/, '');
+    const huella = /^[a-f0-9]{16}$/.test(dato) ? dato : null;
+    const id = huella ? c.dales?.[huella] : dato; // (los botones de antes llevaban el id, sin huella: no aprueban, preguntan otra vez)
+    if (!id) return mandar(c.chatId, 'Eso ya no está esperando tu sí (ya se hizo o se canceló).');
     const p = (await oc.chat()).pendientes?.find((x) => x.id === id);
-    if (!p) return mandar(c.chatId, 'Eso ya no está esperando tu sí (ya se hizo o se canceló).');
-    return oc.enviar(`Dale, apruébalo y produce ${p.titulo} (${dinero(p.costo)})`);
+    return oc.enviar(p ? `Dale, produce ${p.titulo} (${dinero(p.costo)})` : 'Dale', [], { id, huella });
   }
   const m = u.message;
   if (!m?.chat) return;
