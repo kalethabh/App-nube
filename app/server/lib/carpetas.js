@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { TEMP, OUTPUT } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { escribirJSON, ErrorApp } from './productos.js';
+import { papelera } from './papelera-recuperable.js';
 
 const DIR = path.join(TEMP, '_carpetas');
 const RE_ID = /^[a-z0-9-]{2,80}$/;
@@ -109,9 +110,12 @@ export function renombrar(id, nombre) {
   return leer(id);
 }
 
+/** La carpeta entera va a la papelera (temp/_papelera): se devuelve desde Biblioteca → Papelera. */
 export function borrar(id) {
-  fs.rmSync(carpetaDe(id), { recursive: true, force: true });
-  return listar();
+  const c = carpetaDe(id);
+  const info = leerJSON(path.join(c, 'carpeta.json')) || {};
+  const enPapelera = papelera.enviar({ tipo: 'carpeta', nombre: info.nombre || id, rutas: [c] });
+  return { ...listar(), papelera: enPapelera?.id || null };
 }
 
 /** Un archivo que subiste (imagen o video). */
@@ -173,8 +177,22 @@ export function rutaDeArchivo(id, tipo, nombre) {
 }
 
 export function quitarArchivo(id, tipo, nombre) {
-  fs.rmSync(rutaDeArchivo(id, tipo, nombre), { force: true });
-  return leer(id);
+  const f = rutaDeArchivo(id, tipo, nombre);
+  const info = leerJSON(path.join(carpetaDe(id), 'carpeta.json')) || {};
+  const enPapelera = papelera.enviar({ tipo: tipo === 'videos' ? 'video-de-carpeta' : 'imagen-de-carpeta', nombre: path.basename(f), detalle: info.nombre || id, rutas: [f] });
+  return { ...leer(id), papelera: enPapelera?.id || null };
+}
+
+/** Los videos de todas las carpetas (no van a GitHub: pesan mucho). Los respalda lib/guardado.js. */
+export function videosDeCarpetas() {
+  if (!fs.existsSync(DIR)) return [];
+  const out = [];
+  for (const d of fs.readdirSync(DIR).filter((x) => RE_ID.test(x))) {
+    const dir = path.join(DIR, d, 'videos');
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) if (TIPOS.videos.test(f) && fs.statSync(path.join(dir, f)).isFile()) out.push({ abs: path.join(dir, f), rel: `carpetas/${d}/videos/${f}` });
+  }
+  return out;
 }
 
 /** Lo que va en el zip: «<carpeta>/imagenes/…» y «<carpeta>/videos/…». */

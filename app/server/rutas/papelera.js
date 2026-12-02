@@ -1,8 +1,17 @@
 // ELIMINAR UN ANUNCIO (lib/papelera.js): no se borra nada, va a temp/_descartados/.
+// PAPELERA RECUPERABLE (lib/papelera-recuperable.js, 2026-12-02): lo borrado de la Biblioteca y de Carpetas.
 //
-//   POST /api/anuncios/:slug/eliminar  -> { ok, eliminado, papelera }
+//   POST   /api/anuncios/:slug/eliminar      -> { ok, eliminado, papelera }
+//   GET    /api/papelera                     -> { elementos: [{ id, tipo, nombre, detalle, fecha, bytes, origen }], bytes }
+//   POST   /api/papelera/:id/restaurar       -> { ok, tipo, nombre }   (409 si ya hay algo con el mismo nombre en su lugar)
+//   DELETE /api/papelera/:id                 -> { ok }  borrar para siempre (pide { confirmar: true })
+import express from 'express';
 import { soloDesdeLaApp } from '../lib/productos.js';
 import { eliminarAnuncio } from '../lib/papelera.js';
+import { papelera } from '../lib/papelera-recuperable.js';
+import { pedirSincronizacion } from '../lib/biblioteca.js';
+
+const json = express.json({ limit: '2kb' });
 
 export default function rutasPapelera(app) {
   app.post('/api/anuncios/:slug/eliminar', soloDesdeLaApp, (req, res) => {
@@ -14,4 +23,34 @@ export default function rutasPapelera(app) {
       res.status(status).json({ error: e?.status ? e.message : 'No pude eliminar el anuncio. Vuelve a intentarlo.' });
     }
   });
+
+  const r = (fn) => (req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store').json(fn(req));
+    } catch (e) {
+      if (Number.isInteger(e?.status)) return res.status(e.status).json({ error: e.message });
+      console.error('[papelera]', e);
+      res.status(500).json({ error: 'Algo falló con la papelera. Vuelve a intentarlo.' });
+    }
+  };
+  app.get('/api/papelera', r(() => papelera.listar()));
+  app.post(
+    '/api/papelera/:id/restaurar',
+    soloDesdeLaApp,
+    r((req) => {
+      const hecho = papelera.restaurar(req.params.id);
+      // lo que vuelve a la biblioteca se sube otra vez a su repositorio (y llega a la otra app)
+      if (hecho.origen.some((o) => o.includes('/biblioteca/'))) pedirSincronizacion();
+      return hecho;
+    }),
+  );
+  app.delete(
+    '/api/papelera/:id',
+    soloDesdeLaApp,
+    json,
+    r((req) => {
+      if (req.body?.confirmar !== true) throw Object.assign(new Error('Falta confirmar que quieres borrarlo para siempre.'), { status: 400 });
+      return papelera.borrarParaSiempre(req.params.id);
+    }),
+  );
 }

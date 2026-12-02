@@ -11,7 +11,7 @@
 //
 // (2026-11-19r) DISEÑAR LA OFICINA: cada oficina ocupa un LUGAR de la planta (0..12, ver LUGARES); el usuario las mueve,
 // les cambia el nombre y el color, y crea las suyas (con un tipo de sala). Las secciones «Próximamente» del menú
-// (Landings y S.E.P) salen como oficinas en construcción. Se guardan en app/config.json oficina.zonas
+// (S.E.P) sale como oficina en construcción (Landings y WhatsApp ya trabajan desde 2026-12-01). Se guardan en app/config.json oficina.zonas
 // y oficina.propias.   guardarZonas({ zonas: [{ id | nueva: true, lugar, nombre?, color?, tipo? }] })
 // También: lo que se está haciendo se ve en las pantallas (`vista` de cada tarea: el último clip o imagen generada) y
 // las IAs caídas (lib/salud.js) se muestran en `ias` y en cada agente que las usa (`caida`).
@@ -51,12 +51,12 @@ export const AGENTES = [
     ['r-publico', 'investigacion', 'Analista de público', 'Laura', 'mujer', '👥', 'Arma el avatar: quién compra, qué le duele y qué desea.'],
     ['r-oportunidades', 'investigacion', 'Oportunidades', 'Nicolás', 'hombre', '💡', 'Saca los conceptos para Meta y los ángulos con más potencial.'],
     ['r-sintesis', 'investigacion', 'Síntesis y validación', 'Gabriela', 'mujer', '📑', 'Valida y entrega el informe completo.'],
-    ['l-investigacion', 'landing', 'Investigación de producto', 'Emilio', 'hombre', '🔎', 'Próximamente: investigará el producto para su landing.'],
-    ['l-copy', 'landing', 'Copywriter', 'Valeria', 'mujer', '✍️', 'Próximamente: escribirá los textos que venden.'],
-    ['l-conversion', 'landing', 'Arquitecto de conversión', 'Simón', 'hombre', '📐', 'Próximamente: ordenará la página para que convierta.'],
-    ['l-diseno', 'landing', 'Diseñadora visual', 'Antonia', 'mujer', '🎨', 'Próximamente: diseñará la página.'],
-    ['l-desarrollo', 'landing', 'Desarrollador', 'Lucas', 'hombre', '💻', 'Próximamente: construirá la página.'],
-    ['l-pruebas', 'landing', 'Pruebas', 'Renata', 'mujer', '🧪', 'Próximamente: probará que todo funcione.'],
+    ['l-investigacion', 'landing', 'Investigación de producto', 'Emilio', 'hombre', '🔎', 'Lee la plantilla, tu producto y su investigación.'],
+    ['l-copy', 'landing', 'Copywriter', 'Valeria', 'mujer', '✍️', 'Escribe los textos que venden, con el tono de la plantilla.'],
+    ['l-conversion', 'landing', 'Arquitecto de conversión', 'Simón', 'hombre', '📐', 'Analiza las secciones, la oferta y las llamadas a comprar.'],
+    ['l-diseno', 'landing', 'Diseñadora visual', 'Antonia', 'mujer', '🎨', 'Hace las imágenes nuevas con la foto de tu producto.'],
+    ['l-desarrollo', 'landing', 'Desarrollador', 'Lucas', 'hombre', '💻', 'Copia la página tal cual y la deja liviana.'],
+    ['l-pruebas', 'landing', 'Pruebas', 'Renata', 'mujer', '🧪', 'Mide la velocidad en celular antes de entregar.'],
     ['w-estrategia', 'whatsapp', 'Estratega conversacional', 'Carolina', 'mujer', '💬', 'Diseña la conversación de venta: ángulo, tono y oferta, con tu investigación.'],
     ['w-mensajes', 'whatsapp', 'Redactora de mensajes', 'Andrea', 'mujer', '✍️', 'Escribe cada mensaje del embudo de WhatsApp y las respuestas a objeciones.'],
     ['w-flujos', 'whatsapp', 'Diseñador de flujos', 'Sebastián', 'hombre', '🔀', 'Ordena la secuencia y los tiempos, y une cada mensaje con su imagen.'],
@@ -94,7 +94,7 @@ const FIJAS = [
   { id: 'video', tipo: 'video', lugar: 0, dep: true },
   { id: 'imagen', tipo: 'imagen', lugar: 1, dep: true },
   { id: 'investigacion', tipo: 'investigacion', lugar: 2, dep: true },
-  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, pronto: true, href: '#/landings' },
+  { id: 'landing', tipo: 'landing', lugar: 3, dep: true, href: '#/landings' }, // (2026-12-02) ya no «pronto»: tiene sus landings
   { id: 'whatsapp', tipo: 'whatsapp', lugar: 4, dep: true, href: '#/embudo-whatsapp' },
   { id: 'analisis', tipo: 'analisis', lugar: 5, dep: true, pronto: true, href: '#/sep' },
   { id: 'coordinacion', tipo: 'coordinacion', lugar: 6, dep: true },

@@ -118,8 +118,8 @@ export default function rutasBiblioteca(app) {
   for (const clase of ['imagenes', 'clips']) {
     app.delete(`/api/biblioteca/${clase}/:estilo/:id`, soloDesdeLaApp, (req, res) => {
       try {
-        borrarDeCarpeta(clase, req.params.estilo, req.params.id);
-        res.json({ ok: true });
+        const enPapelera = borrarDeCarpeta(clase, req.params.estilo, req.params.id);
+        res.json({ ok: true, papelera: enPapelera?.id || null });
       } catch (e) {
         fallar(res, e);
       }
@@ -177,8 +177,8 @@ export default function rutasBiblioteca(app) {
   });
   app.delete('/api/biblioteca/avatares/:estilo/:id', soloDesdeLaApp, (req, res) => {
     try {
-      borrarAvatar(req.params.estilo, req.params.id);
-      res.json({ ok: true });
+      const enPapelera = borrarAvatar(req.params.estilo, req.params.id);
+      res.json({ ok: true, papelera: enPapelera?.id || null });
     } catch (e) {
       fallar(res, e);
     }
@@ -193,8 +193,8 @@ export default function rutasBiblioteca(app) {
   });
   app.delete('/api/biblioteca/audios/:estilo/:id', soloDesdeLaApp, (req, res) => {
     try {
-      borrarAudio(req.params.estilo, req.params.id);
-      res.json({ ok: true });
+      const enPapelera = borrarAudio(req.params.estilo, req.params.id);
+      res.json({ ok: true, papelera: enPapelera?.id || null });
     } catch (e) {
       fallar(res, e);
     }

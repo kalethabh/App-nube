@@ -7,6 +7,28 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Investigar con costo, reuso y evidencia (encargo E8, rama `ag/investigacion/costo-y-reutilizar`)
+
+**Qué quedó**
+- **Sin tu sí no se llama a TrendTrack.** La competencia ya no arranca sola con la investigación: va apagada por defecto cuando hay una vigente, y solo corre con `conCompetencia: true` Y `confirmoCreditos: true`. La pantalla muestra una ventana con el estimado (450 a 650 créditos, más el brandtracker si se agrega) y «Sí, gastar los créditos». `POST /api/investigacion/:id/competencia` sin el sí responde 428 con el estimado y no crea ninguna tarea.
+- **Reuso.** Una investigación de menos de 30 días y del mismo país (sin país = Colombia) se reutiliza; la respuesta trae `mercado.reutilizada`. El botón explícito es «Actualizar investigación» (`actualizar: true`), que rehace todo. Los días se cambian por producto (campo «Sigue vigente (días)», 1 a 365, `PUT /api/investigacion/:id/vigencia`, guardado en `investigacion/politica.json`). La competencia vigente también se reutiliza; «Actualizar» vuelve a pedir el sí.
+- **Evidencia para copy.** La investigación nueva trae `hallazgos[]` en la raíz: `{ id, tipo: dolor|deseo|objecion|frase, texto, fuente, fecha, estado: respaldado|hipotesis }` (forma acordada con AG-copy). Sin fuente o sin fecha válida, la app lo marca `hipotesis`. La revisión de la IA exige mínimo 4 dolores, 3 deseos, 3 objeciones, 5 frases y 3 frases textuales respaldadas. Las investigaciones viejas se siguen viendo; `evidenciaDe` arma un respaldo desde `claves` (todo hipótesis). Lectura: `investigacion.evidenciaDe(id)` o `GET /api/investigacion/:id/evidencia` → `{ hallazgos, dolores, deseos, objeciones, frases, origen }`.
+- **Valentina (Oficina) y el conector** (`oficina-chat.js` `investigarTodo`, herramienta `investigar`) ya no lanzan la competencia: solo la investigación de mercado, reutilizando la vigente; la competencia la lanza el usuario en pantalla con su sí. La pantalla «Investigar un producto nuevo» ya no pide el link de competencia.
+- **Prueba de Inspiración** arreglada: apaga `ANUNCIOS_MODO_PRUEBA` solo en su proceso (probaba el camino real de Meta contra un Graph falso local y con el modo prueba devolvía simulados); la app que arranca lleva su propio modo prueba.
+
+**Archivos:** `lib/investigacion-politica.js` (nuevo: costo, vigencia, evidencia), `lib/investigacion-lanzar.js` (nuevo: qué se lanza), `lib/investigacion.js`, `lib/competencia.js` (`estadoVigente`), `rutas/investigacion.js`, `claude/tarea-investigacion-mercado.md`, `datos/investigacion.js`, `pantallas/investigacion/Informe.jsx` y `Competencia.jsx` (solo con componentes que ya existían), `herramientas/probar-investigacion-costo.mjs` (nueva, 39 comprobaciones) y `probar-inspiracion.mjs`.
+
+**Pruebas (modo prueba):** probar-investigacion-costo 39/39 · probar-inspiracion 133/133 · probar-investigacion-chat 31/31 · probar-investigacion-andromeda 17/17 · build.
+
+**Límites / pendientes**
+- No probado con una sesión real de la IA: no se sabe aún si Claude llena bien `hallazgos` (la revisión lo obliga y pide corregir).
+- «Mismo objetivo» se toma como mismo producto y país; no hay un campo de objetivo.
+- «Mejores anuncios» (`ganadores.js`, TrendTrack `search_ads`, 1,5 créditos por anuncio) tiene su propio costo en pantalla y no pasa por esta confirmación: decisión del usuario si quiere unificarla (dueño `imagenes`).
+- Estilos de los CSS de la sección con tema «juego» y radios nuevos: los toca AG-diseno.
+
+---
+
+
 ## Versiones del 2026-11-17q al 2026-11-30b (repartidas de «Estado para retomar»)
 
 Cada línea de abajo es un trozo de una de las tres líneas largas de «Estado para retomar» de `CONTEXTO-PROYECTO.md`, cortada en cada «Antes: `versión`», sin cambiarle nada. Lo más nuevo arriba.

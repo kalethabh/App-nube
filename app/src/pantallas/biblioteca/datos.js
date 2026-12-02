@@ -50,6 +50,17 @@ export const biblioteca = {
   borrarAudio: (estilo, id) => pedir(`/api/biblioteca/audios/${encodeURIComponent(estilo)}/${encodeURIComponent(id)}`, { metodo: 'DELETE' }).then(listo),
 };
 
+/** La papelera de la Biblioteca y de Carpetas (server/rutas/papelera.js). */
+export const papelera = {
+  listar: () => pedir('/api/papelera'),
+  restaurar: (id) => pedir(`/api/papelera/${encodeURIComponent(id)}/restaurar`, { metodo: 'POST' }).then((x) => {
+    invalidar('biblioteca');
+    invalidar('carpetas');
+    return x;
+  }),
+  borrarParaSiempre: (id) => pedir(`/api/papelera/${encodeURIComponent(id)}`, { metodo: 'DELETE', cuerpo: { confirmar: true } }).then(listo),
+};
+
 /** La biblioteca entera (o la de un estilo, por su clave de la app). */
 export function useBiblioteca(estilo, { cadaMs } = {}) {
   return useDatos(`biblioteca:${estilo || '*'}`, () => biblioteca.leer(estilo), { cadaMs });

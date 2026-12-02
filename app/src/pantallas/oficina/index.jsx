@@ -15,6 +15,7 @@ import { Disenar } from './Disenar.jsx';
 import { Actividad, Minimapa, Recorrido, TarjetaEscena, Vistas, pasosDelRecorrido } from './Hud.jsx';
 import { EstacionDeAgente, PanelDepartamento, PanelLinea } from './Departamento.jsx';
 import { Encargar } from './Encargar.jsx';
+import { ChipEstadoIA, PanelEstadoIA, useEstadoIA } from './EstadoIA.jsx';
 import './oficina.css';
 
 const CLAVE = 'oficina';
@@ -215,6 +216,8 @@ export default function Oficina() {
   const [sinBienvenida, setSinBienvenida] = useState(false);
   const [chat, setChat] = useState(null); // null o { inicial }
   const [disenar, setDisenar] = useState(false);
+  const [panelIA, setPanelIA] = useState(false); // (2026-12-01a) el panel «Estado de la IA»
+  const estadoIA = useEstadoIA();
   const [lateral, setLateral] = useState(true);
   const [vista, setVista] = useState('general');
   const [escena, setEscena] = useState(null); // la tarjeta de la toma de «Presentar»
@@ -250,6 +253,10 @@ export default function Oficina() {
       window.removeEventListener('resize', medir);
     };
   }, [lateral, datos?.configurada]);
+  // tocar un agente, un departamento, una línea o el chat cierra el panel de la IA
+  useEffect(() => {
+    if (chat || elegido || depElegido || linea) setPanelIA(false);
+  }, [chat, elegido, depElegido, linea]);
   const ias = datos?.ias || [];
   const primera = Boolean(datos && !datos.configurada);
   const agentes = datos?.agentes || [];
@@ -359,6 +366,7 @@ export default function Oficina() {
               <a className="of-chip of-chip--enlace" href="#/aprendizajes">
                 <GraduationCap size={12} aria-hidden="true" /> {r.aprendizajes ?? 0}
               </a>
+              <ChipEstadoIA datos={estadoIA.datos} onAbrir={() => { setChat(null); setElegido(null); setDepElegido(null); setLinea(null); setPanelIA(true); setLateral(true); }} />
             </div>
             {ias.length ? (
               <div className="of-mundo__aviso" role="status">
@@ -389,7 +397,9 @@ export default function Oficina() {
         {/* a la derecha: el equipo, el panel de un agente o el chat */}
         {lateral ? (
           <div className="of-lateral">
-            {chat ? (
+            {panelIA ? (
+              <PanelEstadoIA datos={estadoIA.datos} enVivo={estadoIA.enVivo} onDatos={estadoIA.setDatos} onRecargar={estadoIA.recargar} onCerrar={() => setPanelIA(false)} />
+            ) : chat ? (
               <Chat key={chat.inicial} coordinadora={coordinadora} inicial={chat.inicial} onCerrar={() => setChat(null)} />
             ) : linea && dep ? (
               <PanelLinea linea={linea} dep={dep} agentes={agentes} eventos={eventos} onCerrar={() => setLinea(null)} />
