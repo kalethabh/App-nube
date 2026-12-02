@@ -1,3 +1,6 @@
 - [Pruebas con la forma real de los datos](feedback_pruebas_con_forma_real.md) — fixtures simplificados y «eso va por GitHub» sin verificar ocultaron fallas de la papelera; tip Playwright
 - [Fallas del marco y permisos](fallas-marco-permisos.md) — probar empleados con secciones sueltas y paneles de la barra en 390-800 px
 - [Fallas de diseño y temas](fallas-diseno-temas.md) — pruebas que leen archivos borrados y texto fijo sobre --acento al cambiar temas
+- [CAMBIOS.md y su fallback](fallas-cambios-md.md) — resumirCambios cae a la primera «## »; el paquete autopublicado usa VERSION sin sección
+- [Pruebas que ensucian temp/_oficina](reference_pruebas_que_ensucian.md) — chat.log y aprendido.json quedan modificados; devolver con git checkout
+- [costoDelAnuncio da rango](fallas-costo-rango.md) — dolares es { min, max }: Number(c.dolares) = NaN; usar el máximo
