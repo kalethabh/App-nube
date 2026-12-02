@@ -9,6 +9,7 @@ import { PuntoEstado } from '../componentes/Insignia.jsx';
 import { miniatura, useEstado } from '../datos/api.js';
 import { useEnProduccion } from '../datos/produccion.js';
 import { enlace } from '../datos/rutas.js';
+import { primeraPermitida } from './PestanasSeccion.jsx';
 import { dolares, useSaldo, vozLibre } from '../datos/saldo.js';
 import { porcentaje } from '../datos/formato.js';
 import { mayuscula, useAlCambiarConexiones, useMotor } from '../pantallas/ajustes/datos.js';
@@ -29,8 +30,8 @@ const GRUPOS = [
   {
     titulo: 'Crear',
     items: [
-      { id: 'video', texto: 'Anuncio de video', icono: Clapperboard, href: enlace.nuevo() },
-      { id: 'imagenes', texto: 'Anuncios de imagen', icono: Images, href: enlace.imagenes() },
+      { id: 'video', texto: 'Anuncio de video', icono: Clapperboard, href: enlace.nuevo(), seccion: 'video' },
+      { id: 'imagenes', texto: 'Anuncios de imagen', icono: Images, href: enlace.imagenes(), seccion: 'imagenes' },
       { id: 'investigacion', texto: 'Investigación', icono: Telescope, href: enlace.investigacion() },
       { id: 'landings', texto: 'Landings', icono: LayoutTemplate, href: enlace.landings() },
       { id: 'whatsapp', texto: 'Embudo de WhatsApp', icono: MessageCircle, href: enlace.embudoWhatsapp() },
@@ -39,7 +40,7 @@ const GRUPOS = [
   {
     titulo: 'Tu contenido',
     items: [
-      { id: 'anuncios', texto: 'Mis anuncios', icono: LayoutGrid, href: enlace.anuncios() },
+      { id: 'anuncios', texto: 'Mis anuncios', icono: LayoutGrid, href: enlace.anuncios(), seccion: 'anuncios' },
       { id: 'productos', texto: 'Productos', icono: Package, href: enlace.productos() },
       { id: 'biblioteca', texto: 'Biblioteca', icono: Library, href: enlace.biblioteca() },
     ],
@@ -66,6 +67,14 @@ const ILUMINA = {
   carpetas: 'anuncios',
 };
 export const entradaDelMenu = (menu) => ILUMINA[menu] || menu;
+
+// Una entrada con pestañas se ve si la cuenta puede abrir alguna de ellas, y lleva a la primera que puede abrir
+// (una cuenta con solo «Editor» entra a Mis anuncios por su pestaña Editor; con solo «Chat de imágenes», a ese chat).
+function entradaPara(cuenta, item) {
+  if (!item.seccion) return tienePermiso(cuenta, ...seccionesDePantalla(item.href)) ? item : null;
+  const p = primeraPermitida(item.seccion, cuenta);
+  return p ? { ...item, href: `#${p.ruta}` } : null;
+}
 
 const ETAPAS = { guion: 'Guion listo', voz: 'Voz', imagenes: 'Imágenes', videos: 'Videos', revision: 'Revisión', montaje: 'Montaje' };
 
@@ -260,7 +269,7 @@ export function MenuLateral({ activo, plegado, onPlegar }) {
             <ItemMenu item={CREAR_ANUNCIO} activo={false} plegado={plegado} />
           </div>
         ) : null}
-        {GRUPOS.map(g=>({...g,items:g.items.filter(i=>tienePermiso(cuenta,...seccionesDePantalla(i.href)))})).filter(g=>g.items.length).map((g) => (
+        {GRUPOS.map(g=>({...g,items:g.items.map(i=>entradaPara(cuenta,i)).filter(Boolean)})).filter(g=>g.items.length).map((g) => (
           <div key={g.titulo || 'arriba'} className="nav__grupo">
             {g.titulo && !plegado ? <span className="nav__grupo-titulo">{g.titulo}</span> : null}
             {g.items.map((item) => (

@@ -61,7 +61,7 @@ export function Cifras({ d, necesitan, enMarcha }) {
           )
         }
         tono={necesitan ? 'error' : 'ok'}
-        href={enlace.tablero()}
+        href={enlace.enMarcha()}
       />
       <Cifra
         etiqueta="Invertido"

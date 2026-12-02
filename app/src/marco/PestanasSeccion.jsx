@@ -33,7 +33,7 @@ export const SECCIONES_CON_PESTANAS = [
     etiqueta: 'Mis anuncios',
     pestanas: [
       { id: 'todos', etiqueta: 'Todos', ruta: '/anuncios' },
-      { id: 'en-marcha', etiqueta: 'En marcha', ruta: '/anuncios/en-marcha' },
+      { id: 'en-marcha', etiqueta: 'En marcha', ruta: '/anuncios/en-marcha', secciones: ['anuncios', 'tablero'] },
       { id: 'editor', etiqueta: 'Editor', ruta: '/editor', tambien: ['/cambiar'] },
       { id: 'carpetas', etiqueta: 'Carpetas', ruta: '/carpetas' },
     ],
@@ -50,6 +50,16 @@ export const SECCIONES_CON_PESTANAS = [
   },
 ];
 
+/** Qué permisos abren una pestaña (En marcha también la abre quien tenía «Progreso», la sección `tablero`). */
+export const seccionesDePestana = (p) => p.secciones || seccionesDePantalla(p.ruta);
+export const pestanaPermitida = (cuenta, p) => tienePermiso(cuenta, ...seccionesDePestana(p));
+
+/** La primera pestaña que esta cuenta puede abrir de una sección (para la entrada del menú), o null. */
+export function primeraPermitida(seccionId, cuenta) {
+  const s = SECCIONES_CON_PESTANAS.find((x) => x.id === seccionId);
+  return s?.pestanas.find((p) => pestanaPermitida(cuenta, p)) || null;
+}
+
 /** La sección y la pestaña de esta ruta (por su patrón, p. ej. '/chat-imagenes/:id'), o null. */
 export function pestanaDeRuta(patron) {
   for (const s of SECCIONES_CON_PESTANAS) {
@@ -63,7 +73,7 @@ export function PestanasSeccion({ patron }) {
   const cuenta = useCuenta();
   const donde = pestanaDeRuta(patron);
   if (!donde) return null;
-  const visibles = donde.seccion.pestanas.filter((p) => tienePermiso(cuenta, ...seccionesDePantalla(p.ruta)));
+  const visibles = donde.seccion.pestanas.filter((p) => pestanaPermitida(cuenta, p));
   if (visibles.length < 2) return null;
   return (
     <div className="subsecciones">

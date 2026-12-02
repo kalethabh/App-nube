@@ -6,6 +6,7 @@
 // rediseño (2026-12-02) vive en la barra de arriba (BarraArriba.jsx) en vez de flotar abajo a la derecha tapando botones.
 // En la oficina no sale (allí está su chat). Lo leído se recuerda en este navegador (coordinadora:visto).
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { pedirNuevo, useDatos } from '../datos/api.js';
 import { Chat } from '../pantallas/oficina/Chat.jsx';
@@ -91,6 +92,9 @@ export function AvisoCoordinadora({ oculto = false }) {
 
   return (
     <div className="avc">
+      {/* el aviso y el chat van al body: así nada (el menú lateral, la barra) los tapa en una ventana angosta */}
+      {abierto || (tarjeta && !abierto)
+        ? createPortal(
       <div className="avc__flota">
       {abierto ? (
         <div className="avc__panel of--pro" role="dialog" aria-label={`Chat con ${quien.nombre}`}>
@@ -118,7 +122,10 @@ export function AvisoCoordinadora({ oculto = false }) {
           </div>
         </div>
       ) : null}
-      </div>
+      </div>,
+            document.body
+          )
+        : null}
       <button type="button" className={`avc__burbuja${abierto ? ' avc__burbuja--abierta' : ''}`} aria-expanded={abierto} onClick={() => (abierto ? setAbierto(false) : abrir())} aria-label={abierto ? `Cerrar el chat con ${quien.nombre}` : `Hablar con ${quien.nombre}${numero ? ` (${numero} sin ver)` : ''}`} title={`Hablar con ${quien.nombre}`}>
         {abierto ? <X size={18} /> : <span className="avc__cara" aria-hidden="true">{quien.avatar}</span>}
         {numero && !abierto ? <b className="avc__numero">{numero > 9 ? '9+' : numero}</b> : null}

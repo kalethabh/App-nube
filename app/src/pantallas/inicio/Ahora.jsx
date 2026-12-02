@@ -55,7 +55,7 @@ export function Ahora({ p }) {
       <header className="ini-tarjeta__cabecera">
         <h2 className="ini-tarjeta__titulo">Ahora</h2>
         {filas?.length ? (
-          <a className="ini-tarjeta__enlace" href={enlace.tablero()}>
+          <a className="ini-tarjeta__enlace" href={enlace.enMarcha()}>
             Ver progreso
           </a>
         ) : null}

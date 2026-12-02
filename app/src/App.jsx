@@ -88,10 +88,10 @@ export const RUTAS = [
   { patron: '/carpetas', Pantalla: Carpetas, menu: 'carpetas', titulo: 'Carpetas', migas: () => [{ texto: 'Carpetas' }] },
   { patron: '/carpetas/:id', Pantalla: Carpetas, menu: 'carpetas', titulo: 'Carpeta', migas: () => [{ texto: 'Carpetas', href: enlace.carpetas() }, { texto: 'Carpeta' }] },
   { patron: '/productos', Pantalla: Productos, menu: 'productos', titulo: 'Productos', migas: () => [{ texto: 'Productos' }] },
-  // (2026-12-02, fase 3) «Progreso» salió del menú: #/tablero lleva a Mis anuncios (los enlaces viejos siguen andando)
-  // y su pantalla vive como la pestaña «En marcha» de Mis anuncios
-  { patron: '/tablero', redirigir: '/anuncios', menu: 'anuncios', titulo: 'Mis anuncios' },
-  { patron: '/nuevo', Pantalla: VideosConCarpetas, menu: 'nuevo', titulo: 'Nuevo anuncio', migas: () => [MIS_ANUNCIOS, { texto: 'Nuevo anuncio' }] },
+  // (2026-12-02, fase 3) «Progreso» salió del menú: #/tablero lleva a Mis anuncios, a su pestaña «En marcha», que es
+  // la misma pantalla de antes (los enlaces viejos siguen andando y quien solo tenía el permiso «Progreso» la abre)
+  { patron: '/tablero', redirigir: '/anuncios/en-marcha', menu: 'anuncios', titulo: 'Mis anuncios' },
+  { patron: '/nuevo', Pantalla: VideosConCarpetas, menu: 'nuevo', titulo: 'Nuevo anuncio', migas: () => [{ texto: 'Anuncio de video' }, { texto: 'Nuevo anuncio' }] },
   {
     patron: '/anuncio/:slug',
     Pantalla: Entrega,
@@ -108,7 +108,7 @@ export const RUTAS = [
   },
   { patron: '/anuncio/:slug/editor', Pantalla: Editor, menu: 'tablero', titulo: 'Editor', completa: true },
   { patron: '/estilos', Pantalla: Estilos, menu: 'estilos', titulo: 'Estilos', migas: () => [{ texto: 'Estilos' }] },
-  { patron: '/anuncios/en-marcha', Pantalla: Tablero, menu: 'anuncios', titulo: 'En marcha', migas: () => [MIS_ANUNCIOS, { texto: 'En marcha' }] },
+  { patron: '/anuncios/en-marcha', Pantalla: Tablero, menu: 'anuncios', titulo: 'En marcha', secciones: ['anuncios', 'tablero'], migas: () => [MIS_ANUNCIOS, { texto: 'En marcha' }] },
   { patron: '/anuncios', Pantalla: Anuncios, menu: 'anuncios', titulo: 'Mis anuncios', migas: () => [{ texto: 'Mis anuncios' }] },
   { patron: '/editor', Pantalla: EditorVideos, menu: 'editor', titulo: 'Editor', migas: () => [{ texto: 'Editor' }] },
   { patron: '/aprendizajes', Pantalla: Aprendizajes, menu: 'aprendizajes', titulo: 'Aprendizajes', migas: () => [{ texto: 'Aprendizajes' }] },
@@ -328,7 +328,7 @@ export default function App() {
   };
 
   const cuenta=useCuenta();
-  const autorizada=camino==='/perfil' || tienePermiso(cuenta,...seccionesDePantalla(camino));
+  const autorizada=camino==='/perfil' || tienePermiso(cuenta,...(actual?.ruta.secciones || seccionesDePantalla(camino)));
   const misSecciones=SECCIONES.filter(s=>tienePermiso(cuenta,s.id));
   useEffect(()=>{if(cuenta?.activo && cuenta.rol!=='owner' && camino==='/inicio' && !tienePermiso(cuenta,'inicio') && misSecciones.length)ir(misSecciones[0].ruta,{reemplazar:true});},[cuenta,camino]);
   const Pantalla = actual?.ruta.Pantalla;
@@ -358,7 +358,7 @@ export default function App() {
         <MenuLateral activo={actual?.ruta.menu} plegado={plegado} onPlegar={plegar} />
         <div className="principal">
           {/* en el tablero el gran "Nuevo anuncio" ya está en la portada: no se repite arriba */}
-          <BarraArriba migas={migas} sinCoordinadora={actual?.ruta.patron === '/oficina'} ocultarNuevo={actual?.ruta.menu === 'nuevo' || actual?.ruta.patron === '/tablero' || actual?.ruta.patron === '/inicio' || actual?.ruta.patron === '/imagenes' || actual?.ruta.patron === '/imagenes/nuevo'} />
+          <BarraArriba migas={migas} sinCoordinadora={actual?.ruta.patron === '/oficina'} />
           <main className="principal__contenido" id="contenido">
             {tienePermiso(cuenta)?<Actualizaciones />:null}
             {tienePermiso(cuenta,'landings')?<NotificacionesLanding />:null}

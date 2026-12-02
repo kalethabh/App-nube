@@ -838,10 +838,17 @@
   color: var(--texto-1);
   background: var(--superficie-2);
   box-shadow: inset 0 0 0 1px var(--acento-borde);
-  overflow: hidden;
   animation: barra-vivo-entra var(--dur-medio) var(--curva-salida) backwards;
   transition: box-shadow var(--dur-rapido) var(--curva-suave), background var(--dur-rapido) var(--curva-suave);
 }
+.barra__vivo {
+  position: relative;
+}
+.barra__vivo::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+} /* zona de toque de 44 px */
 .barra__vivo:hover {
   background: var(--superficie-3);
   box-shadow: inset 0 0 0 1px var(--acento);
@@ -867,6 +874,7 @@
 }
 .barra__vivo-parte--necesita {
   background: var(--error-suave);
+  border-radius: 0 var(--r-2) var(--r-2) 0;
 }
 .barra__vivo .punto {
   width: 7px;

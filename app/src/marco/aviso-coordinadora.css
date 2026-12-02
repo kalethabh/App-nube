@@ -9,7 +9,7 @@
 .avc__cara { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-circulo); background: var(--superficie-3); box-shadow: inset 0 0 0 1px var(--borde-2); font-size: 16px; }
 .avc__numero { position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-2); display: grid; place-items: center; background: var(--error); color: #fff; font-size: var(--t-micro); font-weight: var(--peso-negrita, 700); box-shadow: 0 0 0 2px var(--fondo-1); font-variant-numeric: tabular-nums; }
 .avc__pensando { position: absolute; bottom: 3px; left: 3px; width: 8px; height: 8px; border-radius: var(--r-circulo); background: var(--cian); box-shadow: 0 0 0 2px var(--fondo-1); }
-.avc__flota { position: absolute; top: calc(100% + 12px); right: 0; z-index: var(--z-flotante, 900); display: flex; flex-direction: column; align-items: flex-end; }
+.avc__flota { position: fixed; top: calc(var(--alto-barra) + 8px); right: var(--e-4); z-index: var(--z-aviso); display: flex; flex-direction: column; align-items: flex-end; }
 .avc__tarjeta { position: relative; width: min(340px, calc(100vw - 32px)); padding: 14px 14px 12px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto-1); box-shadow: var(--sombra-flotante); animation: avc-entra var(--dur-medio) var(--curva-salida) backwards; }
 .avc__quien { display: flex; align-items: center; gap: 6px; padding-right: 26px; font-size: var(--t-chico); font-weight: var(--peso-semi); color: var(--texto-1); }
 .avc__quien span { font-size: 16px; }
@@ -26,7 +26,7 @@
 .avc__panel { width: min(400px, calc(100vw - 24px)); animation: avc-entra var(--dur-medio) var(--curva-salida) backwards; }
 .avc__panel .of-chat { height: min(70vh, 620px); min-height: 380px; }
 @keyframes avc-entra { from { opacity: 0; translate: 0 -6px; } }
-@media (max-width: 640px) { .avc__flota { position: fixed; top: calc(var(--alto-barra) + 8px); right: 12px; } .avc__panel .of-chat { height: calc(100vh - var(--alto-barra) - 32px); } }
-@media print { .avc { display: none; } }
+@media (max-width: 640px) { .avc__flota { right: 12px; } .avc__panel .of-chat { height: calc(100vh - var(--alto-barra) - 32px); } }
+@media print { .avc, .avc__flota { display: none; } }
 .avc__panel { border-radius: var(--r-4); background: var(--superficie-1); box-shadow: var(--sombra-flotante); overflow: hidden; }
 .avc__panel .of-chat__cabeza, .avc__panel header { background: var(--superficie-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
