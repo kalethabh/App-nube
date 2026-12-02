@@ -1428,7 +1428,7 @@ async function probarImagenAds({ pedir, check, aviso, salio, t0 }) {
   r = await pedir('/api/imagen-ads/productos');
   // (con su fecha: dos productos con el mismo nombre se distinguen por ella en la portada y en el formulario)
   check('Anuncios de imagen: el producto aparece con su foto y su fecha', (r.datos?.productos || []).some((p) => p.id === id && p.fotos?.length === 1 && p.fotoSugerida === 1 && !Number.isNaN(Date.parse(p.creado))), r.datos);
-  const cuerpo = { productoId: id, fotoProducto: 1, datos: { nombre: 'Crema Humo', publico: 'Mujeres de 25 a 45', precio: '79.90', moneda: 'S/', cta: 'Envío gratis', pais: 'Perú', idioma: 'es', adicional: '', angulo: null }, cantidad: 3, formatos: ['1:1', '9:16'], logo: { posicion: 'arriba-centro' } };
+  const cuerpo = { productoId: id, fotoProducto: 1, datos: { nombre: 'Crema Humo', publico: 'Mujeres de 25 a 45', precio: '79.90', moneda: 'S/', cta: 'Envío gratis', pais: 'Perú', idioma: 'es', adicional: '', angulo: null }, cantidad: 3, formatos: ['1:1', '9:16'], logo: { posicion: 'arriba-centro' }, rapido: false }; // (2026-12-02) el camino «Más elaborado» (estrategia + revisión): el rápido es el predeterminado desde 2026-11-16 y, con referencias validadas en la biblioteca, se saltaba la revisión
   r = await pedir('/api/imagen-ads', { json: { ...cuerpo, cantidad: 0 } });
   check('Anuncios de imagen: una cantidad fuera de 1 a 100 se rechaza (400)', r.st === 400, r);
   r = await pedir('/api/imagen-ads', { json: cuerpo, headers: { Origin: 'http://otro-sitio.example' } });
@@ -1475,7 +1475,12 @@ async function probarImagenAds({ pedir, check, aviso, salio, t0 }) {
     estados === 'listo/listo te-necesita/te-necesita te-necesita/listo' && [[1, '1:1'], [2, '1:1'], [1, '9:16']].every(([n, f]) => (v.variaciones[n].piezas[f].problemas || []).length > 0) && !JSON.stringify(v).includes('"arreglado"'),
     (v?.variaciones || []).map((x) => [x.v, ...['1:1', '9:16'].map((f) => [x.piezas?.[f]?.estado, x.piezas?.[f]?.problemas])])
   );
-  check('Anuncios de imagen: la vista no trae prompts ni precios fuera del informe', !/EXACT VISIBLE TEXT|visual_prompt|cr[eé]ditos/i.test(JSON.stringify({ ...v, informe: null })));
+  {
+    // (las reglas del supervisor pueden nombrar «visual_prompt» como palabra: no es un prompt)
+    const txt = JSON.stringify({ ...v, informe: null, supervisor: null });
+    const m = /EXACT VISIBLE TEXT|visual_prompt|cr[eé]ditos/i.exec(txt);
+    check('Anuncios de imagen: la vista no trae prompts ni precios fuera del informe', !m, m && txt.slice(Math.max(0, m.index - 200), m.index + 80));
+  }
   r = await pedir(`/api/imagen-ads/${lote}/prompt/V01_1x1`);
   check('Anuncios de imagen: «Copiar prompt» trae el texto exacto que recibió kie', r.st === 200 && /EXACT VISIBLE TEXT/.test(r.datos?.texto || ''), { st: r.st, inicio: String(r.datos?.texto || r.datos?.error || '').slice(0, 120) });
   const pieza = v.variaciones[0].piezas['1:1'];
@@ -1501,7 +1506,7 @@ async function probarImagenAds({ pedir, check, aviso, salio, t0 }) {
   x = await fetch(`${BASE}/api/imagen-ads/${lote}/descargar?logo=1`);
   const zip = Buffer.from(await x.arrayBuffer());
   const entradas = entradasDelZip(zip);
-  check('Anuncios de imagen: el zip empieza con PK y trae las 6 imágenes (con sus CRC)', x.status === 200 && zip.subarray(0, 2).toString() === 'PK' && entradas?.length === 6 && entradas.every((e) => e.ok && /\/V0[123]-(cuadrado|vertical)\.png$/.test(e.nombre)), { st: x.status, entradas });
+  check('Anuncios de imagen: el zip empieza con PK y trae las 6 imágenes (con sus CRC)', x.status === 200 && zip.subarray(0, 2).toString() === 'PK' && entradas?.length === 6 && entradas.every((e) => e.ok && /\/[\w-]+_V0[123]-[\w-]+?(-9x16)?\.png$/.test(e.nombre) && entradas.filter((e) => /-9x16\.png$/.test(e.nombre)).length === 3), { st: x.status, entradas });
   // el informe con el costo (solo al final)
   const costo = v?.informe?.costo;
   check(`Anuncios de imagen: el informe dice 80 créditos «habría costado» (6 imágenes + 2 de la regeneración, sin reintentos) (${costo?.creditos})`, costo?.creditos === 80 && v?.informe?.modoPrueba === true && costo?.estimado === false, v?.informe);
