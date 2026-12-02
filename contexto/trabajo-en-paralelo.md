@@ -4,11 +4,18 @@ Desde el 2026-12-02 el usuario desarrolla Kads Studio con **dos cuentas de Claud
 
 ## 1. Cada agente vive en una sola cuenta
 
-| Cuenta A (proyecto «AG») | Cuenta B (proyecto «AG-B») |
+| Cuenta A (proyecto «AG»): producción y app | Cuenta B (proyecto «AG-B»): estrategia |
 |---|---|
-| `diseno`, `copy`, `imagenes`, `ventas`, `sep`, `oficina`, `contexto` | `investigacion`, `datos-guardado`, `plataforma`, `video-creativo`, `motor-produccion` |
+| `plataforma`, `video-creativo`, `motor-produccion`, `diseno`, `imagenes`, `ventas`, `oficina`, `datos-guardado`, `contexto` | `investigacion`, `copy`, `sep` |
 
-La cuenta A lleva la cadena de venta (diseño → copy → imágenes → landings y embudo → S.E.P), que va en orden y depende de sí misma. La cuenta B lleva las secciones que avanzan solas. Una cuenta no abre hilos de agentes de la otra. Si un agente cambia de cuenta, se cambia esta tabla primero (en `main`).
+Decisión del usuario (2026-12-02): la cuenta B hace la **estrategia**. Investiga el mercado como lo hace el usuario, escribe el copy ganador desde esa investigación (también como lo hace él) y decide qué escalar con el S.E.P. La cuenta A **construye y conecta**: la app, el video, el motor, el diseño y las pantallas que usan ese copy (imágenes, landings y embudo).
+
+La frontera entre las dos:
+- La cuenta B es dueña del **qué se dice y por qué**: `app/server/lib/copy/`, las tareas de IA de estrategia, investigación y copy (`app/server/claude/tarea-copy*.md`, `tarea-investigacion-*.md`, `tarea-imagen-ads-estrategia.md`), sus skills (`.claude/skills/investigacion-*`) y los manuales de método (`estructuras/mayaverra-manual.md` y los que escriba). También `lib/investigacion*.js`, `lib/sep*.js` y sus pantallas.
+- La cuenta A es dueña del **cómo se ve y se produce**: las pantallas, la generación de imágenes y videos, y el código que llama al cerebro de copy dentro de imagen-ads, landings y embudo.
+- Si B cambia lo que entrega el cerebro de copy (su contrato), lo anota en `contexto/copy.md` y en su PR para que A lo conecte. Si A necesita algo nuevo del copy, lo pide en su PR para `copy`.
+
+Una cuenta no abre hilos de agentes de la otra. Si un agente cambia de cuenta, se cambia esta tabla primero (en `main`).
 
 ## 2. Antes de empezar cualquier encargo
 
@@ -29,8 +36,8 @@ Estos archivos los usan todas las secciones. Si tu encargo necesita cambiarlos, 
 
 | Archivo | Dueño |
 |---|---|
-| `package.json`, `package-lock.json`, `app/package.json`, `app/package-lock.json` | `plataforma` (cuenta B) |
-| `app/server/lib/rutas.js`, `app/server/index.js`, `app/src/App.jsx`, `app/src/datos/rutas.js` | `plataforma` (cuenta B), salvo una línea para registrar una pantalla o ruta nueva |
+| `package.json`, `package-lock.json`, `app/package.json`, `app/package-lock.json` | `plataforma` (cuenta A) |
+| `app/server/lib/rutas.js`, `app/server/index.js`, `app/src/App.jsx`, `app/src/datos/rutas.js` | `plataforma` (cuenta A), salvo una línea para registrar una pantalla o ruta nueva |
 | `app/src/estilos/`, `app/src/componentes/`, `app/src/marco/` | `diseno` (cuenta A) |
 | `CLAUDE.md`, `AGENTS.md`, `contexto/indice.md`, `CAMBIOS.md`, `VERSION`, esta guía | `contexto` (cuenta A) |
 
