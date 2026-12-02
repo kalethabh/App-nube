@@ -113,7 +113,9 @@ for (const ej of EJEMPLOS) {
   const apoyos = fs.existsSync(path.join(RAIZ, '.claude', 'skills', skill, 'apoyo')) ? apoyosDe(skill) : [];
   check('la tarea nombra el SKILL.md de su estilo', o.prompt.includes(`.claude/skills/${skill}/SKILL.md`));
   check('ChatGPT recibe el SKILL.md pegado', mat.textos.some((t) => t.rel === `.claude/skills/${skill}/SKILL.md`), mat.textos.map((t) => t.rel));
-  check('ChatGPT ve los archivos de apoyo en «disponibles si los pides»', apoyos.every((r) => mat.aPedido.includes(r)), { aPedido: mat.aPedido, apoyos });
+  const pegados = mat.textos.map((t) => t.rel);
+  check('ChatGPT recibe pegados la entrega y el manifiesto (siempre hacen falta en el guion)', apoyos.filter((r) => !r.endsWith('/producir.md')).every((r) => pegados.includes(r)), { pegados, apoyos });
+  check('ChatGPT ve producir.md en «disponibles si los pides»', apoyos.filter((r) => r.endsWith('/producir.md')).every((r) => mat.aPedido.includes(r)), { aPedido: mat.aPedido, apoyos });
   check('Claude y ChatGPT pueden leer cada archivo de apoyo', apoyos.every((r) => reglas.puedeLeer(r).ok));
   check('la skill completa que alcanza la IA es la de antes, byte por byte', sha1(rearmar(skill)) === ANTES[skill].sha1);
   if (guardar) {
