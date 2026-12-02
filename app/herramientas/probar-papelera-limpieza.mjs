@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { crearPapelera } from '../server/lib/papelera-recuperable.js';
-import { crearLimpieza, destinoEnNube } from '../server/lib/papelera-limpieza.js';
+import { execFileSync } from 'node:child_process';
+import { crearLimpieza, crearCopiaEnGit, destinoEnNube } from '../server/lib/papelera-limpieza.js';
 
 const escribir = (f, v) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -20,7 +21,8 @@ function caso(t, opciones = {}) {
   fs.mkdirSync(nube);
   const p = crearPapelera({ dir: path.join(raiz, 'temp', '_papelera'), raiz });
   let t0 = Date.now();
-  const l = crearLimpieza({ papelera: p, carpetaNube: () => nube, ahora: () => t0, ...opciones });
+  // por defecto se finge una biblioteca con su repositorio al día (se prueba aparte sin repositorio y con git de verdad)
+  const l = crearLimpieza({ papelera: p, carpetaNube: () => nube, copiaEnGit: async () => true, ahora: () => t0, ...opciones });
   const clip = (nombre, contenido, conCopia = true) => {
     // un clip real: su .mp4, su portada .png y su .json (solo el video va a la nube)
     const dirClips = path.join(raiz, 'mis_archivos', 'biblioteca', 'clips', 'pixar');
@@ -150,4 +152,43 @@ test('una carpeta solo con videos copiados sí tiene copia', async (t) => {
   const e = p.enviar({ tipo: 'carpeta', nombre: 'solo-videos', rutas: [c] });
   avanzar(40);
   assert.deepEqual((await l.plan()).aVaciar, [e.id]);
+});
+
+test('biblioteca sin repositorio: el .json y el .png del clip no tienen copia, así que el clip no se propone', async (t) => {
+  const { l, clip, avanzar } = caso(t, { copiaEnGit: async () => false });
+  const e = clip('a.mp4', 'video');
+  avanzar(40);
+  const plan = await l.plan();
+  assert.equal(plan.elementos.find((x) => x.id === e.id).copia, false);
+  assert.deepEqual(plan.aVaciar, []);
+});
+
+test('con git de verdad: solo cuenta lo que ya está subido, idéntico y en la rama remota', async (t) => {
+  const raiz = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'probar-git-')));
+  t.after(() => fs.rmSync(raiz, { recursive: true, force: true }));
+  const g = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, stdio: 'pipe' });
+  const remoto = path.join(raiz, 'remoto.git');
+  fs.mkdirSync(remoto);
+  g(remoto, 'init', '-q', '--bare', '-b', 'main');
+  const bib = path.join(raiz, 'mis_archivos', 'biblioteca');
+  fs.mkdirSync(bib, { recursive: true });
+  g(bib, 'init', '-q', '-b', 'main');
+  g(bib, 'remote', 'add', 'origin', remoto);
+  escribir(path.join(bib, 'clips', 'pixar', 'subido.json'), '{"a":1}');
+  g(bib, 'add', '-A');
+  g(bib, 'commit', '-q', '-m', 'uno');
+  g(bib, 'push', '-q', '-u', 'origin', 'main');
+  escribir(path.join(bib, 'clips', 'pixar', 'local.json'), '{"b":2}'); // nunca subido
+  escribir(path.join(bib, 'clips', 'pixar', 'cambiado.json'), 'v1');
+  g(bib, 'add', '-A');
+  g(bib, 'commit', '-q', '-m', 'dos'); // commit local, sin push
+  const ya = crearCopiaEnGit({ dirBiblioteca: bib });
+  const rel = (n) => `mis_archivos/biblioteca/clips/pixar/${n}`;
+  const abs = (n) => path.join(bib, 'clips', 'pixar', n);
+  assert.equal(await ya(rel('subido.json'), abs('subido.json')), true);
+  assert.equal(await ya(rel('local.json'), abs('local.json')), false); // commiteado pero sin subir
+  fs.writeFileSync(abs('subido.json'), '{"a":99}');
+  assert.equal(await ya(rel('subido.json'), abs('subido.json')), false); // cambió después de subirse
+  assert.equal(await ya(rel('no-existe.json'), abs('no-existe.json')), false);
+  assert.equal(await crearCopiaEnGit({ dirBiblioteca: path.join(raiz, 'otra') })(rel('x.json'), abs('x.json')), false); // sin repositorio
 });

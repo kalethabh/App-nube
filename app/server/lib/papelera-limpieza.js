@@ -9,18 +9,49 @@
 // una imagen de la biblioteca no tienen nada que copiar en la nube: cuentan como «sin copia» y no se vacían solos.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
 import { huellaAsync } from './archivo-nube.js';
 
 export const DIAS_EN_PAPELERA = 30;
 export const TOPE_BYTES = 5 * 1024 ** 3;
 const DIA_MS = 86400000;
-// Lo que NO exige copia en la nube porque viaja por GitHub (se decide por el LUGAR, no solo por la extensión): dentro de la
-// biblioteca todo menos los videos (el .gitignore de su repositorio solo excluye mp4/mov/webm) y el carpeta.json de una
-// carpeta. Todo lo demás (por ejemplo las fotos de temp/_carpetas/<id>/imagenes/, que el .gitignore deja solo en este
-// computador) necesita su copia verificada, y hoy el guardado no copia esas fotos: la carpeta cuenta «sin copia».
+// Lo que NO exige copia en la CARPETA de la nube (se decide por el LUGAR, no solo por la extensión):
+//  - dentro de la biblioteca, lo que no es video: su repositorio sí sube imágenes y .json, pero solo cuenta si de verdad está
+//    subido (sin repositorio, o sin sincronizar, no hay copia en ningún lado). Eso lo comprueba `copiaEnGit`, que por defecto
+//    dice que no: así nada se exime por una suposición.
+//  - el carpeta.json de una carpeta (solo su nombre).
+// Todo lo demás (por ejemplo las fotos de temp/_carpetas/<id>/imagenes/, que el .gitignore deja solo en este computador)
+// necesita su copia verificada, y hoy el guardado no copia esas fotos: la carpeta cuenta «sin copia».
 const VIDEO_BIBLIOTECA = /\.(mp4|mov|webm|m4v)$/i;
-const exentoDeCopia = (rel) =>
-  (/^mis_archivos\/biblioteca\//.test(rel) && !VIDEO_BIBLIOTECA.test(rel)) || /^temp\/_carpetas\/[^/]+\/carpeta\.json$/.test(rel);
+const enBiblioteca = (rel) => /^mis_archivos\/biblioteca\//.test(rel);
+const esCarpetaJson = (rel) => /^temp\/_carpetas\/[^/]+\/carpeta\.json$/.test(rel);
+
+/**
+ * ¿Este archivo de la biblioteca ya está subido a su repositorio tal cual? (la última versión guardada en git es idéntica y
+ * ya está en la rama remota). Sirve también para archivos que ya se borraron de la carpeta: el historial los conserva.
+ */
+export function crearCopiaEnGit({ dirBiblioteca }) {
+  const git = (args, buffer = false) =>
+    new Promise((ok) => {
+      execFile('git', args, { cwd: dirBiblioteca, encoding: buffer ? 'buffer' : 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true, timeout: 60000 }, (e, out) => ok(e ? null : out));
+    });
+  return async (relDesdeRaiz, abs) => {
+    const r = relDesdeRaiz.replace(/^mis_archivos\/biblioteca\//, '');
+    if (!fs.existsSync(path.join(dirBiblioteca, '.git'))) return false;
+    const h = String((await git(['log', '-1', '--diff-filter=AM', '--format=%H', '--', r])) || '').trim();
+    if (!h) return false;
+    const guardado = await git(['show', `${h}:${r}`], true);
+    if (!guardado || !Buffer.isBuffer(guardado)) return false;
+    let actual;
+    try {
+      actual = fs.readFileSync(abs);
+    } catch {
+      return false;
+    }
+    if (!guardado.equals(actual)) return false;
+    return Boolean(String((await git(['branch', '-r', '--contains', h])) || '').trim());
+  };
+}
 
 /** De dónde sale en la carpeta de la nube un archivo de la app (null = no se copia allí). */
 export function destinoEnNube(origenRel) {
@@ -44,7 +75,7 @@ function archivosDe(ruta, rel, out = []) {
   return out;
 }
 
-export function crearLimpieza({ papelera, carpetaNube, dias = DIAS_EN_PAPELERA, tope = TOPE_BYTES, ahora = () => Date.now() }) {
+export function crearLimpieza({ papelera, carpetaNube, copiaEnGit = async () => false, dias = DIAS_EN_PAPELERA, tope = TOPE_BYTES, ahora = () => Date.now() }) {
   const cache = new Map(); // «ruta|tam|mtime|ruta nube|tam|mtime» -> true: el sha256 de archivos grandes no se repite
   const firma = (a, b) => `${a.abs}|${a.st.size}|${a.st.mtimeMs}|${b.abs}|${b.st.size}|${b.st.mtimeMs}`;
 
@@ -82,7 +113,9 @@ export function crearLimpieza({ papelera, carpetaNube, dias = DIAS_EN_PAPELERA, 
       if (typeof p?.guardado !== 'string' || path.basename(p.guardado) !== p.guardado) return false;
       // origen de la pieza + lo que cuelga de ella (una carpeta entera trae sus subcarpetas)
       for (const f of archivosDe(path.join(c, 'piezas', p.guardado), String(p.origen), [])) {
-        if (!exentoDeCopia(f.rel)) medios.push(f);
+        if (esCarpetaJson(f.rel)) continue;
+        if (enBiblioteca(f.rel) && !VIDEO_BIBLIOTECA.test(f.rel) && (await copiaEnGit(f.rel, f.abs))) continue;
+        medios.push(f);
       }
     }
     if (!medios.length) return false;

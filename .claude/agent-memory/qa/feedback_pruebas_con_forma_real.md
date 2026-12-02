@@ -13,4 +13,6 @@ Comprueba que los datos de las pruebas tengan la misma forma que lo que la app p
 
 Segunda vuelta del mismo PR: el arreglo exigía copia solo a videos y audios porque «las imágenes van por GitHub». Eso vale para los clips de la biblioteca, pero no para `temp/_carpetas/*/imagenes/`, que están en .gitignore y no se copian a la nube. Una carpeta entera con un video copiado se vaciaba y sus fotos se perdían. Cuando un cambio dice «eso ya está en X», compruébalo con `git check-ignore -v` y con el código de guardado, para cada tipo de elemento.
 
+Tercera vuelta: «la biblioteca va por GitHub» solo vale si hay repositorio. En las instalaciones desde zip o el instalador público, `repoBiblioteca()` devuelve null: no hay remoto `origin` y la biblioteca queda solo en el computador. Cuando algo da por hecha una copia en GitHub, revisa también el caso sin repositorio.
+
 Tip de Playwright en modo prueba: aparece una bienvenida («Conecta tu IA») que tapa la pantalla. Ciérrala con «Ahora no» antes de hacer clic. Playwright está en /opt/node-tools/node_modules/playwright.

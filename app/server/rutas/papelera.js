@@ -10,12 +10,12 @@ import express from 'express';
 import { soloDesdeLaApp } from '../lib/productos.js';
 import { eliminarAnuncio } from '../lib/papelera.js';
 import { papelera } from '../lib/papelera-recuperable.js';
-import { pedirSincronizacion } from '../lib/biblioteca.js';
-import { crearLimpieza } from '../lib/papelera-limpieza.js';
+import { pedirSincronizacion, DIR_BIBLIOTECA } from '../lib/biblioteca.js';
+import { crearLimpieza, crearCopiaEnGit } from '../lib/papelera-limpieza.js';
 import { configuracionAlmacenamiento } from '../lib/almacenamiento.js';
 
 // 30 días y tope de 5 GB: solo se propone vaciar lo que ya tiene copia en la nube (lib/papelera-limpieza.js).
-const limpieza = crearLimpieza({ papelera, carpetaNube: () => configuracionAlmacenamiento().carpetaEfectiva });
+const limpieza = crearLimpieza({ papelera, carpetaNube: () => configuracionAlmacenamiento().carpetaEfectiva, copiaEnGit: crearCopiaEnGit({ dirBiblioteca: DIR_BIBLIOTECA }) });
 
 const json = express.json({ limit: '2kb' });
 
