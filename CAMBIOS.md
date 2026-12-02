@@ -6,6 +6,12 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 
 Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
 
+- **#299 · Diseño, fase 4 «Tu contenido»:** Mis anuncios se titula igual que el menú; En marcha deja el saludo con la fecha (ya está en Inicio); Productos dice dónde nacen y, si no hay, ofrece «Crear un anuncio»; Biblioteca y Carpetas con textos de una línea, pantallas vacías que dicen qué hacer, «Subir música» en Música y un solo botón lima por pantalla.
+- **#302 · Anuncios de imagen:** sin productos, el formulario (y el «Encargar» de la Oficina) explica que se crean en Nuevo anuncio, y «Crear mi producto» abre directo el paso «Tu producto».
+- **#301 · Anuncios de imagen:** los estilos del formulario pasan a su propia hoja; se ve exactamente igual.
+- **#300 · Oficina:** la oferta del video ya no se queda «calculando» ni dice US$NaN: usa el costo máximo del rango.
+- **#298 · Conector de Claude:** producir un anuncio o generar imágenes exige la huella de lo que se te mostró, como el «Dale»; si cambió el guion, el lote o el precio, vuelve a darte el costo.
+- **#296 · Página para entrar:** ahora sí carga las letras de la marca (Geist y Bricolage Grotesque), sin internet.
 - **#292 · Diseño, fase 4 «Crear»:** Inicio, Nuevo anuncio y Estilos, Anuncios de imagen, Chat de imágenes, Investigación, Landings, Embudo y Carpetas con menos texto, una sola acción principal en lima y estados vacíos que dicen qué hacer (sin productos, el formulario de imágenes trae «Agregar un producto»). Ajustes se agrupa en «Para crear», «Tu app» e «Integraciones», y la página para entrar pasa a la marca Corte. La lista «En producción» del menú y el aviso «N en producción» siguen igual (comprobado con 4 anuncios en producción).
 - **#295 · Oficina:** el «Dale» de Valentina aprueba exactamente la oferta que viste; si cambió el costo o hay otro pendiente, vuelve a preguntar.
 - **#294 · Carpetas:** filtro «Carpeta» en Mis anuncios y en Biblioteca, y cada carpeta se puede ligar a un producto.

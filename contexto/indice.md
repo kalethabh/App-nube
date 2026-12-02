@@ -14,13 +14,13 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 
 ## Estado general
 
-- **Diseño (rediseño con la marca A · Corte, 2026-12-02):** fase 1 identidad (#271), fase 2 sistema de diseño (#273), fase 3 el marco con el menú de 11 entradas (#282) y fase 4 grupo «Crear» (#292: menos texto, una acción principal por pantalla, estados vacíos, Ajustes agrupado y página para entrar en Corte). Sigue la fase 4 «Tu contenido», que el usuario revisa en capturas antes de fusionar.
+- **Diseño (rediseño con la marca A · Corte, 2026-12-02):** fase 1 identidad (#271), fase 2 sistema de diseño (#273), fase 3 el marco con el menú de 11 entradas (#282), fase 4 grupo «Crear» (#292: menos texto, una acción principal por pantalla, estados vacíos, Ajustes agrupado y página para entrar en Corte) y fase 4 grupo «Tu contenido» (#299: Mis anuncios, En marcha, Productos, Biblioteca y Carpetas). Sigue la fase 4 «Resultados» (Meta Ads S.E.P y Oficina), con capturas que el usuario revisa antes de fusionar.
 - **Datos y guardado:** papelera recuperable (#279), 30 días con tope de 5 GB y vaciado solo con copia verificada y su clic (#289), aviso al 80 % (#291), y carpetas como filtro ligadas a un producto (#294).
-- **Oficina:** Landings trabajando, votos propios primero y Estado de la IA en vivo (#263); aprobar valida la acción completa (#278) y el «Dale» lleva la huella de la oferta mostrada (#295).
+- **Oficina:** Landings trabajando, votos propios primero y Estado de la IA en vivo (#263); aprobar valida la acción completa (#278) y el «Dale» lleva la huella de la oferta mostrada (#295). El costo del video, que viene en rango, se lee por su máximo (#300).
 - **Motor y video:** modelos parecidos con su precio cuando uno falla varias veces (#287), título «En marcha» (#293) y skills de entrevista y podcast recortadas a 40 KB (#288).
-- **Imágenes:** contrato de intención, «solo títulos», variación fiel y explorar ideas (#283).
+- **Imágenes:** contrato de intención, «solo títulos», variación fiel y explorar ideas (#283). Estilos del formulario en su propia hoja (#301) y, sin productos, el botón «Crear mi producto» abre el paso «Tu producto» de Nuevo anuncio (#302).
 - **Cuenta B (estrategia):** cerebro de copy v1 (#275), investigación con costo confirmado y evidencia (#277) y ventanas 3/5/14 del S.E.P (#280). Abiertos: método de copy (#290) e investigación como la hace el usuario (#286).
-- **Plataforma:** paquete público sin trabajo interno (#272) y entorno de la nube para pruebas (#281). Abierto: fuentes de la marca en la página para entrar (#296). Cuentas locales sin Supabase; despliegue en la nube en pausa.
+- **Plataforma:** paquete público sin trabajo interno (#272) y entorno de la nube para pruebas (#281). La página para entrar carga las fuentes de la marca (#296) y el conector de Claude aprueba con huella, como el «Dale» (#298). Cuentas locales sin Supabase; despliegue en la nube en pausa.
 - **Ventas (2026-12-01a a h):** landing completa → WhatsApp con todas sus fotos y videos; plantillas propias; clonar una landing para un producto y crear desde cero con SCION.
 - **Desarrollo:** equipo de agentes y chats AG (#269, #274), contexto por secciones (#270) y dos cuentas en paralelo (#284, #285; `contexto/trabajo-en-paralelo.md`).
 
@@ -34,14 +34,15 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 - **Guardado:** la app sube a GitHub cada 2 minutos lo liviano (por eso `temp/` en `main` trae anuncios del usuario: no tocarlos). Los medios siguen Ajustes → Guardado (local, Drive o carpeta sincronizada).
 - **Lo del usuario:** `mis_archivos/` es suyo y `mis_archivos/biblioteca/` es otro repositorio (no correr git ahí). Nunca leer `.env` ni guardar claves o anuncios personales en el contexto.
 - **Diseño:** marca A · Corte (Bricolage Grotesque + Geist; negro, blanco y lima #9DF626) con el punto «en vivo»; esquinas de 0 a 4 px (solo avatares y puntos redondos). Temas oscuro (predeterminado) y claro; se retiró la Ciudad creativa. Menú de 11 entradas + «Crear anuncio».
+- **Productos:** se crean solo desde Nuevo anuncio. Crear productos sin pasar por un anuncio queda para después (decisión del usuario, 2026-12-02).
 - **Pausas del usuario:** no tocar Supabase, Effi ni Contabo hasta que él lo retome (2026-11-29).
 - **Instrucción permanente (2026-11-11):** «Sube siempre el contexto para continuar en cualquier lado».
 
 ## Pendientes principales
 
-1. Fase 4 «Tu contenido» del rediseño (el usuario revisa las capturas antes de fusionar). — `diseno`
-2. Fuentes de la marca en la página para entrar (#296) y huella del «Dale» en el conector de Claude (`lib/conector.js`). — `plataforma`
-3. Mover los estilos `.enc-*` a su propia hoja (esperaba el #292, ya en `main`). — `imagenes`
+1. Fase 4 «Resultados» del rediseño: Meta Ads (S.E.P) y Oficina, con capturas de antes y después que el usuario revisa antes de fusionar. En S.E.P (cuenta B) solo colores y fuentes de la marca, sin cambiar textos ni cómo funciona. — `diseno`
+2. El resto de Ajustes en la marca Corte (Saldo, Shopify, Aprendizajes), según `contexto/diseno.md`. — `diseno`
+3. Revisar en la Mac la página para entrar con las fuentes de la marca (#296). — `plataforma`
 4. Conectar el método de copy del usuario (#290) en imágenes, landings y embudo cuando la cuenta B lo entregue. — `imagenes` / `ventas`
 5. Pantallas de Investigación: solo recibieron un toque ligero en la fase 4. — `investigacion` (cuenta B)
 6. Confirmar en la Mac: subtítulos en «Mejor calidad», primer sketch completo con Claude real y la lista blanca de IP de kie.ai. — `motor-produccion` / `video-creativo`
