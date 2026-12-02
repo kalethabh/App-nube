@@ -12,6 +12,7 @@
 .insignia--error, .punto--error, .chip--error,
 .insignia--necesita, .punto--necesita { --c: var(--error); --c-suave: var(--error-suave); --c-borde: var(--error-borde); }
 .insignia--acento, .punto--acento, .chip--acento { --c: var(--acento); --c-suave: var(--acento-suave); --c-borde: var(--acento-borde); }
+.punto--vivo { --c: var(--vivo); --c-suave: var(--acento-suave); --c-borde: var(--acento-borde); }
 .insignia--neutro { --c: var(--texto-2); }
 
 /* ---------------------------------------------------------------- insignia */
