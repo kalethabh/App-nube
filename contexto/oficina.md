@@ -13,6 +13,7 @@ Fallo encontrado al probar el conector: `costoDelAnuncio` devuelve `dolares` com
 
 - **Nuevo `dolaresMaximos(c)`** en `lib/oficina-aprobaciones.js`: toma el máximo del rango (igual que el conector en `ag/plataforma/conector-huella`), acepta también un número, y devuelve `null` (= todavía calculando) si no hay un máximo válido. Lo usan `actualDe` y la oferta del guion en `oficina-chat.js`, que ahora dice «Producirlo sale como máximo US$X».
 - **Pruebas (ANUNCIOS_MODO_PRUEBA=1):** `probar-oficina-aprobaciones.mjs` 46/46 (4 nuevas: rango → máximo, número tal cual, sin máximo válido → null y nunca NaN, un video ofrecido por su máximo se aprueba con ese máximo); `probar-oficina-chat.mjs` 64/64 (nueva: ningún mensaje dice NaN y los pendientes tienen costo numérico; como la oferta del video ya aparece, la parte de los dos lotes cancela antes los videos que esperaban, para contar solo sus lotes); `probar-oficina.mjs` 22/22; `npm run build` correcto.
+- **Cancelar no se pisa:** como la oferta del video ahora sí se guarda, `seguimiento()` ya no aplica un cambio a un encargo que cambió de estado mientras calculaba el costo (hasta 90 s): si lo cancelaste o aprobaste en ese rato, se respeta (observación de qa).
 - **Límites:** el costo real con proveedores no se calculó (modo prueba).
 
 ## 2026-12-02 · «Dale» con huella: aprueba exactamente lo que se mostró (rama `ag/oficina/dale-con-huella`)

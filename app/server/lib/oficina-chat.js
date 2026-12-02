@@ -822,6 +822,9 @@ export async function seguimiento() {
     }
     const activos = leerChat().encargos.filter((e) => !['listo', 'cancelado'].includes(e.estado));
     if (!activos.length) return;
+    // (2026-12-02) cómo estaba cada uno al empezar: calcular un costo puede tardar hasta 90 s y en ese rato lo pudiste
+    // cancelar o aprobar; lo que cambió mientras tanto no se pisa
+    const estabaEn = new Map(activos.map((e) => [e.id, e.estado]));
     const { leerConductor } = await import('./conductor.js');
     const nuevos = []; // { id, cambios, texto, accion }
     for (const e of activos) {
@@ -883,7 +886,7 @@ export async function seguimiento() {
     const siguen = [];
     for (const n of nuevos) {
       const e = c.encargos.find((x) => x.id === n.id);
-      if (!e) continue;
+      if (!e || e.estado !== estabaEn.get(n.id)) continue;
       Object.assign(e, n.cambios);
       if (n.texto) decir(c, n.texto, n.accion ? [n.accion] : []);
       if (n.sigue) siguen.push(n.sigue);
