@@ -77,10 +77,12 @@ export function AvisoCoordinadora({ oculto = false }) {
     setTarjeta(null);
     setAbierto(true);
   };
+  // (2026-12-02) el «Dale» aprueba exactamente lo que muestra: su id y la huella de esa oferta (versión, costo y los
+  // otros pendientes). Si algo cambió, la app no lo produce y la coordinadora te vuelve a preguntar.
   const dale = async (p) => {
     setEnviando(true);
     try {
-      await pedirNuevo('/api/oficina/chat', { metodo: 'POST', cuerpo: { texto: `Dale, apruébalo y produce ${p.titulo} (${dinero(p.costo)})` } });
+      await pedirNuevo('/api/oficina/chat', { metodo: 'POST', cuerpo: { texto: `Dale, produce ${p.titulo} (${dinero(p.costo)})`, aprobar: { id: p.id, huella: p.huella } } });
       setTarjeta(null);
       setAbierto(true);
       await recargar?.();
@@ -88,7 +90,9 @@ export function AvisoCoordinadora({ oculto = false }) {
       setEnviando(false);
     }
   };
-  const pend = pendientes.at(-1);
+  // con uno solo esperando, su «Dale» va en la tarjeta; con varios, no se adivina cuál: abres el chat y eliges
+  const pend = pendientes.length === 1 ? pendientes[0] : null;
+  const varios = pendientes.length > 1;
 
   return (
     <div className="avc">
@@ -107,7 +111,7 @@ export function AvisoCoordinadora({ oculto = false }) {
             <X size={14} />
           </button>
           <span className="avc__quien">
-            <span aria-hidden="true">{quien.avatar}</span> {quien.nombre} {pend ? 'necesita tu aprobación' : 'te escribió'}
+            <span aria-hidden="true">{quien.avatar}</span> {quien.nombre} {pend || varios ? 'necesita tu aprobación' : 'te escribió'}
           </span>
           <p>{tarjeta.texto.length > 220 ? `${tarjeta.texto.slice(0, 220)}…` : tarjeta.texto}</p>
           <div className="avc__botones">
@@ -117,7 +121,7 @@ export function AvisoCoordinadora({ oculto = false }) {
               </button>
             ) : null}
             <button type="button" className="avc__responder" onClick={abrir}>
-              {pend ? 'Ver primero' : 'Responder'}
+              {pend ? 'Ver primero' : varios ? `Elegir (${pendientes.length} esperan tu sí)` : 'Responder'}
             </button>
           </div>
         </div>

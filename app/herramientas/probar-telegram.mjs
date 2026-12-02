@@ -170,7 +170,10 @@ async function principal() {
   const conFoto = (await pedir('/api/oficina/chat')).datos.mensajes.find((m) => m.de === 'tu' && /3 imágenes/.test(m.texto));
   check('Una FOTO llega como adjunto y ella encarga las imágenes', conFoto?.adjuntos?.[0]?.tipo === 'imagen' && e.slice(n2).some((m) => /Le doy\?/.test(m.text)), { conFoto, e: e?.slice(n2) });
   check('…y llega el botón «✅ Dale · US$…»', /^✅ Dale · US\$\d/.test(boton?.text || '') && /^dale:/.test(boton?.callback_data || ''), boton);
-  const lote = boton?.callback_data?.replace(/^dale:/, '');
+  // (2026-12-02) el botón lleva la huella de la oferta (no el id): el lote sale de lo que espera tu sí con esa huella
+  const huellaBoton = boton?.callback_data?.replace(/^dale:/, '');
+  const lote = (await pedir('/api/oficina/chat')).datos.pendientes?.find((p) => p.huella === huellaBoton)?.id;
+  check('…con la huella de lo que muestra (no el id)', /^[a-f0-9]{16}$/.test(huellaBoton || '') && Boolean(lote), { huellaBoton, lote });
   if (lote) creados.lotes.push(lote);
   cola.push({ update_id: idUpdate++, callback_query: { id: 'cb1', from: { id: 555 }, message: { message_id: 9, chat: { id: 555 } }, data: boton?.callback_data } });
   const generando = await esperar(60, async () => fs.existsSync(path.join(RAIZ, 'temp', lote || '-', 'app', 'conductor.json')), Boolean);

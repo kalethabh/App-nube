@@ -5,7 +5,7 @@
 // En temp/_carpetas/<id>/ (carpeta.json, imagenes/, videos/). Los medios NO van a GitHub (.gitignore): quedan en este
 // computador, como los videos de los anuncios.
 //
-//   listar() · crear({ nombre, productoId }) · leer(id) · renombrar(id, nombre) · borrar(id)
+//   listar() · crear({ nombre, productoId }) · leer(id) · renombrar(id, nombre) · ligarProducto(id, productoId) · borrar(id)
 //   guardarArchivo(id, bytes, nombre) · guardarDesde(id, { tipo: 'imagen-lote', lote, pieza } | { tipo: 'video', archivo })
 //   quitarArchivo(id, tipo, nombre) · rutaDeArchivo(id, tipo, nombre) · entradasDelZip(id)
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { TEMP, OUTPUT } from './rutas.js';
 import { leerJSON } from './archivos.js';
-import { escribirJSON, ErrorApp } from './productos.js';
+import { escribirJSON, ErrorApp, PRODUCTOS } from './productos.js';
 import { papelera } from './papelera-recuperable.js';
 
 const DIR = path.join(TEMP, '_carpetas');
@@ -86,6 +86,7 @@ export function listar() {
 export function crear({ nombre, productoId = null } = {}) {
   const n = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NOMBRE);
   if (!n) throw new ErrorApp(400, 'Ponle un nombre a la carpeta.');
+  if (productoId) ligarValido(productoId);
   if (listar().carpetas.some((x) => x.nombre.toLowerCase() === n.toLowerCase())) throw new ErrorApp(409, `Ya tienes una carpeta «${n}».`);
   const id = `${aKebab(n) || 'carpeta'}-${crypto.randomBytes(2).toString('hex')}`;
   const c = path.join(DIR, id);
@@ -111,6 +112,21 @@ export function renombrar(id, nombre) {
 }
 
 /** La carpeta entera va a la papelera (temp/_papelera): se devuelve desde Biblioteca → Papelera. */
+function ligarValido(productoId) {
+  const p = String(productoId);
+  if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(p) || !fs.existsSync(path.join(PRODUCTOS, p, 'producto.json'))) throw new ErrorApp(404, 'No encuentro ese producto.');
+}
+
+/** Liga la carpeta a un producto (o la suelta con null): el filtro «Carpeta» de Mis anuncios y de Biblioteca usa ese producto. */
+export function ligarProducto(id, productoId) {
+  const c = carpetaDe(id);
+  const info = leerJSON(path.join(c, 'carpeta.json')) || {};
+  const p = productoId ? String(productoId) : null;
+  if (p) ligarValido(p);
+  escribirJSON(path.join(c, 'carpeta.json'), { ...info, productoId: p });
+  return leer(id);
+}
+
 export function borrar(id) {
   const c = carpetaDe(id);
   const info = leerJSON(path.join(c, 'carpeta.json')) || {};

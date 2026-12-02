@@ -79,10 +79,11 @@ check('…y cambia si cambia el pedido', ap.huellaDeLote({ cantidad: 3, formatos
 // ------------------------------------------------------------ aprobar: versión y costo máximo
 {
   const m = mundo([pendiente('L1', 'el lote', 0.36)]);
-  const r = await ap.aprobar('L1', { origen: 'boton', mensajeId: 'm1', huella: 'h-L1' }, m.d);
+  const vista = ap.pendientesDe(m.chat().encargos)[0].huella;
+  const r = await ap.aprobar('L1', { origen: 'boton', mensajeId: 'm1', huella: vista }, m.d);
   const e = m.encargo('L1');
   check('Aprobado: produce una vez y queda «produciendo»', r.ok && m.producidos.length === 1 && e.estado === 'produciendo', { r, e });
-  check('…y la aprobación guarda qué, qué versión, el costo máximo, de dónde y con qué mensaje', e.aprobacion?.huella === 'h-L1' && e.aprobacion.costoMax === 0.36 && e.aprobacion.origen === 'boton' && e.aprobacion.mensajeId === 'm1' && m.registro.length === 1, e.aprobacion);
+  check('…y la aprobación guarda qué, qué oferta y versión, el costo máximo, de dónde y con qué mensaje', e.aprobacion?.huella === vista && e.aprobacion.version === 'h-L1' && e.aprobacion.costoMax === 0.36 && e.aprobacion.origen === 'boton' && e.aprobacion.mensajeId === 'm1' && m.registro.length === 1, e.aprobacion);
 }
 {
   const m = mundo([pendiente('L1', 'el lote', 0.36)], { hoy: { L1: { huella: 'h-otra', costo: 0.36 } } });
@@ -125,6 +126,59 @@ check('…y cambia si cambia el pedido', ap.huellaDeLote({ cantidad: 3, formatos
   const m = mundo([{ ...pendiente('L1', 'el lote', 0.36), estado: 'escribiendo' }]);
   check('Lo que todavía no te dijo su costo no se produce', (await ap.aprobar('L1', {}, m.d)).motivo === 'sin-costo' && !m.producidos.length);
   check('…ni lo que no existe', (await ap.aprobar('NO', {}, m.d)).motivo === 'no-existe');
+}
+
+// ------------------------------------------------------------ (2026-12-02) «Dale» con huella: aprueba exactamente lo que se mostró
+{
+  const e1 = pendiente('L1', '3 imágenes de Aguaje', 0.36);
+  const e2 = pendiente('L2', '2 imágenes de Colágeno', 0.24);
+  const solo = ap.huellaDeOferta(e1, [e1]);
+  check('La huella de la oferta es de 16 letras y cambia con la versión, con el costo y con los otros pendientes', /^[a-f0-9]{16}$/.test(solo) && solo !== ap.huellaDeOferta({ ...e1, huella: 'h-otra' }, [e1]) && solo !== ap.huellaDeOferta({ ...e1, costoMax: 0.5 }, [e1]) && solo !== ap.huellaDeOferta(e1, [e1, e2]));
+  check('…y no cambia por el orden de los otros', ap.huellaDeOferta(e1, [e1, e2, pendiente('L3', 'x', 1)]) === ap.huellaDeOferta(e1, [pendiente('L3', 'x', 1), e2, e1]));
+
+  // un «dale» con dos pendientes: el que viste cuando había uno solo ya no aprueba (apareció otro)
+  const m = mundo([e1, e2]);
+  const r = await ap.aprobar('L1', { origen: 'boton', huella: solo, exigir: true }, m.d);
+  check('«Dale» con dos pendientes y la huella de cuando había uno: no produce y pregunta cuál (los dos, con su costo)', !r.ok && r.motivo === 'cambio' && !m.producidos.length && /2 cosas esperando/.test(r.texto) && /Aguaje · US\$0\.36/.test(r.texto) && /Colágeno · US\$0\.24/.test(r.texto) && m.encargo('L1').estado === 'espera-si', r);
+  const [p1, p2] = ap.pendientesDe(m.chat().encargos);
+  const r2 = await ap.aprobar('L1', { origen: 'boton', huella: p1.huella, exigir: true }, m.d);
+  check('…con la huella de lo que se ve ahora (los dos), aprueba ESE y el otro sigue esperando', r2.ok && m.producidos.join() === 'L1' && m.encargo('L2').estado === 'espera-si', r2);
+  const r3 = await ap.aprobar('L2', { origen: 'boton', huella: p2.huella, exigir: true }, m.d);
+  check('…el «Dale» del otro, de la pantalla de antes, no produce: ya no es la misma oferta y vuelve a preguntar con su costo', !r3.ok && r3.motivo === 'cambio' && m.producidos.length === 1 && /Colágeno sale US\$0\.24\. ¿Le doy\?/.test(r3.texto), r3);
+}
+{
+  // un «dale» después de que cambió el costo (te lo volvió a ofrecer más caro y el botón es de antes)
+  const e1 = pendiente('L1', 'el lote', 0.36);
+  const m = mundo([e1]);
+  const vieja = ap.pendientesDe(m.chat().encargos)[0].huella;
+  m.d.cambiar('L1', ap.oferta({ huella: 'h-L1', costo: 0.5 })); // misma versión, costo nuevo
+  const r = await ap.aprobar('L1', { origen: 'boton', huella: vieja, exigir: true }, m.d);
+  check('«Dale» después de que cambió el costo: no produce y vuelve a preguntar con el costo de ahora', !r.ok && r.motivo === 'cambio' && !m.producidos.length && /US\$0\.50\. ¿Le doy\?/.test(r.texto), r);
+  const r2 = await ap.aprobar('L1', { origen: 'boton', huella: ap.pendientesDe(m.chat().encargos)[0].huella, exigir: true }, m.d);
+  check('…con el «Dale» del costo nuevo, sí (y queda anotado ese máximo)', r2.ok && m.producidos.length === 1 && m.encargo('L1').aprobacion.costoMax === 0.5, r2);
+  // un «dale» repetido: no cobra dos veces
+  const r3 = await ap.aprobar('L1', { origen: 'boton', huella: ap.huellaDeOferta({ ...m.encargo('L1'), estado: 'espera-si' }, []), exigir: true }, m.d);
+  const r4 = await ap.aprobar('L1', { origen: 'chat', huella: null, exigir: true }, m.d);
+  check('«Dale» repetido (botón y chat): «ya se está produciendo», sin producir ni anotar otra vez', !r3.ok && r3.motivo === 'ya' && !r4.ok && r4.motivo === 'ya' && m.producidos.length === 1 && m.registro.length === 1, { r3, r4 });
+}
+{
+  // sin huella, con «exigir» (un «dale» escrito de algo que no esperaba tu sí cuando lo mandaste): no produce
+  const m = mundo([pendiente('L1', 'el lote', 0.36)]);
+  const r = await ap.aprobar('L1', { origen: 'chat', huella: null, exigir: true }, m.d);
+  check('Un «dale» escrito sin la huella de lo que viste no produce y vuelve a preguntar', !r.ok && r.motivo === 'cambio' && !m.producidos.length && /¿Le doy\?/.test(r.texto), r);
+  check('huellasVistas guarda la huella de cada pendiente', ap.huellasVistas(m.chat().encargos).L1 === ap.pendientesDe(m.chat().encargos)[0].huella);
+}
+
+// ------------------------------------------------------------ (2026-12-02) el costo del video viene como rango { min, max }
+check('El costo del video en rango { min, max } se toma por su máximo', ap.dolaresMaximos({ dolares: { min: 1.2, max: 1.87 } }) === 1.87);
+check('…un número sigue sirviendo tal cual', ap.dolaresMaximos({ dolares: 2.5 }) === 2.5 && ap.dolaresMaximos({ dolares: 0 }) === 0);
+check('…y sin máximo válido es «todavía calculando» (null), nunca NaN', [{}, { dolares: { min: 1 } }, { dolares: { max: 'x' } }, { dolares: -1 }, { dolares: null }, null].every((c) => ap.dolaresMaximos(c) === null));
+{
+  // un video que te ofreció su máximo: aprobar lo compara con el máximo de hoy
+  const v = { id: 'V1', tipo: 'video', slug: 'V1', titulo: 'el video', ...ap.oferta({ huella: 'h-V1', costo: ap.dolaresMaximos({ dolares: { min: 1.2, max: 1.87 } }) }) };
+  const m = mundo([v], { hoy: { V1: { huella: 'h-V1', costo: ap.dolaresMaximos({ dolares: { min: 1.3, max: 1.87 } }) } } });
+  const r = await ap.aprobar('V1', { origen: 'boton', huella: ap.pendientesDe(m.chat().encargos)[0].huella, exigir: true }, m.d);
+  check('…y un video ofrecido por su máximo se aprueba con ese máximo (sin US$NaN)', r.ok && m.encargo('V1').aprobacion.costoMax === 1.87 && !/NaN/.test(ap.textoElegir([m.encargo('V1'), v])), r);
 }
 
 // ------------------------------------------------------------ la misma acción enviada dos veces

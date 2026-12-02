@@ -5,6 +5,59 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Carpetas como filtro en Mis anuncios y Biblioteca (2026-12-02)
+
+Rama `ag/datos-guardado/carpetas-filtro`. Pedido del usuario: un selector «Carpeta: todas / <nombre>» arriba de la lista en
+Mis anuncios y en Biblioteca, en vez de una pestaña aparte (la pestaña Carpetas se queda para crear y borrar). Decisión del
+usuario sobre el vínculo: **la carpeta se liga a un producto** (`carpeta.json.productoId`, que ya existía y casi no se usaba).
+
+- `lib/carpetas.js` `ligarProducto(id, productoId|null)` y validación de producto al crear; `PUT /api/carpetas/:id` acepta
+  `productoId` (o `nombre`). `resumenAnuncio` suma `productoId` (del `brief.json`) para poder filtrar.
+- Pantalla Carpetas: elegir el producto al crear la carpeta y cambiarlo dentro de ella («Sin producto» la suelta).
+- `pantallas/carpetas/FiltroCarpeta.jsx` (componentes existentes, sin estilos nuevos): Mis anuncios filtra por `productoId`;
+  Biblioteca filtra Imágenes y Clips por el nombre del producto (guardan el nombre, no el id). Avatares y música no tienen
+  producto: no se filtran. Una carpeta sin producto no filtra y la pantalla lo dice. La elección se recuerda mientras la
+  app esté abierta (`sessionStorage`).
+- Datos existentes: las carpetas actuales quedan «sin producto» hasta que el usuario les elija uno.
+- Pruebas (modo prueba): `node --test app/herramientas/probar-carpetas-producto.mjs` 3/3, build de Vite correcto,
+  `probar-papelera-app.mjs` 21/21. Límites: no se renombra una carpeta desde la pantalla (solo existe en el servidor); clips e
+  imágenes antiguos sin producto escrito no salen al filtrar por una carpeta.
+
+---
+
+## Papelera: aviso al pasar del 80 % del tope (2026-12-02)
+
+Rama `ag/datos-guardado/papelera-aviso`. El usuario confirmó que cada vaciado espera su clic (nunca se vacía solo) y pidió
+un aviso en la app cuando la papelera pase del 80 % de los 5 GB. `plan()` trae `casiLlena`; Biblioteca muestra un aviso fijo
+una vez por sesión («La papelera casi se llena», con botón «Abrir papelera») y la pestaña Papelera una nota. #289 fusionado.
+Pruebas: `probar-papelera-limpieza.mjs` 13/13. Límite: el aviso solo sale dentro de Biblioteca; no hay aún un centro de avisos global.
+
+---
+
+## Papelera: 30 días, tope de 5 GB y vaciado solo de lo que tiene copia (2026-12-02)
+
+Rama `ag/datos-guardado/papelera-30-dias`. Regla del usuario: 30 días en la papelera y tope de 5 GB; si se pasa, se vacía
+primero lo más viejo, pero solo lo que ya tiene copia en la nube; lo que no tiene copia nunca se borra solo y la app avisa;
+antes de vaciar algo se lo muestra en la pantalla de la papelera.
+
+- `lib/papelera-limpieza.js` (nuevo): `plan()` marca cada elemento con `copia`, `venceEn` (días) y `aVaciar` (`vencido` a los
+  30 días, `tope` si se pasa de 5 GB, lo más viejo primero). «Tiene copia» = todo archivo del elemento que no viaja por GitHub existe en la carpeta de la nube donde el guardado lo copia
+  (`biblioteca/clips/<estilo>/`, `carpetas/<id>/videos/`) con el mismo tamaño y sha256. Se decide por el lugar: en la biblioteca el .json y las imágenes
+  cuentan solo si `crearCopiaEnGit` comprueba que su última versión en git es idéntica y ya está en la rama remota (sin
+  repositorio, o sin subir, no hay copia: caso de las instalaciones desde zip); los videos siempre exigen la copia de la nube. En una carpeta
+  todo salvo `carpeta.json` (el `.gitignore` deja sus fotos solo en este computador y el guardado no las copia: una carpeta con
+  fotos cuenta «sin copia»). Avatares, música e imágenes de la biblioteca no tienen nada que copiar: «sin copia», no se vacían solos. `vaciar(ids)` vuelve a calcular el plan y borra solo lo propuesto hoy.
+- `rutas/papelera.js`: `GET /api/papelera` devuelve el plan; `POST /api/papelera/vaciar` (`{confirmar:true, ids}`, solo desde la app).
+- Pantalla (Biblioteca → Papelera): cada elemento dice si tiene copia y cuándo se puede vaciar; un recuadro «N cosas listas
+  para vaciar» abre una confirmación con la lista; avisos cuando hay vencidos sin copia, se pasa del tope o no hay carpeta de nube.
+- **Nada se vacía solo**: decisión provisional, cada vaciado espera el clic del usuario (pregunta pendiente: ¿basta con mostrarlo
+  unos días antes?). Datos existentes: no cambian.
+- **Pruebas (modo prueba, sin gasto)**: `node --test app/herramientas/probar-papelera-limpieza.mjs` 7/7 y `probar-papelera.mjs` 9/9;
+  JSX de la pantalla compila con esbuild. No se pudo armar con Vite ni correr `probar-papelera-app.mjs` en esta sesión (faltan
+  las dependencias de `remotion/`). No probado en la Mac con Drive real ni con la papelera de 5 GB real.
+- **Límites**: copias de avatares/música/imágenes (van al repositorio de la biblioteca) no se reconocen todavía; traer clips
+  desde la nube en otro computador sigue a mano.
+
 ---
 
 ## Papelera recuperable de Biblioteca y Carpetas, y respaldo de los videos de clips (2026-12-02)

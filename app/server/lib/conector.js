@@ -12,6 +12,9 @@
 //
 // NUNCA gasta sin el sí: producir_anuncio y generar_imagenes piden `costo_confirmado` (el costo que Claude le mostró
 // al usuario) y se niegan si es menor que el costo de ahora.
+// (2026-12-02) …y la `huella` de lo que se le mostró (ver_anuncio / crear_imagenes la dan): la versión del guion o del
+// pedido del lote + el costo, como el «Dale» de la Oficina (lib/oficina-aprobaciones.js). Si el guion, el lote o el
+// precio cambiaron desde que el usuario dijo que sí, no produce y devuelve el costo y la huella de ahora.
 //
 //   config() / guardarConfig({ activo }) / nuevaClave()      temp/_conector/conector.json
 //   claveValida(clave)
@@ -78,6 +81,30 @@ function anotarUso() {
 
 const enlace = (hash) => `${base()}/#${hash}`;
 const dinero = (n) => `US$${(Math.round(Number(n) * 100) / 100).toFixed(2)}`;
+
+// ---------------------------------------------------------------- la huella de lo que se le mostró al usuario
+// (2026-12-02) huella = versión (huellaDeVideo / huellaDeLote de oficina-aprobaciones.js) + costo de ahora. Solo lee.
+async function ofertaDeVideo(slug) {
+  const { costoDelAnuncio } = await import('./costo-estimado.js');
+  const { huellaDe, huellaDeVideo } = await import('./oficina-aprobaciones.js');
+  const c = await costoDelAnuncio(slug, { esperarMs: 60000 });
+  // el motor da un rango { min, max } (a veces un número): se aprueba el máximo, lo más que puede costar
+  const costo = typeof c?.dolares === 'number' ? c.dolares : Number(c?.dolares?.max);
+  if (!c?.disponible || !(costo >= 0)) return { costo: null, huella: null, detalle: c };
+  return { costo, huella: huellaDe({ tipo: 'video', slug, version: huellaDeVideo(slug), costo }), detalle: c };
+}
+async function ofertaDeLote(lote) {
+  const { actualDe, huellaDe } = await import('./oficina-aprobaciones.js');
+  const a = await actualDe({ tipo: 'imagenes', lote });
+  if (!a.huella || a.costo == null) return { costo: null, huella: null };
+  return { costo: a.costo, huella: huellaDe({ tipo: 'imagenes', lote, version: a.huella, costo: a.costo }) };
+}
+/** Se niega si la huella falta o no es la de ahora (cambió el guion, el lote o el precio): dice el costo y la huella nuevos. */
+function exigirHuella(huella, o, { herramienta, campo, valor }) {
+  const repetir = `muéstrale al usuario el costo de ahora (${dinero(o.costo)}) y, SOLO si dice que sí, llama a ${herramienta} con ${campo} = ${valor}, costo_confirmado = ${o.costo} y huella = ${o.huella}.`;
+  if (!huella) throw new Error(`Falta la huella de lo que el usuario aprobó: ${repetir}`);
+  if (String(huella) !== o.huella) throw new Error(`Cambió desde que se lo mostraste (el contenido o el precio), así que no arranqué nada: ${repetir}`);
+}
 const texto = (v, max = 600) => String(v ?? '').replace(/\r/g, '').trim().slice(0, max);
 const t = (x) => (typeof x === 'string' ? x.trim() : x === null || x === undefined ? '' : String(x));
 
@@ -236,9 +263,8 @@ const HERRAMIENTAS = [
       else {
         lineas.push(`GUION LISTO:\n${JSON.stringify(g?.guion ?? null).slice(0, 12000)}`);
         if (g?.puedeAprobar) {
-          const { costoDelAnuncio } = await import('./costo-estimado.js');
-          const costo = await costoDelAnuncio(x.slug, { esperarMs: 60000 });
-          lineas.push(costo?.disponible ? `COSTO de producirlo: ${dinero(costo.dolares)}${costo.conModelos ? ` (con ${costo.conModelos})` : ''}. Para producir: muéstrale el costo al usuario y, SOLO si dice que sí, llama a producir_anuncio con costo_confirmado = ${costo.dolares} (en dólares).` : 'El costo todavía se está calculando: vuelve a mirar en un momento.');
+          const o = await ofertaDeVideo(x.slug);
+          lineas.push(o.huella ? `COSTO de producirlo: ${dinero(o.costo)}${o.detalle?.conModelos ? ` (con ${o.detalle.conModelos})` : ''}. Para producir: muéstrale el costo al usuario y, SOLO si dice que sí, llama a producir_anuncio con slug = ${x.slug}, costo_confirmado = ${o.costo} (en dólares) y huella = ${o.huella}.` : 'El costo todavía se está calculando: vuelve a mirar en un momento.');
         }
         lineas.push(`Para revisarlo o pedir cambios en la app: ${enlace(`/nuevo?producto=${x.productoId}&paso=2&anuncios=${x.slug}`)}`);
       }
@@ -247,19 +273,19 @@ const HERRAMIENTAS = [
   },
   {
     name: 'producir_anuncio',
-    description: 'Aprueba el guion y PRODUCE el anuncio de video (ESTO COBRA). Solo después de mostrarle al usuario el costo (ver_anuncio) y de que diga que sí. costo_confirmado = el costo en dólares que aceptó.',
-    inputSchema: { type: 'object', properties: { slug: { type: 'string' }, costo_confirmado: { type: 'number' } }, required: ['slug', 'costo_confirmado'] },
-    correr: async ({ slug, costo_confirmado }) => {
+    description: 'Aprueba el guion y PRODUCE el anuncio de video (ESTO COBRA). Solo después de mostrarle al usuario el costo (ver_anuncio) y de que diga que sí. costo_confirmado = el costo en dólares que aceptó; huella = la que dio ver_anuncio junto a ese costo.',
+    inputSchema: { type: 'object', properties: { slug: { type: 'string' }, costo_confirmado: { type: 'number' }, huella: { type: 'string', description: 'la huella que dio ver_anuncio con el costo que el usuario aceptó' } }, required: ['slug', 'costo_confirmado', 'huella'] },
+    correr: async ({ slug, costo_confirmado, huella }) => {
       const an = await import('./anuncios-nuevos.js');
       const x = an.anuncioNuevo(String(slug || ''));
       if (!x) throw new Error('No encuentro ese anuncio.');
-      const { costoDelAnuncio } = await import('./costo-estimado.js');
-      const costo = await costoDelAnuncio(x.slug, { esperarMs: 60000 });
-      if (!costo?.disponible) throw new Error('No tengo el costo de este anuncio ahora (todavía calculando o el guion no está listo). Mira ver_anuncio.');
-      if (!(Number(costo_confirmado) >= Number(costo.dolares) - 0.001)) throw new Error(`El costo es ${dinero(costo.dolares)} y el confirmado es ${dinero(costo_confirmado || 0)}: muéstrale el costo de ahora al usuario y confirma otra vez.`);
+      const o = await ofertaDeVideo(x.slug);
+      if (!o.huella) throw new Error('No tengo el costo de este anuncio ahora (todavía calculando o el guion no está listo). Mira ver_anuncio.');
+      exigirHuella(huella, o, { herramienta: 'producir_anuncio', campo: 'slug', valor: x.slug });
+      if (!(Number(costo_confirmado) >= o.costo - 0.001)) throw new Error(`El costo es ${dinero(o.costo)} y el confirmado es ${dinero(costo_confirmado || 0)}: muéstrale el costo de ahora al usuario y confirma otra vez.`);
       const { producir } = await import('./oficina-chat.js');
       await producir({ slug: x.slug });
-      return `Produciendo «${x.tituloGuion || x.slug}» (${dinero(costo.dolares)}). Sigue el avance con ver_anuncio o en ${enlace(`/anuncio/${x.slug}/produccion`)}`;
+      return `Produciendo «${x.tituloGuion || x.slug}» (${dinero(o.costo)}). Sigue el avance con ver_anuncio o en ${enlace(`/anuncio/${x.slug}/produccion`)}`;
     },
   },
   {
@@ -296,16 +322,24 @@ const HERRAMIENTAS = [
       // (2026-12-02) con el agente de variaciones, como dice la herramienta; «solo títulos» o «variación fiel» mandan sobre su reparto A/B/C
       const r = await loteDeImagenes({ productoId: a.productoId, cantidad: a.cantidad, formato: a.formato, pais: a.pais, publico: a.publico, idea: a.idea, modo: 'agente', ...(a.intencion ? { intencion: a.intencion } : {}) }, null, { refBytes });
       if (r.costo === null) throw new Error('No pude calcular el costo de las imágenes. Intenta otra vez en un rato.');
-      return `Preparado el lote ${r.lote}: ${r.cantidad} imágenes de ${r.producto.nombre}${r.conRef ? ' (variaciones de la referencia)' : ' (desde la investigación de mercado)'}. COSTO: ${dinero(r.costo)}. Muéstraselo al usuario y, SOLO si dice que sí, llama a generar_imagenes con lote = ${r.lote} y costo_confirmado = ${r.costo} (en dólares).`;
+      const o = await ofertaDeLote(r.lote);
+      if (!o.huella) throw new Error('No pude calcular el costo de las imágenes. Intenta otra vez en un rato.');
+      return `Preparado el lote ${r.lote}: ${r.cantidad} imágenes de ${r.producto.nombre}${r.conRef ? ' (variaciones de la referencia)' : ' (desde la investigación de mercado)'}. COSTO: ${dinero(o.costo)}. Muéstraselo al usuario y, SOLO si dice que sí, llama a generar_imagenes con lote = ${r.lote}, costo_confirmado = ${o.costo} (en dólares) y huella = ${o.huella}.`;
     },
   },
   {
     name: 'generar_imagenes',
-    description: 'GENERA un lote preparado con crear_imagenes (ESTO COBRA). Solo con el sí del usuario al costo; costo_confirmado = el que aceptó.',
-    inputSchema: { type: 'object', properties: { lote: { type: 'string' }, costo_confirmado: { type: 'number' } }, required: ['lote', 'costo_confirmado'] },
-    correr: async ({ lote, costo_confirmado }) => {
+    description: 'GENERA un lote preparado con crear_imagenes (ESTO COBRA). Solo con el sí del usuario al costo; costo_confirmado = el que aceptó; huella = la que dio crear_imagenes junto a ese costo.',
+    inputSchema: { type: 'object', properties: { lote: { type: 'string' }, costo_confirmado: { type: 'number' }, huella: { type: 'string', description: 'la huella que dio crear_imagenes con el costo que el usuario aceptó' } }, required: ['lote', 'costo_confirmado', 'huella'] },
+    correr: async ({ lote, costo_confirmado, huella }) => {
       const lotes = await import('./imagen-ads/lotes.js');
       if (!lotes.esLoteDeEstaApp(String(lote || ''))) throw new Error('No encuentro ese lote.');
+      const { leerConductor } = await import('./conductor.js');
+      if (leerConductor(String(lote))) return `El lote ${lote} ya se está generando (o ya terminó): no se cobra otra vez. Míralo con ver_imagenes.`;
+      const o = await ofertaDeLote(String(lote));
+      if (!o.huella) throw new Error('No pude calcular el costo de este lote ahora. Intenta otra vez en un rato.');
+      exigirHuella(huella, o, { herramienta: 'generar_imagenes', campo: 'lote', valor: lote });
+      if (!(Number(costo_confirmado) >= o.costo - 0.001)) throw new Error(`El precio es ${dinero(o.costo)} y el confirmado es ${dinero(costo_confirmado || 0)}: muéstrale el costo de ahora al usuario y confirma otra vez.`);
       const { producir } = await import('./oficina-chat.js');
       await producir({ tipo: 'imagenes', lote, costo: Number(costo_confirmado) || 0 });
       return `Generando el lote ${lote}. Sigue el avance con ver_imagenes o en ${enlace(`/imagenes/${lote}`)}`;

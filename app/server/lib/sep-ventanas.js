@@ -1,0 +1,216 @@
+// S.E.P · VENTANAS 3/5/14 (2026-12-02, AG-sep, APROBADAS por el usuario): decidir con las ventanas de 3, 5 y 14 días
+// y revisar de abajo hacia arriba (anuncio → conjunto → campaña). TODAVÍA NO ESTÁ CONECTADO: ni `informe()` ni la
+// pantalla lo usan. Lo usa la prueba `app/herramientas/probar-sep-ventanas.mjs` (tabla de antes y después). Conectarlo
+// en `lib/sep.js` y en la pantalla es el siguiente paso (ver contexto/sep.md).
+//
+// Respuestas del usuario (2026-12-02):
+//   1. Umbrales aprobados.
+//   2. Escalar = duplicar el conjunto ganador (una copia con su propio presupuesto) y dejar el original quieto;
+//      nunca subir +20 %.
+//   3. Los últimos 3 días avisan y pueden marcar «variar» o «sostener», pero NUNCA pausan solos: pausar se decide
+//      solo con las ventanas de 5 y 14 días.
+//   4. Lo nuevo (campaña, conjunto o anuncio) no se toca en sus primeros 3 días: sale «probando».
+//
+// Las tres ventanas salen de la serie diaria que ya trae `sep.js` (no hay más llamadas a Meta): basta con pedir
+// siempre al menos 14 días.
+//   3 días  = la señal fresca (¿sigue vendiendo hoy?).
+//   5 días  = la confirmación (¿no es un día malo suelto?).
+//   14 días = el historial (¿es un ganador de verdad o fue suerte?).
+//
+//   ventanas(serie)                    -> { v3, v5, v14 } cada una { dias, gasto, compras, ingresos, roas, cpa, ctr }
+//   decidirVentanas(anuncio, obj, { hoy }) -> { tipo, razones, acciones, ventanas, aviso3 }
+//   revisarDeAbajoArriba(anuncios, obj, { hoy }) -> { anuncios, conjuntos, campanas, presupuesto }
+//   El anuncio puede traer `creado`, `conjuntoCreado` y `campanaCreada` (fechas de Meta, `created_time`) para la regla
+//   de los primeros 3 días. Sin esas fechas la regla no se aplica (hoy `sep.js` no las pide).
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/** Las sumas de los últimos `n` días de una serie diaria (ordenada de vieja a nueva). */
+function ventana(serie, n) {
+  const d = (serie || []).slice(-n);
+  const s = (k) => d.reduce((t, x) => t + num(x[k]), 0);
+  const gasto = s('gasto');
+  const compras = s('compras');
+  const ingresos = s('ingresos');
+  const imp = s('impresiones');
+  return {
+    dias: d.length,
+    gasto: r2(gasto),
+    compras,
+    ingresos: r2(ingresos),
+    roas: gasto ? r2(ingresos / gasto) : 0,
+    cpa: compras ? r2(gasto / compras) : null,
+    ctr: imp ? r2((s('clics') / imp) * 100) : 0,
+  };
+}
+
+export function ventanas(serie) {
+  return { v3: ventana(serie, 3), v5: ventana(serie, 5), v14: ventana(serie, 14) };
+}
+
+/** Días completos desde una fecha (null si no hay fecha o no se entiende). */
+function diasDesde(fecha, hoy) {
+  if (!fecha) return null;
+  const t = new Date(fecha).getTime();
+  if (!Number.isFinite(t)) return null;
+  return Math.floor((new Date(hoy).getTime() - t) / 86400000);
+}
+
+/** Regla 4 del usuario: lo nuevo no se toca en sus primeros 3 días. Devuelve qué es nuevo y hace cuántos días, o null. */
+export function esNuevo(a, hoy = new Date()) {
+  for (const [que, fecha] of [['la campaña', a.campanaCreada], ['el conjunto', a.conjuntoCreado], ['el anuncio', a.creado]]) {
+    const d = diasDesde(fecha, hoy);
+    if (d !== null && d < 3) return { que, dias: Math.max(0, d) };
+  }
+  return null;
+}
+
+/** La decisión de UN anuncio mirando sus tres ventanas a la vez. Mismos tipos que `decidir()` de sep.js. */
+export function decidirVentanas(a, obj, { hoy = new Date() } = {}) {
+  const { v3, v5, v14 } = ventanas(a.serie);
+  const razones = [];
+  const meta = obj.roas;
+  const cpaRef = obj.cpa || 30 / 2; // sin CPA máximo: el mismo piso de gasto que hoy (30)
+  const linea = (n, v) => `${n} días: ROAS ${v.roas}, ${v.compras} compra${v.compras === 1 ? '' : 's'}, gasto ${v.gasto}`;
+  const cpaOk = (v) => !obj.cpa || (v.cpa !== null && v.cpa <= obj.cpa);
+  const malo = (v) => v.roas < meta * 0.6 || (obj.cpa && v.cpa !== null && v.cpa > obj.cpa * 1.6) || (v.compras === 0 && v.gasto >= cpaRef * 2);
+  const bueno = (v, f = 1) => v.roas >= meta * f && cpaOk(v);
+  // Regla 3: los últimos 3 días solo avisan (las compras pueden llegar tarde a Meta).
+  const aviso3 = malo(v3) ? 'Ojo: los últimos 3 días salieron mal. Es solo un aviso (las compras pueden llegar tarde a Meta): 3 días nunca apagan nada solos.' : null;
+  const res = (tipo, acciones) => ({ tipo, razones, acciones, ventanas: { v3, v5, v14 }, aviso3 });
+
+  // 0) Lo nuevo no se toca en sus primeros 3 días (regla 4), aunque ya tenga números.
+  const nuevo = esNuevo(a, hoy);
+  if (nuevo) {
+    razones.push(`Es nuevo: ${nuevo.que} se creó hace ${nuevo.dias === 0 ? 'menos de un día' : `${nuevo.dias} día${nuevo.dias === 1 ? '' : 's'}`}. Lo nuevo no se toca en sus primeros 3 días.`);
+    return res('probando', ['No lo apagues, no lo dupliques ni le cambies el presupuesto hasta que cumpla 3 días.']);
+  }
+
+  // 1) Sin datos en 14 días: se espera (igual que hoy, pero mirando 14 días y no el rango que esté elegido).
+  if (v14.compras < 3 && v14.gasto < cpaRef * 2) {
+    razones.push(`En 14 días lleva ${v14.compras} compra${v14.compras === 1 ? '' : 's'} con ${v14.gasto} de gasto: todavía son pocos datos.`);
+    return res('probando', ['Déjalo correr hasta 3 compras o 2 veces tu CPA de gasto antes de decidir.']);
+  }
+
+  // 2) Pausar: lo deciden SOLO 5 y 14 días (regla 3): malo en 5 días y tampoco fue ganador en 14. Los 3 días no
+  //    apagan nada; si los últimos 3 días ya se recuperaron (en tu objetivo o más), se sostiene y se mira mañana.
+  if (malo(v5) && !bueno(v14) && !bueno(v3)) {
+    razones.push(linea(3, v3), linea(5, v5), linea(14, v14));
+    razones.push(`En 5 días está muy por debajo de tu objetivo (${meta}) y en 14 días tampoco lo alcanzó.`);
+    if (aviso3) razones.push('Lo deciden las ventanas de 5 y 14 días; los últimos 3 días solo lo confirman.');
+    return res('pausar', ['Apaga ESTE anuncio (no su conjunto ni su campaña, que se revisan aparte).', 'Su presupuesto pasa a lo que está marcado para escalar.']);
+  }
+
+  // 3) Escalar: bueno en las tres ventanas (3 y 5 días con margen), con ventas recientes y sin cansancio.
+  if (bueno(v3, 1.2) && bueno(v5, 1.2) && bueno(v14) && v14.compras >= 5 && v3.compras > 0 && num(a.frecuencia) < 2.5) {
+    razones.push(linea(3, v3), linea(5, v5), linea(14, v14));
+    razones.push(`Supera tu objetivo (${meta}) en las tres ventanas y la frecuencia (${r2(num(a.frecuencia))}) no muestra cansancio.`);
+    return res('escalar', [
+      'Duplica su conjunto: una copia con su propio presupuesto. Deja el original quieto, sin tocarle el presupuesto.',
+      'Nunca le subas +20 % al presupuesto de lo que ya corre: escalar es duplicar.',
+      'Prepara 3 a 5 variaciones para rotarlas antes de que se canse.',
+    ]);
+  }
+
+  // 4) Variar: fue bueno en 14 días pero los últimos 5 días (confirmado, no un día suelto) cae, o el público ya está cansado.
+  const cae = bueno(v14) && !bueno(v5);
+  const cansado = bueno(v14) && num(a.frecuencia) >= 2.5;
+  if (cae || cansado) {
+    razones.push(linea(3, v3), linea(5, v5), linea(14, v14));
+    if (cae) razones.push(`En 14 días rinde, pero en los últimos 5 días quedó bajo tu objetivo (${meta}): se está cansando.`);
+    if (cansado) razones.push(`Frecuencia ${r2(num(a.frecuencia))}: el mismo público ya lo vio varias veces.`);
+    return res('variar', ['No lo apagues todavía ni le subas presupuesto.', 'Hazle variaciones (mismo ángulo, otro gancho o escena) y rótalas.']);
+  }
+
+  // 5) Sostener: lo demás (cerca del objetivo, o un día malo suelto que hay que volver a mirar mañana).
+  razones.push(linea(3, v3), linea(5, v5), linea(14, v14));
+  if (malo(v3) && !malo(v5)) razones.push('Los últimos 3 días salieron mal, pero 5 días no lo confirman: vuelve a mirarlo mañana antes de apagar.');
+  else if (malo(v5) && bueno(v3)) razones.push('Venía mal en 5 días pero los últimos 3 se recuperan: dale un par de días más antes de apagar.');
+  else razones.push(`Cerca de tu objetivo (${meta}).`);
+  return res('sostener', ['Déjalo con el mismo presupuesto.', 'Pruébale 2 o 3 ganchos nuevos.']);
+}
+
+/** Lo que gasta por día un grupo de anuncios (promedio de los últimos 5 días): el presupuesto que se libera al apagar. */
+const gastoDia = (lista) => r2(lista.reduce((t, a) => t + ventana(a.serie, 5).gasto / Math.max(1, ventana(a.serie, 5).dias), 0));
+
+/**
+ * La revisión completa de abajo hacia arriba:
+ *   1. cada anuncio con sus 3 ventanas;
+ *   2. cada conjunto: se apaga SOLO si todos sus anuncios están para pausar; si no, se apagan los anuncios malos;
+ *   3. cada campaña: se apaga SOLO si todos sus conjuntos están para pausar.
+ * El presupuesto de lo que se apaga va a lo que está para escalar (o, si no hay, a lo que se sostiene).
+ */
+export function revisarDeAbajoArriba(lista, obj, { hoy = new Date() } = {}) {
+  const anuncios = lista.map((a) => ({ ...a, decision: decidirVentanas(a, obj, { hoy }) }));
+  const porConjunto = new Map();
+  for (const a of anuncios) {
+    const k = `${a.campanaId || a.campana}|${a.conjunto}`;
+    const x = porConjunto.get(k) || { conjunto: a.conjunto, campana: a.campana, campanaId: a.campanaId || a.campana, conjuntoCreado: a.conjuntoCreado, campanaCreada: a.campanaCreada, anuncios: [] };
+    x.anuncios.push(a);
+    porConjunto.set(k, x);
+  }
+  const conjuntos = [...porConjunto.values()].map((c) => {
+    const nuevo = esNuevo({ campanaCreada: c.campanaCreada, conjuntoCreado: c.conjuntoCreado }, hoy);
+    if (nuevo) {
+      return { conjunto: c.conjunto, campana: c.campana, campanaId: c.campanaId, campanaCreada: c.campanaCreada, tipo: 'probando', apagar: [], duplicar: false, razon: `Es nuevo (${nuevo.que} tiene ${nuevo.dias} día${nuevo.dias === 1 ? '' : 's'}): no se toca en sus primeros 3 días.`, liberado: 0 };
+    }
+    const malos = c.anuncios.filter((a) => a.decision.tipo === 'pausar');
+    const todos = malos.length === c.anuncios.length;
+    const ganadores = c.anuncios.filter((a) => a.decision.tipo === 'escalar');
+    return {
+      conjunto: c.conjunto,
+      campana: c.campana,
+      campanaId: c.campanaId,
+      campanaCreada: c.campanaCreada,
+      tipo: todos ? 'pausar' : malos.length ? 'apagar-anuncios' : 'sigue',
+      // Regla 2: escalar = duplicar ESTE conjunto (una copia con su propio presupuesto); el original no se toca.
+      duplicar: !todos && ganadores.length > 0,
+      ganadores: ganadores.map((a) => a.nombre),
+      apagar: todos ? [] : malos.map((a) => a.nombre),
+      razon: todos
+        ? `${c.anuncios.length === 1 ? 'Su único anuncio está' : `Sus ${c.anuncios.length} anuncios están`} para pausar: se apaga el conjunto completo.`
+        : malos.length
+          ? `Se apaga${malos.length === 1 ? '' : 'n'} solo ${malos.map((a) => `«${a.nombre}»`).join(', ')}; el conjunto sigue porque tiene anuncios que funcionan.`
+          : ganadores.length
+            ? `Tiene un ganador (${ganadores.map((a) => `«${a.nombre}»`).join(', ')}): duplica este conjunto (una copia con su propio presupuesto) y deja el original quieto.`
+            : 'Ningún anuncio para pausar: el conjunto sigue.',
+      liberado: gastoDia(malos),
+    };
+  });
+  const porCampana = new Map();
+  for (const c of conjuntos) {
+    const x = porCampana.get(c.campanaId) || { campana: c.campana, campanaCreada: c.campanaCreada, conjuntos: [] };
+    x.conjuntos.push(c);
+    porCampana.set(c.campanaId, x);
+  }
+  const campanas = [...porCampana.values()].map((c) => {
+    const nueva = esNuevo({ campanaCreada: c.campanaCreada }, hoy);
+    if (nueva) return { campana: c.campana, tipo: 'probando', razon: `Campaña nueva (${nueva.dias} día${nueva.dias === 1 ? '' : 's'}): no se toca en sus primeros 3 días.` };
+    const todos = c.conjuntos.every((x) => x.tipo === 'pausar');
+    return {
+      campana: c.campana,
+      tipo: todos ? 'pausar' : 'sigue',
+      razon: todos ? 'Todos sus conjuntos están para pausar: se apaga la campaña.' : 'Tiene conjuntos que funcionan: la campaña NO se apaga, solo lo malo de adentro.',
+    };
+  });
+  const destino = anuncios.filter((a) => a.decision.tipo === 'escalar');
+  const recibe = (destino.length ? destino : anuncios.filter((a) => a.decision.tipo === 'sostener')).map((a) => a.nombre);
+  const liberado = r2(conjuntos.reduce((t, c) => t + c.liberado, 0));
+  return {
+    anuncios,
+    conjuntos,
+    campanas,
+    presupuesto: {
+      liberadoPorDia: liberado,
+      va: recibe,
+      nota: liberado
+        ? destino.length
+          ? `Se liberan ~${liberado} por día; van a la copia del conjunto de ${recibe.map((n) => `«${n}»`).join(', ')} (el original se deja quieto).`
+          : `Se liberan ~${liberado} por día; van a ${recibe.length ? recibe.map((n) => `«${n}»`).join(', ') : 'lo que sí funciona'}.`
+        : 'No se libera presupuesto.',
+    },
+  };
+}
+
+export const _paraPruebas = { ventana };

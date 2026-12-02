@@ -101,9 +101,12 @@ export function Portada({ anuncios: todos, cargando, enProduccion, aMedioCamino,
       <div className="tb-portada__texto">
         <CabeceraPagina
           sobretitulo={`${saludo()} · ${fechaDeHoy()}`}
-          titulo="Mis anuncios"
+          titulo="En marcha"
+          // (2026-12-02) la pestaña «En marcha» de Mis anuncios: en una línea, qué se ve aquí
           descripcion={
-            cargando ? 'Buscando tus anuncios…' : `${numero(listos)} ${listos === 1 ? 'anuncio listo' : 'anuncios listos'} para publicar.${teNecesitan ? ' Lo que te necesita va primero.' : ''}`
+            cargando
+              ? 'Buscando tus anuncios…'
+              : `Lo que se está haciendo ahora, lo que te necesita para seguir y lo último que quedó listo.${teNecesitan ? ' Lo que te necesita va primero.' : ''}`
           }
         />
       </div>
