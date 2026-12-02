@@ -1,6 +1,6 @@
 # Kads Studio (App-nube): índice del contexto
 
-Última actualización: 2026-12-01 · VERSION en `main`: `2026-12-01h` (el PR #263 de Oficina, abierto, trae `2026-12-01i`).
+Última actualización: 2026-12-02 · VERSION en `main`: `2026-12-01h` (sin cambiar: lo fusionado desde entonces está en «Sin publicar todavía» de `CAMBIOS.md`).
 
 Lee este archivo siempre. Después, solo el archivo de la sección que vas a tocar. `CONTEXTO-PROYECTO.md` quedó congelado como copia de consulta: no lo leas entero ni le escribas.
 
@@ -14,36 +14,39 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 
 ## Estado general
 
-- **Ventas (lo más activo, 2026-12-01a a h):** landing completa → conversación de WhatsApp con todas sus fotos y videos; carrusel de la landing al Embudo sin pagar; plantillas de landing propias con archivos y datos en JavaScript; clonar una landing para un producto y crear desde cero con la base SCION.
-- **Plataforma:** cuentas locales sin Supabase (2026-11-30b; acceso por correo, aprobado por el usuario). El despliegue en la nube (Contabo, Vercel + Supabase) está en pausa por decisión del usuario.
-- **Diseño:** tema «Ciudad creativa» (estilo videojuego) predeterminado, versión clara del mismo diseño y logo vectorial (2026-11-23b y 2026-11-24l). El agente `diseno` prepara una identidad de marca nueva (encargo E2).
-- **Imágenes:** anuncios de imagen con plantillas dibujadas por la app, Nuevos y Variantes, Inspiración (Meta, botón de Chrome y TrendTrack).
-- **Video:** 13 estilos más «Agregar», Clonar, Más ganchos, Cambiar producto y Sketch; el editor tiene audio tipo CapCut, censura, Editar con IA y exportación por tramos.
-- **Oficina:** agentes dentro de la app; el PR #263 (Landings trabajando, votos y Estado de la IA en vivo) está abierto.
-- **Desarrollo:** desde el 2026-12-01 hay un equipo de agentes (`.claude/agents/dev/`) con un chat AG por agente, coordinados desde un chat central.
+- **Diseño (rediseño con la marca A · Corte, 2026-12-02):** fase 1 identidad (#271), fase 2 sistema de diseño (#273), fase 3 el marco con el menú de 11 entradas (#282) y fase 4 grupo «Crear» (#292: menos texto, una acción principal por pantalla, estados vacíos, Ajustes agrupado y página para entrar en Corte). Sigue la fase 4 «Tu contenido», que el usuario revisa en capturas antes de fusionar.
+- **Datos y guardado:** papelera recuperable (#279), 30 días con tope de 5 GB y vaciado solo con copia verificada y su clic (#289), aviso al 80 % (#291), y carpetas como filtro ligadas a un producto (#294).
+- **Oficina:** Landings trabajando, votos propios primero y Estado de la IA en vivo (#263); aprobar valida la acción completa (#278) y el «Dale» lleva la huella de la oferta mostrada (#295).
+- **Motor y video:** modelos parecidos con su precio cuando uno falla varias veces (#287), título «En marcha» (#293) y skills de entrevista y podcast recortadas a 40 KB (#288).
+- **Imágenes:** contrato de intención, «solo títulos», variación fiel y explorar ideas (#283).
+- **Cuenta B (estrategia):** cerebro de copy v1 (#275), investigación con costo confirmado y evidencia (#277) y ventanas 3/5/14 del S.E.P (#280). Abiertos: método de copy (#290) e investigación como la hace el usuario (#286).
+- **Plataforma:** paquete público sin trabajo interno (#272) y entorno de la nube para pruebas (#281). Abierto: fuentes de la marca en la página para entrar (#296). Cuentas locales sin Supabase; despliegue en la nube en pausa.
+- **Ventas (2026-12-01a a h):** landing completa → WhatsApp con todas sus fotos y videos; plantillas propias; clonar una landing para un producto y crear desde cero con SCION.
+- **Desarrollo:** equipo de agentes y chats AG (#269, #274), contexto por secciones (#270) y dos cuentas en paralelo (#284, #285; `contexto/trabajo-en-paralelo.md`).
 
 ## Decisiones vigentes
 
-- **Ramas y PRs:** cada cambio sale de `main` actualizado en su propia rama (los chats AG usan `ag/<agente>/<tema>`), pasa por `qa` y se abre como PR hacia `main`. Los chats AG **no fusionan**: fusiona el usuario o el chat central. Nunca push a `main` ni push forzado; GraphQL no funciona en las sesiones (usar `gh api`).
-- **Contexto:** cada chat de sección escribe solo `contexto/<seccion>.md`. `indice.md`, `CAMBIOS.md` y `VERSION` los escribe solo AG-contexto, al cerrar el día, después de que se fusionen los PRs.
-- **VERSION:** la fecha con una sola letra (`2026-12-01i`), nunca con números. Después de cambiarla: `npm run publicar`.
-- **Probar sin gastar:** `ANUNCIOS_MODO_PRUEBA=1` (kie.ai y ElevenLabs simulados) y la prueba de humo (`HUMO_FORZAR=1 node app/herramientas/prueba-humo.mjs`). Nada que cobre sin mostrar el costo y recibir un sí.
+- **Ramas y PRs:** cada cambio sale de `main` actualizado en `ag/<agente>/<tema>` con su commit `[RESERVA]`, pasa por `qa` y se abre como PR «[AG-<agente>] <tema>». El hilo fusiona solo si `qa` dice «listo», las pruebas pasan en modo prueba, no hay conflictos y no toca `.env`, `VERSION` ni la publicación. Se pregunta antes solo por decisiones del usuario (diseño que no vio, gastos, reglas de negocio). Los hilos no pueden borrar ramas: las borra el usuario. Nunca push a `main` ni forzado; GraphQL no funciona (usar `gh api`).
+- **Dos cuentas:** la A (app y producción) lleva plataforma, video-creativo, motor-produccion, diseno, imagenes, ventas, oficina, datos-guardado y contexto; la B (estrategia) lleva investigacion, copy y sep. Antes de tocar algo: `node app/herramientas/quien-trabaja.mjs --chequear <archivos>`.
+- **Contexto:** cada hilo de sección escribe solo `contexto/<seccion>.md`. `indice.md`, `CAMBIOS.md` y `VERSION` los escribe solo AG-contexto, después de que se fusionen los PRs.
+- **VERSION:** la fecha con una sola letra (`2026-12-02a`), nunca con números, y solo cuando el usuario pida publicar. Después: `npm run publicar`.
+- **Probar sin gastar:** `ANUNCIOS_MODO_PRUEBA=1` (kie.ai y ElevenLabs simulados) y la prueba de humo (`HUMO_FORZAR=1 node app/herramientas/prueba-humo.mjs`). Nada que cobre sin mostrar el costo y recibir un sí. En la nube: `bash app/inicio/preparar-nube.sh`.
 - **Guardado:** la app sube a GitHub cada 2 minutos lo liviano (por eso `temp/` en `main` trae anuncios del usuario: no tocarlos). Los medios siguen Ajustes → Guardado (local, Drive o carpeta sincronizada).
 - **Lo del usuario:** `mis_archivos/` es suyo y `mis_archivos/biblioteca/` es otro repositorio (no correr git ahí). Nunca leer `.env` ni guardar claves o anuncios personales en el contexto.
-- **Diseño:** se conserva la apariencia actual hasta que el usuario elija la nueva identidad (E2).
+- **Diseño:** marca A · Corte (Bricolage Grotesque + Geist; negro, blanco y lima #9DF626) con el punto «en vivo»; esquinas de 0 a 4 px (solo avatares y puntos redondos). Temas oscuro (predeterminado) y claro; se retiró la Ciudad creativa. Menú de 11 entradas + «Crear anuncio».
 - **Pausas del usuario:** no tocar Supabase, Effi ni Contabo hasta que él lo retome (2026-11-29).
 - **Instrucción permanente (2026-11-11):** «Sube siempre el contexto para continuar en cualquier lado».
 
 ## Pendientes principales
 
-1. Fusionar el PR #269 (equipo de agentes) y después este PR (contexto dividido). — `contexto`
-2. PR #263 abierto: Landings trabajando, votos propios y Estado de la IA en vivo (`2026-12-01i`). — `oficina`
-3. E2: auditoría de pantallas y 3 identidades de marca. — `diseno`
-4. Ofrecer modelos parecidos cuando uno falla varias veces, con la diferencia de precio. — `motor-produccion`
-5. «Estado de la IA» en tiempo real (kie.ai, ElevenLabs, Claude/ChatGPT); confirmar qué cubre el #263. — `oficina` / `plataforma`
+1. Fase 4 «Tu contenido» del rediseño (el usuario revisa las capturas antes de fusionar). — `diseno`
+2. Fuentes de la marca en la página para entrar (#296) y huella del «Dale» en el conector de Claude (`lib/conector.js`). — `plataforma`
+3. Mover los estilos `.enc-*` a su propia hoja (esperaba el #292, ya en `main`). — `imagenes`
+4. Conectar el método de copy del usuario (#290) en imágenes, landings y embudo cuando la cuenta B lo entregue. — `imagenes` / `ventas`
+5. Pantallas de Investigación: solo recibieron un toque ligero en la fase 4. — `investigacion` (cuenta B)
 6. Confirmar en la Mac: subtítulos en «Mejor calidad», primer sketch completo con Claude real y la lista blanca de IP de kie.ai. — `motor-produccion` / `video-creativo`
-7. S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly. — `sep`
-8. Piloto de variaciones fieles de imagen (modos explícitos), recomendado en el diagnóstico de agentes. — `oficina` / `imagenes`
+7. S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly. — `sep` (cuenta B)
+8. P0 de la Oficina: estado por entregas aceptadas y marcar los votos ajenos. — `oficina`
 9. Alimentar `mis_archivos/estructuras/` y las referencias de diseño por estilo desde TrendTrack, con un botón en la app. — `video-creativo`
 10. Publicar en iComfly los flujos de WhatsApp exportados (hoy queda el JSON/CSV para importar). — `ventas`
 

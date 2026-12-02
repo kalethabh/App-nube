@@ -2,6 +2,29 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
+### Sin publicar todavía · en `main` después de 2026-12-01h
+
+Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
+
+- **#292 · Diseño, fase 4 «Crear»:** Inicio, Nuevo anuncio y Estilos, Anuncios de imagen, Chat de imágenes, Investigación, Landings, Embudo y Carpetas con menos texto, una sola acción principal en lima y estados vacíos que dicen qué hacer (sin productos, el formulario de imágenes trae «Agregar un producto»). Ajustes se agrupa en «Para crear», «Tu app» e «Integraciones», y la página para entrar pasa a la marca Corte. La lista «En producción» del menú y el aviso «N en producción» siguen igual (comprobado con 4 anuncios en producción).
+- **#295 · Oficina:** el «Dale» de Valentina aprueba exactamente la oferta que viste; si cambió el costo o hay otro pendiente, vuelve a preguntar.
+- **#294 · Carpetas:** filtro «Carpeta» en Mis anuncios y en Biblioteca, y cada carpeta se puede ligar a un producto.
+- **#293 · Mis anuncios:** la pestaña «En marcha» se titula así y explica qué se ve ahí.
+- **#291 · Papelera:** aviso cuando pasa del 80 % de su tope de 5 GB.
+- **#289 · Papelera:** guarda 30 días con tope de 5 GB; propone vaciar lo más viejo solo si tiene copia verificada en la nube, y nunca vacía sin tu clic.
+- **#288 · Estilos entrevista y podcast:** sus instrucciones pasan de 148 y 117 KB a 40 KB cada una, sin perder nada (el detalle quedó aparte).
+- **#287 · Producción:** si un modelo de video falla varias veces en una toma, la app ofrece 2 modelos parecidos con su precio y la diferencia; nada cambia sin tu sí.
+- **#283 · Anuncios de imagen:** respetan lo que pides: «solo títulos» (todo igual menos el titular), variación fiel o explorar ideas.
+- **#282 · Diseño, fase 3:** el marco nuevo, con el menú de 11 entradas, el botón «Crear anuncio» y la barra de arriba con el punto «en vivo».
+- **#280 · S.E.P:** ventanas de 3, 5 y 14 días con las reglas del usuario (aún sin conectar a la app). Lo que sí cambia: para escalar, el consejo ya no es subir el presupuesto un 20-30 %, sino duplicar el conjunto ganador.
+- **#279 · Biblioteca y Carpetas:** lo que borras va a una papelera con «Devolver» y «Deshacer», y los videos de los clips se copian a tu carpeta de nube.
+- **#278 · Oficina:** antes de producir, la aprobación revisa que el encargo y el costo sigan siendo los mismos.
+- **#277 · Investigación:** TrendTrack solo se usa con tu sí a los créditos; reutiliza la investigación reciente y guarda la evidencia de cada hallazgo.
+- **#275 · Copy:** primera versión del cerebro de copy y un detector de títulos genéricos (aún sin conectar a las pantallas).
+- **#273 · Diseño, fase 2:** sistema de diseño de la marca Corte (negro, blanco y lima, esquinas casi rectas); se retira la Ciudad creativa.
+- **#263 · Oficina:** Landings trabaja en la Oficina, los votos del mismo producto van primero y el Estado de la IA se ve en vivo (propone la otra IA si una falla 3 veces seguidas).
+- **Trabajo interno de desarrollo (no cambia la app):** #269 y #274 equipo de agentes, #270 contexto por secciones, #271 fase 1 del rediseño (auditoría y tres marcas), #272 el paquete público deja fuera el trabajo interno, #281 entorno de la nube para pruebas, #284 y #285 trabajo con dos cuentas de Claude.
+
 ## 2026-12-01h · Landings: clonar tal cual para tu producto, o crear desde cero con tu base SCION
 
 - **Clonar tal cual › Para tu producto.** Pegas la dirección de una landing y eliges tu producto. La app la copia exacta (mismo diseño, letra, scripts y su archivo de datos), aprende cómo están escritos sus textos y los reescribe para tu producto con su ficha y su investigación. Al final comprueba que la estructura quedó idéntica. La copia también queda en «Con mi plantilla». Precios opcionales.
