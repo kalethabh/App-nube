@@ -93,22 +93,38 @@ function Detalle({ id }) {
     invalidar('carpetas');
     await recargar?.();
   };
+  // Lo quitado va a la papelera (Biblioteca → Papelera): el aviso ofrece deshacerlo al momento.
+  const deshacer = (idPapelera, alVolver) => ({
+    etiqueta: 'Deshacer',
+    alHacer: () =>
+      pedirNuevo(`/api/papelera/${encodeURIComponent(idPapelera)}/restaurar`, { metodo: 'POST' })
+        .then(() => {
+          invalidar('carpetas');
+          invalidar('biblioteca');
+          return alVolver?.();
+        })
+        .catch((e) => aviso({ tipo: 'error', titulo: 'No pude devolverlo', texto: e.message })),
+  });
   const quitar = async (nombre) => {
-    if (!window.confirm(`¿Quitar «${nombre}» de la carpeta?`)) return;
+    if (!window.confirm(`¿Quitar «${nombre}» de la carpeta? Va a la papelera (Biblioteca → Papelera) y lo puedes devolver.`)) return;
     try {
-      await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}/archivo/${tab}/${encodeURIComponent(nombre)}`, { metodo: 'DELETE' });
+      const r = await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}/archivo/${tab}/${encodeURIComponent(nombre)}`, { metodo: 'DELETE' });
       invalidar('carpetas');
+      invalidar('biblioteca');
       await recargar?.();
+      if (r?.papelera) aviso({ tipo: 'ok', titulo: 'Enviado a la papelera', texto: `«${nombre}»`, duracion: 8000, accion: deshacer(r.papelera, recargar) });
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude quitarlo', texto: e.message });
     }
   };
   const borrarCarpeta = async () => {
-    if (!window.confirm(`¿Borrar la carpeta «${datos?.nombre}» con todo lo que tiene? Lo original (tus anuncios y lotes) no se toca.`)) return;
+    if (!window.confirm(`¿Borrar la carpeta «${datos?.nombre}» con todo lo que tiene? Va a la papelera (Biblioteca → Papelera) y la puedes devolver. Lo original (tus anuncios y lotes) no se toca.`)) return;
     try {
-      await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`, { metodo: 'DELETE' });
+      const r = await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`, { metodo: 'DELETE' });
       invalidar('carpetas');
+      invalidar('biblioteca');
       window.location.hash = enlace.carpetas();
+      if (r?.papelera) aviso({ tipo: 'ok', titulo: 'Carpeta enviada a la papelera', texto: `«${datos?.nombre}» se puede devolver desde Biblioteca → Papelera.`, duracion: 8000, accion: deshacer(r.papelera) });
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude borrarla', texto: e.message });
     }

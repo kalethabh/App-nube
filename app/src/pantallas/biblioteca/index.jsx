@@ -11,7 +11,8 @@ import { CircleAlert, CircleCheck, Copy, Film, Image as ImageIcon, ImagePlus, Li
 import { AreaTexto, Boton, CabeceraPagina, CampoTexto, EstadoVacio, Insignia, Modal, Pestanas, Selector, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { miniatura, useDatos } from '../../datos/api.js';
 import { partirRuta, useHash } from '../../datos/rutas.js';
-import { ESTILOS_BIBLIOTECA, biblioteca, claveDeCarpeta, nombreDeCarpeta, useBiblioteca } from './datos.js';
+import { ESTILOS_BIBLIOTECA, biblioteca, claveDeCarpeta, nombreDeCarpeta, papelera, useBiblioteca } from './datos.js';
+import { Papelera, usePapelera } from './Papelera.jsx';
 import { useFuncionan } from '../../datos/funcionan.js';
 import { LoQueFunciona } from './LoQueFunciona.jsx';
 import './biblioteca.css';
@@ -367,7 +368,7 @@ function Confirmar({ abierto, titulo, texto, onSi, onNo, cargando }) {
             No
           </Boton>
           <Boton variante="peligro" onClick={onSi} cargando={cargando}>
-            Sí, borrar
+            Sí, a la papelera
           </Boton>
         </>
       }
@@ -504,7 +505,12 @@ export default function Biblioteca() {
   const hash = useHash();
   const desde = useMemo(() => partirRuta(hash).consulta.get('desde'), [hash]);
   const estiloDesde = useMemo(() => partirRuta(hash).consulta.get('estilo'), [hash]);
-  const [pestana, setPestana] = useState('avatares');
+  const pestanaDesde = useMemo(() => partirRuta(hash).consulta.get('pestana'), [hash]);
+  const [pestana, setPestana] = useState(pestanaDesde === 'papelera' ? 'papelera' : 'avatares');
+  useEffect(() => {
+    if (pestanaDesde === 'papelera') setPestana('papelera');
+  }, [pestanaDesde]);
+  const { datos: datosPapelera, recargar: recargarPapelera } = usePapelera();
   const [filtro, setFiltro] = useState('');
   const { datos, cargando, recargar } = useBiblioteca(null, { cadaMs: 15000 });
   const [nuevo, setNuevo] = useState(Boolean(desde));
@@ -541,11 +547,29 @@ export default function Biblioteca() {
   const borrar = async () => {
     setBorrando(true);
     try {
-      if (aBorrar.tipo === 'avatar') await biblioteca.borrarAvatar(aBorrar.x.estilo, aBorrar.x.id);
-      else if (aBorrar.tipo === 'audio') await biblioteca.borrarAudio(aBorrar.x.estilo, aBorrar.x.id);
-      else await biblioteca.borrarDe(aBorrar.tipo, aBorrar.x.estilo, aBorrar.x.id);
+      let r;
+      if (aBorrar.tipo === 'avatar') r = await biblioteca.borrarAvatar(aBorrar.x.estilo, aBorrar.x.id);
+      else if (aBorrar.tipo === 'audio') r = await biblioteca.borrarAudio(aBorrar.x.estilo, aBorrar.x.id);
+      else r = await biblioteca.borrarDe(aBorrar.tipo, aBorrar.x.estilo, aBorrar.x.id);
+      const nombre = aBorrar.x.nombre;
       setABorrar(null);
-      await Promise.all([recargar?.(), recargarImagenes?.(), recargarClips?.()]);
+      await Promise.all([recargar?.(), recargarImagenes?.(), recargarClips?.(), recargarPapelera?.()]);
+      if (r?.papelera) {
+        aviso({
+          tipo: 'ok',
+          titulo: 'Enviado a la papelera',
+          texto: `«${nombre}» se puede devolver desde la pestaña Papelera.`,
+          duracion: 8000,
+          accion: {
+            etiqueta: 'Deshacer',
+            alHacer: () =>
+              papelera
+                .restaurar(r.papelera)
+                .then(() => Promise.all([recargar?.(), recargarImagenes?.(), recargarClips?.(), recargarPapelera?.()]))
+                .catch((e) => aviso({ tipo: 'error', titulo: 'No pude devolverlo', texto: e.message })),
+          },
+        });
+      }
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No se pudo borrar', texto: e.message });
     } finally {
@@ -579,11 +603,12 @@ export default function Biblioteca() {
             { id: 'imagenes', etiqueta: 'Imágenes', icono: ImageIcon, contador: datosImagenes?.imagenes?.length },
             { id: 'clips', etiqueta: 'Clips', icono: Film, contador: datosClips?.clips?.length },
             { id: 'funciona', etiqueta: 'Lo que me funciona', icono: Trophy, contador: datosFunciona?.items?.length },
+            { id: 'papelera', etiqueta: 'Papelera', icono: Trash2, contador: datosPapelera?.elementos?.length },
           ]}
           activa={pestana}
           onCambio={setPestana}
         />
-        {pestana === 'funciona' ? null : (
+        {pestana === 'funciona' || pestana === 'papelera' ? null : (
         <Selector
           className="bib-filtro"
           value={filtro}
@@ -596,6 +621,8 @@ export default function Biblioteca() {
 
       {pestana === 'funciona' ? (
         <LoQueFunciona />
+      ) : pestana === 'papelera' ? (
+        <Papelera alCambiar={() => Promise.all([recargar?.(), recargarImagenes?.(), recargarClips?.()])} />
       ) : cargando && !datos ? null : pestana === 'avatares' ? (
         avatares.length ? (
           <PorEstilo lista={avatares} clase="bib-rejilla">
@@ -700,7 +727,7 @@ export default function Biblioteca() {
       <Confirmar
         abierto={Boolean(aBorrar)}
         titulo={{ avatar: '¿Borrar este avatar?', audio: '¿Borrar esta música?', imagenes: '¿Borrar esta imagen?', clips: '¿Borrar este clip?' }[aBorrar?.tipo] || '¿Borrarlo?'}
-        texto={`«${aBorrar?.x?.nombre || ''}» se borra de la biblioteca de las dos apps. Los anuncios que ya lo usaron no cambian.`}
+        texto={`«${aBorrar?.x?.nombre || ''}» sale de la biblioteca de las dos apps y queda en la Papelera de este computador, desde donde puedes devolverlo. Los anuncios que ya lo usaron no cambian.`}
         onSi={borrar}
         onNo={() => setABorrar(null)}
         cargando={borrando}

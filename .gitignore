@@ -40,6 +40,8 @@ temp/_img-*/**/*.webp
 !temp/*/portada.jpg
 
 # Lo que no sirve guardar
+# La papelera recuperable (lib/papelera-recuperable.js) es de este computador: lo borrado no se sube a GitHub.
+temp/_papelera/
 temp/_modo-prueba-*/
 temp/_referencias/
 temp/*/historial/
