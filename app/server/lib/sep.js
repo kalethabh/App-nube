@@ -3,7 +3,8 @@
 // CTR, CPM, frecuencia), su imagen y las compras día por día. Con eso el SISTEMA S.E.P le pone a cada anuncio una
 // decisión, con sus razones y lo que conviene hacer:
 //
-//   escalar   vende bien, sostenido y sin fatiga  → subir presupuesto de a poco y duplicarlo a públicos amplios.
+//   escalar   vende bien, sostenido y sin fatiga  → duplicar el conjunto ganador (una copia con su propio presupuesto)
+//             y dejar el original quieto; nunca subirle +20 % (regla del usuario, 2026-12-02).
 //   variar    vende pero se está cansando (frecuencia alta o el CTR cae) → variaciones del ganador (el agente).
 //   sostener  cerca del objetivo → dejarlo y probarle ganchos nuevos.
 //   pausar    gastó sin vender (o muy por debajo del objetivo) → pausar y rehacer con otro ángulo.
@@ -182,8 +183,8 @@ export function decidir(a, obj) {
       tipo: 'escalar',
       razones,
       acciones: [
-        'Vertical: súbele el presupuesto 20–30 % cada 48–72 h mientras el ROAS se mantenga.',
-        'Horizontal: duplícalo en una campaña CBO con público amplio (y otro país si aplica).',
+        'Duplica su conjunto: una copia con su propio presupuesto. Deja el original quieto, sin tocarle el presupuesto.',
+        'Nunca le subas +20 % al presupuesto de lo que ya corre: escalar es duplicar.',
         'Antes de que se canse: prepara 3 a 5 variaciones (nivel A y B) para rotarlas.',
       ],
     };

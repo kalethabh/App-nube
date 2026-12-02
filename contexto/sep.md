@@ -12,6 +12,54 @@ Las entradas del S.E.P hasta 2026-12-02 siguen en `contexto/ventas.md` (busca «
 
 ## Pendientes conocidos
 
-- Las reglas del usuario piden mirar ventanas de 3, 5 y 14 días; `lib/sep.js` usa 7, 14, 30 y 90. Proponerle el cambio antes de hacerlo.
+- Conectar las ventanas 3/5/14 (ya aprobadas, abajo) a la app: `lib/sep.js` (serie de al menos 14 días, `adset_id` y `created_time` de anuncio, conjunto y campaña, `revisarDeAbajoArriba` en `informe()`), `rutas/sep.js` y la pantalla (3 ventanas, aviso de 3 días, bloque de conjuntos y campañas, con revisión de `diseno`). La pantalla `pantallas/sep/index.jsx` aún dice en su comentario de arriba «subir presupuesto y duplicar».
 - S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly.
 - Que «escalar» y «variar» pidan solas las variaciones a `imagenes` y `video-creativo`.
+
+## Ventanas 3/5/14 y revisión anuncio → conjunto → campaña (2026-12-02, AG-sep; aprobadas, ver «Respuestas del usuario» al final)
+
+Rama `ag/sep/ventanas`. Aprobada por el usuario; todavía no está conectada a la app (nada la llama salvo su prueba).
+
+- `app/server/lib/sep-ventanas.js` (nuevo, no conectado): `ventanas(serie)` saca de la serie diaria que ya trae `sep.js` las sumas de 3, 5 y 14 días (sin llamadas nuevas a Meta); `decidirVentanas(a, obj)` decide con las tres; `revisarDeAbajoArriba(anuncios, obj)` agrupa por conjunto y campaña.
+- Reglas propuestas (objetivo = el ROAS y CPA de la pantalla):
+  - probando: en 14 días menos de 3 compras y menos de 2 CPA de gasto.
+  - pausar: malo en 5 días (ROAS < 60 % del objetivo, CPA > 160 % del máximo o sin compras con 2 CPA gastados) y tampoco bueno en 14. Los 3 días nunca pausan solos (regla 3 del usuario, abajo); si ya se recuperaron, se sostiene.
+  - escalar: 3 y 5 días ≥ 120 % del objetivo, 14 días ≥ objetivo, ≥ 5 compras en 14, alguna en 3 y frecuencia < 2,5.
+  - variar: bueno en 14 días pero bajo el objetivo en 5 (caída confirmada) o frecuencia ≥ 2,5.
+  - sostener: lo demás; si solo 3 días salen mal, lo dice y pide mirarlo mañana.
+  - conjunto: se apaga solo si TODOS sus anuncios están para pausar; si no, se apagan esos anuncios. Campaña: solo si TODOS sus conjuntos. El gasto diario (promedio de 5 días) de lo apagado va a lo que está para escalar.
+- Tabla con 5 anuncios simulados (objetivo ROAS 2; antes = `decidir()` de hoy con 30 días, el rango por defecto):
+
+| # | Anuncio | ROAS 30 d | 14 d | 5 d | 3 d | Antes | Después |
+|---|---|---|---|---|---|---|---|
+| 1 | Ganador que se cae | 3,53 | 3 | 1,2 | 0,67 | escalar | variar |
+| 2 | Mal día suelto | 2,8 | 2,57 | 2 | 0,67 | escalar | sostener |
+| 3 | Dejó de vender (14 días sin ventas) | 2,84 | 0 | 0 | 0 | sostener | pausar |
+| 4 | Despegó tarde | 1,33 | 2,86 | 4 | 4 | sostener | escalar |
+| 5 | Nunca rindió | 0,67 | 0,57 | 0 | 0 | pausar | pausar |
+
+  Niveles: conjuntos B y D se apagan enteros; A y C siguen; ninguna campaña se apaga (la de «Pruebas» tiene ROAS 1,11 en 30 días y a ojo se apagaría, pero adentro está «Despegó tarde»). Se liberan ~25/día que van a «Despegó tarde».
+- Prueba: `node app/herramientas/probar-sep-ventanas.mjs` (19/19; `--tabla` imprime la tabla). (Cifras de la propuesta; las actuales están en «Respuestas del usuario».)
+- Para aplicarla si el usuario dice sí: en `sep.js` pedir siempre al menos `last_14d` para la serie, agregar `adset_id` a los campos (hoy se agrupa por nombre de conjunto), usar `decidirVentanas` en `informe()` y mostrar en la pantalla las 3 ventanas y el bloque de conjuntos/campañas. Lo visual lo revisa `diseno`.
+- Preguntas al usuario: (1) ¿aprueba los umbrales? (2) Las acciones de `decidir()` dicen «súbele el presupuesto 20–30 %», pero su método del copiloto dice «escalar = duplicar, nunca +20 %»: la propuesta usa duplicar; ¿se cambia también en las decisiones de hoy? (3) Las compras de los últimos 3 días pueden llegar tarde a Meta (atribución): ¿se deja la ventana de 3 días solo como aviso los primeros días o decide igual? (4) ¿«Una campaña nueva no se toca en sus primeros 3 días» se vuelve regla (forzar «probando»)? Hoy la propuesta no conoce la fecha de creación.
+
+### Entrega a la cuenta B (2026-12-02)
+
+El S.E.P pasó a la cuenta B (estrategia, ver `contexto/trabajo-en-paralelo.md`). AG-sep se detuvo: el PR #280 queda abierto, sin fusionar, para que la cuenta B lo retome.
+- Hecho: `lib/sep-ventanas.js` (sin conectar) y `herramientas/probar-sep-ventanas.mjs`. Pruebas: probar-sep-ventanas 19/19 y probar-sep 30/30 en modo prueba; qa dijo «listo».
+- Preguntas del usuario sin responder: los umbrales; «escalar» (+20–30 % o duplicar); si la ventana de 3 días decide o solo avisa; si una campaña nueva no se toca sus primeros 3 días.
+- Falta tocar al aplicarla: `lib/sep.js` (serie de al menos 14 días, `adset_id` en los campos, `decidirVentanas` en `informe()`, exigir `campanaId`), `rutas/sep.js` si cambia la respuesta, `pantallas/sep/` (3 ventanas y bloque de conjuntos y campañas, con revisión de `diseno`), `lib/sep-plan.js` si «escalar» cambia en el copiloto, y `probar-sep.mjs`.
+
+### Respuestas del usuario y cambios (2026-12-02, AG-sep · cuenta B, PR #280)
+
+Reglas aprobadas por el usuario (mandan sobre cualquier umbral por defecto):
+1. **Umbrales aprobados** tal como están arriba.
+2. **Escalar = duplicar el conjunto ganador** (una copia con su propio presupuesto) y dejar el original quieto; **nunca subir +20 %**. Cambiado también en la regla de hoy: `decidir()` de `lib/sep.js` ya no dice «súbele 20–30 %»; ahora dice «Duplica su conjunto… deja el original quieto» y «Nunca le subas +20 %». `sep-plan.js` (copiloto) ya decía duplicar.
+3. **Los últimos 3 días avisan, nunca pausan solos.** Pueden marcar «variar» o «sostener» (bloquean escalar, o sostienen si se recuperan), pero pausar lo deciden solo 5 y 14 días: `pausar` = malo en 5 días y no ganador en 14 (si los últimos 3 días ya están en el objetivo, se sostiene y se mira mañana). Cada decisión trae `aviso3` cuando los 3 días salen mal.
+4. **Lo nuevo no se toca en sus primeros 3 días** (campaña, conjunto o anuncio): sale «probando» aunque tenga malos números. Usa `creado`, `conjuntoCreado` y `campanaCreada` del anuncio (el `created_time` de Meta); sin esas fechas no se aplica. `sep.js` todavía no las pide: va con la conexión.
+
+Cambios en `lib/sep-ventanas.js`: `esNuevo()`, `decidirVentanas(a, obj, { hoy })` y `revisarDeAbajoArriba(lista, obj, { hoy })`; cada conjunto trae `duplicar` y `ganadores`; un conjunto o campaña nueva sale `probando`; el presupuesto liberado va «a la copia del conjunto» del ganador. Sigue SIN conectarse a la app.
+
+Tabla actualizada (`--tabla`): las 5 decisiones no cambian con las respuestas; cambia lo que se hace. «Despegó tarde» → duplicar el Conjunto C (copia con su propio presupuesto, original quieto) y los ~25/día liberados van a esa copia. «Ganador que se cae», «Mal día suelto», «Dejó de vender» y «Nunca rindió» llevan aviso de 3 días, pero ninguno se pausa por 3 días solos (los dos que se pausan son malos en 5 y 14).
+
+Pruebas (modo prueba, sin Meta): `node app/herramientas/probar-sep-ventanas.mjs --tabla` → 33/33; `node app/herramientas/probar-sep.mjs` → 31/31.
