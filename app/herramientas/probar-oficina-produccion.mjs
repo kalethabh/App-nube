@@ -21,7 +21,7 @@ const SLUG = 'zz-prueba-oficina-video';
 const LOTE = '_img-zz-prueba-oficina';
 
 try {
-  check('Seis departamentos: video, imagen, investigación y WhatsApp con su cadena; landing y análisis en construcción', DEPARTAMENTOS.length === 6 && DEPARTAMENTOS.filter((d) => d.pronto).map((d) => d.id).join() === 'landing,analisis' && DEPARTAMENTOS.every((d) => d.estaciones.length >= 5 && d.estaciones.length <= 6));
+  check('Seis departamentos: video, imagen, investigación, landing y WhatsApp con su cadena; análisis en construcción', DEPARTAMENTOS.length === 6 && DEPARTAMENTOS.filter((d) => d.pronto).map((d) => d.id).join() === 'analisis' && DEPARTAMENTOS.every((d) => d.estaciones.length >= 5 && d.estaciones.length <= 6));
   const casos = { validar: 'v-plan', saldo: 'v-plan', persona: 'v-imagenes', imagenes: 'v-imagenes', 'revision-imagenes': 'v-revision', 'imagenes-y-videos': 'v-produccion', bloques: 'v-produccion', voces: 'v-produccion', musica: 'v-produccion', montaje: 'v-edicion', render: 'v-edicion', 'control-final': 'v-revision', informe: 'v-edicion' };
   const mal = Object.entries(casos).filter(([p, e]) => estacionDelPaso(p) !== e);
   check('Cada paso de un anuncio de video cae en su estación', !mal.length, mal.map(([p, e]) => `${p}: ${estacionDelPaso(p)} (esperaba ${e})`));

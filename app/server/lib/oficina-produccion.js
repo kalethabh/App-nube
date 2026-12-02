@@ -7,7 +7,9 @@
 //                  revisión, ajustes) y cada pieza (temp/_img-*/app/imagen-ads/estado.json)
 //   investigacion  la investigación de mercado y la de la competencia de cada producto
 //   whatsapp       la conversación de venta de cada Embudo (temp/_embudo-*/embudo.json → conversacion) y sus imágenes
-//   landing, analisis   todavía sin herramientas en la app: sus estaciones están quietas («en construcción»)
+//   landing        (2026-12-02) las landings de temp/_landings/<id>/landing.json: su estado y la última línea de su
+//                  progreso dicen en qué estación va (investigación, textos, estructura, imágenes, armado, medición)
+//   analisis       todavía sin herramientas en la app: sus estaciones están quietas («en construcción»)
 //
 //   produccion() -> { departamentos: [{ id, nombre, pronto, estaciones: [{ id, nombre, hace, icono, agente }],
 //                     trabajos: [{ id, titulo, href, estado, actual, estaciones: { [est]: estadoDeEstacion },
@@ -66,15 +68,14 @@ export const DEPARTAMENTOS = [
     id: 'landing',
     nombre: 'Landing pages',
     color: '#38bdf8',
-    pronto: true,
     href: '#/landings',
     estaciones: [
-      { id: 'l-investigacion', nombre: 'Investigación de producto', icono: 'lupa', agente: 'l-investigacion' },
-      { id: 'l-copy', nombre: 'Copywriting', icono: 'documento', agente: 'l-copy' },
-      { id: 'l-conversion', nombre: 'Arquitectura de conversión', icono: 'grafico', agente: 'l-conversion' },
-      { id: 'l-diseno', nombre: 'Diseño visual', icono: 'imagen', agente: 'l-diseno' },
-      { id: 'l-desarrollo', nombre: 'Desarrollo', icono: 'codigo', agente: 'l-desarrollo' },
-      { id: 'l-pruebas', nombre: 'Pruebas', icono: 'check', agente: 'l-pruebas' },
+      { id: 'l-investigacion', nombre: 'Investigación de producto', icono: 'lupa', agente: 'l-investigacion', hace: 'Lee la plantilla, tu producto y su investigación.' },
+      { id: 'l-copy', nombre: 'Copywriting', icono: 'documento', agente: 'l-copy', hace: 'Escribe los textos que venden, con el tono de la plantilla.' },
+      { id: 'l-conversion', nombre: 'Arquitectura de conversión', icono: 'grafico', agente: 'l-conversion', hace: 'Analiza las secciones, la oferta y las llamadas a comprar.' },
+      { id: 'l-diseno', nombre: 'Diseño visual', icono: 'imagen', agente: 'l-diseno', hace: 'Hace las imágenes nuevas con la foto de tu producto.' },
+      { id: 'l-desarrollo', nombre: 'Desarrollo', icono: 'codigo', agente: 'l-desarrollo', hace: 'Copia la página tal cual y la deja liviana.' },
+      { id: 'l-pruebas', nombre: 'Pruebas', icono: 'check', agente: 'l-pruebas', hace: 'Mide la velocidad en celular antes de entregar.' },
     ],
   },
   {
@@ -310,6 +311,62 @@ function trabajoDeEmbudo(x) {
   };
 }
 
+// ---------------------------------------------------------------- landing: su estado y la última línea del progreso
+
+const ORDEN_LANDING = ['l-investigacion', 'l-copy', 'l-conversion', 'l-diseno', 'l-desarrollo', 'l-pruebas'];
+// la última línea del progreso -> la estación que está trabajando (la primera regla que calza)
+const PROGRESO_A_ESTACION = [
+  [/velocidad|lighthouse|midiendo|medir/i, 'l-pruebas'],
+  [/imagen|foto/i, 'l-diseno'],
+  [/anali|secci|estructura|oferta/i, 'l-conversion'],
+  [/texto|titular|escrib|copy|rese[nñ]a/i, 'l-copy'],
+  [/investig|producto|ficha|plantilla|leyendo|leo /i, 'l-investigacion'],
+  [/clon|copi|descarg|optimiz|html|assets?|carrusel|p[aá]gina/i, 'l-desarrollo'],
+];
+export function estacionDeLanding(l) {
+  if (l?.estado === 'midiendo') return 'l-pruebas';
+  if (l?.estado === 'analizando') return 'l-conversion';
+  const ultima = String((l?.progreso || []).at(-1) || '');
+  for (const [re, e] of PROGRESO_A_ESTACION) if (re.test(ultima)) return e;
+  // sin progreso todavía: la copia tal cual empieza armando la página; las demás, leyendo el producto
+  return l?.modo === 'tal-cual' ? 'l-desarrollo' : 'l-investigacion';
+}
+
+function trabajoDeLanding(l) {
+  const estaciones = Object.fromEntries(ORDEN_LANDING.map((e) => [e, 'pendiente']));
+  const lista = l.estado === 'lista';
+  const actual = lista ? 'l-pruebas' : estacionDeLanding(l);
+  // la copia tal cual no pasa por la IA (ni textos ni imágenes): esas estaciones no tienen nada que hacer
+  const saltea = l.modo === 'tal-cual' ? new Set(['l-investigacion', 'l-copy', 'l-diseno', ...(l.analizar === false ? ['l-conversion'] : [])]) : new Set();
+  const hasta = ORDEN_LANDING.indexOf(actual);
+  ORDEN_LANDING.forEach((e, i) => {
+    if (saltea.has(e)) return;
+    if (lista || i < hasta) estaciones[e] = 'hecho';
+  });
+  let error = null;
+  if (l.estado === 'error') {
+    estaciones[actual] = 'error';
+    error = { estacion: actual, mensaje: l.error || 'La landing se frenó.' };
+  } else if (!lista && (l.trabajando || ['trabajando', 'analizando', 'midiendo'].includes(l.estado))) {
+    estaciones[actual] = actual === 'l-pruebas' ? 'revisando' : 'trabajando';
+  }
+  const correcciones = {};
+  const sinImagen = (l.imagenesEstado || []).filter((x) => x?.estado === 'error').length;
+  if (sinImagen) correcciones['l-diseno'] = sinImagen;
+  return {
+    id: `landing-${l.id}`,
+    titulo: l.titulo || l.id,
+    detalle: l.modo === 'tal-cual' ? 'Copia tal cual' : l.modo === 'crear' ? 'Desde plantilla' : 'Adaptada a tu producto',
+    href: `#/landings?proyecto=${encodeURIComponent(l.id)}`,
+    estado: lista ? 'listo' : error ? 'error' : 'activo',
+    actual,
+    estaciones,
+    correcciones,
+    error,
+    cuando: l.actualizado || l.creado || null,
+  };
+}
+
 // ---------------------------------------------------------------- todo junto
 
 const RECIENTE = 3 * 24 * 3600000; // lo terminado de los últimos 3 días se sigue viendo (en «Terminados»)
@@ -361,6 +418,16 @@ export async function produccion() {
   } catch {
     /* sin embudos */
   }
+  try {
+    const { listar } = await import('./landings/index.js');
+    for (const l of listar().landings || []) {
+      const t = trabajoDeLanding(l);
+      if (t.estado === 'listo' && !reciente(t.cuando)) continue;
+      deps.landing.trabajos.push(t);
+    }
+  } catch {
+    /* sin landings */
+  }
   // lo activo primero, después lo que espera o falló, y lo terminado al final (más nuevo arriba)
   const peso = { activo: 0, 'te-necesita': 1, error: 1, pausado: 2, listo: 3 };
   for (const d of Object.values(deps)) d.trabajos.sort((x, y) => (peso[x.estado] ?? 2) - (peso[y.estado] ?? 2) || String(y.cuando || '').localeCompare(String(x.cuando || '')));
@@ -368,4 +435,4 @@ export async function produccion() {
 }
 
 // (para las pruebas: armar un trabajo desde sus archivos)
-export const _paraPruebas = { trabajoDeVideo, trabajoDeLote, trabajoDeEmbudo };
+export const _paraPruebas = { trabajoDeVideo, trabajoDeLote, trabajoDeEmbudo, trabajoDeLanding };
