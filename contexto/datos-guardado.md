@@ -5,6 +5,28 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Papelera: 30 días, tope de 5 GB y vaciado solo de lo que tiene copia (2026-12-02)
+
+Rama `ag/datos-guardado/papelera-30-dias`. Regla del usuario: 30 días en la papelera y tope de 5 GB; si se pasa, se vacía
+primero lo más viejo, pero solo lo que ya tiene copia en la nube; lo que no tiene copia nunca se borra solo y la app avisa;
+antes de vaciar algo se lo muestra en la pantalla de la papelera.
+
+- `lib/papelera-limpieza.js` (nuevo): `plan()` marca cada elemento con `copia`, `venceEn` (días) y `aVaciar` (`vencido` a los
+  30 días, `tope` si se pasa de 5 GB, lo más viejo primero). «Tiene copia» = todo archivo de medios del elemento (menos
+  .json/.md/.txt) existe en la carpeta de la nube donde el guardado lo copia (`biblioteca/clips/<estilo>/`, `carpetas/<id>/videos/`)
+  con el mismo tamaño y sha256. Avatares, música e imágenes no se copian a esa carpeta: cuentan como «sin copia» y nunca se
+  vacían solos. `vaciar(ids)` vuelve a calcular el plan y borra solo lo propuesto hoy.
+- `rutas/papelera.js`: `GET /api/papelera` devuelve el plan; `POST /api/papelera/vaciar` (`{confirmar:true, ids}`, solo desde la app).
+- Pantalla (Biblioteca → Papelera): cada elemento dice si tiene copia y cuándo se puede vaciar; un recuadro «N cosas listas
+  para vaciar» abre una confirmación con la lista; avisos cuando hay vencidos sin copia, se pasa del tope o no hay carpeta de nube.
+- **Nada se vacía solo**: decisión provisional, cada vaciado espera el clic del usuario (pregunta pendiente: ¿basta con mostrarlo
+  unos días antes?). Datos existentes: no cambian.
+- **Pruebas (modo prueba, sin gasto)**: `node --test app/herramientas/probar-papelera-limpieza.mjs` 7/7 y `probar-papelera.mjs` 9/9;
+  JSX de la pantalla compila con esbuild. No se pudo armar con Vite ni correr `probar-papelera-app.mjs` en esta sesión (faltan
+  las dependencias de `remotion/`). No probado en la Mac con Drive real ni con la papelera de 5 GB real.
+- **Límites**: copias de avatares/música/imágenes (van al repositorio de la biblioteca) no se reconocen todavía; traer clips
+  desde la nube en otro computador sigue a mano.
+
 ---
 
 ## Papelera recuperable de Biblioteca y Carpetas, y respaldo de los videos de clips (2026-12-02)
