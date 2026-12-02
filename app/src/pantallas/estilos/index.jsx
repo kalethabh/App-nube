@@ -171,7 +171,7 @@ export default function Estilos() {
 
   return (
     <div className="pagina es2">
-      <CabeceraPagina titulo="Estilos" descripcion="Elige cómo se cuenta tu producto. Pasa el mouse para verlo en movimiento." />
+      <CabeceraPagina titulo="Estilos" descripcion="Cómo se cuenta tu producto. Pasa el mouse para verlo en movimiento." />
       <div className="es2-filtros" role="group" aria-label="Filtrar estilos">
         {FILTROS.map((f) => (
           <Chip key={f.id} activo={filtro === f.id} onClick={() => setFiltro(f.id)} icono={f.icono} contador={f.id === 'todos' ? tarjetas.length : tarjetas.filter((t) => t.familia === f.id).length}>

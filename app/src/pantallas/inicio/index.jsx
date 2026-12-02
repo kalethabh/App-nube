@@ -47,9 +47,9 @@ function AvisoCuentas() {
     <div className="ini-cuentas" role="note">
       <ShieldCheck size={20} aria-hidden="true" />
       <p>
-        <strong>Activa el inicio de sesión.</strong> Entra con Google, ten tu perfil de administrador y da acceso a tu equipo solo a las secciones que elijas.
+        <strong>Activa el inicio de sesión</strong> para entrar con Google y dar acceso a tu equipo.
       </p>
-      <Boton variante="primario" tamano="chico" href="#/ajustes?seccion=cuentas">Activar</Boton>
+      <Boton variante="secundario" tamano="chico" href="#/ajustes?seccion=cuentas">Activar</Boton>
       <Boton variante="fantasma" tamano="chico" soloIcono icono={X} etiqueta="Ocultar este aviso" onClick={cerrar} />
     </div>
   );
@@ -81,13 +81,13 @@ export default function Inicio() {
       <CabeceraPagina
         sobretitulo={`${saludo()} · ${fechaDeHoy()}`}
         titulo="Inicio"
-        descripcion={`Cómo va ${new Date().toLocaleDateString('es-ES', { month: 'long' })}, de un vistazo.`}
         acciones={
           <div className="ini-acciones">
-            <Boton variante="secundario" icono={Telescope} href={enlace.investigacion()}>
+            {/* (fase 4) una sola acción principal: crear un anuncio de video; las otras dos, en silencio */}
+            <Boton variante="fantasma" icono={Telescope} href={enlace.investigacion()}>
               Investigar
             </Boton>
-            <Boton variante="secundario" icono={Images} href={enlace.imagenes()}>
+            <Boton variante="fantasma" icono={Images} href={enlace.imagenes()}>
               Anuncios de imagen
             </Boton>
             <Boton variante="primario" icono={Plus} href={enlace.nuevo()}>
@@ -119,7 +119,7 @@ export default function Inicio() {
 
       {!anuncios.cargando && !listaAnuncios.length && !listaLotes.length ? (
         <p className="ini-pie">
-          <Clapperboard size={14} aria-hidden="true" /> Todavía no hay nada hecho: empieza con «Nuevo anuncio» y aquí verás cómo avanza.
+          <Clapperboard size={14} aria-hidden="true" /> Aún no hay anuncios. Toca «Nuevo anuncio» para crear el primero.
         </p>
       ) : null}
     </div>

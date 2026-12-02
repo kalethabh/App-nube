@@ -40,7 +40,7 @@
 .chat-img__opciones { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 6px 8px 8px; }
 .chat-img__cantidad { display: inline-flex; align-items: center; gap: 4px; color: var(--texto-2); }
 .chat-img__cantidad select { background: transparent; color: inherit; border: 1px solid var(--borde-2); border-radius: var(--r-4); padding: 3px 6px; font: inherit; }
-.chat-img__error { margin: 6px 14px 0; color: var(--error, #f87171); font-size: 13px; }
+.chat-img__error { margin: 6px 14px 0; color: var(--error); font-size: 13px; }
 .chat-img__productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .chat-img__producto { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 10px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: transparent; color: var(--texto-1); cursor: pointer; font: inherit; font-weight: 600; }
 .chat-img__producto:hover { border-color: var(--acento); }
