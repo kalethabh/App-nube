@@ -21,6 +21,10 @@
 //                                        la espera de un reintento y prueba ya. Lo ya hecho no se paga otra vez.
 //   POST /api/anuncios/:slug/detener     corta lo que este corriendo; queda en pausa ("Continuar" sigue)
 //   GET  /api/anuncios/:slug/informe     app/informe.json: decisiones, lo que salio mal y el costo real
+//   GET  /api/anuncios/:slug/modelos-parecidos   los clips cuyo modelo fallo varias veces, con 2 modelos parecidos y la
+//                                        diferencia de precio (lib/modelos-parecidos.js). Solo lectura.
+//   POST /api/anuncios/:slug/modelos-parecidos   { archivo, modelo, creditos }: el si del usuario. Solo cambia el
+//                                        modelo de ese clip en el manifiesto; no genera ni cobra (eso es «Continuar»).
 //   GET  /api/produccion/fila            cuantos se hacen a la vez, cuales, cuales esperan su lugar y como van las
 //                                        filas compartidas (Claude, kie, ElevenLabs, lo pesado). Sin precios.
 //
@@ -36,6 +40,7 @@ import { leerJSON, listar, stat, existe, esImagen, esVideo, dentroDe } from '../
 import { slugValido, urlAnuncio } from '../lib/anuncios.js';
 import { leerAvisos } from '../lib/avisos.js';
 import { nombreDeModelo, esModeloConDialogo } from '../lib/modelos.js';
+import { ofertasDelAnuncio, elegirModeloParecido } from '../lib/modelos-parecidos.js';
 import { iniciarProduccion, continuar, detener, leerConductor, retomarTodo, slugDeLaApp, estadoDeLaFila, estadoCompleto, esperarFamilias, familiaDe, FAMILIAS } from '../lib/conductor.js';
 
 const ORIGENES = origenesPermitidos(PUERTO); // el mismo chequeo en toda la app (lib/servidor.js), con el dominio del servidor si lo hay
@@ -208,6 +213,28 @@ export default function rutasProduccion(app) {
   app.post('/api/anuncios/:slug/continuar', (req, res) => {
     if (!desdeLaApp(req, res)) return;
     return responder(res, () => continuar(req.params.slug));
+  });
+
+  // Modelos parecidos cuando uno falla varias veces (lib/modelos-parecidos.js).
+  app.get('/api/anuncios/:slug/modelos-parecidos', (req, res) => {
+    const { slug } = req.params;
+    if (!slugValido(slug)) return res.status(404).json({ error: 'No encuentro ese anuncio.' });
+    res.set('Cache-Control', 'no-store').json(ofertasDelAnuncio(slug));
+  });
+
+  app.post('/api/anuncios/:slug/modelos-parecidos', (req, res) => {
+    if (!desdeLaApp(req, res)) return;
+    const { slug } = req.params;
+    if (!slugValido(slug)) return res.status(404).json({ error: 'No encuentro ese anuncio.' });
+    const { archivo, modelo, creditos } = req.body || {};
+    try {
+      const f = estadoDeLaFila(); // corriendo o en la fila para empezar: el manifiesto no se toca
+      const enMarcha = f.activos.includes(slug) || f.fila.includes(slug);
+      res.json(elegirModeloParecido(slug, { archivo: String(archivo || ''), modelo: String(modelo || ''), creditos: Number(creditos) }, { enMarcha }));
+    } catch (e) {
+      if (e?.status) return res.status(e.status).json({ error: e.message });
+      throw e;
+    }
   });
 
   app.post('/api/anuncios/:slug/detener', (req, res) => {

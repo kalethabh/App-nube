@@ -2070,6 +2070,15 @@ button.prod-registro__boton:hover {
 .prod-rechazo__nota--error { color: var(--error, #ff6b6b); }
 .prod-rechazo__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Un modelo de video que falló varias veces: dos parecidos con su precio (Lateral.jsx: ModelosParecidos). */
+.prod-parecidos__clip { display: flex; flex-direction: column; gap: 6px; }
+.prod-parecidos__clip + .prod-parecidos__clip { padding-top: var(--e-2); border-top: 1px solid var(--borde-2); }
+.prod-parecidos__lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.prod-parecidos__opcion { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.prod-parecidos__nombre { font-size: var(--t-mini); color: var(--texto-2); }
+.prod-parecidos__confirmar { display: flex; flex-direction: column; gap: 8px; padding: var(--e-2); border: 1px solid var(--borde-2); border-radius: var(--r-m); }
+.prod-parecidos__confirmar p { margin: 0; font-size: var(--t-mini); }
+
 
 /* Funciones nuevas de revisión, regeneración y descarga; conserva el diseño Kads. */
 .prod-panel__antes-nota {

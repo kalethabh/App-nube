@@ -1261,6 +1261,9 @@ function materialPropio(slug, brief) {
     if (/\.md$/i.test(f) && (!subestilo || f === `${skill}/subestilos/${subestilo}.md`)) textos.push(f);
     else if ((!subestilo || f.startsWith(`${skill}/subestilos/${subestilo}/`)) && (esTexto(f) || esImagen(f))) aPedido.push(f);
   }
+  // Los archivos de apoyo de la skill (su detalle largo, que la skill dice cuándo leer). A ChatGPT: pegados los que
+  // el guion siempre usa (la entrega y el manifiesto, como cuando estaban en el SKILL.md); producir.md, a pedido
+  for (const f of archivos(`${skill}/apoyo`)) if (/\.md$/i.test(f)) (/\/producir\.md$/i.test(f) ? aPedido : textos).push(f);
   for (const f of archivos(`temp/${slug}/ref`)) if (esImagen(f)) imagenes.push(f);
   if (referenciaPedida(brief)) {
     textos.push('.claude/skills/anuncios-clonacion/SKILL.md');
