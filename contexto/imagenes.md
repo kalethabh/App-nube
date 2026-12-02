@@ -9,7 +9,7 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ## Sin productos, el formulario lleva a Nuevo anuncio (2026-12-02, rama `ag/imagenes/sin-producto-nuevo`)
 
-Pedido (lo encontró AG-diseno): con cero productos, el botón del formulario «Crear anuncios de imagen» mandaba a Productos, pero los productos se crean en Nuevo anuncio. Ahora `FormularioAgente.jsx` muestra «Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.» y el botón «Crear mi producto» lleva a `enlace.nuevo({})`. Vale también para el «Encargar» de la Oficina, que usa el mismo formulario.
+Pedido (lo encontró AG-diseno): con cero productos, el botón del formulario «Crear anuncios de imagen» mandaba a Productos, pero los productos se crean en Nuevo anuncio. Ahora `FormularioAgente.jsx` muestra «Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.» y el botón «Crear mi producto» lleva a `enlace.nuevo()`. Vale también para el «Encargar» de la Oficina, que usa el mismo formulario.
 ## Estilos del formulario de imagen en su propia hoja (2026-12-02, rama `ag/imagenes/estilos-enc`)
 
 Pedido: mover las reglas `.enc-*` a una hoja propia dentro de Anuncios de imagen, sin cambiar cómo se ve (pendiente que dejó AG-diseno tras el #292).

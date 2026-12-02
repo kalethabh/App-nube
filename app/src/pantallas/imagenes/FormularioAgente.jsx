@@ -308,7 +308,7 @@ export function FormularioAgente({ onListo, productoPedido = null, referenciaPed
         ) : (
           <div className="enc-sin-producto">
             <p className="enc-ayuda">Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.</p>
-            <Boton variante="secundario" tamano="chico" href={enlace.nuevo({})}>
+            <Boton variante="secundario" tamano="chico" href={enlace.nuevo()}>
               Crear mi producto
             </Boton>
           </div>
