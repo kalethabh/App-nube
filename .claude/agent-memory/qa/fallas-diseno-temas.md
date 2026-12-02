@@ -14,6 +14,7 @@ Al revisar cambios de diseño (tokens, temas), buscar siempre:
 
 - Los avisos de key de React solo salen en modo desarrollo: abrir-pantallas (que usa dist/) no los ve. Para verlos, levantar otro servidor con `ANUNCIOS_MODO_PRUEBA=1 PUERTO=4473 node app/server/index.js --dev` y escuchar la consola con Playwright (fase 4: el índice de Ajustes devolvía `[titulo, <button key>]` y el título no tenía key). Al terminar, detenerlo por su PID (`kill <pid>`), no con pkill.
 - Textos de estados vacíos compartidos por varios tipos (generacion/index.jsx, TIPOS): revisar el género/número para cada tipo («Crea el primero» no sirve para «landing» ni concuerda con «carpetas»).
+- Mover CSS entre hojas: Vite parte el CSS por pantalla (lazy) y una hoja importada desde marco/ (p. ej. oficina.css vía AvisoCoordinadora) va al bundle principal y carga siempre. Al moverla a una hoja de pantalla, sus reglas pasan a ir DESPUÉS de las globales y el orden cambia según desde qué pantalla se llega. Probar con un detector en Playwright que busque, en los elementos reales, reglas de otra hoja con la misma especificidad y la misma propiedad (#293 estilos-enc, 2026-12-02: cero conflictos, pero hay que mirarlo, no suponerlo).
 
 **Why:** en la fase 2 del rediseño las dos cosas pasaron y el build y abrir-pantallas igual pasaban.
 **How to apply:** en todo cambio de tokens.css/tema.js, además del build, correr las pruebas que mencionan el archivo tocado y el grep de contraste.
