@@ -6,7 +6,8 @@ como parte de generar un anuncio.
 
 ## Antes de trabajar
 
-- Lee `CONTEXTO-PROYECTO.md` y `CLAUDE.md`. El contexto describe el estado actual, las decisiones y los pendientes.
+- Lee `CLAUDE.md` y `contexto/indice.md`; después, solo el `contexto/<seccion>.md` de lo que vas a tocar. El contexto
+  describe el estado actual, las decisiones y los pendientes. `CONTEXTO-PROYECTO.md` es una copia congelada: búscalo con Grep.
 - Habla en español sencillo: el usuario no es programador.
 - Conserva el diseño de Kads Studio salvo que el usuario pida modificarlo.
 
@@ -14,7 +15,8 @@ como parte de generar un anuncio.
 
 Instrucción expresa del usuario del 2026-11-11: **«Sube siempre el contexto para continuar en cualquier lado».**
 
-- Al terminar cada cambio de desarrollo, corrección o decisión relevante, actualiza `CONTEXTO-PROYECTO.md`.
+- Al terminar cada cambio de desarrollo, corrección o decisión relevante, registra el cambio en `contexto/<seccion>.md`
+  (la sección del agente dueño). `contexto/indice.md`, `CAMBIOS.md` y `VERSION` los actualiza solo AG-contexto al cerrar el día.
 - Incluye qué quedó terminado, los enlaces a commits o PRs que ya existan, la validación realizada, sus límites,
   los pendientes reales y el siguiente paso. Distingue lo implementado de lo probado en simulación o en la Mac.
 - Guarda y sube el contexto a GitHub junto con los cambios, siguiendo el flujo de ramas y PRs del proyecto.
@@ -24,7 +26,7 @@ Instrucción expresa del usuario del 2026-11-11: **«Sube siempre el contexto pa
 - Una conversación nueva debe poder continuar leyendo los archivos del repositorio, sin depender de mensajes
   de un chat anterior. No guardes claves, contenido de `.env`, credenciales ni anuncios personales en el contexto.
 
-Para las demás reglas de producción, pruebas y Git, sigue `CLAUDE.md` y los acuerdos de `CONTEXTO-PROYECTO.md`.
+Para las demás reglas de producción, pruebas y Git, sigue `CLAUDE.md` y los acuerdos de `contexto/indice.md`.
 
 ## Formato de VERSION (2026-11-17)
 
