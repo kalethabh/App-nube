@@ -212,6 +212,16 @@ const RAPIDO_REPLICAR =
   'Every other text keeps exactly the text given below, in its same zone and style, perfectly spelled. ' +
   'GLOBAL RULES: the brand name and the label of the bottle EXACT, letter by letter, as in the product photo; no text closer than 5% to any edge; legible on a phone at half screen. ' +
   ANTES_DESPUES;
+// «SOLO TÍTULOS» (2026-12-02, contrato de intención de app/server/lib/imagen-ads/intencion.js): la referencia es el
+// anuncio base de este mismo producto y se copia entero; cambia SOLO la redacción del titular principal. Quedan fijos el
+// producto, la promesa (los demás textos), la escena, la oferta y la composición.
+const RAPIDO_SOLO_TITULOS =
+  'MODE: SAME AD, ONLY A NEW HEADLINE. The FIRST attached image is the BASE AD of this same product. Reproduce it EXACTLY, as a faithful copy: ' +
+  'the same product in the same place and size, the same person with the same pose, clothes and expression, the same scene, background and lighting, ' +
+  'the same blocks in the same positions and sizes, the same fonts and colors, the same offer and EVERY other text letter by letter. ' +
+  'The ONLY thing that changes is the wording of the MAIN HEADLINE (given below), written in the same place, size, casing, font and color as the main headline of the base ad. ' +
+  'FORBIDDEN: changing the person, the scene, the layout, the offer or any other text; adding or removing anything. ' +
+  'The brand name and the label of the bottle EXACT, letter by letter, as in the base ad.';
 // MODO NUEVO DESDE 0 (2026-11-21): las 6 zonas y las reglas globales; el formato y los textos van en el V##.json
 // (imagen-ads/desde0.js). Sin referencia: solo la foto del producto.
 const DESDE0 =
@@ -452,12 +462,13 @@ export function construirPrompt(ad, { logo = null, correccion = null, referencia
   // «Más de lo mismo» (referencia: true): la PRIMERA imagen adjunta es el anuncio de referencia y la SEGUNDA, el producto
   const estilo = referencia === 'estilo';
   const estructura = referencia === 'estructura';
-  const rapido = referencia === true && ['copiar', 'inspirar', 'plantilla', 'replicar'].includes(ad?.app_rapido) ? ad.app_rapido : null;
+  // («solo títulos» del chat: la imagen base llega como variante y se copia entera con otro titular)
+  const rapido = (referencia === true && ['copiar', 'inspirar', 'plantilla', 'replicar', 'solo_titulos'].includes(ad?.app_rapido)) || (referencia === 'variante' && ad?.app_rapido === 'solo_titulos') ? ad.app_rapido : null;
   const desde0 = !rapido && ad?.app_desde0 ? DESDE0 : null;
   const partes = desde0
     ? [desde0, 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : rapido
-    ? [{ copiar: RAPIDO_COPIAR, inspirar: RAPIDO_INSPIRAR, plantilla: RAPIDO_PLANTILLA, replicar: RAPIDO_REPLICAR }[rapido], 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
+    ? [{ copiar: RAPIDO_COPIAR, inspirar: RAPIDO_INSPIRAR, plantilla: RAPIDO_PLANTILLA, replicar: RAPIDO_REPLICAR, solo_titulos: RAPIDO_SOLO_TITULOS }[rapido], 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : referencia === 'variante'
       ? [VARIANTE_REFERENCIA, 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : estructura
@@ -474,6 +485,8 @@ export function construirPrompt(ad, { logo = null, correccion = null, referencia
     const lineas = [
       desde0
         ? 'TEXTS (render each one EXACTLY as written, no spelling changes, in its zone and style):'
+        : rapido === 'solo_titulos'
+        ? 'MAIN HEADLINE (the ONLY text that changes: render it EXACTLY as written, no spelling changes; every other text stays exactly as in the base ad):'
         : rapido === 'replicar'
         ? 'TEXTS (render each one EXACTLY as written, no spelling changes, in its zone and with the same style as in the reference):'
         : rapido === 'plantilla'

@@ -31,6 +31,9 @@ import { textoCuerpo, textoMomentos } from './cuerpo.js';
 import { verificarV } from './verificar.js';
 import * as lotes from './lotes.js';
 import { rutaPieza } from './piezas.js';
+import { resolverIntencion, compararSoloTitulos, indiceTitular, textoContrato, CONTRATO } from './intencion.js';
+import { titulosDelCerebro } from './copy-lote.js';
+import { leccionesParaElModelo as leccionesDelVoto } from '../oficina-votos.js';
 
 export const DIR = path.join(TEMP, '_chat-imagenes');
 const RE_ID = /^[a-f0-9]{10}$/;
@@ -212,7 +215,9 @@ function vistaChat(id) {
 export function conocimiento(c, brief, carpeta) {
   const lote = c.lote;
   const p = leerProducto(c.productoId) || {};
-  const ganadoras = funcionan.listar({ tipo: 'imagen' }).slice(0, 12);
+  // (2026-12-02) las de ESTE producto primero; las de otros solo llenan lo que falte (antes: las más nuevas de cualquiera)
+  const todas = funcionan.listar({ tipo: 'imagen' });
+  const ganadoras = [...todas.filter((x) => x.productoId === c.productoId), ...todas.filter((x) => x.productoId !== c.productoId).slice(0, 6)].slice(0, 12);
   const partes = [
     `## El producto
 - Nombre: ${brief?.datos?.nombre || p.nombre || ''}. País: ${brief?.datos?.pais || ''}.${brief?.datos?.publico ? ` Público: ${brief.datos.publico}.` : ''}
@@ -234,7 +239,15 @@ ${existe(R.ficha(carpeta)) ? `- Lo que la app ya sabe del producto: \`temp/${lot
         return '';
       }
     })(),
-    ganadoras.length ? `\n## «Me funciona» (las imágenes que el usuario marcó como ganadoras; si las nombra, son estas)\n${ganadoras.map((x) => `- ${x.titulo || x.id}${x.producto ? ` (${x.producto})` : ''}${x.concepto ? `: ${x.concepto}` : ''}`).join('\n')}\n` : '',
+    ganadoras.length ? `\n## «Me funciona» (las imágenes que el usuario marcó como ganadoras, primero las de este producto; si las nombra, son estas)\n${ganadoras.map((x) => `- ${x.titulo || x.id}${x.producto ? ` (${x.producto})` : ''}${x.concepto ? `: ${x.concepto}` : ''}${x.productoId !== c.productoId ? ' · de otro producto: solo como principio general' : ''}`).join('\n')}\n` : '',
+    (() => {
+      try {
+        const l = leccionesDelVoto(c.productoId);
+        return l ? `\n## Lo que el usuario votó en imágenes anteriores (primero las de este producto)\n${l}\n` : '';
+      } catch {
+        return '';
+      }
+    })(),
   ];
   return partes.filter(Boolean).join('\n');
 }
@@ -292,6 +305,7 @@ ${conocimiento(c, brief, carpeta)}
 - Si adjuntó imágenes, míralas con Read y úsalas como dice (pose, estilo, referencia de diseño…).
 - Nunca inventes avales, sellos, registros, cifras, estrellas ni testimonios con nombre; nunca uses la marca, el frasco ni los textos de otra marca; nada de promesas médicas.
 
+${mensaje.intencion ? textoContrato({ intencion: { tipo: mensaje.intencion } }) : ''}
 ## Las imágenes de este chat
 ${resumenImagenes(c, brief, carpeta)}
 ${charla ? `\n## Lo último de la conversación\n${charla}\n` : ''}
@@ -431,7 +445,7 @@ async function responder(id, mensaje, preferido) {
 }
 
 /** POST …/mensajes { texto, adjuntos, formato, cantidad }: guarda tu mensaje y la IA contesta de fondo. */
-export async function enviar(id, { texto = '', adjuntos = [], formato = null, cantidad = null, seleccion = [] } = {}) {
+export async function enviar(id, { texto = '', adjuntos = [], formato = null, cantidad = null, seleccion = [], intencion = null } = {}) {
   const c = leerChat(id);
   const t = limpio(texto, 4000);
   const lista = (Array.isArray(adjuntos) ? adjuntos : []).map(String).filter((a) => rutaAdjunto(id, a)).slice(0, 6);
@@ -448,10 +462,19 @@ export async function enviar(id, { texto = '', adjuntos = [], formato = null, ca
   if (!k.autorizado) throw new ErrorApp(428, 'Antes de crear, confirma el costo por imagen.');
   // (2026-11-27b) chat libre: sin tamaño ni cantidad salvo que los elijas
   const preferido = { formato: FORMATOS.includes(formato) ? formato : null, cantidad: Number(cantidad) >= 1 ? Math.min(MAX_NUEVAS, Math.round(Number(cantidad))) : null };
-  const mensaje = { id: crypto.randomBytes(4).toString('hex'), de: 'tu', texto: t, adjuntos: lista, ...(elegidas.length ? { seleccion: elegidas } : {}), fecha: ahora() };
+  // (2026-12-02) EL CONTRATO DE INTENCIÓN (intencion.js): el botón o lo que se lee en el pedido
+  const pedida = resolverIntencion({ pedido: intencion, texto: t });
+  const mensaje = { id: crypto.randomBytes(4).toString('hex'), de: 'tu', texto: t, adjuntos: lista, ...(elegidas.length ? { seleccion: elegidas } : {}), ...(pedida ? { intencion: pedida.tipo } : {}), fecha: ahora() };
   c.mensajes.push(mensaje);
   if (c.mensajes.filter((m) => m.de === 'tu').length === 1 && t) c.titulo = `${limpio(t, 48)}${t.length > 48 ? '…' : ''}`;
   guardarChat(c);
+  // (2026-12-02) «solo títulos»: la app copia la imagen base con otros títulos del cerebro de copy, sin la IA de imagen
+  // libre ni el editor (que podían cambiar la escena). Nunca pasa por la ruta rápida de cambios chicos.
+  if (pedida?.tipo === 'solo_titulos') {
+    pensando.set(id, ahora());
+    responderSoloTitulos(id, mensaje, preferido).catch((e) => console.error('[chat-imagenes] solo títulos', e)).finally(() => pensando.delete(id));
+    return vistaChat(id);
+  }
   // (2026-11-27b) un cambio chico sobre una imagen: directo al editor de imagen, sin pasar por la IA (rápido)
   const atajo = cambioSimple(c, t, lista, elegidas);
   if (atajo) {
@@ -494,6 +517,15 @@ export function cambioSimple(c, texto, adjuntos = [], seleccion = []) {
   const brief = lotes.leerBrief(carpeta);
   const ids = idsDelLote(Number(brief?.cantidad) || 0);
   if (!ids.length) return null;
+  const vs = imagenesDelPedido(c, t, seleccion, ids);
+  if (!vs.length) return null;
+  return { tipo, ...(tipo === 'tamano' ? { formato } : {}), vs };
+}
+
+/** Las imágenes a las que se refiere un pedido: las elegidas, las nombradas (V02) o «la última». */
+export function imagenesDelPedido(c, texto, seleccion = [], ids = null) {
+  const t = String(texto || '');
+  ids ||= idsDelLote(Number(lotes.leerBrief(carpetaDe(c.lote))?.cantidad) || 0);
   let vs = (seleccion || []).filter((v) => ids.includes(v));
   if (!vs.length) {
     const nombradas = [...new Set((t.match(/\bV\d{2,3}\b/gi) || []).map((x) => x.toUpperCase()))].filter((v) => ids.includes(v));
@@ -505,8 +537,7 @@ export function cambioSimple(c, texto, adjuntos = [], seleccion = []) {
       vs = [v || ids[ids.length - 1]];
     }
   }
-  if (!vs.length) return null;
-  return { tipo, ...(tipo === 'tamano' ? { formato } : {}), vs };
+  return vs;
 }
 
 /** Pide los cambios al instante (uno por imagen) y contesta. -> false si ninguno se pudo pedir (que lo vea la IA). */
@@ -564,4 +595,140 @@ async function hacerCambioSimple(c, atajo, texto) {
   });
   guardarChat(c2);
   return true;
+}
+
+// ---------------------------------------------------------------- «solo títulos» en el chat (2026-12-02)
+// Contrato (intencion.js): quedan fijos el producto, la promesa, la escena, la oferta y la composición de la imagen
+// base; cambia SOLO el titular. Los títulos: los que escribió el usuario entre comillas o, si no, los del cerebro de
+// copy (con su respaldo en la investigación). Cada pieza nueva es una copia del archivo de la base con otro titular,
+// la app la compara con la base (compararSoloTitulos) y el modelo recibe la imagen base como referencia
+// (app_rapido 'solo_titulos'). La imagen se vuelve a dibujar: se dice que no es una copia píxel a píxel.
+
+const RE_CITADOS = /[«"“]([^»"”\n]{3,90})[»"”]/g;
+/** Los títulos que el usuario escribió entre comillas. */
+export const titulosCitados = (t) => [...String(t || '').matchAll(RE_CITADOS)].map((m) => m[1].trim()).filter(Boolean);
+const cuantosDelTexto = (t) => {
+  const m = /\b(\d{1,2}|uno|una|dos|tres|cuatro)\s+(?:t[ií]tulos|titulares|versiones|opciones|variaciones|im[aá]genes)\b/i.exec(String(t || ''));
+  if (!m) return null;
+  return { uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4 }[m[1].toLowerCase()] || Number(m[1]);
+};
+
+/** La pieza terminada de una imagen (el tamaño en que salió). -> { pieza, aspecto } | null */
+function piezaTerminada(carpeta, brief, v) {
+  const est = leerEstado(carpeta);
+  const preferido = brief?.chat?.aspectos?.[v];
+  for (const f of [preferido, ...FORMATOS].filter(Boolean)) {
+    const pieza = piezaId(v, f);
+    if (est?.piezas?.[pieza]?.fase === 'final' && existe(R.img(carpeta, pieza))) return { pieza, aspecto: f };
+  }
+  return null;
+}
+
+/**
+ * Arma las piezas de «solo títulos» sobre las imágenes base, sin IA de imagen libre. Devuelve
+ * { nuevas: ['V05'], avisos, respaldo, sinTitulos? }. Exportada para las pruebas.
+ */
+export async function armarSoloTitulos(c, { vs, titulos, cantidad }) {
+  const carpeta = carpetaDe(c.lote);
+  const brief = lotes.leerBrief(carpeta);
+  const avisos = [];
+  const bases = [];
+  for (const v of vs) {
+    const ad = leerJSON(R.v(carpeta, v));
+    const pz = piezaTerminada(carpeta, brief, v);
+    if (!ad || indiceTitular(ad) < 0) avisos.push(`${v} no tiene un titular que cambiar.`);
+    else if (!pz) avisos.push(`${v} todavía se está haciendo: pídemelo cuando termine.`);
+    else bases.push({ v, ad, ...pz });
+  }
+  if (!bases.length) return { nuevas: [], avisos };
+  const antes = Number(brief?.cantidad) || 0;
+  const libres = idsDelLote(antes + MAX_NUEVAS).slice(antes);
+  const total = Math.min(libres.length, Math.max(1, cantidad || titulos.length || 3) * bases.length, MAX_NUEVAS);
+  const porBase = Math.max(1, Math.floor(total / bases.length));
+  // los títulos: los citados por el usuario o los del cerebro de copy (sin repetir los que ya tiene el chat)
+  let lista = titulos.map((t) => ({ titulo: t, base: 'lo escribiste tú' }));
+  let respaldo = 'los escribiste tú';
+  if (!lista.length) {
+    const usados = bases.map((b) => String(b.ad.text_layers[indiceTitular(b.ad)]?.text || ''));
+    const r = await titulosDelCerebro(carpeta, brief, c.lote, porBase, usados);
+    if (!r.titulos.length) return { nuevas: [], avisos, sinTitulos: r.faltan?.length ? r.faltan : r.errores || ['el cerebro de copy no devolvió títulos'] };
+    lista = r.titulos;
+    respaldo = 'del cerebro de copy, con la investigación';
+  }
+  // nunca dos piezas con el mismo titular (sería pagar dos veces la misma imagen)
+  if (porBase > lista.length) avisos.push(`Tengo ${lista.length} ${lista.length === 1 ? 'título' : 'títulos'} distintos: hago ${lista.length} por imagen, no ${porBase}.`);
+  const porImagen = Math.min(porBase, lista.length);
+  const plan = leerJSON(R.plan(carpeta)) || { producto: brief.datos?.nombre || '', lote: c.lote, cantidad: 0, proporciones: ['1:1'], variaciones: [] };
+  const nuevas = [];
+  let k = 0;
+  for (const b of bases) {
+    const anterior = String(b.ad.text_layers[indiceTitular(b.ad)].text || '');
+    const xBase = (plan.variaciones || []).find((y) => y?.id === b.v) || {};
+    for (let j = 0; j < porImagen && k < total; j++) {
+      const t = lista[j];
+      const id = libres[k];
+      const copia = structuredClone(b.ad);
+      copia.text_layers[indiceTitular(copia)].text = t.titulo;
+      if (copia.ad_info) copia.ad_info.variation_id = id;
+      else copia.ad_info = { variation_id: id };
+      if (typeof copia.visual_prompt === 'string' && anterior) copia.visual_prompt = copia.visual_prompt.split(anterior).join(t.titulo);
+      const rotos = compararSoloTitulos(b.ad, copia);
+      if (rotos.length) { avisos.push(`${id}: ${rotos[0]}`); continue; }
+      k++;
+      // la imagen base va como referencia (entrada/variantes/V02.png) y el modelo la copia con el titular nuevo
+      fs.mkdirSync(path.join(carpeta, 'entrada', 'variantes'), { recursive: true });
+      fs.copyFileSync(R.img(carpeta, b.pieza), path.join(carpeta, 'entrada', 'variantes', `${b.v}.png`));
+      guardarJSON(R.v(carpeta, id), { ...copia, app_rapido: 'solo_titulos', app_intencion: 'solo_titulos' });
+      plan.variaciones = (plan.variaciones || []).filter((y) => y?.id !== id);
+      plan.variaciones.push({
+        ...xBase, id, fuente: 'chat', variante_de: b.v, titular: t.titulo, nivel: 'A', variables: ['titulo'], intencion: 'solo_titulos',
+        concepto: `Mismo anuncio que ${b.v}, otro titular`, escena: `la de ${b.v}, igual`, camara: `la de ${b.v}`, base_titular: t.base,
+      });
+      nuevas.push({ v: id, aspecto: b.aspecto, de: b.v, titulo: t.titulo });
+    }
+  }
+  if (!nuevas.length) return { nuevas: [], avisos };
+  plan.variaciones.sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }));
+  plan.cantidad = plan.variaciones.length;
+  guardarJSON(R.plan(carpeta), plan);
+  brief.cantidad = Math.min(MAXIMO_VARIACIONES, antes + nuevas.length);
+  brief.chat = { ...(brief.chat || {}), aspectos: { ...(brief.chat?.aspectos || {}), ...Object.fromEntries(nuevas.map((x) => [x.v, x.aspecto])) } };
+  guardarJSON(R.brief(carpeta), brief);
+  try {
+    if (!leerConductor(c.lote)) iniciarProduccion(c.lote);
+    else if (!enMarcha(c.lote)) reabrir(c.lote, 'anuncios', { tambienPausado: true });
+  } catch (e) {
+    avisos.push(`No pude poner a trabajar el lote: ${e.message}`);
+  }
+  return { nuevas, avisos, respaldo, titulos: lista };
+}
+
+async function responderSoloTitulos(id, mensaje, preferido) {
+  const c = leerChat(id);
+  let texto = '';
+  let imagenes = [];
+  try {
+    const vs = imagenesDelPedido(c, mensaje.texto, mensaje.seleccion || []);
+    if (!vs.length) texto = '¿A cuál imagen le cambio solo el título? Elígela (o escríbeme su nombre, como V02) y te hago las versiones con otros títulos sin tocar nada más.';
+    else {
+      const citados = titulosCitados(mensaje.texto);
+      const r = await armarSoloTitulos(c, { vs, titulos: citados, cantidad: preferido?.cantidad || cuantosDelTexto(mensaje.texto) || (citados.length || 3) });
+      if (r.sinTitulos) texto = `No te invento títulos: para escribirlos con respaldo me falta ${r.sinTitulos.join(', ')}. Si quieres, escríbeme los títulos entre comillas («así») y los pongo en ${vs.join(', ')} sin tocar nada más.`;
+      else if (!r.nuevas.length) texto = r.avisos.join('\n') || 'No pude hacer las versiones esta vez.';
+      else {
+        imagenes = r.nuevas.map((x) => x.v);
+        const k = await costoDelChat(leerChat(id));
+        const n = r.nuevas.length;
+        texto = `Listo: ${r.nuevas.map((x) => `${x.v} es ${x.de} con «${x.titulo}»`).join('; ')}. Los títulos son ${r.respaldo}. ${CONTRATO.solo_titulos.nombre}: el producto, la promesa, la escena, la oferta y la composición quedan iguales; la imagen se vuelve a dibujar copiando la base, así que puede haber diferencias mínimas.` +
+          (!k.conChatGPT && k.dolaresPorImagen ? `\n\n(${n} ${n === 1 ? 'imagen' : 'imágenes'} · ~US$ ${(n * k.dolaresPorImagen).toFixed(2)})` : '') +
+          (r.avisos.length ? `\n\n${r.avisos.join('\n')}` : '');
+      }
+    }
+  } catch (e) {
+    console.error('[chat-imagenes] solo títulos', e);
+    texto = 'Algo falló de mi lado. ¿Me lo escribes de nuevo?';
+  }
+  const c2 = leerChat(id);
+  c2.mensajes.push({ id: crypto.randomBytes(4).toString('hex'), de: 'chat', texto, imagenes, intencion: 'solo_titulos', fecha: ahora() });
+  guardarChat(c2);
 }
