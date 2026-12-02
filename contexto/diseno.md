@@ -22,7 +22,7 @@ Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes
 | 1 | Auditoría y 3 direcciones de marca | Hecha (2026-12-01, E2, PR #271). El usuario eligió A (E4) |
 | 2 | Sistema de diseño (tokens, fuentes, componentes, `#/componentes`, `DISENO.md`) y retiro del tema «juego» | Hecha (2026-12-02, E4, rama `ag/diseno/fase-2-sistema`) |
 | 3 | Marco: menú, barra superior, transiciones, avisos | Hecha (2026-12-02, rama `ag/diseno/fase-3-marco`; menú aprobado por el usuario) |
-| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Grupo «Crear», Ajustes y la página de entrar: hechos (2026-12-02, PR #292). «Tu contenido»: en revisión (rama `ag/diseno/fase-4-contenido`). Faltan Resultados (S.E.P) y Oficina |
+| 4 | Pantallas por grupos: Crear → Tu contenido → Seguimiento y Ajustes → Oficina | Grupo «Crear», Ajustes y la página de entrar: hechos (2026-12-02, PR #292). «Tu contenido»: hecho (PR #299). «Resultados» (S.E.P y Oficina): en revisión (rama `ag/diseno/fase-4-resultados`) |
 | 5 | Pulido | Pendiente |
 
 ### Fase 1 (2026-12-01, E2)
@@ -60,6 +60,30 @@ Límites y pendientes:
 - Quedan ~440 colores escritos a mano en pantallas y los `50 %` que no son avatares: fase 4. El marco (menú, barra) se rehace en la fase 3; el botón «Nuevo anuncio» del menú sigue con el degradado.
 - No se probó en la Mac real del usuario.
 
+### 2026-12-02 · Fase 4, grupo «Resultados» (Meta Ads S.E.P y Oficina)
+
+Rama `ag/diseno/fase-4-resultados`. Solo presentación; ninguna pantalla cambió su lógica.
+
+- **S.E.P** (es de la cuenta B: solo colores y fuentes, sin tocar textos ni cómo funciona). En `sep/sep.css`, los colores propios pasan a las fichas de la marca y cambian solos con el tema:
+  - Ingresos en `--vivo` (lima) y gasto en `--cian` (antes verde oliva y azul).
+  - Los estados bien, aviso y mal pasan a `--ok`, `--aviso` y `--error`. Ya no hay colores propios para el tema claro.
+  - Las insignias ponen el texto en `--fondo-1`, que se lee en los dos temas.
+  - Tu mensaje del copiloto pasa de azul a lima con texto negro.
+  - Las barras de avance quedan rectas.
+- **Oficina**:
+  - En `oficina.css`, se quitan los restos de la «Ciudad creativa»: la sombra corrida y los bordes lila del tema claro, el `#14051f` y el dorado del aviso «devuelve».
+  - 50 esquinas de 6 a 18 px (y las píldoras de 999 px) pasan a `--r-2`, `--r-4` y `--r-pill`.
+  - Los rótulos en letra de máquina (`--fuente-mono`) pasan a Geist en negrita.
+  - Las tarjetas de «Nombres y personajes» quedan neutras; el color de cada agente sigue en su avatar.
+  - El texto de bienvenida queda en una frase.
+  - En `paleta3d.js` (escena 3D, tema claro), el cielo, la fachada, la losa y la tapicería pasan del lila y rosa a blanco hueso y grafito. El tema oscuro no cambia.
+
+Revisión `qa`: «listo». Pruebas: build OK; abrir-pantallas OK; probar-diseno «Todo bien»; probar-oficina 22/22; probar-sep 31/0; probar-sep-ventanas 33/0; sin avisos de React en modo desarrollo. Contraste de insignias de 5,1:1 o más en los dos temas.
+
+Límites: en claro, la línea de ingresos (lima) y la de gasto (cian) del S.E.P tienen casi la misma luminosidad; se distinguen por el tono y la leyenda. Los colores de cada agente o departamento (rosa o lila en algunos) son su identidad y no se tocaron.
+
+Capturas antes/después en `diseno/capturas/fase-4-resultados/`, en oscuro y claro. Las de `*-oficina-escena` muestran la oficina con la bienvenida cerrada; las de antes salen de un worktree de main en otro puerto.
+
 ### 2026-12-02 · Fase 4, grupo «Tu contenido» (Mis anuncios, Productos, Biblioteca)
 
 Rama `ag/diseno/fase-4-contenido`. Solo presentación: textos, variantes de botón y colores. Se conservan el selector «Carpeta» (#294) y el texto de «En marcha» (#293).
@@ -80,8 +104,8 @@ Revisión `qa`: «no listo» por un caso de dos botones lima en Música con un f
 Capturas antes/después en `diseno/capturas/fase-4-contenido/`, en oscuro y claro, con 4 anuncios en producción.
 
 Pendientes para otros agentes:
-- **imagenes**: en #292 el formulario de imágenes sin productos manda a `#/productos`, pero Productos no tiene botón para crear uno: se crean en Nuevo anuncio. Ahora Productos lleva a Nuevo anuncio. Conviene que el enlace del formulario (`imagenes/FormularioAgente.jsx`) vaya directo a `enlace.nuevo()`. No lo toqué porque AG-imagenes está trabajando en esos estilos.
-- **datos-guardado**: crear un producto desde Productos, sin pasar por un anuncio, sería una función nueva y le toca a ese agente.
+- ~~**imagenes**: el enlace «Agregar un producto» del formulario de imágenes debe ir a `#/nuevo`~~: hecho en el #302.
+- **Crear productos sin pasar por un anuncio**: el usuario lo dejó para después (2026-12-02); no hay pendiente.
 
 ### 2026-12-02 · Fase 4, grupo «Crear» (más Ajustes y la página de entrar)
 

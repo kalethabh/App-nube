@@ -1,6 +1,6 @@
 // (2026-11-28a) LA PALETA DE LA OFICINA 3D: sale del tema de la app (estilos/tokens.css y la capa «Ciudad creativa» de
-// estilos/tema-juego.css), no de colores propios. Así la escena se ve como el resto de la app: en «Juego», noche violeta
-// con neón rosa y turquesa; en «Claro», día de papel lila con rosa; en «Oscuro», la noche de siempre con su acento.
+// estilos/tema-juego.css), no de colores propios. Así la escena se ve como el resto de la app: en «Juego» (retirado), noche violeta
+// con neón; en «Claro», día blanco hueso y grafito (marca Corte, 2026-12-02); en «Oscuro», la noche de siempre con su acento.
 // Oficina3D.jsx la lee una vez al armar la escena (y se vuelve a armar cuando cambia el tema).
 
 const POR_DEFECTO = {
@@ -94,17 +94,17 @@ function escenario(P) {
     ...P,
     estado: { trabajando: P.neon, revisando: P.cian, corrigiendo: P.aviso, error: P.error, esperando: P.aviso, hecho: P.ok, libre: P.neutro },
     evento: { pasa: P.cian, devuelve: P.aviso, error: P.error },
-    // la losa y los bordes de la planta: la tinta violeta de la ciudad (o el grafito en el tema oscuro)
-    losa: juego ? '#241634' : claro ? '#4a3256' : '#24272a',
-    negro: juego ? '#120a1e' : claro ? '#2b1a33' : '#0b0b0b',
-    // la tapicería de sillones y cojines: rosa, dorado y ciruela en vez del verde oliva de antes
-    tapiz: juego ? '#7b3f78' : claro ? '#d48ab8' : '#4b5563',
+    // la losa y los bordes de la planta: grafito (2026-12-02, marca Corte: sin el violeta de la ciudad en el claro)
+    losa: juego ? '#241634' : claro ? '#2c2c30' : '#24272a',
+    negro: juego ? '#120a1e' : claro ? '#0a0a0b' : '#0b0b0b',
+    // la tapicería de sillones: grafito en claro y oscuro; los cojines con el acento
+    tapiz: juego ? '#7b3f78' : claro ? '#5b5b62' : '#4b5563',
     cojin: P.rosa,
     cojinB: P.dorado,
-    // el día (tema claro) es de papel lila; la noche de «Juego», violeta; la del tema oscuro, la de siempre
-    cielo: { dia: claro ? '#efe3ef' : '#e4dcea', noche: '#0d1117', neon: '#160a26' },
-    fachada: { dia: claro ? '#c3afcc' : '#a99bb5', noche: '#2a3038', neon: '#3a2052' },
-    suelo: { dia: claro ? '#fff6fb' : '#ffffff', noche: '#ffffff', neon: '#6d5f80' },
-    luzCielo: { dia: claro ? '#fff0f8' : '#fff6e8', noche: '#fff6e8', neon: '#ffb0dc' },
+    // el día (tema claro) es blanco hueso y gris piedra, como la app; la noche de «Juego», violeta; la del oscuro, la de siempre
+    cielo: { dia: claro ? '#f1f1ec' : '#e4dcea', noche: '#0d1117', neon: '#160a26' },
+    fachada: { dia: claro ? '#c8c8c2' : '#a99bb5', noche: '#2a3038', neon: '#3a2052' },
+    suelo: { dia: claro ? '#fafaf7' : '#ffffff', noche: '#ffffff', neon: '#6d5f80' },
+    luzCielo: { dia: claro ? '#fffdf6' : '#fff6e8', noche: '#fff6e8', neon: '#ffb0dc' },
   };
 }
