@@ -166,7 +166,7 @@ function EditorEmbudo({ id, vistaInicial }) {
   const faltan = e.secciones.filter((s) => !s.opciones.some((o) => o.id === s.elegida && o.titulo && o.subtitulo)).length;
   return (
     <div className="pagina em pila" style={{ '--hueco': 'var(--e-5)' }}>
-      <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo={e.nombre} descripcion="Cinco imágenes con una identidad para tu producto y la conversación de venta por WhatsApp que las usa." />
+      <CabeceraPagina titulo={e.nombre} descripcion="Las cinco imágenes y la conversación de venta de tu producto." />
       <div className="em-barra"><Boton variante="fantasma" icono={ArrowLeft} href={enlace.embudoWhatsapp()}>Mis embudos</Boton><Boton variante="secundario" href={enlace.investigacion(e.productoId)}>Ver investigación</Boton></div>
       <Pestanas etiqueta="Partes del embudo" items={[{ id: 'imagenes', etiqueta: 'Imágenes', icono: Layers3, contador: e.secciones.filter((s) => s.imagen).length }, { id: 'conversacion', etiqueta: 'Conversación', icono: MessageCircle, contador: e.conversacion?.mensajes.length || undefined }]} activa={vista} onCambio={setVista} />
       {vista === 'conversacion' ? <Conversacion e={e} recargar={recargar} /> : <>
@@ -211,7 +211,7 @@ export default function Embudo({ params = {}, consulta }) {
     finally { setOcupado(false); }
   };
   return <div className="pagina em pila" style={{ '--hueco': 'var(--e-5)' }}>
-    <CabeceraPagina sobretitulo="CREAR / EMBUDO" titulo="De la idea a la decisión." descripcion="Hero, punto de dolor, beneficios, ingredientes y modo de uso, más la conversación de venta por WhatsApp (saludo, dolor, prueba, oferta, cierre y seguimientos) escrita con tu investigación." />
+    <CabeceraPagina titulo="Embudo de WhatsApp" descripcion="Cinco imágenes y la conversación de venta por WhatsApp, escritas con tu investigación." />
     <section className="em-crear"><div><Layers3 size={32} /><h2>Crea el embudo de tu producto</h2><p>Primero elige los textos. Después genera y corrige cada imagen.</p></div><div className="em-crear__form"><Selector etiqueta="Producto" value={productoId} onChange={(x) => setProductoId(x.target.value)} opciones={[{ valor: '', etiqueta: 'Elige un producto investigado' }, ...(datos?.productos || []).filter((p) => p.estado === 'lista').map((p) => ({ valor: p.id, etiqueta: p.nombre }))]} /><Boton variante="primario" icono={Plus} disabled={!productoId} cargando={ocupado} onClick={crear}>Crear embudo</Boton></div></section>
     {error ? <p role="alert">{error.message}</p> : !datos ? <p role="status">Cargando tus productos…</p> : null}
     {datos && !datos.productos.some((p) => p.estado === 'lista') ? <EstadoVacio icono={Layers3} titulo="Empieza con la investigación del producto" descripcion="Necesitas su foto y su investigación de mercado para traer los títulos y propuestas de valor de cada sección." acciones={<Boton href={enlace.investigacion()}>Ir a investigación de mercado</Boton>} /> : null}

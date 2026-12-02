@@ -37,11 +37,11 @@ export default function ChatImagenes({ params }) {
   return (
     <div className="pagina chat-img">
       <CabeceraPagina
-        sobretitulo="Crear"
         titulo="Chat de imágenes"
-        descripcion="Pídelas con tus palabras: conoce tu producto, tu oferta y cómo te gustan. Quedan en su carpeta."
+        descripcion="Pide tus imágenes con tus palabras. Quedan en la carpeta del producto."
         acciones={
-          <Boton variante="primario" icono={MessageSquarePlus} onClick={() => setNuevo(true)}>
+          // (fase 4) sin chats, la acción principal es la del centro: aquí no se repite en lima
+          <Boton variante={chats.length ? 'primario' : 'secundario'} icono={MessageSquarePlus} onClick={() => setNuevo(true)}>
             Nuevo chat
           </Boton>
         }
@@ -58,7 +58,7 @@ export default function ChatImagenes({ params }) {
               </a>
             ))
           ) : (
-            <p className="t-chico t-3 chat-img__vacia">Todavía no tienes chats. Toca «Nuevo chat».</p>
+            <p className="t-chico t-3 chat-img__vacia">Aquí verás tus chats.</p>
           )}
         </nav>
         {id ? <Conversacion key={id} id={id} /> : <EstadoVacio icono={Sparkles} titulo="Empieza un chat" descripcion="Elige el producto y pídele las imágenes que quieras." acciones={<Boton variante="primario" icono={MessageSquarePlus} onClick={() => setNuevo(true)}>Nuevo chat</Boton>} />}
