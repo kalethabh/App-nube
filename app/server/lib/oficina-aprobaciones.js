@@ -76,6 +76,16 @@ export function huellaDeVideo(slug) {
 export const huellaDeLote = (brief) => huellaDe(brief || null);
 
 /**
+ * (2026-12-02) El costo de un video en un solo número: costoDelAnuncio da `dolares` como rango { min, max } (a veces un
+ * número). Se toma el MÁXIMO, lo más que puede costar (igual que el conector). null si no es un número válido.
+ */
+export function dolaresMaximos(c) {
+  const d = c?.dolares;
+  const n = typeof d === 'number' ? d : d && typeof d === 'object' ? Number(d.max) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/**
  * Lo que vale HOY un encargo: { huella, costo } (costo null = no se pudo calcular). Solo lee: no genera ni cobra.
  */
 export async function actualDe(e) {
@@ -91,7 +101,7 @@ export async function actualDe(e) {
   }
   const { costoDelAnuncio } = await import('./costo-estimado.js');
   const c = await costoDelAnuncio(e.slug, { esperarMs: 90000 });
-  const costo = c?.disponible && Number(c.dolares) >= 0 ? Number(c.dolares) : null;
+  const costo = c?.disponible ? dolaresMaximos(c) : null;
   return { huella: huellaDeVideo(e.slug), costo };
 }
 
