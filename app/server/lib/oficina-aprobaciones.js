@@ -6,6 +6,10 @@
 //      cuesta más, no produce y te muestra el costo nuevo.
 //   2. Un «dale» con VARIOS pendientes no adivina: si el mensaje no nombra uno solo, pide elegir (aunque la IA haya
 //      escogido uno). El botón «Dale» manda exactamente cuál (su id y su huella) y no pasa por la IA.
+//      (2026-12-02, «Dale» con huella) La huella que viaja con el «Dale» es la de la OFERTA que se mostró: la versión del
+//      encargo + su costo máximo + qué otros pendientes había (huellaDeOferta). Si cambió el encargo, el costo o apareció
+//      (o se fue) otro pendiente, no coincide: no se produce y la coordinadora vuelve a preguntar con lo de ahora. Un
+//      «dale» escrito en el chat se amarra igual a lo que había cuando lo mandaste (enviar() guarda esas huellas).
 //   3. NO SE COBRA DOS VECES: antes de arrancar, el encargo queda «aprobando» (en el mismo instante, sin esperas), así un
 //      segundo «dale» (repetido, doble toque, la IA que lo pide dos veces) no pasa. Si la app se reinicia a mitad de
 //      camino, nunca reintenta sola algo pagado: si la producción ya existía, sigue; si no, vuelve a esperar tu sí.
@@ -91,6 +95,29 @@ export async function actualDe(e) {
   return { huella: huellaDeVideo(e.slug), costo };
 }
 
+/**
+ * La huella de lo que se MOSTRÓ para aprobar: este encargo, su versión, su costo máximo y los otros que esperaban tu sí
+ * en ese momento. Cambia si cambia cualquiera de esas cosas.
+ */
+export function huellaDeOferta(e, encargos = []) {
+  const otros = encargos.filter((x) => x.estado === 'espera-si' && x.id !== e.id).map((x) => String(x.id)).sort();
+  return huellaDe({ id: e.id, version: e.huella ?? null, costoMax: e.costoMax ?? e.costo ?? null, otros });
+}
+
+/** Lo que espera tu sí, como lo ve la pantalla: { id, titulo, costo, huella } (huella = la de la oferta). */
+export const pendientesDe = (encargos = []) => encargos.filter((e) => e.estado === 'espera-si').map((e) => ({ id: e.id, titulo: e.titulo, costo: e.costoMax ?? e.costo, huella: huellaDeOferta(e, encargos) }));
+
+/** Las huellas de lo que esperaba tu sí en este momento: { id: huella } (lo que viste al mandar un mensaje). */
+export const huellasVistas = (encargos = []) => Object.fromEntries(pendientesDe(encargos).map((p) => [p.id, p.huella]));
+
+/** Lo que la coordinadora contesta cuando el «dale» no coincide con lo de ahora: te vuelve a preguntar. */
+export function textoOtraVez(e, encargos = []) {
+  const esperando = encargos.filter((x) => x.estado === 'espera-si');
+  if (esperando.length > 1) return `Algo cambió desde que lo viste, así que no arranqué nada. ${textoElegir(esperando)}`;
+  if (e?.estado === 'espera-si') return `Algo cambió desde que lo viste, así que no lo arranqué. Ahora ${e.titulo} sale ${dinero(e.costoMax ?? e.costo)}. ¿Le doy?`;
+  return 'Eso ya no está esperando tu sí, así que no arranqué nada.';
+}
+
 /** Los campos que lleva un encargo cuando te dice el costo (la oferta que apruebas). */
 export const oferta = ({ huella, costo }) => ({ estado: 'espera-si', huella, costo, costoMax: costo, costoAvisado: ahora() });
 
@@ -134,17 +161,20 @@ export const textoElegir = (esperando) =>
 /**
  * Aprueba y produce un encargo que espera tu sí. Nunca tira.
  *   d: { leerChat, guardarChat, cambiar(id, cambios), producir(e), actual(e) -> { huella, costo }, hayProduccion(e), registrar(x) }
- *   origen: 'boton' | 'chat' · mensajeId: el mensaje tuyo que lo aprobó · huella: la que viste (el botón la manda)
+ *   origen: 'boton' | 'chat' · mensajeId: el mensaje tuyo que lo aprobó · huella: la de la oferta que viste
+ *   (huellaDeOferta; el botón la manda y el chat la guarda al recibir tu mensaje) · exigir: sin huella tampoco pasa
  * -> { ok: true, e } | { ok: false, motivo: 'no-existe'|'ya'|'sin-costo'|'cambio'|'precio'|'no-se-pudo'|'error', texto }
  */
-export async function aprobar(id, { origen = 'chat', mensajeId = null, huella = null } = {}, d) {
+export async function aprobar(id, { origen = 'chat', mensajeId = null, huella = null, exigir = false } = {}, d) {
   const c = d.leerChat();
   const e = c.encargos.find((x) => x.id === id);
   if (!e) return { ok: false, motivo: 'no-existe', texto: 'No encuentro eso entre lo que sigo.' };
   if (e.estado === 'aprobando') return { ok: false, motivo: 'ya', texto: `Ya estoy arrancando ${e.titulo}: no lo arranco otra vez.` };
   if (['produciendo', 'listo'].includes(e.estado) || d.hayProduccion(e)) return { ok: false, motivo: 'ya', texto: `${e.titulo} ya se está produciendo: no lo arranco otra vez.` };
   if (e.estado !== 'espera-si') return { ok: false, motivo: 'sin-costo', texto: 'Todavía no te dije el costo de eso.' };
-  if (huella && huella !== e.huella) return { ok: false, motivo: 'cambio', texto: `${e.titulo} cambió desde que lo viste. Mira el costo de nuevo antes de darle.` };
+  // (2026-12-02) lo que viste: esta versión, este costo y estos otros pendientes. Si no coincide, vuelve a preguntar.
+  const vista = huellaDeOferta(e, c.encargos);
+  if ((huella || exigir) && huella !== vista) return { ok: false, motivo: 'cambio', texto: textoOtraVez(e, c.encargos) };
   // la reserva: en este mismo instante (sin esperas entre leer y guardar), así un segundo «dale» ya la encuentra
   Object.assign(e, { estado: 'aprobando', aprobandoDesde: ahora(), aprobandoPor: d.proceso || ESTE_PROCESO });
   d.guardarChat(c);
@@ -164,7 +194,7 @@ export async function aprobar(id, { origen = 'chat', mensajeId = null, huella = 
       return volver(oferta(act), { ok: false, motivo, texto });
     }
     await d.producir({ ...e, costo: tope });
-    const aprobacion = { encargoId: id, huella: act.huella, costoMax: tope, origen, mensajeId, fecha: ahora() };
+    const aprobacion = { encargoId: id, huella: vista, version: act.huella, costoMax: tope, origen, mensajeId, fecha: ahora() };
     d.cambiar(id, { estado: 'produciendo', aprobado: aprobacion.fecha, aprobandoDesde: null, aprobandoPor: null, aprobacion });
     try {
       d.registrar?.(aprobacion);

@@ -181,8 +181,10 @@ async function principal() {
   c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
   m = respuesta(c);
   check('Con «dale» arranca la generación', m?.acciones?.[0]?.ok && /Generando/.test(m.acciones[0].titulo) && fs.existsSync(path.join(RAIZ, 'temp', accImg.lote, 'app', 'conductor.json')) && !c.pendientes?.length, m);
-  c = await esperar(5, async () => (await pedir('/api/oficina/chat')).datos, (d) => d?.mensajes?.some((x) => /Ya están tus/.test(x.texto)));
-  m = c?.mensajes?.find((x) => /Ya están tus/.test(x.texto));
+  // (2026-12-02) el aviso de ESTE lote (el chat puede traer avisos viejos de otros lotes)
+  const avisoDelLote = (x) => /Ya están tus/.test(x.texto) && x.acciones?.[0]?.lote === accImg?.lote;
+  c = await esperar(5, async () => (await pedir('/api/oficina/chat')).datos, (d) => d?.mensajes?.some(avisoDelLote));
+  m = c?.mensajes?.find(avisoDelLote);
   check('Cuando terminan, te escribe sola con el enlace (el seguimiento)', m?.de === 'coordinadora' && m.acciones?.[0]?.href === `#/imagenes/${accImg.lote}` && m.acciones[0].estado === 'listo', c?.mensajes?.slice(-2));
   // (2026-11-21d) VARIACIONES EN EL CHAT de su anuncio ganador: las escribe ella, salen aquí con su semáforo 🟢/🔴
   r = await pedir('/api/oficina/chat', { json: { texto: 'Hazme 4 variaciones de este anuncio ganador', adjuntos: [img.datos.id] } });
@@ -291,10 +293,12 @@ async function principal() {
   c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
   m = respuesta(c);
   check('El botón de una versión que ya no es la que hay no arranca nada', r.st === 200 && /cambió/.test(m?.texto || '') && !conductorDe(lotesSi[0]), m);
-  const antesDelDale = c.mensajes.length;
+  // (2026-12-02) por id, no por largo: chat() devuelve solo los últimos 80 mensajes
+  const ultimoAntes = c.mensajes.at(-1)?.id;
+  const despuesDe = (lista) => lista.slice(lista.findIndex((x) => x.id === ultimoAntes) + 1);
   const dosToques = await Promise.all([0, 1].map(() => pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${p1?.titulo}`, aprobar: { id: lotesSi[0], huella: p1?.huella } } })));
-  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, (d) => d && !d.pensando && d.mensajes?.slice(antesDelDale).some((x) => x.de === 'coordinadora' && !x.aviso));
-  const tras = c.mensajes.slice(antesDelDale).filter((x) => x.de === 'coordinadora' && !x.aviso);
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, (d) => d && !d.pensando && despuesDe(d.mensajes || []).some((x) => x.de === 'coordinadora' && !x.aviso));
+  const tras = despuesDe(c.mensajes).filter((x) => x.de === 'coordinadora' && !x.aviso);
   m = tras.find((x) => /Va, arranco/.test(x.texto));
   check('El botón «Dale» aprueba ESE lote (sin pasar por la IA) y el otro sigue esperando', /Va, arranco/.test(m?.texto || '') && m.acciones?.[0]?.lote === lotesSi[0] && conductorDe(lotesSi[0]) && !conductorDe(lotesSi[1]) && c.pendientes?.length === 1 && c.pendientes[0].id === lotesSi[1], { tras, pendientes: c.pendientes });
   check('…el mismo botón tocado dos veces a la vez lo arranca UNA vez (el otro espera o dice que ya va)', tras.filter((x) => /Va, arranco/.test(x.texto)).length === 1 && dosToques.every((x) => x.st === 200 || x.st === 409), { st: dosToques.map((x) => x.st), tras: tras.map((x) => x.texto) });
@@ -303,6 +307,19 @@ async function principal() {
   m = respuesta(c);
   const registroAp = JSON.parse(fs.readFileSync(path.join(RAIZ, 'temp', '_oficina', 'aprobaciones.json'), 'utf8')).aprobaciones.filter((x) => x.encargoId === lotesSi[0]);
   check('…ni repetido después: «ya se está produciendo» y una sola aprobación anotada (con versión y costo máximo)', /ya se está produciendo/.test(m?.texto || '') && registroAp.length === 1 && registroAp[0].huella === p1?.huella && registroAp[0].costoMax === p1?.costo && registroAp[0].origen === 'boton', { texto: m?.texto, registroAp });
+  // (2026-12-02) «Dale» con huella: el costo cambió (te lo volvió a ofrecer) y el botón es de antes -> no arranca y vuelve a preguntar
+  const p2 = c.pendientes?.[0];
+  const archivoChat = path.join(RAIZ, 'temp', '_oficina', 'chat.json');
+  const enDisco = JSON.parse(fs.readFileSync(archivoChat, 'utf8'));
+  const e2 = enDisco.encargos.find((x) => x.id === lotesSi[1]);
+  if (e2) Object.assign(e2, { costo: Number(e2.costoMax) + 0.1, costoMax: Number(e2.costoMax) + 0.1 });
+  fs.writeFileSync(archivoChat, JSON.stringify(enDisco, null, 2));
+  const nuevaOferta = (await pedir('/api/oficina/chat')).datos.pendientes?.[0];
+  check('Si cambia el costo, cambia la huella de lo que espera tu sí', p2?.huella && nuevaOferta?.huella && nuevaOferta.huella !== p2.huella && nuevaOferta.costo > p2.costo, { p2, nuevaOferta });
+  await pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${p2?.titulo}`, aprobar: { id: lotesSi[1], huella: p2?.huella } } });
+  c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
+  m = respuesta(c);
+  check('«Dale» después de que cambió el costo: no arranca y Valentina vuelve a preguntar con el costo de ahora', /Algo cambió/.test(m?.texto || '') && /¿Le doy\?/.test(m.texto) && m.texto.includes(`US$${nuevaOferta?.costo?.toFixed(2)}`) && !conductorDe(lotesSi[1]) && c.pendientes?.length === 1, m);
   await pedir('/api/oficina/chat', { json: { texto: `Dale, produce ${c.pendientes?.[0]?.titulo}` } });
   c = await esperar(3, async () => (await pedir('/api/oficina/chat')).datos, conRespuesta);
   m = respuesta(c);
