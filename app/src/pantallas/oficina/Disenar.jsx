@@ -13,7 +13,7 @@ const PLANO = [
   [0, 5, 4], [2, 5, 4],
   [3, 1, 3], [3, 4, 3], [3, 7, 3], [3, 10, 3],
 ];
-const COLORES = ['#ffc774', '#22c55e', '#2dd4bf', '#38bdf8', '#60a5fa', '#a78bfa', '#c084fc', '#f472b6', '#fb7185', '#fb923c', '#f59e0b', '#facc15'];
+const COLORES = ['#b08a45', '#679567', '#4f9488', '#5490a6', '#6487ad', '#7f7aa6', '#8a80a8', '#a5707e', '#b06b6b', '#bb7a48', '#a07a3c', '#9a8838'];
 
 export function Disenar({ abierto, datos, onCerrar }) {
   const { aviso } = useAvisos();

@@ -149,7 +149,7 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
   };
   if (!datos) return null;
   return (
-    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Aquí trabajan tus agentes: cada uno hace una parte de tus anuncios. Ponles nombre y elige su personaje (lo puedes cambiar cuando quieras).' : 'El nombre y el personaje de cada agente.'} icono={Sparkles} tamano="grande">
+    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Cada agente hace una parte de tus anuncios. Ponles nombre y elige su personaje; puedes cambiarlo cuando quieras.' : 'El nombre y el personaje de cada agente.'} icono={Sparkles} tamano="grande">
       <div className="of-nombres">
         <CampoTexto etiqueta="Nombre de tu oficina" opcional placeholder="Ej.: Estudio Kads" maxLength={50} value={nombreOficina} onChange={(e) => setNombreOficina(e.target.value)} />
         <ul className="of-nombres__lista">
