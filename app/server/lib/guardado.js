@@ -6,6 +6,8 @@
 //            Un archivo de más de 45 MB nunca se sube (GitHub los rechaza): se anota en .git/info/exclude.
 //   Drive    los videos y audios (temp/<anuncio>/video, audio, musica y los MP4 de output/) se COPIAN a
 //            la carpeta elegida en Ajustes. Solo se libera espacio después de verificar y registrar la copia.
+//            También se copian (sin liberar nunca) los videos de los clips de la Biblioteca (<carpeta>/biblioteca/clips/)
+//            y de las Carpetas (<carpeta>/carpetas/<id>/videos/), que no van a ningún GitHub.
 //
 // Solo corre si la carpeta de la app es un repositorio de git (la clonaste de GitHub). Si no lo es, o el push falla
 // (sin internet, sin sesión de GitHub), lo dice en estado() y lo vuelve a intentar en la vuelta siguiente.
@@ -15,6 +17,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { RAIZ, TEMP, OUTPUT, PUERTO_DE_PRUEBA } from './rutas.js';
 import { configuracionAlmacenamiento } from './almacenamiento.js';
 import { crearArchivador } from './archivo-nube.js';
+import { videosDeClips } from './biblioteca.js';
+import { videosDeCarpetas } from './carpetas.js';
 export { carpetasDrive } from './almacenamiento.js';
 
 const CADA_MS = 2 * 60 * 1000;
@@ -173,7 +177,9 @@ async function moverADrive() {
     if (!fs.existsSync(raiz)) throw new Error('La carpeta de Google Drive no está disponible. Tus archivos se conservan aquí.');
     fs.mkdirSync(base);
   }
-  const r = await archivador.respaldar({ destino: base, liberarEspacio: almacenamiento.liberarEspacio, alLiberar: hacerPortada });
+  // Los videos de los clips de la Biblioteca y de las Carpetas no van a GitHub: aquí se copian (nunca se liberan).
+  const extras = [...videosDeClips(), ...videosDeCarpetas()];
+  const r = await archivador.respaldar({ destino: base, liberarEspacio: almacenamiento.liberarEspacio, alLiberar: hacerPortada, extras });
   const mb = Math.round(r.bytes / 1048576);
   const mensaje = r.fallos.length
     ? `No pude copiar ${r.fallos.length} archivo(s). Se conservan los originales que no se pudieron guardar; revisa la carpeta y vuelve a intentarlo.`
