@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kads Studio · isotipo">
+<title>Kads Studio · isotipo</title>
+<rect width="64" height="64" rx="14" fill="#121831"/>
+<path d="M9 20 V9 H20 M55 20 V9 H44 M9 44 V55 H20 M55 44 V55 H44" fill="none" stroke="#4D6BFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.90 42.75L21.03 42.75L21.03 23.25L26.39 23.25L26.39 35.52L36.01 23.25L41.70 23.25L35.07 31.44L41.97 42.75L35.85 42.75L31.64 35.65" fill="#FFFFFF"/>
+<circle cx="47.5" cy="17" r="4" fill="#FF7A1A"/>
+</svg>

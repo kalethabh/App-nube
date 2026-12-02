@@ -1,0 +1,62 @@
+/* Kads Studio · Dirección C «Señal» · tokens (fase 1, propuesta)
+   Tipografías: Unbounded (@fontsource-variable/unbounded) y Onest (@fontsource-variable/onest), SIL OFL 1.1. */
+:root {
+  --fuente-titulo: 'Unbounded', Georgia, serif;
+  --fuente-texto: 'Onest', system-ui, sans-serif;
+  --radio-s: 6px;
+  --radio-m: 10px;
+  --radio-l: 14px;
+  --radio-boton: 8px;
+  --peso-titulo: 600;
+  --tracking-titulo: -0.01em;
+  --caso-titulo: none;
+  --titulo-estilo: normal;
+  --dur-rapida: 140ms;
+  --dur-media: 240ms;
+  --dur-lenta: 380ms;
+  --curva-salida: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --curva-entrada: cubic-bezier(0.7, 0, 0.9, 0.2);
+  --borde-ancho: 1px;
+}
+[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #080B18;
+  --superficie: #0F1428;
+  --superficie-2: #161D38;
+  --borde: #232B4D;
+  --borde-fuerte: #33406E;
+  --texto: #EEF1FF;
+  --texto-2: #9AA3C7;
+  --acento: #7C93FF;
+  --acento-fondo: #3F5CF5;
+  --sobre-acento: #FFFFFF;
+  --acento-suave: rgba(77, 107, 255, 0.14);
+  --acento-2: #FF7A1A;
+  --ok: #3DDC97;
+  --aviso: #FFB020;
+  --error: #FF4D6D;
+  --sombra: 0 0 0 1px rgba(124,147,255,0.04), 0 16px 40px rgba(0,0,0,0.5);
+  --logo-acento: #FF7A1A;
+  --marca-tinta: #EEF1FF;
+}
+[data-tema='claro'] {
+  color-scheme: light;
+  --fondo: #F3F5FB;
+  --superficie: #FFFFFF;
+  --superficie-2: #E9EDF8;
+  --borde: #D6DCEE;
+  --borde-fuerte: #B9C2E0;
+  --texto: #0B1030;
+  --texto-2: #4F5876;
+  --acento: #2E4BF0;
+  --acento-fondo: #2E4BF0;
+  --sobre-acento: #FFFFFF;
+  --acento-suave: rgba(46, 75, 240, 0.09);
+  --acento-2: #A84305;
+  --ok: #0A7350;
+  --aviso: #875500;
+  --error: #C8183C;
+  --sombra: 0 1px 2px rgba(11,16,48,0.06), 0 12px 30px rgba(11,16,48,0.08);
+  --logo-acento: #A84305;
+  --marca-tinta: #0B1030;
+}
