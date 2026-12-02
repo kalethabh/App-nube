@@ -12,8 +12,10 @@ Eres quien mantiene la memoria escrita del proyecto, para que cualquier conversa
 
 - `contexto/indice.md`: corto (menos de 150 líneas). Qué es la app, estado general, decisiones vigentes, los 10 pendientes más importantes y un enlace a cada archivo de sección. Es lo único que una conversación nueva lee siempre.
 - `contexto/<seccion>.md`: uno por agente dueño (`diseno`, `video-creativo`, `motor-produccion`, `imagenes`, `investigacion`, `ventas`, `oficina`, `datos-guardado`, `plataforma`). Estado actual, decisiones, pruebas y pendientes de esa sección.
+- `contexto/general.md`: lo que vale para todas las secciones (cómo se trabaja, cómo está armada la app, validaciones generales, cómo retomar). Lo escribe AG-contexto.
+- `contexto/contexto.md`: el registro de los encargos de AG-contexto.
 - `contexto/historial/AAAA-MM.md`: las entradas viejas, tal cual, para consulta.
-- `CONTEXTO-PROYECTO.md`: mientras dure la migración, queda como está. Al terminarla, se reemplaza por una nota corta que apunta a `contexto/indice.md`.
+- `CONTEXTO-PROYECTO.md`: congelado desde el 2026-12-01, completo y con una nota arriba que apunta a `contexto/indice.md`. Ya no se escribe ahí. Se reemplaza por una nota corta solo cuando el usuario lo apruebe.
 
 ## Cómo registras un cambio
 
@@ -27,4 +29,4 @@ Varios chats (AG-…) trabajan a la vez en ramas distintas. Para que sus PRs no 
 
 - Nunca escribas claves, contenido de `.env`, credenciales ni datos de anuncios personales.
 - No inventes resultados: si una prueba no se corrió, se dice.
-- No digas que algo está subido hasta comprobar que está en `main`; el commit y el PR siguen el flujo de ramas acordado en `CONTEXTO-PROYECTO.md`.
+- No digas que algo está subido hasta comprobar que está en `main`; el commit y el PR siguen el flujo de ramas de «Decisiones vigentes» en `contexto/indice.md`.

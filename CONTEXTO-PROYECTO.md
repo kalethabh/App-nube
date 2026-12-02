@@ -1,3 +1,7 @@
+> **Este archivo quedó congelado el 2026-12-01.** El contexto vivo está en [`contexto/indice.md`](contexto/indice.md)
+> y en un archivo por sección (`contexto/<seccion>.md`). Todo lo de abajo se copió allí sin cambios. No lo leas
+> entero ni le escribas: registra cada cambio en `contexto/<seccion>.md`.
+
 # Contexto del proyecto App-nube (para continuar en otra conversación)
 
 Última actualización: 2026-12-01 (equipo de agentes de desarrollo y chats AG; 2026-12-01f: primero la landing completa y luego la conversación de WhatsApp con todas sus fotos y videos; 2026-12-01e: plantilla de landing con todos sus archivos y datos en JavaScript; 2026-12-01c: el carrusel de la landing pasa al Embudo sin generar ni pagar; 2026-12-01b: landings con plantilla propia que se copia tal cual y aprende sus textos; 2026-12-01a: conversación de venta por WhatsApp en el Embudo y departamento de WhatsApp activo en la Oficina; antes 2026-11-30b: cuentas locales sin Supabase)
