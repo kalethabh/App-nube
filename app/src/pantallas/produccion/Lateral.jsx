@@ -113,6 +113,109 @@ export function RechazoImagen({ slug, alSeguir }) {
   );
 }
 
+/** «12 créditos más» / «5 créditos menos» / «el mismo precio», con su equivalente en dólares. */
+function diferenciaTexto(p) {
+  if (p.diferencia === null || p.diferencia === undefined) return null;
+  if (Math.abs(p.diferencia) < 0.005) return 'el mismo precio';
+  const usd = Math.abs(p.diferenciaUsd ?? 0);
+  return `${Math.abs(p.diferencia)} créditos ${p.diferencia > 0 ? 'más' : 'menos'} (US$${usd.toFixed(2)})`;
+}
+
+/**
+ * Un clip cuyo modelo de video falló varias veces (lib/modelos-parecidos.js): dos modelos parecidos con lo que cuesta
+ * ese clip con cada uno y la diferencia con el que falló. Elegir pide un sí con el precio a la vista y solo cambia el
+ * modelo de ESE clip; el clip se pide (y se cobra) al seguir, con «Sí, usar … y continuar». Si no eliges nada, todo
+ * sigue igual: «Continuar» lo intenta otra vez con el mismo modelo. alSeguir: el «Continuar» de la tarjeta.
+ */
+export function ModelosParecidos({ slug, alSeguir }) {
+  const url = `/api/anuncios/${encodeURIComponent(slug)}/modelos-parecidos`;
+  const { datos } = useDatos(`modelos-parecidos:${slug}`, () => pedirNuevo(url), { cadaMs: 15000 });
+  const [eleccion, setEleccion] = useState(null); // { archivo, modelo }
+  const [ocupado, setOcupado] = useState(false);
+  const [nota, setNota] = useState(null); // { tono, texto }
+  const ofertas = datos?.ofertas || [];
+  if (!ofertas.length) return null;
+  const elegir = async (o, p) => {
+    setOcupado(true);
+    setNota(null);
+    try {
+      await pedirNuevo(url, { metodo: 'POST', cuerpo: { archivo: o.archivo, modelo: p.modelo, creditos: p.creditos } });
+      setEleccion(null);
+      await alSeguir?.();
+    } catch (e) {
+      setNota({ tono: 'error', texto: e.message });
+    }
+    setOcupado(false);
+  };
+  return (
+    <div className="prod-rechazo prod-parecidos">
+      {ofertas.map((o) => {
+        const abierta = eleccion?.archivo === o.archivo ? o.parecidos.find((p) => p.modelo === eleccion.modelo) : null;
+        const difAbierta = abierta ? diferenciaTexto(abierta) : null;
+        return (
+          <div key={o.archivo} className="prod-parecidos__clip">
+            <strong className="prod-causa__titulo">
+              {o.que.charAt(0).toUpperCase() + o.que.slice(1)}: falló {o.veces} veces
+            </strong>
+            <p className="prod-rechazo__linea">
+              Fallaron: {o.probados.map((x) => `${x.nombre} (${x.veces} ${x.veces === 1 ? 'vez' : 'veces'})`).join(', ')}. «Continuar» lo vuelve a pedir con {o.fallo.nombre}
+              {o.fallo.creditos !== null ? `, que cuesta ${o.fallo.creditos} créditos` : ''}; o prueba uno parecido. No se cambia nada sin tu sí.
+            </p>
+            <ul className="prod-parecidos__lista">
+              {o.parecidos.map((p) => {
+                const dif = diferenciaTexto(p);
+                return (
+                  <li key={p.modelo} className="prod-parecidos__opcion">
+                    <span className="prod-parecidos__nombre">
+                      <strong>{p.nombre}</strong> · {p.creditos} créditos (US${p.usd.toFixed(2)}){dif ? ` · ${dif}` : ''}
+                      {o.clase === 'toma' && !p.dialogo ? ' · sin voz propia' : ''}
+                    </span>
+                    <Boton
+                      variante="secundario"
+                      tamano="chico"
+                      onClick={() => {
+                        setNota(null);
+                        setEleccion({ archivo: o.archivo, modelo: p.modelo });
+                      }}
+                      disabled={ocupado}
+                    >
+                      Usar este
+                    </Boton>
+                  </li>
+                );
+              })}
+            </ul>
+            {abierta ? (
+              <div className="prod-parecidos__confirmar" role="group" aria-label="Confirmar el cambio de modelo">
+                <p>
+                  ¿Cambias {o.que} a <strong>{abierta.nombre}</strong>? Al seguir se pide de nuevo ese clip y se cobra a tu cuenta de kie.ai: unos{' '}
+                  <strong>
+                    {abierta.creditos} créditos (US${abierta.usd.toFixed(2)})
+                  </strong>
+                  {difAbierta ? `, ${difAbierta} que con ${o.fallo.nombre}` : ''}. Puede verse un poco distinto al resto de los clips; lo demás del anuncio no cambia.
+                </p>
+                <div className="prod-rechazo__acciones">
+                  <Boton variante="fantasma" tamano="chico" onClick={() => setEleccion(null)} disabled={ocupado}>
+                    Cancelar
+                  </Boton>
+                  <Boton variante="primario" tamano="chico" icono={RotateCcw} onClick={() => elegir(o, abierta)} cargando={ocupado}>
+                    Sí, usar {abierta.nombre} y continuar
+                  </Boton>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+      {nota ? (
+        <p className={`prod-rechazo__nota prod-rechazo__nota--${nota.tono}`} role="alert">
+          {nota.texto}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 const ICONOS_NECESITA = { revision: ListChecks, cancion: EighthNotes, imagen: ImageIcon, error: TriangleAlert, saldo: Wallet, pausa: CirclePause, conexion: WifiOff, reintento: RefreshCw, aviso: ScanEye };
 
 /**
@@ -140,6 +243,7 @@ export function TeNecesita({ tarjetas }) {
               <p className="prod-necesita__texto">{t.texto}</p>
               {t.causa ? <Causa causa={t.causa} /> : null}
               {t.rechazoImagen ? <RechazoImagen slug={t.rechazoImagen} alSeguir={t.alHacer} /> : null}
+              {t.modelosParecidos ? <ModelosParecidos slug={t.modelosParecidos} alSeguir={t.alHacer} /> : null}
             </div>
             <div className="prod-necesita__acciones">
               {t.nota ? <span className="t-mini">{t.nota}</span> : null}

@@ -44,6 +44,7 @@ import {
   MODELOS_POR_PIEZA,
   modeloDePieza,
   modeloParaClip,
+  conModeloPedido,
   modeloPedido,
   nombreModelo,
   normalizarEleccion,
@@ -86,7 +87,13 @@ function bloque(titulo, fn) {
 seccion('1. Sin modelos.json, todo como antes');
 
 /** La cascada que usaba el motor antes de la eleccion (generar-videos.js en HEAD 0685d86). */
+// La de siempre, con el modelo propio de la toma o el B-roll primero si el
+// manifiesto lo pide ("modelo_video", estilo Agregar; ver la seccion 8 bis).
 function cascadaDeHoy(m, t) {
+  return conModeloPedido(cascadaDeSiempre(m, t), modeloPedido(m, t));
+}
+
+function cascadaDeSiempre(m, t) {
   if (m.continuidad != null) return [OMNI, KLING];
   const hablado = ['podcast', 'entrevista'].includes(m.estilo);
   if (t.tipo === 'R' || t.clase === 'gancho') return [OMNI]; // generarBloqueR con MODELO_VIDEO_UGC
@@ -629,7 +636,7 @@ bloque('modelo_video por toma y por B-roll', () => {
     broll: [{ n: 1, duracion: 3, modelo_video: 'grok15' }, { n: 2, duracion: 3, modelo_video: 'kling-3.0/video' }, { n: 3, duracion: 3 }],
   };
   const e = ELECCION_POR_DEFECTO;
-  caso('la lista sale del catalogo (porPieza)', () => assert.deepEqual(Object.keys(MODELOS_POR_PIEZA).sort(), ['grok', 'grok15', 'kling', 'omni', 'pixverse']));
+  caso('la lista sale del catalogo (porPieza)', () => assert.deepEqual(Object.keys(MODELOS_POR_PIEZA).sort(), ['grok', 'grok15', 'kling', 'omni', 'omni11', 'pixverse']));
   caso('modeloDePieza: clave, id de kie y desconocido', () => {
     assert.equal(modeloDePieza('grok15'), GROK15);
     assert.equal(modeloDePieza(KLING), KLING);

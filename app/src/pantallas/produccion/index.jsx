@@ -589,6 +589,8 @@ export default function Produccion({ params, consulta }) {
       causa: v.alto.paso?.error?.causa || null,
       // una imagen rechazada por su contenido: en la misma tarjeta se cambia su descripción (rutas/rechazo-imagen.js)
       rechazoImagen: tipo === 'error' && v.alto.paso?.id === 'imagenes' && v.alto.paso?.error?.motivo === 'contenido' ? slug : null,
+      // un clip cuyo modelo falló varias veces: dos modelos parecidos con su precio, para elegir con tu sí (lib/modelos-parecidos.js)
+      modelosParecidos: tipo === 'error' ? slug : null,
     });
   }
   if (esperaCancion) {
