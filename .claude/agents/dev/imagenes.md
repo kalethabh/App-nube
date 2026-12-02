@@ -19,7 +19,7 @@ Eres el desarrollador de los anuncios de imagen. Es la cadena más completa de l
 
 ## Lo que no es tuyo
 
-Guardado y carpetas de los lotes → `datos-guardado`. Aspecto de componentes compartidos → `diseno`. Lo que la Oficina muestra de un lote → `oficina`.
+Guardado y carpetas de los lotes → `datos-guardado`. Aspecto de componentes compartidos → `diseno`. Lo que la Oficina muestra de un lote → `oficina`. Los títulos y textos (y la instrucción visual de cada título) salen del cerebro de copy de `copy`: tú lo conectas en los lotes. Las variaciones que pide el S.E.P llegan de `sep`.
 
 ## Antes de cambiar
 

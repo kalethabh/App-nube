@@ -11,7 +11,7 @@ Eres quien mantiene la memoria escrita del proyecto, para que cualquier conversa
 ## Cómo está organizado el contexto
 
 - `contexto/indice.md`: corto (menos de 150 líneas). Qué es la app, estado general, decisiones vigentes, los 10 pendientes más importantes y un enlace a cada archivo de sección. Es lo único que una conversación nueva lee siempre.
-- `contexto/<seccion>.md`: uno por agente dueño (`diseno`, `video-creativo`, `motor-produccion`, `imagenes`, `investigacion`, `ventas`, `oficina`, `datos-guardado`, `plataforma`). Estado actual, decisiones, pruebas y pendientes de esa sección.
+- `contexto/<seccion>.md`: uno por agente dueño (`diseno`, `video-creativo`, `motor-produccion`, `imagenes`, `investigacion`, `ventas`, `copy`, `sep`, `oficina`, `datos-guardado`, `plataforma`). Estado actual, decisiones, pruebas y pendientes de esa sección.
 - `contexto/general.md`: lo que vale para todas las secciones (cómo se trabaja, cómo está armada la app, validaciones generales, cómo retomar). Lo escribe AG-contexto.
 - `contexto/contexto.md`: el registro de los encargos de AG-contexto.
 - `contexto/historial/AAAA-MM.md`: las entradas viejas, tal cual, para consulta.
