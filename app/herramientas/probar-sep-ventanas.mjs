@@ -1,0 +1,110 @@
+// Prueba de la PROPUESTA de ventanas del S.E.P (lib/sep-ventanas.js, todavía NO conectada a la app).
+//   node app/herramientas/probar-sep-ventanas.mjs           -> las pruebas
+//   node app/herramientas/probar-sep-ventanas.mjs --tabla   -> además imprime la tabla de antes y después
+// 5 anuncios simulados de 30 días (no se llama a Meta ni se cobra nada). «Antes» = `decidir()` de hoy con el rango
+// que trae la pantalla por defecto (30 días). «Después» = las ventanas de 3, 5 y 14 días y la revisión
+// anuncio → conjunto → campaña.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+process.env.ANUNCIOS_MODO_PRUEBA = '1';
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sep = await import(path.join(APP, 'server', 'lib', 'sep.js'));
+const prop = await import(path.join(APP, 'server', 'lib', 'sep-ventanas.js'));
+const { decidir, metricas } = sep._paraPruebas;
+
+let fallas = 0;
+let pasan = 0;
+const check = (que, ok, detalle) => {
+  if (ok) pasan++;
+  else fallas++;
+  console.log(`${ok ? '  ok ' : '  MAL'}  ${que}${ok || detalle === undefined ? '' : `\n        ${JSON.stringify(detalle).slice(0, 700)}`}`);
+};
+
+// ---------------------------------------------------------------- 5 anuncios simulados (30 días, cada compra vale 40)
+const N = 30;
+const fechas = Array.from({ length: N }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
+const serieDe = (gastoDia, comprasPorDia) => fechas.map((fecha, i) => {
+  const compras = comprasPorDia(i + 1);
+  const impresiones = gastoDia * 85;
+  return { fecha, gasto: gastoDia, compras, ingresos: compras * 40, impresiones, clics: Math.round(impresiones * 0.015) };
+});
+const C1 = { campana: 'Aguaje · Prospección', campanaId: '111' };
+const C2 = { campana: 'Aguaje · Pruebas', campanaId: '222' };
+export const SIMULADOS = [
+  // 1. Ganó casi todo el mes y en la última semana se cayó.
+  { id: '1', nombre: 'Ganador que se cae', ...C1, conjunto: 'Conjunto A', frecuencia: 1.8, serie: serieDe(20, (d) => (d <= 25 ? 2 : [1, 1, 0, 1, 0][d - 26])) },
+  // 2. Bueno y parejo; los últimos 3 días flojos, pero 5 días no lo confirman.
+  { id: '2', nombre: 'Mal día suelto', ...C1, conjunto: 'Conjunto A', frecuencia: 1.6, serie: serieDe(20, (d) => (d <= 25 ? (d % 2 ? 1 : 2) : [2, 2, 0, 0, 1][d - 26])) },
+  // 3. Vendió bien las dos primeras semanas y lleva 14 días sin una sola venta.
+  { id: '3', nombre: 'Dejó de vender', ...C1, conjunto: 'Conjunto B', frecuencia: 1.5, serie: serieDe(15, (d) => (d <= 16 ? 2 : 0)) },
+  // 4. Arrancó en cero y despegó hace 10 días.
+  { id: '4', nombre: 'Despegó tarde', ...C2, conjunto: 'Conjunto C', frecuencia: 1.3, serie: serieDe(20, (d) => (d <= 20 ? 0 : 2)) },
+  // 5. Nunca rindió: una venta cada 5 días.
+  { id: '5', nombre: 'Nunca rindió', ...C2, conjunto: 'Conjunto D', frecuencia: 1.2, serie: serieDe(10, (d) => (d % 5 === 0 && d < 30 ? 1 : 0)) },
+];
+
+const obj = sep.reglas({ roas: 2 });
+const antes = Object.fromEntries(SIMULADOS.map((a) => [a.id, decidir(metricas(a), obj)]));
+const rev = prop.revisarDeAbajoArriba(SIMULADOS, obj);
+const despues = Object.fromEntries(rev.anuncios.map((a) => [a.id, a.decision]));
+
+// ---------------------------------------------------------------- las ventanas
+const { v3, v5, v14 } = prop.ventanas(SIMULADOS[0].serie);
+check('Las ventanas suman los últimos 3, 5 y 14 días de la serie', v3.dias === 3 && v5.dias === 5 && v14.dias === 14 && v3.compras === 1 && v5.compras === 3 && v14.compras === 21, { v3, v5, v14 });
+check('…y calculan ROAS y CPA de cada ventana', v14.gasto === 280 && v14.roas === 3 && v14.cpa === 13.33 && v3.cpa === 60, v14);
+check('Con una serie corta, cada ventana usa los días que haya', prop.ventanas(SIMULADOS[0].serie.slice(-4)).v14.dias === 4);
+
+// ---------------------------------------------------------------- antes y después de cada anuncio
+const esperado = {
+  1: ['escalar', 'variar'],
+  2: ['escalar', 'sostener'],
+  3: ['sostener', 'pausar'],
+  4: ['sostener', 'escalar'],
+  5: ['pausar', 'pausar'],
+};
+for (const a of SIMULADOS) {
+  const [e0, e1] = esperado[a.id];
+  check(`«${a.nombre}»: antes ${e0}, después ${e1}`, antes[a.id].tipo === e0 && despues[a.id].tipo === e1, { antes: antes[a.id].tipo, despues: despues[a.id].tipo, razones: despues[a.id].razones });
+}
+check('Cada decisión nueva trae sus 3 ventanas en las razones', rev.anuncios.filter((a) => a.decision.tipo !== 'probando').every((a) => a.decision.razones.filter((r) => /^(3|5|14) días:/.test(r)).length === 3));
+check('Un día malo suelto no apaga nada (lo dice y pide mirarlo mañana)', despues[2].tipo === 'sostener' && despues[2].razones.some((r) => /mañana/.test(r)));
+const nuevo = prop.decidirVentanas({ nombre: 'Nuevo', frecuencia: 1, serie: serieDe(5, (d) => (d === 30 ? 1 : 0)).slice(-4) }, obj);
+check('Sin datos en 14 días sigue «probando»', nuevo.tipo === 'probando', nuevo);
+const conCpa = prop.decidirVentanas(SIMULADOS[3], sep.reglas({ roas: 2, cpa: 15 }));
+check('El CPA máximo también cuenta en cada ventana', conCpa.tipo === 'escalar' && prop.decidirVentanas(SIMULADOS[3], sep.reglas({ roas: 2, cpa: 5 })).tipo !== 'escalar', conCpa);
+
+// ---------------------------------------------------------------- de abajo hacia arriba
+const conj = Object.fromEntries(rev.conjuntos.map((c) => [c.conjunto, c]));
+check('Conjunto A sigue (tiene anuncios que funcionan)', conj['Conjunto A'].tipo === 'sigue');
+check('Conjunto B se apaga entero (su único anuncio está para pausar)', conj['Conjunto B'].tipo === 'pausar');
+check('Conjunto D se apaga entero', conj['Conjunto D'].tipo === 'pausar');
+const camp = Object.fromEntries(rev.campanas.map((c) => [c.campana, c]));
+check('Ninguna campaña se apaga: las dos tienen conjuntos que funcionan', camp[C1.campana].tipo === 'sigue' && camp[C2.campana].tipo === 'sigue', rev.campanas);
+const mezcla = prop.revisarDeAbajoArriba([{ ...SIMULADOS[2], conjunto: 'Mixto' }, { ...SIMULADOS[3], ...C1, conjunto: 'Mixto' }], obj);
+check('Conjunto con un anuncio malo y uno bueno: se apaga solo el malo', mezcla.conjuntos[0].tipo === 'apagar-anuncios' && mezcla.conjuntos[0].apagar.join() === 'Dejó de vender', mezcla.conjuntos);
+const todoMalo = prop.revisarDeAbajoArriba([SIMULADOS[2], { ...SIMULADOS[4], ...C1 }], obj);
+check('Campaña con todos sus conjuntos malos: ahí sí se apaga', todoMalo.campanas[0].tipo === 'pausar', todoMalo.campanas);
+check('El presupuesto que se libera va a lo que está para escalar', rev.presupuesto.liberadoPorDia === 25 && rev.presupuesto.va.join() === 'Despegó tarde', rev.presupuesto);
+
+// ---------------------------------------------------------------- la tabla
+if (process.argv.includes('--tabla')) {
+  const r = (n) => Math.round(n * 100) / 100;
+  const roas30 = (l) => r(l.reduce((t, a) => t + metricas(a).ingresos, 0) / l.reduce((t, a) => t + metricas(a).gasto, 0));
+  console.log('\n| # | Anuncio | Conjunto · Campaña | ROAS 30 d | ROAS 14 d | ROAS 5 d | ROAS 3 d | Antes (30 d) | Después (3/5/14) |');
+  console.log('|---|---|---|---|---|---|---|---|---|');
+  for (const a of rev.anuncios) {
+    const v = a.decision.ventanas;
+    console.log(`| ${a.id} | ${a.nombre} | ${a.conjunto} · ${a.campana} | ${metricas(a).roas} | ${v.v14.roas} | ${v.v5.roas} | ${v.v3.roas} | ${antes[a.id].tipo} | **${a.decision.tipo}** |`);
+  }
+  console.log('\n| Nivel | Antes | Después |\n|---|---|---|');
+  for (const c of rev.conjuntos) console.log(`| ${c.conjunto} | no se revisa | ${c.tipo}: ${c.razon} |`);
+  for (const c of rev.campanas) {
+    const l = SIMULADOS.filter((a) => a.campana === c.campana);
+    console.log(`| Campaña ${c.campana} | no se revisa (ROAS 30 d: ${roas30(l)}) | ${c.tipo}: ${c.razon} |`);
+  }
+  console.log(`\nPresupuesto: ${rev.presupuesto.nota}`);
+}
+
+console.log(`\n  ${pasan} bien, ${fallas} mal\n`);
+process.exit(fallas ? 1 : 0);
