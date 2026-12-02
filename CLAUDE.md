@@ -52,7 +52,9 @@ Solo para desarrollo en Claude Code; en MODO APP no aplica. Cuando el usuario pi
 | Generar, montar, exportar, Producción, Progreso, Entrega, Editor | `motor-produccion` |
 | Anuncios de imagen, Chat de imágenes, Inspiración | `imagenes` |
 | Investigación de mercado, TrendTrack, competencia | `investigacion` |
-| Landings, Embudo de WhatsApp, S.E.P, Shopify, Telegram | `ventas` |
+| Landings, Embudo de WhatsApp, Shopify, Telegram | `ventas` |
+| Títulos y textos que venden (anuncios de imagen, ganchos, landings, embudo) y la imagen que sale de cada título | `copy` |
+| S.E.P: testeo, escalado y optimización de campañas de Meta Ads | `sep` |
 | Oficina virtual y los agentes que trabajan dentro de la app | `oficina` |
 | Productos, Biblioteca, Carpetas, Aprendizajes, guardado y nube | `datos-guardado` |
 | Arranque, Ajustes, Saldo, cuentas, Actualizar, instaladores, despliegue, extensión | `plataforma` |

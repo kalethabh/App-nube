@@ -28,7 +28,9 @@ Tu trabajo es pensar antes de que alguien toque código. Planear bien cuesta poc
 | Producción, Progreso, Entrega, Editor, Anuncios, motor `produccion/`, `remotion/`, colas, kie.ai, ElevenLabs, Suno, Flow | `motor-produccion` |
 | Anuncios de imagen, Chat de imágenes, editor de imágenes, Inspiración | `imagenes` |
 | Investigación de mercado, TrendTrack, competencia, Meta biblioteca | `investigacion` |
-| Embudo de WhatsApp, Landings, S.E.P, Shopify, Telegram | `ventas` |
+| Embudo de WhatsApp, Landings, Shopify, Telegram | `ventas` |
+| Títulos y textos que venden en todas las secciones, y la instrucción visual de cada título | `copy` |
+| S.E.P: testeo, escalado y optimización de campañas de Meta Ads | `sep` |
 | Oficina virtual y sus personajes, coordinadora, votos, aprendizajes de la oficina | `oficina` |
 | Productos, Biblioteca, Carpetas, Aprendizajes, guardado, nube, GitHub, papelera | `datos-guardado` |
 | Ajustes, Saldo y costos, cuentas, permisos, acceso, claves, actualizar, versión, despliegue, extensión de Chrome, Codex, conector | `plataforma` |
