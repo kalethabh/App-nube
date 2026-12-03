@@ -86,18 +86,33 @@ const AGENTES = [
   ['a-reporte', 'Matías', 'reports', 'hombre', 'a clipboard'],
 ];
 const depDe = (id) => (id === 'coordinacion' ? 'coordinacion' : { i: 'imagen', r: 'investigacion', l: 'landing', w: 'whatsapp', a: 'analisis' }[id.split('-')[0]] || (id === 'investigacion' ? 'investigacion' : 'video'));
+// Kaleth (2026-12-03): que nadie se parezca a nadie. Estas hojas se rehacen (como «-v2») con rasgos que se distinguen de
+// lejos: edad, barba, gafas, peinado, canas, contextura y tono de piel. Las de los pisos usan la v2 cuando la hay.
+const RASGOS = {
+  calidad: 'about 52 years old, receding grey hair, a full grey beard, reading glasses, a stocky build, fair skin',
+  'i-prompts': 'about 23 years old, black curly hair in a high top fade, clean shaven, round thin-framed glasses, a slim build, dark brown skin',
+  'w-flujos': 'about 45 years old, a shaved head, a thick black mustache and no beard, a heavy broad build, olive skin',
+  'w-automatizacion': 'about 24 years old, long wavy brown hair tied in a low bun, clean shaven, very tall and lanky, light skin with freckles',
+  'w-optimizacion': 'about 50 years old, salt-and-pepper hair with a neat side part, a short white goatee, thin wire glasses, a medium build, tan skin',
+  guion: 'about 27 years old, messy medium-length light-brown hair, thick black-framed glasses, a patchy short beard, a slim build, light-medium skin',
+  edicion: 'about 22 years old, a short copper-red pixie cut, freckles, small silver earrings, a slim build, fair skin',
+  'i-estrategia': 'about 48 years old, a sleek silver bob haircut, red-framed glasses, a medium build, medium-brown skin',
+  'w-pruebas': 'about 25 years old, very voluminous natural curly hair, a petite build, deep dark skin',
+  'l-pruebas': 'about 42 years old, long straight jet-black hair with blunt bangs, tall, Latin American of East Asian descent, light skin',
+};
+const hojaId = (id) => `personaje-${id}${RASGOS[id] ? '-v2' : ''}`;
 const hoja = ([id, nombre, rol, genero, herr]) => {
   const d = DEP[depDe(id)];
   return {
-    id: `personaje-${id}`, tipo: 'imagen', aspecto: '16:9', refs: ['personaje-andres'],
-    titulo: `Hoja de ${nombre} (${d.nombre})`,
-    prompt: `Character design sheet of ONE original adult ${genero === 'mujer' ? 'woman' : 'man'}, Latin American, ${rol} in a modern creative office, with a face, age and hairstyle of their own (not the person in the reference). Wears ${d.ropa} in ${d.tono} with a small lime (#9df626) patch on the chest, and holds ${herr}. Three poses side by side on a plain light-grey studio background: front view standing, side profile, and three-quarter view working at a standing desk. Same face, same clothes, same proportions in all three. Same rendering style, lighting, background and framing as the reference sheet. Realistic human proportions (not a toy, not chibi, not cartoon), ${ESTILO}`,
+    id: hojaId(id), tipo: 'imagen', aspecto: '16:9', refs: ['personaje-andres'],
+    titulo: `Hoja de ${nombre} (${d.nombre})${RASGOS[id] ? ' · rehecha para que no se parezca a nadie' : ''}`,
+    prompt: `Character design sheet of ONE original adult ${genero === 'mujer' ? 'woman' : 'man'}, Latin American, ${rol} in a modern creative office, ${RASGOS[id] ? `${RASGOS[id]}; clearly different from the person in the reference image (different age, face, hair and body)` : 'with a face, age and hairstyle of their own (not the person in the reference)'}. Wears ${d.ropa} in ${d.tono} with a small lime (#9df626) patch on the chest, and holds ${herr}. Three poses side by side on a plain light-grey studio background (the same plain background behind all three poses, no walls or props behind): front view standing, side profile, and three-quarter view working at a standing desk. Same face, same clothes, same proportions in all three. Same rendering style, lighting, background and framing as the reference sheet. Realistic human proportions (not a toy, not chibi, not cartoon), ${ESTILO}`,
   };
 };
 const pisoResto = (dep, sufijo = '') => {
   const d = DEP[dep];
   const suyos = AGENTES.filter((a) => depDe(a[0]) === dep);
-  const refs = ['piso-video', ...(dep === 'video' ? ['personaje-andres'] : []), ...suyos.map((a) => `personaje-${a[0]}`)];
+  const refs = ['piso-video', ...(dep === 'video' ? ['personaje-andres'] : []), ...suyos.map((a) => hojaId(a[0]))];
   const n = suyos.length + (dep === 'video' ? 1 : 0);
   return {
     id: `piso-${dep}${sufijo}`, tipo: 'imagen', aspecto: '16:9', refs,
@@ -115,7 +130,8 @@ const bucle = (p) => ({ id: `${p.id}-bucle`, tipo: 'video', desde: p.id, titulo:
 export const RESTO = [...AGENTES.map(hoja), ...PISOS_RESTO, ...PISOS_RESTO.map(bucle)];
 const RESTO_MODO = process.argv.includes('--resto');
 // --solo-hojas: primero solo las hojas de personaje (Kaleth las revisa antes de pagar pisos y bucles)
-const PIEZAS = RESTO_MODO ? RESTO.filter((p) => !process.argv.includes('--solo-hojas') || p.id.startsWith('personaje-')) : MUESTRA;
+// --solo-rehechas: solo las hojas que se rehacen (las «-v2»)
+const PIEZAS = RESTO_MODO ? RESTO.filter((p) => (!process.argv.includes('--solo-hojas') || p.id.startsWith('personaje-')) && (!process.argv.includes('--solo-rehechas') || p.id.endsWith('-v2') && p.id.startsWith('personaje-'))) : MUESTRA;
 
 function costo(p) {
   if (p.tipo === 'imagen') return PRECIOS.imagen[IMG][RES];
