@@ -3,9 +3,9 @@
 // esté revisando. Las insignias dicen lo que no es "lista": con aviso, sin revisar, sin imagen… Desde 2026-11-09 la
 // revisión no rehace nada sola: lo que notó queda debajo («La revisión notó: …») con «Corregir esto» y Regenerar.
 import { memo, useContext, useState } from 'react';
-import { Clock, Copy, CopyPlus, Download, ImageOff, LoaderCircle, PencilRuler, PenLine, RefreshCw, ScanEye, WandSparkles } from 'lucide-react';
+import { Clock, Copy, CopyPlus, Download, ImageOff, LoaderCircle, PencilRuler, PenLine, RefreshCw, ScanEye, TrendingUp, WandSparkles } from 'lucide-react';
 import { Boton, BotonFunciona, Insignia, Tooltip, GuardarEnCarpeta } from '../../componentes/index.js';
-import { LoteFunciona } from '../../datos/funcionan.js';
+import { LoteFunciona, claveImagen, useFuncionan } from '../../datos/funcionan.js';
 import { ESTADOS_PIEZA, PIEZA_EN_MARCHA, PIEZA_FINAL, partesDePieza } from '../../datos/imagenes.js';
 import { ir, rutas } from '../../datos/rutas.js';
 
@@ -116,7 +116,23 @@ export const TarjetaPieza = memo(function TarjetaPieza({ p, formato: delNombre, 
   );
 });
 
-export const Variacion = memo(function Variacion({ x, ia = 'tu IA', conVertical, onAbrir, onRegenerar, onCopiar, onEscribir, escribiendo, onEditarTextos, onPulir, onMasComoEsta = null }) {
+/**
+ * (2026-12-03) «Escalar este ganador»: aparece en la imagen que marcaste con «Me funciona» (el trofeo), ya terminada.
+ * Un componente aparte para que solo él lea la lista de «Me funciona».
+ */
+function BotonEscalar({ x, p, onEscalar }) {
+  const lote = useContext(LoteFunciona);
+  const { datos } = useFuncionan();
+  if (!lote || !p?.url || !PIEZA_FINAL.has(p.estado) || p.estado === 'sin-imagen') return null;
+  if (!datos?.claves?.includes(claveImagen(lote, p.pieza))) return null;
+  return (
+    <Boton variante="secundario" tamano="chico" icono={TrendingUp} className="lote-var__escalar" onClick={() => onEscalar({ v: x.v, url: p.miniatura || p.url })}>
+      Escalar este ganador
+    </Boton>
+  );
+}
+
+export const Variacion = memo(function Variacion({ x, ia = 'tu IA', conVertical, onAbrir, onRegenerar, onCopiar, onEscribir, escribiendo, onEditarTextos, onPulir, onMasComoEsta = null, onEscalar = null }) {
   const cuadrado = x.piezas?.['1:1'];
   const vertical = x.piezas?.['9:16'] || null;
   // (2026-11-26i) el retrato 4:5, si se creó para este anuncio
@@ -152,13 +168,14 @@ export const Variacion = memo(function Variacion({ x, ia = 'tu IA', conVertical,
           </span>
         ) : null}
         {/* (2026-11-26i) de qué imagen es variante y «Más como esta» */}
-        {x.varianteDe ? <span className="lote-var__variante t-mini">Variante de {x.varianteDe}</span> : null}
+        {x.varianteDe ? <span className="lote-var__variante t-mini">{x.escalado ? `Escalado de ${x.varianteDe}` : `Variante de ${x.varianteDe}`}</span> : null}
         {x.comoGanadora ? <span className="lote-var__variante t-mini">Como una que te funciona</span> : null}
         {onMasComoEsta && cuadrado?.url && PIEZA_FINAL.has(cuadrado.estado) && cuadrado.estado !== 'sin-imagen' ? (
           <Boton variante="fantasma" tamano="chico" icono={CopyPlus} className="lote-var__mas" onClick={() => onMasComoEsta(x.v)}>
             Más como esta
           </Boton>
         ) : null}
+        {onEscalar ? <BotonEscalar x={x} p={cuadrado} onEscalar={onEscalar} /> : null}
       </header>
       {x.titular ? <p className="lote-var__titular t-dos-lineas">{x.titular}</p> : null}
       {/* (2026-11-26a) «Qué tan distintas»: el formato (con su id), por qué debería vender y la nota de la revisión */}
