@@ -7,6 +7,31 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 (tarde) · Oficina en torre CON ARTE: todos los pisos con arte (rama `ag/oficina/torre`)
+
+Kaleth aprobó la muestra y pidió: hojas que no se parezcan, cada piso hecho con las hojas de SU gente, el resto de pisos
+y bucles, y verlo todo junto. Gastos aprobados por él y corridos en su Mac: 34 hojas (US$2,04) y luego 10 hojas `-v2` +
+8 pisos + 8 bucles (US$3,24 máx.). Total del arte: unos US$5,8.
+
+- **Arte nuevo en `arte/muestra/`:** `personaje-<id>.jpg` (34) y `personaje-<id>-v2.jpg` (10 rehechas con edad, barba,
+  gafas, peinado, contextura y piel explícitas: `RASGOS` en `arte-torre.mjs`), `piso-<id>.jpg` + `piso-<id>-bucle.mp4`
+  para coordinacion, analisis, whatsapp, landing, investigacion, imagen, lobby y `video-v2` (reemplaza a `piso-video`).
+  Cada piso se generó con piso-video + las hojas de sus agentes como referencia (`pisoResto`); el lobby con piso-video y
+  torre-noche. En el repo van en JPG q92 (los PNG pesan 7 MB).
+- **Capa viva:** `geometria.js` da arte a los 8 pisos con UNA geometría común (todos salieron con la misma cámara: misma
+  pantalla de la pared y seis puestos en el mismo orden); `HOJAS` usa la `-v2` si existe. `main.js`: el lobby oculta la
+  pantalla y dice cuántos encargos van en camino. `armar-torre-arte.mjs` toma todo `piso-*` y `personaje-*` de muestra.
+  `mascara.py` saca el umbral de la luz real del borde (el fondo de Investigación tenía viñeta y quedaba un borde blanco).
+- **Para mostrar:** `grabar-torre-arte.cjs --solo-pisos` → `arte/pisos-todos.jpg` (los 8 pisos en la página, oscuro);
+  `python3 diseno/herramientas/todo-junto-torre.py` → `arte/todo-junto.jpg` (torre noche y día, 8 pisos, 35 hojas con *
+  en las rehechas). `recorrido.mp4` regrabado.
+- **Límites honestos del arte:** los monitores siguen de espaldas a la cámara (copiaron la distribución de la
+  referencia), así que lo de cada puesto va en etiqueta; en Análisis, Landing e Imagen se colaron objetos de Video
+  (claqueta, cámara con trípode, luces); Landing y Análisis tienen casi la misma distribución; la etiqueta de cada
+  puesto va en el orden de la referencia y no se comprobó cara por cara. Arreglarlo cuesta regenerar esos pisos
+  (`--solo-plan` y su sí).
+- **Siguiente:** visto bueno de Kaleth → paso 2, integrarlo en la Oficina de la app.
+
 ## 2026-12-03 · Oficina en torre CON ARTE: muestra generada + capa viva (rama `ag/oficina/torre`)
 
 Kaleth cambió el rumbo (el 3D con figuras en código se veía básico): arte detallado generado con kie.ai + una capa viva

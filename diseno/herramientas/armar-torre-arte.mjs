@@ -26,15 +26,25 @@ const REHACER = arg.includes('--rehacer-arte');
 fs.mkdirSync(path.join(SITIO, 'arte'), { recursive: true });
 const falta = (f) => REHACER || !fs.existsSync(path.join(SITIO, 'arte', f));
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
-for (const [n, ancho] of [['torre-noche', 2400], ['torre-dia', 2400], ['piso-video', 1920], ['personaje-andres', 1600]]) {
-  if (falta(`${n}.webp`)) ff('-i', path.join(MUESTRA, `${n}.png`), '-vf', `scale=${ancho}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', path.join(SITIO, 'arte', `${n}.webp`));
+// el original de cada pieza puede estar en .png (lo generado) o .jpg (lo que va al repo, más liviano)
+const fuenteDe = (n) => [`${n}.png`, `${n}.jpg`].map((f) => path.join(MUESTRA, f)).find((f) => fs.existsSync(f));
+const enMuestra = fs.readdirSync(MUESTRA);
+const nombres = (re) => [...new Set(enMuestra.filter((f) => re.test(f)).map((f) => f.replace(/\.(png|jpg)$/, '')))];
+const pisos = nombres(/^piso-[a-z0-9-]+\.(png|jpg)$/).filter((n) => n !== 'piso-video'); // el piso de Video de la muestra se reemplazó por piso-video-v2
+const hojas = nombres(/^personaje-[a-z0-9-]+\.(png|jpg)$/);
+for (const [n, ancho] of [['torre-noche', 2400], ['torre-dia', 2400], ...pisos.map((n) => [n, 1920]), ...hojas.map((n) => [n, 1400])]) {
+  if (falta(`${n}.webp`)) ff('-i', fuenteDe(n), '-vf', `scale=${ancho}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', path.join(SITIO, 'arte', `${n}.webp`));
 }
-const bucle = path.join(MUESTRA, 'piso-video-bucle.mp4');
-if (fs.existsSync(bucle)) {
-  if (falta('piso-video-bucle.webm')) ff('-i', bucle, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', path.join(SITIO, 'arte', 'piso-video-bucle.webm'));
-  if (falta('piso-video-bucle.mp4')) ff('-i', bucle, '-an', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(SITIO, 'arte', 'piso-video-bucle.mp4'));
+for (const n of pisos) {
+  const bucle = path.join(MUESTRA, `${n}-bucle.mp4`);
+  if (fs.existsSync(bucle)) {
+    if (falta(`${n}-bucle.webm`)) ff('-i', bucle, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', path.join(SITIO, 'arte', `${n}-bucle.webm`));
+    if (falta(`${n}-bucle.mp4`)) ff('-i', bucle, '-an', '-c:v', 'libx264', '-crf', '28', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(SITIO, 'arte', `${n}-bucle.mp4`));
+  }
+  if (falta(`${n}-mascara.png`)) execFileSync('python3', [path.join(AQUI, 'torre-arte/mascara.py'), fuenteDe(n), path.join(SITIO, 'arte', `${n}-mascara.png`)], { stdio: 'inherit' });
 }
-if (falta('piso-video-mascara.png')) execFileSync('python3', [path.join(AQUI, 'torre-arte/mascara.py'), path.join(MUESTRA, 'piso-video.png'), path.join(SITIO, 'arte', 'piso-video-mascara.png')], { stdio: 'inherit' });
+// lo del piso de Video de la muestra que ya no se usa
+for (const f of ['piso-video.webp', 'piso-video-bucle.webm', 'piso-video-bucle.mp4', 'piso-video-mascara.png']) fs.rmSync(path.join(SITIO, 'arte', f), { force: true });
 
 // 2. los datos (instantánea)
 let oficina, chat, imagenes = {};

@@ -115,8 +115,14 @@ function pintar() {
   const arte = PISOS_ARTE[id];
   const p = pisoDe(id);
   $('#sin-arte').hidden = !(vista.modo === 'piso' && !arte);
-  if (vista.modo === 'piso' && !arte) $('#sin-arte').innerHTML = `<b>${id === 'lobby' ? 'Lobby' : esc(p?.nombre)}</b> · el arte de este piso sale en la próxima tanda (en la muestra solo está Video)`;
-  if (!arte || !p) return;
+  if (vista.modo === 'piso' && !arte) $('#sin-arte').innerHTML = `<b>${id === 'lobby' ? 'Lobby' : esc(p?.nombre)}</b> · este piso todavía no tiene arte`;
+  if (arte && !p) { // el lobby: sin puestos; se mueve mientras haya encargos en camino
+    $('#pantalla').style.display = 'none'; $('#puestos').innerHTML = '';
+    $('#estado-piso').innerHTML = capsulas.length + cola.length ? `<span class="vivo"></span>${capsulas.length + cola.length} encargo(s) en camino` : '<span class="punto p-libre"></span>Quieto · sin encargos en camino';
+    return;
+  }
+  if (!arte) return;
+  $('#pantalla').style.display = '';
   const enMarcha = p.agentes.filter((a) => a.estado === 'trabajando' || a.estado === 'revisando');
   const principal = enMarcha.find((a) => a.tarea?.vista) || enMarcha[0];
   const pa = arte.pantalla;
@@ -354,7 +360,7 @@ function cuadro(dt) {
     pi.style.transform = inclina ? `perspective(1800px) rotateY(${raton.vx * 0.8}deg) rotateX(${-raton.vy * 0.5}deg)` : '';
     // quieto (imagen) o trabajando (video en bucle)
     const vid = $('#vid-piso');
-    const trabajando = calidad !== 'baja' && trabajaEn(pisoDe(vista.piso)) && vid.readyState >= 2;
+    const trabajando = calidad !== 'baja' && (vista.piso === 'lobby' ? capsulas.length + cola.length > 0 : trabajaEn(pisoDe(vista.piso))) && vid.readyState >= 2;
     pi.classList.toggle('trabajando', trabajando);
     if (!GRABAR) { if (trabajando && vid.paused) vid.play().catch(() => {}); if (!trabajando && !vid.paused) vid.pause(); }
   }

@@ -25,21 +25,31 @@ export function pisoEnTorre(id) {
   };
 }
 
-// El arte de cada piso por dentro: por ahora solo Video (la muestra). Pantalla de la pared y un puesto por agente.
-// Los monitores de los puestos miran a la gente (de espaldas a la cámara), así que lo que hace cada uno va en una
-// etiqueta sobre el respaldo de su monitor (el punto es el centro del monitor) y la miniatura grande en la pantalla de la pared.
+// El arte de cada piso por dentro. Todos los pisos salieron con la misma cámara y la misma distribución (la del piso de
+// Video de la muestra): la pantalla de la pared en el mismo sitio y seis puestos en el mismo orden. Los monitores miran a
+// la gente (de espaldas a la cámara), así que lo de cada puesto va en una etiqueta sobre el respaldo de su monitor (el
+// punto es el centro del monitor) y la miniatura grande en la pantalla de la pared.
+const PANTALLA = { x: 0.614, y: 0.322, w: 0.127, h: 0.155 };
+const SEIS = [[0.205, 0.498], [0.31, 0.53], [0.375, 0.478], [0.535, 0.545], [0.68, 0.53], [0.825, 0.498]];
+const ARCHIVO = { video: 'video-v2' };
+const AGENTES_PISO = {
+  video: ['guion', 'v-plan', 'arte', 'video', 'edicion', 'calidad'],
+  imagen: ['i-investigacion', 'i-estrategia', 'i-prompts', 'i-generacion', 'i-revision', 'i-entrega'],
+  investigacion: ['investigacion', 'r-competencia', 'r-publico', 'r-oportunidades', 'r-sintesis'],
+  landing: ['l-investigacion', 'l-copy', 'l-conversion', 'l-diseno', 'l-desarrollo', 'l-pruebas'],
+  whatsapp: ['w-estrategia', 'w-mensajes', 'w-flujos', 'w-automatizacion', 'w-pruebas', 'w-optimizacion'],
+  analisis: ['a-metricas', 'a-rendimiento', 'a-problemas', 'a-propuestas', 'a-reporte'],
+};
+const piso = (id, extra) => {
+  const a = ARCHIVO[id] || id;
+  return { imagen: `arte/piso-${a}.webp`, bucle: [`arte/piso-${a}-bucle.webm`, `arte/piso-${a}-bucle.mp4`], mascara: `arte/piso-${a}-mascara.png`, ...extra };
+};
 export const PISOS_ARTE = {
-  video: {
-    imagen: 'arte/piso-video.webp',
-    bucle: ['arte/piso-video-bucle.webm', 'arte/piso-video-bucle.mp4'],
-    mascara: 'arte/piso-video-mascara.png',
-    pantalla: { x: 0.616, y: 0.322, w: 0.122, h: 0.16 },
-    puestos: {
-      arte: [0.206, 0.49], 'v-plan': [0.304, 0.545], guion: [0.376, 0.485],
-      edicion: [0.534, 0.535], video: [0.681, 0.565], calidad: [0.825, 0.49],
-    },
-  },
+  ...Object.fromEntries(Object.entries(AGENTES_PISO).map(([id, ags]) => [id, piso(id, { pantalla: PANTALLA, puestos: Object.fromEntries(ags.map((g, i) => [g, SEIS[i]])) })])),
+  coordinacion: piso('coordinacion', { pantalla: PANTALLA, puestos: { coordinacion: [0.40, 0.4] } }),
+  lobby: piso('lobby', { pantalla: null, puestos: {} }),
 };
 
 // Hojas de personaje: cada agente se diseña una vez y es la referencia de todas las imágenes donde sale.
-export const HOJAS = { video: 'arte/personaje-andres.webp' };
+const REHECHAS = ['calidad', 'i-prompts', 'w-flujos', 'w-automatizacion', 'w-optimizacion', 'guion', 'edicion', 'i-estrategia', 'w-pruebas', 'l-pruebas'];
+export const HOJAS = new Proxy({}, { get: (_, id) => (typeof id !== 'string' ? undefined : id === 'video' ? 'arte/personaje-andres.webp' : `arte/personaje-${id}${REHECHAS.includes(id) ? '-v2' : ''}.webp`) });

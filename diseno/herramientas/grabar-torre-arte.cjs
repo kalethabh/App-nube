@@ -36,6 +36,24 @@ async function capturas(b) {
   }
 }
 
+// cada piso por dentro (oscuro) y una hoja con todos: pisos-todos.jpg
+async function pisos(b) {
+  const ids = ['coordinacion', 'analisis', 'whatsapp', 'landing', 'investigacion', 'imagen', 'video', 'lobby'];
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'torre-pisos-'));
+  for (const id of ids) {
+    const p = await abrir(b, 'calidad=alta&tema=oscuro', `piso=${id}`);
+    await p.evaluate(() => window.__cuadro(1 / 30, 75));
+    await p.screenshot({ path: path.join(dir, `${id}.jpg`), type: 'jpeg', quality: 88 });
+    await p.close();
+    console.log('  ok piso', id);
+  }
+  const ent = ids.flatMap((id) => ['-i', path.join(dir, `${id}.jpg`)]);
+  const fil = `[0][1]hstack[a];[2][3]hstack[b];[4][5]hstack[c];[6][7]hstack[d];[a][b][c][d]vstack=4,scale=2160:-1`;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ent, '-filter_complex', fil, '-q:v', '3', path.join(ARTE, 'pisos-todos.jpg')]);
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log('  ok', path.relative(RAIZ, path.join(ARTE, 'pisos-todos.jpg')));
+}
+
 async function video(b) {
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'torre-arte-'));
   const p = await abrir(b, 'calidad=alta', 'torre', { width: 1280, height: 720 });
@@ -57,7 +75,8 @@ async function video(b) {
 
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required'] });
-  if (!arg.includes('--solo-video')) await capturas(b);
-  if (!arg.includes('--solo-capturas')) await video(b);
+  if (!arg.includes('--solo-video') && !arg.includes('--solo-pisos')) await capturas(b);
+  if (!arg.includes('--solo-video') && !arg.includes('--solo-capturas')) await pisos(b);
+  if (!arg.includes('--solo-capturas') && !arg.includes('--solo-pisos')) await video(b);
   await b.close();
 })();

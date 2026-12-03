@@ -9,7 +9,10 @@ from scipy import ndimage
 im = Image.open(sys.argv[1]).convert('RGB')
 a = np.asarray(im).astype(int)
 lum, sat = a.mean(2), a.max(2) - a.min(2)
-fondo = (lum > 200) & (sat < 16)
+# el fondo puede tener viñeta (esquinas más oscuras): el umbral sale de la luz real del borde de la imagen
+anillo = np.concatenate([lum[:8].ravel(), lum[-8:].ravel(), lum[:, :8].ravel(), lum[:, -8:].ravel()])
+umbral = min(200, np.percentile(anillo, 5) - 12)
+fondo = (lum > umbral) & (sat < 16)
 lab, _ = ndimage.label(fondo)
 borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
 fuera = np.isin(lab, list(borde))
