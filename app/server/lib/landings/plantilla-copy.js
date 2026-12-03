@@ -150,17 +150,17 @@ export function conectarCerebro(plantilla, paquete) {
   const partes = Array.isArray(paquete?.partes) ? paquete.partes : [];
   if (!partes.length) return plantilla;
   const de = (destino, seccion) => partes.find((p) => p?.destino === destino && (seccion == null || p?.seccion === seccion));
-  const imagenes = (de('imagen_landing')?.opciones || []).filter(Boolean);
+  const imagenes = (Array.isArray(de('imagen_landing')?.opciones) ? de('imagen_landing').opciones : []).filter(Boolean);
   let usadas = 0;
   const secciones = plantilla.secciones.map((s) => {
     if (s.id === 'resenas') {
       const r = de('resena');
-      const ops = (r?.opciones || []).filter((o) => txt(o?.titulo));
+      const ops = (Array.isArray(r?.opciones) ? r.opciones : []).filter((o) => txt(o?.titulo));
       if (!ops.length) return { ...s, falta_dato: txt(r?.falta_dato) || s.falta_dato };
       return { ...s, origen: 'cerebro', titulo: txt(ops[0].titulo, 300), resenas: ops.map((o) => ({ texto: sinNegrita(o.titulo), fuente: txt(o.subtitulo, 120) })) };
     }
     const p = de('landing', s.id);
-    const op = p?.opciones?.find((o) => txt(o?.titulo));
+    const op = Array.isArray(p?.opciones) ? p.opciones.find((o) => txt(o?.titulo)) : null;
     if (!op) return s;
     const iv = op.instruccion_visual || {};
     const imagen = txt(iv.que_se_ve) ? { quien: txt(iv.quien), que_se_ve: txt(iv.que_se_ve, 300), donde: txt(iv.donde), emocion: txt(iv.emocion), texto: txt(iv.texto, 400) } : s.imagen;
