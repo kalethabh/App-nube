@@ -131,6 +131,7 @@ function pintar() {
   pant.innerHTML = principal
     ? `${principal.tarea?.vista?.url ? `<img src="${imagenUrl(principal.tarea.vista.url)}" alt="">` : ''}<div class="pa-txt" title="${esc(principal.tarea?.titulo)}"><span class="pa-vivo"><span class="vivo"></span>${esc(principal.nombre)}</span><small>${esc(principal.tarea?.detalle)}${principal.pct != null ? ` · ${principal.pct}%` : ''}</small><i><u style="width:${principal.pct ?? 50}%"></u></i></div>`
     : '<div class="pa-txt vacia"><small>Esperando un encargo</small></div>';
+  pant.style.display = 'none'; // Kaleth: la miniatura va en la etiqueta flotante del agente, no en la pantalla dibujada
   $('#puestos').innerHTML = p.agentes.map((a) => {
     const pos = arte.puestos[a.id];
     if (!pos) return '';
@@ -140,8 +141,7 @@ function pintar() {
     const sitio = `data-agente="${a.id}" title="${esc(a.nombre)} · ${esc(a.paso)}: ${esc(det)}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%"`;
     // quien no está trabajando lleva solo su nombre y un punto (para no tapar el arte); el que trabaja, su tarjeta
     if (!trabaja) return `<button class="pu chico ${nec ? 'nec' : ''} ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="punto p-${a.estado}"></span><b>${esc(a.nombre)}</b>${nec ? '<small>Te necesita</small>' : ''}</button>`;
-    // el que trabaja lleva la misma ficha chica con borde lima y su %: el detalle y la miniatura van en la pantalla de
-    // la pared y en el panel (una tarjeta grande tapaba a los vecinos, que en el arte están muy juntos)
+    // el que trabaja sin miniatura lleva la misma ficha chica con borde lima y su % (el detalle va en el panel) (una tarjeta grande tapaba a los vecinos, que en el arte están muy juntos)
     const url = a.tarea?.vista?.url;
     if (!url) return `<button class="pu chico trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="vivo"></span><b>${esc(a.nombre)}</b>${a.pct != null ? `<small class="pct">${a.pct}%</small>` : ''}</button>`;
     // Kaleth: los monitores del dibujo están de espaldas, así que la miniatura de lo que hace va en una etiqueta flotante

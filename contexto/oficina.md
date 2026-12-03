@@ -37,6 +37,13 @@ y bucles, y verlo todo junto. Gastos aprobados por él y corridos en su Mac: 34 
   (claqueta, cámara con trípode, luces); Landing y Análisis tienen casi la misma distribución; no salieron Julián
   (Video), Isabella y Martín (Imagen) ni Matías (Análisis), y hay caras repetidas. Arreglarlo cuesta regenerar esos pisos
   (`--solo-plan` y su sí).
+- **Pedido de Kaleth (14:10 UTC):** rehacer 6 hojas (Tomás, Samuel, Sebastián, Emiliano, Alejandro y Mateo, `-v3` con
+  `RASGOS3`) y los pisos donde faltó gente: `arte-torre.mjs --rehacer` (Video `-v3`, Imagen y Análisis `-v2`, cada
+  persona nombrada con sus rasgos y una sola vez; Imagen y Análisis toman la cámara de Investigación para no colar
+  objetos de video), US$1,35 máx., aprobado en la tarjeta; lo corre él en su Mac. WhatsApp no se rehace: con las hojas
+  v3 sus caras ya no coinciden (rehacerlo, US$0,33, queda a su decisión). Hecho ya (sin costo): la miniatura de lo que
+  hace cada agente va en una etiqueta flotante encima de su cabeza (`.pu.flota`) y la pantalla dibujada de la pared ya
+  no se usa. Al llegar el arte: medir `PUESTOS` de los 3 pisos y apuntar `ARCHIVO` y `HOJAS` a las versiones nuevas.
 - **Siguiente:** visto bueno de Kaleth → paso 2, integrarlo en la Oficina de la app.
 
 ## 2026-12-03 · Oficina en torre CON ARTE: muestra generada + capa viva (rama `ag/oficina/torre`)

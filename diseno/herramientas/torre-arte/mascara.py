@@ -19,7 +19,7 @@ fuera = np.isin(lab, list(borde))
 # la sombra suave que la losa deja sobre el fondo (abajo) es más oscura que el fondo y quedaba como un borde blanco
 # rasgado: abajo de la losa se quita también el gris claro sin color que toca lo ya quitado
 alto = lum.shape[0]
-sombra = (lum > 110) & (sat < 20)
+sombra = (lum > 150) & (sat < 20)
 sombra[: int(alto * 0.7)] = False
 lab2, _ = ndimage.label(sombra | fuera)
 fuera |= np.isin(lab2, list(set(np.unique(lab2[fuera])) - {0})) & sombra
