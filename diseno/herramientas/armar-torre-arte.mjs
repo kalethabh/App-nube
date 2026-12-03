@@ -30,7 +30,7 @@ const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
 const fuenteDe = (n) => [`${n}.png`, `${n}.jpg`].map((f) => path.join(MUESTRA, f)).find((f) => fs.existsSync(f));
 const enMuestra = fs.readdirSync(MUESTRA);
 const nombres = (re) => [...new Set(enMuestra.filter((f) => re.test(f)).map((f) => f.replace(/\.(png|jpg)$/, '')))];
-const pisos = nombres(/^piso-[a-z0-9-]+\.(png|jpg)$/).filter((n) => n !== 'piso-video'); // el piso de Video de la muestra se reemplazó por piso-video-v2
+const pisos = nombres(/^piso-[a-z0-9-]+\.(png|jpg)$/).filter((n) => !['piso-video', 'piso-video-v2', 'piso-imagen', 'piso-analisis', 'piso-whatsapp'].includes(n)); // los que se reemplazaron por versiones rehechas
 const hojas = nombres(/^personaje-[a-z0-9-]+\.(png|jpg)$/);
 for (const [n, ancho] of [['torre-noche', 2400], ['torre-dia', 2400], ...pisos.map((n) => [n, 1920]), ...hojas.map((n) => [n, 1400])]) {
   if (falta(`${n}.webp`)) ff('-i', fuenteDe(n), '-vf', `scale=${ancho}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', path.join(SITIO, 'arte', `${n}.webp`));
@@ -44,7 +44,7 @@ for (const n of pisos) {
   if (falta(`${n}-mascara.png`)) execFileSync('python3', [path.join(AQUI, 'torre-arte/mascara.py'), fuenteDe(n), path.join(SITIO, 'arte', `${n}-mascara.png`)], { stdio: 'inherit' });
 }
 // lo del piso de Video de la muestra que ya no se usa
-for (const f of ['piso-video.webp', 'piso-video-bucle.webm', 'piso-video-bucle.mp4', 'piso-video-mascara.png']) fs.rmSync(path.join(SITIO, 'arte', f), { force: true });
+for (const v of ['piso-video', 'piso-video-v2', 'piso-imagen', 'piso-analisis', 'piso-whatsapp']) for (const f of [`${v}.webp`, `${v}-bucle.webm`, `${v}-bucle.mp4`, `${v}-mascara.png`]) fs.rmSync(path.join(SITIO, 'arte', f), { force: true });
 
 // 2. los datos (instantánea)
 let oficina, chat, imagenes = {};

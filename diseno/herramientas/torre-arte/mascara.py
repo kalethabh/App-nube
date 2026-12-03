@@ -17,12 +17,14 @@ lab, _ = ndimage.label(fondo)
 borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
 fuera = np.isin(lab, list(borde))
 # la sombra suave que la losa deja sobre el fondo (abajo) es más oscura que el fondo y quedaba como un borde blanco
-# rasgado: abajo de la losa se quita también el gris claro sin color que toca lo ya quitado
+# rasgado: en cada columna se quita todo lo que queda por debajo del borde inferior de la losa (grafito oscuro)
 alto = lum.shape[0]
-sombra = (lum > 150) & (sat < 20)
-sombra[: int(alto * 0.7)] = False
-lab2, _ = ndimage.label(sombra | fuera)
-fuera |= np.isin(lab2, list(set(np.unique(lab2[fuera])) - {0})) & sombra
+oscuro = lum < 100
+oscuro[: int(alto * 0.8)] = False  # la losa está abajo; más arriba hay patas de escritorio oscuras
+filas = np.arange(alto)[:, None]
+fondoLosa = np.where(oscuro.any(0), alto - 1 - np.argmax(oscuro[::-1], 0), alto)
+fondoLosa = ndimage.maximum_filter1d(fondoLosa, 81)  # la línea de la losa es recta: sin muescas donde lo oscuro se corta antes
+fuera |= filas > fondoLosa[None, :] + 2
 m = Image.fromarray(np.where(fuera, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(2.5))
 m = m.resize((1280, 720), Image.LANCZOS)
 rgba = Image.new('RGBA', m.size, (0, 0, 0, 0))

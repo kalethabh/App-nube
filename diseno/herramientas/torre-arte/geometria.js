@@ -30,17 +30,18 @@ export function pisoEnTorre(id) {
 // hoja de personaje (el punto es el pecho de esa persona). Si un agente no salió en el dibujo no lleva etiqueta en el
 // arte (sí en el panel); si alguien salió repetido, la copia queda sin etiqueta. Al regenerar un piso, volver a medirlo.
 const PANTALLA = { x: 0.614, y: 0.322, w: 0.127, h: 0.155 };
-const ARCHIVO = { video: 'video-v2' };
+const ARCHIVO = { video: 'video-v3', imagen: 'imagen-v2', analisis: 'analisis-v2', whatsapp: 'whatsapp-v2' }; // rehechos el 2026-12-03 para que salga toda su gente
 const PUESTOS = {
-  // Video: Julián no salió (hay una pelirroja repetida en su lugar)
-  video: { 'arte': [0.266, 0.499], 'guion': [0.382, 0.495], 'video': [0.474, 0.529], 'calidad': [0.629, 0.504], 'edicion': [0.769, 0.499] },
-  // Imagen: Isabella y Martín no salieron (Mariana sale dos veces)
-  imagen: { 'i-investigacion': [0.266, 0.508], 'i-prompts': [0.428, 0.395], 'i-estrategia': [0.469, 0.527], 'i-entrega': [0.766, 0.508] },
+  // Video (v3): están los 6; Lucía sale de espaldas (etiqueta sobre la cabeza) y sobra una mujer de pelo rizado sin etiqueta
+  video: { video: [0.264, 0.495], guion: [0.379, 0.504], 'v-plan': [0.476, 0.517], arte: [0.599, 0.41], edicion: [0.628, 0.508], calidad: [0.771, 0.508] },
+  // Imagen (v2): están los 6
+  imagen: { 'i-investigacion': [0.271, 0.499], 'i-estrategia': [0.382, 0.499], 'i-prompts': [0.44, 0.472], 'i-generacion': [0.471, 0.517], 'i-revision': [0.616, 0.499], 'i-entrega': [0.754, 0.517] },
   investigacion: { 'investigacion': [0.271, 0.504], 'r-competencia': [0.385, 0.499], 'r-publico': [0.467, 0.527], 'r-oportunidades': [0.614, 0.499], 'r-sintesis': [0.769, 0.499] },
   landing: { 'l-investigacion': [0.269, 0.495], 'l-copy': [0.389, 0.527], 'l-desarrollo': [0.428, 0.395], 'l-diseno': [0.467, 0.527], 'l-conversion': [0.604, 0.501], 'l-pruebas': [0.766, 0.508] },
-  whatsapp: { 'w-pruebas': [0.266, 0.504], 'w-mensajes': [0.375, 0.516], 'w-flujos': [0.43, 0.387], 'w-optimizacion': [0.469, 0.521], 'w-automatizacion': [0.614, 0.504], 'w-estrategia': [0.769, 0.504] },
-  // Análisis: Matías no salió (sale una mujer de más). La fila de atrás lleva la etiqueta sobre la cabeza para no tapar a la de adelante
-  analisis: { 'a-metricas': [0.266, 0.504], 'a-rendimiento': [0.428, 0.391], 'a-problemas': [0.604, 0.501], 'a-propuestas': [0.771, 0.499] },
+  // WhatsApp (v2, con las hojas v3): están los 6; Alejandro asoma detrás de un monitor y sobra un Sebastián atrás, sin etiqueta
+  whatsapp: { 'w-pruebas': [0.266, 0.508], 'w-mensajes': [0.372, 0.517], 'w-flujos': [0.469, 0.517], 'w-optimizacion': [0.532, 0.4], 'w-automatizacion': [0.619, 0.517], 'w-estrategia': [0.768, 0.517] },
+  // Análisis (v2): están los 5; sobra un hombre en la fila de atrás, sin etiqueta
+  analisis: { 'a-metricas': [0.271, 0.499], 'a-rendimiento': [0.389, 0.495], 'a-problemas': [0.476, 0.517], 'a-propuestas': [0.615, 0.499], 'a-reporte': [0.767, 0.499] },
   coordinacion: { coordinacion: [0.40, 0.4] },
   lobby: {},
 };
@@ -52,4 +53,5 @@ export const PISOS_ARTE = Object.fromEntries(Object.keys(PUESTOS).map((id) => [i
 
 // Hojas de personaje: cada agente se diseña una vez y es la referencia de todas las imágenes donde sale.
 const REHECHAS = ['calidad', 'i-prompts', 'w-flujos', 'w-automatizacion', 'w-optimizacion', 'guion', 'edicion', 'i-estrategia', 'w-pruebas', 'l-pruebas'];
-export const HOJAS = new Proxy({}, { get: (_, id) => (typeof id !== 'string' ? undefined : id === 'video' ? 'arte/personaje-andres.webp' : `arte/personaje-${id}${REHECHAS.includes(id) ? '-v2' : ''}.webp`) });
+const V3 = ['calidad', 'guion', 'i-prompts', 'w-flujos', 'w-automatizacion', 'w-optimizacion']; // rehechas otra vez (tercera versión)
+export const HOJAS = new Proxy({}, { get: (_, id) => (typeof id !== 'string' ? undefined : id === 'video' ? 'arte/personaje-andres.webp' : `arte/personaje-${id}${V3.includes(id) ? '-v3' : REHECHAS.includes(id) ? '-v2' : ''}.webp`) });

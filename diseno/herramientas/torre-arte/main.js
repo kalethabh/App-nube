@@ -437,7 +437,7 @@ async function sincronizarVideo() {
     let ultima = 0;
     window.__cuadro = async (dt, n = 1) => { for (let i = 0; i < n; i++) { cuadro(dt); if (tiempo - ultima >= 1) { ultima = tiempo; await actualizar(); } } await sincronizarVideo(); };
     window.__recorrido = () => empezarRecorrido();
-    window.__precargar = async () => { prepararPiso('video'); const v = $('#vid-piso'); const im = $('#img-piso'); await Promise.all([new Promise((r) => (im.complete && im.naturalWidth ? r() : (im.onload = r))), new Promise((r) => (v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true })))]); };
+    window.__precargar = async () => { prepararPiso('video'); const v = $('#vid-piso'); const im = $('#img-piso'); await Promise.all([new Promise((r) => (im.complete && im.naturalWidth ? r() : (im.onload = r))), new Promise((r) => { if (v.readyState >= 2) return r(); v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', r, { once: true }); v.querySelector('source:last-child')?.addEventListener('error', r, { once: true }); setTimeout(r, 4000); })]); };
     window.__listo = true;
     return;
   }

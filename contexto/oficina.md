@@ -43,7 +43,10 @@ y bucles, y verlo todo junto. Gastos aprobados por él y corridos en su Mac: 34 
   objetos de video), US$1,35 máx., aprobado en la tarjeta; lo corre él en su Mac. WhatsApp no se rehace: con las hojas
   v3 sus caras ya no coinciden (rehacerlo, US$0,33, queda a su decisión). Hecho ya (sin costo): la miniatura de lo que
   hace cada agente va en una etiqueta flotante encima de su cabeza (`.pu.flota`) y la pantalla dibujada de la pared ya
-  no se usa. Al llegar el arte: medir `PUESTOS` de los 3 pisos y apuntar `ARCHIVO` y `HOJAS` a las versiones nuevas.
+  no se usa. Llegó (14:34 UTC): 6 hojas `-v3` y pisos `video-v3`, `imagen-v2`, `analisis-v2`; ya salen todos los
+  agentes en los 3 (Lucía de espaldas; sobra una persona en Video y otra en Análisis, sin etiqueta). `PUESTOS`
+  medidos de nuevo, `ARCHIVO` y `HOJAS` (`V3`) apuntan a lo nuevo, `armar-torre-arte.mjs` descarta los pisos viejos.
+  Los 3 bucles nuevos NO llegaron a la carpeta de Kaleth: esos pisos se ven quietos hasta que se generen.
 - **Siguiente:** visto bueno de Kaleth → paso 2, integrarlo en la Oficina de la app.
 
 ## 2026-12-03 · Oficina en torre CON ARTE: muestra generada + capa viva (rama `ag/oficina/torre`)

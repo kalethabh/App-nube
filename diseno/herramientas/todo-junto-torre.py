@@ -19,16 +19,16 @@ bloque = src[src.index('const AGENTES = ['):]
 bloque = bloque[:bloque.index('\n];')]
 nombres = {**dict(re.findall(r"\['([a-z-]+)', '([^']+)', '", bloque)), 'video': 'Andrés'}
 PISOS = [('coordinacion', 'Coordinación', ['coordinacion']),
-         ('video-v2', 'Video', ['guion', 'v-plan', 'arte', 'video', 'edicion', 'calidad']),
-         ('imagen', 'Imagen', ['i-investigacion', 'i-estrategia', 'i-prompts', 'i-generacion', 'i-revision', 'i-entrega']),
+         ('video-v3', 'Video', ['guion', 'v-plan', 'arte', 'video', 'edicion', 'calidad']),
+         ('imagen-v2', 'Imagen', ['i-investigacion', 'i-estrategia', 'i-prompts', 'i-generacion', 'i-revision', 'i-entrega']),
          ('investigacion', 'Investigación', ['investigacion', 'r-competencia', 'r-publico', 'r-oportunidades', 'r-sintesis']),
          ('landing', 'Landings', ['l-investigacion', 'l-copy', 'l-conversion', 'l-diseno', 'l-desarrollo', 'l-pruebas']),
-         ('whatsapp', 'WhatsApp', ['w-estrategia', 'w-mensajes', 'w-flujos', 'w-automatizacion', 'w-pruebas', 'w-optimizacion']),
-         ('analisis', 'Análisis', ['a-metricas', 'a-rendimiento', 'a-problemas', 'a-propuestas', 'a-reporte']),
+         ('whatsapp-v2', 'WhatsApp', ['w-estrategia', 'w-mensajes', 'w-flujos', 'w-automatizacion', 'w-pruebas', 'w-optimizacion']),
+         ('analisis-v2', 'Análisis', ['a-metricas', 'a-rendimiento', 'a-problemas', 'a-propuestas', 'a-reporte']),
          ('lobby', 'Lobby', [])]
 def hoja(id):
     if id == 'video': return 'personaje-andres'
-    return f'personaje-{id}-v2' if os.path.exists(os.path.join(M, f'personaje-{id}-v2.jpg')) else f'personaje-{id}'
+    return next(f'personaje-{id}{v}' for v in ('-v3', '-v2', '') if os.path.exists(os.path.join(M, f'personaje-{id}{v}.jpg')))
 
 W, PAD, FONDO, TXT, LIMA = 3000, 40, (14, 14, 14), (235, 235, 235), (157, 246, 38)
 bloques = []
@@ -53,7 +53,7 @@ bloques += [titulo('Los 8 pisos por dentro', 32)]
 bloques += fila([abrir(f'piso-{a}') for a, _, _ in PISOS], [t for _, t, _ in PISOS], 2)
 bloques += [titulo('Los 35 personajes (los rehechos llevan *)', 32)]
 ids = [g for _, _, gs in PISOS for g in gs]
-bloques += fila([abrir(hoja(g)) for g in ids], [f"{nombres.get(g, g)} · {t}{' *' if hoja(g).endswith('-v2') else ''}" for _, t, gs in PISOS for g in gs], 5)
+bloques += fila([abrir(hoja(g)) for g in ids], [f"{nombres.get(g, g)} · {t}{' *' if hoja(g)[-3:] in ('-v2', '-v3') else ''}" for _, t, gs in PISOS for g in gs], 5)
 H = sum(b.height for b in bloques) + PAD
 lienzo = Image.new('RGB', (W, H), FONDO); y = 0
 for b in bloques: lienzo.paste(b, (0, y)); y += b.height
