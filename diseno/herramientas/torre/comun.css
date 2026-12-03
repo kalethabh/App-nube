@@ -1,0 +1,91 @@
+/* Maquetas de la Oficina en torre (paso 1, solo propuesta). Tokens copiados de app/src/estilos/tokens.css (marca Corte). */
+:root,[data-tema='oscuro']{
+  --fondo-1:#0a0a0b;--fondo-2:#0e0e10;--superficie-1:#131315;--superficie-2:#1b1b1e;--superficie-3:#232327;--superficie-4:#2e2e33;
+  --borde-1:rgba(255,255,255,.07);--borde-2:rgba(255,255,255,.11);--borde-3:rgba(255,255,255,.18);--borde-4:rgba(255,255,255,.28);
+  --texto-1:#f4f4f2;--texto-2:#b4b4b8;--texto-3:#8e8e94;--texto-4:#5c5c63;
+  --acento:#9df626;--acento-fondo:#9df626;--acento-suave:rgba(157,246,38,.12);--acento-borde:rgba(157,246,38,.45);--vivo:#9df626;
+  --aviso:#f5c451;--aviso-suave:rgba(245,196,81,.12);--error:#ff5d5d;--cian:#3ccff3;--ok:#4ade80;
+  --cielo-1:#060607;--cielo-2:#0d0e10;--muro:#141416;--muro-2:#19191c;--losa:#232327;--vidrio:rgba(255,255,255,.035);
+  --ventana-apagada:#17171a;--sombra:0 24px 60px rgba(0,0,0,.55);--tinte:255,255,255;
+}
+[data-tema='claro']{
+  --fondo-1:#fafaf7;--fondo-2:#ffffff;--superficie-1:#ffffff;--superficie-2:#f4f4ef;--superficie-3:#ecece6;--superficie-4:#e1e1da;
+  --borde-1:rgba(10,10,11,.08);--borde-2:rgba(10,10,11,.13);--borde-3:rgba(10,10,11,.22);--borde-4:rgba(10,10,11,.32);
+  --texto-1:#0a0a0b;--texto-2:#3f3f45;--texto-3:#5c5c63;--texto-4:#a3a39b;
+  --acento:#376e0b;--acento-fondo:#9df626;--acento-suave:rgba(108,186,20,.14);--acento-borde:rgba(61,122,12,.5);--vivo:#4f9a10;
+  --aviso:#a86b00;--aviso-suave:rgba(214,150,20,.14);--error:#c62f2f;--cian:#0f7fa0;--ok:#1f8a4c;
+  --cielo-1:#ecece6;--cielo-2:#f4f4ef;--muro:#ffffff;--muro-2:#f7f7f3;--losa:#d9d9d2;--vidrio:rgba(10,10,11,.025);
+  --ventana-apagada:#ecece6;--sombra:0 24px 60px rgba(10,10,11,.12);--tinte:10,10,11;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--fondo-1);color:var(--texto-1);font:14px/1.45 'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.t{font-family:'Bricolage Grotesque','Geist',sans-serif;letter-spacing:-.01em}
+.mono{font-family:ui-monospace,'Geist Mono',monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---- marco de la app ---- */
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+.menu{background:var(--fondo-2);border-right:1px solid var(--borde-1);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 6px 16px}
+.logo .k{width:32px;height:32px;background:#0a0a0b;border:1px solid var(--borde-2);display:grid;place-items:center;border-radius:3px}
+.logo b{display:block;font:700 16px/1.1 'Bricolage Grotesque';letter-spacing:-.02em}.logo b em{font-style:normal;color:var(--acento)}
+.logo small{color:var(--texto-3);font-size:11px}
+.crear svg{width:16px;height:16px}
+.crear{background:var(--acento-fondo);color:#0a0a0b;font-weight:600;padding:10px 12px;border-radius:3px;display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.grupo{font:600 10.5px 'Geist';letter-spacing:.09em;color:var(--texto-3);padding:12px 10px 6px;text-transform:uppercase}
+.item{display:flex;align-items:center;gap:11px;padding:8px 10px;color:var(--texto-2);border-radius:3px;font-size:13.5px}
+.item svg{width:17px;height:17px;flex:none}
+.item.activo{background:var(--acento-suave);color:var(--texto-1);box-shadow:inset 2px 0 0 var(--acento)}
+.item.activo svg{color:var(--acento)}
+.principal{display:flex;flex-direction:column;min-width:0;min-height:0}
+.barra{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--borde-1);flex:none}
+.barra h1{font:600 15px 'Geist'}
+.barra .esp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--borde-2);border-radius:3px;font-size:12.5px;color:var(--texto-2);background:var(--superficie-1);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:3px;font-weight:600;font-size:13px;border:1px solid var(--borde-2);background:var(--superficie-2);color:var(--texto-1);white-space:nowrap}
+.btn.lima{background:var(--acento-fondo);border-color:transparent;color:#0a0a0b}
+.btn svg{width:15px;height:15px}
+
+/* ---- punto en vivo y estados ---- */
+.vivo{position:relative;width:8px;height:8px;border-radius:50%;background:var(--vivo);flex:none;display:inline-block}
+.vivo::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--vivo);animation:onda 1.8s ease-out infinite;opacity:0}
+@keyframes onda{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.punto{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.p-trabajando{background:var(--vivo)}.p-revisando{background:var(--cian)}.p-hecho{background:var(--texto-3)}.p-libre{background:var(--texto-4)}.p-necesita{background:var(--aviso)}
+.etq{font:600 10.5px 'Geist';letter-spacing:.08em;text-transform:uppercase;color:var(--texto-3)}
+.tono{display:inline-block;width:10px;height:10px;border-radius:1px;flex:none}
+
+/* ---- panel lateral y chat comunes ---- */
+.panel{background:var(--superficie-1);border:1px solid var(--borde-1);border-radius:4px;display:flex;flex-direction:column;min-height:0}
+.panel h3{font:650 15px 'Bricolage Grotesque';letter-spacing:-.01em}
+.chat{display:flex;flex-direction:column;gap:10px;padding:14px;overflow:hidden;flex:1}
+.msg{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:start}
+.msg .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px 'Geist';color:#0a0a0b}
+.msg .q{font-size:12px;color:var(--texto-3)}.msg .q b{color:var(--texto-1);font-weight:600;margin-right:6px}
+.msg p{font-size:13px;color:var(--texto-2);margin-top:1px}
+.msg.yo{grid-template-columns:1fr}
+.msg.yo p{justify-self:end;background:var(--acento-suave);border:1px solid var(--acento-borde);color:var(--texto-1);padding:7px 10px;border-radius:3px;max-width:85%}
+.voto{border:1px solid var(--borde-2);border-radius:3px;padding:10px;background:var(--superficie-2);font-size:12.5px;color:var(--texto-2)}
+.voto .fila{display:flex;gap:6px;margin-top:8px}
+.voto .fila span{border:1px solid var(--borde-2);padding:4px 9px;border-radius:3px;font-size:12px;color:var(--texto-1);background:var(--superficie-1)}
+.escribir{display:flex;gap:8px;padding:12px;border-top:1px solid var(--borde-1)}
+.escribir div{flex:1;height:36px;border:1px solid var(--borde-2);border-radius:3px;background:var(--superficie-2);color:var(--texto-3);font-size:13px;display:flex;align-items:center;padding:0 12px}
+
+/* ---- estaciones de un piso por dentro (lo comparten las tres ideas) ---- */
+.cinta{display:grid;gap:10px;position:relative}
+.estacion{position:relative;border:1px solid var(--borde-2);background:var(--superficie-1);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.estacion.trabajando{border-color:var(--acento-borde);box-shadow:0 0 0 1px var(--acento-borde),0 0 28px -6px rgba(157,246,38,.35)}
+.estacion.revisando{border-color:color-mix(in srgb,var(--cian) 55%,transparent)}
+.estacion .paso{font:600 10.5px 'Geist';letter-spacing:.08em;text-transform:uppercase;color:var(--texto-3);display:flex;justify-content:space-between}
+.estacion .quien{display:flex;align-items:center;gap:8px}
+.estacion .quien b{font:650 14px 'Bricolage Grotesque'}
+.estacion .quien small{display:block;color:var(--texto-3);font-size:11.5px}
+.estacion .ahora{font-size:12px;color:var(--texto-2);min-height:32px}
+.barrita{height:3px;background:var(--superficie-3);position:relative;overflow:hidden}
+.barrita i{position:absolute;inset:0 auto 0 0;background:var(--acento-fondo)}
+.encargo{display:inline-flex;align-items:center;gap:7px;background:var(--acento-fondo);color:#0a0a0b;font:600 11.5px 'Geist';padding:4px 8px;border-radius:2px;white-space:nowrap;box-shadow:0 6px 18px -4px rgba(157,246,38,.5)}
+.encargo svg{width:12px;height:12px}
+.guia{position:fixed;left:244px;bottom:12px;background:var(--superficie-3);border:1px solid var(--borde-2);color:var(--texto-2);font-size:12px;padding:6px 10px;border-radius:3px;z-index:50}
+[data-captura] .guia{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
