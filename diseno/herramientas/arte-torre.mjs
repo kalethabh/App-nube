@@ -145,6 +145,12 @@ const QUIEN = {
     ['Isabella', 'personaje-i-generacion', 'woman about 30, dark hair in a low bun, dark grey apron'],
     ['Martín', 'personaje-i-revision', 'man about 30, short dark hair, short dark beard, dark grey apron'],
     ['Paula', 'personaje-i-entrega', 'woman about 28, voluminous curly dark hair, cream shirt under a rose apron']],
+  whatsapp: [['Juliana', 'personaje-w-pruebas-v2', 'woman about 25, very voluminous natural curly hair, deep dark skin, petite'],
+    ['Andrea', 'personaje-w-mensajes', 'woman about 28, dark hair in a bun'],
+    ['Sebastián', 'personaje-w-flujos-v3', 'man about 36, big curly black afro, round tortoise-shell glasses, chubby, medium-dark skin'],
+    ['Alejandro', 'personaje-w-optimizacion-v3', 'man about 62, white hair combed straight back, clean shaven, very tall and thin'],
+    ['Emiliano', 'personaje-w-automatizacion-v3', 'man about 30, long straight black hair loose to the shoulders, thin mustache, short and stocky, brown skin'],
+    ['Carolina', 'personaje-w-estrategia', 'woman about 35, long wavy dark hair worn loose']],
   analisis: [['Manuela', 'personaje-a-metricas', 'woman about 35, shoulder-length wavy dark hair'],
     ['Santiago', 'personaje-a-rendimiento', 'man about 30, dark skin, buzz-cut hair, short beard'],
     ['Ricardo', 'personaje-a-problemas', 'man about 35, short neat dark hair, short beard'],
@@ -164,7 +170,7 @@ const HOJAS3 = AGENTES.filter((a) => RASGOS3[a[0]]).map((a) => ({ ...hoja(a), id
 const pisoRehecho = (dep, id) => {
   const d = DEP[dep];
   const gente = QUIEN[dep];
-  const camara = dep === 'video' ? 'piso-video-v2' : 'piso-investigacion';
+  const camara = dep === 'video' ? 'piso-video-v2' : dep === 'whatsapp' ? 'piso-whatsapp' : 'piso-investigacion';
   const oficio = dep === 'video' ? d.oficio : `${d.oficio}. NO film or video equipment at all: no cameras, no tripods, no clapperboards, no LED panel lights`;
   return {
     id, tipo: 'imagen', aspecto: '16:9', refs: [camara, ...gente.map((g) => g[1])],
@@ -172,7 +178,7 @@ const pisoRehecho = (dep, id) => {
     prompt: `Cutaway isometric view of ONE office floor: the ${d.nombre} department. Use the FIRST reference image for the exact camera, framing, floor box shape, glass side walls, graphite ceiling slab with the thin lime neon (#9df626) edge, ceiling lights, desk layout, plain light-grey studio background and rendering style. Back wall panel in ${d.tono}. EXACTLY ${gente.length} people, ${gente.length} different people, each one appears ONCE (nobody is repeated, no extra people), every face clearly visible, each standing at their own desk with a monitor like in the first reference. They are the characters of the other reference sheets, in this order from left to right: ${gente.map((g, i) => `${i + 1}) ${g[0]}: ${g[2]}`).join('; ')}. Same faces and clothes as their sheets: ${d.ropa} in ${d.tono}. Tools of the trade: ${oficio}. No readable text, no logos. ${CAMARA} ${MARCA} ${ESTILO}`,
   };
 };
-const PISOS_REHECHOS = [pisoRehecho('video', 'piso-video-v3'), pisoRehecho('imagen', 'piso-imagen-v2'), pisoRehecho('analisis', 'piso-analisis-v2')];
+const PISOS_REHECHOS = [pisoRehecho('video', 'piso-video-v3'), pisoRehecho('imagen', 'piso-imagen-v2'), pisoRehecho('analisis', 'piso-analisis-v2'), pisoRehecho('whatsapp', 'piso-whatsapp-v2')]; // WhatsApp: Kaleth lo pidió 14:43 para que coincidan las caras de las hojas v3
 const REHACER = [...HOJAS3, ...PISOS_REHECHOS, ...PISOS_REHECHOS.map(bucle)];
 const RESTO_MODO = process.argv.includes('--resto');
 // --solo-hojas: primero solo las hojas de personaje (Kaleth las revisa antes de pagar pisos y bucles)
