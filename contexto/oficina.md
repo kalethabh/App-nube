@@ -7,7 +7,36 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
-## 2026-12-03 (noche, 2) · Caras realistas de los agentes (rama `ag/oficina/caras`, espera visto bueno de Kaleth)
+## 2026-12-03 (noche, 3) · Prueba de la torre 3D REAL desde el arte (rama `ag/oficina/torre-3d`, prototipo fuera de la app)
+
+Kaleth pidió la torre en 3D de verdad (girarla, verla desde cualquier ángulo, zoom y entrar a cada piso), empezando por
+una prueba barata: la torre, el piso de Video y Mateo. Aprobó 3.280 créditos de Magnific y luego 200 más; se gastaron 3.480.
+- **Modelos (Magnific, imagen a 3D):** torre desde `torre-noche.png` y piso desde `piso-video-v3.jpg` con hunyuan-v3.1-pro
+  (760 cada uno); Mateo desde el frente de su hoja `personaje-guion-v3.jpg` con meshy-7.1 (1.160). Su malla traía 2,4 M de
+  triángulos y el esqueleto de Meshy acepta máximo 380 mil: se simplificó con remesh de Meshy (200), esqueleto (120) y 4
+  animaciones del catálogo de Meshy (120 c/u): quieto = Idle (0), trabajando = Talk with Hands Open (313; el catálogo no trae
+  teclear ni escribir), caminando = Casual Walk (30), celebrando = Victory Cheer (59). El primer esqueleto falló y no se cobró.
+- **Herramientas sin instalar nada:** `diseno/herramientas/torre3d/glb-ligero.py` (cuantiza la malla con
+  KHR_mesh_quantization y pasa la textura a JPEG 2048: 36 MB → 11,6 MB) y `glb-animaciones.py` (une el personaje con las
+  pistas de cada animación por nombre de hueso: 4 × 16 MB → 6,4 MB).
+- **Página** `diseno/herramientas/torre3d/prueba-glb/` (Three.js 0.180 desde jsDelivr): cámara orbital libre con límites,
+  luces de noche con sombras, reflejo real en la plaza (Reflector), ciudad de fondo, neón lima (el lima del arte se vuelve
+  emisivo en el shader + bloom), clic en un piso para entrar con viaje de cámara y fundido, panel «Tu empresa» y del piso con
+  las caras, feed «En vivo», botones de animación de Mateo y calidad automática (alta → media sin reflejo → baja sin brillo
+  ni sombras si un cuadro pasa de 24 ms). `?grabar=1` deja un guion de 20 s para grabar cuadro a cuadro;
+  `probar.mjs` saca capturas o arma el video con ffmpeg (Chromium sin GPU, sin servidor).
+- **Publicada para Kaleth** como Artifact privado https://claude.ai/artifact/DuWceEsa9NJ6fPaEiosz1P (los GLB van como glTF
+  .json con el binario embebido, porque los artifacts no sirven .glb). Video y capturas en
+  `/mnt/project-files/oficina/torre3d/`. Los modelos NO están en el repo (pesan ~30 MB); están en Magnific (proyecto personal).
+- **Resultado:** la torre y Mateo quedaron bien (Mateo idéntico a su hoja). El piso de Video quedó mal: la gente del dibujo
+  salió como bultos y los escritorios se fundieron en una mesa que cubre todo el suelo, así que Mateo trabaja al frente del
+  piso. Al celebrar se le estira la chaqueta (pesos del esqueleto).
+- **Red de la nube:** se permitieron ak-data.magnific.com (subir), pikaso.cdnpk.net (bajar modelos) y api.meshy.ai
+  (catálogo de animaciones).
+- **Siguiente, si Kaleth aprueba:** pisos desde una imagen del cuarto vacío y cada agente aparte como Mateo; costo antes de
+  gastar; después llevarlo a la app con la capa viva real (`torre/datos.js`).
+
+## 2026-12-03 (noche, 2) · Caras realistas de los agentes (PR #318, fusionado con el visto bueno de Kaleth)
 
 - Pedido de Kaleth (17:20 UTC): cambiar las caritas de emoji (Tu empresa, panel del agente, En vivo) por un recorte en
   círculo de la cara de su hoja de personaje; todo en el mismo estilo realista. El #317 (torre en la app) quedó fusionado.
@@ -20,7 +49,7 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 - Pruebas: build OK; probar-oficina 22/22; probar-oficina-produccion 10/10; probar-diseno «Todo bien». qa y AG-diseno «listo».
 - Capturas: `diseno/capturas/oficina-torre/caras/`.
 
-## 2026-12-03 (noche) · La torre con arte DENTRO de la Oficina de la app (rama `ag/oficina/torre`, espera visto bueno de Kaleth)
+## 2026-12-03 (noche) · La torre con arte DENTRO de la Oficina de la app (PR #317, fusionado)
 
 - Lo que pidió Kaleth (16:37 UTC): meter la torre en la app ya con estos pisos; lo que sobra o se parece en los dibujos
   (personas de más, parecidos, Lucía de espaldas, Samuel tapado) se corrige después con edición puntual de la imagen,
