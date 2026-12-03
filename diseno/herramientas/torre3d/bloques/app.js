@@ -92,7 +92,7 @@ escena.add(lamparaPiso);
 
 // ================= utilidades de bloques =================
 // Todo lo quieto se arma como piezas con color por vértice y se funde en una sola malla.
-const matPlast = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.02 });
+const matPlast = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.0 });
 const matBrilla = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const matVidrio = new THREE.MeshStandardMaterial({ color: '#a9cfe3', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.4, depthWrite: false, envMapIntensity: 2.2 });
 const COL = new THREE.Color();
@@ -126,6 +126,7 @@ class Juego { // un montón de piezas que luego se funde
   }
 }
 const variar = (hex, k) => { const c = new THREE.Color(hex); const h = {}; c.getHSL(h); return c.setHSL(h.h, h.s, Math.min(1, Math.max(0, h.l * (1 + k)))).getStyle(); };
+const vivo = (hex, k = 1) => { const c = new THREE.Color(hex); const h = {}; c.getHSL(h); return c.setHSL(h.h, Math.min(1, h.s * 2.1) * k, 0.48).getStyle(); }; // color de plástico de juguete
 const apagar = (hex, s = 0.55, l = 0.92) => { const c = new THREE.Color(hex); const h = {}; c.getHSL(h); return c.setHSL(h.h, h.s * s, h.l * l).getStyle(); };
 let semilla = 7;
 const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
@@ -143,7 +144,7 @@ const textosLetrero = [];
 function losa(j, y) {
   j.caja(ANCHO + 0.6, LOSA, FONDO + 0.6, '#2a2d31', 0, y + LOSA / 2, 0);
   j.caja(ANCHO, 0.12, FONDO, '#d9d6cf', 0, y + LOSA + 0.06, 0); // piso de baldosa clara
-  for (let x = X0 + 1; x < ANCHO / 2; x += 2) for (let z = Z0 + 1; z < FONDO / 2; z += 2) if ((x + z) % 4 === 0) j.caja(1.92, 0.02, 1.92, '#cfccc4', x, y + LOSA + 0.13, z);
+  for (let x = X0 + 1; x < ANCHO / 2; x += 2) for (let z = Z0 + 1; z < FONDO / 2; z += 2) j.cil(0.3, 0.3, 0.18, '#d0cdc6', x, y + LOSA + 0.21, z, 10); // placa base con sus botones
   // neón lima en el borde de cada losa, de frente y a los lados
   brillos.caja(ANCHO + 0.7, 0.18, 0.18, LIMA, 0, y + LOSA - 0.12, FONDO / 2 + 0.34);
   brillos.caja(0.18, 0.18, FONDO + 0.7, LIMA, -ANCHO / 2 - 0.34, y + LOSA - 0.12, 0);
@@ -245,7 +246,7 @@ for (let n = 0; n < PISOS.length; n++) {
   const p = PISOS[n], y = n * ALTO, j = new Juego();
   semilla = 11 + n * 97;
   losa(j, y);
-  muroLadrillo(j, y, apagar(p.tono));
+  muroLadrillo(j, y, vivo(p.tono, 0.9));
   ladoVidrio(j, y);
   luzTecho(y);
   const g = new THREE.Group(); g.userData = { n, y, puestos: [] };
@@ -356,8 +357,8 @@ const suelo = new THREE.Mesh(new THREE.CircleGeometry(170, 64), new THREE.MeshSt
 suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
 {
   const j = new Juego(), b = new Juego();
-  j.caja(ANCHO + 18, 0.5, FONDO + 18, '#24282d', 2, 0.25, 0);
-  for (let x = -20; x <= 24; x += 2) { j.boton(x, 0.5, FONDO / 2 + 8.4, '#33383e'); j.boton(x, 0.5, -FONDO / 2 - 8.4, '#33383e'); }
+  j.caja(ANCHO + 18, 0.5, FONDO + 18, '#2f8a3a', 2, 0.25, 0);
+  for (let x = -19; x <= 23; x += 2) for (let z = -16; z <= 16; z += 2) if (Math.abs(z) > FONDO / 2 + 1 || x < -14 || x > 19) j.boton(x, 0.5, z, '#2f8a3a'); // placa verde con botones
   for (const [x, z] of [[-18, 13], [22, 13], [-18, -12], [22, -12]]) { j.cil(0.25, 0.3, 7, '#2a2d31', x, 3.5, z, 8); b.caja(1.6, 0.35, 0.6, '#fff1d6', x + 0.6, 7, z); }
   for (const [x, z] of [[-24, 4], [27, 6], [-23, -6], [10, 15], [-8, 15]]) {
     j.caja(0.8, 3, 0.8, '#5b3b24', x, 1.5, z);
@@ -380,65 +381,77 @@ suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
 // mitón, piernas de bloque y una placa lima en el pecho. Nada de estudio en la cabeza.
 const personajes = [];
 function personaje(a, tono) {
+  // Figura de juguete de bloques clásica: cabeza cilíndrica con cara pintada, torso trapecio,
+  // brazos rectos con mano de pinza, cadera de bloque y piernas rectas. Sin marca ni logo.
   const r = a.rasgos, alto = r.alto || 1, ancho = r.ancho || 1;
-  const ropa = variar(tono, -0.05), ropaOsc = variar(tono, -0.35), pant = '#30343a';
+  const ropa = vivo(tono), ropaOsc = variar(vivo(tono), -0.3), pant = variar(vivo(tono, 0.7), -0.55);
   const raiz = new THREE.Group(), cuerpo = new THREE.Group(); raiz.add(cuerpo);
-  const HIP = 1.55 * alto;
-  // piernas
+  const HIP = 1.6 * alto;
+  // piernas rectas (pivotan en la cadera)
   const pierna = (lado) => {
-    const p = new THREE.Group(); p.position.set(lado * 0.42 * ancho, HIP, 0);
-    const j = new Juego(); j.suave(0.62 * ancho, HIP - 0.22, 0.7, 0.14, pant, 0, -(HIP - 0.22) / 2, 0); j.suave(0.66 * ancho, 0.34, 0.95, 0.12, '#f2f2ef', 0, -HIP + 0.17, 0.12);
+    const p = new THREE.Group(); p.position.set(lado * 0.4 * ancho, HIP, 0);
+    const j = new Juego();
+    j.caja(0.76 * ancho, HIP - 0.06, 0.78, pant, 0, -(HIP - 0.06) / 2, 0);
+    j.caja(0.76 * ancho, 0.42, 0.3, pant, 0, -HIP + 0.21, 0.52); // punta del pie
+    j.cil(0.3, 0.3, 0.06, variar(pant, 0.15), 0, -0.55, -0.42, 12, 0, Math.PI / 2); // tubo de atrás
     p.add(j.fundir()); cuerpo.add(p); return p;
   };
   const pI = pierna(-1), pD = pierna(1);
-  // torso (pivota en la cadera)
   const torso = new THREE.Group(); torso.position.y = HIP; cuerpo.add(torso);
   const T = 1.75 * alto;
   {
     const j = new Juego();
-    j.suave(1.5 * ancho, 0.42, 0.85, 0.15, pant, 0, 0.18, 0);
-    const hx = new THREE.CylinderGeometry(0.9 * ancho, 0.72 * ancho, T - 0.3, 6); hx.rotateY(Math.PI / 6); hx.scale(1, 1, 0.62);
-    j.pon(hx, ropa, 0, 0.3 + (T - 0.3) / 2, 0);
-    j.caja(0.08, T - 0.5, 0.06, ropaOsc, 0, 0.3 + (T - 0.3) / 2, 0.56); // cierre
-    j.caja(0.42, 0.2, 0.06, LIMA, 0.42 * ancho, T - 0.35, 0.53); // placa del agente
-    j.cil(0.55, 0.62, 0.22, ropaOsc, 0, T + 0.08, 0, 8); // cuello alto
+    j.caja(1.6 * ancho, 0.3, 0.78, pant, 0, 0.0, 0); // cadera
+    const t = new THREE.BoxGeometry(1.7 * ancho, T - 0.15, 0.85, 1, 1, 1); // trapecio: arriba más angosto
+    const pos = t.attributes.position;
+    for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0) pos.setX(i, pos.getX(i) * 0.72);
+    t.computeVertexNormals();
+    j.pon(t, ropa, 0, 0.15 + (T - 0.15) / 2, 0);
+    // camisa con cuello en V pintada y la placa lima del agente
+    const v = new THREE.CircleGeometry(0.36, 3); v.rotateZ(-Math.PI / 2); v.scale(1, 1.3, 1);
+    j.pon(v, '#f4f2ec', 0, T - 0.32, 0.43);
+    j.caja(0.34, 0.16, 0.04, LIMA, 0.38 * ancho, T - 0.55, 0.445);
+    j.caja(0.06, T - 0.8, 0.03, ropaOsc, 0, 0.15 + (T - 0.75) / 2, 0.44);
+    j.cil(0.3, 0.32, 0.18, r.piel, 0, T + 0.09, 0, 12); // cuello
     torso.add(j.fundir());
   }
-  // cabeza
-  const cabeza = new THREE.Group(); cabeza.position.y = T + 0.2; torso.add(cabeza);
+  // cabeza cilíndrica con cara pintada
+  const cabeza = new THREE.Group(); cabeza.position.y = T + 0.12; torso.add(cabeza);
   {
-    const j = new Juego(), S = r.piel;
-    j.cil(0.26, 0.3, 0.3, S, 0, 0.1, 0, 10);
-    j.suave(1.42, 1.32, 1.28, 0.42, S, 0, 0.88, 0);
-    const ojo = '#1a1412';
+    const j = new Juego(), S = r.piel, R = 0.64, Y = 0.72;
+    j.cil(R, R, 1.18, S, 0, Y, 0, 20);
+    j.cil(R - 0.06, R, 0.06, variar(S, -0.04), 0, Y + 0.62, 0, 20);
+    j.cil(R - 0.06, R, 0.06, variar(S, -0.04), 0, Y - 0.62, 0, 20, 0, Math.PI);
+    const tinta = '#1b1512', zf = (x) => Math.sqrt(R * R - x * x) + 0.005;
     for (const s of [-1, 1]) {
-      j.suave(0.15, 0.27, 0.06, 0.05, ojo, s * 0.3, 0.98, 0.64);
-      j.caja(0.06, 0.06, 0.02, '#ffffff', s * 0.3 + 0.03, 1.06, 0.675);
-      j.caja(0.3, 0.07, 0.06, r.pelo === '#e8e4dc' ? '#cfcac0' : variar(r.pelo, 0.1), s * 0.3, 1.24, 0.63, 0, 0, s * -0.08);
-      j.bola(0.11, variar(S, -0.08), s * 0.5, 0.74, 0.58, 8); // mejillas
+      const ox = s * 0.24;
+      j.pon(new THREE.CircleGeometry(0.075, 12), tinta, ox, Y + 0.12, zf(ox), s * 0.38);
+      j.pon(new THREE.CircleGeometry(0.025, 8), '#ffffff', ox + 0.025, Y + 0.15, zf(ox) + 0.003, s * 0.38);
+      j.pon(new THREE.PlaneGeometry(0.22, 0.045), r.pelo === '#e8e4dc' ? '#bdb6aa' : tinta, ox, Y + 0.33, zf(ox), s * 0.38, 0, s * -0.12);
     }
-    j.suave(0.34, 0.07, 0.05, 0.03, variar(S, -0.45), 0, 0.6, 0.64); // boca
-    j.suave(0.14, 0.2, 0.1, 0.05, variar(S, -0.06), 0, 0.82, 0.66); // nariz
-    for (const s of [-1, 1]) j.suave(0.16, 0.32, 0.22, 0.07, S, s * 0.74, 0.86, 0);
-    if (r.pecas) for (let i = 0; i < 8; i++) j.caja(0.04, 0.04, 0.02, '#b4683e', (i % 2 ? 1 : -1) * (0.38 + (i % 3) * 0.08), 0.8 + (i % 4) * 0.035, 0.64);
+    const sonrisa = new THREE.RingGeometry(0.2, 0.25, 16, 1, Math.PI * 1.15, Math.PI * 0.7);
+    j.pon(sonrisa, tinta, 0, Y + 0.02, R + 0.006);
+    if (r.pecas) for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * (0.3 + (i % 3) * 0.06); j.pon(new THREE.CircleGeometry(0.018, 6), '#b4683e', x, Y - 0.04 + (i % 4) * 0.03, zf(x) + 0.001); }
     if (r.gafas) {
-      for (const s of [-1, 1]) { j.caja(0.42, 0.05, 0.05, '#1b1b1d', s * 0.3, 1.14, 0.69); j.caja(0.42, 0.05, 0.05, '#1b1b1d', s * 0.3, 0.84, 0.69); j.caja(0.05, 0.3, 0.05, '#1b1b1d', s * 0.51, 0.99, 0.69); j.caja(0.05, 0.3, 0.05, '#1b1b1d', s * 0.09, 0.99, 0.69); j.caja(0.05, 0.05, 0.7, '#1b1b1d', s * 0.71, 1.12, 0.35); }
-      j.caja(0.14, 0.05, 0.05, '#1b1b1d', 0, 1.1, 0.69);
+      for (const s of [-1, 1]) { const ox = s * 0.24, g = new THREE.RingGeometry(0.13, 0.165, 16); j.pon(g, tinta, ox, Y + 0.12, zf(ox) + 0.02, s * 0.38); }
+      j.caja(0.16, 0.035, 0.03, tinta, 0, Y + 0.16, R + 0.03);
     }
-    if (r.bigote) j.suave(0.6, 0.14, 0.1, 0.05, r.pelo, 0, 0.7, 0.67);
-    if (r.barba === 'corta') { j.suave(1.2, 0.36, 0.3, 0.12, r.pelo, 0, 0.42, 0.52); j.suave(0.5, 0.1, 0.06, 0.04, r.pelo, 0, 0.69, 0.66); for (const s of [-1, 1]) j.suave(0.18, 0.6, 0.5, 0.08, r.pelo, s * 0.62, 0.66, 0.32); }
-    if (r.barba === 'grande') { j.suave(1.34, 0.72, 0.5, 0.22, r.pelo, 0, 0.34, 0.45); j.suave(0.62, 0.14, 0.1, 0.05, r.pelo, 0, 0.7, 0.67); for (const s of [-1, 1]) j.suave(0.22, 0.8, 0.7, 0.1, r.pelo, s * 0.62, 0.62, 0.25); }
-    peinado(j, r.peinado, r.pelo, r.mujer);
-    if (r.audifonos) { j.cil(0.1, 0.1, 1.7, '#1d1f23', 0, 1.62, -0.05, 8, 0, 0, Math.PI / 2); for (const s of [-1, 1]) j.cil(0.3, 0.3, 0.24, '#1d1f23', s * 0.82, 0.92, 0, 12, 0, 0, Math.PI / 2); }
+    if (r.bigote) j.suave(0.5, 0.12, 0.08, 0.04, r.pelo, 0, Y - 0.08, R + 0.02);
+    if (r.barba === 'corta') { j.pon(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.3, 20, 1, true, -Math.PI * 0.6, Math.PI * 1.2), r.pelo, 0, Y - 0.43, 0); j.suave(0.42, 0.09, 0.06, 0.03, r.pelo, 0, Y - 0.06, R + 0.03); }
+    if (r.barba === 'grande') { j.suave(1.2, 0.8, 0.5, 0.2, r.pelo, 0, Y - 0.42, 0.42); j.suave(0.56, 0.13, 0.08, 0.04, r.pelo, 0, Y - 0.06, R + 0.03); }
+    const n0 = j.p.length; peinado(j, r.peinado, r.pelo, r.mujer); for (let k = n0; k < j.p.length; k++) j.p[k].translate(0, -0.17, 0); // el pelo es una pieza que se encaja
+    if (r.audifonos) { j.cil(0.09, 0.09, 1.55, '#1d1f23', 0, 1.42, -0.05, 8, 0, 0, Math.PI / 2); for (const s of [-1, 1]) j.cil(0.27, 0.27, 0.22, '#1d1f23', s * 0.72, 0.72, 0, 12, 0, 0, Math.PI / 2); }
     cabeza.add(j.fundir());
   }
-  // brazos (pivotan en el hombro)
+  // brazos rectos con la mano de pinza (pivotan en el hombro)
   const brazo = (lado) => {
-    const b = new THREE.Group(); b.position.set(lado * 0.98 * ancho, T - 0.15, 0);
+    const b = new THREE.Group(); b.position.set(lado * 0.82 * ancho, T - 0.25, 0);
     const j = new Juego();
-    const c = new THREE.CapsuleGeometry(0.24, 0.95 * alto, 4, 10); j.pon(c, ropa, 0, -0.62 * alto, 0);
-    j.cil(0.27, 0.27, 0.16, ropaOsc, 0, -1.05 * alto, 0, 10);
-    j.bola(0.27, r.piel, 0, -1.3 * alto, 0.02, 10); j.bola(0.1, r.piel, lado * -0.16, -1.2 * alto, 0.14, 8); // mitón con pulgar
+    j.bola(0.3, ropa, 0, 0, 0, 12);
+    j.cil(0.26, 0.3, 1.05 * alto, ropa, lado * 0.12, -0.55 * alto, 0.06, 12, 0, 0.1, lado * 0.12);
+    j.cil(0.14, 0.14, 0.2, r.piel, lado * 0.2, -1.15 * alto, 0.14, 10, 0, 0.1);
+    const pinza = new THREE.TorusGeometry(0.2, 0.09, 8, 14, Math.PI * 1.45); pinza.rotateZ(Math.PI * 0.28); pinza.rotateX(Math.PI / 2);
+    j.pon(pinza, r.piel, lado * 0.22, -1.4 * alto, 0.18);
     b.add(j.fundir()); torso.add(b); return b;
   };
   const bI = brazo(-1), bD = brazo(1);
