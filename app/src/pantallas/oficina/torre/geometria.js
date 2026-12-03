@@ -42,9 +42,9 @@ const PUESTOS = {
   coordinacion: { coordinacion: [0.40, 0.4] },
   lobby: {},
 };
-// Los bucles de los pisos rehechos (video-v3, imagen-v2, analisis-v2, whatsapp-v2) todavía no están: esos pisos se ven
+// Los bucles de Análisis (v2) y WhatsApp (v2) todavía no están (kie.ai se agotó el tiempo dos veces, 2026-12-03): esos pisos se ven
 // quietos hasta que lleguen (CON_BUCLE).
-const CON_BUCLE = new Set(['investigacion', 'landing', 'coordinacion', 'lobby']);
+const CON_BUCLE = new Set(['video', 'imagen', 'investigacion', 'landing', 'coordinacion', 'lobby']);
 export const RUTA = `${import.meta.env?.BASE_URL || '/'}oficina/torre/`;
 const piso = (id) => {
   const a = ARCHIVO[id] || id;

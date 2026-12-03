@@ -223,7 +223,10 @@ const errores = [];
 for (const p of PIEZAS) {
   const ruta = archivo(p);
   if (fs.existsSync(ruta)) { console.log(`  ya está: ${p.id}`); continue; }
-  for (let intento = 1; intento <= 2; intento++) {
+  // (2026-12-03) kie.ai a veces se agota el tiempo en su lado («524 generate task timeout»): se espera un minuto y se
+  // reintenta hasta 3 veces. Una tarea que kie.ai no terminó no deja archivo, así que nada se paga dos veces aquí.
+  for (let intento = 1; intento <= 3; intento++) {
+    if (intento > 1) await new Promise((r) => setTimeout(r, 60_000));
     console.log(`  generando${intento > 1 ? ' (reintento)' : ''}: ${p.titulo}`);
     try {
       if (p.tipo === 'imagen') {
@@ -240,6 +243,7 @@ for (const p of PIEZAS) {
       const motivo = `${p.id} (intento ${intento}): ${e?.stack || e}`;
       console.error(`  FALLÓ ${motivo}`);
       errores.push(motivo);
+      if (!/timeout|524|50[234]/i.test(String(e?.message || e)) && intento >= 2) break; // otro tipo de falla: 2 intentos
     }
   }
 }
