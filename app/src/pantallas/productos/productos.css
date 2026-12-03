@@ -308,3 +308,16 @@
     display: none;
   }
 }
+/* «Nuevo producto» (NuevoProducto.jsx) */
+.pr-nuevo { display: flex; flex-direction: column; gap: 14px; }
+.pr-nuevo__foto { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pr-nuevo__foto img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-4); border: 1px solid var(--borde-1); }
+.pr-nuevo__foto-nombre { flex: 1; min-width: 0; font-size: 12.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* «Logo» del producto (LogoProducto.jsx) */
+.pr-logo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--borde-1); border-radius: var(--r-4); background: var(--superficie-2); }
+.pr-logo__vista { display: grid; place-items: center; width: 72px; height: 48px; flex: none; border-radius: var(--r-4); border: 1px dashed var(--borde-2); background: var(--superficie-1); overflow: hidden; }
+.pr-logo__vista img { max-width: 64px; max-height: 40px; object-fit: contain; }
+.pr-logo__vacio { font-size: 11px; color: var(--texto-3); }
+.pr-logo__textos { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 220px; font-size: 12.5px; color: var(--texto-3); }
+.pr-logo__textos strong { font-size: 13px; color: var(--texto-1); }
+.pr-logo__botones { display: flex; gap: 4px; }

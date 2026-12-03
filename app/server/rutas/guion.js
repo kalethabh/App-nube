@@ -20,7 +20,8 @@
 // POST /api/anuncios/:slug/producir (aprobar y arrancar) lo atiende rutas/produccion.js con el conductor.
 import { ErrorApp, soloDesdeLaApp } from '../lib/productos.js';
 import { cantarAnuncio, motivoParaNoCantar, costoDeCantar } from '../lib/cambiar-audio.js';
-import { cambiarVoz, contextoVisual, escenaBroll, crearAnuncio, recrearAnuncio, editarAnuncio, editarLineas, regenerarLinea, descartarAnuncio, elegirLetra, estadoGuion, pedirCambios, reintentarGuion, retomarGuiones } from '../lib/anuncios-nuevos.js';
+import { estadoEscalar } from '../lib/escalar-video.js';
+import { cambiarVoz, contextoVisual, escenaBroll, crearAnuncio, recrearAnuncio, escalarAnuncio, editarAnuncio, editarLineas, regenerarLinea, descartarAnuncio, elegirLetra, estadoGuion, pedirCambios, reintentarGuion, retomarGuiones } from '../lib/anuncios-nuevos.js';
 
 const conErrores = (fn) => async (req, res, next) => {
   try {
@@ -39,6 +40,14 @@ export default function rutasGuion(app) {
   // (2026-11-19p) el mismo anuncio para otro producto: mismo guion, cambia lo del producto
   app.post('/api/anuncios/:slug/recrear', soloDesdeLaApp, conErrores((req, res) => {
     res.status(201).json(recrearAnuncio(req.params.slug, { productoId: String(req.body?.productoId || '') }));
+  }));
+
+  // «Escalar este video ganador» (2026-12-03): variaciones con la misma estructura y ángulo (otra persona, lugar y gancho)
+  app.get('/api/anuncios/:slug/escalar', conErrores(async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await estadoEscalar(req.params.slug));
+  }));
+  app.post('/api/anuncios/:slug/escalar', soloDesdeLaApp, conErrores((req, res) => {
+    res.status(201).json(escalarAnuncio(req.params.slug, { cuantos: req.body?.cuantos }));
   }));
 
   // «Cambiar solo el audio» (2026-11-21i): el mismo anuncio con narrador, cantado (mismos clips)

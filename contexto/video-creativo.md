@@ -7,6 +7,19 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · «Escalar este video ganador» (AG-video-creativo, rama `ag/video-creativo/escalar-video`)
+
+- **Qué hace**: en la entrega de un anuncio con guion escrito (terminado o produciéndose, incluidos los que salieron de un video subido con Clonar o Agregar), el botón «Escalar este video ganador» abre una ventana: elige de 1 a 5 variaciones, ve qué queda igual (tomas, duraciones, orden, ángulo, ritmo, estilo y cierre), qué cambia en cada una (persona · lugar · otro gancho) y el costo estimado (≈ US$ por variación × la cantidad). «Crear N variaciones» crea N anuncios nuevos del mismo producto y estilo y lleva a Mis anuncios; cada uno escribe su guion y espera la aprobación con su costo exacto, como siempre. Crear no cobra.
+- **Servidor**: `escalarAnuncio` y `motivoParaNoEscalar` en `lib/anuncios-nuevos.js` (junto a recrear y editar): brief con `escalar: { de, n, total }`, sin `avatar` (la persona cambia), voz del narrador conservada solo si el estilo es de narrador, `clonar_gancho` forzado a adaptar. Si el original tiene `referencia/adn-base.json` (vino de un video subido) se copia su `referencia/` y `prepararReferencia` no la vuelve a analizar (Clonar reutilizado, sin transcribir de nuevo). La tarea del guion suma `textoEscalar` (parte del manifiesto y el guion del original; la variación i usa el i-ésimo eje de persona y lugar de `ESCALAR_PERSONAS`/`ESCALAR_LUGARES` y la fórmula i+1 de `anuncios-replicador-ganchos/SKILL.md`, la de Más ganchos) y permiso de lectura del original y de esa skill. El original guarda sus variaciones en `app/escalado.json` (no se toca su brief) y la numeración sigue.
+- **Costo**: `lib/escalar-video.js` corre `produccion/estimar-costo.js` sobre el manifiesto del original con la elección de Ajustes (las variaciones todavía no generaron nada), sin claves ni red, con caché por manifiesto y elección. Rutas en `rutas/guion.js`: `GET/POST /api/anuncios/:slug/escalar`.
+- **No se escalan** los cantados (musical, historias musicales y los de «Cambiar solo el audio»): su gancho es la canción (409 con el motivo).
+- **Decisiones mías (no de negocio)**: un video subido que todavía no es anuncio se escala después de clonarlo (Clonar ya deja su análisis y su guion); el botón vive en la entrega, debajo de «Recrear para otro producto»; tras crear se va a Mis anuncios porque Nuevo anuncio muestra un solo anuncio por estilo.
+- **Revisión**: AG-diseno pidió 3 cambios (lista «Ya escalaste: Variación 1 · 2» centrada y subrayada, espacios con tokens `--e-*`, «Cada una con otro gancho» una sola vez sobre la lista), aplicados. qa: listo; a raíz de su nota, la copia de `referencia/` ya no duplica el video original (`original.*` ni `videos/`).
+- **Pruebas** (modo prueba): `probar-escalar-video.cjs` (nuevo, Playwright y API) 28/28 con capturas en oscuro y claro en `diseno/capturas/escalar-video/`; abrir-pantallas bien; probar-diseno «Todo bien»; `HUMO_FORZAR=1 prueba-humo.mjs` 250/250.
+- **Límites**: no probado con una IA conectada (sin IA el guion de cada variación queda en «elige tu IA»), así que no se vio un guion escalado de verdad. El costo es un estimado del original de cero; el exacto sale al aprobar cada guion. Pendiente del usuario: aprobar las capturas antes de fusionar (flujo nuevo).
+
+---
+
 ## 2026-12-02 · El estilo pasa a ser el paso 2 de «Anuncio de video» (AG-video-creativo, rama `ag/video-creativo/estilo-como-paso`)
 
 - **Qué cambió (solo el orden de las pantallas; la producción no cambia)**: Nuevo anuncio va siempre 1 Tu producto → 2 Estilo → 3 Guion (los ajustes y el guion son dos páginas del paso 3; la URL sigue con `paso=estilo|ajustes|guion`). Arriba se ven 3 pasos y cada página tiene un solo botón lima para seguir (en ajustes, «Ver el guion» queda secundario si todavía está «Escribir el guion»).

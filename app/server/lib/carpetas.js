@@ -106,7 +106,9 @@ export function renombrar(id, nombre) {
   const c = carpetaDe(id);
   const n = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, MAX_NOMBRE);
   if (!n) throw new ErrorApp(400, 'Ponle un nombre a la carpeta.');
+  if (listar().carpetas.some((x) => x.id !== id && x.nombre.toLowerCase() === n.toLowerCase())) throw new ErrorApp(409, `Ya tienes una carpeta «${n}».`);
   const info = leerJSON(path.join(c, 'carpeta.json')) || {};
+  // (solo cambia el nombre que se ve: el id, la ruta en temp/_carpetas/ y la copia en la nube siguen iguales)
   escribirJSON(path.join(c, 'carpeta.json'), { ...info, nombre: n });
   return leer(id);
 }

@@ -14,6 +14,7 @@ const TIPOS = {
   carpeta: { nombre: 'Carpeta', icono: Folder },
   'imagen-de-carpeta': { nombre: 'Imagen de una carpeta', icono: ImageIcon },
   'video-de-carpeta': { nombre: 'Video de una carpeta', icono: Film },
+  'logo-de-producto': { nombre: 'Logo de un producto', icono: ImageIcon },
 };
 const tam = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} GB` : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const fecha = (iso) => {
