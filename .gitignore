@@ -117,3 +117,6 @@ temp/_landings/_plantillas/*/analisis-capturas/
 !diseno/capturas/oficina-torre/arte/*.mp4
 !diseno/capturas/oficina-torre/arte/sitio/arte/*.mp4
 !diseno/capturas/oficina-torre/arte/sitio/arte/*.webm
+# (2026-12-03) la Oficina en torre dentro de la app: sus bucles de piso (pocos cientos de KB cada uno)
+!app/public/oficina/torre/*.mp4
+!app/public/oficina/torre/*.webm

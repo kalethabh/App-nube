@@ -4,7 +4,7 @@
 //   <Actividad>  lo que pasa en la oficina: lo que te necesita, lo que se está haciendo, lo terminado y las charlas
 //   <Vistas>     general, desde arriba, modo cine y de día o de noche
 import { useMemo } from 'react';
-import { ArrowLeft, ArrowRight, Clapperboard, Compass, Map as MapaIcono, Moon, Orbit, Presentation, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Box, Building2, Clapperboard, Compass, Map as MapaIcono, Moon, Orbit, Presentation, Sun, X } from 'lucide-react';
 import { Boton } from '../../componentes/index.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { LUGAR } from './Oficina3D.jsx';
@@ -103,7 +103,7 @@ export function Minimapa({ zonas, agentes, posiciones, onZona }) {
 
 // ---------------------------------------------------------------- la actividad
 
-export function Actividad({ agentes, eventos = [], departamentos = [], abierta, onAbrir, onAgente }) {
+export function Actividad({ agentes, eventos = [], departamentos = [], abierta, onAbrir, onAgente, compacta = false }) {
   const items = useMemo(() => {
     const l = [];
     for (const a of agentes) {
@@ -116,9 +116,9 @@ export function Actividad({ agentes, eventos = [], departamentos = [], abierta, 
   }, [agentes]);
   // las transferencias reales que vio la oficina (verde: pasa, naranja: la revisión devuelve, rojo: se frenó)
   const nombreEst = Object.fromEntries(departamentos.flatMap((d) => d.estaciones.map((e) => [e.id, e.nombre])));
-  const vivo = [...eventos.map((e) => ({ ...e, tipo: `evento-${e.tipo}` })), ...items].slice(0, abierta ? 30 : 4);
+  const vivo = [...eventos.map((e) => ({ ...e, tipo: `evento-${e.tipo}` })), ...items].slice(0, abierta ? 30 : compacta ? 2 : 4); // (2026-12-03) en la torre, 2 (para no tapar los pisos de abajo)
   return (
-    <section className={`of-actividad of-vidrio${abierta ? ' of-actividad--abierta' : ''}`} aria-label="Lo que pasa en la oficina">
+    <section className={`of-actividad of-vidrio${abierta ? ' of-actividad--abierta' : ''}${compacta ? ' of-actividad--compacta' : ''}`} aria-label="Lo que pasa en la oficina">
       <button type="button" className="of-actividad__cabeza" onClick={onAbrir} aria-expanded={abierta}>
         <span className="of-vivo" aria-hidden="true" /> En vivo
         <small>{abierta ? 'Ver menos' : 'Ver todo'}</small>
@@ -173,7 +173,7 @@ export function TarjetaEscena({ escena, onSalir }) {
   );
 }
 
-export function Vistas({ vista, onVista, modo, onModo }) {
+export function Vistas({ vista, onVista, modo, onModo, motor = '3d', onMotor }) {
   const b = (id, Icono, texto) => (
     <button type="button" className={`of-vista${vista === id ? ' of-vista--activa' : ''}`} onClick={() => onVista(id)} aria-pressed={vista === id} title={texto}>
       <Icono size={15} aria-hidden="true" /> <span>{texto}</span>
@@ -181,10 +181,20 @@ export function Vistas({ vista, onVista, modo, onModo }) {
   );
   return (
     <div className="of-vistas of-vidrio" role="group" aria-label="Vistas de la oficina">
-      {b('general', Orbit, 'General')}
-      {b('arriba', MapaIcono, 'Arriba')}
-      {b('cine', Clapperboard, 'Cine')}
-      {b('presentar', Presentation, 'Presentar')}
+      {/* (2026-12-03) la torre con arte o la oficina 3D de antes; las vistas de cámara son solo de la 3D */}
+      {onMotor ? (
+        <button type="button" className="of-vista" onClick={() => onMotor(motor === 'torre' ? '3d' : 'torre')} title={motor === 'torre' ? 'Ver la oficina en 3D (la de antes)' : 'Ver la torre con arte'}>
+          {motor === 'torre' ? <Box size={15} aria-hidden="true" /> : <Building2 size={15} aria-hidden="true" />} <span>{motor === 'torre' ? 'Ver en 3D' : 'Ver la torre'}</span>
+        </button>
+      ) : null}
+      {motor === 'torre' ? null : (
+        <>
+          {b('general', Orbit, 'General')}
+          {b('arriba', MapaIcono, 'Arriba')}
+          {b('cine', Clapperboard, 'Cine')}
+          {b('presentar', Presentation, 'Presentar')}
+        </>
+      )}
       <button type="button" className="of-vista" onClick={() => onModo(modo === 'dia' ? 'noche' : 'dia')} title={modo === 'dia' ? 'Pasar a la noche' : 'Pasar al día'}>
         {modo === 'dia' ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />} <span>{modo === 'dia' ? 'Noche' : 'Día'}</span>
       </button>

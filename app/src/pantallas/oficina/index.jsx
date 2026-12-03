@@ -10,6 +10,8 @@ import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { Oficina3D } from './Oficina3D.jsx';
+import { Torre } from './Torre.jsx';
+import { hojaDe } from './torre/geometria.js';
 import { Chat } from './Chat.jsx';
 import { Disenar } from './Disenar.jsx';
 import { Actividad, Minimapa, Recorrido, TarjetaEscena, Vistas, pasosDelRecorrido } from './Hud.jsx';
@@ -60,7 +62,7 @@ function Lista({ titulo, items, vacio, tono }) {
 }
 
 /** El panel de un agente: quién es, qué hace, lo que te necesita, lo que hace ahora y lo que terminó hoy. */
-function Panel({ a, onCerrar, onEditar, onChat, onPedir, produccion, agentes }) {
+function Panel({ a, onCerrar, onEditar, onChat, onPedir, produccion, agentes, hoja }) {
   return (
     <aside className="of-panel" style={{ '--color': a.color }}>
       <header className="of-panel__cabeza">
@@ -74,6 +76,8 @@ function Panel({ a, onCerrar, onEditar, onChat, onPedir, produccion, agentes }) 
           <X size={16} />
         </button>
       </header>
+      {/* (2026-12-03) en la torre, su hoja de personaje: la referencia con la que se dibujó en su piso */}
+      {hoja ? <img className="of-panel__hoja" src={hoja} alt={`Hoja de personaje de ${a.nombre}`} loading="lazy" onError={(e) => { e.currentTarget.hidden = true; }} /> : null}
       <p className="of-panel__hace">{a.hace}</p>
       <EstacionDeAgente a={a} produccion={produccion} agentes={agentes} />
       {a.caida ? (
@@ -194,6 +198,8 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
 }
 
 const RECORRIDO_VISTO = 'oficina:recorrido-visto';
+// (2026-12-03) cómo se ve la oficina: la torre con arte (la nueva, predeterminada) o la 3D de antes
+const MOTOR = 'oficina:motor';
 const leerLocal = (k) => {
   try {
     return localStorage.getItem(k);
@@ -234,6 +240,12 @@ export default function Oficina() {
   const [encargo, setEncargo] = useState(null); // el departamento al que le encargas algo
   const [actividad, setActividad] = useState(false);
   const [paso, setPaso] = useState(null); // el paso del recorrido (null = cerrado)
+  const [motor, setMotor] = useState(() => (leerLocal(MOTOR) === '3d' ? '3d' : 'torre'));
+  const cambiarMotor = (m) => {
+    setMotor(m);
+    guardarLocal(MOTOR, m);
+    setVista('general');
+  };
   // la oficina ocupa todo el alto que queda en la ventana (debajo de la barra de arriba)
   const escenario = useRef(null);
   const [anchoLado, setAnchoLado] = useState(0);
@@ -343,7 +355,19 @@ export default function Oficina() {
     <div className={`pagina of of--pro${vista === 'presentar' ? ' of--presentando' : ''}`}>
       <div ref={escenario} className={`of-escenario${lateral ? '' : ' of-escenario--sin-lateral'}`}>
         <div className="of-mundo" role="region" aria-label="La oficina en 3D: arrastra para girarla, rueda para acercarte, toca un agente">
-          {agentes.length ? <Oficina3D key={temaApp} tema={temaApp} agentes={agentes} zonas={datos?.zonas || []} produccion={prod} elegido={elegido} onElegir={elegirAgente} onDepartamento={elegirDepartamento} onLinea={(l) => { setElegido(null); setDepElegido(null); setChat(null); setLinea(l); setLateral(true); }} resaltar={resaltar} foco={foco} vista={vista} modo={modo} onPosiciones={setPosiciones} onEvento={alEvento} desplazar={lateral ? Math.round((anchoLado + 14) / 2) : 0} onEscena={setEscena} onFinPresentacion={() => setVista('general')} /> : null}
+          {agentes.length && motor === 'torre' ? (
+            <Torre
+              datos={datos}
+              tema={temaApp}
+              depElegido={depElegido}
+              elegido={elegido}
+              onDepartamento={elegirDepartamento}
+              onAgente={elegirAgente}
+              onTorre={() => { setElegido(null); setDepElegido(null); setLinea(null); setResaltar(null); setFoco(null); }}
+              desplazar={lateral ? Math.round((anchoLado + 14) / 2) : 0}
+            />
+          ) : null}
+          {agentes.length && motor === '3d' ? <Oficina3D key={temaApp} tema={temaApp} agentes={agentes} zonas={datos?.zonas || []} produccion={prod} elegido={elegido} onElegir={elegirAgente} onDepartamento={elegirDepartamento} onLinea={(l) => { setElegido(null); setDepElegido(null); setChat(null); setLinea(l); setLateral(true); }} resaltar={resaltar} foco={foco} vista={vista} modo={modo} onPosiciones={setPosiciones} onEvento={alEvento} desplazar={lateral ? Math.round((anchoLado + 14) / 2) : 0} onEscena={setEscena} onFinPresentacion={() => setVista('general')} /> : null}
           {vista === 'presentar' ? <TarjetaEscena escena={escena} onSalir={() => setVista('general')} /> : null}
         </div>
 
@@ -406,7 +430,7 @@ export default function Oficina() {
             ) : depElegido && dep ? (
               <PanelDepartamento dep={dep} agentes={agentes} resaltar={resaltar} onResaltar={setResaltar} onAgente={elegirAgente} onEncargar={setEncargo} onCerrar={() => { setDepElegido(null); setResaltar(null); setFoco(null); }} />
             ) : a ? (
-              <Panel a={a} produccion={prod} agentes={agentes} onCerrar={() => setElegido(null)} onEditar={() => setNombres(true)} onChat={() => setChat({ inicial: '' })} onPedir={(x) => setChat({ inicial: `Pídele a ${x.nombre} que ` })} />
+              <Panel a={a} produccion={prod} agentes={agentes} onCerrar={() => setElegido(null)} onEditar={() => setNombres(true)} onChat={() => setChat({ inicial: '' })} onPedir={(x) => setChat({ inicial: `Pídele a ${x.nombre} que ` })} hoja={motor === 'torre' ? hojaDe(a.id) : null} />
             ) : (
               <aside className="of-equipo">
                 <h2 className="of-equipo__titulo">
@@ -456,10 +480,10 @@ export default function Oficina() {
         ) : null}
 
         {/* abajo: lo que pasa, el minimapa y las vistas */}
-        <Actividad agentes={agentes} eventos={eventos} departamentos={prod?.departamentos || []} abierta={actividad} onAbrir={() => setActividad((v) => !v)} onAgente={elegirAgente} />
+        <Actividad agentes={agentes} eventos={eventos} departamentos={prod?.departamentos || []} abierta={actividad} onAbrir={() => setActividad((v) => !v)} onAgente={elegirAgente} compacta={motor === 'torre'} />
         <div className="of-abajo-derecha">
-          {datos?.zonas?.length ? <Minimapa zonas={datos.zonas} agentes={agentes} posiciones={posiciones} onZona={(id) => (prod?.departamentos?.some((d) => d.id === id) || id === 'coordinacion' ? elegirDepartamento(id) : (setElegido(null), setFoco({ zona: id, n: Date.now() })))} /> : null}
-          <Vistas vista={vista} onVista={cambiarVista} modo={modo} onModo={cambiarModo} />
+          {datos?.zonas?.length && motor === '3d' ? <Minimapa zonas={datos.zonas} agentes={agentes} posiciones={posiciones} onZona={(id) => (prod?.departamentos?.some((d) => d.id === id) || id === 'coordinacion' ? elegirDepartamento(id) : (setElegido(null), setFoco({ zona: id, n: Date.now() })))} /> : null}
+          <Vistas vista={vista} onVista={cambiarVista} modo={modo} onModo={cambiarModo} motor={motor} onMotor={cambiarMotor} />
         </div>
         {paso !== null ? <Recorrido pasos={pasos} paso={paso} onPaso={setPaso} onCerrar={cerrarRecorrido} /> : null}
       </div>
