@@ -21,6 +21,7 @@ import { Ahora } from './Ahora.jsx';
 import { Saldo, Plataformas, Modelos } from './Paneles.jsx';
 import { PorProducto, Recientes } from './Listas.jsx';
 import { useCuenta } from '../../datos/cuenta.js';
+import { ConexionesFaltantes } from './ConexionesFaltantes.jsx';
 import './inicio.css';
 
 // (2026-11-29a) con el inicio de sesión apagado, un aviso pequeño para activarlo (se puede cerrar: «Ahora no»)
@@ -96,6 +97,9 @@ export default function Inicio() {
           </div>
         }
       />
+
+      {/* (2026-12-03) lo que le falta a este computador (kie.ai, ElevenLabs, tu IA), con el botón de cada una */}
+      <ConexionesFaltantes />
 
       <AvisoCuentas />
 

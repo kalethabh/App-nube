@@ -7,6 +7,32 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · Inicio avisa en una sola tarjeta qué conexiones faltan (rama `ag/plataforma/tarjeta-conexiones`)
+
+**Pedido del usuario (2026-12-03):** «que la app avise en una sola tarjeta qué conexiones faltan en mi Mac (kie.ai,
+ElevenLabs, IA) con el botón para arreglar cada una».
+
+**Qué quedó:** `app/src/pantallas/inicio/ConexionesFaltantes.jsx`, arriba en Inicio (antes del aviso de cuentas). Solo
+aparece si falta algo; con todo conectado no se ve. Una fila por lo que falta, con su botón:
+- kie.ai / ElevenLabs sin clave → «Poner la clave» (lleva a `#/ajustes?seccion=conexiones`).
+- Tu IA sin elegir → «Elegir mi IA» (a Conexiones); sin instalar → «Instalar» (`motor.instalar()`, el mismo de Ajustes);
+  versión vieja de Codex → «Actualizar»; sin sesión → «Iniciar sesión» (`motor.iniciarSesion()`); instalando → botón
+  cargando.
+- Detección: la misma que el pie del menú (`/api/estado` → `claves.kie|elevenlabs` en sí/no, y `useMotor()`). No lee
+  ninguna clave. Mientras se revisa no marca «falta». Se pone al día sola al guardar una clave (`useAlCambiarConexiones`).
+- Se muestra a quien ve las conexiones del pie del menú (`tienePermiso(cuenta, 'saldo')`); el servidor sigue protegiendo
+  las claves.
+- Estilos `.ini-faltan*` en `inicio.css` con los tokens de la marca Corte (borde de error suave, botones primarios lima).
+
+**Pruebas (modo prueba, respuestas simuladas en el navegador):** `node app/herramientas/probar-conexiones-faltantes.cjs`
+7/7 (faltan las tres en oscuro y claro, solo sesión, sin IA elegida, todo conectado sin tarjeta, 390 px sin desborde en
+los dos temas); build OK. **Límite:** no probado en la Mac del usuario con sus claves reales.
+
+**Decisión simple tomada:** «Poner la clave» abre Ajustes › Conexiones (no baja hasta el campo exacto); las imágenes con
+ChatGPT/Gemini no entran en la tarjeta porque el pedido nombró solo kie.ai, ElevenLabs y la IA.
+
+---
+
 ## 2026-12-02 · Decisión: Kads se queda local en la Mac (registrado por AG-contexto, pedido del usuario)
 
 **Decisión del usuario (2026-12-02):** por ahora Kads se queda **local en su Mac**, sin Vercel, sin Supabase y sin Google.
