@@ -36,7 +36,7 @@ export function Chip({ children, tono = 'neutro' }) {
 }
 
 /** Texto con **negrita** y con «Dato:» / «Inferencia:» al comienzo como etiqueta de color. */
-export function Rico({ children, T }) {
+export function Rico({ children, T = SinResaltar }) {
   let texto = typeof children === 'string' ? children : children === null || children === undefined ? '' : String(children);
   let etiqueta = null;
   const m = /^\s*(Dato|Inferencia)\s*[:.]\s*/i.exec(texto);
@@ -344,8 +344,8 @@ function Candidatos({ b, T }) {
               <dl className="tt-hook__datos">
                 {[['Precio', x.precio], ['Líder', x.lider], ['Sofisticación', x.sofisticacion]].filter(([, v]) => hay(v)).map(([k, v]) => <div key={k}><dt>{k}</dt><dd><T>{v}</T></dd></div>)}
               </dl>
-              {hay(x.dato) ? <p className="tt-p"><Chip tono="azul">Dato</Chip> <Rico T={T}>{x.dato}</Rico></p> : null}
-              {hay(x.inferencia) ? <p className="tt-p"><Chip tono="ambar">Inferencia</Chip> <Rico T={T}>{x.inferencia}</Rico></p> : null}
+              {hay(x.dato) ? <p className="tt-p"><Chip tono="azul">Dato</Chip> <Rico T={T}>{String(x.dato).replace(/^\s*dato\s*[:.]\s*/i, '')}</Rico></p> : null}
+              {hay(x.inferencia) ? <p className="tt-p"><Chip tono="ambar">Inferencia</Chip> <Rico T={T}>{String(x.inferencia).replace(/^\s*inferencia\s*[:.]\s*/i, '')}</Rico></p> : null}
               {hay(x.por_que) ? <p className="tt-anuncio__porque"><b>Por qué:</b> <Rico T={T}>{x.por_que}</Rico></p> : null}
               {Array.isArray(x.competencia) && x.competencia.length ? (
                 <div className="tt-anuncio__ganchos">

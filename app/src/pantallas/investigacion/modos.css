@@ -60,6 +60,7 @@
 }
 .tt.ent .tt-chip, .tt.ent .tt-caja, .tt.ent .tt-tabla__caja, .tt.ent .tt-metrica, .tt.ent .tt-tarjeta { border-radius: var(--r-0); }
 .tt.ent a { color: var(--azul); text-decoration: underline; text-underline-offset: 2px; }
+.tt.ent .tt-h3 { color: var(--tinta); }
 
 .ent-cabeza { display: flex; flex-direction: column; gap: 6px; padding-bottom: 18px; border-bottom: 3px solid var(--acento-fondo); }
 .ent-marcas { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
@@ -121,7 +122,7 @@
 
 /* ---------------------------------------------------------------- impresión: solo el entregable, en claro */
 @media print {
-  .mod-pasos { display: none !important; }
+  .mod-pasos, body:has(.ent) .modo-prueba--global, .tt.ent .tt-filtros, .tt.ent .tt-pasar { display: none !important; }
   body:has(.ent) .menu, body:has(.ent) .barra, body:has(.ent) .franja-global, body:has(.ent) .avisos, .solo-pantalla, .ent-barra { display: none !important; }
   body:has(.ent), body:has(.ent) #raiz, body:has(.ent) .app, body:has(.ent) .principal, body:has(.ent) .principal__contenido, .ent-pagina { display: block !important; height: auto !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   :root:has(.ent) { color-scheme: light; }
