@@ -128,10 +128,47 @@ const LOBBY = {
 const PISOS_RESTO = [...['coordinacion', 'analisis', 'whatsapp', 'landing', 'investigacion', 'imagen'].map((d) => pisoResto(d)), pisoResto('video', '-v2'), LOBBY];
 const bucle = (p) => ({ id: `${p.id}-bucle`, tipo: 'video', desde: p.id, titulo: `Bucle: ${p.titulo.replace(/, quieto$/, '')} (${VIDEO_SEG} s)`, prompt: MUESTRA[4].prompt });
 export const RESTO = [...AGENTES.map(hoja), ...PISOS_RESTO, ...PISOS_RESTO.map(bucle)];
+// --rehacer (Kaleth, 2026-12-03 tarde): rehacer solo los pisos donde faltó gente (Video, Imagen y Análisis). Esta vez se
+// nombra a cada persona con lo que la distingue, se pide que cada una salga UNA vez, y Imagen y Análisis toman la cámara
+// del piso de Investigación (no del de Video, que les coló claqueta, trípode y luces). Los monitores quedan como en la
+// referencia (de espaldas a la cámara): la miniatura va en la etiqueta flotante de cada agente.
+const QUIEN = {
+  video: [['Andrés', 'personaje-andres', 'man about 30, dark brown skin, short black hair, short trimmed beard, holding a camera'],
+    ['Mateo', 'personaje-guion-v2', 'man about 27, messy light-brown hair, thick black-framed glasses, patchy short beard'],
+    ['Julián', 'personaje-v-plan', 'man about 40, tan skin, short dark hair, thick black mustache, grey trousers, holding a clipboard'],
+    ['Lucía', 'personaje-arte', 'woman about 35, dark brown skin, chin-length black bob'],
+    ['Camila', 'personaje-edicion-v2', 'woman about 22, short copper-red pixie cut, freckles'],
+    ['Tomás', 'personaje-calidad-v2', 'man about 52, receding grey hair, full grey beard, reading glasses, stocky']],
+  imagen: [['Daniela', 'personaje-i-investigacion', 'woman about 30, long dark hair in a ponytail, dark grey apron'],
+    ['Mariana', 'personaje-i-estrategia-v2', 'woman about 48, sleek silver bob, red-framed glasses'],
+    ['Samuel', 'personaje-i-prompts-v2', 'man about 23, dark brown skin, curly high-top fade, round thin glasses, tan apron'],
+    ['Isabella', 'personaje-i-generacion', 'woman about 30, dark hair in a low bun, dark grey apron'],
+    ['Martín', 'personaje-i-revision', 'man about 30, short dark hair, short dark beard, dark grey apron'],
+    ['Paula', 'personaje-i-entrega', 'woman about 28, voluminous curly dark hair, cream shirt under a rose apron']],
+  analisis: [['Manuela', 'personaje-a-metricas', 'woman about 35, shoulder-length wavy dark hair'],
+    ['Santiago', 'personaje-a-rendimiento', 'man about 30, dark skin, buzz-cut hair, short beard'],
+    ['Ricardo', 'personaje-a-problemas', 'man about 35, short neat dark hair, short beard'],
+    ['Elena', 'personaje-a-propuestas', 'woman about 32, dark hair pulled back in a bun'],
+    ['Matías', 'personaje-a-reporte', 'man about 28, wavy dark hair, full short beard']],
+};
+const pisoRehecho = (dep, id) => {
+  const d = DEP[dep];
+  const gente = QUIEN[dep];
+  const camara = dep === 'video' ? 'piso-video-v2' : 'piso-investigacion';
+  const oficio = dep === 'video' ? d.oficio : `${d.oficio}. NO film or video equipment at all: no cameras, no tripods, no clapperboards, no LED panel lights`;
+  return {
+    id, tipo: 'imagen', aspecto: '16:9', refs: [camara, ...gente.map((g) => g[1])],
+    titulo: `Piso de ${d.nombre}, rehecho para que salga toda su gente (${gente.length} personas, cada una una vez), quieto`,
+    prompt: `Cutaway isometric view of ONE office floor: the ${d.nombre} department. Use the FIRST reference image for the exact camera, framing, floor box shape, glass side walls, graphite ceiling slab with the thin lime neon (#9df626) edge, ceiling lights, desk layout, plain light-grey studio background and rendering style. Back wall panel in ${d.tono}. EXACTLY ${gente.length} people, ${gente.length} different people, each one appears ONCE (nobody is repeated, no extra people), every face clearly visible, each standing at their own desk with a monitor like in the first reference. They are the characters of the other reference sheets, in this order from left to right: ${gente.map((g, i) => `${i + 1}) ${g[0]}: ${g[2]}`).join('; ')}. Same faces and clothes as their sheets: ${d.ropa} in ${d.tono}. Tools of the trade: ${oficio}. No readable text, no logos. ${CAMARA} ${MARCA} ${ESTILO}`,
+  };
+};
+const PISOS_REHECHOS = [pisoRehecho('video', 'piso-video-v3'), pisoRehecho('imagen', 'piso-imagen-v2'), pisoRehecho('analisis', 'piso-analisis-v2')];
+const REHACER = [...PISOS_REHECHOS, ...PISOS_REHECHOS.map(bucle)];
 const RESTO_MODO = process.argv.includes('--resto');
 // --solo-hojas: primero solo las hojas de personaje (Kaleth las revisa antes de pagar pisos y bucles)
 // --solo-rehechas: solo las hojas que se rehacen (las «-v2»)
-const PIEZAS = RESTO_MODO ? RESTO.filter((p) => (!process.argv.includes('--solo-hojas') || p.id.startsWith('personaje-')) && (!process.argv.includes('--solo-rehechas') || p.id.endsWith('-v2') && p.id.startsWith('personaje-'))) : MUESTRA;
+const REHACER_MODO = process.argv.includes('--rehacer');
+const PIEZAS = REHACER_MODO ? REHACER : RESTO_MODO ? RESTO.filter((p) => (!process.argv.includes('--solo-hojas') || p.id.startsWith('personaje-')) && (!process.argv.includes('--solo-rehechas') || p.id.endsWith('-v2') && p.id.startsWith('personaje-'))) : MUESTRA;
 
 function costo(p) {
   if (p.tipo === 'imagen') return PRECIOS.imagen[IMG][RES];
@@ -143,12 +180,12 @@ const archivo = (p) => (p.tipo === "imagen" ? imagenDe(p.id) : path.join(SALIDA,
 
 const arg = process.argv.slice(2);
 const total = PIEZAS.reduce((s, p) => s + (fs.existsSync(archivo(p)) ? 0 : costo(p)), 0);
-console.log(`\n${RESTO_MODO ? 'El resto del arte' : 'Muestra del arte'} de la Oficina en torre · precios de kie.ai consultados el ${PRECIOS.consultado}\n`);
-if (RESTO_MODO) {
+console.log(`\n${REHACER_MODO ? 'Pisos rehechos (Video, Imagen y Análisis)' : RESTO_MODO ? 'El resto del arte' : 'Muestra del arte'} de la Oficina en torre · precios de kie.ai consultados el ${PRECIOS.consultado}\n`);
+if (RESTO_MODO || REHACER_MODO) {
   const grupos = [['hojas de personaje', (p) => p.id.startsWith('personaje-')], ['pisos quietos', (p) => p.tipo === 'imagen' && p.id.startsWith('piso-')], ['bucles de 6 s', (p) => p.tipo === 'video']];
   for (const [nom, f] of grupos) { const g = PIEZAS.filter(f); const c = g.reduce((s, p) => s + (fs.existsSync(archivo(p)) ? 0 : costo(p)), 0); console.log(`  ${g.length} ${nom}: ${c} créditos (US$${creditosAUsd(c).toFixed(2)})`); }
 }
-if (!RESTO_MODO || arg.includes('--detalle')) PIEZAS.forEach((p, i) => {
+if ((!RESTO_MODO && !REHACER_MODO) || arg.includes('--detalle')) PIEZAS.forEach((p, i) => {
   const hecho = fs.existsSync(archivo(p));
   const modelo = p.tipo === 'imagen' ? `${IMG} ${RES} ${p.aspecto}` : `${VIDEO} ${VIDEO_RES} ${VIDEO_SEG} s`;
   console.log(`  ${i + 1}. ${p.titulo}\n     ${modelo} · ${hecho ? 'ya está, no se cobra' : `${costo(p)} créditos (US$${creditosAUsd(costo(p)).toFixed(2)})`}`);
