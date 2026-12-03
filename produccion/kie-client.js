@@ -193,13 +193,18 @@ const marcar = (err, campos) => Object.assign(err, campos);
  * verificar.js): sale ademas con err.noExiste = true. Los mensajes son los de
  * siempre.
  */
+// Una consulta (GET, no crea ni cobra nada) y una descarga que no contestan se cortan y se reintentan.
+const TOPE_CONSULTA_MS = Number(process.env.KIE_TOPE_CONSULTA_MS) || 30000;
+const TOPE_DESCARGA_MS = Number(process.env.KIE_TOPE_DESCARGA_MS) || 5 * 60 * 1000;
+
 export async function consultarTarea(taskId) {
   const url = `${KIE.base}${KIE.consultarTarea}?taskId=${encodeURIComponent(taskId)}`;
   const headers = cabeceras();
   let res;
   let texto;
   try {
-    res = await fetch(url, { headers });
+    // Sin respuesta en 30 s se corta y cuenta como error pasajero (antes una conexion muerta esperaba 5 min y se pasaba de la racha tolerada).
+    res = await fetch(url, { headers, signal: AbortSignal.timeout(TOPE_CONSULTA_MS) });
     texto = await res.text();
   } catch (e) {
     // La red se cayo (o la respuesta se corto a la mitad): consultar otra vez no crea nada.
@@ -485,7 +490,7 @@ async function subirSinCache(absoluta, uploadPath) {
 /** Saldo de creditos de la cuenta. Devuelve null si el endpoint no responde. */
 export async function consultarCreditos() {
   try {
-    const res = await fetch(KIE.base + KIE.creditos, { headers: cabeceras() });
+    const res = await fetch(KIE.base + KIE.creditos, { headers: cabeceras(), signal: AbortSignal.timeout(TOPE_CONSULTA_MS) });
     const json = await res.json();
     const v = json?.data;
     if (typeof v === 'number') return v;
@@ -532,7 +537,7 @@ export async function descargar(url, rutaDestino) {
   for (let intento = 0; ; intento++) {
     let buffer;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: AbortSignal.timeout(TOPE_DESCARGA_MS) });
       if (!res.ok) {
         throw marcar(new Error(`No pude descargar ${url} (HTTP ${res.status}).`), { http: res.status });
       }

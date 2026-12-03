@@ -584,7 +584,7 @@ export async function producir({ carpeta, carpetaArg, m, familia, argsTomas = []
     console.log(`      ${comando}`);
     console.log('  Lo ya hecho no se paga otra vez, y las tareas que seguian en kie se retoman.');
     if (rImg.codigo !== 0 || (rVid && rVid.codigo !== 0)) {
-      console.log('  Si el motivo es un rechazo por contenido, volver a correr no alcanza: ese mensaje dice que hacer.');
+      console.log('  Si lo frenó el filtro de contenido de kie, volver a correr no alcanza: el mensaje de arriba dice qué hacer.');
     }
     // La voz quedo hecha pero algo de despues fallo (la nivelacion de estilo
     // lego): producir no la vuelve a generar, asi que eso se arregla aparte.
