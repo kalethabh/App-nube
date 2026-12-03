@@ -4,16 +4,16 @@
 //   <Actividad>  lo que pasa en la oficina: lo que te necesita, lo que se está haciendo, lo terminado y las charlas
 //   <Vistas>     general, desde arriba, modo cine y de día o de noche
 import { useMemo } from 'react';
-import { ArrowLeft, ArrowRight, Clapperboard, Compass, Map as MapaIcono, Moon, Orbit, Presentation, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Box, Building2, Clapperboard, Compass, Map as MapaIcono, Moon, Orbit, Presentation, Sun, X } from 'lucide-react';
 import { Boton } from '../../componentes/index.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { LUGAR } from './Oficina3D.jsx';
 
 // ---------------------------------------------------------------- el recorrido guiado
 
-export function pasosDelRecorrido(agentes, nombreOficina) {
+export function pasosDelRecorrido(agentes, nombreOficina, torre = false) {
   const n = (id) => agentes.find((a) => a.id === id)?.nombre || '';
-  return [
+  const pasos = [
     { titulo: `Bienvenido a ${nombreOficina}`, texto: 'Tu empresa digital: seis departamentos de agentes de IA alrededor del logo K. Cada agente hace una parte REAL del trabajo y se la entrega al siguiente. Lo que ves aquí está pasando de verdad en la app.', vista: 'general' },
     { titulo: `${n('coordinacion')}, la coordinación`, texto: `Recibe tus pedidos, los manda al departamento que corresponde y te avisa lo que espera tu decisión. Háblale con «Hablar con ${n('coordinacion')}». Nada se cobra sin tu sí.`, agente: 'coordinacion' },
     { titulo: 'Anuncios de video', texto: 'Seis agentes en cadena: guion → plan → imágenes → producción → edición → revisión. El revisor devuelve lo que hay que rehacer. Toca el departamento para ver su flujo y sus trabajos.', zona: 'video' },
@@ -29,6 +29,17 @@ export function pasosDelRecorrido(agentes, nombreOficina) {
     { titulo: 'Tu equipo aprende', texto: 'Cuando termines un anuncio, dale 👍 o 👎 y cuenta qué te gustó: se vuelve una regla que tu equipo usa la próxima vez.', vista: 'general' },
     { titulo: 'Muévete por la oficina', texto: 'Arrastra para girar, rueda para acercarte. Abajo tienes el minimapa (toca un departamento y vas allá), la vista desde arriba, el modo cine y día o noche.', vista: 'cine' },
   ];
+  if (!torre) return pasos;
+  // (2026-12-03) en la torre con arte: cada departamento es un piso; lo que solo existe en la 3D no se cuenta
+  // (por el título del paso de la 3D, para que no se corra si se agrega uno)
+  const TORRE = {
+    [`Bienvenido a ${nombreOficina}`]: { texto: 'Tu empresa digital es una torre: cada piso es un departamento de agentes de IA y el lobby, donde entran tus encargos. Cada agente hace una parte REAL del trabajo y se la entrega al siguiente. Lo que ves aquí está pasando de verdad en la app.' },
+    'Las líneas de producción': { titulo: 'Cómo se ve lo que pasa', texto: 'Un piso que respira en lima está trabajando; uno que late en rojo te necesita. Cuando entra un encargo, una luz lima sube por el ascensor hasta su piso. Al lado de cada piso ves cuántos trabajan, cuántos esperan y cuántos terminaron hoy.' },
+    'Los íconos de cada agente': { titulo: 'Los agentes de cada piso', texto: 'Dentro de un piso, cada agente lleva su nombre encima. El que está trabajando lleva un borde lima con su avance y, si hay una imagen de lo que hace, la ves sobre su cabeza. Tócalo y ves su hoja de personaje, su estación y lo que hizo hoy.' },
+    'Diseña tu oficina': null,
+    'Muévete por la oficina': { titulo: 'Muévete por la torre', texto: 'Toca un piso para entrar; con las flechas subes y bajas de piso y con «Torre» (o Esc) vuelves a verla entera. Abajo a la derecha cambias entre día y noche o vuelves a la oficina en 3D.', vista: 'general' },
+  };
+  return pasos.map((x) => (x.titulo in TORRE ? (TORRE[x.titulo] ? { ...x, ...TORRE[x.titulo] } : null) : x)).filter(Boolean);
 }
 
 export function Recorrido({ pasos, paso, onPaso, onCerrar }) {
@@ -103,7 +114,7 @@ export function Minimapa({ zonas, agentes, posiciones, onZona }) {
 
 // ---------------------------------------------------------------- la actividad
 
-export function Actividad({ agentes, eventos = [], departamentos = [], abierta, onAbrir, onAgente }) {
+export function Actividad({ agentes, eventos = [], departamentos = [], abierta, onAbrir, onAgente, compacta = false }) {
   const items = useMemo(() => {
     const l = [];
     for (const a of agentes) {
@@ -116,9 +127,9 @@ export function Actividad({ agentes, eventos = [], departamentos = [], abierta, 
   }, [agentes]);
   // las transferencias reales que vio la oficina (verde: pasa, naranja: la revisión devuelve, rojo: se frenó)
   const nombreEst = Object.fromEntries(departamentos.flatMap((d) => d.estaciones.map((e) => [e.id, e.nombre])));
-  const vivo = [...eventos.map((e) => ({ ...e, tipo: `evento-${e.tipo}` })), ...items].slice(0, abierta ? 30 : 4);
+  const vivo = [...eventos.map((e) => ({ ...e, tipo: `evento-${e.tipo}` })), ...items].slice(0, abierta ? 30 : compacta ? 2 : 4); // (2026-12-03) en la torre, 2 (para no tapar los pisos de abajo)
   return (
-    <section className={`of-actividad of-vidrio${abierta ? ' of-actividad--abierta' : ''}`} aria-label="Lo que pasa en la oficina">
+    <section className={`of-actividad of-vidrio${abierta ? ' of-actividad--abierta' : ''}${compacta ? ' of-actividad--compacta' : ''}`} aria-label="Lo que pasa en la oficina">
       <button type="button" className="of-actividad__cabeza" onClick={onAbrir} aria-expanded={abierta}>
         <span className="of-vivo" aria-hidden="true" /> En vivo
         <small>{abierta ? 'Ver menos' : 'Ver todo'}</small>
@@ -173,7 +184,7 @@ export function TarjetaEscena({ escena, onSalir }) {
   );
 }
 
-export function Vistas({ vista, onVista, modo, onModo }) {
+export function Vistas({ vista, onVista, modo, onModo, motor = '3d', onMotor }) {
   const b = (id, Icono, texto) => (
     <button type="button" className={`of-vista${vista === id ? ' of-vista--activa' : ''}`} onClick={() => onVista(id)} aria-pressed={vista === id} title={texto}>
       <Icono size={15} aria-hidden="true" /> <span>{texto}</span>
@@ -181,10 +192,20 @@ export function Vistas({ vista, onVista, modo, onModo }) {
   );
   return (
     <div className="of-vistas of-vidrio" role="group" aria-label="Vistas de la oficina">
-      {b('general', Orbit, 'General')}
-      {b('arriba', MapaIcono, 'Arriba')}
-      {b('cine', Clapperboard, 'Cine')}
-      {b('presentar', Presentation, 'Presentar')}
+      {/* (2026-12-03) la torre con arte o la oficina 3D de antes; las vistas de cámara son solo de la 3D */}
+      {onMotor ? (
+        <button type="button" className="of-vista" onClick={() => onMotor(motor === 'torre' ? '3d' : 'torre')} title={motor === 'torre' ? 'Ver la oficina en 3D (la de antes)' : 'Ver la torre con arte'}>
+          {motor === 'torre' ? <Box size={15} aria-hidden="true" /> : <Building2 size={15} aria-hidden="true" />} <span>{motor === 'torre' ? 'Ver en 3D' : 'Ver la torre'}</span>
+        </button>
+      ) : null}
+      {motor === 'torre' ? null : (
+        <>
+          {b('general', Orbit, 'General')}
+          {b('arriba', MapaIcono, 'Arriba')}
+          {b('cine', Clapperboard, 'Cine')}
+          {b('presentar', Presentation, 'Presentar')}
+        </>
+      )}
       <button type="button" className="of-vista" onClick={() => onModo(modo === 'dia' ? 'noche' : 'dia')} title={modo === 'dia' ? 'Pasar a la noche' : 'Pasar al día'}>
         {modo === 'dia' ? <Moon size={15} aria-hidden="true" /> : <Sun size={15} aria-hidden="true" />} <span>{modo === 'dia' ? 'Noche' : 'Día'}</span>
       </button>

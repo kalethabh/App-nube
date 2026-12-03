@@ -7,6 +7,137 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 (noche) · La torre con arte DENTRO de la Oficina de la app (rama `ag/oficina/torre`, espera visto bueno de Kaleth)
+
+- Lo que pidió Kaleth (16:37 UTC): meter la torre en la app ya con estos pisos; lo que sobra o se parece en los dibujos
+  (personas de más, parecidos, Lucía de espaldas, Samuel tapado) se corrige después con edición puntual de la imagen,
+  mostrándole el costo antes.
+- Hecho: `app/src/pantallas/oficina/Torre.jsx` + `torre.css` + `torre/datos.js` (copia de `aEscena`) + `torre/geometria.js`
+  (copia de las medidas; rutas a `app/public/oficina/torre/`, con el arte, máscaras, bucles y las 35 hojas `hoja-<id>.webp`).
+  La torre es lo predeterminado; «Ver en 3D» / «Ver la torre» en las vistas de abajo (localStorage `oficina:motor`).
+  Los paneles de siempre (departamento, agente con su hoja de personaje, chat) mandan; tocar un piso = `elegirDepartamento`.
+  En la torre: «En vivo» con 2 líneas (`compacta`), sin minimapa ni vistas de cámara, sin la leyenda de líneas; recorrido
+  propio (`pasosDelRecorrido(..., torre)`, por título); la cabecera se mide (prop `arriba`).
+- Bucles: kie.ai devolvía «524 generate task timeout» (su servidor). `arte-torre.mjs` ahora espera 1 min y reintenta hasta
+  3 veces. Llegaron Video v3 e Imagen v2 (ya en la app); faltan Análisis v2 y WhatsApp v2 (US$0,54 máx., dentro de lo aprobado):
+  esos pisos se ven quietos hasta que lleguen (`CON_BUCLE` en `torre/geometria.js`; al llegar, `armar-torre-arte.mjs` y copiar).
+- Pruebas (modo prueba): build OK; probar-oficina 22/22; probar-oficina-produccion OK; probar-oficina-chat 64/0;
+  probar-diseno «Todo bien». qa «listo». AG-diseno «listo» tras arreglar recorrido, cabecera a 1280 y panel del agente.
+- Capturas: `diseno/capturas/oficina-torre/app/` (antes 3D / después torre, piso, agente; y `1280/`), con
+  `diseno/herramientas/capturar-torre-app.mjs`.
+- Pendiente: visto bueno de Kaleth con capturas → fusionar; 2 bucles; plan de edición puntual de los dibujos con costo.
+  Opcionales de diseño no hechos: cápsula con transform, desenfoque sin transición de filter, etiquetas Mateo/Julián que se
+  tocan a 1280; el orden de pisos no sigue «Diseñar».
+
+## 2026-12-03 (tarde) · Oficina en torre CON ARTE: todos los pisos con arte (rama `ag/oficina/torre`)
+
+Kaleth aprobó la muestra y pidió: hojas que no se parezcan, cada piso hecho con las hojas de SU gente, el resto de pisos
+y bucles, y verlo todo junto. Gastos aprobados por él y corridos en su Mac: 34 hojas (US$2,04) y luego 10 hojas `-v2` +
+8 pisos + 8 bucles (US$3,24 máx.). Total del arte: unos US$5,8.
+
+- **Arte nuevo en `arte/muestra/`:** `personaje-<id>.jpg` (34) y `personaje-<id>-v2.jpg` (10 rehechas con edad, barba,
+  gafas, peinado, contextura y piel explícitas: `RASGOS` en `arte-torre.mjs`), `piso-<id>.jpg` + `piso-<id>-bucle.mp4`
+  para coordinacion, analisis, whatsapp, landing, investigacion, imagen, lobby y `video-v2` (reemplaza a `piso-video`).
+  Cada piso se generó con piso-video + las hojas de sus agentes como referencia (`pisoResto`); el lobby con piso-video y
+  torre-noche. En el repo van en JPG q92 (los PNG pesan 7 MB).
+- **Capa viva:** `geometria.js` da arte a los 8 pisos: la pantalla de la pared es común (misma cámara), pero la gente
+  NO: `PUESTOS` se midió piso por piso comparando cada cara con su hoja (punto en el pecho; la fila de atrás sobre la
+  cabeza). Quien no salió en el dibujo no lleva etiqueta en el arte y en el panel dice «No sale en el dibujo»; las
+  copias repetidas quedan sin etiqueta. Etiquetas chicas para todos (el que trabaja: borde lima y %; el detalle va en la
+  pantalla de la pared y en el panel). Panel: «Así avanza un encargo» sale de los pasos de ese piso (oculto si hay uno),
+  «Chat con Valentina» (era «Chat del piso» y mostraba el chat general), «Próximamente» en vez de «en obra». `HOJAS`
+  usa la `-v2` si existe. El lobby oculta la pantalla y dice cuántos encargos van en camino. `armar-torre-arte.mjs`
+  toma todo `piso-*` y `personaje-*` de muestra. `mascara.py`: umbral sacado de la luz real del borde (viñeta de
+  Investigación), borde más recortado y sin la sombra de la losa (quedaba un borde blanco rasgado). Revisión de
+  AG-diseno: sus 5 bloqueos se arreglaron (etiquetas sobre la persona equivocada, flujo de video en todos los pisos,
+  chat del piso, borde blanco, capturas y README viejos).
+- **Para mostrar:** `grabar-torre-arte.cjs --solo-pisos` → `arte/pisos-todos.jpg` (los 8 pisos en la página, oscuro);
+  `python3 diseno/herramientas/todo-junto-torre.py` → `arte/todo-junto.jpg` (torre noche y día, 8 pisos, 35 hojas con *
+  en las rehechas). `recorrido.mp4` regrabado.
+- **Límites honestos del arte:** los monitores siguen de espaldas a la cámara (copiaron la distribución de la
+  referencia), así que lo de cada puesto va en etiqueta; en Análisis, Landing e Imagen se colaron objetos de Video
+  (claqueta, cámara con trípode, luces); Landing y Análisis tienen casi la misma distribución; no salieron Julián
+  (Video), Isabella y Martín (Imagen) ni Matías (Análisis), y hay caras repetidas. Arreglarlo cuesta regenerar esos pisos
+  (`--solo-plan` y su sí).
+- **Pedido de Kaleth (14:10 UTC):** rehacer 6 hojas (Tomás, Samuel, Sebastián, Emiliano, Alejandro y Mateo, `-v3` con
+  `RASGOS3`) y los pisos donde faltó gente: `arte-torre.mjs --rehacer` (Video `-v3`, Imagen y Análisis `-v2`, cada
+  persona nombrada con sus rasgos y una sola vez; Imagen y Análisis toman la cámara de Investigación para no colar
+  objetos de video), US$1,35 máx., aprobado en la tarjeta; lo corre él en su Mac. WhatsApp no se rehace: con las hojas
+  v3 sus caras ya no coinciden (rehacerlo, US$0,33, queda a su decisión). Hecho ya (sin costo): la miniatura de lo que
+  hace cada agente va en una etiqueta flotante encima de su cabeza (`.pu.flota`) y la pantalla dibujada de la pared ya
+  no se usa. Llegó (14:34 UTC): 6 hojas `-v3` y pisos `video-v3`, `imagen-v2`, `analisis-v2`; ya salen todos los
+  agentes en los 3 (Lucía de espaldas; sobra una persona en Video y otra en Análisis, sin etiqueta). `PUESTOS`
+  medidos de nuevo, `ARCHIVO` y `HOJAS` (`V3`) apuntan a lo nuevo, `armar-torre-arte.mjs` descarta los pisos viejos.
+  Los 3 bucles nuevos NO llegaron a la carpeta de Kaleth: esos pisos se ven quietos hasta que se generen.
+- **Siguiente:** visto bueno de Kaleth → paso 2, integrarlo en la Oficina de la app.
+
+## 2026-12-03 · Oficina en torre CON ARTE: muestra generada + capa viva (rama `ag/oficina/torre`)
+
+Kaleth cambió el rumbo (el 3D con figuras en código se veía básico): arte detallado generado con kie.ai + una capa viva
+encima, conservando panel del piso, chat, «Dale», contadores, datos reales, recorrido y calidad automática. Esto
+REEMPLAZA la elección entre vidrio e industrial.
+
+- **Arte (gasto aprobado por Kaleth, US$0,51):** `diseno/herramientas/arte-torre.mjs` (`--solo-plan` muestra piezas y
+  costo; `--si` genera y se niega con `ANUNCIOS_MODO_PRUEBA=1`; lo que ya existe no se vuelve a pagar). Se corrió en la Mac
+  de Kaleth (Claude Code no deja gastar a una sesión automática: él pegó la orden). 5 piezas, 102 créditos, sin
+  reintentos: `diseno/capturas/oficina-torre/arte/muestra/` torre-noche/torre-dia (2752x1536, la de día hecha desde la de
+  noche, misma cámara), piso-video (quieto), piso-video-bucle.mp4 (6 s, cuadro inicial = final; `.gitignore` tiene una
+  excepción solo para los mp4 de esa carpeta) y personaje-andres (hoja: frente, perfil y trabajando; referencia del piso).
+- **Capa viva:** `diseno/herramientas/torre-arte/` (`main.js`, `arte.css`, `geometria.js`, `mascara.py`) +
+  `armar-torre-arte.mjs` → `arte/sitio/index.html` con `sitio/arte/` (WebP ~200 KB por imagen, bucle WebM/MP4 sin audio
+  ~200 KB, máscara) + `grabar-torre-arte.cjs` → `arte/{torre,piso,personaje,decision}-{oscuro,claro}.jpg` y
+  `arte/recorrido.mp4` (22 s: cápsula a Coordinación, «Dale» con huella, cápsula baja a Video, zoom al piso, bucle,
+  hoja de Andrés). Reusa `torre3d/datos.js`, `escenario.js` y el HUD de `pagina.css`.
+- **Cómo encaja:** `geometria.js` tiene los contornos de cada piso medidos sobre las líneas lima de la torre (si se
+  regenera con otra cámara hay que volver a medir) y, por piso con arte, la pantalla de la pared y el centro del monitor
+  de cada agente. En este arte los monitores miran a la gente, así que cada puesto lleva una etiqueta sobre el respaldo
+  del monitor y la miniatura grande va en la pantalla de la pared. En oscuro el fondo de estudio del piso se quita con
+  una máscara (va dentro de la página: con file:// el navegador no aplica máscaras de otro archivo). El arte del piso se
+  carga solo al entrar o pasar el mouse. Calidad: alta (bucle, paralaje e inclinación), media (sin inclinación), baja
+  (sin video ni paralaje); baja sola si va a menos de 28 fps.
+- **Límites:** solo Video tiene arte por dentro; los otros pisos hacen zoom a la torre con aviso. En el piso de Video la
+  gente no coincide con los géneros de los agentes (solo Andrés tiene hoja). «Dale» solo despeja la espera sobre el
+  escenario de prueba. Probado en Chrome del contenedor, no en la Mac.
+- **Siguiente:** revisión de AG-diseno → Kaleth. Si le gusta: plan con `--solo-plan` del resto (6 pisos + sus bucles +
+  hojas de los agentes; monitores mirando a la cámara) y esperar su sí. Paso 2: integrarlo en la Oficina de la app.
+
+## 2026-12-02 · Oficina en torre, paso 1 rehecho en 3D real: 2 variantes (rama `ag/oficina/torre`)
+
+Kaleth no eligió ninguna de las 3 propuestas planas: pidió 3D real (Three.js, el motor de la Oficina de hoy), con
+materiales de verdad, luz y sombras, bloom en lo activo, cámara que gira, sube y baja y entra a un piso, personajes 3D
+originales con ropa y herramienta de su oficio (quieto, trabajando, caminando, celebrando), cápsula de luz por el ascensor,
+pantallas con miniatura, paso y %, partículas al terminar, pulso rojo cuando algo falla o te necesita, contadores reales y
+calidad automática. Se conserva la estructura: un piso por departamento, lobby, ascensor, chat del piso y el flujo.
+
+- **Hecho (no toca la app):** `diseno/capturas/oficina-torre/propuestas-3d/{vidrio,industrial}/` con `torre.html`
+  (autocontenida, ~1,3 MB con fuentes, instantánea real de `/api/oficina` y portadas), `recorrido.mp4` de 22 s y 6
+  capturas cada una (torre, piso y personaje, en oscuro y claro). Código en `diseno/herramientas/torre3d/`
+  (`main.js` escena, cámara, HUD, cápsulas, partículas y calidad; `torre.js` las dos torres y los muebles; `personaje.js`
+  personajes por código con pivotes; `datos.js` convierte `/api/oficina` en pisos/agentes/contadores; `escenario.js`
+  trabajos de prueba encima de la respuesta real) + `armar-torre3d.mjs`, `grabar-torre3d.cjs` (video cuadro a cuadro +
+  ffmpeg) y `servir-torre3d.mjs` (la conecta a la app en vivo, con `--escenario` opcional).
+- **Datos:** en modo prueba no hay nada produciéndose; lo que se ve trabajando es el escenario de prueba (dicho en la
+  página: «Instantánea de la app · escenario de prueba»). Nombres, roles, puestos, hechos, portadas y chat son reales.
+- **Límites:** el rendimiento se probó solo en Chrome sin GPU (SwiftShader) del contenedor, que entra en «baja»; no se
+  midió en un portátil real. Los personajes son de primitivas animadas por código (sin modelos ni esqueleto).
+- **Pendiente:** revisión de AG-diseno y que Kaleth elija una variante. Paso 2: integrarla en `Oficina3D.jsx` sin
+  cambiar la lógica (Valentina, encargos, votos, estados, «Dale» con huella, costo antes de gastar, bienvenida),
+  `probar-oficina` pasando, qa «listo» y capturas antes/después.
+
+## 2026-12-02 · Oficina en torre, paso 1: 3 propuestas sin construir (rama `ag/oficina/torre`)
+
+Kaleth pidió rehacer la Oficina por completo como una torre en corte (un piso por departamento, lobby abajo, personajes
+originales nuevos, ascensor para los encargos, acercarse a un piso con su chat), con marca Corte y bien en oscuro y claro.
+Se conservan hablar con Valentina, encargos, votos, el estado de cada trabajo, «Dale» con huella, el costo antes de gastar
+y la bienvenida de nombres (solo cambia la piel).
+
+- **Hecho:** 3 maquetas HTML (no tocan la app) en `diseno/capturas/oficina-torre/propuestas/` con 18 capturas: 1 maqueta
+  isométrica, 2 corte con personajes redondeados, 3 torre de líneas con personajes planos. Generador
+  `diseno/herramientas/armar-torre.mjs` (+ `torre/*.js`) y `capturar-torre.cjs`. AG-diseno las revisó; se corrigieron los
+  encimados, los emojis del voto, las pantallas cian y el parecido de los personajes con juguetes o juegos conocidos.
+- **Pendiente:** que Kaleth elija una. Paso 2: construirla liviana (sin tarjeta gráfica potente), `probar-oficina` pasando,
+  qa «listo» y capturas antes/después antes de fusionar.
+
 ## 2026-12-02 · El costo del video viene en rango: la oferta usa el máximo (rama `ag/oficina/costo-rango`)
 
 Fallo encontrado al probar el conector: `costoDelAnuncio` devuelve `dolares` como rango `{ min, max }`, no como número. `Number(c.dolares)` daba NaN en `actualDe` (aprobar un video) y en la oferta del guion de `seguimiento()`: la oferta del video se quedaba «calculando» para siempre (o mostraba US$NaN) y no se podía aprobar.
