@@ -1,0 +1,159 @@
+/* El paso 2 «Estilo» de Nuevo anuncio (GaleriaEstilos.jsx): la galería de Estilos, ahora para elegir. Marca Corte:
+   esquinas casi rectas (r-2/r-4); solo el visto de «elegido» es redondo. */
+.eg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+}
+.eg-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+.eg-filtros {
+  margin-top: 0;
+}
+.eg-ayuda {
+  margin: 0;
+  font-size: var(--t-chico);
+  color: var(--texto-3);
+}
+.eg-tarjeta {
+  position: relative;
+  min-width: 0;
+}
+.eg-tarjeta--pronto .miniatura__titulo {
+  color: var(--texto-3);
+}
+/* «Ver el detalle»: arriba a la izquierda (el visto de «elegido» va a la derecha), fuera del botón de la tarjeta */
+.eg-ver {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--r-2);
+  background: var(--vidrio-oscuro);
+  backdrop-filter: blur(8px);
+  color: var(--acento-fondo); /* sobre la foto: el lima, en los dos temas */
+  cursor: pointer;
+  transition: background var(--dur-rapido) var(--curva-salida), transform var(--dur-rapido) var(--curva-salida);
+}
+.eg-ver:hover {
+  background: rgba(0, 0, 0, 0.72);
+  transform: translateY(-1px);
+}
+.eg-ver:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+/* los subestilos en el detalle: se eligen */
+.eg-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-2);
+}
+@media (max-width: 560px) {
+  .eg-subs {
+    grid-template-columns: 1fr;
+  }
+}
+.eg-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--borde-2);
+  border-radius: var(--r-2);
+  background: var(--superficie-2);
+  font: inherit;
+  font-size: var(--t-chico);
+  color: var(--texto-2);
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color var(--dur-rapido) var(--curva-salida), color var(--dur-rapido) var(--curva-salida);
+}
+.eg-sub img,
+.eg-sub__icono {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-2);
+  object-fit: cover;
+}
+.eg-sub img,
+.eg-sub__icono {
+  flex: none;
+}
+.eg-sub__icono {
+  display: grid;
+  place-items: center;
+  background: var(--superficie-3);
+  color: var(--acento);
+}
+.eg-sub:hover:not(:disabled) {
+  border-color: var(--borde-3);
+  color: var(--texto-1);
+}
+.eg-sub[aria-checked='true'] {
+  border-color: var(--acento-borde);
+  background: var(--acento-suave);
+  color: var(--texto-1);
+}
+.eg-sub:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.eg-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-3);
+  color: var(--texto-2);
+}
+.eg-tarjeta > .miniatura {
+  width: 100%;
+}
+/* el nombre sobre la imagen, abajo, con un degradado oscuro (mismo blanco en los dos temas: va sobre la foto) */
+.eg-tarjeta .miniatura__sombra {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, transparent 22%, transparent 48%, rgba(0, 0, 0, 0.86) 100%);
+}
+.eg-tarjeta .miniatura__abajo {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+}
+.eg-tarjeta .miniatura__etiqueta {
+  min-width: 0;
+  color: #fff;
+}
+.eg-nombre {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.eg-nombre__titulo {
+  font-family: var(--fuente-titulo);
+  font-size: 17px;
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.15;
+  color: #fff;
+}
+.eg-nombre__lema {
+  font-size: var(--t-mini);
+  font-weight: var(--peso-normal);
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
