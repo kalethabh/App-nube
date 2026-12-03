@@ -56,6 +56,8 @@ const ChatImagenes = lazy(() => import('./pantallas/chat-imagenes/index.jsx'));
 const Inspiracion = lazy(() => import('./pantallas/inspiracion/index.jsx'));
 const Investigaciones = lazy(() => import('./pantallas/investigacion/index.jsx'));
 const InformeInvestigacion = lazy(() => import('./pantallas/investigacion/Informe.jsx'));
+const ModoInvestigacion = lazy(() => import('./pantallas/investigacion/Modos.jsx').then((m) => ({ default: m.PaginaModo })));
+const CorridaInvestigacion = lazy(() => import('./pantallas/investigacion/Entregable.jsx').then((m) => ({ default: m.PaginaCorrida })));
 const Componentes = lazy(() => import('./pantallas/componentes/index.jsx'));
 // La bienvenida de 3 pasos: se abre sola la primera vez (hasta que se cierra o se termina).
 const BienvenidaPrimeraVez = lazy(() => import('./pantallas/ajustes/Bienvenida.jsx'));
@@ -126,6 +128,8 @@ export const RUTAS = [
   { patron: '/perfil', Pantalla: Perfil, menu: 'perfil', titulo: 'Mi perfil', migas: () => [{ texto: 'Mi perfil' }] },
   // Investigación de mercado: tus productos y el informe de cada uno
   { patron: '/investigacion', Pantalla: Investigaciones, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado' }] },
+  { patron: '/investigacion/modo/:modo', Pantalla: ModoInvestigacion, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado', href: enlace.investigacion() }, { texto: 'Radar' }] },
+  { patron: '/investigacion/corrida/:cid', Pantalla: CorridaInvestigacion, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado', href: enlace.investigacion() }, { texto: 'Resultado' }] },
   {
     patron: '/investigacion/:id',
     Pantalla: InformeInvestigacion,
