@@ -102,3 +102,5 @@
 .of--pro .of-panel > * { flex-shrink: 0; }
 /* área para tocar más grande que la etiqueta (sin cambiar cómo se ve) */
 .of-torre__pu::before { content: ''; position: absolute; inset: -11px 0; }
+/* en la torre sobra espacio abajo: «Ver en 3D» y «Día/Noche» llevan su texto también en pantallas medianas */
+.of--torre .of-vista span { display: inline; }

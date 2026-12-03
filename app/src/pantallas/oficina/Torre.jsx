@@ -91,7 +91,7 @@ export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgen
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (moverse) v.play().catch(() => {});
+    if (moverse && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
     else v.pause();
   }, [moverse, visto]);
 

@@ -7,6 +7,28 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 (noche) · La torre con arte DENTRO de la Oficina de la app (rama `ag/oficina/torre`, espera visto bueno de Kaleth)
+
+- Lo que pidió Kaleth (16:37 UTC): meter la torre en la app ya con estos pisos; lo que sobra o se parece en los dibujos
+  (personas de más, parecidos, Lucía de espaldas, Samuel tapado) se corrige después con edición puntual de la imagen,
+  mostrándole el costo antes.
+- Hecho: `app/src/pantallas/oficina/Torre.jsx` + `torre.css` + `torre/datos.js` (copia de `aEscena`) + `torre/geometria.js`
+  (copia de las medidas; rutas a `app/public/oficina/torre/`, con el arte, máscaras, bucles y las 35 hojas `hoja-<id>.webp`).
+  La torre es lo predeterminado; «Ver en 3D» / «Ver la torre» en las vistas de abajo (localStorage `oficina:motor`).
+  Los paneles de siempre (departamento, agente con su hoja de personaje, chat) mandan; tocar un piso = `elegirDepartamento`.
+  En la torre: «En vivo» con 2 líneas (`compacta`), sin minimapa ni vistas de cámara, sin la leyenda de líneas; recorrido
+  propio (`pasosDelRecorrido(..., torre)`, por título); la cabecera se mide (prop `arriba`).
+- Bucles: kie.ai devolvía «524 generate task timeout» (su servidor). `arte-torre.mjs` ahora espera 1 min y reintenta hasta
+  3 veces. Llegaron Video v3 e Imagen v2 (ya en la app); faltan Análisis v2 y WhatsApp v2 (US$0,54 máx., dentro de lo aprobado):
+  esos pisos se ven quietos hasta que lleguen (`CON_BUCLE` en `torre/geometria.js`; al llegar, `armar-torre-arte.mjs` y copiar).
+- Pruebas (modo prueba): build OK; probar-oficina 22/22; probar-oficina-produccion OK; probar-oficina-chat 64/0;
+  probar-diseno «Todo bien». qa «listo». AG-diseno «listo» tras arreglar recorrido, cabecera a 1280 y panel del agente.
+- Capturas: `diseno/capturas/oficina-torre/app/` (antes 3D / después torre, piso, agente; y `1280/`), con
+  `diseno/herramientas/capturar-torre-app.mjs`.
+- Pendiente: visto bueno de Kaleth con capturas → fusionar; 2 bucles; plan de edición puntual de los dibujos con costo.
+  Opcionales de diseño no hechos: cápsula con transform, desenfoque sin transición de filter, etiquetas Mateo/Julián que se
+  tocan a 1280; el orden de pisos no sigue «Diseñar».
+
 ## 2026-12-03 (tarde) · Oficina en torre CON ARTE: todos los pisos con arte (rama `ag/oficina/torre`)
 
 Kaleth aprobó la muestra y pidió: hojas que no se parezcan, cada piso hecho con las hojas de SU gente, el resto de pisos
