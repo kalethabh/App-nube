@@ -30,6 +30,13 @@ Three.js, sin generar nada ni gastar. Hecho en `diseno/herramientas/torre3d/bloq
 Probado: `node probar.mjs <sitio> <salida>` (Chromium sin GPU) sin errores; capturas de torre, piso y seguir a Mateo.
 Video con `--video --fps 24 --nivel 1`. Página: https://claude.ai/artifact/4dZctSuTnjhYJYjXugQpoH. Capturas y video en
 `/mnt/project-files/oficina/torre3d/bloques/`. Costo: 0.
+Después (mismo día) Kaleth pidió «tipo lego original» y luego más calidad: figuras de juguete clásicas (cabeza cilíndrica
+con cara pintada, torso trapecio, manos de pinza, piernas rectas, pelo encajable), placas con botones, plástico de colores
+vivos; ladrillos con borde redondeado; sombras de contacto (GTAO, solo en calidad alta o con ?ao=1), SMAA, acabado de cine
+(viñeta, color, grano), cielo con degradé, estrellas y luna; recorte local solo de la torre (el cielo y la ciudad no se
+cortan); lámparas colgantes, reloj, cuadros, librero, estación de café, tazas, tablero animado en cada piso; calle circular
+con 9 autos de juguete con luces, aceras y faroles; antena que parpadea, tanque y paneles solares; confeti al celebrar.
+app.js 71 KB. Video `torre-bloques-pro.mp4` (29 s, nivel 1 + AO). Sin errores.
 Pendiente: visto bueno de Kaleth con capturas; luego los otros 6 pisos con sus muebles y llevarlo a la app reemplazando
 la escena actual de la Oficina (conservando la capa viva y los paneles del #317).
 
