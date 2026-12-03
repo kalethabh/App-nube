@@ -217,18 +217,31 @@ if (process.env.ANUNCIOS_MODO_PRUEBA === '1') { console.error('  Estás en modo 
 cargarEnv();
 const { generarImagen, generarVideo, subirArchivo } = await import('../../produccion/kie-client.js');
 fs.mkdirSync(SALIDA, { recursive: true });
+// Cada pieza va por separado: si una falla (p. ej. un bucle), se anota el motivo en muestra/errores-arte.txt, se
+// reintenta una vez y se sigue con las demás. Lo que ya existe nunca se vuelve a pagar.
+const errores = [];
 for (const p of PIEZAS) {
   const ruta = archivo(p);
   if (fs.existsSync(ruta)) { console.log(`  ya está: ${p.id}`); continue; }
-  console.log(`  generando: ${p.titulo}`);
-  if (p.tipo === 'imagen') {
-    const refs = [];
-    for (const r of p.refs) refs.push(await subirArchivo(imagenDe(r)));
-    await generarImagen({ modelo: IMG, prompt: p.prompt, imagenesReferencia: refs, aspectRatio: p.aspecto, resolucion: RES, formato: 'png', rutaDestino: ruta });
-  } else {
-    const url = await subirArchivo(imagenDe(p.desde));
-    await generarVideo({ modelo: VIDEO, prompt: p.prompt, frameInicial: url, frameFinal: url, aspectRatio: '16:9', resolucionApi: VIDEO_RES, duracion: VIDEO_SEG, rutaDestino: ruta });
+  for (let intento = 1; intento <= 2; intento++) {
+    console.log(`  generando${intento > 1 ? ' (reintento)' : ''}: ${p.titulo}`);
+    try {
+      if (p.tipo === 'imagen') {
+        const refs = [];
+        for (const r of p.refs) refs.push(await subirArchivo(imagenDe(r)));
+        await generarImagen({ modelo: IMG, prompt: p.prompt, imagenesReferencia: refs, aspectRatio: p.aspecto, resolucion: RES, formato: 'png', rutaDestino: ruta });
+      } else {
+        const url = await subirArchivo(imagenDe(p.desde));
+        await generarVideo({ modelo: VIDEO, prompt: p.prompt, frameInicial: url, frameFinal: url, aspectRatio: '16:9', resolucionApi: VIDEO_RES, duracion: VIDEO_SEG, rutaDestino: ruta });
+      }
+      console.log(`  listo: ${path.relative(process.cwd(), ruta)}`);
+      break;
+    } catch (e) {
+      const motivo = `${p.id} (intento ${intento}): ${e?.stack || e}`;
+      console.error(`  FALLÓ ${motivo}`);
+      errores.push(motivo);
+    }
   }
-  console.log(`  listo: ${path.relative(process.cwd(), ruta)}`);
 }
-console.log('\n  Muestra terminada.\n');
+if (errores.length) fs.writeFileSync(path.join(SALIDA, 'errores-arte.txt'), errores.join('\n\n') + '\n');
+console.log(errores.length ? `\n  Terminó con fallas: ${SALIDA}/errores-arte.txt\n` : '\n  Terminado sin fallas.\n');
