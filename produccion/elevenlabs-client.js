@@ -43,7 +43,8 @@ function cabeceras() {
 }
 
 async function pedir(ruta) {
-  const res = await fetch(ELEVENLABS.base + ruta, { headers: cabeceras() });
+  // Es una consulta (no crea ni cobra): sin respuesta en 30 s se corta y el motor la reintenta.
+  const res = await fetch(ELEVENLABS.base + ruta, { headers: cabeceras(), signal: AbortSignal.timeout(30000) });
   const texto = await res.text();
 
   if (res.status === 401) {

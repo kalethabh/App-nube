@@ -7,6 +7,32 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · Causas de fallos y trabas en las generaciones (rama `ag/motor-produccion/causas-generaciones`)
+
+- Pedido: «revisa por qué fallan o se traban las generaciones en la bitácora (generaciones.md) y arregla las 3 causas más repetidas».
+- Lo que dice la bitácora (31 KB, 7 al 21 de noviembre): casi todo lo que hubo que rehacer es de CALIDAD, no del motor: la cara
+  del personaje cambia o se mezcla con otro dentro de un clip (5 de 9 clips rehechos), el producto sale dos veces o con la
+  etiqueta deforme, el «antes» sale con cuerpo de «después», y el filtro de Gemini Omni rechaza por «menores», «IP protegida» o
+  cuerpo sin cara (Kling lo acepta, a 1,8 veces el precio). Eso ya lo detecta `revisar-clips`, lo anota el supervisor y llega al guion
+  por `aprendizajes.js`; no se arregla en el motor sin inventar prompts (regla 2), así que queda para `video-creativo`.
+- Lo que sí es del motor y se vio en los registros y en el código (3 causas, arregladas):
+  1. **Cualquier fallo de `producir.js` se leía como «rechazo por contenido».** Su cierre fijo decía «Si el motivo es un rechazo por
+     contenido…» y `procesos.clasificarFallo` lo casaba: la tarjeta decía «El modelo de video rechazó una escena» aunque la causa
+     fuera otra (visto en `aguaje-complex-3-en-1-musical-20261120-1209`: las imágenes se detuvieron y los videos esperaban). Ahora
+     `clasificarFallo` ignora las frases fijas del motor (`FRASES_FIJAS_DEL_MOTOR`) y el cierre de `producir.js` ya no usa esas palabras.
+  2. **Consultas a kie sin tiempo máximo.** `consultarTarea`, `consultarCreditos`, `descargar` (kie) y las consultas de ElevenLabs
+     podían esperar 5 minutos una conexión muerta (cambio de wifi, Mac dormida); la racha tolerada de errores es de 3 minutos, así que
+     un solo cuelgue ya hacía fallar el clip. Ahora se cortan a los 30 s (la descarga a los 5 min) y cuentan como error pasajero:
+     se reintentan solos. Solo GET: no crean ni cobran nada. `crearTarea` NO se toca (cortarla podría pagar dos veces).
+  3. **Un tiempo agotado no se leía como corte de red** (`TimeoutError`, «aborted due to timeout»): ahora cae en `red` y se
+     reintenta solo sin que el usuario toque «Continuar».
+- Prueba nueva: `node app/herramientas/probar-causas-fallo.mjs` (4/4: el cierre fijo ya no es «contenido», uno real sigue siéndolo,
+  la red y el tiempo agotado, y una consulta a un servidor que no contesta se corta a los 300 ms). Siguen pasando
+  `probar-modelos.js` (1075), `probar-modelos-parecidos.js` (12/12) y `probar-creacion-incierta.js` (4/4).
+- Límites: simulado en la nube, sin kie real; la prueba de humo completa no corre aquí (faltan las dependencias de la app).
+  Pendiente para otros agentes: `imagenes`: «ChatGPT no quiso hacer esta imagen» (HTTP 400) se reintenta 3 veces antes de pasar a
+  kie, y `estrategia` se detiene si la IA escribe más de 4 beneficios (`producto.json → beneficios: tiene más de 4`).
+
 ## 2026-12-02 · La pestaña «En marcha» se titula «En marcha» (rama `ag/motor-produccion/titulo-en-marcha`)
 
 - Pedido: «la pantalla "En marcha" se sigue titulando "Mis anuncios" por dentro; que su título y su texto digan "En

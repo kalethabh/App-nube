@@ -162,7 +162,7 @@ const CLASES = [
   // sin saldo en kie (el aviso de --solo-plan, el de generar-musica y el de kie al crear la tarea)
   ['saldo', /no te alcanza|saldo insuficiente|insufficient (credits?|balance)|not enough (credits?|balance)|credits? (is |are )?(insufficient|not enough)|\bcode=402\b|\bHTTP 402\b/i],
   // se fue internet (o el host no se encuentra)
-  ['red', /fetch failed|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|getaddrinfo|socket hang up|network ?error|UND_ERR|other side closed|Connect Timeout/i],
+  ['red', /fetch failed|ECONNRESET|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|getaddrinfo|socket hang up|network ?error|UND_ERR|other side closed|Connect Timeout|aborted due to timeout|TimeoutError/i],
   // el servidor de kie (o de ElevenLabs) fallo, o hay tareas que siguen en kie: se espera y se vuelve a correr
   [
     'servidor',
@@ -177,9 +177,17 @@ const CLASES = [
 // sirve: hay que mover la carpeta.
 export const RUTA_LARGA = /chrome-headless-shell[^\r\n]*ENOENT|ENOENT[^\r\n]*chrome-headless-shell/i;
 
+// Lineas que el motor escribe siempre al cerrar un fallo (produccion/producir.js): no cuentan para saber la causa.
+const FRASES_FIJAS_DEL_MOTOR = /Si el motivo es un rechazo|ese mensaje dice que hacer|Lo ya hecho no se paga otra vez|Algo no salio\. El detalle|No voy a inventar un prompt|Decide tu:/i;
+
 /** 'ruta-larga' | 'clave' | 'voz-pago' | 'cuota-voz' | 'saldo' | 'red' | 'servidor' | 'contenido' | 'otro' */
 export function clasificarFallo(texto) {
-  const t = String(texto || '');
+  // Sin las frases fijas del propio motor (el cierre de producir.js): hablan de rechazos y de kie aunque no los haya,
+  // y hacian que cualquier fallo (un paso que se detuvo, una imagen que no salio) se leyera como «rechazo por contenido».
+  const t = String(texto || '')
+    .split(/\r?\n/)
+    .filter((l) => !FRASES_FIJAS_DEL_MOTOR.test(l))
+    .join('\n');
   if (process.platform === 'win32' && RUTA_LARGA.test(t)) return 'ruta-larga';
   for (const [clase, re] of CLASES) if (re.test(t)) return clase;
   return 'otro';
