@@ -7,6 +7,26 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Decisión: Kads se queda local en la Mac (registrado por AG-contexto, pedido del usuario)
+
+**Decisión del usuario (2026-12-02):** por ahora Kads se queda **local en su Mac**, sin Vercel, sin Supabase y sin Google.
+Se canceló el encargo de Vercel de AG-plataforma: no se construye nada, no se crean cuentas y no se gasta nada.
+**No se borra** lo que ya está en `deploy/` (`VERCEL-SUPABASE.md`, `PLAN-DEPLOY-COMPLETO.md`, `GOOGLE-Y-PERMISOS.md`,
+`contabo/`, `nube/`, `instalar.sh`, `supabase-kads.sql`) ni `vercel.json`: queda para retomarlo.
+
+**La investigación hecha, para retomarla después (costos estimados, sin contratar nada):**
+- **Nivel recomendado, unos US$45–55 al mes:** un Daemon de 2 GB que coordina, un Vercel Sandbox por cada trabajo, Blob
+  privado para los archivos, Queues para las colas y Neon gratis en lugar de Supabase.
+- **Nivel mínimo, unos US$20–30 al mes:** sin Daemon. Es más barato, pero obliga a rehacer el servidor.
+
+**Lo que ya existe y sigue sirviendo en local:** cuentas locales con código al correo (`lib/cuentas-locales.js`, versión
+`2026-11-30b`, más abajo) y el panel Usuarios (`#/usuarios`) para aprobar o quitar a quien pida acceso. Límite que sigue:
+la app de la Mac escucha solo en 127.0.0.1; para que otros entren desde fuera haría falta un servidor o un túnel.
+
+**Siguiente paso:** ninguno hasta que el usuario decida retomar la nube. Al retomarlo, empezar por esta entrada y por `deploy/`.
+
+---
+
 ## 2026-12-02 · El conector de Claude aprueba con huella (rama `ag/plataforma/conector-huella`)
 
 **Qué quedó:** como el «Dale» de la Oficina (#295), el conector (`lib/conector.js`) ya no produce solo con

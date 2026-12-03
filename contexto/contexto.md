@@ -4,6 +4,12 @@ Dueño: `contexto`. Cada entrada nueva va arriba, con fecha: qué quedó termina
 
 ---
 
+## Kads se queda local: decisión y la investigación de Vercel (2026-12-03)
+
+Rama `ag/contexto/kads-local`. Pedido del usuario: escribir en `contexto/plataforma.md` (archivo de AG-plataforma, por excepción) la decisión del 2026-12-02 (local, sin Vercel, Supabase ni Google), la investigación con sus dos niveles y costos, y lo que sigue sirviendo (cuentas locales con código al correo y panel Usuarios). El índice lo recoge en Plataforma y Pausas. No se tocó `deploy/` ni `vercel.json`. Solo texto. Revisó `qa`.
+
+---
+
 ## Registrar la fase 4 «Resultados»: se cierra la fase 4 (2026-12-02)
 
 Rama `ag/contexto/registrar-resultados`.
