@@ -752,7 +752,7 @@ export function escalarAnuncio(origen, { cuantos = 3 } = {}) {
     const slug = slugNuevo(ficha.nombre || p.nombre || b.productoId.replace(/-[a-z0-9]{4}$/, ''), b.estilo);
     fs.mkdirSync(appDe(slug), { recursive: true });
     // el análisis del video subido (Clonar o Agregar): copiado, así prepararReferencia no lo repite
-    if (conReferencia) fs.cpSync(refOrigen, path.join(dirDe(slug), 'referencia'), { recursive: true });
+    if (conReferencia) fs.cpSync(refOrigen, path.join(dirDe(slug), 'referencia'), { recursive: true, filter: (de) => !/^original\.[a-z0-9]+$/i.test(path.basename(de)) && path.basename(de) !== 'videos' });
     const brief = {
       slug,
       productoId: b.productoId,

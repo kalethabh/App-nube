@@ -63,6 +63,7 @@ export function Escalar({ slug }) {
       ) : null}
       {e.variaciones?.length ? (
         <ul className="ent-escalar__hechas" aria-label="Variaciones que ya hiciste">
+          <li className="t-3">Ya escalaste:</li>
           {e.variaciones.map((v, i) => (
             <li key={v}>
               <a href={enlace.anuncio(v)}>Variación {i + 1}</a>
@@ -100,7 +101,7 @@ export function Escalar({ slug }) {
             <span className="t-chico">
               <strong>¿Cuántas variaciones?</strong> De 1 a {maximo}
             </span>
-            <div className="fila" style={{ '--hueco': '6px' }}>
+            <div className="fila" style={{ '--hueco': 'var(--e-2)' }}>
               <Boton variante="secundario" tamano="chico" soloIcono icono={Minus} etiqueta="Una menos" onClick={() => setCantidad((n) => Math.max(1, n - 1))} disabled={cantidad <= 1 || ocupado} />
               <span className="ent-escalar__numero t-num" aria-live="polite">
                 {cantidad}
@@ -109,12 +110,13 @@ export function Escalar({ slug }) {
             </div>
           </div>
 
-          <ol className="ent-escalar__lista" aria-label="Qué cambia en cada variación">
+          <span className="ent-escalar__cada t-mini t-3">Cada una con otro gancho</span>
+          <ol className="ent-escalar__lista" aria-label="Qué cambia en cada variación (cada una con otro gancho)">
             {(e.ejes || []).slice(0, cantidad).map((x, i) => (
               <li key={i}>
                 <span className="ent-escalar__n t-num">{i + 1}</span>
                 <span className="t-chico">
-                  {x.persona} · {x.lugar} · <span className="t-3">otro gancho</span>
+                  {x.persona} · {x.lugar}
                 </span>
               </li>
             ))}
