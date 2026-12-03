@@ -27,7 +27,7 @@ const CIERRE = `
   Imagenes:    SE DETUVO (codigo 1), nada nuevo, en 51 s
   Algo no salio. El detalle esta arriba, en las lineas [img], [voz] o [vid] que dicen que paso.
   Lo ya hecho no se paga otra vez, y las tareas que seguian en kie se retoman.
-  Si lo frenó el filtro de contenido de kie, volver a correr no alcanza: el mensaje de arriba dice qué hacer.`;
+  Si lo freno el filtro de contenido de kie, volver a correr no alcanza: el mensaje de arriba dice que hacer.`;
 
 await prueba('el cierre fijo de producir.js no se lee como rechazo por contenido', () => {
   assert.equal(clasificarFallo(CIERRE), 'otro');
