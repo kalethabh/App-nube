@@ -110,3 +110,6 @@ temp/_carpetas/*/videos/
 # (2026-12-01) mis plantillas de landing: sus imágenes y capturas se quedan en este computador (el HTML y el análisis sí van)
 temp/_landings/_plantillas/*/assets/
 temp/_landings/_plantillas/*/analisis-capturas/
+
+# Excepción: el bucle de muestra del arte de la Oficina en torre (diseño, pocos MB) sí va al repo para la capa viva.
+!diseno/capturas/oficina-torre/arte/muestra/*.mp4
