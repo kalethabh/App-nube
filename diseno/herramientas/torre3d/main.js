@@ -116,6 +116,8 @@ function armar() {
       per.root.rotation.y = puesto.ry;
       info.grupo.add(per.root);
       per.estado = a.estado;
+      if (info.id === 'coordinacion') per.sinMesa = true;
+      else { per.herrMesa.position.copy(puesto.pos).add(new THREE.Vector3(-0.32, 1.08, -0.52)); per.herrMesa.rotation.y = 0.6; info.grupo.add(per.herrMesa); }
       personajes.set(a.id, per);
     });
     // caja invisible para tocar el piso
@@ -131,7 +133,7 @@ function armar() {
   if (calidad !== 'baja') {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(escena, camara));
-    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(calidad === 'alta' ? 1 : 0.5), claro ? 0.15 : 0.5, 0.4, claro ? 1.1 : 0.85);
+    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(calidad === 'alta' ? 1 : 0.5), claro ? 0.15 : 0.4, 0.35, claro ? 1.1 : 0.88);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   } else composer = null;
@@ -266,18 +268,25 @@ function dibujarMando(pt) {
   const { x, c, t, mat } = pt;
   const w = c.width, h = c.height;
   x.fillStyle = '#0b0c0e'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#f4f4f2'; x.font = '700 30px "Bricolage Grotesque", sans-serif'; x.textBaseline = 'top';
+  const nec = modelo.pisos.find((p) => p.id === 'coordinacion')?.necesita[0];
+  const ancho = nec ? w * 0.56 : w;
+  x.fillStyle = '#f4f4f2'; x.font = '700 28px "Bricolage Grotesque", sans-serif'; x.textBaseline = 'top';
   x.fillText('Hoy en la torre', 24, 16);
-  const vivos = modelo.pisos.filter((p) => p.contadores.trabajando);
-  modelo.pisos.slice(1).forEach((p, i) => {
-    const y = 64 + i * 26;
+  modelo.pisos.filter((p) => p.id !== 'coordinacion').forEach((p, i) => {
+    const y = 60 + i * 24;
     x.fillStyle = p.tono; x.fillRect(24, y + 4, 10, 10);
-    x.fillStyle = '#b4b4b8'; x.font = '500 17px "Geist", sans-serif'; x.fillText(p.nombre, 44, y);
-    x.fillStyle = p.contadores.trabajando ? LIMA : '#5c5c63'; x.fillText(`${p.contadores.trabajando} trabajando`, 300, y);
+    x.fillStyle = '#b4b4b8'; x.font = '500 16px "Geist", sans-serif'; x.fillText(recortar(x, p.nombre, ancho - 190), 44, y);
+    x.fillStyle = p.contadores.trabajando ? LIMA : '#5c5c63'; x.fillText(`${p.contadores.trabajando} trabajando`, ancho - 130, y);
   });
-  const nec = modelo.pisos[0].necesita[0];
-  if (nec) { x.fillStyle = '#ff4b4b'; x.fillRect(w * 0.5, 16, w * 0.5 - 24, h - 32); x.fillStyle = '#0a0a0b'; x.font = '700 22px "Geist", sans-serif'; x.fillText('TE NECESITA', w * 0.5 + 16, 28); x.font = '500 20px "Geist", sans-serif'; const pal = nec.titulo.split(' '); let lin = '', yy = 64; for (const p of pal) { if (x.measureText(`${lin} ${p}`).width > w * 0.5 - 60) { x.fillText(lin, w * 0.5 + 16, yy); yy += 26; lin = p; } else lin = lin ? `${lin} ${p}` : p; } x.fillText(lin, w * 0.5 + 16, yy); }
-  void vivos;
+  if (nec) {
+    const bx = w * 0.6, bw = w - bx - 20;
+    x.fillStyle = '#ff4b4b'; x.fillRect(bx, 16, bw, h - 32);
+    x.fillStyle = '#0a0a0b'; x.font = '700 18px "Geist", sans-serif'; x.fillText('TE NECESITA', bx + 14, 28);
+    x.font = '500 17px "Geist", sans-serif';
+    let lin = '', yy = 58;
+    for (const pal of nec.titulo.split(' ')) { if (x.measureText(`${lin} ${pal}`).width > bw - 28) { x.fillText(lin, bx + 14, yy); yy += 22; lin = pal; } else lin = lin ? `${lin} ${pal}` : pal; }
+    x.fillText(lin, bx + 14, yy);
+  }
   mat.emissiveIntensity = tema === 'claro' ? 0.8 : 1.0;
   t.needsUpdate = true;
 }
@@ -418,7 +427,7 @@ function metaDe(v) {
   if (v.modo === 'piso' && pisos3d.has(v.piso)) {
     const info = pisos3d.get(v.piso);
     const y = info.y + info.alto * 0.45;
-    return { pos: new THREE.Vector3(0.6, info.y + 2.0, 12.6), target: new THREE.Vector3(0.2, info.y + 1.3, -0.8) };
+    return { pos: new THREE.Vector3(0.6, info.y + 1.8, 12.2), target: new THREE.Vector3(0.2, info.y + 1.45, -0.8) };
   }
   if (v.modo === 'personaje' && personajes.has(v.agente)) {
     const per = personajes.get(v.agente);
@@ -485,10 +494,12 @@ function hud() {
   $('#l-sub').textContent = `P${enPiso.n} · ${enPiso.contadores.trabajando} trabajando · ${enPiso.contadores.espera} en espera · ${enPiso.contadores.listos} listos`;
   $('#l-estaciones').innerHTML = enPiso.agentes.map((a, i) => {
     const pct = a.estado === 'trabajando' || a.estado === 'revisando' ? a.pct ?? 50 : a.estado === 'libre' && a.hechos ? 100 : 0;
-    return `<div class="est ${a.estado}" data-agente="${a.id}"><div class="est-a"><span>${i + 1} · ${a.paso}</span><span class="punto p-${a.estado}"></span></div><b>${a.nombre}</b><small>${a.tarea?.detalle || a.tarea?.titulo || (a.estado === 'libre' ? 'Libre' : a.estado)}</small><i><u style="width:${pct}%"></u></i></div>`;
+    return `<div class="est ${a.estado}" data-agente="${a.id}"><div class="est-a"><span>${i + 1} · ${a.paso}</span><span class="punto p-${a.estado}"></span></div><b>${a.nombre}</b><small>${a.estado === 'necesita' && a.necesita[0] ? `Te necesita: ${a.necesita[0].titulo.replace(/^Producir «.*» sale como máximo /, 'aprobar ')}` : a.tarea?.detalle || a.tarea?.titulo || ({ libre: 'Libre', esperando: 'Esperando su turno', error: 'Se frenó', pronto: 'En obra' }[a.estado] || a.estado)}</small><i><u style="width:${pct}%"></u></i></div>`;
   }).join('');
   const msgs = (chat.length ? chat : window.__CHAT || []).slice(-5);
-  $('#l-chat').innerHTML = msgs.map((m) => `<div class="msg ${m.de === 'tu' ? 'yo' : ''}">${m.de === 'tu' ? '' : '<span class="av">V</span>'}<p>${String(m.texto).replace(/[<>]/g, '').slice(0, 220)}</p></div>`).join('') + (enPiso.necesita[0] ? `<div class="decision"><b>Te necesita</b><p>${enPiso.necesita[0].titulo}</p><div><button class="btn lima" data-decidir="${enPiso.id}">Dale</button><button class="btn" data-decidir="${enPiso.id}">Ver detalle</button></div></div>` : '');
+  const chatEl = $('#l-chat');
+  chatEl.innerHTML = msgs.map((m) => `<div class="msg ${m.de === 'tu' ? 'yo' : ''}">${m.de === 'tu' ? '' : '<span class="av">V</span>'}<p>${String(m.texto).replace(/[<>]/g, '').slice(0, 220)}</p></div>`).join('') + (enPiso.necesita[0] ? `<div class="decision"><b>Te necesita</b><p>${enPiso.necesita[0].titulo}</p><div><button class="btn lima" data-decidir="${enPiso.id}">Dale</button><button class="btn" data-decidir="${enPiso.id}">Ver detalle</button></div></div>` : '');
+  chatEl.scrollTop = chatEl.scrollHeight;
 }
 const personajeDep = (id) => modelo?.pisos.find((p) => p.agentes.some((a) => a.id === id))?.id;
 function decision(id) {

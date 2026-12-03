@@ -41,6 +41,7 @@ function malla(g, m, x = 0, y = 0, z = 0) {
 const capsula = (r, l) => G(`c${r}${l}`, () => new THREE.CapsuleGeometry(r, l, 6, 14));
 const esfera = (r, ws = 20) => G(`s${r}${ws}`, () => new THREE.SphereGeometry(r, ws, Math.round(ws * 0.75)));
 const caja = (w, h, d, r = 0.01) => G(`b${w}${h}${d}${r}`, () => new RoundedBoxGeometry(w, h, d, 2, r));
+const tronco = (abajo, arriba, h) => G(`t${abajo}${arriba}${h}`, () => new THREE.CylinderGeometry(arriba, abajo, h, 18, 1));
 const cil = (r1, r2, h, s = 16) => G(`y${r1}${r2}${h}${s}`, () => new THREE.CylinderGeometry(r1, r2, h, s));
 
 /** La herramienta de su oficio, armada con formas simples pero con detalle. */
@@ -97,72 +98,87 @@ export class Personaje {
     const cad = (this.cadera = new THREE.Group());
     cad.position.y = 0.92;
     this.root.add(cad);
-    // piernas
+    // piernas: muslo y pantorrilla que se afinan, rodilla, tobillo y zapato con suela
     this.piernas = [-1, 1].map((s) => {
       const p = new THREE.Group();
-      p.position.set(0.085 * s * ancho, 0, 0);
-      p.add(malla(capsula(0.068, 0.36), pant, 0, -0.22, 0));
+      p.position.set(0.088 * s * ancho, 0, 0);
+      p.add(malla(tronco(0.058, 0.078, 0.44), pant, 0, -0.22, 0));
       const r = new THREE.Group();
       r.position.y = -0.45;
-      r.add(malla(capsula(0.056, 0.34), pant, 0, -0.2, 0));
-      r.add(malla(caja(0.1, 0.07, 0.22, 0.03), zap, 0, -0.43, 0.04));
+      r.add(malla(esfera(0.058, 14), pant, 0, 0, 0));
+      r.add(malla(tronco(0.04, 0.058, 0.4), pant, 0, -0.2, 0));
+      const pie = new THREE.Group(); pie.position.set(0, -0.42, 0.035);
+      pie.add(malla(caja(0.095, 0.06, 0.24, 0.028), zap, 0, 0, 0.01), malla(caja(0.1, 0.018, 0.25, 0.006), M('#e9e8e2', 0.7), 0, -0.035, 0.01));
+      r.add(pie);
       p.add(r);
       p.rodilla = r;
       cad.add(p);
       return p;
     });
-    cad.add(malla(caja(0.3 * ancho, 0.14, 0.18, 0.06), pant, 0, 0.02, 0));
-    // torso
+    cad.add(malla(caja(0.3 * ancho, 0.14, 0.19, 0.06), pant, 0, 0.02, 0));
+    cad.add(malla(caja(0.31 * ancho, 0.035, 0.2, 0.012), M('#2a221c', 0.5, 0.1), 0, 0.085, 0)); // cinturón
+    cad.add(malla(caja(0.04, 0.03, 0.01, 0.004), M('#b9b7ae', 0.3, 0.9), 0, 0.085, 0.1)); // hebilla
+    // torso con forma: cintura, pecho y hombros (perfil torneado), aplastado de frente a espalda
     const tor = (this.torso = new THREE.Group());
     tor.position.y = 0.05;
     cad.add(tor);
-    const cuerpo = malla(capsula(0.16, 0.26), ['delantal', 'camisa', 'chaleco'].includes(a.ropa) ? camisa : ropa, 0, 0.27, 0);
-    cuerpo.scale.set(1.08 * ancho, 1, 0.68);
+    const matTorso = ['delantal', 'camisa', 'chaleco'].includes(a.ropa) ? camisa : ropa;
+    const cuerpo = malla(G(`torso${mujer}`, () => new THREE.LatheGeometry([[0.001, 0], [0.135, 0], [0.14, 0.06], [0.132, 0.16], [mujer ? 0.15 : 0.158, 0.3], [mujer ? 0.158 : 0.172, 0.4], [0.165, 0.46], [0.12, 0.51], [0.06, 0.535], [0.001, 0.54]].map(([x, y]) => new THREE.Vector2(x, y)), 28)), matTorso, 0, 0, 0);
+    cuerpo.scale.set(1.05 * ancho, 1, 0.66);
     tor.add(cuerpo);
+    [-1, 1].forEach((s) => { const h = malla(esfera(0.068, 16), matTorso, 0.17 * s * ancho, 0.46, 0); h.scale.set(1, 0.85, 0.95); tor.add(h); }); // hombros
+    // costura de los costados y bajo de la prenda (que se lea como tela)
     this.detalles(a.ropa, tor, { ropa, ropaO, camisa, tono, lima, ancho, mujer });
     // cuello y cabeza
-    tor.add(malla(cil(0.045, 0.05, 0.1), mPiel, 0, 0.56, 0));
+    tor.add(malla(tronco(0.046, 0.05, 0.11), mPiel, 0, 0.57, 0));
     const cab = (this.cabeza = new THREE.Group());
-    cab.position.y = 0.6;
+    cab.position.y = 0.61;
     tor.add(cab);
-    const craneo = malla(esfera(0.112, 28), mPiel, 0, 0.11, 0.005);
-    craneo.scale.set(0.9, 1.08, 0.98);
+    const craneo = malla(esfera(0.108, 30), mPiel, 0, 0.12, -0.005);
+    craneo.scale.set(0.88, 1.05, 1.0);
     cab.add(craneo);
-    const menton = malla(esfera(0.07), mPiel, 0, 0.05, 0.03);
-    menton.scale.set(1.05, 0.8, 1);
-    cab.add(menton);
-    [-1, 1].forEach((s) => { const o = malla(esfera(0.024, 12), mPiel, 0.098 * s, 0.105, -0.005); o.scale.set(0.45, 1, 0.8); cab.add(o); });
-    const nariz = malla(esfera(0.018, 10), M(mez(piel, '#000000', 0.06), 0.6), 0, 0.1, 0.108);
-    nariz.scale.set(0.8, 1.2, 1);
-    cab.add(nariz);
-    // ojos con blanco, iris y brillo; párpado de piel encima; boca
+    // mandíbula y mentón (forma de cara, no de bola)
+    const mand = malla(G('mandibula', () => new THREE.SphereGeometry(0.085, 24, 14, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65)), mPiel, 0, 0.1, 0.012);
+    mand.scale.set(mujer ? 0.92 : 1.0, 1.15, 1.02);
+    cab.add(mand);
+    const menton = malla(esfera(0.03, 12), mPiel, 0, 0.022, 0.07); menton.scale.set(1.3, 0.9, 0.9); cab.add(menton);
+    [-1, 1].forEach((s) => { const p = malla(esfera(0.03, 12), mPiel, 0.052 * s, 0.085, 0.07); p.scale.set(1, 0.8, 0.7); cab.add(p); }); // pómulos
+    [-1, 1].forEach((s) => { const o = malla(esfera(0.022, 14), mPiel, 0.093 * s, 0.112, -0.012); o.scale.set(0.38, 1.15, 0.75); cab.add(o); const l = malla(esfera(0.008, 8), M(mez(piel, '#5a2f20', 0.12), 0.6), 0.1 * s, 0.098, -0.008); cab.add(l); });
+    // nariz con puente (cuña) y punta
+    const tonoNariz = M(mez(piel, '#5a2f20', 0.08), 0.55);
+    const puente = malla(G('puente', () => new THREE.ConeGeometry(0.016, 0.055, 4)), tonoNariz, 0, 0.11, 0.1); puente.rotation.x = -0.35; puente.rotation.y = Math.PI / 4; cab.add(puente);
+    const punta = malla(esfera(0.014, 12), tonoNariz, 0, 0.088, 0.112); punta.scale.set(1.25, 0.9, 0.9); cab.add(punta);
+    // ojos con blanco, iris y brillo; párpado de piel encima; boca con labio
     const blanco = M('#f1efe9', 0.3), iris = M(['#3b2a1e', '#2a3a2a', '#1d2a3a', '#4a3320'][i % 4], 0.2), brillo = M('#ffffff', 0.1, 0, { emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.6 });
     [-1, 1].forEach((s) => {
-      const o = malla(esfera(0.017, 14), blanco, 0.036 * s, 0.124, 0.088); o.scale.set(1.1, 0.7, 0.55); cab.add(o);
-      cab.add(malla(esfera(0.0095, 12), iris, 0.036 * s, 0.124, 0.096), malla(esfera(0.003, 6), brillo, 0.036 * s + 0.003, 0.128, 0.1045));
-      const p = malla(G('parpado', () => new THREE.SphereGeometry(0.019, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42)), mPiel, 0.036 * s, 0.127, 0.087); p.scale.set(1.1, 0.75, 0.62); cab.add(p);
+      const o = malla(esfera(0.016, 14), blanco, 0.035 * s, 0.128, 0.086); o.scale.set(1.15, 0.68, 0.55); cab.add(o);
+      cab.add(malla(esfera(0.009, 12), iris, 0.035 * s, 0.127, 0.093), malla(esfera(0.0028, 6), brillo, 0.035 * s + 0.003, 0.131, 0.1005));
+      const p = malla(G('parpado', () => new THREE.SphereGeometry(0.018, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42)), mPiel, 0.035 * s, 0.131, 0.085); p.scale.set(1.15, 0.75, 0.62); cab.add(p);
     });
-    const boca = malla(capsula(0.008, 0.03), M(mez(piel, '#7a2f2f', 0.35), 0.55), 0, 0.055, 0.1);
-    boca.rotation.z = Math.PI / 2; boca.scale.set(1, 1, 0.6); cab.add(boca);
+    const labio = M(mez(piel, '#8a3a34', 0.3), 0.5);
+    const boca = malla(capsula(0.0075, 0.03), labio, 0, 0.052, 0.098); boca.rotation.z = Math.PI / 2; boca.scale.set(1, 1, 0.6); cab.add(boca);
+    const bajo = malla(capsula(0.008, 0.022), labio, 0, 0.044, 0.096); bajo.rotation.z = Math.PI / 2; bajo.scale.set(1, 1, 0.6); cab.add(bajo);
     const ceja = M(mez(pelo, '#000000', 0.2), 0.8);
-    cab.add(malla(caja(0.04, 0.008, 0.01, 0.003), ceja, -0.038, 0.152, 0.098), malla(caja(0.04, 0.008, 0.01, 0.003), ceja, 0.038, 0.152, 0.098));
+    [-1, 1].forEach((s) => { const c = malla(caja(0.042, 0.011, 0.012, 0.004), ceja, 0.036 * s, 0.158, 0.094); c.rotation.z = -0.12 * s; cab.add(c); });
     this.peinado(i, mujer, cab, mPelo);
     if (a.ropa === 'saco') this.auricular(cab, lima);
-    // brazos
+    // brazos: hombro, brazo que se afina, codo, antebrazo, puño de la manga y mano con palma, pulgar y dedos
     const manga = a.ropa === 'polo' ? ropa : ['delantal', 'chaleco', 'camisa'].includes(a.ropa) ? camisa : ropa;
     const antebrazo = a.ropa === 'polo' ? mPiel : manga;
     this.brazos = [-1, 1].map((s) => {
       const h = new THREE.Group();
-      h.position.set(0.215 * s * ancho, 0.47, 0);
-      h.add(malla(capsula(0.052, 0.22), manga, 0, -0.14, 0));
+      h.position.set(0.205 * s * ancho, 0.455, 0);
+      h.add(malla(tronco(0.046, 0.058, 0.27), manga, 0, -0.14, 0));
       const c = new THREE.Group();
       c.position.y = -0.29;
-      c.add(malla(capsula(0.046, 0.2), antebrazo, 0, -0.12, 0));
-      const mano = malla(esfera(0.047, 14), mPiel, 0, -0.27, 0.005);
-      mano.scale.set(0.85, 1.1, 0.7);
-      c.add(mano);
-      const pulgar = malla(capsula(0.014, 0.035), mPiel, -0.03 * s, -0.255, 0.03); pulgar.rotation.set(0.5, 0, 0.6 * s); c.add(pulgar);
-      for (let k = 0; k < 3; k++) { const d = malla(capsula(0.011, 0.03), mPiel, (-0.018 + k * 0.018) * s, -0.315, 0.012); c.add(d); } // dedos
+      c.add(malla(esfera(0.047, 12), manga, 0, 0, 0));
+      c.add(malla(tronco(0.036, 0.046, 0.22), antebrazo, 0, -0.11, 0));
+      if (a.ropa !== 'polo') c.add(malla(tronco(0.042, 0.042, 0.03), M(mez(tono, '#000000', 0.25), 0.8), 0, -0.215, 0)); // puño
+      const mano = new THREE.Group(); mano.position.y = -0.245; c.add(mano); c.mano = mano;
+      mano.add(malla(esfera(0.032, 12), mPiel, 0, 0, 0)); // muñeca
+      mano.add(malla(caja(0.068, 0.07, 0.03, 0.013), mPiel, 0, -0.04, 0.004)); // palma
+      const pulgar = malla(capsula(0.012, 0.035), mPiel, -0.035 * s, -0.03, 0.022); pulgar.rotation.set(0.6, 0, 0.7 * s); mano.add(pulgar);
+      for (let k = 0; k < 4; k++) { const d = malla(capsula(0.0095, 0.036 - Math.abs(k - 1.5) * 0.006), mPiel, (-0.024 + k * 0.016) * s, -0.098, 0.006); d.rotation.x = 0.25; mano.add(d); }
       h.add(c);
       h.codo = c;
       tor.add(h);
@@ -170,9 +186,13 @@ export class Personaje {
     });
     // la herramienta en la mano derecha
     this.herr = herramienta(a.herr, lima);
-    this.herr.position.set(0, -0.3, 0.05);
-    this.herr.scale.setScalar(1.1);
-    this.brazos[1].codo.add(this.herr);
+    this.herr.position.set(0, -0.07, 0.04);
+    this.herr.scale.setScalar(0.85);
+    this.brazos[1].codo.mano.add(this.herr);
+    // y una igual sobre el escritorio: mientras trabaja con las dos manos, la deja ahí (main.js la ubica)
+    this.herrMesa = herramienta(a.herr, lima);
+    this.herrMesa.scale.setScalar(0.85);
+    this.herrMesa.visible = false;
     this.root.traverse((o) => { if (o.isMesh) o.userData.agente = a.id; });
   }
 
@@ -303,6 +323,9 @@ export class Personaje {
       cI = -0.2; cD = -0.2; cabX = -0.25 * k;
       this.root.children[0].rotation.y = Math.sin(T * 3) * 0.3 * k;
     }
+    const dejaHerr = trab && this.celebrando <= 0 && !this.sinMesa;
+    this.herr.visible = !dejaHerr;
+    this.herrMesa.visible = dejaHerr;
     this.cadera.position.y = caderaY;
     this.cadera.position.x = x;
     this.torso.rotation.set(torsoX, torsoY, 0);

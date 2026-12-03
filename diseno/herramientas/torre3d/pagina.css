@@ -34,7 +34,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .leyenda{position:fixed;left:20px;bottom:18px;padding:8px 12px;display:flex;gap:14px;font-size:12px;color:var(--suave)}
 .leyenda span{display:flex;align-items:center;gap:6px}
 .nav{position:fixed;right:20px;bottom:18px;display:flex;gap:6px}
-#lateral{position:fixed;right:20px;top:70px;width:360px;max-height:calc(100vh - 140px);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+#lateral{position:fixed;right:20px;top:70px;width:360px;height:calc(100vh - 140px);overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:10px}
+#lateral>*{flex:none}
+#l-chat{flex:1 1 auto!important;min-height:90px;overflow:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 28px);mask-image:linear-gradient(to bottom,transparent 0,#000 28px);padding-top:20px}
 #lateral[hidden],#decision[hidden]{display:none}
 .l-cab{display:flex;align-items:center;gap:10px}
 .l-cab i{width:6px;height:28px;border-radius:1px}
@@ -65,8 +67,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #decision .d-bot{display:flex;gap:8px;margin-top:4px}
 .huella{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--suave)}
 .error{position:fixed;inset:auto 0 50% 0;text-align:center}
-[data-captura] .nav,[data-captura] .leyenda{display:none}
-@media (max-width:760px){#directorio{width:auto;right:16px;left:16px;top:auto;bottom:70px;max-height:40vh;overflow:auto}#lateral{left:16px;right:16px;width:auto;top:auto;bottom:16px;max-height:50vh}.herr{right:16px}.marca{left:16px}.leyenda{display:none}}
+[data-captura] .nav{display:none}
+@media (max-width:760px){#directorio{width:auto;right:16px;left:16px;top:auto;bottom:70px;max-height:40vh;overflow:auto}#lateral{left:16px;right:16px;width:auto;top:auto;bottom:16px;height:50vh}.herr{right:16px}.marca{left:16px}.leyenda{display:none}}
 .con-lateral #directorio{width:64px}
 .con-lateral #directorio .fila{grid-template-columns:28px 4px}
 .con-lateral #directorio .nom,.con-lateral #directorio .cont{display:none}

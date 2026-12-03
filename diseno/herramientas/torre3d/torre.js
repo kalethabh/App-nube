@@ -41,9 +41,9 @@ export function construirTorre({ variante, claro, calidad, pisos, lima = '#9df62
   const concreto = new THREE.MeshStandardMaterial({ color: ind ? (claro ? '#d6d3cc' : '#bdbab3') : claro ? '#2d2e32' : '#d8d6cf', map: ind ? texConcreto(claro) : null, roughness: ind ? 0.92 : 0.6, metalness: 0 });
   const acero = new THREE.MeshStandardMaterial({ color: ind ? '#3a3c40' : '#22252b', roughness: ind ? 0.55 : 0.3, metalness: 0.85 });
   const vidrio = new THREE.MeshPhysicalMaterial({ color: claro ? '#8fb3c0' : '#5f8a9a', roughness: 0.04, metalness: 0.1, transparent: true, opacity: claro ? 0.14 : 0.22, envMapIntensity: claro ? 0.45 : 1.6, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
-  const neon = new THREE.MeshStandardMaterial({ color: lima, emissive: new THREE.Color(lima), emissiveIntensity: ind ? 1.6 : 0.9, roughness: 0.4 });
+  const neon = new THREE.MeshStandardMaterial({ color: lima, emissive: new THREE.Color(lima), emissiveIntensity: ind ? 1.2 : 0.9, roughness: 0.4 });
   const pisoMat = new THREE.MeshStandardMaterial({ map: texPiso(claro, variante), roughness: ind ? 0.75 : 0.28, metalness: ind ? 0 : 0.05 });
-  const luzTecho = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: new THREE.Color(ind ? '#ffe2b0' : '#f4f6ff'), emissiveIntensity: claro ? 0.5 : 0.7 });
+  const luzTecho = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: new THREE.Color(ind ? '#ffe2b0' : '#f4f6ff'), emissiveIntensity: claro ? 0.45 : 0.5 });
   const ladrillo = ind ? new THREE.MeshStandardMaterial({ map: texLadrillo(claro), roughness: 0.95 }) : null;
   const niveles = [{ id: 'lobby', n: 0 }, ...[...pisos].reverse()];
   const salida = { raiz, pisos: [], muros: [], ascensor: null, alto: 0, neon, materiales: { vidrio, concreto } };
@@ -132,8 +132,8 @@ export function construirTorre({ variante, claro, calidad, pisos, lima = '#9df62
   const baliza = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), neon); baliza.position.set(W / 2 - 1.2, yT + 5.1, -D / 2 + 1); raiz.add(baliza);
   salida.baliza = baliza;
   // letrero KADS en la azotea (neón en la industrial, caja de luz en la vidrio)
-  const { t: tK } = lienzo(1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = '800 190px "Bricolage Grotesque", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; if (ind) { x.shadowColor = lima; x.shadowBlur = 30; x.strokeStyle = lima; x.lineWidth = 12; x.strokeText('KADS', w / 2, h / 2 + 8); } else { x.fillStyle = '#0a0a0b'; x.fillRect(0, 0, w, h); x.fillStyle = lima; x.fillText('KADS', w / 2, h / 2 + 8); } });
-  const letrero = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshStandardMaterial({ map: tK, emissiveMap: tK, emissive: new THREE.Color(ind ? lima : '#ffffff'), emissiveIntensity: ind ? 2.2 : 0.9, transparent: ind, side: THREE.DoubleSide }));
+  const { t: tK } = lienzo(1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.font = '800 190px "Bricolage Grotesque", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; if (ind) { x.fillStyle = 'rgba(10,10,11,.92)'; x.fillRect(40, 20, w - 80, h - 40); x.shadowColor = lima; x.shadowBlur = 30; x.strokeStyle = lima; x.lineWidth = 12; x.strokeText('KADS', w / 2, h / 2 + 8); } else { x.fillStyle = '#0a0a0b'; x.fillRect(0, 0, w, h); x.fillStyle = lima; x.fillText('KADS', w / 2, h / 2 + 8); } });
+  const letrero = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshStandardMaterial({ map: tK, emissiveMap: tK, emissive: new THREE.Color(ind ? lima : '#ffffff'), emissiveIntensity: ind ? 2.2 : 0.9, transparent: false, side: THREE.DoubleSide }));
   letrero.position.set(-3.2, yT + (ind ? 1.1 : 1.95), D / 2 - 0.6);
   raiz.add(letrero);
   if (ind) for (const px of [-5.2, -1.2]) malla(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 6), acero, px, yT + 0.5, D / 2 - 0.7);
@@ -201,7 +201,7 @@ export function amoblar(info, piso, { claro, calidad, variante, lima }) {
     // sala de mando: mesa larga y una pantalla grande
     add(new RoundedBoxGeometry(5.5, 0.08, 1.6, 2, 0.03), mesa, 0.5, 0.95, 0.2);
     for (const px of [-1.9, 2.9]) add(new THREE.BoxGeometry(0.08, 0.95, 1.4), pata, px, 0.47, 0.2);
-    const pant = pantalla(6.4, 2.2);
+    const pant = pantalla(6.4, 2.2, false, 1024);
     pant.mesh.position.set(0, 2.25, -D / 2 + 0.2);
     g.add(pant.mesh);
     info.puestos.push({ agente: ags[0]?.id, pos: new THREE.Vector3(-2.6, 0, 0.9), ry: 0.5, pantalla: pant });
@@ -237,8 +237,8 @@ export function amoblar(info, piso, { claro, calidad, variante, lima }) {
 }
 
 /** Una pantalla con su lienzo (se redibuja con los datos). */
-export function pantalla(w, h, pizarra = false) {
-  const px = pizarra ? 640 : 384;
+export function pantalla(w, h, pizarra = false, ancho = 0) {
+  const px = ancho || (pizarra ? 640 : 384);
   const c = document.createElement('canvas');
   c.width = px; c.height = Math.round((px * h) / w);
   const t = new THREE.CanvasTexture(c);
