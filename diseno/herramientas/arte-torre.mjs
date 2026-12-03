@@ -121,7 +121,9 @@ function costo(p) {
   if (p.tipo === 'imagen') return PRECIOS.imagen[IMG][RES];
   return creditosClip(VIDEO, VIDEO_SEG, VIDEO_RES, { conFinal: true }).creditos;
 }
-const archivo = (p) => path.join(SALIDA, `${p.id}.${p.tipo === 'imagen' ? 'png' : 'mp4'}`);
+// en el repo las hojas van en .jpg (las .png pesan 7 MB cada una): cualquiera de las dos cuenta como hecha y sirve de referencia
+const imagenDe = (id) => [`${id}.png`, `${id}.jpg`].map((f) => path.join(SALIDA, f)).find((f) => fs.existsSync(f)) || path.join(SALIDA, `${id}.png`);
+const archivo = (p) => (p.tipo === "imagen" ? imagenDe(p.id) : path.join(SALIDA, `${p.id}.mp4`));
 
 const arg = process.argv.slice(2);
 const total = PIEZAS.reduce((s, p) => s + (fs.existsSync(archivo(p)) ? 0 : costo(p)), 0);
@@ -152,10 +154,10 @@ for (const p of PIEZAS) {
   console.log(`  generando: ${p.titulo}`);
   if (p.tipo === 'imagen') {
     const refs = [];
-    for (const r of p.refs) refs.push(await subirArchivo(path.join(SALIDA, `${r}.png`)));
+    for (const r of p.refs) refs.push(await subirArchivo(imagenDe(r)));
     await generarImagen({ modelo: IMG, prompt: p.prompt, imagenesReferencia: refs, aspectRatio: p.aspecto, resolucion: RES, formato: 'png', rutaDestino: ruta });
   } else {
-    const url = await subirArchivo(path.join(SALIDA, `${p.desde}.png`));
+    const url = await subirArchivo(imagenDe(p.desde));
     await generarVideo({ modelo: VIDEO, prompt: p.prompt, frameInicial: url, frameFinal: url, aspectRatio: '16:9', resolucionApi: VIDEO_RES, duracion: VIDEO_SEG, rutaDestino: ruta });
   }
   console.log(`  listo: ${path.relative(process.cwd(), ruta)}`);
