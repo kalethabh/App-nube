@@ -1338,7 +1338,16 @@ function GuionVivo({ estilo: estiloPestana, ajuste, slug, motor, onEscribirDeNue
 
 // ---------------------------------------------------------------- antes de escribir
 
-export function Escribir({ estilos, ajustes, creando, sinProducto, motor, onEscribir, onVolverAlProducto }) {
+/** (2026-12-02) Si se puede escribir el guion y, si no, el motivo corto (para la nota de la barra fija del paso 3). */
+export function estadoEscribir({ estilos, ajustes, sinProducto, motor }) {
+  const falta = estilos.map((e) => ({ e, p: faltaDe(e.clave, ajustes[e.clave]?.preguntas) })).find((x) => x.p);
+  const largo = estilos.filter((e) => conDuracion(e.clave)).map((e) => ({ e, d: duracionDeAjuste(ajustes[e.clave]?.duracion) })).find((x) => x.d.decide === 'usuario' && !x.d.segundos);
+  const motivo = sinProducto ? 'Falta tu producto' : motor.falta ? 'Falta tu IA' : falta ? `Falta «${falta.p.texto}»` : largo ? 'Revisa la duración' : null;
+  return { puede: !motivo, motivo };
+}
+
+/** enBarra: el botón «Escribir el guion» va en la barra fija de abajo (PasoAnuncio), no en la tarjeta. */
+export function Escribir({ estilos, ajustes, creando, sinProducto, motor, onEscribir, onVolverAlProducto, enBarra = false }) {
   const n = estilos.length;
   // (sin voz elegida la elige la app: ya no frena el guion)
   const sinVoz = [];
@@ -1383,7 +1392,7 @@ export function Escribir({ estilos, ajustes, creando, sinProducto, motor, onEscr
                   : `Con la ficha de tu producto y lo que elegiste arriba, con ${queDiceElGuion(estilos[0].clave)}. Después lo lees y pides cambios.`}
         </p>
       </div>
-      {sinProducto ? (
+      {enBarra ? null : sinProducto ? (
         <Boton variante="primario" tamano="grande" onClick={onVolverAlProducto}>
           Ir a tu producto
         </Boton>

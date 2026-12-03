@@ -80,6 +80,13 @@ export default function rutasInvestigacion(app) {
     res.set('Cache-Control', 'no-store').json(e);
   }));
 
+  // (AG-investigacion) el bloque «para el copy», resuelto: lo que AG-copy lee directo
+  app.get('/api/investigacion/:id/para-copy', conErrores((req, res) => {
+    const pc = inv.paraCopyDe(elId(req));
+    if (!pc) throw new ErrorApp(404, 'Este producto todavía no tiene investigación.');
+    res.set('Cache-Control', 'no-store').json(pc);
+  }));
+
   app.get('/api/investigacion/:id/competencia', conErrores((req, res) => {
     const e = competencia.estado(elId(req));
     if (!e) throw new ErrorApp(404, 'No encuentro ese producto.');

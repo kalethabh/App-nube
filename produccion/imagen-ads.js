@@ -222,6 +222,24 @@ const RAPIDO_SOLO_TITULOS =
   'The ONLY thing that changes is the wording of the MAIN HEADLINE (given below), written in the same place, size, casing, font and color as the main headline of the base ad. ' +
   'FORBIDDEN: changing the person, the scene, the layout, the offer or any other text; adding or removing anything. ' +
   'The brand name and the label of the bottle EXACT, letter by letter, as in the base ad.';
+// «ESCALAR ESTE GANADOR» (2026-12-03, app/server/lib/imagen-ads/escalar.js): la referencia es un anuncio GANADOR de este
+// mismo producto. Se queda su ángulo de venta (el deseo, el dolor, la promesa y los textos) y su mecanismo visual
+// (antes/después, progreso, testimonio); cambian SÍ O SÍ la modelo, el escenario, la pose y la composición, que vienen
+// en «WHAT TO MAKE». El bloque de oferta («Tratamiento completo x3 $…») va resaltado sin exagerar.
+const RAPIDO_ESCALAR =
+  'MODE: SCALE A WINNING AD. The FIRST attached image is a WINNING AD of this same product (it already sells). Make a NEW photo of the SAME ad idea: ' +
+  'keep its SALES ANGLE exactly: the same body area or problem, the same desire, the same promise, the same hook and the same visual mechanism ' +
+  '(if it shows a before/after, a day-by-day progression, a testimonial or a product demo, yours shows the same kind of proof, just as clear). ' +
+  'These four things MUST change, as given in WHAT TO MAKE: (1) the MODEL is a different woman, clearly another person; (2) the SETTING; (3) her POSE; ' +
+  '(4) the COMPOSITION: rearrange the blocks (headline, person, product, benefits, offer) as described, so it reads as a different ad at first glance, never a copy. ' +
+  'Keep the brand look: the same color palette and the same kind of typography (style, weight, casing). ' +
+  'The product is the one of the SECOND attached image, faithful to its real label (brand name and label EXACT, letter by letter), never smaller than 15% of the image. ' +
+  'OFFER BLOCK: if an offer block is listed below, render it EXACTLY as written as ' +
+  'a clean highlighted badge or ribbon in the brand color with high-contrast text, clearly legible on a phone, smaller than the headline; ' +
+  'no starbursts, explosions, flashing effects or fake urgency. ' +
+  'FORBIDDEN: changing the angle or the benefit; inventing claims, numbers, discounts, testimonials or seals; keeping the same person, the same setting or the same layout. ' +
+  'GLOBAL RULES: no text closer than 5% to any edge; legible on a phone at half screen. ' +
+  ANTES_DESPUES;
 // MODO NUEVO DESDE 0 (2026-11-21): las 6 zonas y las reglas globales; el formato y los textos van en el V##.json
 // (imagen-ads/desde0.js). Sin referencia: solo la foto del producto.
 const DESDE0 =
@@ -463,12 +481,12 @@ export function construirPrompt(ad, { logo = null, correccion = null, referencia
   const estilo = referencia === 'estilo';
   const estructura = referencia === 'estructura';
   // («solo títulos» del chat: la imagen base llega como variante y se copia entera con otro titular)
-  const rapido = (referencia === true && ['copiar', 'inspirar', 'plantilla', 'replicar', 'solo_titulos'].includes(ad?.app_rapido)) || (referencia === 'variante' && ad?.app_rapido === 'solo_titulos') ? ad.app_rapido : null;
+  const rapido = (referencia === true && ['copiar', 'inspirar', 'plantilla', 'replicar', 'solo_titulos'].includes(ad?.app_rapido)) || (referencia === 'variante' && ['solo_titulos', 'escalar'].includes(ad?.app_rapido)) ? ad.app_rapido : null;
   const desde0 = !rapido && ad?.app_desde0 ? DESDE0 : null;
   const partes = desde0
     ? [desde0, 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : rapido
-    ? [{ copiar: RAPIDO_COPIAR, inspirar: RAPIDO_INSPIRAR, plantilla: RAPIDO_PLANTILLA, replicar: RAPIDO_REPLICAR, solo_titulos: RAPIDO_SOLO_TITULOS }[rapido], 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
+    ? [{ copiar: RAPIDO_COPIAR, inspirar: RAPIDO_INSPIRAR, plantilla: RAPIDO_PLANTILLA, replicar: RAPIDO_REPLICAR, solo_titulos: RAPIDO_SOLO_TITULOS, escalar: RAPIDO_ESCALAR }[rapido], 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : referencia === 'variante'
       ? [VARIANTE_REFERENCIA, 'WHAT TO MAKE:\n' + strPy(ad.visual_prompt)]
     : estructura
@@ -489,6 +507,8 @@ export function construirPrompt(ad, { logo = null, correccion = null, referencia
         ? 'MAIN HEADLINE (the ONLY text that changes: render it EXACTLY as written, no spelling changes; every other text stays exactly as in the base ad):'
         : rapido === 'replicar'
         ? 'TEXTS (render each one EXACTLY as written, no spelling changes, in its zone and with the same style as in the reference):'
+        : rapido === 'escalar'
+        ? 'TEXTS (render each one EXACTLY as written, no spelling changes, placed where the new COMPOSITION puts it; the offer block keeps its badge style):'
         : rapido === 'plantilla'
         ? 'MAIN HEADLINE (write it with the HEADLINE STRUCTURE given above, about this product\'s main desire or benefit; the text below is the idea: render it exactly when it already fits that structure; the other texts are yours, all perfectly spelled):'
         : rapido
