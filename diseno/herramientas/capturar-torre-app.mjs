@@ -9,7 +9,7 @@ const OUT = process.argv[2] || '/tmp/claude-0/cap';
 const t0 = Date.now();
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 async function abrir(tema, motor, w = 1600, h = 950) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: { width: Number(process.env.ANCHO || w), height: h }, deviceScaleFactor: 1 });
   await ctx.addInitScript(([tema, motor]) => { localStorage.setItem('oficina:recorrido-visto', '1'); localStorage.setItem('oficina:motor', motor); localStorage.setItem('kads:tema', tema);  }, [tema, motor]);
   const p = await ctx.newPage();
   await p.route('**/api/oficina', async (r) => {
@@ -35,8 +35,8 @@ for (const tema of ['oscuro', 'claro']) {
     await p.locator('.of-torre__et', { hasText: 'Anuncios de video' }).click();
     await p.waitForTimeout(1500);
     await p.screenshot({ path: `${OUT}/despues-piso-${tema}.jpg`, quality: 85 });
-    if (tema === 'oscuro') {
-      await p.locator('.of-torre__pu').first().click(); await p.waitForTimeout(1200);
+    {
+      await p.locator('.of-torre__pu').first().click({ force: true }); await p.waitForTimeout(1200);
       await p.screenshot({ path: `${OUT}/despues-agente-${tema}.jpg`, quality: 85 });
     }
     await ctx.close();

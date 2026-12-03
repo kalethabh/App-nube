@@ -13,7 +13,7 @@
 .of-torre__contornos polygon.llega { stroke-width: 3; animation: of-torre-llega 1.6s ease-out forwards; }
 .of-torre__contornos polygon.encima:not(.alerta) { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5; animation: none; }
 @keyframes of-torre-respira { 0%, 100% { fill: rgba(var(--acento-rgb), 0.03); } 50% { fill: rgba(var(--acento-rgb), 0.08); } }
-@keyframes of-torre-late { 0%, 100% { fill: rgba(255, 75, 75, 0.07); stroke-opacity: 0.45; } 50% { fill: rgba(255, 75, 75, 0.27); stroke-opacity: 1; } }
+@keyframes of-torre-late { 0%, 100% { fill: color-mix(in srgb, var(--error) 7%, transparent); stroke-opacity: 0.45; } 50% { fill: color-mix(in srgb, var(--error) 27%, transparent); stroke-opacity: 1; } }
 @keyframes of-torre-llega { from { fill: rgba(var(--acento-rgb), 0.28); stroke: rgba(var(--acento-rgb), 0.9); } to { fill: transparent; stroke: transparent; } }
 
 /* los encargos suben por el ascensor */
@@ -28,9 +28,9 @@
 .of-torre__etiquetas { position: absolute; inset: 0; pointer-events: none; }
 .of-torre__et { pointer-events: auto; position: absolute; left: 70.6%; top: calc(var(--y) * 100%); transform: translateY(-50%); display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 2px; align-items: center;
   min-width: 206px; padding: 6px 10px 6px 8px; text-align: left; color: var(--texto-1); cursor: pointer; isolation: isolate;
-  background: var(--of-panel, var(--vidrio-panel)); border: 1px solid var(--borde-2); border-left: 3px solid var(--tono, #7a7a7f); border-radius: var(--r-2);
+  background: var(--of-panel, var(--vidrio-panel)); border: 1px solid var(--borde-2); border-left: 3px solid var(--tono, var(--texto-4)); border-radius: var(--r-2);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-family: var(--fuente-ui); }
-.of-torre__et:hover, .of-torre__et.encima { border-color: var(--acento); border-left-color: var(--tono, #7a7a7f); }
+.of-torre__et:hover, .of-torre__et.encima { border-color: var(--acento); border-left-color: var(--tono, var(--texto-4)); }
 .of-torre__et:focus-visible { outline: none; box-shadow: var(--anillo-foco); }
 .of-torre__et-n { grid-row: span 2; font: 600 11px var(--fuente-mono); color: var(--texto-3); }
 .of-torre__et-nom { font-weight: 600; font-size: 12.5px; white-space: nowrap; }
@@ -38,7 +38,7 @@
 .of-torre__et-alerta { grid-column: 2; font: 600 10px var(--fuente-mono); color: var(--error); text-transform: uppercase; letter-spacing: 0.05em; }
 .of-torre__et i { grid-column: 2; display: block; height: 2px; background: rgba(127, 127, 127, 0.25); }
 .of-torre__et i u { display: block; height: 100%; background: var(--acento); }
-.of-torre__et.alerta { border-color: var(--error-borde); border-left-color: var(--tono, #7a7a7f); }
+.of-torre__et.alerta { border-color: var(--error-borde); border-left-color: var(--tono, var(--texto-4)); }
 .of-torre__et.alerta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--error); opacity: 0.06; animation: of-torre-alerta 1.2s infinite; pointer-events: none; }
 @keyframes of-torre-alerta { 50% { opacity: 0.16; } }
 
@@ -48,7 +48,7 @@
 .of-torre__punto { display: inline-block; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--texto-4); }
 .of-torre__punto.p-libre { background: var(--texto-3); }
 .of-torre__punto.p-necesita, .of-torre__punto.p-error { background: var(--error); box-shadow: 0 0 6px var(--error); }
-.of-torre__punto.p-esperando { background: var(--semaforo-justo, #f5c451); }
+.of-torre__punto.p-esperando { background: var(--semaforo-justo, var(--semaforo-justo)); }
 
 /* el piso por dentro */
 .of-torre__piso { border-radius: var(--r-2); animation: of-torre-entra 0.5s ease-out; }
@@ -96,3 +96,9 @@
 .of-torre[data-tema-torre='claro'] .of-torre__fondo { filter: blur(22px) brightness(1.02) saturate(0.9); opacity: 0.75; }
 .of-torre__torre > .of-torre__arte { -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, #000 62%, transparent 100%); }
 .of-actividad.of-actividad--compacta:not(.of-actividad--abierta) { width: min(340px, calc(100% - var(--lado) - 290px)); }
+/* en la torre no hay líneas de producción dibujadas: su leyenda sobra */
+.of--torre .of-leyenda { display: none; }
+/* la hoja de personaje alarga el panel: que nada se encoja (el panel hace scroll) */
+.of--pro .of-panel > * { flex-shrink: 0; }
+/* área para tocar más grande que la etiqueta (sin cambiar cómo se ve) */
+.of-torre__pu::before { content: ''; position: absolute; inset: -11px 0; }

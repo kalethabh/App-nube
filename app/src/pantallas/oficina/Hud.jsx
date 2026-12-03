@@ -11,9 +11,9 @@ import { LUGAR } from './Oficina3D.jsx';
 
 // ---------------------------------------------------------------- el recorrido guiado
 
-export function pasosDelRecorrido(agentes, nombreOficina) {
+export function pasosDelRecorrido(agentes, nombreOficina, torre = false) {
   const n = (id) => agentes.find((a) => a.id === id)?.nombre || '';
-  return [
+  const pasos = [
     { titulo: `Bienvenido a ${nombreOficina}`, texto: 'Tu empresa digital: seis departamentos de agentes de IA alrededor del logo K. Cada agente hace una parte REAL del trabajo y se la entrega al siguiente. Lo que ves aquí está pasando de verdad en la app.', vista: 'general' },
     { titulo: `${n('coordinacion')}, la coordinación`, texto: `Recibe tus pedidos, los manda al departamento que corresponde y te avisa lo que espera tu decisión. Háblale con «Hablar con ${n('coordinacion')}». Nada se cobra sin tu sí.`, agente: 'coordinacion' },
     { titulo: 'Anuncios de video', texto: 'Seis agentes en cadena: guion → plan → imágenes → producción → edición → revisión. El revisor devuelve lo que hay que rehacer. Toca el departamento para ver su flujo y sus trabajos.', zona: 'video' },
@@ -29,6 +29,16 @@ export function pasosDelRecorrido(agentes, nombreOficina) {
     { titulo: 'Tu equipo aprende', texto: 'Cuando termines un anuncio, dale 👍 o 👎 y cuenta qué te gustó: se vuelve una regla que tu equipo usa la próxima vez.', vista: 'general' },
     { titulo: 'Muévete por la oficina', texto: 'Arrastra para girar, rueda para acercarte. Abajo tienes el minimapa (toca un departamento y vas allá), la vista desde arriba, el modo cine y día o noche.', vista: 'cine' },
   ];
+  if (!torre) return pasos;
+  // (2026-12-03) en la torre con arte: cada departamento es un piso; lo que solo existe en la 3D no se cuenta
+  const TORRE = {
+    0: { texto: 'Tu empresa digital es una torre: cada piso es un departamento de agentes de IA y el lobby, donde entran tus encargos. Cada agente hace una parte REAL del trabajo y se la entrega al siguiente. Lo que ves aquí está pasando de verdad en la app.' },
+    5: { titulo: 'Cómo se ve lo que pasa', texto: 'Un piso que respira en lima está trabajando; uno que late en rojo te necesita. Cuando entra un encargo, una luz lima sube por el ascensor hasta su piso. Al lado de cada piso ves cuántos trabajan, cuántos esperan y cuántos terminaron hoy.' },
+    6: { titulo: 'Los agentes de cada piso', texto: 'Dentro de un piso, cada agente lleva su nombre encima. El que está trabajando lleva un borde lima con su avance y, si hay una imagen de lo que hace, la ves sobre su cabeza. Tócalo y ves su hoja de personaje, su estación y lo que hizo hoy.' },
+    11: null,
+    12: { titulo: 'Muévete por la torre', texto: 'Toca un piso para entrar; con las flechas subes y bajas de piso y con «Torre» (o Esc) vuelves a verla entera. Abajo a la derecha cambias entre día y noche o vuelves a la oficina en 3D.', vista: 'general' },
+  };
+  return pasos.map((x, i) => (i in TORRE ? (TORRE[i] ? { ...x, ...TORRE[i] } : null) : x)).filter(Boolean);
 }
 
 export function Recorrido({ pasos, paso, onPaso, onCerrar }) {

@@ -249,6 +249,15 @@ export default function Oficina() {
   // la oficina ocupa todo el alto que queda en la ventana (debajo de la barra de arriba)
   const escenario = useRef(null);
   const [anchoLado, setAnchoLado] = useState(0);
+  // (2026-12-03) lo que ocupa la cabecera de la oficina (una o dos líneas según el ancho): la torre se pone debajo
+  const [altoHud, setAltoHud] = useState(120);
+  useEffect(() => {
+    const hud = escenario.current?.querySelector('.of-hud-arriba');
+    if (!hud || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setAltoHud(Math.round(hud.offsetTop + hud.offsetHeight + 8)));
+    ro.observe(hud);
+    return () => ro.disconnect();
+  }, [datos?.configurada]);
   useEffect(() => {
     const medir = () => {
       const el = escenario.current;
@@ -275,7 +284,7 @@ export default function Oficina() {
   const a = useMemo(() => agentes.find((x) => x.id === elegido) || null, [agentes, elegido]);
   const r = datos?.resumen || {};
   const coordinadora = agentes.find((x) => x.id === 'coordinacion');
-  const pasos = useMemo(() => pasosDelRecorrido(agentes, datos?.nombre || 'tu oficina'), [agentes, datos?.nombre]);
+  const pasos = useMemo(() => pasosDelRecorrido(agentes, datos?.nombre || 'tu oficina', motor === 'torre'), [agentes, datos?.nombre, motor]);
 
   // la primera vez (después de ponerles nombre), el recorrido solo
   useEffect(() => {
@@ -293,12 +302,15 @@ export default function Oficina() {
       setElegido(p.agente);
     } else {
       setElegido(null);
-      if (p.zona) setFoco({ zona: p.zona, n: Date.now() });
+      if (p.zona && motor === 'torre') setDepElegido(p.zona); // en la torre, el paso entra en su piso
+      else if (p.zona) setFoco({ zona: p.zona, n: Date.now() });
       else {
         setFoco(null);
+        if (motor === 'torre') setDepElegido(null);
         setVista(p.vista || 'general');
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paso, pasos]);
   const cerrarRecorrido = () => {
     setPaso(null);
@@ -352,9 +364,9 @@ export default function Oficina() {
   };
 
   return (
-    <div className={`pagina of of--pro${vista === 'presentar' ? ' of--presentando' : ''}`}>
+    <div className={`pagina of of--pro${vista === 'presentar' ? ' of--presentando' : ''}${motor === 'torre' ? ' of--torre' : ''}`}>
       <div ref={escenario} className={`of-escenario${lateral ? '' : ' of-escenario--sin-lateral'}`}>
-        <div className="of-mundo" role="region" aria-label="La oficina en 3D: arrastra para girarla, rueda para acercarte, toca un agente">
+        <div className="of-mundo" role="region" aria-label={motor === 'torre' ? 'La oficina en torre: toca un piso para entrar y un agente para ver lo que hace' : 'La oficina en 3D: arrastra para girarla, rueda para acercarte, toca un agente'}>
           {agentes.length && motor === 'torre' ? (
             <Torre
               datos={datos}
@@ -365,6 +377,7 @@ export default function Oficina() {
               onAgente={elegirAgente}
               onTorre={() => { setElegido(null); setDepElegido(null); setLinea(null); setResaltar(null); setFoco(null); }}
               desplazar={lateral ? Math.round((anchoLado + 14) / 2) : 0}
+              arriba={altoHud}
             />
           ) : null}
           {agentes.length && motor === '3d' ? <Oficina3D key={temaApp} tema={temaApp} agentes={agentes} zonas={datos?.zonas || []} produccion={prod} elegido={elegido} onElegir={elegirAgente} onDepartamento={elegirDepartamento} onLinea={(l) => { setElegido(null); setDepElegido(null); setChat(null); setLinea(l); setLateral(true); }} resaltar={resaltar} foco={foco} vista={vista} modo={modo} onPosiciones={setPosiciones} onEvento={alEvento} desplazar={lateral ? Math.round((anchoLado + 14) / 2) : 0} onEscena={setEscena} onFinPresentacion={() => setVista('general')} /> : null}
@@ -443,7 +456,7 @@ export default function Oficina() {
                         <Avatar a={coordinadora} />
                         <span className="of-equipo__textos">
                           <strong>{coordinadora.nombre}</strong>
-                          <span>{coordinadora.estado === 'te-necesita' ? <b className="of-rojo">{coordinadora.necesita.length} cosas esperan tu decisión</b> : 'Coordinación general'}</span>
+                          <span>{coordinadora.estado === 'te-necesita' ? <b className="of-rojo">{coordinadora.necesita.length === 1 ? '1 cosa espera tu decisión' : `${coordinadora.necesita.length} cosas esperan tu decisión`}</b> : 'Coordinación general'}</span>
                         </span>
                       </button>
                     </li>

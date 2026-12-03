@@ -26,7 +26,7 @@ function useTamano(ref) {
   return t;
 }
 
-export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgente, onTorre, desplazar = 0 }) {
+export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgente, onTorre, desplazar = 0, arriba: arribaHud = 120 }) {
   const caja = useRef(null);
   const { w: W, h: H } = useTamano(caja);
   const modelo = useMemo(() => (datos?.agentes ? aEscena(datos) : null), [datos]);
@@ -63,8 +63,8 @@ export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgen
   // la torre entera cabe entre la barra de arriba y las vistas de abajo, a la izquierda de los paneles de la derecha y,
   // si hay sitio, a la derecha de «En vivo» (abajo a la izquierda). Detrás, el mismo dibujo difuminado llena el fondo.
   const movil = W < 900;
-  const libre = Math.max(320, W - desplazar * 2);
-  const arribaT = movil ? 10 : 122;
+  const libre = Math.max(200, W - desplazar * 2);
+  const arribaT = movil ? 10 : arribaHud;
   const abajoT = movil ? 10 : 66;
   const ETIQUETA = movil ? 120 : 222; // ancho de la etiqueta de piso, a la derecha del ascensor
   let th = Math.max(200, (H - arribaT - abajoT) / 0.79);
@@ -77,7 +77,7 @@ export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgen
   const izqContenido = Math.min(Math.max((libre - ancho()) / 2, movil ? 0 : 360), libre - ancho() - 12);
   const torre = { w: tw, h: th, x: izqContenido - 0.325 * tw, y: arribaT + (H - arribaT - abajoT - 0.79 * th) / 2 - 0.115 * th };
   // el piso por dentro: entero, debajo de la barra de arriba y al lado del panel
-  const arriba = movil ? 56 : 126;
+  const arriba = movil ? 56 : arribaHud + 4;
   const abajo = movil ? 12 : 70;
   const pw = Math.min(libre - 28, (H - arriba - abajo) * ASPECTO);
   const piso = { w: pw, h: pw / ASPECTO, x: (libre - pw) / 2, y: arriba + (H - arriba - abajo - pw / ASPECTO) / 2 };
@@ -259,7 +259,7 @@ export function Torre({ datos, tema, depElegido, elegido, onDepartamento, onAgen
           </div>
           <div className="of-torre__estado">
             {moverse ? <span className="of-torre__vivo" /> : <span className="of-torre__punto p-libre" />}
-            {visto === 'lobby' ? (enCamino ? `${enCamino} encargo(s) en camino` : 'Quieto · sin encargos en camino') : moverse ? `Trabajando · ${enMarcha.length} en marcha` : 'Quieto · sin encargos en marcha'}
+            {visto === 'lobby' ? (enCamino ? `${enCamino} ${enCamino === 1 ? 'encargo' : 'encargos'} en camino` : 'Quieto · sin encargos en camino') : moverse ? `Trabajando · ${enMarcha.length} en marcha` : 'Quieto · sin encargos en marcha'}
           </div>
           <div className="of-torre__nav">
             <button type="button" onClick={volver} title="Volver a la torre (Esc)">
