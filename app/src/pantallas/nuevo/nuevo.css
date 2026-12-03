@@ -2884,25 +2884,6 @@
   width: 100%;
 }
 
-/* ---------------------------------------------------------------- lo primero: el tipo de anuncio (Elegir.jsx) */
-.nv-elegir__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; margin-bottom: var(--e-4); }
-.nv-elegir__paso { font-size: var(--t-chico); color: var(--texto-3); }
-.nv-elegir__titulo a { font-size: var(--t-ui); color: var(--acento); text-decoration: none; }
-.nv-elegir__titulo a:hover { text-decoration: underline; }
-.nv-tarjeta-cambiar { text-align: left; }
-.nv-tarjeta-cambiar__marco {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-5);
-  background: radial-gradient(120% 80% at 50% 30%, var(--acento-suave-2), transparent 60%), var(--superficie-2);
-}
-.nv-tarjeta-cambiar__icono { color: var(--acento); transition: transform 0.5s var(--curva-salida); }
-.miniatura:hover .nv-tarjeta-cambiar__icono { transform: rotate(180deg); }
-.nv-tarjeta-cambiar__chips { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.nv-tarjeta-cambiar__chips span {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--r-pill);
-  background: var(--superficie-1); border: 1px solid var(--borde-2); color: var(--texto-2); font-size: var(--t-mini);
-}
-.nv-tarjeta-cambiar__chips svg { color: var(--acento); }
-
 /* ---- «Voz del narrador» en la pantalla del guion (VozDelGuion.jsx) */
 .nv-voz-guion { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
 .nv-voz-guion__titulo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-chico); font-weight: var(--peso-semi); color: var(--texto-1); }

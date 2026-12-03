@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · El estilo pasa a ser el paso 2 de «Anuncio de video» (AG-video-creativo, rama `ag/video-creativo/estilo-como-paso`)
+
+- **Qué cambió (solo el orden de las pantallas; la producción no cambia)**: Nuevo anuncio va siempre 1 Tu producto → 2 Estilo → 3 Guion (los ajustes y el guion son dos páginas del paso 3; la URL sigue con `paso=estilo|ajustes|guion`). Arriba se ven 3 pasos y cada página tiene un solo botón lima para seguir (en ajustes, «Ver el guion» queda secundario si todavía está «Escribir el guion»).
+- **El paso 2 es la galería de la antigua pestaña Estilos** (`nuevo/GaleriaEstilos.jsx` + `galeria-estilos.css`, prefijo `eg-`; reusa `estilos/estilos2.css`): filtros por familia, video al pasar el mouse, tocar = elegir (uno o varios), el ojo de cada tarjeta abre el detalle. En el detalle se elige el subestilo (o «Que decida la IA»): marca el estilo y deja `preguntas.subestilo`, que se ve elegido en los ajustes. Especiales: «Clonar un video» vuelve al paso 1 en modo clonar (`clonarPedido` en `Flujo`), «Continuidad» marca Estilo Pixar con la continuidad encendida, «Sketch de comedia» abre `#/sketch` y «Más ganchos» lleva a Mis anuncios. «Agregar» sigue en «Desde tu video».
+- **Lo que se quitó**: la pestaña «Estilos» (`marco/PestanasSeccion.jsx`, una línea; «Nuevo anuncio» se ilumina también en `/estilos`) y la pantalla «Elige el tipo de anuncio» (`nuevo/Elegir.jsx`, que ya no se veía porque `#/nuevo` abre las carpetas). `pantallas/estilos/index.jsx` ahora solo redirige: `#/estilos[?estilo=X]` → `#/nuevo?paso=estilo[&estilo=X]`. Sin producto, `paso=estilo` abre la galería igual (para un enlace viejo): lo elegido se queda y el botón dice «Siguiente: tu producto». La ruta `/estilos` de `App.jsx` no se tocó.
+- **Pruebas** (modo prueba): `probar-estilo-como-paso.cjs` (nuevo, Playwright, producto `vitaldrops-d183`) 23/23; abrir-pantallas (las de siempre + `/estilos`, `/estilos?estilo=crochet`, `/nuevo?paso=estilo`) bien; probar-diseno «Todo bien»; `HUMO_FORZAR=1 prueba-humo.mjs` 250/250. Capturas de antes y después, oscuro y claro, en `diseno/capturas/estilos-como-paso/`.
+- **Límites**: no probado con una IA conectada de verdad (en modo prueba sin IA, los ajustes muestran «Conectar con Claude/ChatGPT» en lugar de «Escribir el guion»). Pendiente del usuario: aprobar las capturas antes de fusionar.
+
+---
+
 ## 2026-12-02 · Skills de entrevista y podcast recortadas (AG-video-creativo, rama `ag/video-creativo/recortar-skills`)
 
 - **Qué cambió**: `anuncios-entrevista/SKILL.md` pasó de 148 KB a 40 KB y `anuncios-podcast/SKILL.md` de 117 KB a 40 KB. El detalle largo se movió, sin cambiarle una letra, a `apoyo/` dentro de cada skill: entrevista → `clips-y-entrega.md` (Producción de los clips, Formato de entrega, Lo que falla), `manifiesto.md` (Sección G) y `producir.md` (Lo que vale en A y en B, Si elige A/B/C); podcast → `entrega.md` (Formato de entrega, Lo que falla), `manifiesto.md` y `producir.md`. En el SKILL.md queda, en el lugar de cada parte, un aviso con la ruta completa y cuándo leerla (`<!-- movido: apoyo/… -->`), y arriba un índice de los archivos de apoyo (`<!-- añadido -->`). Los archivos siguen con CRLF, como estaban.

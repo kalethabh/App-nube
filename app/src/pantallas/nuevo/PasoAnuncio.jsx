@@ -10,96 +10,18 @@
 // entrevista…).
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Check, CircleHelp, Hourglass, Library, Lock, Package, PenLine, RotateCcw, Sparkles, X } from 'lucide-react';
-import { Boton, CampoTexto, Chip, EsqueletoMiniaturas, EstadoVacio, Interruptor, MiniaturaVideo, Seccion, Selector, Tarjeta, Tooltip } from '../../componentes/index.js';
+import { Boton, CampoTexto, Chip, EsqueletoMiniaturas, EstadoVacio, Interruptor, MiniaturaVideo, Selector, Tarjeta, Tooltip } from '../../componentes/index.js';
 import { apiNuevo, miniatura, useEstilos, useVoces } from '../../datos/api.js';
 import { useBiblioteca } from '../biblioteca/datos.js';
 import { enlace } from '../../datos/rutas.js';
-import { CONTINUIDAD_DISPONIBLE, CON_CONTINUIDAD, DETALLES, ICONO_FAMILIA, disponible, partirEscrito, preguntasDe } from '../estilos/catalogo.js';
+import { CONTINUIDAD_DISPONIBLE, CON_CONTINUIDAD, DETALLES, ICONO_FAMILIA, partirEscrito, preguntasDe } from '../estilos/catalogo.js';
 import { conDuracion, duracionCorta, duracionDeAjuste, leerDuracion } from '../../datos/duracion.js';
 import { leerVoces } from './datos.js';
 import { BotonEscuchar } from './BotonEscuchar.jsx';
 import { Escribir, Guiones } from './Guiones.jsx';
 import { SelloEstilo } from './SelloEstilo.jsx';
 import { TusArchivos } from './TusArchivos.jsx';
-
-// ---------------------------------------------------------------- galería de estilos
-
-function GaleriaEstilos({ estilos, elegidos, alternar, fijos }) {
-  const [familia, setFamilia] = useState('todas');
-  const familias = [
-    { id: 'todas', nombre: 'Todos' },
-    { id: 'voz-en-off', nombre: 'Voz en off' },
-    { id: 'hablado', nombre: 'Hablados' },
-    { id: 'cantado', nombre: 'Cantados' },
-    { id: 'referencia', nombre: 'Desde tu video' },
-  ];
-  // los que ya se pueden producir van primero
-  const lista = estilos
-    .filter((e) => e.familia !== 'efecto' && (familia === 'todas' || e.familia === familia))
-    .sort((a, b) => Number(disponible(b.clave)) - Number(disponible(a.clave)));
-  const cuenta = (id) => estilos.filter((e) => e.familia !== 'efecto' && (id === 'todas' || e.familia === id)).length;
-
-  return (
-    <Seccion
-      titulo="Elige el estilo"
-      icono={Sparkles}
-      contador={elegidos.length ? `${elegidos.length} elegido${elegidos.length === 1 ? '' : 's'}` : undefined}
-      descripcion="Puedes elegir uno o varios: cada uno sale como su propio anuncio. Pasa el mouse para ver cómo se ve cada estilo."
-      acciones={
-        <div className="fila" style={{ '--hueco': '6px' }}>
-          {familias.map((f) => (
-            <Chip key={f.id} tamano="chico" activo={familia === f.id} onClick={() => setFamilia(f.id)} contador={cuenta(f.id)}>
-              {f.nombre}
-            </Chip>
-          ))}
-        </div>
-      }
-    >
-      <div className="nv-galeria escalonado">
-        {lista.map((e) => {
-          const usable = disponible(e.clave);
-          const sel = elegidos.includes(e.clave);
-          const fijo = fijos.includes(e.clave);
-          return (
-            <div key={e.clave} className={`nv-estilo${sel ? ' nv-estilo--sel' : ''}${usable ? '' : ' nv-estilo--pronto'}`}>
-              <MiniaturaVideo
-                imagen={e.muestra?.imagen}
-                video={e.muestra?.video}
-                estilo={e.familiaNombre}
-                atenuada={!usable}
-                insignia={
-                  sel ? (
-                    <span className="nv-estilo__check" aria-hidden="true">
-                      <Check size={14} strokeWidth={3} />
-                    </span>
-                  ) : null
-                }
-                etiqueta={
-                  // la muestra es un anuncio de otro producto: va marcada (DISENO, regla 9)
-                  <span className="nv-estilo__etiquetas">
-                    {usable ? null : (
-                      <span className="nv-pronto">
-                        <Hourglass size={11} strokeWidth={2.4} aria-hidden="true" /> Muy pronto
-                      </span>
-                    )}
-                    <span className="nv-ejemplo">Ejemplo del estilo</span>
-                  </span>
-                }
-                titulo={e.nombre}
-                subtitulo={e.lema}
-                seleccionada={sel}
-                onClick={usable && !fijo ? () => alternar(e.clave) : undefined}
-                aria-pressed={usable ? sel : undefined}
-                aria-disabled={usable ? undefined : true}
-                aria-label={`${e.nombre}: ${e.lema}. ${usable ? (fijo ? 'Ya tiene su guion' : sel ? 'Elegido' : 'Tocar para elegir') : 'Muy pronto'}`}
-              />
-            </div>
-          );
-        })}
-      </div>
-    </Seccion>
-  );
-}
+import { GaleriaEstilos } from './GaleriaEstilos.jsx';
 
 // ---------------------------------------------------------------- ajustes de cada anuncio
 
@@ -583,7 +505,7 @@ function BarraDelPaso({ atras, siguiente }) {
       {siguiente ? (
         <div className="nv-barra-paso__siguiente">
           {siguiente.nota ? <span className="nv-barra-paso__nota">{siguiente.nota}</span> : null}
-          <Boton variante="primario" iconoDerecha={siguiente.icono === false ? undefined : ArrowRight} icono={siguiente.iconoIzq} onClick={siguiente.onClick} disabled={siguiente.deshabilitado} cargando={siguiente.cargando}>
+          <Boton variante={siguiente.variante || 'primario'} iconoDerecha={siguiente.icono === false ? undefined : ArrowRight} icono={siguiente.iconoIzq} onClick={siguiente.onClick} disabled={siguiente.deshabilitado} cargando={siguiente.cargando}>
             {siguiente.texto}
           </Boton>
         </div>
@@ -592,7 +514,7 @@ function BarraDelPaso({ atras, siguiente }) {
   );
 }
 
-export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambiarAjuste, anuncios, creando, onEscribir, motor, onVolver, onProductoDelAnuncio, enfoque = null, etapa = 2, onIr = () => {} }) {
+export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambiarAjuste, elegirSubestilo, elegirContinuidad, onClonar, anuncios, creando, onEscribir, motor, onVolver, onProductoDelAnuncio, enfoque = null, etapa = 2, onIr = () => {} }) {
   // lo que dice el brief de un anuncio ya creado (duración, voz, continuidad y respuestas) se ve en su tarjeta de ajustes
   const alLeerBrief = (clave, b) => {
     const c = {};
@@ -658,20 +580,22 @@ export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambi
     </div>
   );
 
-  // ---- paso 2: el estilo (solo la galería)
+  // ---- paso 2: el estilo (la galería que antes era la pestaña «Estilos»). Sin producto todavía (un enlace viejo a
+  // #/estilos) se puede mirar y elegir: el botón lleva al paso 1 y lo elegido se queda.
   if (etapa === 2) {
+    const todosConGuion = hayGuiones && elegidosEstilos.length > 0 && elegidosEstilos.every((e) => anuncios[e.clave]);
+    const nota = elegidosEstilos.length ? `${elegidosEstilos.length === 1 ? elegidosEstilos[0].nombre : `${elegidosEstilos.length} estilos`} elegido${elegidosEstilos.length === 1 ? '' : 's'}` : 'Elige uno o varios';
     return (
       <div className="nv-paso2 nv-etapa">
-        {cabezaProducto}
-        {cargando && !estilos.length ? <EsqueletoMiniaturas cantidad={6} min={160} /> : <GaleriaEstilos estilos={estilos} elegidos={elegidos} alternar={alternarEstilo} fijos={fijos} />}
+        {producto ? cabezaProducto : null}
+        <GaleriaEstilos elegidos={elegidos} fijos={fijos} ajustes={ajustes} alternar={alternarEstilo} elegirSubestilo={elegirSubestilo} elegirContinuidad={elegirContinuidad} onClonar={onClonar} />
         <BarraDelPaso
-          atras={{ texto: 'Tu producto', onClick: onVolver }}
-          siguiente={{
-            texto: hayGuiones && elegidosEstilos.every((e) => anuncios[e.clave]) ? 'Ver el guion' : 'Siguiente: ajustes',
-            nota: elegidosEstilos.length ? `${elegidosEstilos.length === 1 ? elegidosEstilos[0].nombre : `${elegidosEstilos.length} estilos`} elegido${elegidosEstilos.length === 1 ? '' : 's'}` : 'Elige uno o varios',
-            deshabilitado: !elegidosEstilos.length,
-            onClick: () => onIr(hayGuiones && elegidosEstilos.every((e) => anuncios[e.clave]) ? 4 : 3),
-          }}
+          atras={producto ? { texto: 'Tu producto', onClick: onVolver } : null}
+          siguiente={
+            producto
+              ? { texto: todosConGuion ? 'Ver el guion' : 'Siguiente: ajustes', nota, deshabilitado: !elegidosEstilos.length, onClick: () => onIr(todosConGuion ? 4 : 3) }
+              : { texto: 'Siguiente: tu producto', nota: elegidosEstilos.length ? `${nota} · falta tu producto` : 'Falta tu producto', onClick: onVolver }
+          }
         />
       </div>
     );
@@ -703,7 +627,7 @@ export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambi
         ) : (
           <EstadoVacio variante="compacto" icono={Sparkles} titulo="Primero elige un estilo" descripcion="Vuelve al paso anterior y marca uno o varios." />
         )}
-        <BarraDelPaso atras={{ texto: 'Estilo', onClick: () => onIr(2) }} siguiente={hayGuiones ? { texto: 'Ver el guion', onClick: () => onIr(4) } : null} />
+        <BarraDelPaso atras={{ texto: 'Estilo', onClick: () => onIr(2) }} siguiente={hayGuiones ? { texto: 'Ver el guion', onClick: () => onIr(4), variante: sinGuion.length ? 'secundario' : 'primario' } : null} />
       </div>
     );
   }
