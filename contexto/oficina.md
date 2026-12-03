@@ -7,6 +7,29 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-02 · Oficina en torre, paso 1 rehecho en 3D real: 2 variantes (rama `ag/oficina/torre`)
+
+Kaleth no eligió ninguna de las 3 propuestas planas: pidió 3D real (Three.js, el motor de la Oficina de hoy), con
+materiales de verdad, luz y sombras, bloom en lo activo, cámara que gira, sube y baja y entra a un piso, personajes 3D
+originales con ropa y herramienta de su oficio (quieto, trabajando, caminando, celebrando), cápsula de luz por el ascensor,
+pantallas con miniatura, paso y %, partículas al terminar, pulso rojo cuando algo falla o te necesita, contadores reales y
+calidad automática. Se conserva la estructura: un piso por departamento, lobby, ascensor, chat del piso y el flujo.
+
+- **Hecho (no toca la app):** `diseno/capturas/oficina-torre/propuestas-3d/{vidrio,industrial}/` con `torre.html`
+  (autocontenida, ~1,3 MB con fuentes, instantánea real de `/api/oficina` y portadas), `recorrido.mp4` de 22 s y 6
+  capturas cada una (torre, piso y personaje, en oscuro y claro). Código en `diseno/herramientas/torre3d/`
+  (`main.js` escena, cámara, HUD, cápsulas, partículas y calidad; `torre.js` las dos torres y los muebles; `personaje.js`
+  personajes por código con pivotes; `datos.js` convierte `/api/oficina` en pisos/agentes/contadores; `escenario.js`
+  trabajos de prueba encima de la respuesta real) + `armar-torre3d.mjs`, `grabar-torre3d.cjs` (video cuadro a cuadro +
+  ffmpeg) y `servir-torre3d.mjs` (la conecta a la app en vivo, con `--escenario` opcional).
+- **Datos:** en modo prueba no hay nada produciéndose; lo que se ve trabajando es el escenario de prueba (dicho en la
+  página: «Instantánea de la app · escenario de prueba»). Nombres, roles, puestos, hechos, portadas y chat son reales.
+- **Límites:** el rendimiento se probó solo en Chrome sin GPU (SwiftShader) del contenedor, que entra en «baja»; no se
+  midió en un portátil real. Los personajes son de primitivas animadas por código (sin modelos ni esqueleto).
+- **Pendiente:** revisión de AG-diseno y que Kaleth elija una variante. Paso 2: integrarla en `Oficina3D.jsx` sin
+  cambiar la lógica (Valentina, encargos, votos, estados, «Dale» con huella, costo antes de gastar, bienvenida),
+  `probar-oficina` pasando, qa «listo» y capturas antes/después.
+
 ## 2026-12-02 · Oficina en torre, paso 1: 3 propuestas sin construir (rama `ag/oficina/torre`)
 
 Kaleth pidió rehacer la Oficina por completo como una torre en corte (un piso por departamento, lobby abajo, personajes
