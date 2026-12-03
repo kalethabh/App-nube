@@ -7,6 +7,36 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · Oficina en torre CON ARTE: muestra generada + capa viva (rama `ag/oficina/torre`)
+
+Kaleth cambió el rumbo (el 3D con figuras en código se veía básico): arte detallado generado con kie.ai + una capa viva
+encima, conservando panel del piso, chat, «Dale», contadores, datos reales, recorrido y calidad automática. Esto
+REEMPLAZA la elección entre vidrio e industrial.
+
+- **Arte (gasto aprobado por Kaleth, US$0,51):** `diseno/herramientas/arte-torre.mjs` (`--solo-plan` muestra piezas y
+  costo; `--si` genera y se niega con `ANUNCIOS_MODO_PRUEBA=1`; lo que ya existe no se vuelve a pagar). Se corrió en la Mac
+  de Kaleth (Claude Code no deja gastar a una sesión automática: él pegó la orden). 5 piezas, 102 créditos, sin
+  reintentos: `diseno/capturas/oficina-torre/arte/muestra/` torre-noche/torre-dia (2752x1536, la de día hecha desde la de
+  noche, misma cámara), piso-video (quieto), piso-video-bucle.mp4 (6 s, cuadro inicial = final; `.gitignore` tiene una
+  excepción solo para los mp4 de esa carpeta) y personaje-andres (hoja: frente, perfil y trabajando; referencia del piso).
+- **Capa viva:** `diseno/herramientas/torre-arte/` (`main.js`, `arte.css`, `geometria.js`, `mascara.py`) +
+  `armar-torre-arte.mjs` → `arte/sitio/index.html` con `sitio/arte/` (WebP ~200 KB por imagen, bucle WebM/MP4 sin audio
+  ~200 KB, máscara) + `grabar-torre-arte.cjs` → `arte/{torre,piso,personaje,decision}-{oscuro,claro}.jpg` y
+  `arte/recorrido.mp4` (22 s: cápsula a Coordinación, «Dale» con huella, cápsula baja a Video, zoom al piso, bucle,
+  hoja de Andrés). Reusa `torre3d/datos.js`, `escenario.js` y el HUD de `pagina.css`.
+- **Cómo encaja:** `geometria.js` tiene los contornos de cada piso medidos sobre las líneas lima de la torre (si se
+  regenera con otra cámara hay que volver a medir) y, por piso con arte, la pantalla de la pared y el centro del monitor
+  de cada agente. En este arte los monitores miran a la gente, así que cada puesto lleva una etiqueta sobre el respaldo
+  del monitor y la miniatura grande va en la pantalla de la pared. En oscuro el fondo de estudio del piso se quita con
+  una máscara (va dentro de la página: con file:// el navegador no aplica máscaras de otro archivo). El arte del piso se
+  carga solo al entrar o pasar el mouse. Calidad: alta (bucle, paralaje e inclinación), media (sin inclinación), baja
+  (sin video ni paralaje); baja sola si va a menos de 28 fps.
+- **Límites:** solo Video tiene arte por dentro; los otros pisos hacen zoom a la torre con aviso. En el piso de Video la
+  gente no coincide con los géneros de los agentes (solo Andrés tiene hoja). «Dale» solo despeja la espera sobre el
+  escenario de prueba. Probado en Chrome del contenedor, no en la Mac.
+- **Siguiente:** revisión de AG-diseno → Kaleth. Si le gusta: plan con `--solo-plan` del resto (6 pisos + sus bucles +
+  hojas de los agentes; monitores mirando a la cámara) y esperar su sí. Paso 2: integrarlo en la Oficina de la app.
+
 ## 2026-12-02 · Oficina en torre, paso 1 rehecho en 3D real: 2 variantes (rama `ag/oficina/torre`)
 
 Kaleth no eligió ninguna de las 3 propuestas planas: pidió 3D real (Three.js, el motor de la Oficina de hoy), con
