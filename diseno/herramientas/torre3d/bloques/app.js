@@ -12,6 +12,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const PARAMS = new URLSearchParams(location.search);
 const GRABAR = PARAMS.has('grabar');
@@ -58,11 +61,11 @@ render.toneMappingExposure = 1.1;
 render.shadowMap.enabled = true;
 render.shadowMap.type = THREE.PCFSoftShadowMap;
 const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6); // corta los pisos de arriba al entrar a uno
-render.clippingPlanes = [corte];
+render.localClippingEnabled = true; // solo la torre se corta; el cielo y la ciudad no
 
 const escena = new THREE.Scene();
-escena.background = new THREE.Color('#06080b');
-escena.fog = new THREE.Fog('#06080b', 140, 420);
+escena.background = new THREE.Color('#0a0f1c');
+escena.fog = new THREE.Fog('#141a2a', 170, 520);
 const pmrem = new THREE.PMREMGenerator(render);
 escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 escena.environmentIntensity = 0.45;
@@ -75,26 +78,72 @@ controles.enabled = !GRABAR;
 
 const compositor = new EffectComposer(render);
 compositor.addPass(new RenderPass(escena, camara));
-const brillo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.4, 0.95);
+const sombraAO = new GTAOPass(escena, camara, 512, 512); // sombras de contacto entre las piezas
+sombraAO.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.6, thickness: 1.5, scale: 1.25, samples: 12 });
+sombraAO.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+sombraAO.blendIntensity = 0.95;
+sombraAO.normalMaterial.clippingPlanes = [corte]; // que los pisos escondidos no oscurezcan el piso abierto
+compositor.addPass(sombraAO);
+const brillo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.45, 0.96);
 compositor.addPass(brillo);
 compositor.addPass(new OutputPass());
+const suavizado = new SMAAPass();
+compositor.addPass(suavizado);
+// acabado de cine: sombras frías, luces cálidas, algo de contraste, viñeta y grano fino
+const acabado = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, t: { value: 0 }, vineta: { value: 0.34 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float t; uniform float vineta; varying vec2 vUv;
+    float azar(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + t) * 43758.5453); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, col * vec3(0.9, 0.97, 1.1), (1.0 - l) * 0.4);
+      col = mix(col, col * vec3(1.07, 1.0, 0.92), l * 0.3);
+      col = (col - 0.5) * 1.07 + 0.5;
+      vec2 d = vUv - 0.5; col *= 1.0 - dot(d, d) * vineta * 2.4;
+      col += (azar(vUv * 900.0) - 0.5) * 0.016;
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a);
+    }`,
+});
+compositor.addPass(acabado);
+
 
 escena.add(new THREE.HemisphereLight('#a9c2e6', '#1b140e', 0.75));
 const luna = new THREE.DirectionalLight('#dbe7ff', 1.7);
 luna.position.set(-60, 120, 70);
 luna.castShadow = true;
-luna.shadow.mapSize.set(2048, 2048);
+luna.shadow.mapSize.set(3072, 3072);
 luna.shadow.bias = -0.0005;
 luna.shadow.normalBias = 0.04;
 escena.add(luna, luna.target);
 const lamparaPiso = new THREE.PointLight('#ffe2b8', 0, 60, 1.6); // luz cálida del piso al que entras
 escena.add(lamparaPiso);
+// cielo de noche con degradé, estrellas y luna (no se cortan al entrar a un piso)
+{
+  const cielo = new THREE.Mesh(new THREE.SphereGeometry(640, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 p; void main(){ float h = clamp(p.y, -0.2, 1.0);
+      vec3 alto = vec3(0.01, 0.016, 0.045), medio = vec3(0.045, 0.05, 0.13), horiz = vec3(0.2, 0.13, 0.22);
+      vec3 c = mix(horiz, medio, smoothstep(-0.02, 0.2, h)); c = mix(c, alto, smoothstep(0.2, 0.8, h));
+      gl_FragColor = vec4(c, 1.0); }`,
+  }));
+  cielo.renderOrder = -1; escena.add(cielo);
+  const N = 1400, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, h = 0.12 + Math.random() ** 1.6 * 0.88, r = 600; pos[i * 3] = Math.cos(a) * Math.sqrt(1 - h * h) * r; pos[i * 3 + 1] = h * r; pos[i * 3 + 2] = Math.sin(a) * Math.sqrt(1 - h * h) * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  escena.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#cfd8ff', size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85, depthWrite: false })));
+  const luna3 = new THREE.Mesh(new THREE.SphereGeometry(16, 24, 16), new THREE.MeshBasicMaterial({ color: '#fff3d6', toneMapped: false, fog: false }));
+  luna3.position.set(-300, 230, -340); escena.add(luna3);
+}
+
 
 // ================= utilidades de bloques =================
 // Todo lo quieto se arma como piezas con color por vértice y se funde en una sola malla.
-const matPlast = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.0 });
-const matBrilla = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-const matVidrio = new THREE.MeshStandardMaterial({ color: '#a9cfe3', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.4, depthWrite: false, envMapIntensity: 2.2 });
+const matPlast = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.0, clippingPlanes: [corte], clipShadows: true });
+const matBrilla = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, clippingPlanes: [corte] });
+const matVidrio = new THREE.MeshStandardMaterial({ color: '#a9cfe3', transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.4, depthWrite: false, envMapIntensity: 2.2, clippingPlanes: [corte] });
 const COL = new THREE.Color();
 function pintar(g, color) {
   g = g.index ? g.toNonIndexed() : g;
@@ -113,6 +162,7 @@ class Juego { // un montón de piezas que luego se funde
     return this;
   }
   caja(w, h, d, color, x, y, z, ry, rx, rz) { return this.pon(new THREE.BoxGeometry(w, h, d), color, x, y, z, ry, rx, rz); }
+  bisel(w, h, d, color, x, y, z, ry, rx, rz) { return this.pon(new RoundedBoxGeometry(w, h, d, 1, Math.min(0.08, w / 4, h / 4, d / 4)), color, x, y, z, ry, rx, rz); } // pieza con borde redondeado
   suave(w, h, d, r, color, x, y, z, ry, rx, rz) { return this.pon(new RoundedBoxGeometry(w, h, d, 2, r), color, x, y, z, ry, rx, rz); }
   cil(rt, rb, h, color, x, y, z, seg = 10, ry, rx, rz) { return this.pon(new THREE.CylinderGeometry(rt, rb, h, seg), color, x, y, z, ry, rx, rz); }
   bola(r, color, x, y, z, seg = 10) { return this.pon(new THREE.SphereGeometry(r, seg, Math.max(6, seg - 2)), color, x, y, z); }
@@ -157,7 +207,7 @@ function muroLadrillo(j, y, tono) {
     for (let x = X0 - off; x < ANCHO / 2; x += 2) {
       const a = Math.max(x, X0), b = Math.min(x + 2, ANCHO / 2);
       if (b - a < 0.4) continue;
-      j.caja(b - a - 0.06, 1.14, 1, variar(tono, (azar() - 0.5) * 0.14), (a + b) / 2, y + LOSA + 0.6 + f * 1.2, Z0 - 0.5);
+      j.bisel(b - a - 0.06, 1.14, 1, variar(tono, (azar() - 0.5) * 0.14), (a + b) / 2, y + LOSA + 0.6 + f * 1.2, Z0 - 0.5);
     }
   }
 }
@@ -169,12 +219,81 @@ function ladoVidrio(j, y) {
   vidrios.push(v); torre.add(v);
 }
 function luzTecho(y) { for (const x of [-8, 0, 8]) for (const z of [-3, 3]) brillos.caja(4, 0.1, 1.2, '#fff4dc', x, y + ALTO - 0.06, z); }
+// pantalla grande de cada piso: un tablero que se mueve (una sola textura para todos los pisos)
+let texTablero = null, lienzoTablero = null;
+function tableroTex() {
+  if (texTablero) return texTablero;
+  lienzoTablero = document.createElement('canvas'); lienzoTablero.width = 640; lienzoTablero.height = 256;
+  texTablero = new THREE.CanvasTexture(lienzoTablero); texTablero.colorSpace = THREE.SRGBColorSpace; texTablero.anisotropy = 4;
+  dibujarTablero(0);
+  return texTablero;
+}
+function dibujarTablero(t) {
+  if (!lienzoTablero) return;
+  const g = lienzoTablero.getContext('2d'), W = 640, H = 256;
+  const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#0f1622'); f.addColorStop(1, '#070a10');
+  g.fillStyle = f; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
+  for (let y = 60; y < H; y += 40) { g.beginPath(); g.moveTo(24, y); g.lineTo(W - 24, y); g.stroke(); }
+  g.fillStyle = '#f2f2ef'; g.font = '700 22px "Bricolage Grotesque", sans-serif'; g.fillText('Rendimiento de hoy', 24, 36);
+  g.fillStyle = LIMA; g.beginPath(); g.arc(W - 40, 29, 6 + Math.sin(t * 4) * 1.5, 0, 7); g.fill();
+  g.font = '600 14px Geist, sans-serif'; g.fillStyle = '#a3a8ae'; g.fillText('EN VIVO', W - 110, 34);
+  // barras
+  for (let i = 0; i < 9; i++) {
+    const h = 40 + (Math.sin(t * 0.9 + i * 1.3) * 0.5 + 0.5) * 90 + ((i * 37) % 23);
+    g.fillStyle = i === 6 ? LIMA : 'rgba(110,170,255,0.75)';
+    g.fillRect(28 + i * 36, H - 24 - h, 22, h);
+  }
+  // línea que avanza
+  g.strokeStyle = LIMA; g.lineWidth = 3; g.beginPath();
+  for (let x = 0; x <= 260; x += 6) { const y = 150 - Math.sin((x + t * 60) * 0.035) * 30 - Math.sin((x + t * 25) * 0.09) * 12 - x * 0.18; if (x === 0) g.moveTo(360 + x, y); else g.lineTo(360 + x, y); }
+  g.stroke();
+  g.fillStyle = '#f2f2ef'; g.font = '700 34px "Bricolage Grotesque", sans-serif'; g.fillText(`${(3.8 + Math.sin(t * 0.3) * 0.2).toFixed(2)}x`, 372, 228);
+  g.font = '500 14px Geist, sans-serif'; g.fillStyle = '#a3a8ae'; g.fillText('retorno', 480, 226);
+  texTablero.needsUpdate = true;
+}
 function pantallaPared(j, y, tono) {
-  j.caja(10.4, 4.4, 0.3, '#1a1c20', 0, y + 5.6, Z0 + 0.16);
-  const s = new THREE.Color(tono);
-  brillos.caja(10, 4, 0.05, s.clone().multiplyScalar(0.35).getStyle(), 0, y + 5.6, Z0 + 0.33);
-  for (let i = 0; i < 6; i++) brillos.caja(0.9, 0.6 + ((i * 37) % 23) / 10, 0.06, LIMA, -3.6 + i * 1.4, y + 4 + (0.6 + ((i * 37) % 23) / 10) / 2, Z0 + 0.36);
-  brillos.caja(4.4, 0.25, 0.06, '#ffffff', -2.4, y + 7.1, Z0 + 0.36);
+  j.bisel(10.7, 4.7, 0.3, '#1a1c20', 0, y + 5.6, Z0 + 0.16);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), new THREE.MeshBasicMaterial({ map: tableroTex(), toneMapped: false, color: new THREE.Color('#ffffff').lerp(new THREE.Color(vivo(tono)), 0.18), clippingPlanes: [corte] }));
+  m.position.set(0, y + 5.6, Z0 + 0.33); torre.add(m);
+}
+// detalles de oficina: lámparas colgantes, reloj, cuadros, librero, estación de café y tazas
+function detalles(j, y, p, puestos) {
+  const Y = y + LOSA, tono = vivo(p.tono);
+  for (const [x, z] of puestos) {
+    j.cil(0.04, 0.04, 0.7, '#222428', x, y + ALTO - 0.35, z, 6);
+    j.cil(0.28, 0.75, 0.6, '#1d2024', x, y + ALTO - 1.0, z, 16);
+    brillos.cil(0.62, 0.62, 0.04, '#ffe7bd', x, y + ALTO - 1.32, z, 16);
+    const mc = ['#e94f37', '#f6f5f0', '#3d7fd0', '#f4c542'][Math.abs(Math.round(x + z * 3)) % 4];
+    j.cil(0.2, 0.18, 0.42, mc, x + 1.7, Y + 2.91, z - 0.45, 12);
+    const asa = new THREE.TorusGeometry(0.12, 0.04, 6, 10); asa.translate(x + 1.92, Y + 2.92, z - 0.45); j.p.push(pintar(asa, mc));
+  }
+  // reloj en la pared
+  j.cil(0.85, 0.85, 0.2, '#1b1d21', 11.2, Y + 6.9, Z0 + 0.12, 24, 0, Math.PI / 2);
+  j.cil(0.72, 0.72, 0.05, '#f6f5f0', 11.2, Y + 6.9, Z0 + 0.24, 24, 0, Math.PI / 2);
+  j.caja(0.08, 0.5, 0.04, '#1b1d21', 11.2, Y + 7.1, Z0 + 0.29); j.caja(0.38, 0.07, 0.04, '#1b1d21', 11.35, Y + 6.9, Z0 + 0.29);
+  // cuadro con arte de bloques
+  j.bisel(2.8, 3.2, 0.2, '#16181b', 8.4, Y + 5.6, Z0 + 0.12);
+  j.caja(2.4, 2.8, 0.05, '#f2efe6', 8.4, Y + 5.6, Z0 + 0.24);
+  for (const [c, dx, dy, w, h] of [[tono, -0.5, 0.6, 1, 1], [LIMA, 0.5, 0.6, 0.8, 0.8], ['#1b1d21', 0, -0.4, 1.8, 0.5], [variar(tono, 0.4), -0.4, -0.95, 0.9, 0.4]]) j.caja(w, h, 0.06, c, 8.4 + dx, Y + 5.6 + dy, Z0 + 0.28);
+  if (p.id !== 'video') { j.bisel(2.8, 3.2, 0.2, '#16181b', -8.4, Y + 5.6, Z0 + 0.12); j.caja(2.4, 2.8, 0.05, tono, -8.4, Y + 5.6, Z0 + 0.24); j.caja(1.2, 1.2, 0.06, '#f2efe6', -8.4, Y + 5.6, Z0 + 0.28); }
+  // librero junto al vidrio, con libros de colores
+  const lx = -12.35, lz = -2.6;
+  j.bisel(0.9, 5.2, 0.15, '#7a5636', lx, Y + 2.9, lz - 2.1); j.bisel(0.9, 5.2, 0.15, '#7a5636', lx, Y + 2.9, lz + 2.1);
+  for (let k = 0; k < 4; k++) {
+    const sy = Y + 0.45 + k * 1.3;
+    j.caja(0.9, 0.12, 4.3, '#8a6240', lx, sy, lz);
+    let z = lz - 1.95;
+    while (z < lz + 1.8) { const w = 0.18 + azar() * 0.2, h = 0.7 + azar() * 0.38; j.caja(0.62, h, w, ['#e94f37', '#3d7fd0', '#f4c542', '#2f8a3a', '#f6f5f0', '#7c4dff'][Math.floor(azar() * 6)], lx + 0.05, sy + 0.06 + h / 2, z + w / 2); z += w + 0.03; if (azar() < 0.12) z += 0.5; }
+  }
+  // estación de café contra la pared derecha
+  const cx = 11.9, cz = -5.3;
+  j.bisel(1.6, 2.4, 3.8, '#f2efe6', cx, Y + 1.5, cz);
+  j.bisel(1.8, 0.2, 4, '#b98a5a', cx, Y + 2.8, cz);
+  j.bisel(0.9, 1.3, 1, '#1d2024', cx + 0.2, Y + 3.55, cz - 0.9);
+  brillos.caja(0.04, 0.12, 0.12, '#ff3b30', cx - 0.27, Y + 3.95, cz - 0.6);
+  j.caja(0.3, 0.12, 0.3, '#8f959b', cx - 0.3, Y + 3.0, cz - 0.9);
+  for (let k = 0; k < 3; k++) j.cil(0.17, 0.15, 0.36, ['#f6f5f0', '#e94f37', '#3d7fd0'][k], cx - 0.2, Y + 3.08, cz + 0.4 + k * 0.5, 10);
 }
 
 // ---------- muebles de bloques ----------
@@ -270,10 +389,11 @@ for (let n = 0; n < PISOS.length; n++) {
         g.userData.puestos.push({ x: x + 0.3, z: z - 1.75, ry: 0, de: a, sentado: true });
       });
     }
-    planta(j, X0 + 1.4, y + LOSA, Z0 + 1.4, 1.3); planta(j, ANCHO / 2 - 1.4, y + LOSA, Z0 + 1.4, 1.1);
+    planta(j, X0 + 1.4, y + LOSA, Z0 + 1.4, 1.3); planta(j, ANCHO / 2 - 1.4, y + LOSA, FONDO / 2 - 1.2, 0.7);
     planta(j, X0 + 1.4, y + LOSA, FONDO / 2 - 1.2, 0.8);
     // dispensador de agua
     j.caja(1.1, 2.6, 1.1, '#e9e7e1', ANCHO / 2 - 1.2, y + LOSA + 1.3, -2.2); j.cil(0.45, 0.45, 1.2, '#7fc4ea', ANCHO / 2 - 1.2, y + LOSA + 3.2, -2.2, 12);
+    detalles(j, y, p, p.id === 'coordinacion' ? [[-5, 0.5], [0, 0.5], [5, 0.5]] : lugares.slice(0, p.agentes.length));
   }
   g.add(j.fundir());
   pisos3d.push(g);
@@ -294,13 +414,14 @@ function letrero(txt, x, y, z, w, h, color, ry = 0) {
   g.font = `700 ${Math.round(c.height * 0.62)}px "Bricolage Grotesque", Geist, system-ui, sans-serif`;
   g.fillText(txt, c.width / 2, c.height / 2 + 4);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, clippingPlanes: [corte] }));
   m.position.set(x, y, z); m.rotation.y = ry; torre.add(m);
   textosLetrero.push({ c, g, t, txt, color });
   return m;
 }
 document.fonts?.ready.then(() => textosLetrero.forEach((l) => { l.g.clearRect(0, 0, l.c.width, l.c.height); l.g.font = `700 ${Math.round(l.c.height * 0.62)}px "Bricolage Grotesque", sans-serif`; l.g.fillStyle = l.color; l.g.fillText(l.txt, l.c.width / 2, l.c.height / 2 + 4); l.t.needsUpdate = true; }));
 
+const luzAntena = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff2a2a', toneMapped: false, clippingPlanes: [corte] }));
 // techo: losa con estudios, máquinas y el letrero
 const PISOS_N = PISOS.length, TECHO_Y = PISOS_N * ALTO;
 {
@@ -312,8 +433,22 @@ const PISOS_N = PISOS.length, TECHO_Y = PISOS_N * ALTO;
   brillos.caja(14.8, 0.18, 0.2, LIMA, 0, TECHO_Y + LOSA + 5.5, 4.7); brillos.caja(14.8, 0.18, 0.2, LIMA, 0, TECHO_Y + LOSA + 1.7, 4.7);
   brillos.caja(0.18, 4, 0.2, LIMA, -7.3, TECHO_Y + LOSA + 3.6, 4.7); brillos.caja(0.18, 4, 0.2, LIMA, 7.3, TECHO_Y + LOSA + 3.6, 4.7);
   brillos.caja(ANCHO + 0.7, 0.18, 0.18, LIMA, 0, TECHO_Y + LOSA - 0.12, FONDO / 2 + 0.34);
+  // antena con luz roja, tanque de agua y paneles solares
+  const TY = TECHO_Y + LOSA;
+  j.cil(0.14, 0.26, 9, '#8f959b', 10.5, TY + 4.5, -5.5, 8);
+  for (let k = 0; k < 4; k++) j.caja(1.4 - k * 0.28, 0.08, 0.08, '#8f959b', 10.5, TY + 3 + k * 1.6, -5.5);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) j.caja(0.2, 2.2, 0.2, '#5b5f66', -10.5 + dx * 1.1, TY + 1.1, 3.6 + dz * 1.1);
+  j.cil(1.6, 1.6, 2.8, '#b9b2a6', -10.5, TY + 3.6, 3.6, 18); j.cil(0.25, 1.7, 0.9, '#8a8378', -10.5, TY + 5.45, 3.6, 18);
+  for (let k = 0; k < 3; k++) j.cil(1.63, 1.63, 0.12, '#8a8378', -10.5, TY + 2.6 + k * 1, 3.6, 18);
+  for (let k = 0; k < 4; k++) {
+    const px = -9 + k * 4.4;
+    j.caja(0.15, 0.9, 0.15, '#5b5f66', px, TY + 0.45, -6.2);
+    j.caja(4, 0.14, 1.9, '#1d3a6e', px, TY + 1.0, -6.6, 0, -0.42);
+    for (let q = 1; q < 4; q++) j.caja(0.05, 0.16, 1.9, '#5f7fb6', px - 2 + q, TY + 1.0, -6.6, 0, -0.42);
+  }
   torre.add(j.fundir());
   letrero('KADS STUDIO', 0, TECHO_Y + LOSA + 3.6, 4.95, 13, 2.6, LIMA);
+  luzAntena.position.set(10.5, TECHO_Y + LOSA + 9.2, -5.5); torre.add(luzAntena);
 }
 
 // ascensor: caja de ladrillo oscuro con frente de vidrio y una cabina que sube
@@ -374,6 +509,73 @@ suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
   const o = new THREE.Object3D();
   for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, r = 120 + azar() * 70, h = 20 + azar() ** 2 * 110; o.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); o.scale.set(10 + azar() * 14, h, 10 + azar() * 14); o.rotation.y = azar() * 3; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
   escena.add(m);
+}
+// calle alrededor de la plaza con autos de juguete que dan vueltas
+const autos = [];
+{
+  const C = 2, R1 = 38, R2 = 49;
+  const anillo = (a, b, color, y, rug = 0.85) => { const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 120), new THREE.MeshStandardMaterial({ color, roughness: rug })); m.rotation.x = -Math.PI / 2; m.position.set(C, y, 0); m.receiveShadow = true; escena.add(m); };
+  anillo(R1, R2, '#14171c', 0.04, 0.7);
+  anillo(R1 - 3.2, R1, '#565b63', 0.32); anillo(R2, R2 + 3.2, '#565b63', 0.32);
+  const raya = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.04, 2.4), new THREE.MeshBasicMaterial({ color: '#d8d2bf' }), 70);
+  const o = new THREE.Object3D();
+  for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2; o.position.set(C + Math.cos(a) * (R1 + R2) / 2, 0.07, Math.sin(a) * (R1 + R2) / 2); o.rotation.y = -a; o.updateMatrix(); raya.setMatrixAt(i, o.matrix); }
+  escena.add(raya);
+  const j = new Juego(), b = new Juego();
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + 0.1, r = R2 + 1.6, x = C + Math.cos(a) * r, z = Math.sin(a) * r; j.cil(0.2, 0.26, 7, '#2a2d31', x, 3.8, z, 8); j.caja(0.3, 0.3, 2.2, '#2a2d31', x - Math.cos(a) * 1, 7.2, z - Math.sin(a) * 1, -a + Math.PI / 2); b.caja(0.9, 0.2, 0.5, '#ffe2ad', x - Math.cos(a) * 1.8, 7.0, z - Math.sin(a) * 1.8, -a + Math.PI / 2); }
+  escena.add(j.fundir(), b.fundir(matBrilla, false));
+  const colores = ['#e94f37', '#f4c542', '#3d7fd0', '#f6f5f0', '#2f8a3a', '#ff7a1a', '#7c4dff', '#e94f37', '#1d2024'];
+  colores.forEach((col, i) => {
+    const k = new Juego(), l = new Juego();
+    k.bisel(4.4, 1.1, 2.1, col, 0, 0.95, 0);
+    k.bisel(2.4, 0.95, 1.9, col, -0.3, 1.95, 0);
+    k.caja(2.2, 0.7, 1.94, '#1c2433', -0.3, 1.95, 0);
+    k.caja(0.05, 0.7, 1.7, '#2b3a52', 0.92, 1.95, 0);
+    k.boton(-0.8, 2.42, -0.45, col); k.boton(-0.8, 2.42, 0.45, col); k.boton(0.2, 2.42, -0.45, col); k.boton(0.2, 2.42, 0.45, col);
+    for (const [dx, dz] of [[-1.4, -1.05], [1.4, -1.05], [-1.4, 1.05], [1.4, 1.05]]) k.cil(0.5, 0.5, 0.4, '#141518', dx, 0.5, dz, 14, 0, Math.PI / 2);
+    for (const dz of [-0.7, 0.7]) { l.caja(0.08, 0.3, 0.45, '#fff6d8', 2.22, 1.05, dz); l.caja(0.08, 0.25, 0.4, '#ff2a2a', -2.22, 1.05, dz); }
+    const g = new THREE.Group(); g.add(k.fundir(), l.fundir(matBrilla, false)); escena.add(g);
+    const carril = i % 2 ? R1 + 2.8 : R2 - 2.8;
+    autos.push({ g, r: carril, ang: (i / colores.length) * Math.PI * 2, vel: (i % 2 ? 1 : -1) * (6 + (i % 3) * 1.6) / carril, C });
+  });
+}
+function moverAutos(dt) {
+  for (const a of autos) {
+    a.ang += a.vel * dt;
+    const s = Math.sign(a.vel), tx = -Math.sin(a.ang) * s, tz = Math.cos(a.ang) * s;
+    a.g.position.set(a.C + Math.cos(a.ang) * a.r, 0.05, Math.sin(a.ang) * a.r);
+    a.g.rotation.y = Math.atan2(-tz, tx);
+  }
+}
+// confeti cuando alguien celebra
+const CONF = 160, confeti = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.04, 0.13), new THREE.MeshBasicMaterial({ toneMapped: false, clippingPlanes: [corte] }), CONF);
+const partes = [];
+{
+  const pal = [LIMA, '#ffffff', '#ff5fa2', '#4fc3ff', '#ffd23f'].map((c) => new THREE.Color(c));
+  for (let i = 0; i < CONF; i++) { confeti.setColorAt(i, pal[i % pal.length]); partes.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), piso: 0 }); }
+  confeti.visible = false; confeti.frustumCulled = false; escena.add(confeti);
+}
+let vidaConfeti = 0;
+function lanzarConfeti(centro) {
+  vidaConfeti = 3.4;
+  for (const q of partes) {
+    q.p.copy(centro).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, 5.6 + Math.random(), (Math.random() - 0.5) * 1.2));
+    const a = Math.random() * Math.PI * 2, f = 2 + Math.random() * 4;
+    q.v.set(Math.cos(a) * f, 5 + Math.random() * 6, Math.sin(a) * f);
+    q.w.set(Math.random() * 12, Math.random() * 12, Math.random() * 12); q.piso = centro.y + 0.35;
+  }
+  confeti.visible = true;
+}
+const oC = new THREE.Object3D();
+function moverConfeti(dt) {
+  if (!confeti.visible) return;
+  vidaConfeti -= dt;
+  partes.forEach((q, i) => {
+    if (q.p.y > q.piso) { q.v.y -= 14 * dt; q.v.multiplyScalar(1 - 1.6 * dt); q.p.addScaledVector(q.v, dt); q.r.x += q.w.x * dt; q.r.y += q.w.y * dt; q.r.z += q.w.z * dt; } else q.p.y = q.piso;
+    oC.position.copy(q.p); oC.rotation.copy(q.r); oC.scale.setScalar(vidaConfeti < 0.6 ? Math.max(0, vidaConfeti / 0.6) : 1); oC.updateMatrix(); confeti.setMatrixAt(i, oC.matrix);
+  });
+  confeti.instanceMatrix.needsUpdate = true;
+  if (vidaConfeti <= 0) confeti.visible = false;
 }
 
 // ================= personajes de juguete (diseño propio de Kads) =================
@@ -585,7 +787,7 @@ function encargo(tc, dt) {
     mateo.raiz.position.copy(p); mateo.raiz.rotation.y = Math.atan2(dir.x, dir.z);
   } else if (tc < MARCAS.celebra) {
     mateo.estado = 'esperar'; soltar(true);
-  } else { mateo.estado = 'celebrar'; mateo.raiz.rotation.y = 0; soltar(true); }
+  } else { if (mateo.estado !== 'celebrar') lanzarConfeti(mateo.raiz.getWorldPosition(new THREE.Vector3())); mateo.estado = 'celebrar'; mateo.raiz.rotation.y = 0; soltar(true); }
   // avisos en vivo, una vez por vuelta
   const vuelta = Math.floor(relojEncargo / CICLO);
   const aviso1 = `${vuelta}-llega`, aviso2 = `${vuelta}-celebra`;
@@ -629,7 +831,7 @@ function vistaPiso(n) { const y = yPiso(n); return { pos: new THREE.Vector3(24, 
 function mostrarPiso(n) {
   pisoActivo = n;
   corte.constant = n == null ? 1e6 : yPiso(n) + ALTO - LOSA - 0.25;
-  lamparaPiso.intensity = n == null ? 0 : 35; lamparaPiso.position.set(2, (n ?? 0) * ALTO + 8, 6);
+  lamparaPiso.intensity = n == null ? 0 : 20; lamparaPiso.position.set(2, (n ?? 0) * ALTO + 8, 6);
   personajes.forEach((p) => { p.etiqueta.visible = n != null && p.piso === n; });
   sombraPara(n);
 }
@@ -752,17 +954,19 @@ lienzo.addEventListener('pointerup', (e) => {
 
 // ================= calidad automática =================
 const NIVELES = [
-  { n: 'alta', dpr: Math.min(devicePixelRatio, 2), brillo: true, sombras: true, espejo: true },
-  { n: 'media', dpr: Math.min(devicePixelRatio, 1.25), brillo: true, sombras: true, espejo: false },
-  { n: 'baja', dpr: 1, brillo: false, sombras: false, espejo: false },
+  { n: 'alta', dpr: Math.min(devicePixelRatio, 2), brillo: true, sombras: true, espejo: true, ao: true, aa: true },
+  { n: 'media', dpr: Math.min(devicePixelRatio, 1.25), brillo: true, sombras: true, espejo: false, ao: false, aa: true },
+  { n: 'baja', dpr: 1, brillo: false, sombras: false, espejo: false, ao: false, aa: false },
 ];
 let nivel = 0, auto = true;
+if (PARAMS.has('nivel') && !GRABAR) { nivel = Number(PARAMS.get('nivel')); auto = false; }
 function aplicarCalidad() {
   const q = NIVELES[nivel];
   render.setPixelRatio(q.dpr); compositor.setPixelRatio(q.dpr);
   brillo.enabled = q.brillo;
   if (render.shadowMap.enabled !== q.sombras) { render.shadowMap.enabled = q.sombras; escena.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
   espejo.visible = q.espejo;
+  sombraAO.enabled = q.ao || PARAMS.get('ao') === '1'; suavizado.enabled = q.aa; acabado.enabled = nivel < 2;
   $('calidad').textContent = `${auto ? 'Automática · ' : ''}${q.n}`;
   ajustar();
 }
@@ -784,7 +988,12 @@ addEventListener('resize', ajustar);
 aplicarCalidad();
 
 // ================= bucle =================
+let tTablero = 0;
 function vivir(t, dt) {
+  moverAutos(dt); moverConfeti(dt);
+  luzAntena.visible = t % 1.6 < 0.45;
+  acabado.uniforms.t.value = (t * 7.3) % 100;
+  if (t - tTablero > 0.12 || t < tTablero) { tTablero = t; dibujarTablero(t); }
   relojEncargo += dt;
   encargo(relojEncargo % CICLO, dt);
   for (const p of personajes) if (p.piso === pisoActivo || pisoActivo == null) pose(p, t, dt);

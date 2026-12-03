@@ -35,7 +35,7 @@ await pag.route('**/*', (r) => {
 });
 
 if (!VIDEO) {
-  await pag.goto('http://sitio/index.html');
+  await pag.goto('http://sitio/index.html' + (arg('--nivel') ? '?nivel=' + arg('--nivel') : ''));
   await pag.waitForFunction(() => !document.getElementById('cargando'), null, { timeout: 240000 });
   await pag.waitForTimeout(2500);
   await pag.screenshot({ path: `${salida}/torre.jpg`, quality: 88 });
@@ -51,7 +51,7 @@ if (!VIDEO) {
   await pag.waitForTimeout(3000);
   await pag.screenshot({ path: `${salida}/mateo.jpg`, quality: 88 });
 } else {
-  await pag.goto('http://sitio/index.html?grabar=1&nivel=' + arg('--nivel', 0) + (arg('--dur') ? '&dur=' + arg('--dur') : ''));
+  await pag.goto('http://sitio/index.html?grabar=1&ao=1&nivel=' + arg('--nivel', 0) + (arg('--dur') ? '&dur=' + arg('--dur') : ''));
   await pag.waitForFunction(() => window.__listo === true, null, { timeout: 240000 });
   await pag.waitForTimeout(600);
   const cuadros = path.join(salida, 'cuadros');
