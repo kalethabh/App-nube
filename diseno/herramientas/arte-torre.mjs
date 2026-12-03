@@ -114,7 +114,8 @@ const PISOS_RESTO = [...['coordinacion', 'analisis', 'whatsapp', 'landing', 'inv
 const bucle = (p) => ({ id: `${p.id}-bucle`, tipo: 'video', desde: p.id, titulo: `Bucle: ${p.titulo.replace(/, quieto$/, '')} (${VIDEO_SEG} s)`, prompt: MUESTRA[4].prompt });
 export const RESTO = [...AGENTES.map(hoja), ...PISOS_RESTO, ...PISOS_RESTO.map(bucle)];
 const RESTO_MODO = process.argv.includes('--resto');
-const PIEZAS = RESTO_MODO ? RESTO : MUESTRA;
+// --solo-hojas: primero solo las hojas de personaje (Kaleth las revisa antes de pagar pisos y bucles)
+const PIEZAS = RESTO_MODO ? RESTO.filter((p) => !process.argv.includes('--solo-hojas') || p.id.startsWith('personaje-')) : MUESTRA;
 
 function costo(p) {
   if (p.tipo === 'imagen') return PRECIOS.imagen[IMG][RES];
