@@ -132,7 +132,7 @@ function Detalle({ e, elegido, fijo, subestilo, onCerrar, onAlternar, onSubestil
   } else if (elegido) {
     boton = (
       <div className="fila fila--envolver" style={{ '--hueco': '8px' }}>
-        <Boton variante="secundario" tamano="grande" icono={Check} onClick={onCerrar}>
+        <Boton variante="primario" tamano="grande" icono={Check} onClick={onCerrar}>
           Listo
         </Boton>
         <Boton variante="fantasma" tamano="grande" icono={X} onClick={() => onAlternar(e.clave)}>
@@ -256,10 +256,16 @@ export function GaleriaEstilos({ elegidos, fijos, ajustes, alternar, elegirSubes
               <div key={t.clave} className={`eg-tarjeta${sel ? ' eg-tarjeta--sel' : ''}${t.listo ? '' : ' eg-tarjeta--pronto'}`} style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}>
                 <MiniaturaVideo
                   className="es2-tarjeta"
+                  relacion="4 / 5" /* (AG-diseno) más baja: el nombre se ve sin desplazar */
                   imagen={t.imagen ? miniatura(t.imagen, 480) : null}
                   video={t.video}
-                  titulo={t.nombre}
-                  subtitulo={sub || t.lema}
+                  // (AG-diseno) el nombre va sobre la imagen, abajo: se ve sin desplazar
+                  etiqueta={
+                    <span className="eg-nombre">
+                      <strong className="eg-nombre__titulo">{t.nombre}</strong>
+                      <span className="eg-nombre__lema">{sub || t.lema}</span>
+                    </span>
+                  }
                   seleccionada={sel}
                   atenuada={!t.listo}
                   insignia={

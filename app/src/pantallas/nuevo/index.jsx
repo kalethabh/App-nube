@@ -90,6 +90,9 @@ function actualizarUrl(cambios) {
     const v = Object.hasOwn(cambios, k) ? cambios[k] : consulta.get(k);
     if (v) q[k] = String(v);
   }
+  // sin producto ni anuncios, #/nuevo a secas abre las carpetas (generacion/index.jsx): «crear=1» deja el flujo abierto
+  // (volver al paso 1 desde la galería sin perder lo elegido, qa 2026-12-02)
+  if (!q.producto && !q.anuncios) q.crear = '1';
   ir(rutas.nuevo(Object.keys(q).length ? q : undefined), { reemplazar: true });
 }
 
@@ -117,7 +120,7 @@ function IndicadorPasos({ paso: pagina, fichaLista, onIr, puede = {} }) {
             <li key={p.n} className="nv-pasos__item">
               {i > 0 ? (
                 <span className="nv-pasos__linea" aria-hidden="true">
-                  <span className="nv-pasos__relleno" style={{ transform: `scaleX(${paso > i ? 1 : paso === i && fichaLista ? 0.5 : 0.08})` }} />
+                  <span className="nv-pasos__relleno" style={{ transform: `scaleX(${paso > i ? 1 : 0})` }} /* lime solo en los tramos ya hechos */ />
                 </span>
               ) : null}
               <button
@@ -388,7 +391,8 @@ function Flujo({ consulta }) {
   // las respuestas de los estilos son de un producto: con otro producto, de cero (y la duración, en "Que decida la
   // IA"); la voz y la continuidad se quedan
   const respuestasDeCero = (idioma) =>
-    setAjustes((a) => Object.fromEntries(Object.entries(a).map(([c, x]) => [c, { ...x, duracion: null, preguntas: preguntasIniciales(c, { idioma }) }])));
+    // el subestilo elegido en el paso 2 no es del producto: se queda
+    setAjustes((a) => Object.fromEntries(Object.entries(a).map(([c, x]) => [c, { ...x, duracion: null, preguntas: { ...preguntasIniciales(c, { idioma }), ...(x?.preguntas?.subestilo ? { subestilo: x.preguntas.subestilo } : {}) } }])));
   const [creando, setCreando] = useState(false);
 
   // el paso vive también en la URL (#/nuevo?paso=2) para poder volver o compartirlo

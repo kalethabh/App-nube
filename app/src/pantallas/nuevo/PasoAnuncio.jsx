@@ -18,7 +18,7 @@ import { CONTINUIDAD_DISPONIBLE, CON_CONTINUIDAD, DETALLES, ICONO_FAMILIA, parti
 import { conDuracion, duracionCorta, duracionDeAjuste, leerDuracion } from '../../datos/duracion.js';
 import { leerVoces } from './datos.js';
 import { BotonEscuchar } from './BotonEscuchar.jsx';
-import { Escribir, Guiones } from './Guiones.jsx';
+import { Escribir, Guiones, estadoEscribir } from './Guiones.jsx';
 import { SelloEstilo } from './SelloEstilo.jsx';
 import { TusArchivos } from './TusArchivos.jsx';
 import { GaleriaEstilos } from './GaleriaEstilos.jsx';
@@ -604,6 +604,11 @@ export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambi
   // ---- paso 3: los ajustes de cada estilo y «Escribir el guion»
   if (etapa === 3) {
     const sinGuion = elegidosEstilos.filter((e) => !anuncios[e.clave]);
+    // (AG-diseno) la acción principal va en la barra fija, como en el paso 2: activa, o apagada con su motivo
+    const listo = sinGuion.length ? estadoEscribir({ estilos: sinGuion, ajustes, sinProducto: !producto, motor }) : null;
+    const escribirEnBarra = listo
+      ? { texto: sinGuion.length === 1 ? 'Escribir el guion' : 'Escribir los guiones', icono: false, iconoIzq: Sparkles, deshabilitado: !listo.puede || creando, cargando: creando, nota: listo.motivo || (hayGuiones ? 'Los que ya tienen guion los ves en «Guion»' : null), onClick: () => onEscribir() }
+      : null;
     return (
       <div className="nv-paso2 nv-etapa">
         {cabezaProducto}
@@ -621,13 +626,13 @@ export function PasoAnuncio({ producto, elegidos, ajustes, alternarEstilo, cambi
               />
             ))}
             {sinGuion.length ? (
-              <Escribir estilos={sinGuion} ajustes={ajustes} creando={creando} sinProducto={!producto} motor={motor} onEscribir={() => onEscribir()} onVolverAlProducto={onVolver} />
+              <Escribir estilos={sinGuion} ajustes={ajustes} creando={creando} sinProducto={!producto} motor={motor} onEscribir={() => onEscribir()} onVolverAlProducto={onVolver} enBarra />
             ) : null}
           </div>
         ) : (
           <EstadoVacio variante="compacto" icono={Sparkles} titulo="Primero elige un estilo" descripcion="Vuelve al paso anterior y marca uno o varios." />
         )}
-        <BarraDelPaso atras={{ texto: 'Estilo', onClick: () => onIr(2) }} siguiente={hayGuiones ? { texto: 'Ver el guion', onClick: () => onIr(4), variante: sinGuion.length ? 'secundario' : 'primario' } : null} />
+        <BarraDelPaso atras={{ texto: 'Estilo', onClick: () => onIr(2) }} siguiente={escribirEnBarra || (hayGuiones ? { texto: 'Ver el guion', onClick: () => onIr(4) } : null)} />
       </div>
     );
   }
