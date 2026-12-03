@@ -141,3 +141,24 @@
 .ld-fidelidad { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; font-weight: 600; color: var(--ok); }
 .ld-fidelidad--mal { color: var(--aviso); }
 @media (max-width: 520px) { .ld-segmento { display: flex; flex-wrap: wrap; } .ld-segmento button { flex: 1 1 auto; height: auto; min-height: 30px; padding: 6px 10px; line-height: 1.25; } }
+
+/* (2026-12-03, AG-ventas) Cómo se arma tu landing: método de copy por sección */
+.ld-plan { border: 1px solid var(--borde-1); border-radius: var(--r-4); background: var(--superficie-2); }
+.ld-plan > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px; cursor: pointer; list-style: none; }
+.ld-plan > summary::-webkit-details-marker { display: none; }
+.ld-plan > summary::before { content: '+'; font-family: var(--fuente-mono); color: var(--acento); margin-right: 8px; }
+.ld-plan[open] > summary::before { content: '−'; }
+.ld-plan__titulo { flex: 1; font-size: 14px; font-weight: 700; color: var(--texto-1); }
+.ld-plan__origen { font-size: 12px; color: var(--texto-3); }
+.ld-plan__lista { margin: 0; padding: 0 12px 4px; list-style: none; counter-reset: seccion; display: flex; flex-direction: column; }
+.ld-plan__seccion { counter-increment: seccion; display: flex; flex-direction: column; gap: 4px; padding: 12px 0 12px 28px; border-top: 1px solid var(--borde-1); position: relative; min-width: 0; }
+.ld-plan__seccion::before { content: counter(seccion, decimal-leading-zero); position: absolute; left: 0; top: 11px; font-family: var(--fuente-mono); font-size: 11.5px; color: var(--texto-3); }
+.ld-plan__nombre { font-size: 11.5px; font-weight: 700; letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--texto-3); }
+.ld-plan__frase { margin: 0; font-family: var(--fuente-titulo); font-size: 15px; line-height: 1.3; color: var(--texto-1); overflow-wrap: anywhere; }
+.ld-plan__frase strong { color: var(--texto-1); box-shadow: inset 0 -0.38em 0 var(--acento-suave); }
+.ld-plan__sub, .ld-plan__oferta { margin: 0; font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+.ld-plan__oferta { font-weight: 700; }
+.ld-plan__imagen { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--texto-2); overflow-wrap: anywhere; }
+.ld-plan__imagen > span { display: inline-block; margin-right: 6px; padding: 0 4px; border: 1px solid var(--borde-2); border-radius: var(--r-xs); font-size: 11px; font-weight: 700; color: var(--texto-3); }
+.ld-plan__falta { padding: 0 4px; border-radius: var(--r-xs); background: transparent; border: 1px dashed var(--aviso); color: var(--aviso); font-size: 0.9em; }
+.ld-plan > .ld-ayuda { padding: 8px 12px 12px; border-top: 1px solid var(--borde-1); }
