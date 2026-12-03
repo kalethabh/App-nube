@@ -75,7 +75,7 @@ controles.enabled = !GRABAR;
 
 const compositor = new EffectComposer(render);
 compositor.addPass(new RenderPass(escena, camara));
-const brillo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.7, 0.5, 0.86);
+const brillo = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.4, 0.95);
 compositor.addPass(brillo);
 compositor.addPass(new OutputPass());
 
@@ -616,7 +616,7 @@ function vistaPiso(n) { const y = yPiso(n); return { pos: new THREE.Vector3(24, 
 function mostrarPiso(n) {
   pisoActivo = n;
   corte.constant = n == null ? 1e6 : yPiso(n) + ALTO - LOSA - 0.25;
-  lamparaPiso.intensity = n == null ? 0 : 260; lamparaPiso.position.set(2, (n ?? 0) * ALTO + 8, 6);
+  lamparaPiso.intensity = n == null ? 0 : 35; lamparaPiso.position.set(2, (n ?? 0) * ALTO + 8, 6);
   personajes.forEach((p) => { p.etiqueta.visible = n != null && p.piso === n; });
   sombraPara(n);
 }
@@ -800,15 +800,15 @@ if (GRABAR) {
   $('ayuda').classList.add('oculto');
   let ultimo = 0, dentro = false;
   relojEncargo = -7; // el encargo sube justo cuando la cámara ya está adentro
-  const orbita = (t) => { const a = 0.5 + (t / 7) * Math.PI * 2, r = 112 - t * 4; return new THREE.Vector3(CENTRO.x + Math.sin(a) * r, 52 - t * 2.4, Math.cos(a) * r); };
+  const orbita = (t) => { const a = 0.5 + (t / 7) * Math.PI * 1.6, r = 150 - t * 8; return new THREE.Vector3(CENTRO.x + Math.sin(a) * r, 72 - t * 3.4, Math.cos(a) * r); };
   window.__cuadro = (t) => {
     const dt = Math.max(0, t - ultimo); ultimo = t;
     const v = vistaPiso(1);
-    if (t < 7) { camara.position.copy(orbita(t)); controles.target.set(CENTRO.x, 30 - t * 2.2, 0); }
+    if (t < 7) { camara.position.copy(orbita(t)); controles.target.set(CENTRO.x, 44 - t * 4, 0); }
     else if (t < 9) {
       const e = suave((t - 7) / 2);
       camara.position.lerpVectors(orbita(7), new THREE.Vector3(v.pos.x * 1.5, v.pos.y + 10, v.pos.z * 1.5), e);
-      controles.target.lerpVectors(new THREE.Vector3(CENTRO.x, 14.6, 0), v.mira, e);
+      controles.target.lerpVectors(new THREE.Vector3(CENTRO.x, 16, 0), v.mira, e);
       marcarPiso(bandas[1]); const el = $('etiqueta'); el.style.left = '44%'; el.style.top = '40%';
     } else {
       if (!dentro) {
