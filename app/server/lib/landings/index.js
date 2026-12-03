@@ -615,6 +615,20 @@ async function adaptar(id) {
   } catch {
     /* sin investigación */
   }
+  // (2026-12-03, AG-ventas) la plantilla del método de copy: títulos «beneficio + tiempo + deseo» e imagen por sección
+  let metodoCopy = '';
+  try {
+    if (l.productoId) {
+      const pcopy = await import('./plantilla-copy.js');
+      const pl = await pcopy.plantillaDeProducto(l.productoId, { precio: l.precios?.tres || '' });
+      if (pl) {
+        escribirJSON(path.join(carpeta, 'plantilla-copy.json'), pl);
+        metodoCopy = pcopy.briefParaIA(pl);
+      }
+    }
+  } catch (e) {
+    console.error('[landings] plantilla de copy', e?.message || e);
+  }
   const pedido = String(l.prompt || '').trim();
   const rel = (f) => path.relative(RAIZ, path.join(carpeta, f)).replace(/\\/g, '/');
   // (2026-12-01) lo aprendido de las plantillas: la de esta landing entera y las estrategias de las demás
@@ -644,7 +658,7 @@ async function adaptar(id) {
 ${propia ? `El usuario dio una PLANTILLA propia y quiere su landing EXACTAMENTE con ese diseño${prod ? ' para SU producto' : ''}: misma estructura, mismo orden, mismo número de textos y el mismo papel de cada texto. Tú reescribes los TEXTOS siguiendo la fórmula, el largo y el estilo de cada uno en la plantilla (abajo está lo que la app aprendió de ella); el HTML no se toca.` : `El usuario clonó una landing de referencia y quiere la MISMA landing (misma estructura, mismo diseño, mismo orden y mismo tono de venta)${prod ? ' para SU producto' : ''}${pedido ? ', con los cambios que pide' : ''}. Tú reescribes los TEXTOS; el diseño no se toca.`}
 ${pedido ? `\nLO QUE PIDE EL USUARIO (esto manda; si pide algo que no son textos ni imágenes, hazlo lo más parecido posible con los textos):\n${pedido}\n` : ''}
 ${prod ? `Su producto: ${prod.nombre}\nFicha: ${JSON.stringify(ficha).slice(0, 6000)}` : 'No nombró ningún producto suyo de la app: usa solo lo que dice el pedido.'}
-${investigacion ? `Su investigación de mercado (úsala para el ángulo, los dolores y las palabras del cliente):\n${investigacion.slice(0, 12000)}\n` : ''}${precios ? `${precios}\n` : ''}${aprendido ? `\n${aprendido.slice(0, 9000)}\n` : ''}
+${investigacion ? `Su investigación de mercado (úsala para el ángulo, los dolores y las palabras del cliente):\n${investigacion.slice(0, 12000)}\n` : ''}${metodoCopy ? `\n${metodoCopy.slice(0, 6000)}\n` : ''}${precios ? `${precios}\n` : ''}${aprendido ? `\n${aprendido.slice(0, 9000)}\n` : ''}
 Los textos de la landing, uno por línea (índice<TAB>texto):
 ${lista}
 ${listaJs}${listaPrecios}
