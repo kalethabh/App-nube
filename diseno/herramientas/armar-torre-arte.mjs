@@ -94,10 +94,10 @@ const CUERPO = `<div id="escena">
 <nav id="directorio" class="panel"></nav>
 <aside id="lateral" class="panel" hidden>
   <div class="l-cab"><i id="l-tono"></i><div><h2 id="l-titulo"></h2><div id="l-sub"></div></div></div>
-  <div class="sec">Así avanza un encargo</div>
-  <div class="flujo"><span>Guion</span>→<span>Plan</span>→<span>Imágenes</span>→<span>Producción</span>→<span>Edición</span>→<span>Revisión</span></div>
+  <div class="sec" id="l-flujo-sec">Así avanza un encargo</div>
+  <div class="flujo" id="l-flujo"></div>
   <div class="sec">Puestos</div><div id="l-estaciones"></div>
-  <div class="sec">Chat del piso</div><div id="l-chat"></div>
+  <div class="sec">Chat con Valentina</div><div id="l-chat"></div>
   <div class="escribir"><input placeholder="Escríbele a Valentina…" disabled><button class="btn lima" disabled>Enviar</button></div>
   <button class="btn" id="volver">← Ver la torre entera</button>
 </aside>

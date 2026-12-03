@@ -16,7 +16,14 @@ fondo = (lum > umbral) & (sat < 16)
 lab, _ = ndimage.label(fondo)
 borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
 fuera = np.isin(lab, list(borde))
-m = Image.fromarray(np.where(fuera, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.5))
+# la sombra suave que la losa deja sobre el fondo (abajo) es más oscura que el fondo y quedaba como un borde blanco
+# rasgado: abajo de la losa se quita también el gris claro sin color que toca lo ya quitado
+alto = lum.shape[0]
+sombra = (lum > 110) & (sat < 20)
+sombra[: int(alto * 0.7)] = False
+lab2, _ = ndimage.label(sombra | fuera)
+fuera |= np.isin(lab2, list(set(np.unique(lab2[fuera])) - {0})) & sombra
+m = Image.fromarray(np.where(fuera, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(2.5))
 m = m.resize((1280, 720), Image.LANCZOS)
 rgba = Image.new('RGBA', m.size, (0, 0, 0, 0))
 rgba.putalpha(m)  # el navegador usa el canal alfa como máscara

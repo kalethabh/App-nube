@@ -137,11 +137,12 @@ function pintar() {
     const trabaja = a.estado === 'trabajando' || a.estado === 'revisando';
     const nec = a.estado === 'necesita' || a.estado === 'error';
     const det = trabaja ? a.tarea?.detalle || a.tarea?.titulo : nec ? (a.necesita[0] ? 'Te necesita' : 'Se frenó') : ({ libre: a.hechos ? `✓ ${a.hechos} listos` : 'Libre', esperando: 'Esperando su turno' }[a.estado] || a.estado);
-    const mini = trabaja && a.tarea?.vista?.url ? `<img src="${imagenUrl(a.tarea.vista.url)}" alt="">` : '';
     const sitio = `data-agente="${a.id}" title="${esc(a.nombre)} · ${esc(a.paso)}: ${esc(det)}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%"`;
     // quien no está trabajando lleva solo su nombre y un punto (para no tapar el arte); el que trabaja, su tarjeta
     if (!trabaja) return `<button class="pu chico ${nec ? 'nec' : ''} ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="punto p-${a.estado}"></span><b>${esc(a.nombre)}</b>${nec ? '<small>Te necesita</small>' : ''}</button>`;
-    return `<button class="pu trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}>${mini}<span class="pu-t"><b>${esc(a.nombre)}</b><small><span class="vivo"></span>${esc(det)}${a.pct != null ? ` · ${a.pct}%` : ''}</small><i><u style="width:${a.pct ?? 50}%"></u></i></span></button>`;
+    // el que trabaja lleva la misma ficha chica con borde lima y su %: el detalle y la miniatura van en la pantalla de
+    // la pared y en el panel (una tarjeta grande tapaba a los vecinos, que en el arte están muy juntos)
+    return `<button class="pu chico trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="vivo"></span><b>${esc(a.nombre)}</b>${a.pct != null ? `<small class="pct">${a.pct}%</small>` : ''}</button>`;
   }).join('');
   $('#estado-piso').innerHTML = enMarcha.length ? `<span class="vivo"></span>Trabajando · ${enMarcha.length} en marcha` : '<span class="punto p-libre"></span>Quieto · sin encargos en marcha';
   pintarFicha();
@@ -169,7 +170,7 @@ function hud() {
   $('#directorio').innerHTML = modelo.pisos.map((p) => {
     const k = p.contadores;
     const alerta = necesitaDe(p).length || p.falla;
-    return `<button class="fila ${alerta ? 'alerta' : ''} ${enPiso?.id === p.id ? 'activo' : ''}" data-piso="${p.id}"><span class="num">P${p.n}</span><span class="tono" style="background:${p.tono}"></span><span class="nom">${p.nombre}${p.pronto ? ' <em>en obra</em>' : ''}</span>
+    return `<button class="fila ${alerta ? 'alerta' : ''} ${enPiso?.id === p.id ? 'activo' : ''}" data-piso="${p.id}"><span class="num">P${p.n}</span><span class="tono" style="background:${p.tono}"></span><span class="nom">${p.nombre}${p.pronto ? ' <em>próximamente</em>' : ''}</span>
       <span class="cont"><b class="t" title="trabajando">${k.trabajando ? '<span class="vivo"></span>' : '●'} ${k.trabajando}</b><b class="e" title="en espera">◷ ${k.espera}</b><b class="l" title="listos hoy">✓ ${k.listos}</b></span></button>`;
   }).join('') + `<button class="fila" data-piso="lobby"><span class="num">P0</span><span class="tono" style="background:#7a7a7f"></span><span class="nom">Lobby <em>entran tus encargos</em></span><span class="cont"><b>${capsulas.length + cola.length} en camino</b></span></button>`;
   const lateral = $('#lateral');
@@ -179,10 +180,14 @@ function hud() {
   $('#l-titulo').textContent = enPiso.nombre;
   $('#l-tono').style.background = enPiso.tono;
   $('#l-sub').textContent = `P${enPiso.n} · ${enPiso.contadores.trabajando} trabajando · ${enPiso.contadores.espera} en espera · ${enPiso.contadores.listos} listos`;
+  const artePiso = PISOS_ARTE[enPiso.id];
   $('#l-estaciones').innerHTML = enPiso.agentes.map((a, i) => {
     const pct = a.estado === 'trabajando' || a.estado === 'revisando' ? a.pct ?? 50 : a.estado === 'libre' && a.hechos ? 100 : 0;
-    return `<div class="est ${a.estado}" data-agente="${a.id}"><div class="est-a"><span>${i + 1} · ${esc(a.paso)}</span><span class="punto p-${a.estado}"></span></div><b>${esc(a.nombre)}</b><small>${a.estado === 'necesita' && a.necesita[0] ? `Te necesita: ${esc(a.necesita[0].titulo.replace(/^Producir «.*» sale como máximo /, 'aprobar '))}` : esc(a.tarea?.detalle || a.tarea?.titulo || ({ libre: 'Libre', esperando: 'Esperando su turno', error: 'Se frenó', pronto: 'En obra' }[a.estado] || a.estado))}</small><i><u style="width:${pct}%"></u></i></div>`;
+    return `<div class="est ${a.estado}" data-agente="${a.id}"><div class="est-a"><span>${i + 1} · ${esc(a.paso)}</span><span class="punto p-${a.estado}"></span></div><b>${esc(a.nombre)}</b><small>${a.estado === 'necesita' && a.necesita[0] ? `Te necesita: ${esc(a.necesita[0].titulo.replace(/^Producir «.*» sale como máximo /, 'aprobar '))}` : esc(a.tarea?.detalle || a.tarea?.titulo || ({ libre: 'Libre', esperando: 'Esperando su turno', error: 'Se frenó', pronto: 'Próximamente' }[a.estado] || a.estado))}</small><i><u style="width:${pct}%"></u></i>${artePiso && !artePiso.puestos[a.id] ? '<em class="fuera">No sale en el dibujo</em>' : ''}</div>`;
   }).join('');
+  const pasos = enPiso.agentes.map((a) => a.paso).filter(Boolean);
+  $('#l-flujo-sec').hidden = $('#l-flujo').hidden = pasos.length < 2;
+  $('#l-flujo').innerHTML = pasos.map((x) => `<span>${esc(x)}</span>`).join('→');
   const msgs = (chat.length ? chat : window.__CHAT || []).slice(-5);
   const chatEl = $('#l-chat');
   const nec = necesitaDe(enPiso)[0];

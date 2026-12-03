@@ -25,30 +25,30 @@ export function pisoEnTorre(id) {
   };
 }
 
-// El arte de cada piso por dentro. Todos los pisos salieron con la misma cámara y la misma distribución (la del piso de
-// Video de la muestra): la pantalla de la pared en el mismo sitio y seis puestos en el mismo orden. Los monitores miran a
-// la gente (de espaldas a la cámara), así que lo de cada puesto va en una etiqueta sobre el respaldo de su monitor (el
-// punto es el centro del monitor) y la miniatura grande en la pantalla de la pared.
+// El arte de cada piso por dentro. Todos los pisos salieron con la misma cámara (la del piso de Video de la muestra):
+// la pantalla de la pared queda en el mismo sitio. La gente NO: cada piso se midió a mano comparando cada cara con su
+// hoja de personaje (el punto es el pecho de esa persona). Si un agente no salió en el dibujo no lleva etiqueta en el
+// arte (sí en el panel); si alguien salió repetido, la copia queda sin etiqueta. Al regenerar un piso, volver a medirlo.
 const PANTALLA = { x: 0.614, y: 0.322, w: 0.127, h: 0.155 };
-const SEIS = [[0.205, 0.498], [0.31, 0.53], [0.375, 0.478], [0.535, 0.545], [0.68, 0.53], [0.825, 0.498]];
 const ARCHIVO = { video: 'video-v2' };
-const AGENTES_PISO = {
-  video: ['guion', 'v-plan', 'arte', 'video', 'edicion', 'calidad'],
-  imagen: ['i-investigacion', 'i-estrategia', 'i-prompts', 'i-generacion', 'i-revision', 'i-entrega'],
-  investigacion: ['investigacion', 'r-competencia', 'r-publico', 'r-oportunidades', 'r-sintesis'],
-  landing: ['l-investigacion', 'l-copy', 'l-conversion', 'l-diseno', 'l-desarrollo', 'l-pruebas'],
-  whatsapp: ['w-estrategia', 'w-mensajes', 'w-flujos', 'w-automatizacion', 'w-pruebas', 'w-optimizacion'],
-  analisis: ['a-metricas', 'a-rendimiento', 'a-problemas', 'a-propuestas', 'a-reporte'],
+const PUESTOS = {
+  // Video: Julián no salió (hay una pelirroja repetida en su lugar)
+  video: { 'arte': [0.266, 0.499], 'guion': [0.382, 0.495], 'video': [0.474, 0.529], 'calidad': [0.629, 0.504], 'edicion': [0.769, 0.499] },
+  // Imagen: Isabella y Martín no salieron (Mariana sale dos veces)
+  imagen: { 'i-investigacion': [0.266, 0.508], 'i-prompts': [0.428, 0.395], 'i-estrategia': [0.469, 0.527], 'i-entrega': [0.766, 0.508] },
+  investigacion: { 'investigacion': [0.271, 0.504], 'r-competencia': [0.385, 0.499], 'r-publico': [0.467, 0.527], 'r-oportunidades': [0.614, 0.499], 'r-sintesis': [0.769, 0.499] },
+  landing: { 'l-investigacion': [0.269, 0.495], 'l-copy': [0.389, 0.527], 'l-desarrollo': [0.428, 0.395], 'l-diseno': [0.467, 0.527], 'l-conversion': [0.604, 0.501], 'l-pruebas': [0.766, 0.508] },
+  whatsapp: { 'w-pruebas': [0.266, 0.504], 'w-mensajes': [0.375, 0.516], 'w-flujos': [0.43, 0.387], 'w-optimizacion': [0.469, 0.521], 'w-automatizacion': [0.614, 0.504], 'w-estrategia': [0.769, 0.504] },
+  // Análisis: Matías no salió (sale una mujer de más). La fila de atrás lleva la etiqueta sobre la cabeza para no tapar a la de adelante
+  analisis: { 'a-metricas': [0.266, 0.504], 'a-rendimiento': [0.428, 0.391], 'a-problemas': [0.604, 0.501], 'a-propuestas': [0.771, 0.499] },
+  coordinacion: { coordinacion: [0.40, 0.4] },
+  lobby: {},
 };
-const piso = (id, extra) => {
+const piso = (id) => {
   const a = ARCHIVO[id] || id;
-  return { imagen: `arte/piso-${a}.webp`, bucle: [`arte/piso-${a}-bucle.webm`, `arte/piso-${a}-bucle.mp4`], mascara: `arte/piso-${a}-mascara.png`, ...extra };
+  return { imagen: `arte/piso-${a}.webp`, bucle: [`arte/piso-${a}-bucle.webm`, `arte/piso-${a}-bucle.mp4`], mascara: `arte/piso-${a}-mascara.png`, pantalla: id === 'lobby' ? null : PANTALLA, puestos: PUESTOS[id] };
 };
-export const PISOS_ARTE = {
-  ...Object.fromEntries(Object.entries(AGENTES_PISO).map(([id, ags]) => [id, piso(id, { pantalla: PANTALLA, puestos: Object.fromEntries(ags.map((g, i) => [g, SEIS[i]])) })])),
-  coordinacion: piso('coordinacion', { pantalla: PANTALLA, puestos: { coordinacion: [0.40, 0.4] } }),
-  lobby: piso('lobby', { pantalla: null, puestos: {} }),
-};
+export const PISOS_ARTE = Object.fromEntries(Object.keys(PUESTOS).map((id) => [id, piso(id)]));
 
 // Hojas de personaje: cada agente se diseña una vez y es la referencia de todas las imágenes donde sale.
 const REHECHAS = ['calidad', 'i-prompts', 'w-flujos', 'w-automatizacion', 'w-optimizacion', 'guion', 'edicion', 'i-estrategia', 'w-pruebas', 'l-pruebas'];

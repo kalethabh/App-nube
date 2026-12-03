@@ -18,17 +18,24 @@ y bucles, y verlo todo junto. Gastos aprobados por él y corridos en su Mac: 34 
   para coordinacion, analisis, whatsapp, landing, investigacion, imagen, lobby y `video-v2` (reemplaza a `piso-video`).
   Cada piso se generó con piso-video + las hojas de sus agentes como referencia (`pisoResto`); el lobby con piso-video y
   torre-noche. En el repo van en JPG q92 (los PNG pesan 7 MB).
-- **Capa viva:** `geometria.js` da arte a los 8 pisos con UNA geometría común (todos salieron con la misma cámara: misma
-  pantalla de la pared y seis puestos en el mismo orden); `HOJAS` usa la `-v2` si existe. `main.js`: el lobby oculta la
-  pantalla y dice cuántos encargos van en camino. `armar-torre-arte.mjs` toma todo `piso-*` y `personaje-*` de muestra.
-  `mascara.py` saca el umbral de la luz real del borde (el fondo de Investigación tenía viñeta y quedaba un borde blanco).
+- **Capa viva:** `geometria.js` da arte a los 8 pisos: la pantalla de la pared es común (misma cámara), pero la gente
+  NO: `PUESTOS` se midió piso por piso comparando cada cara con su hoja (punto en el pecho; la fila de atrás sobre la
+  cabeza). Quien no salió en el dibujo no lleva etiqueta en el arte y en el panel dice «No sale en el dibujo»; las
+  copias repetidas quedan sin etiqueta. Etiquetas chicas para todos (el que trabaja: borde lima y %; el detalle va en la
+  pantalla de la pared y en el panel). Panel: «Así avanza un encargo» sale de los pasos de ese piso (oculto si hay uno),
+  «Chat con Valentina» (era «Chat del piso» y mostraba el chat general), «Próximamente» en vez de «en obra». `HOJAS`
+  usa la `-v2` si existe. El lobby oculta la pantalla y dice cuántos encargos van en camino. `armar-torre-arte.mjs`
+  toma todo `piso-*` y `personaje-*` de muestra. `mascara.py`: umbral sacado de la luz real del borde (viñeta de
+  Investigación), borde más recortado y sin la sombra de la losa (quedaba un borde blanco rasgado). Revisión de
+  AG-diseno: sus 5 bloqueos se arreglaron (etiquetas sobre la persona equivocada, flujo de video en todos los pisos,
+  chat del piso, borde blanco, capturas y README viejos).
 - **Para mostrar:** `grabar-torre-arte.cjs --solo-pisos` → `arte/pisos-todos.jpg` (los 8 pisos en la página, oscuro);
   `python3 diseno/herramientas/todo-junto-torre.py` → `arte/todo-junto.jpg` (torre noche y día, 8 pisos, 35 hojas con *
   en las rehechas). `recorrido.mp4` regrabado.
 - **Límites honestos del arte:** los monitores siguen de espaldas a la cámara (copiaron la distribución de la
   referencia), así que lo de cada puesto va en etiqueta; en Análisis, Landing e Imagen se colaron objetos de Video
-  (claqueta, cámara con trípode, luces); Landing y Análisis tienen casi la misma distribución; la etiqueta de cada
-  puesto va en el orden de la referencia y no se comprobó cara por cara. Arreglarlo cuesta regenerar esos pisos
+  (claqueta, cámara con trípode, luces); Landing y Análisis tienen casi la misma distribución; no salieron Julián
+  (Video), Isabella y Martín (Imagen) ni Matías (Análisis), y hay caras repetidas. Arreglarlo cuesta regenerar esos pisos
   (`--solo-plan` y su sí).
 - **Siguiente:** visto bueno de Kaleth → paso 2, integrarlo en la Oficina de la app.
 

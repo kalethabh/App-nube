@@ -74,3 +74,5 @@ body[data-calidad="baja"] .et,body[data-calidad="baja"] .pu{backdrop-filter:none
 #estado-piso{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:5px 9px;font:600 10.5px 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.05em;background:var(--panel);border:1px solid var(--linea);border-radius:3px}
 #estado-piso .punto{width:6px;height:6px}
 #ficha:not([hidden])~.leyenda{display:none}
+.est .fuera{font:500 9.5px 'Geist Mono',monospace;font-style:normal;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.pu.chico.trabaja small.pct{color:var(--lima);font-family:'Geist Mono',monospace}.pu.chico .vivo{width:6px;height:6px;flex:none}
