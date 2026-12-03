@@ -153,7 +153,7 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
   };
   if (!datos) return null;
   return (
-    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Cada agente hace una parte de tus anuncios y tiene su cara, la misma de la torre. Ponles nombre; puedes cambiarlo cuando quieras.' : 'El nombre de cada agente (su cara es la de su hoja de personaje).'} icono={Sparkles} tamano="grande">
+    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Cada agente hace una parte de tus anuncios y tiene su cara, la misma de la torre. Ponles nombre; puedes cambiarlo cuando quieras.' : 'El nombre de cada agente. Su cara es la misma de la torre.'} icono={Sparkles} tamano="grande">
       <div className="of-nombres">
         <CampoTexto etiqueta="Nombre de tu oficina" opcional placeholder="Ej.: Estudio Kads" maxLength={50} value={nombreOficina} onChange={(e) => setNombreOficina(e.target.value)} />
         <ul className="of-nombres__lista">
@@ -167,7 +167,8 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
                 <div className="of-nombres__textos">
                   <span className="of-nombres__rol">{a.rol}</span>
                   <CampoTexto aria-label={`Nombre de ${a.rol}`} maxLength={40} value={x.nombre ?? ''} onChange={(e) => setAgentes((s) => ({ ...s, [a.id]: { ...s[a.id], nombre: e.target.value } }))} />
-                  <span className="of-nombres__genero" role="group" aria-label={`Cómo se ve ${a.rol}`}>
+                  <span className="of-nombres__genero" role="group" aria-label={`Cuerpo de ${a.rol} en la vista 3D`}>
+                    <small className="of-nombres__cuerpo">Cuerpo en la vista 3D</small>
                     {[['mujer', 'Mujer'], ['hombre', 'Hombre']].map(([g, t]) => (
                       <button key={g} type="button" className={(x.genero || a.genero) === g ? 'of-genero of-genero--activo' : 'of-genero'} aria-pressed={(x.genero || a.genero) === g} onClick={() => setAgentes((s) => ({ ...s, [a.id]: { ...s[a.id], genero: g } }))}>
                         {t}

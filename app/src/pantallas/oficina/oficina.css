@@ -109,9 +109,6 @@
 .of-nombres__textos { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .of-nombres__rol { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color); }
 .of-nombres__hace { font-size: 11px; color: var(--texto-3); }
-.of-nombres__galeria { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding-top: 6px; }
-.of-nombres__opcion { aspect-ratio: 1; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2); font-size: 20px; cursor: pointer; }
-.of-nombres__opcion--activa { border-color: var(--color); box-shadow: 0 0 0 2px var(--color); }
 
 /* ---- (2026-11-19r) el chat con la coordinadora y lo que aprendió cada agente */
 .of-cabeza__botones { display: flex; flex-wrap: wrap; gap: 8px; }

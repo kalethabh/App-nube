@@ -7,6 +7,19 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 (noche, 2) · Caras realistas de los agentes (rama `ag/oficina/caras`, espera visto bueno de Kaleth)
+
+- Pedido de Kaleth (17:20 UTC): cambiar las caritas de emoji (Tu empresa, panel del agente, En vivo) por un recorte en
+  círculo de la cara de su hoja de personaje; todo en el mismo estilo realista. El #317 (torre en la app) quedó fusionado.
+- Hecho: `diseno/herramientas/caras-agentes.py` (OpenCV, sin gastar) recorta la cara de frente de cada
+  `app/public/oficina/torre/hoja-<id>.webp` → `app/public/oficina/caras/<id>.webp` (256 px, 35). `Cara.jsx` las muestra
+  (si falta la foto, el emoji de antes) y `caras.css` las pone en círculo con el anillo de su color. Usos: Avatar
+  (Tu empresa, panel), caras de cada departamento, En vivo, cabecera del chat, «Nombres y personajes» (sin la galería de
+  emojis; Mujer/Hombre dice «Cuerpo en la vista 3D») y el aviso flotante de la coordinadora (`marco/AvisoCoordinadora.jsx`).
+  Si se agrega un agente, hay que hacerle hoja y correr el script.
+- Pruebas: build OK; probar-oficina 22/22; probar-oficina-produccion 10/10; probar-diseno «Todo bien». qa y AG-diseno «listo».
+- Capturas: `diseno/capturas/oficina-torre/caras/`.
+
 ## 2026-12-03 (noche) · La torre con arte DENTRO de la Oficina de la app (rama `ag/oficina/torre`, espera visto bueno de Kaleth)
 
 - Lo que pidió Kaleth (16:37 UTC): meter la torre en la app ya con estos pisos; lo que sobra o se parece en los dibujos
