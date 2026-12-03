@@ -10,6 +10,8 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { pedirNuevo, useDatos } from '../datos/api.js';
 import { Chat } from '../pantallas/oficina/Chat.jsx';
+import { Cara } from '../pantallas/oficina/Cara.jsx';
+import '../pantallas/oficina/caras.css';
 import '../pantallas/oficina/oficina.css';
 import './aviso-coordinadora.css';
 
@@ -111,7 +113,7 @@ export function AvisoCoordinadora({ oculto = false }) {
             <X size={14} />
           </button>
           <span className="avc__quien">
-            <span aria-hidden="true">{quien.avatar}</span> {quien.nombre} {pend || varios ? 'necesita tu aprobación' : 'te escribió'}
+            <span className="avc__mini" aria-hidden="true"><Cara a={{ ...quien, id: 'coordinacion' }} /></span> {quien.nombre} {pend || varios ? 'necesita tu aprobación' : 'te escribió'}
           </span>
           <p>{tarjeta.texto.length > 220 ? `${tarjeta.texto.slice(0, 220)}…` : tarjeta.texto}</p>
           <div className="avc__botones">
@@ -131,7 +133,7 @@ export function AvisoCoordinadora({ oculto = false }) {
           )
         : null}
       <button type="button" className={`avc__burbuja${abierto ? ' avc__burbuja--abierta' : ''}`} aria-expanded={abierto} onClick={() => (abierto ? setAbierto(false) : abrir())} aria-label={abierto ? `Cerrar el chat con ${quien.nombre}` : `Hablar con ${quien.nombre}${numero ? ` (${numero} sin ver)` : ''}`} title={`Hablar con ${quien.nombre}`}>
-        {abierto ? <X size={18} /> : <span className="avc__cara" aria-hidden="true">{quien.avatar}</span>}
+        {abierto ? <X size={18} /> : <span className="avc__cara" aria-hidden="true"><Cara a={{ ...quien, id: 'coordinacion' }} /></span>}
         {numero && !abierto ? <b className="avc__numero">{numero > 9 ? '9+' : numero}</b> : null}
         {datos?.pensando && !abierto ? <i className="avc__pensando" aria-hidden="true" /> : null}
       </button>

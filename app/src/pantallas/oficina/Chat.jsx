@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Eraser, Loader2, Mic, Paperclip, Send, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { useAvisos } from '../../componentes/index.js';
 import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
+import { Cara } from './Cara.jsx';
 
 const CLAVE = 'oficina:chat';
 const ESTADO = { escribiendo: 'escribiendo el guion…', aprobar: 'espera tu sí', produciendo: 'produciéndose', listo: 'listo', error: 'se frenó', 'no-esta': 'ya no está' };
@@ -245,7 +246,7 @@ export function Chat({ coordinadora, onCerrar, inicial = '' }) {
       }}
     >
       <header className="of-chat__cabeza">
-        <span className="of-chat__cara" aria-hidden="true">{coordinadora?.avatar || '👩‍💼'}</span>
+        <span className="of-chat__cara" aria-hidden="true">{coordinadora ? <Cara a={coordinadora} /> : '👩‍💼'}</span>
         <span className="of-chat__quien">
           <strong>{nombre}</strong>
           <span>{pensando ? 'escribiendo…' : 'Tu asistente · coordina al equipo'}</span>

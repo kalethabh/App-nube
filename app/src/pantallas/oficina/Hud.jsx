@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Box, Building2, Clapperboard, Compass, Map as Ma
 import { Boton } from '../../componentes/index.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { LUGAR } from './Oficina3D.jsx';
+import { Cara } from './Cara.jsx';
 
 // ---------------------------------------------------------------- el recorrido guiado
 
@@ -147,7 +148,7 @@ export function Actividad({ agentes, eventos = [], departamentos = [], abierta, 
             ) : (
               <li key={i} className={`of-actividad__item of-actividad__item--${x.tipo}`} style={{ '--color': x.a.color }}>
                 <button type="button" className="of-actividad__quien" onClick={() => onAgente(x.a.id)} aria-label={`Ver a ${x.a.nombre}`}>
-                  {x.a.avatar}
+                  <Cara a={x.a} />
                 </button>
                 <a href={x.href || undefined}>
                   <b>{x.a.nombre}</b> {x.tipo === 'necesita' ? 'te necesita: ' : x.tipo === 'hecho' ? '' : 'trabaja en '}
