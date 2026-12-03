@@ -5,6 +5,22 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Logo de cada producto (2026-12-03)
+
+Rama `ag/datos-guardado/logo-producto` (sale de la de #312: comparten `pantallas/productos/index.jsx`). Pedido del usuario:
+un campo «Logo» en Productos para que salga junto al de Kads en los entregables de Investigación, que ya lo leían de
+`temp/_productos/<id>/logo.png` (`modos-investigacion/index.js` `rutaLogoProducto`, sin cambios).
+
+- `lib/productos.js`: `guardarLogo(id, bytes)` (PNG, JPG o WEBP; todo queda en PNG con su transparencia y de 800 px como
+  mucho; HEIC, AVIF o lo que no es imagen se rechaza con 400), `rutaLogo`, `urlLogo` (con `?v=` para no quedar en caché) y
+  `logo` en `listarProductos()`. El logo anterior no se pisa: va a la papelera como `logo-de-producto`.
+- Rutas: `PUT/GET/DELETE /api/productos/:id/logo`. Quitar lo manda a la papelera (Biblioteca → Papelera, con «Deshacer»).
+- Pantalla: al abrir un producto en `#/productos`, una franja «Logo» con la vista, «Subir logo»/«Cambiar logo» y quitar
+  (`pantallas/productos/LogoProducto.jsx`). La papelera muestra «Logo de un producto».
+- Datos existentes: un `logo.png` dejado a mano se ve y se puede cambiar; nada más cambia.
+- Pruebas (modo prueba): `node --test app/herramientas/probar-logo-producto.mjs` 4/4; `probar-logo-producto-ui.cjs`
+  (app real en 4471) 14/14 en oscuro y claro, con capturas; build de Vite correcto. Falta verlo en la Mac.
+
 ## Renombrar carpetas y crear un producto sin anuncio (2026-12-03)
 
 Rama `ag/datos-guardado/carpetas-productos`. Pedido del usuario (cola del 2026-12-03): renombrar carpetas desde la pantalla y

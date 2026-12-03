@@ -5,6 +5,8 @@
 // PUT    /api/productos/:id              lo mismo, para cambiar lo que escribio (solo lo que viene)
 // PUT    /api/productos/:id/fotos/:n     cuerpo binario de la imagen (n = 1..8; la 1 es la principal) -> { n, archivo, url }
 // GET    /api/productos/:id/fotos/:n     la foto
+// PUT    /api/productos/:id/logo         cuerpo binario (PNG, JPG o WEBP) -> { url }   (queda en logo.png)
+// GET    /api/productos/:id/logo         el logo · DELETE lo manda a la papelera (se puede devolver)
 // DELETE /api/productos/:id/fotos/:n
 // POST   /api/productos/:id/analizar     baja la pagina y lanza la sesion "ficha" de Claude -> { tarea }
 // GET    /api/productos/:id              -> { producto, ficha, tarea: { estado: analizando|lista|error|sin, progreso, error, limite } }
@@ -12,8 +14,9 @@
 import express from 'express';
 import {
   ErrorApp, crearProducto, actualizarProducto, guardarFoto, borrarFoto, rutaFoto, analizarProducto, estadoProducto, corregirFicha,
-  listarProductos, idValido, retomarFichas, soloDesdeLaApp,
+  listarProductos, idValido, retomarFichas, soloDesdeLaApp, guardarLogo, rutaLogo, leerProducto,
 } from '../lib/productos.js';
+import { papelera } from '../lib/papelera-recuperable.js';
 
 const TIPOS_FOTO = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 
@@ -63,6 +66,24 @@ export default function rutasProductos(app) {
   app.delete('/api/productos/:id/fotos/:n', soloDesdeLaApp, conErrores((req, res) => {
     if (!idValido(req.params.id)) throw new ErrorApp(404, 'No encuentro ese producto.');
     res.json(borrarFoto(req.params.id, req.params.n));
+  }));
+
+  app.put('/api/productos/:id/logo', soloDesdeLaApp, leerFoto, conErrores(async (req, res) => {
+    if (!idValido(req.params.id)) throw new ErrorApp(404, 'No encuentro ese producto.');
+    res.json(await guardarLogo(req.params.id, Buffer.isBuffer(req.body) ? req.body : null));
+  }));
+
+  app.get('/api/productos/:id/logo', (req, res) => {
+    const abs = rutaLogo(req.params.id);
+    if (!abs) return res.status(404).json({ error: 'Ese producto no tiene logo.' });
+    res.sendFile(abs, { dotfiles: 'deny', maxAge: 0, headers: { 'Content-Type': 'image/png', 'X-Content-Type-Options': 'nosniff' } });
+  });
+
+  app.delete('/api/productos/:id/logo', soloDesdeLaApp, conErrores((req, res) => {
+    const abs = rutaLogo(req.params.id);
+    if (!abs) throw new ErrorApp(404, 'Ese producto no tiene logo.');
+    const e = papelera.enviar({ tipo: 'logo-de-producto', nombre: 'logo.png', detalle: leerProducto(req.params.id)?.nombre || req.params.id, rutas: [abs] });
+    res.json({ ok: true, papelera: e?.id || null });
   }));
 
   app.post('/api/productos/:id/analizar', soloDesdeLaApp, conErrores((req, res) => {
