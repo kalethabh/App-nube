@@ -15,6 +15,7 @@
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
 //   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
 //   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
+//   GET    /api/landings/plantilla-copy?productoId=&precio= -> { plantilla } (método de copy: secciones, título e imagen; null sin investigación)
 //   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
 import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, subirArchivo, MAX_HTML, MAX_ARCHIVO, INTERNOS } from '../lib/landings/mis-plantillas.js';
 import { crearConPlantilla, crearDesdeCero } from '../lib/landings/index.js';
 import { plantillaBase, PLANTILLA_BASE } from '../lib/landings/mis-plantillas.js';
+import { plantillaDeProducto } from '../lib/landings/plantilla-copy.js';
 
 const json = express.json({ limit: '16kb' });
 // (2026-11-27f) crear lleva hasta 12 reseñas reales
@@ -57,6 +59,8 @@ export default function rutasLandings(app) {
   app.post('/api/landings/crear-con-plantilla', soloDesdeLaApp, json, r((req) => crearConPlantilla(req.body || {})));
   app.post('/api/landings/crear-desde-cero', soloDesdeLaApp, json, r((req) => crearDesdeCero(req.body || {})));
   app.get('/api/landings/plantilla-base', r(() => { const p = plantillaBase(); return { ...PLANTILLA_BASE, plantilla: p ? { id: p.id, nombre: p.nombre, aprendida: Boolean(p.analisis), trabajando: p.trabajando } : null }; }));
+  // (2026-12-03, AG-ventas) la plantilla del método de copy de un producto: secciones, fórmula del título e imagen
+  app.get('/api/landings/plantilla-copy', r(async (req) => ({ plantilla: await plantillaDeProducto(String(req.query.productoId || ''), { precio: String(req.query.precio || '') }) })));
   app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));
   // (2026-11-25f) crear desde la plantilla con el equipo de agentes: { productoId, prompt?, motor? }
   app.post('/api/landings/crear', soloDesdeLaApp, jsonCrear, r((req) => crearDesdePlantilla(req.body || {})));

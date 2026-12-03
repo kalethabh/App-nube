@@ -3,6 +3,8 @@
 //      unirlos en uno con un toque (GET /api/organizar-productos).
 //   2. Cada producto con sus videos, lotes de imágenes, investigación e inversión; al abrirlo, lo generado.
 //   3. «Unir»: elige dos o más productos y con cuál te quedas (POST /api/organizar-productos/unir). Nada se borra.
+//   4. «Nuevo producto» (2026-12-03): crearlo aquí, sin pasar por un anuncio (NuevoProducto.jsx).
+//   5. «Logo» de cada producto (2026-12-03, LogoProducto.jsx): sale en los entregables de Investigación.
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, Clapperboard, Combine, Images, Package, Plus, Telescope } from 'lucide-react';
 import { Boton, CabeceraPagina, Esqueleto, EstadoVacio, Modal, useAvisos } from '../../componentes/index.js';
@@ -11,6 +13,8 @@ import { useLotes } from '../../datos/imagenes.js';
 import { useInvestigaciones } from '../../datos/investigacion.js';
 import { enlace } from '../../datos/rutas.js';
 import { dinero, fechaRelativa, plural } from '../../datos/formato.js';
+import { NuevoProducto } from './NuevoProducto.jsx';
+import { LogoProducto } from './LogoProducto.jsx';
 import './productos.css';
 
 const useProductos = () => useDatos('productos:lista', () => pedirNuevo('/api/productos'));
@@ -128,6 +132,7 @@ export default function Productos() {
   const [eligiendo, setEligiendo] = useState(false);
   const [elegidos, setElegidos] = useState([]);
   const [unir, setUnir] = useState(null); // { productos, sugerido }
+  const [creando, setCreando] = useState(false);
 
   const lista = useMemo(() => {
     const inv = new Map((investigaciones.datos?.productos || []).map((i) => [i.id, i.estado]));
@@ -157,10 +162,36 @@ export default function Productos() {
       </div>
     );
   }
+  const modalNuevo = (
+    <NuevoProducto
+      abierto={creando}
+      onCerrar={() => setCreando(false)}
+      onCreado={(id) => {
+        setCreando(false);
+        setAbierto(id);
+        productos.recargar();
+      }}
+    />
+  );
   if (!lista.length) {
     return (
       <div className="pagina pagina--angosta">
-        <EstadoVacio icono={Package} titulo="Todavía no tienes productos" descripcion="Se crean en el primer paso de cada anuncio, con su nombre y su foto." acciones={<Boton variante="primario" icono={Plus} href={enlace.nuevo()}>Crear un anuncio</Boton>} />
+        <EstadoVacio
+          icono={Package}
+          titulo="Todavía no tienes productos"
+          descripcion="Créalo aquí con su nombre y su foto, o en el primer paso de un anuncio."
+          acciones={
+            <>
+              <Boton variante="primario" icono={Plus} onClick={() => setCreando(true)}>
+                Nuevo producto
+              </Boton>
+              <Boton variante="secundario" href={enlace.nuevo()}>
+                Crear un anuncio
+              </Boton>
+            </>
+          }
+        />
+        {modalNuevo}
       </div>
     );
   }
@@ -171,7 +202,7 @@ export default function Productos() {
     <div className="pagina pr">
       <CabeceraPagina
         titulo="Productos"
-        descripcion="Todo lo que generaste, por producto. Se crean en el primer paso de cada anuncio."
+        descripcion="Todo lo que generaste, por producto."
         acciones={
           eligiendo ? (
             <div className="pr-acciones">
@@ -183,9 +214,14 @@ export default function Productos() {
               </Boton>
             </div>
           ) : (
-            <Boton variante="secundario" icono={Combine} onClick={() => setEligiendo(true)}>
-              Unir productos
-            </Boton>
+            <div className="pr-acciones">
+              <Boton variante="secundario" icono={Combine} onClick={() => setEligiendo(true)}>
+                Unir productos
+              </Boton>
+              <Boton variante="primario" icono={Plus} onClick={() => setCreando(true)}>
+                Nuevo producto
+              </Boton>
+            </div>
           )
         }
       />
@@ -241,6 +277,7 @@ export default function Productos() {
               </button>
               {abiertoEste ? (
                 <div className="pr-producto__cuerpo">
+                  <LogoProducto id={p.id} nombre={p.nombre} logo={p.logo} alCambiar={productos.recargar} />
                   <div className="pr-producto__atajos">
                     <Boton variante="secundario" tamano="chico" icono={Clapperboard} href={enlace.nuevo({ producto: p.id })}>
                       Nuevo video
@@ -260,6 +297,7 @@ export default function Productos() {
         })}
       </div>
 
+      {modalNuevo}
       {unir ? (
         <ModalUnir
           abierto

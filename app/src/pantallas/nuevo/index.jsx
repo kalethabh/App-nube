@@ -11,8 +11,13 @@
 //   #/nuevo?producto=<id>&paso=2               los estilos de ese producto
 //   #/nuevo?producto=<id>&paso=2&anuncios=<slug>[,<slug>]   sus guiones (escribiéndose o listos)
 //   #/nuevo?paso=2&anuncios=<slug>             lo mismo: el producto sale del brief del anuncio
-//   #/nuevo?estilo=crochet[&continuidad=1]     viene de Estilos con ese estilo marcado (y la continuidad)
+//   #/nuevo?estilo=crochet[&continuidad=1]     ese estilo ya marcado (y la continuidad)
 //   #/nuevo?estilo=continuidad                 el efecto solo: entra como Estilo Pixar con continuidad
+//   #/nuevo?paso=estilo                        la galería de estilos aunque falte el producto (el enlace viejo a
+//                                              #/estilos llega aquí: estilos/index.jsx)
+// (2026-12-02) Elegir el estilo es el paso 2 de este flujo: la pestaña «Estilos» suelta y la pantalla «Elige el tipo
+// de anuncio» (Elegir.jsx) se quitaron. Arriba se ven 3 pasos: 1 Tu producto · 2 Estilo · 3 Guion (los ajustes y el
+// guion son dos páginas del paso 3).
 // El borrador del formulario (antes de crear el producto) y la última voz de cada estilo quedan en este navegador,
 // solo por comodidad. Las respuestas de cada estilo (a quién paran, la ciudad, el personaje…) y la duración que
 // haya escrito son de ese producto: con otro producto se empieza de cero (la duración, en "Que decida la IA").
@@ -20,7 +25,7 @@
 // Sin precios (el costo real se ve en el informe de la Entrega) y sin opciones A/B/C: siempre se
 // produce el anuncio completo. En un anuncio nuevo no se muestra nada de otros anuncios.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, FileText, Package, Palette, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, FileText, Package, Palette } from 'lucide-react';
 import { CabeceraPagina, Tooltip, PuntoEstado, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar, urlFotoProducto, useProducto } from '../../datos/api.js';
 import { ir, partirRuta, rutas } from '../../datos/rutas.js';
@@ -28,7 +33,6 @@ import { CON_CONTINUIDAD, DISPONIBLES, ICONO_ESTILO, disponible, preguntasDe, pr
 import { conDuracion } from '../../datos/duracion.js';
 import { BORRADOR_VACIO, PasoProducto, firmaDe } from './PasoProducto.jsx';
 import { PasoAnuncio } from './PasoAnuncio.jsx';
-import { Elegir } from './Elegir.jsx';
 import { estiloDeSlug, leerProducto, recordado, recordar } from './datos.js';
 import { useMotor } from '../ajustes/datos.js';
 import { useCallarAlSalir } from './reproductor.js';
@@ -86,32 +90,37 @@ function actualizarUrl(cambios) {
     const v = Object.hasOwn(cambios, k) ? cambios[k] : consulta.get(k);
     if (v) q[k] = String(v);
   }
+  // sin producto ni anuncios, #/nuevo a secas abre las carpetas (generacion/index.jsx): «crear=1» deja el flujo abierto
+  // (volver al paso 1 desde la galería sin perder lo elegido, qa 2026-12-02)
+  if (!q.producto && !q.anuncios) q.crear = '1';
   ir(rutas.nuevo(Object.keys(q).length ? q : undefined), { reemplazar: true });
 }
 
-// (2026-11-21e) un paso por página: el producto, el estilo, los ajustes y el guion (la producción tiene su pantalla)
+// (2026-11-21e) un paso por página: el producto, el estilo, los ajustes y el guion (la producción tiene su pantalla).
+// (2026-12-02) Arriba se ven 3: los ajustes (página 3) y el guion (página 4) son el paso 3.
 const PASOS = [
   { n: 1, icono: Package, titulo: 'Tu producto', texto: 'Foto e indicaciones' },
   { n: 2, icono: Palette, titulo: 'Estilo', texto: 'Cómo contarlo' },
-  { n: 3, icono: SlidersHorizontal, titulo: 'Ajustes', texto: 'Duración, voz y detalles' },
-  { n: 4, icono: FileText, titulo: 'Guion', texto: 'Léelo y apruébalo' },
+  { n: 3, icono: FileText, titulo: 'Guion', texto: 'Ajustes, guion y producir' },
 ];
 // el paso en la URL: estilo | ajustes | guion (y «2», el de antes: con guiones va al guion)
 const PASO_URL = { 2: 'estilo', 3: 'ajustes', 4: 'guion' };
 
-function IndicadorPasos({ paso, fichaLista, onIr, puede = {} }) {
+function IndicadorPasos({ paso: pagina, fichaLista, onIr, puede = {} }) {
+  const paso = Math.min(pagina, 3);
   return (
     <nav className="nv-pasos" aria-label="Pasos del nuevo anuncio">
       <ol className="nv-pasos__lista">
         {PASOS.map((p, i) => {
-          const hecho = p.n < paso;
+          const hecho = p.n < paso && (p.n > 1 || fichaLista); // sin producto, el paso 1 no está hecho
           const activo = p.n === paso;
-          const habil = p.n === 1 || (fichaLista && (puede[p.n] ?? true));
+          // el estilo se puede mirar siempre (lo elegido se queda); el guion, con el producto y un estilo
+          const habil = p.n <= 2 || (fichaLista && (puede[p.n] ?? true));
           return (
             <li key={p.n} className="nv-pasos__item">
               {i > 0 ? (
                 <span className="nv-pasos__linea" aria-hidden="true">
-                  <span className="nv-pasos__relleno" style={{ transform: `scaleX(${paso > i ? 1 : paso === i && fichaLista ? 0.5 : 0.08})` }} />
+                  <span className="nv-pasos__relleno" style={{ transform: `scaleX(${paso > i ? 1 : 0})` }} /* lime solo en los tramos ya hechos */ />
                 </span>
               ) : null}
               <button
@@ -218,14 +227,9 @@ function anunciosDeConsulta(consulta) {
   return mapa;
 }
 
-/**
- * #/nuevo sin nada más: primero «¿Qué quieres hacer?» (Elegir.jsx). Con un estilo elegido (?estilo=), con ?inicio=1
- * («Elegir el estilo después») o retomando algo (?producto=, ?anuncios=), el flujo de dos pasos.
- */
+/** #/nuevo: el flujo de 3 pasos, siempre desde el producto (el estilo es el paso 2). */
 export default function Nuevo({ consulta }) {
-  const vacia = !consulta || ![...consulta.keys()].length;
-  if (vacia) return <Elegir />;
-  return <Flujo key={consulta.get('estilo') || ''} consulta={consulta} />;
+  return <Flujo key={consulta?.get('estilo') || ''} consulta={consulta} />;
 }
 
 function Flujo({ consulta }) {
@@ -236,8 +240,10 @@ function Flujo({ consulta }) {
 
   // ---------------------------------------------------------------- bloque 1: el producto
   const productoUrl = consulta?.get('producto') || null;
-  // «Clonar un video» (desde Estilos: #/nuevo?clonar=1): el video a clonar va primero y se pide antes de seguir
-  const clonando = consulta?.get('clonar') === '1';
+  // «Clonar un video» (#/nuevo?clonar=1, o su tarjeta en el paso 2): el video a clonar va primero en el paso 1 y se
+  // pide antes de seguir
+  const [clonarPedido, setClonarPedido] = useState(false);
+  const clonando = consulta?.get('clonar') === '1' || clonarPedido;
   // «Replicar» desde Inspiración (#/inspiracion): llega el video del anuncio ya bajado, como uno subido, y a veces lo que
   // se le pide a «Agregar» (?pedido=: el estilo de la app que se parece al del anuncio)
   const referenciaUrl = useMemo(() => {
@@ -333,6 +339,7 @@ function Flujo({ consulta }) {
     setCambios({ correcciones: {}, respuestas: {} });
     cambiosDe.current = null;
     setAnuncios({});
+    setClonarPedido(false);
     actualizarUrl({ producto: null, paso: null, anuncios: null });
     respuestasDeCero();
   };
@@ -384,14 +391,16 @@ function Flujo({ consulta }) {
   // las respuestas de los estilos son de un producto: con otro producto, de cero (y la duración, en "Que decida la
   // IA"); la voz y la continuidad se quedan
   const respuestasDeCero = (idioma) =>
-    setAjustes((a) => Object.fromEntries(Object.entries(a).map(([c, x]) => [c, { ...x, duracion: null, preguntas: preguntasIniciales(c, { idioma }) }])));
+    // el subestilo elegido en el paso 2 no es del producto: se queda
+    setAjustes((a) => Object.fromEntries(Object.entries(a).map(([c, x]) => [c, { ...x, duracion: null, preguntas: { ...preguntasIniciales(c, { idioma }), ...(x?.preguntas?.subestilo ? { subestilo: x.preguntas.subestilo } : {}) } }])));
   const [creando, setCreando] = useState(false);
 
   // el paso vive también en la URL (#/nuevo?paso=2) para poder volver o compartirlo
   const hayAnuncios = Object.keys(anuncios).length > 0;
   const pasoTexto = consulta?.get('paso') || '';
   const pasoPedido = { estilo: 2, ajustes: 3, guion: 4, 2: hayAnuncios ? 4 : 2, 3: 3, 4: 4 }[pasoTexto] || 1;
-  const pasoUrl = productoId || hayAnuncios ? pasoPedido : 1;
+  // sin producto solo se abre el paso 1, o la galería del paso 2 (para mirar y elegir antes)
+  const pasoUrl = productoId || hayAnuncios ? pasoPedido : pasoPedido === 2 ? 2 : 1;
   const [paso, setPaso] = useState(pasoUrl);
   useEffect(() => {
     if (pasoUrl !== paso) setPaso(pasoUrl);
@@ -454,6 +463,31 @@ function Flujo({ consulta }) {
     });
   }, [idiomaFicha]); // eslint-disable-line react-hooks/exhaustive-deps
   const cambiarAjuste = (clave, c) => setAjustes((a) => ({ ...a, [clave]: { ...(a[clave] || ajustesIniciales(clave)), ...c } }));
+  // desde el detalle de un estilo en el paso 2: el subestilo (null = que decida la IA) y la continuidad. Los dos marcan
+  // el estilo si todavía no lo estaba.
+  const marcar = (clave) => {
+    if (!elegidos.includes(clave)) alternarEstilo(clave);
+  };
+  const elegirSubestilo = (clave, nombre) => {
+    if (anuncios[clave]) return;
+    marcar(clave);
+    setAjustes((a) => {
+      const x = a[clave] || ajustesIniciales(clave, { idioma: idiomaFicha });
+      return { ...a, [clave]: { ...x, preguntas: { ...x.preguntas, subestilo: nombre } } };
+    });
+  };
+  const elegirContinuidad = () => {
+    const clave = 'estilo-pixar';
+    if (anuncios[clave]) return;
+    marcar(clave);
+    setAjustes((a) => ({ ...a, [clave]: { ...(a[clave] || ajustesIniciales(clave, { idioma: idiomaFicha })), continuidad: true } }));
+    aviso({ tipo: 'info', titulo: 'Estilo Pixar con continuidad', texto: 'Quedó elegido. En el paso 3 lo ves con la continuidad encendida.' });
+  };
+  // «Clonar un video» desde el paso 2: vuelve al paso 1 a subir el video (lo elegido se queda)
+  const clonarDesdeEstilo = () => {
+    setClonarPedido(true);
+    irAPaso(1);
+  };
 
   // Abierto con ?anuncios= (desde Mis anuncios, "Ver el guion"): la vista baja sola hasta el guion, que queda
   // debajo de la galería de estilos (si no, parece que hay que volver a elegir el estilo).
@@ -599,7 +633,7 @@ function Flujo({ consulta }) {
         acciones={<EstadoIA motor={motor} />}
       />
 
-      <IndicadorPasos paso={paso} fichaLista={Boolean(productoId) || hayAnuncios} onIr={irAPaso} puede={{ 3: elegidos.length > 0 || hayAnuncios, 4: hayAnuncios || creando }} />
+      <IndicadorPasos paso={paso} fichaLista={Boolean(productoId) || hayAnuncios} onIr={(n) => irAPaso(n === 3 && hayAnuncios ? 4 : n)} puede={{ 3: elegidos.length > 0 || hayAnuncios }} />
 
       {paso === 1 ? (
         <PasoProducto
@@ -628,6 +662,9 @@ function Flujo({ consulta }) {
           ajustes={ajustes}
           alternarEstilo={alternarEstilo}
           cambiarAjuste={cambiarAjuste}
+          elegirSubestilo={elegirSubestilo}
+          elegirContinuidad={elegirContinuidad}
+          onClonar={clonarDesdeEstilo}
           anuncios={anuncios}
           creando={creando}
           onEscribir={escribir}

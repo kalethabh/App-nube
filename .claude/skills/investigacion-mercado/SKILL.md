@@ -42,6 +42,14 @@ Apunta a 12–20 búsquedas. Prioriza fuentes originales. Revisa la memoria de J
 16. Conceptos para Meta (Andromeda): facetas del cliente, momentos, matriz de conceptos y señal de compra (ver sección 3b).
 17. Fuentes consultadas.
 
+## 2b. Fuente y fecha, y el bloque «para el copy»
+- **Cada afirmación importante lleva fuente y fecha** (la página, hilo, reseña o anuncio y cuándo se publicó o se vio). En las tablas de dolores, plataformas, tiempos y competencia, pon una columna «Fuente». Lo que sale de tu análisis y no de una fuente va marcado como hipótesis. Una fuente de más de 2 años ya no respalda: busca lo reciente.
+- **Dolores priorizados:** del más fuerte al menos, mezclando cuántas personas lo dicen y lo intenso o emocional que es. Di por qué va cada uno en su puesto.
+- **Jerga del país:** al menos 5 palabras o expresiones que usa la gente del país para hablar del dolor (de reseñas, comentarios y foros del país), con su significado. Nunca jerga de otro país.
+- **Tiempos de transformación con su origen:** lo que cuentan clientes, lo que prometen anuncios de la competencia (dilo así), un estudio o la etiqueta.
+- **5 ángulos** que salen de un dolor o deseo real (y, si hay, una frase textual y un tiempo), con al menos 3 tipos distintos (resultado, mecanismo, emoción, oferta, urgencia, segmento).
+- Al final se junta todo en un bloque **«Para el copy»**: avatar con nombre y apodo, deseo central, dolores en orden, deseos, frases textuales, tiempos, jerga, ángulos y lo que se evita. Es lo que el copy lee primero; en el PDF va como una página-resumen antes de las fuentes. Dentro de la app es el campo `para_el_copy` (la tarea dice su forma).
+
 ## 3. Deseo central, propuestas de valor y copy para la landing
 Esta sección va siempre en el PDF, antes de las fuentes, y sigue exactamente este formato:
 

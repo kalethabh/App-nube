@@ -60,3 +60,8 @@ Excepción: registrar una ruta o pantalla nueva es una sola línea y se permite;
 
 - Cada coordinador corre `node app/herramientas/quien-trabaja.mjs` antes de arrancar hilos nuevos y se lo resume al usuario.
 - Solo la cuenta A cierra el día con AG-contexto (índice, `CAMBIOS.md`, `VERSION`).
+
+## 7. Cuando una cuenta hace trabajo de la otra
+
+- Desde el 2026-12-03 (Kaleth): cuando la cuenta B está quieta, la cuenta A puede hacer sus tareas (investigacion, copy, sep), siempre con `quien-trabaja.mjs --chequear` y su commit `[RESERVA]` para no chocar.
+- Registro: el **#286** («Investigación como la hace el usuario», de la cuenta B) lo fusionó la **cuenta A** el 2026-12-03 desde el hilo «AG-investigacion sumar paquetes Ecomm X», con el visto bueno de Kaleth (qa «listo», sin conflictos, pruebas pasando), para construir encima los modos de Ecomm X. La cuenta B no tiene que volver a fusionarlo.

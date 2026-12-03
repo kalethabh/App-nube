@@ -7,6 +7,65 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · Paquetes de skills de un curso de marcas propias sumados a la Investigación (AG-investigacion, cuenta A, rama `ag/investigacion/ecomm-x`)
+
+**Qué quedó**
+- **Material original, privado:** `.claude/skills/_externo/ecomm-x/` (los 4 zips sin tocar, el plugin «marcas de laboratorio» con los pasos 0 a 5 y el «radar temu»), con `README.md` (autor, origen, SHA-256). Está en la lista FUERA de `app/herramientas/paquete-compartir.mjs` y de `instalar/.github/workflows/publicar-solo.yml`: nunca sale en el paquete público. Si falta, los modos salen «no disponibles en esta copia».
+- **Modos nuevos** (`app/server/lib/modos-investigacion/`: `modos.js` con cada modo, su costo y su adaptación; `index.js` con las corridas, la validación, el mockup y la vigilancia; `temu.js` con el puntaje de `score.py` pasado a JS; `promesas.js` con las palabras prohibidas). Rutas en `app/server/rutas/investigacion-modos.js` (carga antes que `investigacion.js`). Tarea `claude/tarea-modo-investigacion.md`: lee el método del material privado en cada corrida y sigue `REGLAS_KADS` (nunca nombra el curso, proveedores de la app, créditos anunciados, Kalodata opcional, saturación por país, Dato e Inferencia, promesas defendibles, brandtracker solo con permiso).
+  - Portada de Investigación → «Radares»: **Radar de marcas de laboratorio** (150 a 450 créditos) y **Radar Temu** (presupuesto 50 a 400; el puntaje lo calcula la app; Alibaba y Effi solo como enlaces de búsqueda).
+  - Informe de un producto → «Pasos de tu marca propia»: **Mecanismo y oferta** (paso 3, 20 a 40 créditos, pide la competencia hecha), **Nombre y empaque** (paso 4, sin TrendTrack; mockup en kie.ai gpt-image-2 2K 1:1 = 10 créditos ≈ US$0,05 con su sí; en modo prueba es un cuadro de color) y **Vigilancia de competidores** (paso 5, montaje 5 a 20 créditos; revisión diaria a la hora elegida, 1 a 15 créditos por día, se activa solo con su sí y se pausa; corre dentro de la app cada 5 min si toca, `ANUNCIOS_SIN_VIGILANCIA=1` la apaga).
+  - Datos en `temp/_investigacion/modos/<cid>/` (corrida.json, resultado.json, mockups/, vigilancia.json, alertas.json).
+- **Entregable con la marca Kads Corte** (`app/src/pantallas/investigacion/Entregable.jsx`, `#/investigacion/corrida/:cid`): logo de Kads arriba y, si existe `temp/_productos/<id>/logo.png`, el del producto al lado; oscuro en pantalla y claro al imprimir («Imprimir o guardar en PDF»). Formularios y tarjetas en `Modos.jsx` (`#/investigacion/modo/:modo`); estilos en `modos.css`.
+- **Paso 2 mejorado (la investigación con TrendTrack de siempre):** saturación por cada país sin promediar (`saturacion_paises` en hooks y avatares, filtro por país), criterio de ganador 3 de 5 señales con `scan_ad`, `keyword_mode=all`, trampas nuevas, competidores por la palabra del problema, mapa de formatos por canal, línea de cobertura por etapa, Dato/Inferencia separados y resumen de traspaso (`traspaso`, con copiar y descargar .md). `competencia.js` exige cobertura y traspaso solo a las corridas nuevas (`erroresNuevos`); las viejas siguen abriendo. Kalodata se permite si está conectado.
+
+- **Revisiones aplicadas:** copy amplió `promesas.js` (tratar enfermedades, acabar con, para siempre, adelgazar, Ozempic/GLP-1, alivia/previene, «clínicamente comprobado», «aprobado por INVIMA/FDA», «sin dieta/ejercicio/efectos secundarios»; deja pasar «Tratamiento completo x3»). Diseño: títulos en tinta, esquinas rectas, métricas sin color de marca, candidatos sin saltos de página. El PDF usa su propia página `@page kads` (pie «Kads Studio · Página N»); lleva `!important` porque Chrome deja ganar el `@page` general de `documento.css` cuando esa hoja carga después, y los lados miden lo mismo que en el informe (51 pt) para que nada se corte. Ningún comentario del código nombra al curso ni a su autor (solo el README privado).
+
+**Cómo se probó (modo prueba, sin gasto):** `node app/herramientas/probar-modos-investigacion.mjs` (puntaje igual a `score.py`, promesas, validación, 428 antes de gastar, cada modo con el Claude falso `claude-falso-modos-investigacion.js`, corrección de un JSON roto, mockup, vigilancia con su alerta, permisos y origen), más las pruebas de investigación de siempre y `vite build`.
+
+**Límites y pendientes**
+- Nada se probó contra TrendTrack ni kie.ai reales. Los nombres del conector de Kalodata son una suposición (`KALODATA` en `competencia.js`).
+- El logo del producto no tiene campo en Productos: hoy se lee de `temp/_productos/<id>/logo.png` (pendiente para AG-datos-guardado).
+- Effi solo lleva enlace de búsqueda (sin iniciar sesión ni leer su catálogo).
+- La vigilancia diaria necesita la app abierta a la hora elegida.
+
+## 2026-12-02 · Investigación como la hace el usuario + bloque «para el copy» (AG-investigacion, cuenta B, rama `ag/investigacion/metodo-usuario`)
+
+**Qué quedó**
+- **Método del usuario escrito en la skill** (`.claude/skills/investigacion-mercado/SKILL.md`, sección nueva 2b): fuente y fecha en cada afirmación (columna «Fuente» en las tablas; lo que no tiene fuente es hipótesis; una fuente de más de 2 años ya no respalda), dolores priorizados (mezcla de cuántos lo dicen y lo intenso que es), jerga del país (mínimo 5), tiempos de transformación con su origen y 5 ángulos apoyados en hallazgos reales. Todo se junta en el bloque «Para el copy».
+- **La tarea** (`claude/tarea-investigacion-mercado.md`) pide `para_el_copy` en la raíz y `prioridad` en los dolores de `hallazgos`. **El esquema** (`esquemas/investigacion-documento.json`) documenta `hallazgos` y `para_el_copy` sin volverlos obligatorios: las investigaciones viejas siguen abriendo.
+- **La revisión** de una investigación nueva exige el bloque (`erroresParaCopy`, en el `verificar` de `armarSesion`): avatar con nombre y apodo, deseo central, mínimo 4 dolores con prioridad sin repetir que apunten a `hallazgos`, 3 deseos, 3 frases, 1 tiempo (al menos uno con fuente), 5 de jerga y 5 ángulos con al menos 3 tipos.
+- **Antigüedad:** `limpiarHallazgo` (politica) ahora deja como `hipotesis` lo que tiene fecha de más de 2 años (`ANTIGUEDAD_MAX_DIAS = 730`) o del futuro. Esto también le llega a copy por `evidenciaDe`.
+- `aMarkdown` (lo que leen los lotes de imagen y el chat de la investigación) pone primero «Para el copy» cuando la investigación lo trae.
+
+**Para AG-copy: cómo leer el bloque**
+- `import { paraCopyDe } from 'app/server/lib/investigacion.js'` → `paraCopyDe(productoId)`, o `GET /api/investigacion/:id/para-copy`. Sin investigación: `null`.
+- Viene **resuelto**: cada id trae su `texto`, `fuente`, `fecha` y `estado` (`respaldado` | `hipotesis`), así no hay que cruzar nada.
+```
+{ origen: 'investigacion' | 'respaldo', pais,
+  avatar: { nombre, apodo, edad, ciudades, ocupacion, quien_compra, momento, fuente, fecha, estado },
+  deseo_central: { texto, hallazgos: ['S1','F1'] },
+  dolores:   [{ id:'D1', tipo:'dolor', texto, fuente, fecha, estado, prioridad: 1, menciones: 'muchas|varias|pocas', intensidad: 1..10|null, por_que }]  // ya ordenados
+  deseos:    [{ id:'S1', ...hallazgo }], frases: [{ id:'F1', ...hallazgo }], objeciones: [{ id:'O1', ...hallazgo }],
+  tiempos:   [{ id:'T1', resultado, tiempo, origen: 'cliente|competencia|estudio|etiqueta', fuente, fecha, estado }],
+  jerga:     [{ dice, significa, usar_en, fuente, fecha, estado }],
+  angulos:   [{ id:'A1', nombre, tipo: 'resultado|mecanismo|emocion|oferta|urgencia|segmento', dolor, deseo, frase, tiempo, faceta, idea, por_que, estado }],
+  evitar:    [{ no_decir, decir }] }
+```
+- Los `tipo` de ángulo son los mismos de `lib/copy/contrato.js` (`ANGULOS`). Los ids `D/S/O/F` son los de `hallazgos`, así que `respaldo.hallazgos` de copy los puede citar igual; `T` y `A` son propios del bloque.
+- Investigación vieja (sin el bloque): `origen: 'respaldo'`, avatar de la portada, dolores/deseos/frases de `hallazgos`, todo `hipotesis`, y `tiempos`, `jerga`, `angulos` vacíos.
+- No cambió nada de lo que ya leía copy (`evidenciaDe`, `hallazgos[]`); solo se suma `prioridad` opcional en los dolores y la regla de antigüedad.
+
+**Archivos:** `lib/investigacion-para-copy.js` (nuevo), `lib/investigacion-politica.js`, `lib/investigacion.js`, `rutas/investigacion.js`, `claude/tarea-investigacion-mercado.md`, `claude/esquemas/investigacion-documento.json`, `.claude/skills/investigacion-mercado/SKILL.md`, `herramientas/probar-investigacion-para-copy.mjs` (nueva).
+
+**Pruebas (modo prueba):** probar-investigacion-para-copy 30/30 · probar-investigacion-costo 40/40 · probar-investigacion-chat 31/31 · probar-investigacion-andromeda 17/17 · probar-plantillas-referencia 34/34 · probar-copy 8/8 · build.
+
+**Límites / pendientes**
+- No probado con una sesión real de la IA: no se sabe aún si Claude llena bien `para_el_copy` (la revisión lo exige y pide corregir hasta 3 veces).
+- Valores por defecto mientras el usuario responde las preguntas del hilo: dolores = mezcla de menciones e intensidad, fuentes de máximo 2 años, jerga del país en general, 5 ángulos, tiempos de clientes y de la competencia (marcados). Si elige otra cosa, se cambia `ANTIGUEDAD_MAX_DIAS`, `MIN_PARA_COPY` y el texto de la tarea.
+- La pantalla todavía no muestra el bloque «Para el copy» (va en el markdown y en la ruta); si el usuario lo quiere ver, es un cambio de `pantallas/investigacion/`.
+
+---
+
 ## 2026-12-02 · Investigar con costo, reuso y evidencia (encargo E8, rama `ag/investigacion/costo-y-reutilizar`)
 
 **Qué quedó**

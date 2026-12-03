@@ -8,6 +8,36 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Landings listas para el método de copy (2026-12-03, AG-ventas)
+
+Pedido del usuario: «deja preparadas las landings para el método de copy que está haciendo la cuenta B. Plantilla con
+títulos de sección "beneficio principal + tiempo de transformación + deseo central", y cada sección con la instrucción
+de la imagen que muestra ese título. Cuando la cuenta B entregue el cerebro de copy, solo se conecta.»
+
+- `app/server/lib/landings/plantilla-copy.js` (nuevo): 6 secciones en orden (portada, el problema, beneficios, cómo se
+  usa, reseñas, oferta), alineadas con las partes `landing` del agente de copy de la cuenta B (`lib/copy/paquete.js`,
+  rama `ag/copy/metodo-usuario`). Cada título sale con la fórmula `**beneficio** en tiempo: deseo central` desde el
+  bloque «para el copy» de la investigación (`paraCopyDe`: tiempos[].resultado/tiempo, deseo_central, avatar, frases
+  respaldadas). Cada sección trae su imagen (quién, qué se ve, dónde, emoción y «muestra literalmente <título>», nunca
+  antes y después). Bloque «Tratamiento completo x3 $precio» solo en portada y oferta. Lo que falta queda
+  «[falta dato: …]» y se lista en `faltan_datos`. Investigaciones de antes del método (sin tiempos): usa
+  `claves.beneficio_principal` en portada, problema y oferta, con el tiempo marcado como falta.
+- **Conexión con la cuenta B:** `conectarCerebro(plantilla, paquete)` pone los textos del paquete (primera opción por
+  sección, las otras como `alternativas`, su `instruccion_visual`, las 3 `imagen_landing` y las reseñas). Basta con que
+  el cerebro deje su salida en `temp/_productos/<id>/copy/paquete.json` (`RUTA_PAQUETE`): `plantillaDeProducto` lo lee
+  sola. Si la cuenta B prefiere otra ruta, solo cambia esa constante.
+- `adaptar` (lib/landings/index.js): cuando la landing es para un producto, guarda `plantilla-copy.json` en la carpeta
+  de la landing y le pasa a la IA `briefParaIA` (fórmula, cada título y cada imagen, sin inventar lo que falta).
+  Aplica a «Crear desde cero», «Con mi plantilla» y «Clonar para tu producto».
+- Ruta `GET /api/landings/plantilla-copy?productoId=&precio=` → `{ plantilla }` (null sin investigación).
+- Pantalla: en «Crear desde cero», al elegir la investigación aparece «Cómo se arma tu landing · 6 secciones»
+  (plegable) con cada título, su bloque de oferta, su imagen y las faltas marcadas en amarillo punteado.
+- Pruebas: `ANUNCIOS_MODO_PRUEBA=1 node app/herramientas/probar-plantilla-copy.mjs` 10/10; `probar-landings` 109/109;
+  `probar-plantillas-landing` 49/49; build. Capturas oscuro/claro, escritorio y celular, sin desborde.
+- Límites: no se probó con la IA real; el cerebro de la cuenta B todavía no escribe `paquete.json` (está en su rama).
+  Hoy las investigaciones del usuario son del formato anterior: sin tiempos de transformación, así que los títulos
+  salen con «[falta dato: tiempo]» hasta que se rehaga la investigación con el método nuevo.
+
 ## Landing completa → conversación de WhatsApp con todas sus fotos y videos (2026-12-01f)
 
 Pedido (hilo «Usar fotos y videos de la landing en WhatsApp»): «más que todas las fotos y videos para el WhatsApp, pero

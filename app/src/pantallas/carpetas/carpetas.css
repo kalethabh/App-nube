@@ -27,3 +27,7 @@
 .gc__nueva { display: flex; gap: 4px; margin-top: 4px; }
 .gc__nueva input { flex: 1; min-width: 0; height: 30px; padding: 0 8px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2); color: var(--texto-1); font: inherit; font-size: 12.5px; }
 .gc__nueva button { height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-4); background: var(--acento); color: var(--texto-sobre-acento); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+/* renombrar la carpeta desde su título */
+.cp-nombre { display: inline-flex; align-items: center; gap: 6px; }
+.cp-renombrar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--t-ui); font-weight: 400; letter-spacing: normal; max-width: 560px; }
+.cp-renombrar .campo { flex: 1; min-width: 220px; }

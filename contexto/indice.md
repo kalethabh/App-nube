@@ -20,7 +20,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 - **Motor y video:** modelos parecidos con su precio cuando uno falla varias veces (#287), título «En marcha» (#293) y skills de entrevista y podcast recortadas a 40 KB (#288).
 - **Imágenes:** contrato de intención, «solo títulos», variación fiel y explorar ideas (#283). Estilos del formulario en su propia hoja (#301) y, sin productos, el botón «Crear mi producto» abre el paso «Tu producto» de Nuevo anuncio (#302).
 - **Cuenta B (estrategia):** cerebro de copy v1 (#275), investigación con costo confirmado y evidencia (#277) y ventanas 3/5/14 del S.E.P (#280). Abiertos: método de copy (#290) e investigación como la hace el usuario (#286).
-- **Plataforma:** paquete público sin trabajo interno (#272) y entorno de la nube para pruebas (#281). La página para entrar carga las fuentes de la marca (#296) y el conector de Claude aprueba con huella, como el «Dale» (#298). Cuentas locales sin Supabase; despliegue en la nube en pausa.
+- **Plataforma:** paquete público sin trabajo interno (#272) y entorno de la nube para pruebas (#281). La página para entrar carga las fuentes de la marca (#296) y el conector de Claude aprueba con huella, como el «Dale» (#298). Cuentas locales con código al correo y panel Usuarios. Kads se queda local en la Mac (decisión del 2026-12-02): sin Vercel, Supabase ni Google; la investigación de Vercel para retomarla está en `contexto/plataforma.md`.
 - **Ventas (2026-12-01a a h):** landing completa → WhatsApp con todas sus fotos y videos; plantillas propias; clonar una landing para un producto y crear desde cero con SCION.
 - **Desarrollo:** equipo de agentes y chats AG (#269, #274), contexto por secciones (#270) y dos cuentas en paralelo (#284, #285; `contexto/trabajo-en-paralelo.md`).
 
@@ -35,7 +35,7 @@ App local (Node + Express en `app/server/`, React + Vite en `app/src/`, http://1
 - **Lo del usuario:** `mis_archivos/` es suyo y `mis_archivos/biblioteca/` es otro repositorio (no correr git ahí). Nunca leer `.env` ni guardar claves o anuncios personales en el contexto.
 - **Diseño:** marca A · Corte (Bricolage Grotesque + Geist; negro, blanco y lima #9DF626) con el punto «en vivo»; esquinas de 0 a 4 px (solo avatares y puntos redondos). Temas oscuro (predeterminado) y claro; se retiró la Ciudad creativa. Menú de 11 entradas + «Crear anuncio».
 - **Productos:** se crean solo desde Nuevo anuncio. Crear productos sin pasar por un anuncio queda para después (decisión del usuario, 2026-12-02).
-- **Pausas del usuario:** no tocar Supabase, Effi ni Contabo hasta que él lo retome (2026-11-29).
+- **Pausas del usuario:** no tocar Supabase, Effi ni Contabo hasta que él lo retome (2026-11-29). Desde el 2026-12-02, Kads se queda local en la Mac: nada de Vercel, Supabase ni Google, no crear cuentas ni gastar; no borrar `deploy/` ni `vercel.json`.
 - **Instrucción permanente (2026-11-11):** «Sube siempre el contexto para continuar en cualquier lado».
 
 ## Pendientes principales

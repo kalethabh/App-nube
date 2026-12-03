@@ -612,6 +612,7 @@ function especialista(texto) {
   const tarea = (String(texto).match(/^TAREA: ([^\n]+)/m) || [])[1] || '';
   if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
   if (/^imagen-ads-/.test(tarea)) return 'claude-falso-imagen-ads.js';
+  if (/^modo de investigaci[oó]n/.test(tarea)) return 'claude-falso-modos-investigacion.js';
   if (/^(guion|cambios)\b/.test(tarea)) return MODOS_DE_ESTILOS.has(modo(tarea.split(/\s/)[0])) ? 'claude-falso-estilos.js' : null;
   if (/^continuidad-/.test(tarea)) return 'claude-falso-continuidad.js';
   if (/^rehacer\b/.test(tarea)) return 'claude-falso-rehacer.js';

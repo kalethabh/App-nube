@@ -61,6 +61,10 @@ export const apiImagenes = {
   tamano: (lote, cuerpo) => pedirNuevo(`${BASE}/${enc(lote)}/tamano`, { metodo: 'POST', cuerpo }),
   /** (2026-11-26i) Más imágenes en el lote: { cantidad, modo: 'nuevos'|'variantes', base?, costoMaximoConfirmado }. */
   mas: (lote, cuerpo) => pedirNuevo(`${BASE}/${enc(lote)}/mas`, { metodo: 'POST', cuerpo }),
+  /** (2026-12-03) «Escalar este ganador»: lo que se va a hacer (sin gastar) -> { base, titular, angulo, bloque, sinOferta, imagenes, variaciones } */
+  planEscalar: (lote, v, cantidad) => pedirNuevo(`${BASE}/${enc(lote)}/escalar?v=${enc(v)}&cantidad=${enc(cantidad)}`),
+  /** (2026-12-03) { v, cantidad, costoMaximoConfirmado } -> 202 { base, ids, bloque } */
+  escalar: (lote, cuerpo) => pedirNuevo(`${BASE}/${enc(lote)}/escalar`, { metodo: 'POST', cuerpo }),
   continuar: (lote) => pedirNuevo(`${BASE}/${enc(lote)}/continuar`, { metodo: 'POST' }),
   detener: (lote) => pedirNuevo(`${BASE}/${enc(lote)}/detener`, { metodo: 'POST' }),
   /** Solo un borrador (nada pagado). */

@@ -57,7 +57,7 @@ jobs:
           git clone --quiet --filter=blob:none --no-checkout "$APP" "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
           # lo interno de desarrollo va igual en FUERA de app/herramientas/paquete-compartir.mjs
-          FUERA=(':!temp' ':!mis_archivos' ':!output' ':!respaldos' ':!.github' ':!instalar/.github' ':!CONTEXTO-PROYECTO.md' ':!VERSION' ':!CAMBIOS.md' ':!contexto' ':!.claude/agents/dev' ':!diseno')
+          FUERA=(':!temp' ':!mis_archivos' ':!output' ':!respaldos' ':!.github' ':!instalar/.github' ':!CONTEXTO-PROYECTO.md' ':!VERSION' ':!CAMBIOS.md' ':!contexto' ':!.claude/agents/dev' ':!diseno' ':!.claude/skills/_externo')
           if [ -n "$VIEJO" ] && git cat-file -e "$VIEJO^{commit}" 2>/dev/null; then
             CAMBIOS=$(git diff --name-only "$VIEJO" "$NUEVO" -- . "${FUERA[@]}" | head -200)
             git log --no-merges --format='%s' "$VIEJO..$NUEVO" -- . "${FUERA[@]}" | grep -v '^Guardado automático' | head -30 > "$RUNNER_TEMP/titulos.txt" || true

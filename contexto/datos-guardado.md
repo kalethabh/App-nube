@@ -5,6 +5,42 @@ Lo escribe solo el chat AG-datos-guardado. Cada entrada nueva va arriba, con fec
 límites (simulado o probado en la Mac), PR, pendientes reales y siguiente paso.
 Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una palabra, en su orden original (lo más nuevo arriba).
 
+## Logo de cada producto (2026-12-03)
+
+Rama `ag/datos-guardado/logo-producto` (sale de la de #312: comparten `pantallas/productos/index.jsx`). Pedido del usuario:
+un campo «Logo» en Productos para que salga junto al de Kads en los entregables de Investigación, que ya lo leían de
+`temp/_productos/<id>/logo.png` (`modos-investigacion/index.js` `rutaLogoProducto`, sin cambios).
+
+- `lib/productos.js`: `guardarLogo(id, bytes)` (PNG, JPG o WEBP; todo queda en PNG con su transparencia y de 800 px como
+  mucho; HEIC, AVIF o lo que no es imagen se rechaza con 400), `rutaLogo`, `urlLogo` (con `?v=` para no quedar en caché) y
+  `logo` en `listarProductos()`. El logo anterior no se pisa: va a la papelera como `logo-de-producto`.
+- Rutas: `PUT/GET/DELETE /api/productos/:id/logo`. Quitar lo manda a la papelera (Biblioteca → Papelera, con «Deshacer»).
+- Pantalla: al abrir un producto en `#/productos`, una franja «Logo» con la vista, «Subir logo»/«Cambiar logo» y quitar
+  (`pantallas/productos/LogoProducto.jsx`). La papelera muestra «Logo de un producto».
+- Datos existentes: un `logo.png` dejado a mano se ve y se puede cambiar; nada más cambia.
+- Pruebas (modo prueba): `node --test app/herramientas/probar-logo-producto.mjs` 4/4; `probar-logo-producto-ui.cjs`
+  (app real en 4471) 14/14 en oscuro y claro, con capturas; build de Vite correcto. Falta verlo en la Mac.
+
+## Renombrar carpetas y crear un producto sin anuncio (2026-12-03)
+
+Rama `ag/datos-guardado/carpetas-productos`. Pedido del usuario (cola del 2026-12-03): renombrar carpetas desde la pantalla y
+crear un producto sin pasar por un anuncio. Reemplaza la decisión del 2026-12-02 «productos solo desde Nuevo anuncio».
+
+- Carpetas: el título de `#/carpetas/<id>` lleva un lápiz «Renombrar la carpeta» que lo cambia por un campo con Guardar y
+  Cancelar (Escape también cancela). `lib/carpetas.js` `renombrar` ahora rechaza (409) el nombre de otra carpeta, sin
+  importar mayúsculas; la misma carpeta sí puede cambiar sus mayúsculas. Solo cambia `carpeta.json.nombre`: el id, la ruta en
+  `temp/_carpetas/<id>/`, el producto ligado y la copia en la nube (`carpetas/<id>/videos/`) siguen iguales.
+- Arreglo de paso: en el detalle de la carpeta, `useProductosDeCarpeta()` iba después del `return` de error (orden de hooks).
+- Productos: botón «Nuevo producto» en la cabecera de `#/productos` y en su estado vacío. Ventana
+  (`pantallas/productos/NuevoProducto.jsx`) con nombre (obligatorio), tipo, link y foto principal (opcionales). Usa lo que
+  ya había: `POST /api/productos` y `PUT /api/productos/:id/fotos/1`. No lanza la ficha de la IA: se arma, como siempre,
+  en el paso «Tu producto» al hacerle el primer anuncio (el aviso trae «Hacerle un anuncio» → `#/nuevo?producto=<id>`).
+  No se gasta nada.
+- Datos existentes: no cambian. No se revisa si ya hay un producto con el mismo nombre (lo resuelve «Unir productos»).
+- Pruebas (modo prueba): `node --test app/herramientas/probar-carpetas-producto.mjs` 5/5 (2 nuevas: renombrar y producto
+  suelto); `probar-carpetas-productos-ui.cjs` (nuevo, app real en 4471) 28/28 en oscuro y claro, con capturas; build de Vite
+  correcto. Falta verlo en la Mac.
+
 ## Carpetas como filtro en Mis anuncios y Biblioteca (2026-12-02)
 
 Rama `ag/datos-guardado/carpetas-filtro`. Pedido del usuario: un selector «Carpeta: todas / <nombre>» arriba de la lista en
@@ -20,7 +56,7 @@ usuario sobre el vínculo: **la carpeta se liga a un producto** (`carpeta.json.p
   app esté abierta (`sessionStorage`).
 - Datos existentes: las carpetas actuales quedan «sin producto» hasta que el usuario les elija uno.
 - Pruebas (modo prueba): `node --test app/herramientas/probar-carpetas-producto.mjs` 3/3, build de Vite correcto,
-  `probar-papelera-app.mjs` 21/21. Límites: no se renombra una carpeta desde la pantalla (solo existe en el servidor); clips e
+  `probar-papelera-app.mjs` 21/21. Límites: no se renombraba una carpeta desde la pantalla (resuelto el 2026-12-03); clips e
   imágenes antiguos sin producto escrito no salen al filtrar por una carpeta.
 
 ---

@@ -294,6 +294,39 @@ function PreciosOpcionales({ precios, setPrecios }) {
   );
 }
 
+// (2026-12-03, AG-ventas) MÉTODO DE COPY: cómo se arma la landing antes de crearla. Cada sección con su título
+// «beneficio principal + tiempo de transformación + deseo central» y la imagen que muestra ese título. Sale de la
+// investigación del producto; cuando el cerebro de copy (cuenta B) deje sus textos, aparecen aquí solos.
+const conNegrita = (t) => String(t || '').split(/(\*\*[^*]+\*\*)/g).map((p, i) => (/^\*\*[^*]+\*\*$/.test(p) ? <strong key={i}>{p.slice(2, -2)}</strong> : p.split(/(\[falta dato: [^\]]+\])/g).map((q, j) => (/^\[falta dato/.test(q) ? <mark key={`${i}-${j}`} className="ld-plan__falta">{q.slice(1, -1)}</mark> : q))));
+
+function PlanDeSecciones({ productoId, precio }) {
+  const { datos, cargando } = useDatos(productoId ? `landings:plantilla-copy:${productoId}:${precio || ''}` : null, () => pedirNuevo(`/api/landings/plantilla-copy?productoId=${encodeURIComponent(productoId)}&precio=${encodeURIComponent(precio || '')}`));
+  const pl = datos?.plantilla;
+  if (!productoId) return null;
+  if (cargando && !pl) return <p className="ld-ayuda"><LoaderCircle size={13} className="girando" aria-hidden="true" /> Armando las secciones…</p>;
+  if (!pl) return null;
+  return (
+    <details className="ld-plan">
+      <summary>
+        <span className="ld-plan__titulo">Cómo se arma tu landing · {pl.secciones.length} secciones</span>
+        <span className="ld-plan__origen">{pl.origen === 'cerebro' ? 'Textos del cerebro de copy' : 'Títulos: beneficio + tiempo + deseo'}</span>
+      </summary>
+      <ol className="ld-plan__lista">
+        {pl.secciones.map((s) => (
+          <li key={s.id} className="ld-plan__seccion">
+            <span className="ld-plan__nombre">{s.nombre}</span>
+            <p className="ld-plan__frase">{conNegrita(s.titulo)}</p>
+            {s.subtitulo ? <p className="ld-plan__sub">{conNegrita(s.subtitulo)}</p> : null}
+            {s.bloque_oferta ? <p className="ld-plan__oferta">{conNegrita(s.bloque_oferta)}</p> : null}
+            <p className="ld-plan__imagen"><span>Imagen</span>{conNegrita(`${s.imagen.quien}: ${s.imagen.que_se_ve} · ${s.imagen.donde} · ${s.imagen.emocion}`)}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="ld-ayuda">{pl.faltan_datos?.length ? `Le falta a tu investigación: ${pl.faltan_datos.join(', ')}. Tu IA no lo inventa: escribe ese título sin esa parte.` : 'Tu IA escribe cada título con esta fórmula y cada imagen muestra lo que dice su título.'}</p>
+    </details>
+  );
+}
+
 export default function Landings({ consulta }) {
   const proyecto=consulta?.get('proyecto');
   const { aviso } = useAvisos();
@@ -432,6 +465,7 @@ export default function Landings({ consulta }) {
                     {investigaciones.filter((p) => p.estado !== 'lista').map((p) => <option key={p.id} value={p.id} disabled>{`${p.nombre} (${p.estado === 'investigando' ? 'investigando…' : 'sin investigación'})`}</option>)}
                   </select>
                 </label>
+                <PlanDeSecciones productoId={investigaciones.some((p) => p.id === productoId && p.estado === 'lista') ? productoId : ''} precio={precios.tres} />
                 <PreciosOpcionales precios={precios} setPrecios={setPrecios} />
                 <AreaTexto etiqueta="Qué quieres (opcional)" placeholder={'Por ejemplo: «enfócala en mujeres de 45 a 60», «tono cercano», «combo 2x1».'} value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={4000} />
                 <div className="ld-opciones">
