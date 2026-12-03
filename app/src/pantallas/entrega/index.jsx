@@ -34,6 +34,7 @@ import { Reproductor } from './Reproductor.jsx';
 import { Versiones } from './Versiones.jsx';
 import { MasGanchos } from './MasGanchos.jsx';
 import { Recrear } from './Recrear.jsx';
+import { Escalar } from './Escalar.jsx';
 import { EditarAnuncio } from './EditarAnuncio.jsx';
 import { Opinion } from './Opinion.jsx';
 import { EnLaNube } from './EnLaNube.jsx';
@@ -246,6 +247,8 @@ export default function Entrega({ params }) {
           {/* (2026-11-21h) una versión nueva con el cambio que pidas (de cantado a narrado, otro gancho…) */}
           {a.estado !== 'guion' && a.nuevo && (a.estiloApp || a.estilo) ? <EditarAnuncio slug={a.slug} productoId={a.productoId} estilo={a.estiloApp || a.estilo} enMarcha={a.estado === 'produciendo'} bloque /> : null}
           {a.estado !== 'guion' ? <Recrear slug={a.slug} productoId={a.productoId} estilo={a.estilo} /> : null}
+          {/* (2026-12-03) más anuncios como este: misma estructura y ángulo, otra persona, lugar y gancho */}
+          {a.estado !== 'guion' && a.nuevo ? <Escalar slug={a.slug} /> : null}
 
         </div>
 
