@@ -673,6 +673,35 @@ export default function rutasImagenAds(app) {
     res.status(202).json({ desde: r.desde, hasta: r.hasta, ids: r.ids, estado: 'pendiente' });
   }));
 
+  // (2026-12-03) ESCALAR ESTE GANADOR (lib/imagen-ads/escalar.js): N variaciones de una imagen ganadora con el mismo
+  // ángulo de venta; cambian la modelo, el escenario, la pose y la composición, y va el bloque de oferta con su precio.
+  //   GET  /api/imagen-ads/:lote/escalar?v=V03&cantidad=3 -> { base, titular, angulo, bloque, sinOferta, imagenes, variaciones }
+  //   POST /api/imagen-ads/:lote/escalar { v, cantidad 1-10, costoMaximoConfirmado } -> 202 { base, ids, bloque, estado }
+  app.get('/api/imagen-ads/:lote/escalar', conErrores(async (req, res) => {
+    const { carpeta, brief } = elLote(req);
+    const { planEscalar } = await import('../lib/imagen-ads/escalar.js');
+    res.set('Cache-Control', 'no-store').json(planEscalar(carpeta, brief, { v: String(req.query.v || ''), cantidad: Number(req.query.cantidad || 3) }));
+  }));
+  app.post('/api/imagen-ads/:lote/escalar', soloDesdeLaApp, conErrores(async (req, res) => {
+    const { lote, carpeta, brief } = elLote(req);
+    const c = leerConductor(lote);
+    if (!c) throw new ErrorApp(409, 'Este lote todavía no empezó.');
+    if (Boolean(c.modoPrueba) !== modoPrueba()) throw new ErrorApp(409, c.modoPrueba ? 'Este lote se empezó en modo prueba. Abre la app en modo prueba para cambiarlo.' : 'Este lote se empezó de verdad. Abre la app sin el modo prueba para cambiarlo.');
+    if (enMarcha(lote)) throw new ErrorApp(409, 'Este lote se está creando: espera a que termine (o tócale «Detener») para escalar una imagen.');
+    if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
+    const { planEscalar, escalarGanador } = await import('../lib/imagen-ads/escalar.js');
+    const pedido = { v: String(req.body?.v || ''), cantidad: Number(req.body?.cantidad) };
+    planEscalar(carpeta, brief, pedido); // valida antes de mirar el costo (plantillas, cantidad, imagen lista)
+    await comprobarCostoConfirmado(brief, { ...req.body, accion: 'escalar' });
+    const r = escalarGanador(carpeta, brief, pedido);
+    try {
+      reabrir(lote, 'anuncios', { tambienPausado: true });
+    } catch (e) {
+      console.error(`[imagen-ads] ${lote}: no pude reabrir el lote para escalar ${r.base}: ${e?.message || e}`);
+    }
+    res.status(202).json({ base: r.base, ids: r.ids, bloque: r.bloque, sinOferta: r.sinOferta, estado: 'pendiente' });
+  }));
+
   // (2026-11-26c) EL EDITOR: guardar lo que armaste (PNG del navegador) o un cambio con IA (zona / integrar una pieza)
   app.put('/api/imagen-ads/:lote/editor/:pieza', soloDesdeLaApp, leerBinario, conErrores(async (req, res) => {
     const { lote } = elLote(req);

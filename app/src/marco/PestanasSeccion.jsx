@@ -1,6 +1,6 @@
 // LAS PESTAÑAS DE CADA SECCIÓN (2026-12-02, fase 3 del rediseño). El menú quedó en 11 entradas; lo que salió de él
 // sigue a un toque, como pestaña de la sección a la que pertenece:
-//   Anuncio de video   -> Nuevo anuncio · Estilos · Sketch de comedia
+//   Anuncio de video   -> Nuevo anuncio · Sketch de comedia (2026-12-02: Estilos es el paso 2 de Nuevo anuncio)
 //   Anuncios de imagen -> Tus lotes · Chat de imágenes
 //   Mis anuncios       -> Todos · En marcha (el antiguo «Progreso») · Editor · Carpetas
 //   Ajustes            -> Ajustes · Saldo y costos · Shopify · Aprendizajes
@@ -15,8 +15,7 @@ export const SECCIONES_CON_PESTANAS = [
     id: 'video',
     etiqueta: 'Anuncio de video',
     pestanas: [
-      { id: 'nuevo', etiqueta: 'Nuevo anuncio', ruta: '/nuevo' },
-      { id: 'estilos', etiqueta: 'Estilos', ruta: '/estilos' },
+      { id: 'nuevo', etiqueta: 'Nuevo anuncio', ruta: '/nuevo', tambien: ['/estilos'] },
       { id: 'sketch', etiqueta: 'Sketch de comedia', ruta: '/sketch' },
     ],
   },

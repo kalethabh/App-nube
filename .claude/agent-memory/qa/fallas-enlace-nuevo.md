@@ -9,4 +9,8 @@ metadata:
 
 **Why:** 2026-12-02, rama ag/imagenes/sin-producto-nuevo: el botón «Crear mi producto» iba a #/nuevo. El agente lo dio por probado porque «el clic lleva a #/nuevo», pero nunca miró qué se veía al llegar.
 
+Se repitió el 2026-12-03 (rama ag/video-creativo/estilo-como-paso): `actualizarUrl` de nuevo/index.jsx solo conserva producto/paso/anuncios/estilo, así que volver al paso 1 sin producto deja `#/nuevo` (o `?estilo=X`, que tampoco es «directo») y cae en las carpetas, perdiendo lo elegido. La prueba del agente solo usaba un producto ya creado.
+
+Arreglado en 19b6412b: `actualizarUrl` pone `crear=1` cuando no hay producto ni anuncios. En el entorno de prueba de la nube «Tu IA» está sin conectar, así que «Continuar» del paso 1 no crea producto: lo que pasa tras `alCrear` solo se revisa leyendo el código.
+
 **How to apply:** cuando un botón prometa llevar a un paso, comprueba en Playwright qué hay en pantalla al llegar (el h1, el formulario), no solo el hash. Vale para cualquier ruta que pase por EntradaGeneracion (imagenes, embudo, landings, sketch, cambiar).
