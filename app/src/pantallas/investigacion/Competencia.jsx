@@ -7,7 +7,7 @@
 //
 //   <Competencia id={productoId} pais={paisDeLaInvestigacion} T={ComponenteDeTexto} />
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { CircleAlert, ExternalLink, LoaderCircle, Radar, RotateCcw } from 'lucide-react';
+import { CircleAlert, Copy, Download, ExternalLink, LoaderCircle, Radar, RotateCcw } from 'lucide-react';
 import { Boton, CampoTexto, Interruptor, Modal, useAvisos } from '../../componentes/index.js';
 import { apiInvestigacion, useCompetencia } from '../../datos/investigacion.js';
 import { Indice } from './Indice.jsx';
@@ -15,6 +15,7 @@ import { fechaRelativa } from '../../datos/formato.js';
 import './documento.css';
 import './competencia.css';
 
+const SinResaltar = ({ children }) => children;
 const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
 const lista = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && v.trim()) : []);
 const hay = (x) => (typeof x === 'string' ? x.trim().length > 0 : x !== null && x !== undefined && x !== 0);
@@ -30,12 +31,12 @@ const PINTADAS = [
 ];
 const tonoDePalabra = (t) => (PINTADAS.find(([re]) => re.test(String(t || '').trim())) || [])[1] || null;
 
-function Chip({ children, tono = 'neutro' }) {
+export function Chip({ children, tono = 'neutro' }) {
   return <span className={`tt-chip tt-chip--${tono}`}>{children}</span>;
 }
 
 /** Texto con **negrita** y con «Dato:» / «Inferencia:» al comienzo como etiqueta de color. */
-function Rico({ children, T }) {
+export function Rico({ children, T }) {
   let texto = typeof children === 'string' ? children : children === null || children === undefined ? '' : String(children);
   let etiqueta = null;
   const m = /^\s*(Dato|Inferencia)\s*[:.]\s*/i.exec(texto);
@@ -171,13 +172,28 @@ function Anuncios({ b, T }) {
 }
 
 const SATURACION = { alta: ['Saturación alta', 'rojo'], media: ['Saturación media', 'ambar'], baja: ['Saturación baja', 'verde'] };
+const TONO_SAT = { alta: 'rojo', media: 'ambar', baja: 'verde' };
+/** (2026-12-03) la saturación medida en cada país por separado: { US: 'alta', CO: 'baja' } */
+const paisesDe = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).filter(([k, v]) => /^[A-Za-z]{2,12}$/.test(k) && TONO_SAT[String(v).toLowerCase()]) : []);
+export function SaturacionPaises({ valor }) {
+  const l = paisesDe(valor);
+  if (!l.length) return null;
+  return (
+    <span className="tt-paises" aria-label="Saturación por país">
+      {l.map(([p, v]) => <Chip key={p} tono={TONO_SAT[String(v).toLowerCase()]}>{p.toUpperCase()} · {String(v).toLowerCase()}</Chip>)}
+    </span>
+  );
+}
 function Hooks({ b, T }) {
   const items = (b.items || []).filter((h) => hay(h?.texto));
   const [fuente, setFuente] = useState('todas');
   const [categoria, setCategoria] = useState('todas');
   const [sat, setSat] = useState('todas');
+  const [pais, setPais] = useState('todos');
+  const paises = useMemo(() => [...new Set(items.flatMap((h) => paisesDe(h.saturacion_paises).map(([p]) => p.toUpperCase())))], [items]);
+  const satDe = (h) => (pais === 'todos' ? h.saturacion : String(Object.entries(h.saturacion_paises || {}).find(([p]) => p.toUpperCase() === pais)?.[1] || '').toLowerCase());
   const categorias = useMemo(() => [...new Set(items.map((h) => String(h.categoria || '').trim().toLowerCase()).filter(Boolean))], [items]);
-  const visibles = items.filter((h) => (fuente === 'todas' || (h.fuente || 'marca') === fuente) && (categoria === 'todas' || String(h.categoria || '').trim().toLowerCase() === categoria) && (sat === 'todas' || h.saturacion === sat));
+  const visibles = items.filter((h) => (fuente === 'todas' || (h.fuente || 'marca') === fuente) && (categoria === 'todas' || String(h.categoria || '').trim().toLowerCase() === categoria) && (sat === 'todas' || satDe(h) === sat));
   const Filtro = ({ valor, actual, poner, children, tono }) => (
     <button type="button" className={`tt-filtro${actual === valor ? ' tt-filtro--activo' : ''}${tono ? ` tt-filtro--${tono}` : ''}`} onClick={() => poner(valor)} aria-pressed={actual === valor}>
       {children}
@@ -197,6 +213,12 @@ function Hooks({ b, T }) {
           <Filtro valor="media" actual={sat} poner={setSat} tono="ambar">Media</Filtro>
           <Filtro valor="alta" actual={sat} poner={setSat} tono="rojo">Alta</Filtro>
         </span>
+        {paises.length ? (
+          <span className="tt-filtros__grupo">
+            <Filtro valor="todos" actual={pais} poner={setPais}>País de la etapa 6</Filtro>
+            {paises.map((p) => <Filtro key={p} valor={p} actual={pais} poner={setPais}>{p}</Filtro>)}
+          </span>
+        ) : null}
         <span className="tt-filtros__grupo">
           <Filtro valor="todas" actual={categoria} poner={setCategoria}>Todas las categorías</Filtro>
           {categorias.map((c) => <Filtro key={c} valor={c} actual={categoria} poner={setCategoria}>{c}</Filtro>)}
@@ -212,6 +234,7 @@ function Hooks({ b, T }) {
                 {h.categoria ? <Chip tono="azul">{h.categoria}</Chip> : null}
                 {s ? <Chip tono={s[1]}>{s[0]}</Chip> : null}
                 <Chip>{h.fuente === 'competidor' ? h.marca || 'Competidor' : h.marca || 'La marca'}</Chip>
+                <SaturacionPaises valor={h.saturacion_paises} />
               </div>
               <blockquote className="tt-gancho">
                 <span className="tt-gancho__original"><T>{h.texto}</T></span>
@@ -253,6 +276,7 @@ function Avatares({ b, T }) {
                 {SATURACION[a?.saturacion] ? <Chip tono={SATURACION[a.saturacion][1]}>{SATURACION[a.saturacion][0]}</Chip> : null}
               </span>
             </header>
+            <SaturacionPaises valor={a?.saturacion_paises} />
             {hay(a?.frase) ? <p className="tt-avatar__frase">«<T>{a.frase}</T>»</p> : null}
             <dl className="tt-hook__datos">
               {[['Perfil', a?.perfil], ['Le habla', a?.angulo], ['Volumen', a?.volumen], ['Evidencia', a?.evidencia]].filter(([, v]) => hay(v)).map(([k, v]) => (
@@ -267,7 +291,138 @@ function Avatares({ b, T }) {
   );
 }
 
-function Bloque({ b, T }) {
+export const ESTADO_CAND = { azul: ['Océano azul', 'verde'], meca: ['Mecanismo nuevo', 'azul'], comp: ['Competido', 'rojo'], sin: ['Sin contraste', 'neutro'] };
+const CATALOGO = { igual: ['Está igual en el catálogo', 'verde'], parecido: ['Hay uno parecido', 'ambar'], no: ['No está en el catálogo', 'rojo'], sinid: ['Sin identificar', 'neutro'] };
+const enlaceOk = (u) => /^https?:\/\//.test(String(u || ''));
+/** (2026-12-03) Una tarjeta por candidato (radar de laboratorio) o por producto (Radar Temu), con su puntaje y su evidencia. */
+function Candidatos({ b, T }) {
+  const [filtro, setFiltro] = useState('todos');
+  const items = (b.items || []).filter((x) => hay(x?.nombre) || hay(x?.id));
+  const estados = [...new Set(items.map((x) => x.estado).filter((e) => ESTADO_CAND[e]))];
+  const visibles = items.filter((x) => filtro === 'todos' || x.estado === filtro);
+  return (
+    <div className="tt-candidatos">
+      {estados.length > 1 ? (
+        <div className="tt-filtros" role="group" aria-label="Filtrar por estado">
+          <span className="tt-filtros__grupo">
+            <button type="button" className={`tt-filtro${filtro === 'todos' ? ' tt-filtro--activo' : ''}`} aria-pressed={filtro === 'todos'} onClick={() => setFiltro('todos')}>Todos ({items.length})</button>
+            {estados.map((e) => (
+              <button key={e} type="button" className={`tt-filtro tt-filtro--${ESTADO_CAND[e][1]}${filtro === e ? ' tt-filtro--activo' : ''}`} aria-pressed={filtro === e} onClick={() => setFiltro(e)}>{ESTADO_CAND[e][0]}</button>
+            ))}
+          </span>
+        </div>
+      ) : null}
+      <div className="tt-candidatos__lista">
+        {visibles.map((x, i) => {
+          const est = ESTADO_CAND[x.estado];
+          const cat = x.catalogo && CATALOGO[x.catalogo.estado];
+          const tope = Number(x.maximo) > 0 ? Number(x.maximo) : null;
+          return (
+            <article key={x.id || i} className={`tt-candidato${x.top ? ' tt-candidato--top' : ''}`}>
+              <header className="tt-candidato__cabeza">
+                {Number.isFinite(Number(x.puntaje)) ? (
+                  <span className="tt-candidato__puntaje" aria-label={`Puntaje ${x.puntaje}${tope ? ` de ${tope}` : ''}`}>
+                    <b>{Number(x.puntaje)}</b>{tope ? <small>/{tope}</small> : null}
+                  </span>
+                ) : null}
+                <div>
+                  <strong><T>{x.nombre || x.id}</T></strong>
+                  <span className="tt-anuncio__chips">
+                    {x.top ? <Chip tono="verde">Apuesta principal</Chip> : null}
+                    {est ? <Chip tono={est[1]}>{est[0]}</Chip> : null}
+                    {x.formato ? <Chip tono="azul">{x.formato}</Chip> : null}
+                    {x.ropa_probable ? <Chip tono="ambar">¿Ropa?</Chip> : null}
+                    <SaturacionPaises valor={x.saturacion_paises} />
+                  </span>
+                </div>
+              </header>
+              {Array.isArray(x.desglose) && x.desglose.length ? (
+                <div className="tt-anuncio__cifras">
+                  {x.desglose.filter((d) => Array.isArray(d) && d.length >= 2).map(([k, v], k2) => <span key={k2}><b>{String(v)}</b>{String(k)}</span>)}
+                </div>
+              ) : null}
+              <dl className="tt-hook__datos">
+                {[['Precio', x.precio], ['Líder', x.lider], ['Sofisticación', x.sofisticacion]].filter(([, v]) => hay(v)).map(([k, v]) => <div key={k}><dt>{k}</dt><dd><T>{v}</T></dd></div>)}
+              </dl>
+              {hay(x.dato) ? <p className="tt-p"><Chip tono="azul">Dato</Chip> <Rico T={T}>{x.dato}</Rico></p> : null}
+              {hay(x.inferencia) ? <p className="tt-p"><Chip tono="ambar">Inferencia</Chip> <Rico T={T}>{x.inferencia}</Rico></p> : null}
+              {hay(x.por_que) ? <p className="tt-anuncio__porque"><b>Por qué:</b> <Rico T={T}>{x.por_que}</Rico></p> : null}
+              {Array.isArray(x.competencia) && x.competencia.length ? (
+                <div className="tt-anuncio__ganchos">
+                  <b>Competencia</b>
+                  <ul>
+                    {x.competencia.slice(0, 5).map((c, k) => (
+                      <li key={k}>
+                        <T>{c?.quien || ''}</T>{c?.meta ? <span className="tt-nota"> · {c.meta}</span> : null}
+                        {enlaceOk(c?.url) ? <> · <a href={c.url} target="_blank" rel="noreferrer noopener">anuncio</a></> : null}
+                        {enlaceOk(c?.landing) ? <> · <a href={c.landing} target="_blank" rel="noreferrer noopener">landing</a></> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {x.alibaba && (hay(x.alibaba.texto) || enlaceOk(x.alibaba.url)) ? (
+                <p className="tt-anuncio__linea"><b>Alibaba:</b> <T>{x.alibaba.texto || 'ver la búsqueda'}</T>{enlaceOk(x.alibaba.url) ? <> · <a href={x.alibaba.url} target="_blank" rel="noreferrer noopener">buscar</a></> : null}</p>
+              ) : null}
+              {x.catalogo && (cat || enlaceOk(x.catalogo.url)) ? (
+                <div className="tt-anuncio__linea">
+                  <b>Tu proveedor:</b> {cat ? <Chip tono={cat[1]}>{cat[0]}</Chip> : null} {hay(x.catalogo.nota) ? <T>{x.catalogo.nota}</T> : null}
+                  {enlaceOk(x.catalogo.url) ? <> · <a href={x.catalogo.url} target="_blank" rel="noreferrer noopener">abrir la búsqueda en el catálogo</a></> : null}
+                  {Array.isArray(x.catalogo.items) && x.catalogo.items.length ? (
+                    <ul className="tt-lista">{x.catalogo.items.slice(0, 3).map((it, k) => <li key={k}>{[it?.nombre, it?.proveedor, it?.costo && `costo ${it.costo}`, it?.sugerido && `sugerido ${it.sugerido}`].filter(Boolean).join(' · ')}</li>)}</ul>
+                  ) : null}
+                </div>
+              ) : null}
+              {Array.isArray(x.enlaces) && x.enlaces.some((e) => enlaceOk(e?.url)) ? (
+                <footer className="tt-anuncio__pie">
+                  {x.enlaces.filter((e) => enlaceOk(e?.url)).slice(0, 6).map((e, k) => <a key={k} href={e.url} target="_blank" rel="noreferrer noopener"><ExternalLink size={12} strokeWidth={2} aria-hidden="true" /> {e.texto || 'Abrir'}</a>)}
+                </footer>
+              ) : null}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** (2026-12-03) El resumen de traspaso: lo que el siguiente paso necesita, para copiarlo o bajarlo como .md */
+export function Traspaso({ texto, nombre = 'resumen-de-traspaso' }) {
+  const { aviso } = useAvisos();
+  if (!hay(texto)) return null;
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      aviso({ tipo: 'exito', titulo: 'Copiado' });
+    } catch {
+      aviso({ tipo: 'error', titulo: 'No pude copiarlo' });
+    }
+  };
+  const bajar = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'text/markdown;charset=utf-8' }));
+    a.download = `${nombre}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  return (
+    <details className="tt-traspaso">
+      <summary>Resumen de traspaso <span className="tt-nota">lo que el siguiente paso usa</span></summary>
+      <pre className="tt-traspaso__texto">{texto}</pre>
+      <div className="tt-pasar">
+        <Boton variante="fantasma" tamano="chico" icono={Copy} onClick={copiar}>Copiar</Boton>
+        <Boton variante="secundario" tamano="chico" icono={Download} onClick={bajar}>Bajar .md</Boton>
+      </div>
+    </details>
+  );
+}
+
+export function Cobertura({ texto, T = SinResaltar }) {
+  if (!hay(texto)) return null;
+  return <p className="tt-cobertura"><b>Cobertura</b> <Rico T={T}>{texto}</Rico></p>;
+}
+
+export function Bloque({ b, T = SinResaltar }) {
   const R = ({ children }) => <Rico T={T}>{children}</Rico>;
   switch (b?.tipo) {
     case 'subtitulo':
@@ -320,6 +475,8 @@ function Bloque({ b, T }) {
       return <Hooks b={b} T={T} />;
     case 'avatares':
       return <Avatares b={b} T={T} />;
+    case 'candidatos':
+      return <Candidatos b={b} T={T} />;
     case 'caja': {
       const estilo = ['oportunidad', 'riesgo', 'limite', 'clave', 'veredicto', 'hipotesis'].includes(b.estilo) ? b.estilo : 'limite';
       const veredicto = estilo === 'veredicto' ? (/^no viable/i.test(b.titulo || '') ? 'rojo' : /condiciones/i.test(b.titulo || '') ? 'ambar' : 'verde') : null;
@@ -350,7 +507,6 @@ function Bloque({ b, T }) {
   }
 }
 
-const SinResaltar = ({ children }) => children;
 
 /** El formulario para lanzar (o repetir) la investigación. */
 function Lanzar({ id, pais, previa, alLanzar, hay: yaHay }) {
@@ -497,12 +653,14 @@ export function Competencia({ id, pais = 'Colombia', T = SinResaltar }) {
                   <ul className="tt-lista">{lista(e.limitaciones).map((x, i) => <li key={i}><Rico T={T}>{x}</Rico></li>)}</ul>
                 </div>
               ) : null}
+              <Cobertura texto={e.cobertura} T={T} />
               <div className="tt-pasar">
                 {etapa > 0 ? <Boton variante="fantasma" tamano="chico" onClick={() => setEtapa(etapa - 1)}>← {etapas[etapa - 1].titulo}</Boton> : <span />}
                 {etapa < etapas.length - 1 ? <Boton variante="secundario" tamano="chico" onClick={() => setEtapa(etapa + 1)}>{etapas[etapa + 1].titulo} →</Boton> : null}
               </div>
             </div>
           ) : null}
+          <Traspaso texto={c.traspaso} nombre={`traspaso-${String(c.marca || 'competencia').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} />
         </>
       ) : null}
     </section>

@@ -22,6 +22,8 @@ export const SKILL = 'investigacion-trendtrack';
 import { TT, ttTodas } from './trendtrack-conector.js'; // (el nombre del conector, en todas sus formas)
 // solo lectura; agregar al brandtracker (gasta créditos) va aparte, si el usuario lo permitió
 const HERRAMIENTAS_TT = ['check_credits', 'brief_competitor', 'list_tracked_brands', 'get_brandtracker_transcripts', 'search_ads', 'scan_ad', 'find_similar_shops', 'search_shops', 'lookup', 'lookup_filter_ids', 'get_landing_page', 'search_landing_pages', 'get_product', 'get_product_ads', 'search_products', 'search_advertisers'].flatMap(ttTodas);
+// (2026-12-03) Kalodata (ventas de TikTok Shop) es opcional: si el usuario lo tiene conectado, la IA lo usa; si no, sigue con TrendTrack
+const KALODATA = ['mcp__claude_ai_Kalodata', 'mcp__claude_ai_kalodata', 'mcp__Kalodata', 'mcp__kalodata'];
 const TIPOS = ['subtitulo', 'parrafo', 'vinetas', 'metricas', 'barras', 'escala', 'tabla', 'anuncios', 'hooks', 'avatares', 'caja', 'plan'];
 
 const dir = (id) => path.join(PRODUCTOS, id, 'competencia');
@@ -46,6 +48,19 @@ function validar(id) {
     })
   );
   return errores.length ? { ok: false, errores: errores.slice(0, 15) } : v;
+}
+
+/**
+ * (2026-12-03, lo bueno del método Ecomm X) Lo que se exige a una investigación NUEVA, no al leer (las viejas se siguen
+ * viendo): la línea de cobertura de cada etapa y el resumen de traspaso para el siguiente paso.
+ */
+export function erroresNuevos(d) {
+  const e = [];
+  (d?.etapas || []).forEach((et, i) => {
+    if (typeof et?.cobertura !== 'string' || et.cobertura.trim().length < 10) e.push(`etapas[${i}].cobertura: falta la línea de cobertura (canales, países y búsquedas revisadas, y las que no).`);
+  });
+  if (typeof d?.traspaso !== 'string' || d.traspaso.trim().length < 200) e.push('Falta "traspaso": el resumen de traspaso en markdown para el siguiente paso (Datos e Inferencias separados).');
+  return e.slice(0, 10);
 }
 
 function leer(id) {
@@ -106,7 +121,7 @@ function armarSesion(id, t, { retomar }) {
     resume: retomar,
     prompt: retomar ? `${prompt}\n\n(La app se cerró o el intento anterior no terminó: lee lo que ya escribiste en el archivo y sigue desde la etapa que falta, sin repetir búsquedas ya hechas.)` : prompt,
     conectores: true,
-    permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'Glob', 'Grep', 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
+    permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), ...KALODATA, `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'Glob', 'Grep', 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
     entorno: { MAX_MCP_OUTPUT_TOKENS: '80000' },
     fraseInicio: `${nombreIA()} está investigando a tu competencia en TrendTrack`,
@@ -116,7 +131,9 @@ function armarSesion(id, t, { retomar }) {
     correcciones: 3,
     verificar: async () => {
       const v = validar(id);
-      return v.ok ? { ok: true } : { ok: false, errores: v.errores.slice(0, 15) };
+      if (!v.ok) return { ok: false, errores: v.errores.slice(0, 15) };
+      const e = erroresNuevos(v.datos);
+      return e.length ? { ok: false, errores: e } : { ok: true };
     },
   };
 }

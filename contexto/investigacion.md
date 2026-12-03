@@ -7,6 +7,25 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 · Paquetes de skills de un curso de marcas propias sumados a la Investigación (AG-investigacion, cuenta A, rama `ag/investigacion/ecomm-x`)
+
+**Qué quedó**
+- **Material original, privado:** `.claude/skills/_externo/ecomm-x/` (los 4 zips sin tocar, el plugin «marcas de laboratorio» con los pasos 0 a 5 y el «radar temu»), con `README.md` (autor, origen, SHA-256). Está en la lista FUERA de `app/herramientas/paquete-compartir.mjs` y de `instalar/.github/workflows/publicar-solo.yml`: nunca sale en el paquete público. Si falta, los modos salen «no disponibles en esta copia».
+- **Modos nuevos** (`app/server/lib/modos-investigacion/`: `modos.js` con cada modo, su costo y su adaptación; `index.js` con las corridas, la validación, el mockup y la vigilancia; `temu.js` con el puntaje de `score.py` pasado a JS; `promesas.js` con las palabras prohibidas). Rutas en `app/server/rutas/investigacion-modos.js` (carga antes que `investigacion.js`). Tarea `claude/tarea-modo-investigacion.md`: lee el método del material privado en cada corrida y sigue `REGLAS_KADS` (nunca nombra el curso, proveedores de la app, créditos anunciados, Kalodata opcional, saturación por país, Dato e Inferencia, promesas defendibles, brandtracker solo con permiso).
+  - Portada de Investigación → «Radares»: **Radar de marcas de laboratorio** (150 a 450 créditos) y **Radar Temu** (presupuesto 50 a 400; el puntaje lo calcula la app; Alibaba y Effi solo como enlaces de búsqueda).
+  - Informe de un producto → «Pasos de tu marca propia»: **Mecanismo y oferta** (paso 3, 20 a 40 créditos, pide la competencia hecha), **Nombre y empaque** (paso 4, sin TrendTrack; mockup en kie.ai gpt-image-2 2K 1:1 = 10 créditos ≈ US$0,05 con su sí; en modo prueba es un cuadro de color) y **Vigilancia de competidores** (paso 5, montaje 5 a 20 créditos; revisión diaria a la hora elegida, 1 a 15 créditos por día, se activa solo con su sí y se pausa; corre dentro de la app cada 5 min si toca, `ANUNCIOS_SIN_VIGILANCIA=1` la apaga).
+  - Datos en `temp/_investigacion/modos/<cid>/` (corrida.json, resultado.json, mockups/, vigilancia.json, alertas.json).
+- **Entregable con la marca Kads Corte** (`app/src/pantallas/investigacion/Entregable.jsx`, `#/investigacion/corrida/:cid`): logo de Kads arriba y, si existe `temp/_productos/<id>/logo.png`, el del producto al lado; oscuro en pantalla y claro al imprimir («Imprimir o guardar en PDF»). Formularios y tarjetas en `Modos.jsx` (`#/investigacion/modo/:modo`); estilos en `modos.css`.
+- **Paso 2 mejorado (la investigación con TrendTrack de siempre):** saturación por cada país sin promediar (`saturacion_paises` en hooks y avatares, filtro por país), criterio de ganador 3 de 5 señales con `scan_ad`, `keyword_mode=all`, trampas nuevas, competidores por la palabra del problema, mapa de formatos por canal, línea de cobertura por etapa, Dato/Inferencia separados y resumen de traspaso (`traspaso`, con copiar y descargar .md). `competencia.js` exige cobertura y traspaso solo a las corridas nuevas (`erroresNuevos`); las viejas siguen abriendo. Kalodata se permite si está conectado.
+
+**Cómo se probó (modo prueba, sin gasto):** `node app/herramientas/probar-modos-investigacion.mjs` (puntaje igual a `score.py`, promesas, validación, 428 antes de gastar, cada modo con el Claude falso `claude-falso-modos-investigacion.js`, corrección de un JSON roto, mockup, vigilancia con su alerta, permisos y origen), más las pruebas de investigación de siempre y `vite build`.
+
+**Límites y pendientes**
+- Nada se probó contra TrendTrack ni kie.ai reales. Los nombres del conector de Kalodata son una suposición (`KALODATA` en `competencia.js`).
+- El logo del producto no tiene campo en Productos: hoy se lee de `temp/_productos/<id>/logo.png` (pendiente para AG-datos-guardado).
+- Effi solo lleva enlace de búsqueda (sin iniciar sesión ni leer su catálogo).
+- La vigilancia diaria necesita la app abierta a la hora elegida.
+
 ## 2026-12-02 · Investigación como la hace el usuario + bloque «para el copy» (AG-investigacion, cuenta B, rama `ag/investigacion/metodo-usuario`)
 
 **Qué quedó**
