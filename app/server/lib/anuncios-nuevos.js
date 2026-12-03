@@ -668,6 +668,123 @@ export function recrearAnuncio(origen, { productoId } = {}) {
   return { slug, productoId, hojas };
 }
 
+// «ESCALAR ESTE VIDEO GANADOR» (2026-12-03). Pedido: «desde un video terminado o subido, crea variaciones con la misma
+// estructura y ángulo, cambiando persona, lugar y gancho. Reutiliza Clonar y Más ganchos; muestra el costo antes de
+// gastar». Cada variación es un anuncio nuevo del MISMO producto y estilo que parte del guion del original: las mismas
+// tomas, duraciones, ángulo y orden; otra persona, otro lugar y otro gancho (de las fórmulas de Más ganchos). Si el
+// original salió de un video subido (Clonar o Agregar), la variación lleva su análisis (referencia/) sin volver a
+// analizarlo. Crearlas no cobra: cada una escribe su guion y espera tu aprobación con su costo, como siempre.
+
+/** Ejes para que las variaciones no se parezcan entre sí (la i-ésima toma el i-ésimo de cada lista). */
+const ESCALAR_LUGARES = [
+  'otro cuarto de la casa (si el original es en la cocina, la sala o el baño; si es en la sala, la cocina)',
+  'exterior: la calle, un parque, un patio o un balcón',
+  'el trabajo: una oficina, un local o un taller',
+  'dentro de un carro o en el transporte',
+  'un lugar público: el gimnasio, una tienda o un consultorio',
+];
+const ESCALAR_PERSONAS = [
+  'otra persona del mismo público, del otro género si el producto es para ambos (si no, otra edad dentro del rango)',
+  'otra persona del mismo público, unos 10 a 15 años mayor que la del original (sin salirte del público del producto)',
+  'otra persona del mismo público, unos 10 años menor que la del original (sin salirte del público del producto)',
+  'otra persona del mismo público con otro tono de piel, otro peinado y otra ropa',
+  'otra persona del mismo público con otra contextura y otro estilo de ropa',
+];
+export const ESCALAR_MAXIMO = 5;
+/** Lo mismo, en corto, para la pantalla: lo que cambia en la variación i (desde 1). */
+const ESCALAR_CORTO = { personas: ['Otro género o edad', 'Una persona mayor', 'Una persona más joven', 'Otro tono de piel y estilo', 'Otra contextura y ropa'], lugares: ['otro cuarto de la casa', 'en exteriores', 'en el trabajo', 'en el carro', 'en un lugar público'] };
+export function ejeDeVariacion(i) {
+  const k = (Math.max(1, i) - 1) % ESCALAR_LUGARES.length;
+  return { persona: ESCALAR_CORTO.personas[k], lugar: ESCALAR_CORTO.lugares[k] };
+}
+
+/** Por qué no se puede escalar este anuncio (texto para la pantalla) o null si sí se puede. */
+export function motivoParaNoEscalar(origen) {
+  if (!slugValido(origen) || !existe(path.join(dirDe(origen), 'manifiesto.json'))) return 'Este anuncio todavía no tiene guion escrito.';
+  const b = leerBrief(origen);
+  if (!b?.estilo || !ESTILOS[b.estilo]) return 'Este anuncio no se hizo con un estilo de la app.';
+  if (esLetras(b) || b.familia === 'cambiar-audio' || ['musical', 'historia-musical'].includes(defDe(b).familia)) return 'Los anuncios cantados no se escalan así: su gancho es la canción. Usa «Editar este anuncio».';
+  if (!productoValido(b.productoId) || !leerFicha(b.productoId)) return 'No encuentro la ficha del producto de este anuncio.';
+  return null;
+}
+
+export function textoEscalar(brief) {
+  const e = brief?.escalar;
+  const o = e?.de;
+  if (!o || !slugValido(o)) return '';
+  const i = Math.max(1, Number(e.n) || 1);
+  const total = Math.max(i, Number(e.total) || i);
+  const conReferencia = existe(path.join(dirDe(o), 'referencia', 'adn-base.json'));
+  return [
+    `## Escalar un video ganador: variación ${i} de ${total}`,
+    '',
+    `Este anuncio es una variación de \`temp/${o}/\`, un anuncio de este mismo producto que ya funcionó. El usuario quiere más anuncios como ese para escalarlo: **la misma estructura y el mismo ángulo de venta, con otra persona, otro lugar y otro gancho.** NO escribes un anuncio desde cero: partes del original.`,
+    '',
+    `1. Lee \`temp/${o}/manifiesto.json\` y \`temp/${o}/app/guion.json\` (y \`temp/${o}/transiciones.json\` si existe)${conReferencia ? `. El original salió de un video subido: su análisis está en \`temp/${o}/referencia/\` (\`adn.md\`, \`adn-base.json\`, \`guion-clonado.md\`); ya está copiado en la carpeta de este anuncio, no lo analices de nuevo` : ''}.`,
+    '2. **Queda igual**: el ángulo de venta, el orden de la historia, la estructura toma por toma (la misma cantidad de tomas, en el mismo orden, con las mismas duraciones y la misma función: problema, mecanismo, prueba, producto, cierre), los B-roll que no muestran a la persona, el ritmo, el estilo y el llamado a la acción. Las frases después del gancho dicen lo mismo; solo cambias las palabras que nombran a la persona o al lugar.',
+    `3. **Cambia la persona**: ${ESCALAR_PERSONAS[(i - 1) % ESCALAR_PERSONAS.length]}. Hoja de personaje nueva (otro \`id\` y otro prompt); no copies la del original. Si el narrador es un familiar o la propia persona, que encaje con la persona nueva.`,
+    `4. **Cambia el lugar**: ${ESCALAR_LUGARES[(i - 1) % ESCALAR_LUGARES.length]}. Hoja de lugar nueva si el estilo la usa. Si el lugar del original ya es ese, elige otro de la misma lista.`,
+    '5. **Cambia el gancho** (los primeros segundos: la toma 1 y lo que se dice en ella), con una de las fórmulas de `.claude/skills/anuncios-replicador-ganchos/SKILL.md` (las mismas de «Más ganchos»), distinta de la del original' + (total > 1 ? ` y distinta en cada variación: usa la fórmula número ${i + 1} de su lista (o la siguiente que encaje)` : '') + '. Debe durar lo mismo que el gancho original y empalmar con la toma 2 sin cambiarla de sentido.',
+    '6. La referencia del producto es la foto de ESTE anuncio, como siempre. Valida como siempre.',
+    `7. En "decisiones", PRIMERO la lista corta: quién es la persona nueva, dónde pasa y qué gancho usaste (con la fórmula), y lo que no cambió.`,
+  ].join('\n');
+}
+
+/**
+ * POST /api/anuncios/:slug/escalar { cuantos } -> { slugs: [...] }: de 1 a ESCALAR_MAXIMO variaciones (ver arriba).
+ * Cada una arranca escribiendo su guion; nada se genera ni se cobra hasta que apruebes cada guion con su costo.
+ */
+export function escalarAnuncio(origen, { cuantos = 3 } = {}) {
+  const motivo = motivoParaNoEscalar(origen);
+  if (motivo) throw new ErrorApp(409, motivo);
+  const b = leerBrief(origen);
+  const n = Math.max(1, Math.min(ESCALAR_MAXIMO, Math.round(Number(cuantos)) || 3));
+  const def = defDe(b);
+  const ficha = leerFicha(b.productoId) || {};
+  const p = leerProducto(b.productoId) || {};
+  const refOrigen = path.join(dirDe(origen), 'referencia');
+  const conReferencia = existe(path.join(refOrigen, 'adn-base.json'));
+  const rutaEscalado = path.join(appDe(origen), 'escalado.json');
+  const escalado = leerJSON(rutaEscalado) || {};
+  const previas = Number(escalado.variaciones) || 0;
+  const slugs = [];
+  for (let k = 1; k <= n; k++) {
+    const slug = slugNuevo(ficha.nombre || p.nombre || b.productoId.replace(/-[a-z0-9]{4}$/, ''), b.estilo);
+    fs.mkdirSync(appDe(slug), { recursive: true });
+    // el análisis del video subido (Clonar o Agregar): copiado, así prepararReferencia no lo repite
+    if (conReferencia) fs.cpSync(refOrigen, path.join(dirDe(slug), 'referencia'), { recursive: true, filter: (de) => !/^original\.[a-z0-9]+$/i.test(path.basename(de)) && path.basename(de) !== 'videos' });
+    const brief = {
+      slug,
+      productoId: b.productoId,
+      estilo: b.estilo,
+      familia: null,
+      faseGuion: def.faseGuion,
+      duracion: b.duracion,
+      // el narrador se conserva; si la persona habla a cámara, su voz cambia con ella (la elige la app)
+      voz: def.narrador ? (b.voz?.id ? { id: b.voz.id, nombre: b.voz.nombre || b.voz.id } : b.voz || null) : null,
+      continuidad: Boolean(b.continuidad),
+      // de un video subido: el gancho se adapta siempre (es lo que cambia en cada variación)
+      respuestas: { ...(b.respuestas || {}), ...(b.respuestas?.clonar ? { clonar_gancho: 'Sí, adáptalo a mi producto' } : {}) },
+      opciones: b.opciones || opcionesDe(b.estilo, b.respuestas || {}),
+      // sin el avatar de la biblioteca: la persona cambia
+      ...(b.musicaBiblioteca ? { musicaBiblioteca: b.musicaBiblioteca } : {}),
+      ...(b.agregar ? { agregar: b.agregar } : {}),
+      escalar: { de: origen, n: previas + k, total: previas + n },
+      creado: ahora(),
+      ...(PUERTO_DE_PRUEBA ? { puerto: PUERTO_DE_PRUEBA } : {}),
+    };
+    brief.familia = familiaDe(brief);
+    escribirJSON(path.join(appDe(slug), 'brief.json'), brief);
+    copiarModelosAlAnuncio(slug);
+    guardarSesion(slug, { uuid: crypto.randomUUID(), estado: 'escribiendo', tipo: 'guion', intentos: 0, progreso: [], inicio: ahora(), cambios: [] });
+    lanzar(slug, { tipo: 'guion' });
+    slugs.push(slug);
+  }
+  // el original recuerda sus variaciones en app/escalado.json (aparte del brief: no se toca lo que lee el motor)
+  escribirJSON(rutaEscalado, { variaciones: previas + n, slugs: [...(Array.isArray(escalado.slugs) ? escalado.slugs : []), ...slugs].slice(-40), actualizado: ahora() });
+  return { slugs, productoId: b.productoId, estilo: b.estilo };
+}
+
 function limpiarRespuestas(estilo, r) {
   const conocidas = AJUSTES[estilo] ? new Set(Object.keys(AJUSTES[estilo])) : null;
   const fuera = {};
@@ -1135,7 +1252,7 @@ function promptGuion(slug, brief, foto, prepClonar = null) {
       textoVozAuto(slug, brief, def),
       esLetras(brief) ? '' : textoEstructuras({ slug, brief, familia: def.familia === 'agregar' ? 'voz-en-off' : def.familia, conReferencia: referenciaPedida(brief), guionPropio: tieneGuionPropio(brief) }),
       textoTendencias(brief.estilo),
-      textoBiblioteca(slug, brief), textoMaterial(slug), textoRecrear(brief), textoEditar(brief), textoPedido(brief), t.delEstilo, esLetras(brief) ? '' : textoAhorro(brief.estilo, { continuidad: Boolean(brief.continuidad), hablado: ['hablado', 'ugc', 'objeto-parlante'].includes(def.familia) }), textoAprendizajes(carpetaDeEstilo(brief.estilo), { conSubestilo: Boolean(AJUSTES[brief.estilo]?.subestilo) }), TEXTO_AUTOEVALUACION].filter(Boolean).join('\n\n'),
+      textoBiblioteca(slug, brief), textoMaterial(slug), textoRecrear(brief), textoEditar(brief), textoEscalar(brief), textoPedido(brief), t.delEstilo, esLetras(brief) ? '' : textoAhorro(brief.estilo, { continuidad: Boolean(brief.continuidad), hablado: ['hablado', 'ugc', 'objeto-parlante'].includes(def.familia) }), textoAprendizajes(carpetaDeEstilo(brief.estilo), { conSubestilo: Boolean(AJUSTES[brief.estilo]?.subestilo) }), TEXTO_AUTOEVALUACION].filter(Boolean).join('\n\n'),
     archivo: t.archivo,
     formato: t.formato,
   });
@@ -1215,6 +1332,8 @@ function permisosGuion(slug, brief) {
       ...(brief.recrearDe && slugValido(brief.recrearDe) ? [`Read(./temp/${brief.recrearDe}/**)`] : []),
       // editar (una versión nueva): el anuncio original (solo lectura)
       ...(brief.editadoDe && esAnuncioNuevo(brief.editadoDe) ? [`Read(./temp/${brief.editadoDe}/**)`] : []),
+      // escalar un video ganador: el original (solo lectura) y las fórmulas de gancho de Más ganchos
+      ...(brief.escalar?.de && slugValido(brief.escalar.de) ? [`Read(./temp/${brief.escalar.de}/**)`, 'Read(./.claude/skills/anuncios-replicador-ganchos/**)'] : []),
       `Write(${c}/**)`,
       `Edit(${c}/**)`,
       'Glob',
@@ -1298,6 +1417,7 @@ function materialGuion(slug, brief, { foto = null, deAntes = false } = {}) {
   textos.push(`${c}/app/investigacion.md`); // si el producto tiene investigación (la copia textoInvestigacion)
   if (brief.recrearDe && slugValido(brief.recrearDe)) textos.push(...['manifiesto.json', 'app/guion.json', 'transiciones.json', 'notas-paquete.md'].map((r) => `temp/${brief.recrearDe}/${r}`));
   if (brief.editadoDe && esAnuncioNuevo(brief.editadoDe)) textos.push(...['manifiesto.json', 'app/guion.json', 'app/letras.json', 'cancion/peticion.json', 'transiciones.json'].map((r) => `temp/${brief.editadoDe}/${r}`));
+  if (brief.escalar?.de && slugValido(brief.escalar.de)) textos.push(...['manifiesto.json', 'app/guion.json', 'transiciones.json'].map((r) => `temp/${brief.escalar.de}/${r}`), '.claude/skills/anuncios-replicador-ganchos/SKILL.md');
   const propios = materialPropio(slug, brief);
   return {
     textos: [...textos, ...propios.textos].filter(hayEnRaiz),
