@@ -14,11 +14,12 @@ Flujo de 6 etapas para desarmar una marca (o un producto de una marca) y su merc
 3. **Formato: bloques visuales HTML dentro del chat**, con la herramienta de visualización inline (`show_widget`, después de cargar `read_me` en silencio). No crees archivos, artefactos publicados ni links, salvo que el usuario lo pida. Si la herramienta no está disponible, avísalo en una línea y usa el formato más cercano (markdown bien estructurado).
 4. **Evidencia en todo.** Cada anuncio citado lleva: ID (facebook_…), fechas, número de anuncios del guion o del creativo, días al aire, alcance o impresiones, y link al video o la imagen (Media URL).
 5. **Inglés con traducción.** Todo texto en inglés de un anuncio (gancho, guion, copy, titular de landing) va con su traducción al español justo al lado.
-6. **Dato vs. inferencia.** Marca cada punto relevante como **Dato** (sale de TrendTrack o de una fuente pública) o **Inferencia** (tu lectura).
-7. **Sin filtro por encaje.** No descartes hallazgos porque no encajan con la operación del usuario (ticket, país, categoría, modelo). El juicio de encaje va aparte y solo si lo pide.
-8. **Crítico, no complaciente.** Señala debilidades de los datos, contradicciones y riesgos. Corrige tus propios errores de etapas anteriores apenas los detectes.
-9. **No uses el conector de iComfly** en estos análisis.
-10. Escribe en español. La jerga técnica está bien. Si el producto es difícil de entender (vende una causa invisible, sirve "para todo"), explícalo en una frase al inicio.
+6. **Saturación por cada país, nunca promedios.** Ver «Reglas de todas las etapas» en `references/prompts.md`: países por separado, competidores sin huecos buscados por el problema, `keyword_mode=all`, línea de cobertura.
+7. **Dato vs. inferencia.** Marca cada punto relevante como **Dato** (sale de TrendTrack o de una fuente pública) o **Inferencia** (tu lectura).
+8. **Sin filtro por encaje.** No descartes hallazgos porque no encajan con la operación del usuario (ticket, país, categoría, modelo). El juicio de encaje va aparte y solo si lo pide.
+9. **Crítico, no complaciente.** Señala debilidades de los datos, contradicciones y riesgos. Corrige tus propios errores de etapas anteriores apenas los detectes.
+10. **No uses el conector de iComfly** en estos análisis.
+11. Escribe en español. La jerga técnica está bien. Si el producto es difícil de entender (vende una causa invisible, sirve "para todo"), explícalo en una frase al inicio.
 
 ## Flujo de investigación
 
@@ -79,4 +80,6 @@ Cuando la tarea viene de la app (dice en qué archivo escribir), estas reglas ca
 - **Brandtracker:** la tarea dice si puedes agregar la marca (`add_to_brandtracker`). Si no puedes y la marca no está, sigue sin transcripciones y dilo en las advertencias.
 - **Créditos:** consulta `check_credits` al empezar y al terminar y anótalo. Respeta los ahorros de «Costos de referencia». Si los créditos no alcanzan para seguir, termina con lo que tengas y dilo en las advertencias; nunca inventes datos para rellenar.
 - **País de la etapa 6:** el que dice la tarea.
-- No hay resumen de traspaso ni chat nuevo: todo queda en el archivo.
+- **Resumen de traspaso:** no hay chat nuevo; el resumen va en el campo "traspaso" del archivo (markdown, Datos e Inferencias separados). Los pasos siguientes de la app (Mecanismo y oferta, Vigilancia) lo leen de ahí.
+- **Cobertura:** cada etapa lleva su "cobertura" en una línea (canales, países y búsquedas revisadas, y las que no).
+- **Saturación por país:** en hooks y avatares, además de "saturacion" (la del país de la etapa 6), llena "saturacion_paises" con la del origen y la de cada país de destino, medidas por separado.

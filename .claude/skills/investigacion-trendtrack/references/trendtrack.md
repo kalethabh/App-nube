@@ -28,7 +28,21 @@ Las herramientas de TrendTrack son diferidas: cárgalas con `tool_search` ("tren
 
 **Qué está creciendo esta semana:** `search_ads` con `query=<problema>`, `search_in=ad_copy`, `sort_by=reachDelta7d`, `status=active`, `max_ads_per_brand=1`.
 
+**Por país de destino:** agrega `ad_countries={"include":["CO"]}` y `ad_language=es` (o el idioma local). Una medición por país, nunca un promedio.
+
+**Competidores por problema (sin huecos):** `search_shops` con `query=<problema en inglés>`, `sort_by=estMonthlySales`, limit 10; `search_advertisers` por el problema; `find_similar_shops` de la marca. Al filtrar por categoría incluye la categoría madre (ej. "Beauty & Fitness"): si no, marcas grandes se quedan afuera.
+
+**Kalodata (opcional, TikTok Shop):** si sus herramientas aparecen (`product_rank`, `category_search`, ~0,2 créditos), úsalas para la criba barata antes que TrendTrack. Suele correr en la computadora del usuario: si no aparece o no responde, dilo en una línea y sigue solo con TrendTrack.
+
 ## Trampas conocidas
+
+- **`keyword_mode=all` siempre** que pases varias palabras clave: con `any`, palabras comunes ("drink", "drops") traen anuncios ajenos y gastan créditos.
+- Falsos positivos de la búsqueda por copy: "alcohol" cuenta "sin alcohol" y "alcohol-free"; "té" coincide con el pronombre "te"; "drops" incluye "price drops"; los ángulos de drenaje o masaje se inflan con clínicas. Dilo junto al conteo.
+- `search_shops` y `product_launch_radar` cobran por resultado (~4 cada uno): pide 10 y no repitas búsquedas que se pisan.
+- Los ingresos del radar de lanzamientos salen redondos (precio × unidades enteras): úsalos como orden de magnitud.
+- Alcance (registro UE) e impresiones (transcripciones) son métricas distintas: compáralas solo dentro de cada una.
+- Las transcripciones pueden venir mal transcritas: si un guion no se entiende, dilo y no lo uses como ganador.
+- Una marca puede tener gemelas o clones con la misma landing y el mismo copy; en los países de destino aparecen clones que traducen el copy literal o usan el nombre de la marca: búscalos con frases exactas del copy y con el handle de su landing.
 
 - `max_ads_per_brand` solo acepta 1.
 - `sort_by=reachDelta30d` no existe en `search_ads`. Usa `reachDelta7d`.

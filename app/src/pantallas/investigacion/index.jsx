@@ -11,6 +11,7 @@ import { enlace, ir, rutas } from '../../datos/rutas.js';
 import { ZonaImagenes, liberarVistas } from '../imagenes/ZonaImagenes.jsx';
 import '../imagenes/imagenes.css';
 import './investigacion.css';
+import { ModosGenerales } from './Modos.jsx';
 
 const ESTADOS = {
   lista: { texto: 'Lista', icono: CircleCheck, clase: 'inv-chip--ok' },
@@ -107,6 +108,8 @@ export default function Investigaciones() {
           </ul>
         )}
       </section>
+
+      <ModosGenerales />
     </div>
   );
 }

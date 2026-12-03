@@ -98,6 +98,9 @@ export const rutas = {
   inspiracion: (c) => '/inspiracion' + (c ? '?' + new URLSearchParams(c) : ''),
   ganadores: (c) => '/inspiracion' + (c ? '?' + new URLSearchParams(c) : ''), // la antigua «Mejores anuncios»
   investigacion: (id) => (id ? `/investigacion/${s(id)}` : '/investigacion'),
+  // (2026-12-03) los modos nuevos de la investigación: un radar y el entregable de cada corrida
+  modoInvestigacion: (modo) => `/investigacion/modo/${s(modo)}`,
+  corridaInvestigacion: (cid) => `/investigacion/corrida/${s(cid)}`,
 };
 
 /** Lo mismo que `rutas`, pero listo para href ("#/anuncio/befen"). */

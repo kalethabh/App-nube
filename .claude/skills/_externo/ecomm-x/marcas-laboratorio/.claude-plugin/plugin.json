@@ -1,0 +1,9 @@
+{
+  "name": "ecommx-marcas-laboratorio",
+  "version": "0.2.1",
+  "description": "Ecosistema agéntico de Ecomm X para crear marcas propias de suplementos y belleza fabricadas en laboratorio: radar de productos, investigación competitiva por país con TrendTrack y Kalodata, mecanismo y oferta, naming y mockup de empaque con Higgsfield, y vigilancia diaria de competidores.",
+  "author": {
+    "name": "Juan Diego Libreros · Ecomm X"
+  },
+  "keywords": ["ecommerce", "marcas", "suplementos", "belleza", "trendtrack", "kalodata", "higgsfield", "branding", "packaging", "investigacion"]
+}

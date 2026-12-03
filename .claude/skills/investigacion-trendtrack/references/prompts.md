@@ -2,6 +2,14 @@
 
 Si el usuario pega su propio texto de prompt, ese texto manda. Esto es lo mínimo que cada etapa debe tener.
 
+## Reglas de todas las etapas (2026-12-03)
+
+- **Países de destino por separado.** Si el usuario da varios países (ej. "Colombia, México"), cada medición de saturación, fatiga y validación se hace **por cada país**, con `ad_countries={"include":["CO"]}` y su idioma, nunca como un promedio regional: lo gastado en EE. UU. puede estar fresco en Colombia. La fatiga del mercado de origen sirve como pronóstico, no como medida del país.
+- **Competidores sin huecos.** Antes de nombrar referencias, busca por la palabra del **problema** (no del producto), sin filtros de categoría, en cada canal (Meta, tienda propia y TikTok Shop si hay Kalodata). Nombra al líder de cada canal. Si un volumen de anuncios no lo explican tus referencias, te falta un competidor.
+- **Dato e Inferencia separados.** Cada punto relevante empieza con "Dato:" (sale de TrendTrack, Kalodata o una fuente pública, con su cifra) o "Inferencia:" (tu lectura). Nunca mezcles las dos en la misma frase.
+- **Línea de cobertura al cierre de cada etapa:** qué canales, países y búsquedas revisaste, y cuáles no (y por qué).
+- **Corrige al empezar:** si en una etapa ves un error de una anterior, corrígelo y dilo.
+
 ## Contenido
 1. Investigación maestra (MASTER PROMPT/RESEARCH)
 2. Ganadores (LONGEST RUNNING ADS ONLY)
@@ -12,7 +20,7 @@ Si el usuario pega su propio texto de prompt, ese texto manda. Esto es lo mínim
 
 ---
 
-## 1. Investigación maestra: 10 secciones
+## 1. Investigación maestra: 11 secciones
 
 1. **Panorama competitivo.** Ficha de la marca (ingresos 30 d, unidades, precio por unidad, tráfico y crecimiento, anuncios activos e históricos, páginas que pautan, catálogo con precios). Tabla de competidores: `find_similar_shops` más los que dominan el mercado por palabra clave (ver `trendtrack.md`). Di quién es el competidor real, que muchas veces no es otra marca del mismo producto, sino otra solución al mismo problema.
 2. **Familias de creativos ganadores** (A, B, C…): cada familia con su lógica y su pico de volumen.
@@ -22,14 +30,15 @@ Si el usuario pega su propio texto de prompt, ese texto manda. Esto es lo mínim
 6. **Estáticos:** proporción imagen/total y los estáticos más fuertes con link.
 7. **Embudo y landings:** tabla de destinos (URL, promesa traducida, ángulo).
 8. **Oferta, precio y retención:** precio, packs, regalos, garantía, escasez, email. Contrasta lo que dicen los anuncios con la etiqueta o fuentes externas.
-9. **Mapa de oportunidades:** 5 o 6, cada una con su evidencia.
-10. **Plan de ejecución:** top 10 hooks (inglés y español) y una secuencia de prueba de 3 semanas.
+9. **Mapa de formatos por canal:** ventas por presentación (gotas, cápsulas, polvo o sobres, gomitas, crema, parche…) en TikTok Shop (Kalodata, si está) y conteo de anuncios por formato en Meta, en el origen y en cada país de destino. Nunca concluyas qué formato gana con un solo canal.
+10. **Mapa de oportunidades:** 5 o 6, cada una con su evidencia.
+11. **Plan de ejecución:** top 10 hooks (inglés y español) y una secuencia de prueba de 3 semanas.
 
 ## 2. Ganadores: solo evidencia de escala
 
 Prioriza: más días al aire, más variantes duplicadas, más iteraciones de gancho, más versiones redimensionadas, conceptos en estático y video, relanzamientos. Ignora guiones de prueba.
 
-Criterio de ganador (decláralo al inicio): al menos tres de impresiones o alcance alto, varios anuncios del mismo guion o creativo, varios ganchos sobre el mismo cuerpo, versión estática y en video (o landing propia), relanzamiento después de semanas. Descarta guiones de 3 anuncios con menos de 1.000 impresiones, y anuncios longevos con alcance mínimo.
+Criterio de ganador (decláralo al inicio): **al menos 3 de estas 5 señales**: (1) alcance o impresiones altos; (2) varios anuncios del mismo guion o creativo; (3) varios ganchos sobre el mismo cuerpo; (4) versión estática y en video (o landing propia); (5) relanzamiento después de semanas (otra página, otro dominio u otra fecha). Escribe en cada ganador cuáles de las 5 cumple. Descarta el ruido de prueba (guiones con muchos anuncios y casi cero impresiones, por ejemplo 3 anuncios con menos de 1.000 impresiones), los anuncios longevos con alcance mínimo y los dramas de un solo anuncio sin repetición (esos van a «futuros ganadores»). Escanea los creativos más longevos con `scan_ad` (collation_id): da el gancho del video y cuántos anuncios tiene el creativo.
 
 Para cada ganador (6 a 8):
 - Evidencia en cifras (impresiones, anuncios, días, fechas, estático y video sí o no, relanzado sí o no).
@@ -59,10 +68,10 @@ Para cada hook (apunta a 40–50):
 - Gatillo emocional.
 - Avatar.
 - Por qué funciona.
-- Saturación (alta, media o baja).
+- Saturación (alta, media o baja) **en el origen y en cada país de destino, medidas por separado** (~2 créditos por medición, `keyword_mode=all`, `limit=1`).
 - Versión mejorada y modernizada en español.
 
-Entrégalo en un bloque con filtros: fuente (marca o competidores), categoría y saturación. Plantilla en `formato-visual.md`.
+Entrégalo en un bloque con filtros: fuente (marca o competidores), categoría, saturación y país. Plantilla en `formato-visual.md`.
 
 Después, en texto y tablas:
 - Los más repetidos.
@@ -72,7 +81,7 @@ Después, en texto y tablas:
 
 ## 4. Mapa de saturación de ángulos
 
-Mide el mercado, no solo la marca: cuenta anuncios activos que combinan la palabra del producto con cada ángulo (ver `trendtrack.md`). Declara que la búsqueda lee el copy, no el video.
+Mide el mercado, no solo la marca: cuenta anuncios activos que combinan la palabra del producto con cada ángulo (ver `trendtrack.md`), **en el origen y en cada país de destino por separado** (una gráfica de barras por país). Declara que la búsqueda lee el copy, no el video, y marca los conteos inflados (falsos positivos).
 
 Identifica:
 - Ángulos sobreusados.
@@ -104,7 +113,7 @@ Para cada avatar del mercado (6 a 9):
 - Evidencia (anuncios, impresiones, fechas).
 - Volumen.
 - Momento (creciendo, estable, desacelerando, emergente).
-- Saturación.
+- Saturación en el origen y en cada país de destino, por separado.
 
 Ordénalos en un ranking: saturados en rojo, en crecimiento en ámbar, vírgenes o emergentes en verde. Termina con una tabla resumen por señal y con cuáles elegirías para entrar y por qué, si el usuario lo pide o si el prompt lo incluye.
 
@@ -112,7 +121,7 @@ Aclara que TrendTrack no da demografía de la audiencia: los avatares se deducen
 
 ## 6. Validación por país o región
 
-El usuario indica [PAÍS o REGIÓN]. Solo se quiere saber si ya existen ofertas con ángulos similares. Sin análisis operativo (contra entrega, logística, márgenes), salvo que lo pida.
+El usuario indica [PAÍS o REGIÓN]. Si son varios países (o una región), haz **un análisis por cada país**, nunca un promedio regional. Solo se quiere saber si ya existen ofertas con ángulos similares. Sin análisis operativo (contra entrega, logística, márgenes), salvo que lo pida.
 
 **Búsqueda.** Usa `search_ads` con `ad_countries={"include":[códigos ISO del país o la región]}`, en el idioma local, con los términos del problema, la solución, el mecanismo y los hooks principales, traducidos como los diría la gente. Para el estado del mercado combina tres órdenes: `mostDuplicates`, `newest` y `min_days_running=30`.
 
@@ -153,4 +162,8 @@ Responde la pregunta que importa: ¿este competidor se queda? Un hueco ocupado s
 - Ventana de tiempo según los imitadores que ya están probando.
 - Limitaciones: fuera de la UE no hay alcance ni gasto; la búsqueda lee el copy, no el video; la clasificación de vendedores es probable.
 
-Costo de referencia: 150 a 200 créditos si se hace una sola vez.
+Costo de referencia: 150 a 200 créditos si se hace una sola vez; unos 50 más por cada país extra.
+
+## Resumen de traspaso (al terminar la etapa 6)
+
+Condensa toda la investigación para el siguiente paso (mecanismo y oferta, landings, anuncios): marca y mercado por canal, oferta y contradicciones, ganadores con IDs y links, estructura base, saturación en el origen y por país, avatares, validación por país, hipótesis y combinación recomendada, riesgos y límites, y el siguiente paso. Separa **Datos** de **Inferencias**. Si te dieron un resumen de traspaso al empezar, úsalo como base y no repitas búsquedas que ya están ahí.

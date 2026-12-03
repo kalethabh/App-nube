@@ -18,6 +18,7 @@ import { MercadoApp } from './MercadoApp.jsx';
 import { Competencia } from './Competencia.jsx';
 import { TextosAnuncios } from './TextosAnuncios.jsx';
 import { ChatInvestigacion } from './ChatInvestigacion.jsx';
+import { PasosMarcaPropia } from './Modos.jsx';
 
 // ---------------------------------------------------------------- el texto, con lo resaltado marcado
 
@@ -873,6 +874,8 @@ export default function PantallaInforme({ params }) {
             <Competencia id={id} pais={inv.pais || 'Colombia'} T={T} />
           </div>
         </div>
+        {/* (2026-12-03) los pasos 3 a 5 de una marca propia (fuera de inv-cuerpo: no se resaltan ni se imprimen) */}
+        <PasosMarcaPropia id={id} />
         {/* (2026-11-29e) el chat de titulares, fuera de inv-cuerpo (no se resalta ni se imprime) */}
         <ChatInvestigacion id={id} nombre={producto?.nombre || ''} />
         {flotante ? (
