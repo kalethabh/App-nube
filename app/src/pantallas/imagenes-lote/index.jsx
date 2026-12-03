@@ -23,6 +23,7 @@ import { Galeria } from './Galeria.jsx';
 import { InformeLote } from './InformeLote.jsx';
 import { ModalRegenerar } from './ModalRegenerar.jsx';
 import { ModalMas } from './ModalMas.jsx';
+import { ModalEscalar } from './ModalEscalar.jsx';
 import { ModalTextos } from './ModalTextos.jsx';
 import { PanelEstrategia } from './PanelEstrategia.jsx';
 import { Visor } from './Visor.jsx';
@@ -67,6 +68,8 @@ export default function PantallaLote({ params, consulta }) {
   const [aRegenerar, setARegenerar] = useState(null); // la pieza
   // (2026-11-26i) la ventana «Más imágenes»: null cerrada, { base } abierta (base null = sin elegir)
   const [mas, setMas] = useState(null);
+  // (2026-12-03) «Escalar este ganador»: null cerrada, { v, url } abierta
+  const [escalar, setEscalar] = useState(null);
   const [aEditar, setAEditar] = useState(null); // la variación de una plantilla (Editar textos)
   const [verEstrategia, setVerEstrategia] = useState(false);
   const [ocupado, setOcupado] = useState(null); // 'continuar' | 'detener' | 'generar' | 'borrar'
@@ -82,6 +85,7 @@ export default function PantallaLote({ params, consulta }) {
         : {
             tamano: (cuerpo) => apiImagenes.tamano(lote, cuerpo),
             mas: (cuerpo) => apiImagenes.mas(lote, cuerpo),
+            escalar: (cuerpo) => apiImagenes.escalar(lote, cuerpo),
             regenerar: (cuerpo) => apiImagenes.regenerar(lote, cuerpo),
             textos: (v, textos) => apiImagenes.textos(lote, v, textos),
             pulir: (v, costo) => apiImagenes.pulir(lote, v, costo),
@@ -151,6 +155,16 @@ export default function PantallaLote({ params, consulta }) {
       hacer('mas', () => acciones.mas({ modo, cantidad, base, funcionan, costoMaximoConfirmado }), {
         ok: { titulo: modo === 'variantes' ? `Creo ${cantidad} ${cantidad === 1 ? 'variante' : 'variantes'} de ${base}` : `Creo ${cantidad} ${cantidad === 1 ? 'anuncio nuevo' : 'anuncios nuevos'}`, texto: 'Aparecen abajo, al final del lote. Las que ya tienes no cambian.' },
         error: 'No pude pedirlas',
+      }));
+  };
+
+  // (2026-12-03) «Escalar este ganador»: N variaciones con el mismo ángulo de venta, con su costo antes
+  const pedirEscalar = ({ v, cantidad, imagenes }) => {
+    setEscalar(null);
+    confirmarCosto(`Escalar ${v}: ${cantidad} ${cantidad === 1 ? 'variación' : 'variaciones'}`, imagenes, (costoMaximoConfirmado) =>
+      hacer('escalar', () => acciones.escalar({ v, cantidad, costoMaximoConfirmado }), {
+        ok: { titulo: `Escalo ${v} en ${cantidad} ${cantidad === 1 ? 'variación' : 'variaciones'}`, texto: 'Aparecen abajo, al final del lote. Tu ganador no cambia.' },
+        error: 'No pude escalarla',
       }));
   };
 
@@ -412,6 +426,8 @@ export default function PantallaLote({ params, consulta }) {
   const variaciones = [...(vista.variaciones || [])].sort(porNumero);
   // (2026-11-26i) «Más imágenes»: en los lotes que arma la IA, ya empezados (no en plantillas, rápidos ni Desde 0)
   const puedeMas = !simulando && !brief.plantillas && !brief.rapido && !brief.desde0 && Boolean(c) && c.estado !== 'borrador';
+  // (2026-12-03) «Escalar este ganador»: en todos los lotes empezados menos los de plantillas (se dibujan en la computadora)
+  const puedeEscalar = !simulando && !brief.plantillas && Boolean(c) && c.estado !== 'borrador';
   const abrir = (pieza) => {
     const { v, formato } = partesDePieza(pieza);
     setVisor({ v, formato });
@@ -457,6 +473,7 @@ export default function PantallaLote({ params, consulta }) {
         onEditarTextos={(x) => setAEditar(x)}
         onMas={puedeMas ? () => setMas({ base: null }) : null}
         onMasComoEsta={puedeMas ? (v) => setMas({ base: v }) : null}
+        onEscalar={puedeEscalar ? (g) => setEscalar(g) : null}
         onPulir={(x) =>
           confirmarCosto(`Pulir ${x.v} con IA`, 1, (costoMaximoConfirmado) =>
             hacer('pulir', () => acciones.pulir(x.v, costoMaximoConfirmado), { ok: { titulo: `Puliendo ${x.v}`, texto: 'El modelo rehace el cuadro limpio y nítido (sin texto); la app le vuelve a poner tus textos.' }, error: 'No pude pedirlo' })
@@ -483,6 +500,7 @@ export default function PantallaLote({ params, consulta }) {
       {confirmacionCosto}
       <ModalTextos variacion={aEditar} onGuardar={guardarTextos} onCerrar={() => setAEditar(null)} />
       <ModalMas abierto={Boolean(mas)} baseInicial={mas?.base || null} variaciones={variaciones} formatos={(brief.formatos || ['1:1']).length} precio={precio} productoId={vista?.producto?.id || null} ocupado={ocupado === 'mas'} onCerrar={() => setMas(null)} onConfirmar={pedirMas} />
+      <ModalEscalar lote={simulando ? null : lote} ganador={escalar} precio={precio} ocupado={ocupado === 'escalar'} onCerrar={() => setEscalar(null)} onConfirmar={pedirEscalar} />
       <ModalRegenerar onMasComoEsta={puedeMas ? (v) => { setARegenerar(null); setMas({ base: v }); } : null} pieza={aRegenerar} conVertical={conVertical} precio={precio} onTamano={brief.plantillas ? null : pedirTamano} lote={simulando ? null : lote} productoId={vista?.producto?.id || null} onCerrar={() => setARegenerar(null)} onConfirmar={pedirRegenerar} />
       <PanelEstrategia estrategia={vista.estrategia} abierto={verEstrategia && Boolean(vista.estrategia)} onCerrar={() => setVerEstrategia(false)} />
     </div>

@@ -125,6 +125,10 @@ export function cargarYNormalizar(carpeta, brief, { uuidEstrategia = null, motor
   }
   ponerAlDiaNumeros(carpeta, est);
   if (brief?.chat) alDiaConElChat(est, carpeta, brief);
+  // (2026-12-03) «Escalar este ganador»: la app ya escribió sus V##.json (copias del ganador): no esperan a la IA
+  for (const x of Array.isArray(brief?.escalados) ? brief.escalados : []) {
+    for (const v of Array.isArray(x?.ids) ? x.ids : []) if (est.variaciones[v]?.prompt === 'falta' && existe(R.v(carpeta, v))) est.variaciones[v] = { prompt: 'listo', tanda: 'E001' };
+  }
 
   for (const [id, t] of Object.entries(est.tandas)) {
     if (t.estado !== 'en-curso' || t.tipo !== 'revision') continue;
@@ -383,6 +387,8 @@ export function vistaDelLote({ lote, carpeta, brief, conductor = null, fila = nu
       titular: x?.titular || '',
       // (2026-11-26i) «Más como esta»: de qué imagen es variante
       ...(x?.variante_de ? { varianteDe: x.variante_de } : {}),
+      // (2026-12-03) «Escalar este ganador»: de qué ganador sale y qué le cambió
+      ...(x?.intencion === 'escalar' ? { escalado: true } : {}),
       // (2026-11-26j) «Como las que me funcionan»: sale de una imagen que te funciona
       ...(x?.ganadora ? { comoGanadora: true } : {}),
       // (agente de variaciones) qué nivel es, qué cambió respecto del ganador y qué se quiere probar
