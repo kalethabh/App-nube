@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[TÍTULO DEL ENTREGABLE]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Ecomm X · plantilla de entregables =====
+   Tema oscuro por defecto. Para imprimir o enviar al laboratorio: <body class="claro">.
+   Un solo acento (ámbar). Texto crema, nunca blanco puro. */
+:root{
+  --fondo:#0A0908; --superficie:#13110F; --superficie-2:#1A1714; --linea:#2B251D; --borde-pill:#4A3A22;
+  --bronce:#4A3218; --crema:#F6F2E9; --gris:#A39E95; --ambar:#F1B24A; --ambar-texto:#F1B24A; --tinta:#14110B;
+  --ganancia:#4ADE80; --perdida:#F87171; --medio:#F1B24A;
+  --radio:16px; --radio-sm:12px;
+}
+body.claro{
+  --fondo:#F6F2E9; --superficie:#FFFCF6; --superficie-2:#F1EBDF; --linea:#DDD3C2; --borde-pill:#CDBB98;
+  --bronce:#E9D9BC; --crema:#14110B; --gris:#5B5F6A; --ambar-texto:#8A5300; --ganancia:#15803D; --perdida:#B91C1C; --medio:#8A5300;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--crema);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--ambar-texto)} a:hover{opacity:.85}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--linea);background:radial-gradient(1200px 600px at 100% 0%,rgba(122,82,30,.35),transparent 60%),var(--fondo)}
+body.claro .hero{background:radial-gradient(1200px 600px at 100% 0%,rgba(233,217,188,.9),transparent 60%),var(--fondo)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.hero .wrap{padding-top:56px;padding-bottom:48px}
+.marca{font-weight:900;font-size:30px;letter-spacing:-.02em;line-height:1}
+.marca b{background:linear-gradient(135deg,#FFE3A1,#F1B24A 45%,#B8761E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca small{display:block;font-size:11px;font-weight:700;letter-spacing:.55em;margin-top:6px;color:var(--crema)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar-texto);margin:40px 0 14px}
+h1{font-size:clamp(36px,5.4vw,68px);font-weight:800;letter-spacing:-.045em;line-height:1.02;margin:0;max-width:1000px}
+h1 em,h2 em{font-style:normal;color:var(--ambar-texto)}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--gris);max-width:900px;margin:24px 0 0}
+body:not(.claro) .lead{color:#D9D3C7}
+.stats{display:flex;flex-wrap:wrap;gap:18px 44px;margin:36px 0 0}
+.stat{display:flex;align-items:baseline;gap:10px;font-size:18px;color:#D9D3C7}
+body.claro .stat{color:var(--gris)}
+.stat b{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--crema)}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;margin:36px 0 0}
+.filtros button{font:600 17px Inter,sans-serif;color:var(--crema);background:transparent;border:1px solid var(--borde-pill);border-radius:999px;padding:14px 26px;cursor:pointer}
+.filtros button:hover{border-color:var(--ambar)}
+.filtros button.on{background:var(--ambar);border-color:var(--ambar);color:var(--tinta)}
+main .wrap{padding-top:48px;padding-bottom:72px}
+h2{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:56px 0 8px}
+h2:first-child{margin-top:0}
+.sub{color:var(--gris);margin:0 0 24px;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:24px}
+.card{display:flex;gap:28px;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:36px}
+.card.correcta{border-color:var(--ambar)}
+.thumb{flex:0 0 200px;height:270px;border-radius:var(--radio-sm);background:var(--superficie-2) center/cover no-repeat;position:relative;overflow:hidden}
+.thumb .play{position:absolute;left:12px;bottom:12px;background:rgba(10,9,8,.75);color:#F6F2E9;font-size:14px;font-weight:600;border-radius:999px;padding:6px 12px}
+.meta{font-size:15px;font-weight:600;color:var(--gris);margin:0 0 8px}
+.card h3{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin:0 0 14px}
+.card p{margin:8px 0 0;color:var(--gris);font-size:16px}
+.pill{display:inline-block;font-size:15px;font-weight:600;border-radius:999px;padding:8px 18px;margin:0 10px 6px 0;vertical-align:middle}
+.pill.ambar{background:var(--ambar);color:var(--tinta)}
+.pill.crema{background:#EFE6D4;color:var(--tinta)}
+.pill.borde{border:1px solid var(--borde-pill);color:var(--crema)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-right:6px;vertical-align:1px}
+.tag.dato{background:rgba(241,178,74,.16);color:var(--ambar-texto)}
+.tag.inferencia{background:rgba(163,158,149,.18);color:var(--gris)}
+.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 24px}
+.metrica{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio-sm);padding:18px 20px}
+.metrica small{display:block;color:var(--gris);font-size:13px;font-weight:600}
+.metrica b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 24px}
+th{text-align:left;color:var(--gris);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--linea);padding:10px 12px}
+td{border-bottom:1px solid var(--linea);padding:12px;vertical-align:top}
+td.accion{color:var(--ambar-texto);font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabla-scroll{overflow-x:auto}
+.barra{display:grid;grid-template-columns:minmax(140px,240px) 1fr 70px;align-items:center;gap:14px;margin:10px 0}
+.barra .pista{height:10px;background:var(--superficie-2);border-radius:999px;overflow:hidden}
+.barra .relleno{height:100%;border-radius:999px;background:var(--gris)}
+.barra .relleno.alta{background:var(--perdida)} .barra .relleno.media{background:var(--medio)} .barra .relleno.baja{background:var(--ganancia)}
+.remate{border-left:3px solid var(--ambar);padding:6px 0 6px 18px;color:var(--gris);margin:28px 0}
+.remate b{color:var(--ambar-texto)}
+.en{display:block;font-style:italic} .es{display:block;color:var(--gris);font-size:15px;margin-top:2px}
+.fuentes{border-top:1px solid var(--linea);margin-top:56px;padding-top:24px;color:var(--gris);font-size:14px}
+.oculto{display:none!important}
+@media (max-width:720px){.card{flex-direction:column;padding:24px}.thumb{flex-basis:auto;height:220px;width:100%}.wrap{padding:0 20px}.barra{grid-template-columns:1fr 60px}.barra .nombre{grid-column:1/-1}}
+@media print{body{background:#fff}.filtros{display:none}.card,.metrica{break-inside:avoid}}
+</style>
+</head>
+<body>
+<!-- Para documento imprimible o brief de laboratorio: <body class="claro"> -->
+
+<header class="hero">
+  <div class="wrap">
+    <div class="marca">ECOMM<b>X</b><small>[LÍNEA · por ejemplo MARCAS]</small></div>
+    <div class="eyebrow">[PASO N · TEMA]</div>
+    <h1>[El hallazgo como frase, con su cifra: <em>la parte clave en ámbar</em>]</h1>
+    <p class="lead">[Qué contiene la página, de dónde salen los datos, fecha de corte y qué se excluyó.]</p>
+    <div class="stats">
+      <div class="stat"><b>[34]</b> [etiqueta]</div>
+      <div class="stat"><b>[11]</b> [etiqueta]</div>
+      <div class="stat"><b>[3]</b> [etiqueta]</div>
+    </div>
+    <div class="filtros" role="group" aria-label="Filtrar">
+      <button class="on" data-f="todos">Todos ([N])</button>
+      <button data-f="oceano">Océano azul ([N])</button>
+      <button data-f="mecanismo">Mecanismo nuevo ([N])</button>
+      <button data-f="competido">Competido ([N])</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h2>[Título de sección con <em>palabra clave</em>]</h2>
+    <p class="sub">[Una frase que dice qué aprende el lector en esta sección.]</p>
+
+    <div class="metricas">
+      <div class="metrica"><small>[Ingresos 30 d]</small><b class="num">[USD 7,5 M]</b></div>
+      <div class="metrica"><small>[Anuncios activos]</small><b class="num">[1.814]</b></div>
+    </div>
+
+    <div class="grid" id="tarjetas">
+      <article class="card" data-cat="mecanismo">
+        <div class="thumb" style="background-image:url('[URL de la imagen o miniatura]')"><span class="play">▶ video</span></div>
+        <div>
+          <p class="meta">#1 · [Marca] · [Mercado (moneda)]</p>
+          <h3>[Nombre del producto o hallazgo]</h3>
+          <span class="pill crema">Mecanismo nuevo</span><span style="color:var(--gris)">[razón corta]</span>
+          <p><span class="tag dato">Dato</span>[Cifra con fuente.]</p>
+          <p><span class="tag inferencia">Inferencia</span>[Lectura propia.]</p>
+          <p><a href="[Media URL]">Ver video · facebook_[ID]</a></p>
+        </div>
+      </article>
+      <article class="card" data-cat="oceano">
+        <div class="thumb"></div>
+        <div>
+          <p class="meta">#2 · [Marca] · [Mercado]</p>
+          <h3>[Nombre]</h3>
+          <span class="pill ambar">Océano azul</span><span style="color:var(--gris)">[razón corta]</span>
+        </div>
+      </article>
+    </div>
+
+    <h2>Saturación por <em>país</em></h2>
+    <div class="barra"><span class="nombre">[Ángulo] · CO</span><div class="pista"><div class="relleno alta" style="width:90%"></div></div><span class="num">[454]</span></div>
+    <div class="barra"><span class="nombre">[Ángulo] · CO</span><div class="pista"><div class="relleno baja" style="width:4%"></div></div><span class="num">[1]</span></div>
+
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>[Columna]</th><th>[Columna]</th><th>Qué haces</th></tr></thead>
+      <tbody><tr><td>[valor]</td><td class="num">[valor]</td><td class="accion">[acción]</td></tr></tbody>
+    </table></div>
+
+    <p class="remate">[Remate: la conclusión de la sección con <b>la cifra clave</b>.]</p>
+
+    <div class="fuentes">Fuentes: [TrendTrack, Kalodata, páginas abiertas con link] · Créditos usados: [N] · Corte: [fecha]</div>
+  </div>
+</main>
+
+<script>
+// Filtros: cada tarjeta lleva data-cat; los botones, data-f.
+document.querySelectorAll('.filtros button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.filtros button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    var f=b.getAttribute('data-f');
+    document.querySelectorAll('#tarjetas .card').forEach(function(c){
+      c.classList.toggle('oculto', f!=='todos' && (c.getAttribute('data-cat')||'').split(' ').indexOf(f)<0);
+    });
+  });
+});
+</script>
+</body>
+</html>

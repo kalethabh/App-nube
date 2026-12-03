@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plantilla de la skill radar-temu. build.py reemplaza los marcadores __X__.
+   VOICE work: un tablero de cazador de productos, denso y claro
+   IDEA tarjetas de producto como fichas de investigación, igual al radar de Amazon de Juan Diego
+   PICTURE el creativo con el que Temu empuja cada producto, a la izquierda de cada ficha
+   COLOUR banda verde profundo, fondo casi negro, verde lima para lo accionable, ámbar y rojo para competencia
+   TYPE Inter Tight para títulos y cifras, Inter para texto
+   LAYOUT banda de título con filtros; rejilla de 2 fichas en laptop, 1 en teléfono; lista completa al final */
+:root{color-scheme:dark;--bg:#0b0a08;--card:#16130e;--line:#2f281c;--ink:#f6f0e4;--mute:#b5a88f;--band:#0b0a08;--lime:#f5b437;--limeink:#231400;--btn:#2b2215;--amber:#f2c46b;--red:#f08a7a;--sky:#f5c36b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:#f5c36b}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:radial-gradient(900px 380px at 15% 0%,rgba(245,170,40,.22) 0%,transparent 70%),radial-gradient(700px 360px at 95% 100%,rgba(245,170,40,.12) 0%,transparent 70%),#050403;border-bottom:1px solid #b9821f}
+.logo{display:block;height:64px;width:auto;margin:0 0 22px}
+.top h1{font-size:clamp(32px,5vw,52px);max-width:16em;text-wrap:balance}
+.top p{max-width:62em;color:#e2d6bf;font-size:17px;margin:18px 0 0}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:20px 0 0;color:#e2d6bf}
+.figs b{font-family:"Inter Tight";font-size:22px;color:#fff;margin-right:6px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pill{font:600 16px Inter;padding:12px 22px;border-radius:999px;border:1px solid #6b5426;background:transparent;color:#fff;cursor:pointer;min-height:44px}
+.pill[aria-pressed=true]{background:var(--lime);color:var(--limeink);border-color:var(--lime)}
+.pill:focus-visible,.btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+main,.in{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+@media(min-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.head{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;padding:22px}
+.thumb{display:block;width:132px;height:176px;border-radius:12px;overflow:hidden;background:#050403;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .noimg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13px;padding:10px}
+.play{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;padding:3px 9px;border-radius:999px}
+.kick{color:var(--mute);font-size:15px;font-weight:600}
+.card h3{font-size:24px;margin:6px 0 8px}
+.tag{display:inline-block;font-weight:600;font-size:15px;padding:4px 12px;border-radius:999px;margin-right:8px}
+.t-azul{background:var(--lime);color:var(--limeink)}.t-meca{background:#efe3cc;color:#3a2a10}.t-comp{background:#f6c3b9;color:#4a1208}.t-sin{background:#2f281c;color:#e2d6bf}
+.note{color:var(--mute);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:14px 18px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:"Inter Tight";font-size:22px;white-space:nowrap}
+.stats span{color:var(--mute);font-size:14px}
+.body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.body p{margin:0;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:12px;background:var(--btn);color:#fff;text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.sub{color:var(--mute);font-weight:600;font-size:15px}
+.ads{display:flex;flex-direction:column;gap:10px}
+.ad{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.ad b{font-weight:600}
+.ad .meta{color:var(--mute);font-size:15px;margin:2px 0 4px}
+.ad .lk{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.ali{background:#100e0a;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px}
+.ali b{color:var(--sky)}
+.effi{border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px;background:#100e0a}
+.effi .h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.effi .h b{color:var(--sky)}
+.es{font-weight:600;font-size:14px;padding:3px 10px;border-radius:999px}
+.es-igual{background:var(--lime);color:var(--limeink)}.es-parecido{background:#efe3cc;color:#3a2a10}.es-no{background:#2f281c;color:#e2d6bf}.es-sinid{background:#2f281c;color:#e2d6bf}
+.effi ul{margin:8px 0 0;padding-left:18px}.effi li{margin:4px 0}
+.effi .m{color:var(--mute)}
+.sec h2{font-size:32px;margin-bottom:8px}
+.sec>p{color:var(--mute);max-width:62em;margin:0 0 18px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;background:#100e0a;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.foot{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){.head{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:16px}.thumb{width:96px;height:128px}.card h3{font-size:20px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}.body{padding:16px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+__LOGO__  <h1>__H1__</h1>
+  <p>__INTRO__</p>
+  <div class="figs">__FIGS__</div>
+  <div class="pills" id="pills">
+    <button class="pill" data-f="all" aria-pressed="true">Todos</button>
+    <button class="pill" data-f="azul" aria-pressed="false">Océano azul</button>
+    <button class="pill" data-f="meca" aria-pressed="false">Mecanismo nuevo</button>
+    <button class="pill" data-f="comp" aria-pressed="false">Competido</button>
+    <button class="pill" data-f="sin" aria-pressed="false">Sin contraste</button>
+    <button class="pill" data-f="effi" aria-pressed="false">En catálogo</button>
+  </div>
+</div></header>
+<main>
+  <section class="band"><div class="grid" id="grid"></div></section>
+  <section class="band foot">
+    <p>__FOOT__</p>
+  </section>
+</main>
+<script>
+{
+const P=__PRODUCTS__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lib=id=>'https://www.facebook.com/ads/library/?id='+id.replace('facebook_','');
+const temu=g=>'https://www.temu.com/goods.html?goods_id='+g;
+const ESL={igual:'Mismo producto',parecido:'Parecido',no:'No está',sinid:'Sin identificar'};
+const TAG={azul:'t-azul',meca:'t-meca',comp:'t-comp',sin:'t-sin'};
+const card=(p,i)=>`<article class="card" data-g="${p.grp}" data-e="${p.effi&&(p.effi.st==='igual'||p.effi.st==='parecido')?1:0}">
+ <div class="head">
+  <a class="thumb" href="${esc(p.media)}" target="_blank" rel="noopener">${p.img?`<img src="img/${p.goods}.jpg" alt="Creativo de Temu: ${esc(p.name)}">`:`<span class="noimg">Abrir creativo</span>`}${p.video?'<span class="play">▶ video</span>':''}</a>
+  <div><div class="kick">#${i+1} · ${esc(p.page)} · ${esc(p.market)}</div><h3>${esc(p.name)}</h3>
+  <span class="tag ${TAG[p.grp]}">${esc(p.quad)}</span><span class="note">${esc(p.why)}</span></div>
+ </div>
+ <div class="stats">${p.stats.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+ <div class="body">
+  <p>${esc(p.read)}</p>
+  <div class="btns"><a class="btn" href="${esc(p.media)}" target="_blank" rel="noopener">${p.video?'Abrir video':'Abrir imagen'}</a><a class="btn ghost" href="${temu(p.goods)}" target="_blank" rel="noopener">Ver en Temu</a><a class="btn ghost" href="${lib(p.ad)}" target="_blank" rel="noopener">Biblioteca de Meta</a></div>
+  ${p.ali?`<div class="ali"><b>Alibaba:</b> ${esc(p.ali)}${p.aliurl?` · <a href="${esc(p.aliurl)}" target="_blank" rel="noopener">Ver búsqueda</a>`:''}</div>`:''}
+  ${p.effi?`<div class="effi"><div class="h"><b>Catálogo de proveedor:</b><span class="es es-${p.effi.st}">${ESL[p.effi.st]}</span>${p.effi.url?`<a href="${esc(p.effi.url)}" target="_blank" rel="noopener">Ver en el catálogo</a>`:''}</div>${esc(p.effi.t)}${p.effi.it.length?`<ul>${p.effi.it.map(x=>`<li>${esc(x[0])} <span class="m">· ${esc(x[1])} · costo ${esc(x[2])} · sugerido ${esc(x[3])} · stock ${x[4]} · ${x[5]} ventas</span></li>`).join('')}</ul>`:''}</div>`:''}
+  ${p.comp.length?`<div class="sub">${esc(p.comptitle)}</div><div class="ads">${p.comp.map(c=>`<div class="ad"><b>${esc(c.who)}</b><div class="meta">${esc(c.meta)}</div><div class="lk">${c.media?`<a href="${esc(c.media)}" target="_blank" rel="noopener">${c.video?'Abrir video':'Abrir imagen'}</a>`:''}${c.land?`<a href="${esc(c.land)}" target="_blank" rel="noopener">${c.ad?'Landing':'Tienda'}</a>`:''}${c.ad?`<a href="${lib(c.ad)}" target="_blank" rel="noopener">Biblioteca</a>`:''}</div></div>`).join('')}</div>`:''}
+ </div></article>`;
+document.getElementById('grid').innerHTML=P.map(card).join('');
+const pills=[...document.querySelectorAll('.pill')];
+const apply=f=>{pills.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));document.querySelectorAll('.card').forEach(c=>c.hidden=!(f==='all'||c.dataset.g===f||(f==='effi'&&c.dataset.e==='1')));try{localStorage.setItem('radarTemuF',f)}catch(e){}};
+pills.forEach(b=>{const n=b.dataset.f==='all'?P.length:b.dataset.f==='effi'?P.filter(p=>p.effi&&(p.effi.st==='igual'||p.effi.st==='parecido')).length:P.filter(p=>p.grp===b.dataset.f).length;b.textContent+=' ('+n+')'});
+pills.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.f)));
+try{const f=localStorage.getItem('radarTemuF');if(f)apply(f)}catch(e){}
+}
+</script>
+</body>
+</html>
