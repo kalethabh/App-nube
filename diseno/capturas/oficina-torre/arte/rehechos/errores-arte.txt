@@ -1,0 +1,29 @@
+piso-video-v3-bucle (intento 1): Error: La tarea cc38dceac0a9f9f04b7f20fee385c72a fallo. 524 generate task timeout.
+    at esperarTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:349:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async correrTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:779:19)
+    at async file:///private/tmp/torre-bucles/diseno/herramientas/arte-torre.mjs:235:9
+
+piso-analisis-v2-bucle (intento 1): Error: La tarea 193629cfaf25e3c7fe82a93a852831ab fallo. 524 generate task timeout.
+    at esperarTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:349:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async correrTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:779:19)
+    at async file:///private/tmp/torre-bucles/diseno/herramientas/arte-torre.mjs:235:9
+
+piso-analisis-v2-bucle (intento 2): Error: La tarea 433e130345e577a16a8451952cb817e9 fallo. 524 generate task timeout.
+    at esperarTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:349:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async correrTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:779:19)
+    at async file:///private/tmp/torre-bucles/diseno/herramientas/arte-torre.mjs:235:9
+
+piso-whatsapp-v2-bucle (intento 1): Error: La tarea d176e2047887e84fa273e434d0be0b8b fallo. 524 generate task timeout.
+    at esperarTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:349:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async correrTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:779:19)
+    at async file:///private/tmp/torre-bucles/diseno/herramientas/arte-torre.mjs:235:9
+
+piso-whatsapp-v2-bucle (intento 2): Error: La tarea 90e5cd29a615048b10435b110d91069d fallo. 524 generate task timeout.
+    at esperarTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:349:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async correrTarea (file:///private/tmp/torre-bucles/produccion/kie-client.js:779:19)
+    at async file:///private/tmp/torre-bucles/diseno/herramientas/arte-torre.mjs:235:9
