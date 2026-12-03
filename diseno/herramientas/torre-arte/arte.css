@@ -76,3 +76,7 @@ body[data-calidad="baja"] .et,body[data-calidad="baja"] .pu{backdrop-filter:none
 #ficha:not([hidden])~.leyenda{display:none}
 .est .fuera{font:500 9.5px 'Geist Mono',monospace;font-style:normal;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
 .pu.chico.trabaja small.pct{color:var(--lima);font-family:'Geist Mono',monospace}.pu.chico .vivo{width:6px;height:6px;flex:none}
+/* la etiqueta flotante con la miniatura: encima de la cabeza del agente, con una línea que baja hasta él */
+.pu.flota{transform:translate(-50%,-100%);max-width:190px;border-color:rgba(157,246,38,.55);z-index:2}
+.pu.flota img{width:38px;height:38px}
+.pu.flota::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:var(--lima);opacity:.7}

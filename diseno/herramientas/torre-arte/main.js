@@ -122,7 +122,7 @@ function pintar() {
     return;
   }
   if (!arte) return;
-  $('#pantalla').style.display = '';
+  $('#pantalla').style.display = 'none';
   const enMarcha = p.agentes.filter((a) => a.estado === 'trabajando' || a.estado === 'revisando');
   const principal = enMarcha.find((a) => a.tarea?.vista) || enMarcha[0];
   const pa = arte.pantalla;
@@ -142,7 +142,12 @@ function pintar() {
     if (!trabaja) return `<button class="pu chico ${nec ? 'nec' : ''} ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="punto p-${a.estado}"></span><b>${esc(a.nombre)}</b>${nec ? '<small>Te necesita</small>' : ''}</button>`;
     // el que trabaja lleva la misma ficha chica con borde lima y su %: el detalle y la miniatura van en la pantalla de
     // la pared y en el panel (una tarjeta grande tapaba a los vecinos, que en el arte están muy juntos)
-    return `<button class="pu chico trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="vivo"></span><b>${esc(a.nombre)}</b>${a.pct != null ? `<small class="pct">${a.pct}%</small>` : ''}</button>`;
+    const url = a.tarea?.vista?.url;
+    if (!url) return `<button class="pu chico trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="vivo"></span><b>${esc(a.nombre)}</b>${a.pct != null ? `<small class="pct">${a.pct}%</small>` : ''}</button>`;
+    // Kaleth: los monitores del dibujo están de espaldas, así que la miniatura de lo que hace va en una etiqueta flotante
+    // encima de su cabeza (y no en la pantalla de la pared)
+    const arriba = sitio.replace(/top:[\d.]+%/, `top:${(pos[1] - 0.075) * 100}%`);
+    return `<button class="pu flota trabaja ${ficha === a.id ? 'sel' : ''}" ${arriba}><img src="${imagenUrl(url)}" alt=""><span class="pu-t"><b>${esc(a.nombre)}</b><small><span class="vivo"></span>${esc(det)}${a.pct != null ? ` · ${a.pct}%` : ''}</small><i><u style="width:${a.pct ?? 50}%"></u></i></span></button>`;
   }).join('');
   $('#estado-piso').innerHTML = enMarcha.length ? `<span class="vivo"></span>Trabajando · ${enMarcha.length} en marcha` : '<span class="punto p-libre"></span>Quieto · sin encargos en marcha';
   pintarFicha();

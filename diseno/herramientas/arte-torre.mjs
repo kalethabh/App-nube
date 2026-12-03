@@ -134,14 +134,14 @@ export const RESTO = [...AGENTES.map(hoja), ...PISOS_RESTO, ...PISOS_RESTO.map(b
 // referencia (de espaldas a la cámara): la miniatura va en la etiqueta flotante de cada agente.
 const QUIEN = {
   video: [['Andrés', 'personaje-andres', 'man about 30, dark brown skin, short black hair, short trimmed beard, holding a camera'],
-    ['Mateo', 'personaje-guion-v2', 'man about 27, messy light-brown hair, thick black-framed glasses, patchy short beard'],
+    ['Mateo', 'personaje-guion-v3', 'man about 24, tall and thin, long dark curly hair to the shoulders, clean shaven'],
     ['Julián', 'personaje-v-plan', 'man about 40, tan skin, short dark hair, thick black mustache, grey trousers, holding a clipboard'],
     ['Lucía', 'personaje-arte', 'woman about 35, dark brown skin, chin-length black bob'],
     ['Camila', 'personaje-edicion-v2', 'woman about 22, short copper-red pixie cut, freckles'],
-    ['Tomás', 'personaje-calidad-v2', 'man about 52, receding grey hair, full grey beard, reading glasses, stocky']],
+    ['Tomás', 'personaje-calidad-v3', 'man about 58, completely bald, thick white beard, heavy-set, dark brown skin']],
   imagen: [['Daniela', 'personaje-i-investigacion', 'woman about 30, long dark hair in a ponytail, dark grey apron'],
     ['Mariana', 'personaje-i-estrategia-v2', 'woman about 48, sleek silver bob, red-framed glasses'],
-    ['Samuel', 'personaje-i-prompts-v2', 'man about 23, dark brown skin, curly high-top fade, round thin glasses, tan apron'],
+    ['Samuel', 'personaje-i-prompts-v3', 'man about 22, blond buzz cut, very fair skin with freckles, tan apron'],
     ['Isabella', 'personaje-i-generacion', 'woman about 30, dark hair in a low bun, dark grey apron'],
     ['Martín', 'personaje-i-revision', 'man about 30, short dark hair, short dark beard, dark grey apron'],
     ['Paula', 'personaje-i-entrega', 'woman about 28, voluminous curly dark hair, cream shirt under a rose apron']],
@@ -151,6 +151,16 @@ const QUIEN = {
     ['Elena', 'personaje-a-propuestas', 'woman about 32, dark hair pulled back in a bun'],
     ['Matías', 'personaje-a-reporte', 'man about 28, wavy dark hair, full short beard']],
 };
+// Kaleth eligió también rehacer otra vez estas 6 hojas («-v3»), con rasgos todavía más lejos de los demás
+const RASGOS3 = {
+  guion: 'about 24 years old, tall and thin, long dark curly hair down to the shoulders, clean shaven, no glasses, light olive skin',
+  calidad: 'about 58 years old, completely bald, a thick white beard, heavy-set, dark brown skin',
+  'i-prompts': 'about 22 years old, a blond buzz cut, very fair skin with freckles, a slim build, no glasses, clean shaven',
+  'w-flujos': 'about 36 years old, a big curly black afro, round tortoise-shell glasses, a chubby build, medium-dark skin, clean shaven',
+  'w-automatizacion': 'about 30 years old, long straight black hair loose to the shoulders, a thin mustache, Indigenous Andean features, short and stocky, brown skin',
+  'w-optimizacion': 'about 62 years old, white hair combed straight back, clean shaven, very tall and thin, a wrinkled face, light skin',
+};
+const HOJAS3 = AGENTES.filter((a) => RASGOS3[a[0]]).map((a) => ({ ...hoja(a), id: `personaje-${a[0]}-v3`, titulo: `Hoja de ${a[1]} (${DEP[depDe(a[0])].nombre}) · tercera versión, más distinta`, prompt: hoja(a).prompt.replace(RASGOS[a[0]], RASGOS3[a[0]]) }));
 const pisoRehecho = (dep, id) => {
   const d = DEP[dep];
   const gente = QUIEN[dep];
@@ -163,7 +173,7 @@ const pisoRehecho = (dep, id) => {
   };
 };
 const PISOS_REHECHOS = [pisoRehecho('video', 'piso-video-v3'), pisoRehecho('imagen', 'piso-imagen-v2'), pisoRehecho('analisis', 'piso-analisis-v2')];
-const REHACER = [...PISOS_REHECHOS, ...PISOS_REHECHOS.map(bucle)];
+const REHACER = [...HOJAS3, ...PISOS_REHECHOS, ...PISOS_REHECHOS.map(bucle)];
 const RESTO_MODO = process.argv.includes('--resto');
 // --solo-hojas: primero solo las hojas de personaje (Kaleth las revisa antes de pagar pisos y bucles)
 // --solo-rehechas: solo las hojas que se rehacen (las «-v2»)
