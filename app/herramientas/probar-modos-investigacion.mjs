@@ -55,7 +55,7 @@ process.env.ANUNCIOS_MODO_PRUEBA = '1';
 const temu = await import('../server/lib/modos-investigacion/temu.js');
 const { prohibidas } = await import('../server/lib/modos-investigacion/promesas.js');
 const M = await import('../server/lib/modos-investigacion/index.js');
-const { MODOS, disponible } = await import('../server/lib/modos-investigacion/modos.js');
+const { MODOS, disponible, EXTERNO } = await import('../server/lib/modos-investigacion/modos.js');
 
 console.log('\n  Sin la app');
 const anuncios = [
@@ -72,7 +72,7 @@ try {
   const hist = path.join(TMP, 'historial.csv');
   fs.writeFileSync(ent, JSON.stringify(anuncios));
   fs.writeFileSync(hist, 'goods_id,fecha\nC,2026-12-01\n');
-  cp.execFileSync('python3', ['-I', path.join(RAIZ, M.EXTERNO || '.claude/skills/_externo/ecomm-x', 'radar-temu', 'radar-temu', 'scripts', 'score.py'), ent, sal, hist], { stdio: 'ignore' });
+  cp.execFileSync('python3', ['-I', path.join(RAIZ, EXTERNO, 'radar-temu', 'radar-temu', 'scripts', 'score.py'), ent, sal, hist], { stdio: 'ignore' });
   py = Object.fromEntries(JSON.parse(fs.readFileSync(sal, 'utf8')).map((r) => [r.goods, r]));
 } catch (e) {
   py = { error: String(e.message || e) };

@@ -1,8 +1,8 @@
-// LOS MODOS NUEVOS DE LA INVESTIGACIÓN (2026-12-03, encargo «sumar paquetes Ecomm X»). El método lo pone el material
-// del curso Ecomm X (autor Juan Diego Libreros), guardado sin cambios y privado en .claude/skills/_externo/ecomm-x/; aquí
+// LOS MODOS NUEVOS DE LA INVESTIGACIÓN (2026-12-03). El método lo pone el material privado de un
+// curso (autor y origen en el README de .claude/skills/_externo/), guardado sin cambios; aquí
 // van las reglas de Kads que mandan encima: los proveedores de la app (kie.ai para el mockup, la tarea programada de la
 // app para la vigilancia, el catálogo de Effi por enlace), los costos anunciados antes de gastar y el resultado en la
-// pantalla de la app (no las páginas HTML de Ecomm X). Si el material no está (el paquete público no lo lleva), el modo
+// pantalla de la app (no las páginas HTML del material). Si el material no está (el paquete público no lo lleva), el modo
 // aparece «no disponible» y nada se rompe.
 //
 //   MODOS                     las definiciones (título, paso, si va por producto, costo de referencia…)
@@ -20,12 +20,12 @@ const AUDITORIA = `${LAB}/paso-0-ecosistema-marcas/references/auditoria.md`;
 // Reglas comunes de Kads (van en todas las tareas, después del método)
 export const REGLAS_KADS = [
   'Te ejecuta la app Kads Studio, sin chat: nadie te contesta. No preguntes ni pidas aprobaciones: lo que el método deja para «la aprobación del usuario» lo dejas listo para que el usuario lo apruebe EN LA PANTALLA (opciones marcadas, recomendación y el porqué).',
-  'El resultado lleva la marca de Kads y del usuario: NUNCA nombres en lo que escribes el curso, su autor, su marca ni su método («Ecomm X»), ni lo cites como fuente. Ignora del método todo lo de apariencia Ecomm X (colores bronce y ámbar, plantillas HTML, artifacts, `estilo-entregables.md`, `plantilla-entregable.html`): la app dibuja tu resultado con su propia marca a partir del JSON que escribes.',
+  'El resultado lleva la marca de Kads y del usuario: NUNCA nombres en lo que escribes el curso, su autor, su marca ni su método (los que aparezcan en esos archivos), ni lo cites como fuente. Ignora del método todo lo de su apariencia (colores bronce y ámbar, plantillas HTML, artifacts, `estilo-entregables.md`, `plantilla-entregable.html`): la app dibuja tu resultado con su propia marca a partir del JSON que escribes.',
   'Los proveedores son los de la app: las imágenes (mockups) las genera la app con kie.ai cuando el usuario lo confirma (tú NO generas imágenes ni usas Higgsfield); la tarea programada la monta la app; los catálogos de proveedor se dejan como enlace de búsqueda.',
   'Créditos: consulta `check_credits` de TrendTrack al empezar y al terminar y anótalo en "creditos". No pases el presupuesto que dice la tarea: si no alcanza, termina con lo que tengas y dilo en "advertencias". `keyword_mode=all` siempre con varias palabras; conteos con `limit=1`; no repitas búsquedas que se pisan.',
   'Kalodata es opcional: si sus herramientas aparecen (búscalas con ToolSearch "kalodata"), úsalas para la criba barata de TikTok Shop; si no aparecen, sigue solo con TrendTrack y dilo en "advertencias". Nunca inventes datos de Kalodata.',
   'Saturación y fatiga por CADA país por separado, nunca un promedio regional. Cada punto relevante empieza con "Dato:" (sale de una herramienta o fuente) o "Inferencia:" (tu lectura).',
-  'Promesas defendibles: nada de curar, tratar, eliminar toxinas, bajar kilos o tallas, ni comparar con medicamentos. Usa «ayuda a la sensación de…», «apoya…», «mejora la apariencia de…». Las promesas de la competencia se citan como dato del mercado, nunca como plantilla.',
+  'Promesas defendibles: nada de curar, tratar enfermedades, eliminar, quemar grasa, bajar kilos o tallas, aliviar o prevenir, avales clínicos o del INVIMA, ni comparar con medicamentos (Ozempic incluido). «Tratamiento completo x3» como nombre de la oferta sí se puede. Usa «ayuda a la sensación de…», «apoya…», «mejora la apariencia de…». Las promesas de la competencia se citan como dato del mercado, nunca como plantilla.',
   'Agregar marcas al brandtracker (`add_to_brandtracker`) solo si la tarea dice que el usuario dio permiso. Si no, sigue sin eso y dilo.',
   'Al cerrar, pasa el checklist de auditoría del método y escribe la "cobertura" de cada etapa: canales, países y búsquedas revisadas, y las que no.',
 ];
@@ -62,7 +62,7 @@ export const MODOS = {
     adaptacion: [
       'Tu entrada es el resumen de traspaso y la investigación de la competencia de este producto (las rutas van abajo). No repitas búsquedas que ya están ahí.',
       'Las 9 secciones del brief son las etapas, en su orden. Las dosis son objetivos que fija el laboratorio: márcalo en cada tabla. El precio, si no lo dio el usuario, va como **Supuesto**.',
-      'Llena "promesas": { "promesa": "", "se_puede": [""], "no_se_dice": [""] }. En "se_puede" y "promesa" NUNCA palabras como curar, tratar, eliminar, quemar, desintoxicar, kilos, tallas, garantizado, medicamento: la app las rechaza.',
+      'Llena "promesas": { "promesa": "", "se_puede": [""], "no_se_dice": [""] }. En "se_puede" y "promesa" NUNCA curar, tratar la/el…, eliminar, acabar con, quemar, desintoxicar, bajar kilos o tallas, adelgazar, aliviar, prevenir, clínicamente comprobado, garantizado ni medicamentos: la app las rechaza. El bloque de oferta sí puede llamarse «Tratamiento completo x3 $[precio]».',
       'Pregunta del carril (A: validar con genérico; B: producto propio): déjala como caja "clave" con tu recomendación; el usuario la decide en pantalla.',
     ],
   },

@@ -1,4 +1,4 @@
-<!-- Tarea de los modos nuevos de la Investigación (2026-12-03, método Ecomm X). La llena
+<!-- Tarea de los modos nuevos de la Investigación (2026-12-03). La llena
      lib/modos-investigacion/index.js: {{modo}} {{titulo}} {{metodo}} {{reglas}} {{adaptacion}} {{entrada}} {{contexto}}
      {{presupuesto}} {{herramientas}} {{fecha}} {{archivo}} {{extra}} -->
 TAREA: modo de investigación · {{modo}}

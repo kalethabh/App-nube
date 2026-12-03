@@ -1,5 +1,5 @@
-// El puntaje del Radar Temu: la misma fórmula de scripts/score.py del método (en .claude/skills/_externo/ecomm-x/
-// radar-temu/), pasada a JS para que la app lo calcule sola (la IA no corre scripts). Agrupa los anuncios por producto
+// El puntaje del Radar Temu: la misma fórmula de scripts/score.py del método (en el material privado de
+// .claude/skills/_externo/), pasada a JS para que la app lo calcule sola (la IA no corre scripts). Agrupa los anuncios por producto
 // (goods_id) y suma:
 //   creativo propio nuevo (3 días o menos) +2 · +1 por cada creativo, página o mercado extra ·
 //   subida de posiciones en 7 días de 100/300/700: +1/+2/+3 · días al aire 7/14/30: +1/+2/+3 · 5 o más duplicados +2 ·

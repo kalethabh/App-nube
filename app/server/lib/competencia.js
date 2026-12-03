@@ -51,7 +51,7 @@ function validar(id) {
 }
 
 /**
- * (2026-12-03, lo bueno del método Ecomm X) Lo que se exige a una investigación NUEVA, no al leer (las viejas se siguen
+ * (2026-12-03, lo bueno del método de marcas propias) Lo que se exige a una investigación NUEVA, no al leer (las viejas se siguen
  * viendo): la línea de cobertura de cada etapa y el resumen de traspaso para el siguiente paso.
  */
 export function erroresNuevos(d) {
