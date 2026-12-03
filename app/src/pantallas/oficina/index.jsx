@@ -11,6 +11,7 @@ import { enlace } from '../../datos/rutas.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { Oficina3D } from './Oficina3D.jsx';
 import { Torre } from './Torre.jsx';
+import { Cara } from './Cara.jsx';
 import { hojaDe } from './torre/geometria.js';
 import { Chat } from './Chat.jsx';
 import { Disenar } from './Disenar.jsx';
@@ -19,16 +20,16 @@ import { EstacionDeAgente, PanelDepartamento, PanelLinea } from './Departamento.
 import { Encargar } from './Encargar.jsx';
 import { ChipEstadoIA, PanelEstadoIA, useEstadoIA } from './EstadoIA.jsx';
 import './oficina.css';
+import './caras.css';
 
 const CLAVE = 'oficina';
-const AVATARES = ['👩‍💼', '🧑‍💼', '👨‍💼', '✍️', '🎨', '🎬', '✂️', '🔍', '🔭', '🧑‍🎨', '👩‍💻', '🧑‍💻', '👩‍🔬', '🧑‍🚀', '🦊', '🐼', '🦉', '🐯', '🤖', '👾', '🦄', '🐙', '🌵', '⭐'];
 const ESTADO = { 'te-necesita': 'Te necesita', trabajando: 'Trabajando', libre: 'Libre' };
 
 
 function Avatar({ a, grande = false }) {
   return (
     <span className={`of-avatar of-avatar--${a.estado}${grande ? ' of-avatar--grande' : ''}`} style={{ '--color': a.color }} aria-hidden="true">
-      <span className="of-avatar__cara">{a.avatar}</span>
+      <Cara a={a} className="of-avatar__cara" />
       <span className="of-avatar__punto" />
     </span>
   );
@@ -132,7 +133,6 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
   const { aviso } = useAvisos();
   const [nombreOficina, setNombreOficina] = useState('');
   const [agentes, setAgentes] = useState({});
-  const [eligiendo, setEligiendo] = useState(null);
   const [guardando, setGuardando] = useState(false);
   useEffect(() => {
     if (!abierto || !datos) return;
@@ -153,7 +153,7 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
   };
   if (!datos) return null;
   return (
-    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Cada agente hace una parte de tus anuncios. Ponles nombre y elige su personaje; puedes cambiarlo cuando quieras.' : 'El nombre y el personaje de cada agente.'} icono={Sparkles} tamano="grande">
+    <Modal abierto={abierto} onCerrar={() => onCerrar(false)} titulo={primera ? 'Bienvenido a tu oficina virtual' : 'Nombres y personajes'} descripcion={primera ? 'Cada agente hace una parte de tus anuncios y tiene su cara, la misma de la torre. Ponles nombre; puedes cambiarlo cuando quieras.' : 'El nombre de cada agente (su cara es la de su hoja de personaje).'} icono={Sparkles} tamano="grande">
       <div className="of-nombres">
         <CampoTexto etiqueta="Nombre de tu oficina" opcional placeholder="Ej.: Estudio Kads" maxLength={50} value={nombreOficina} onChange={(e) => setNombreOficina(e.target.value)} />
         <ul className="of-nombres__lista">
@@ -161,9 +161,9 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
             const x = agentes[a.id] || {};
             return (
               <li key={a.id} className="of-nombres__fila" style={{ '--color': a.color }}>
-                <button type="button" className="of-nombres__avatar" onClick={() => setEligiendo(eligiendo === a.id ? null : a.id)} aria-label={`Elegir el personaje de ${a.rol}`} aria-expanded={eligiendo === a.id}>
-                  {x.avatar || a.avatar}
-                </button>
+                <span className="of-nombres__avatar" aria-hidden="true">
+                  <Cara a={a} />
+                </span>
                 <div className="of-nombres__textos">
                   <span className="of-nombres__rol">{a.rol}</span>
                   <CampoTexto aria-label={`Nombre de ${a.rol}`} maxLength={40} value={x.nombre ?? ''} onChange={(e) => setAgentes((s) => ({ ...s, [a.id]: { ...s[a.id], nombre: e.target.value } }))} />
@@ -176,15 +176,6 @@ function Nombres({ abierto, datos, onCerrar, primera }) {
                   </span>
                   <span className="of-nombres__hace">{a.hace}</span>
                 </div>
-                {eligiendo === a.id ? (
-                  <div className="of-nombres__galeria" role="group" aria-label="Personajes">
-                    {AVATARES.map((e) => (
-                      <button key={e} type="button" className={(x.avatar || a.avatar) === e ? 'of-nombres__opcion of-nombres__opcion--activa' : 'of-nombres__opcion'} onClick={() => { setAgentes((s) => ({ ...s, [a.id]: { ...s[a.id], avatar: e } })); setEligiendo(null); }}>
-                        {e}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
               </li>
             );
           })}
@@ -471,7 +462,7 @@ export default function Oficina() {
                         <button type="button" className="of-equipo__fila of-dep" onClick={() => elegirDepartamento(d.id)} style={{ '--color': d.color }}>
                           <span className="of-dep__caras" aria-hidden="true">
                             {gente.slice(0, 3).map((x) => (
-                              <span key={x.id}>{x.avatar}</span>
+                              <Cara key={x.id} a={x} />
                             ))}
                           </span>
                           <span className="of-equipo__textos">
