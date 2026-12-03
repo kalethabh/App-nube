@@ -12,7 +12,7 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 **Decisión del usuario (2026-12-02):** por ahora Kads se queda **local en su Mac**, sin Vercel, sin Supabase y sin Google.
 Se canceló el encargo de Vercel de AG-plataforma: no se construye nada, no se crean cuentas y no se gasta nada.
 **No se borra** lo que ya está en `deploy/` (`VERCEL-SUPABASE.md`, `PLAN-DEPLOY-COMPLETO.md`, `GOOGLE-Y-PERMISOS.md`,
-`contabo/`, `nube/`, `instalar.sh`, `supabase-kads.sql`) ni `vercel.json`: queda para retomarlo.
+`contabo/`, `nube/`, `instalar.sh` y los `supabase-*.sql`) ni `vercel.json`: queda para retomarlo.
 
 **La investigación hecha, para retomarla después (costos estimados, sin contratar nada):**
 - **Nivel recomendado, unos US$45–55 al mes:** un Daemon de 2 GB que coordina, un Vercel Sandbox por cada trabajo, Blob
