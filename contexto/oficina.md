@@ -7,6 +7,32 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-03 (noche, 4) · Torre de BLOQUES hecha solo con código (rama `ag/oficina/torre-3d`, prototipo fuera de la app)
+
+Kaleth descartó el camino Magnific (modelos de imagen a 3D deformes y pesados, ~40 MB) y pidió todo con código en
+Three.js, sin generar nada ni gastar. Hecho en `diseno/herramientas/torre3d/bloques/` (`index.html`, `app.js`, `probar.mjs`):
+- Edificio de bloques: 7 pisos + lobby (de abajo arriba: lobby, video, imagen, investigación, landing, whatsapp, análisis,
+  coordinación), muro de ladrillo en el tono apagado de cada piso, lado de vidrio, frente abierto, neón lima en el borde de
+  cada losa, luces de techo, pantalla con gráfico, techo con estudios, máquinas y letrero KADS STUDIO, ascensor de vidrio
+  con cabina que sube, plaza con reflejo, árboles de bloques, faroles y ciudad de noche (instanciada).
+- Todo lo quieto de cada piso se funde en una malla con color por vértice (pocas llamadas de dibujo).
+- Muebles de bloques: escritorio con monitor y teclado, silla, plantas, dispensador; objetos de cada oficio (libreta, tablero
+  de notas, caballete, cámara con trípode y luz de aro, claqueta, lupa, tableta).
+- Personajes de juguete con diseño propio de Kads (cabeza de cubo suave sin estudio, cuerpo hexagonal que se angosta, brazos
+  de cápsula con manos de mitón, piernas de bloque, placa lima en el pecho). Rasgos de la hoja de cada agente de Video
+  (peinado, piel, barba, bigote, gafas, pecas, audífonos). Los demás pisos llevan gente genérica en el color de su piso.
+- Animaciones por código: escribir, caminar, cargar, hablar, celebrar, esperar (de pie y sentado).
+- El encargo: una caja lima sube en el ascensor del lobby al piso de Video; Mateo se levanta, la recoge, vuelve, la deja en
+  su escritorio y celebra; sale en «En vivo». Se repite cada 27 s.
+- Cámara libre (girar, acercar), clic en un piso para entrar (corta los pisos de arriba), clic en un agente para seguirlo,
+  paneles Tu empresa / piso / En vivo y calidad automática del prototipo anterior. Solo se entra al piso de Video.
+- Peso: app.js 55 KB + three.module.min (~720 KB, desde jsDelivr) + 7 caras webp. Muy por debajo de 2 MB.
+Probado: `node probar.mjs <sitio> <salida>` (Chromium sin GPU) sin errores; capturas de torre, piso y seguir a Mateo.
+Video con `--video --fps 24 --nivel 1`. Página: https://claude.ai/artifact/4dZctSuTnjhYJYjXugQpoH. Capturas y video en
+`/mnt/project-files/oficina/torre3d/bloques/`. Costo: 0.
+Pendiente: visto bueno de Kaleth con capturas; luego los otros 6 pisos con sus muebles y llevarlo a la app reemplazando
+la escena actual de la Oficina (conservando la capa viva y los paneles del #317).
+
 ## 2026-12-03 (noche, 3) · Prueba de la torre 3D REAL desde el arte (rama `ag/oficina/torre-3d`, prototipo fuera de la app)
 
 Kaleth pidió la torre en 3D de verdad (girarla, verla desde cualquier ángulo, zoom y entrar a cada piso), empezando por

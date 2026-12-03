@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre de bloques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0b0c0d;--sup:#131517;--sup2:#1b1e21;--borde:#2a2e33;--texto:#f2f2ef;--suave:#a3a8ae;--lima:#9DF626;--rojo:#ff6b5b;--ambar:#f3b13c}
+:root[data-theme="light"]{--fondo:#f4f4f1;--sup:#ffffff;--sup2:#ececea;--borde:#d6d6d2;--texto:#111;--suave:#5c6167}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--fondo:#f4f4f1;--sup:#ffffff;--sup2:#ececea;--borde:#d6d6d2;--texto:#111;--suave:#5c6167}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font:14px/1.4 Geist,system-ui,sans-serif;overflow:hidden}
+#lienzo{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;pointer-events:none;inset:0}
+.hud>*{pointer-events:auto}
+.barra{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.marca{font:700 18px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;background:var(--sup);border:1px solid var(--borde);padding:8px 12px;border-radius:3px}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 0 rgba(157,246,38,.6);animation:latido 1.6s infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(157,246,38,.55)}70%{box-shadow:0 0 0 8px rgba(157,246,38,0)}100%{box-shadow:0 0 0 0 rgba(157,246,38,0)}}
+.miga{background:var(--sup);border:1px solid var(--borde);padding:8px 12px;border-radius:3px;color:var(--suave)}
+.miga b{color:var(--texto);font-weight:600}
+.esp{flex:1}
+button{font:500 13px Geist,sans-serif;color:var(--texto);background:var(--sup);border:1px solid var(--borde);border-radius:3px;padding:8px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--lima)}
+button.prim{background:var(--lima);color:#0b0c0d;border-color:var(--lima);font-weight:600}
+button[aria-pressed="true"]{border-color:var(--lima);box-shadow:inset 0 -2px 0 var(--lima)}
+.panel{position:absolute;right:16px;top:72px;width:300px;max-height:calc(100% - 160px);overflow:auto;background:var(--sup);border:1px solid var(--borde);border-radius:3px}
+.panel h2{font:700 16px 'Bricolage Grotesque',sans-serif;margin:0;padding:14px 14px 4px}
+.panel .sub{color:var(--suave);padding:0 14px 10px;font-size:12px}
+.cont{display:flex;gap:6px;padding:0 14px 12px}
+.cont span{flex:1;background:var(--sup2);border-radius:3px;padding:6px 8px;font-size:12px;color:var(--suave)}
+.cont b{display:block;font:700 18px 'Bricolage Grotesque',sans-serif;color:var(--texto)}
+.ag{display:flex;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--borde);cursor:pointer}
+.ag:hover,.ag.sel{background:var(--sup2)}
+.ag img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--sup2);border:2px solid var(--borde)}
+.ag.trabajando img,.ag.revisando img{border-color:var(--lima)}
+.ag .n{font-weight:600}.ag .t{color:var(--suave);font-size:12px}
+.estado{margin-left:auto;font-size:11px;color:var(--suave);white-space:nowrap}
+.ag.trabajando .estado,.ag.revisando .estado{color:var(--lima)}
+.vivo{position:absolute;left:16px;bottom:16px;width:320px;background:var(--sup);border:1px solid var(--borde);border-radius:3px;padding:10px 12px}
+.vivo h3{margin:0 0 6px;font:600 12px Geist,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);display:flex;align-items:center;gap:8px}
+.vivo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vivo li{display:flex;gap:8px;align-items:center;font-size:12.5px;animation:entra .4s ease}
+.vivo li img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.vivo li time{margin-left:auto;color:var(--suave);font-size:11px}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+.acciones{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.calidad{position:absolute;right:16px;bottom:16px;display:flex;gap:6px;align-items:center;color:var(--suave);font-size:12px;background:var(--sup);border:1px solid var(--borde);border-radius:3px;padding:6px 10px}
+.etiqueta{position:absolute;transform:translate(-50%,-120%);background:var(--sup);border:1px solid var(--lima);border-radius:3px;padding:6px 10px;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.etiqueta b{font-family:'Bricolage Grotesque',sans-serif}
+.velo{position:fixed;inset:0;background:var(--fondo);opacity:0;pointer-events:none;transition:opacity .35s ease}
+.cargando{position:fixed;inset:0;display:grid;place-items:center;background:var(--fondo);z-index:5;transition:opacity .4s}
+.cargando div{width:240px}
+.cargando p{margin:0 0 8px;color:var(--suave);font-size:13px}
+.cargando i{display:block;height:3px;background:var(--sup2);border-radius:2px;overflow:hidden}
+.cargando i b{display:block;height:100%;width:0;background:var(--lima);transition:width .2s}
+.ayuda{position:absolute;left:50%;top:72px;transform:translateX(-50%);color:var(--suave);font-size:12px;background:var(--sup);border:1px solid var(--borde);border-radius:3px;padding:6px 10px;white-space:nowrap}
+.oculto{display:none!important}
+@media (max-width:760px){.panel{left:16px;right:16px;width:auto;top:auto;bottom:118px;max-height:34%}.vivo{display:none}.ayuda{display:none}.calidad{bottom:auto;top:64px}.acciones{bottom:70px}}
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div class="hud">
+  <div class="barra">
+    <div class="marca"><span class="punto"></span>Tu empresa</div>
+    <div class="miga" id="miga"><b>Torre</b> · 7 pisos y lobby</div>
+    <div class="esp"></div>
+    <button id="volver" class="oculto">← Volver a la torre</button>
+    <button id="entrar" class="prim">Entrar al piso de Video</button>
+  </div>
+  <div class="ayuda" id="ayuda">Arrastra para girar · rueda o pellizco para acercar · clic en un piso para entrar</div>
+  <aside class="panel" id="panel"></aside>
+  <section class="vivo"><h3><span class="punto"></span>En vivo</h3><ul id="vivo"></ul></section>
+  <div class="calidad">Calidad <button id="calidad">Automática · alta</button></div>
+  <div class="etiqueta" id="etiqueta"></div>
+</div>
+<div class="velo" id="velo"></div>
+<div class="cargando" id="cargando"><div><p id="cargaTxt">Armando la torre de bloques…</p><i><b id="cargaBarra"></b></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
