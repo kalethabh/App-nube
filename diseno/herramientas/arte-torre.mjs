@@ -23,7 +23,7 @@ const ESTILO = 'Premium 3D studio render, highly detailed, realistic materials (
 const CAMARA = 'Isometric 3/4 camera from the front-left, 35 degrees above, orthographic-like perspective, the same camera framing used for every floor of this building.';
 const MARCA = 'Color palette: near-black graphite (#0a0a0b), off-white (#fafaf7) and a single accent of lime neon (#9df626); each floor has its own muted tone.';
 
-export const PIEZAS = [
+export const MUESTRA = [
   {
     id: 'personaje-andres', tipo: 'imagen', aspecto: '16:9', refs: [],
     titulo: 'Personaje: Andrés, producción audiovisual (hoja: frente, perfil y trabajando)',
@@ -51,6 +51,71 @@ export const PIEZAS = [
   },
 ];
 
+// ---------------------------------------------------------------- el resto (después de la muestra): --resto
+// Cada agente con su hoja (como la de Andrés), cada piso por dentro con SU gente (las hojas de ese piso como
+// referencia, y el piso de Video de la muestra como referencia de cámara, luz y estilo) y su bucle. El piso de Video se
+// rehace para que salga su gente real y los monitores miren a la cámara (así la miniatura va dentro de cada pantalla).
+const DEP = {
+  coordinacion: { nombre: 'Coordinación', tono: 'muted gold (#b08a45)', ropa: 'a tailored blazer', oficio: 'a long meeting table, a big wall screen with an empty dark display, a tablet, sticky notes on a glass wall' },
+  analisis: { nombre: 'Análisis y optimización', tono: 'muted violet (#8a80a8)', ropa: 'a button-down shirt', oficio: 'monitors, a wall screen with an empty dark display, printed charts without readable text, a whiteboard' },
+  whatsapp: { nombre: 'Embudos de WhatsApp', tono: 'muted green (#679567)', ropa: 'a polo shirt', oficio: 'smartphones on stands, a wall screen with an empty dark display, a flow diagram of blank cards on a glass wall' },
+  landing: { nombre: 'Landing pages', tono: 'muted teal (#5490a6)', ropa: 'a hoodie', oficio: 'drawing tablets, a ruler, wireframe sketches without readable text, a wall screen with an empty dark display' },
+  investigacion: { nombre: 'Investigación de mercado', tono: 'muted amber (#bb7a48)', ropa: 'a vest over a shirt', oficio: 'a spyglass on a shelf, magnifying glasses, binders, a corkboard with blank cards and string, a wall screen with an empty dark display' },
+  imagen: { nombre: 'Anuncios de imagen', tono: 'muted rose (#a5707e)', ropa: 'a work apron over a shirt', oficio: 'a small product photo table with softbox lights, picture frames, color swatches, a wall screen with an empty dark display' },
+  video: { nombre: 'Anuncios de video', tono: 'muted steel blue (#6487ad)', ropa: 'a technical film-crew jacket', oficio: 'a compact cinema camera on a mini tripod, a clapperboard without text, an LED panel light, headphones, a wall screen with an empty dark display' },
+};
+const AGENTES = [
+  ['coordinacion', 'Valentina', 'coordinator of the whole office', 'mujer', 'a tablet'],
+  ['guion', 'Mateo', 'scriptwriter', 'hombre', 'a pencil and a notebook'], ['v-plan', 'Julián', 'production planner', 'hombre', 'a clipboard'],
+  ['arte', 'Lucía', 'art director', 'mujer', 'a paintbrush'], ['edicion', 'Camila', 'video editor', 'mujer', 'headphones'],
+  ['calidad', 'Tomás', 'quality reviewer', 'hombre', 'a loupe'],
+  ['i-investigacion', 'Daniela', 'product researcher', 'mujer', 'a magnifying glass'], ['i-estrategia', 'Mariana', 'creative strategist', 'mujer', 'a notebook'],
+  ['i-prompts', 'Samuel', 'prompt engineer', 'hombre', 'a laptop'], ['i-generacion', 'Isabella', 'image maker', 'mujer', 'a picture frame'],
+  ['i-revision', 'Martín', 'image reviewer', 'hombre', 'a loupe'], ['i-entrega', 'Paula', 'delivery', 'mujer', 'a small box'],
+  ['investigacion', 'Sofía', 'market researcher', 'mujer', 'a small spyglass'], ['r-competencia', 'Felipe', 'competition analyst', 'hombre', 'a magnifying glass'],
+  ['r-publico', 'Laura', 'audience analyst', 'mujer', 'a tablet'], ['r-oportunidades', 'Nicolás', 'opportunities analyst', 'hombre', 'a notebook'],
+  ['r-sintesis', 'Gabriela', 'synthesis and validation', 'mujer', 'a clipboard'],
+  ['l-investigacion', 'Emilio', 'product researcher', 'hombre', 'a magnifying glass'], ['l-copy', 'Valeria', 'copywriter', 'mujer', 'a pencil'],
+  ['l-conversion', 'Simón', 'conversion architect', 'hombre', 'a ruler'], ['l-diseno', 'Antonia', 'visual designer', 'mujer', 'a stylus'],
+  ['l-desarrollo', 'Lucas', 'web developer', 'hombre', 'a laptop'], ['l-pruebas', 'Renata', 'tester', 'mujer', 'a stopwatch'],
+  ['w-estrategia', 'Carolina', 'conversation strategist', 'mujer', 'a tablet'], ['w-mensajes', 'Andrea', 'message writer', 'mujer', 'a smartphone'],
+  ['w-flujos', 'Sebastián', 'flow designer', 'hombre', 'a clipboard'], ['w-automatizacion', 'Emiliano', 'automation engineer', 'hombre', 'a small gear'],
+  ['w-pruebas', 'Juliana', 'tester', 'mujer', 'a smartphone'], ['w-optimizacion', 'Alejandro', 'optimizer', 'hombre', 'a tablet'],
+  ['a-metricas', 'Manuela', 'metrics analyst', 'mujer', 'a tablet'], ['a-rendimiento', 'Santiago', 'performance analyst', 'hombre', 'a tablet'],
+  ['a-problemas', 'Ricardo', 'diagnostics', 'hombre', 'a loupe'], ['a-propuestas', 'Elena', 'proposals', 'mujer', 'a notebook'],
+  ['a-reporte', 'Matías', 'reports', 'hombre', 'a clipboard'],
+];
+const depDe = (id) => (id === 'coordinacion' ? 'coordinacion' : { i: 'imagen', r: 'investigacion', l: 'landing', w: 'whatsapp', a: 'analisis' }[id.split('-')[0]] || (id === 'investigacion' ? 'investigacion' : 'video'));
+const hoja = ([id, nombre, rol, genero, herr]) => {
+  const d = DEP[depDe(id)];
+  return {
+    id: `personaje-${id}`, tipo: 'imagen', aspecto: '16:9', refs: ['personaje-andres'],
+    titulo: `Hoja de ${nombre} (${d.nombre})`,
+    prompt: `Character design sheet of ONE original adult ${genero === 'mujer' ? 'woman' : 'man'}, Latin American, ${rol} in a modern creative office, with a face, age and hairstyle of their own (not the person in the reference). Wears ${d.ropa} in ${d.tono} with a small lime (#9df626) patch on the chest, and holds ${herr}. Three poses side by side on a plain light-grey studio background: front view standing, side profile, and three-quarter view working at a standing desk. Same face, same clothes, same proportions in all three. Same rendering style, lighting, background and framing as the reference sheet. Realistic human proportions (not a toy, not chibi, not cartoon), ${ESTILO}`,
+  };
+};
+const pisoResto = (dep, sufijo = '') => {
+  const d = DEP[dep];
+  const suyos = AGENTES.filter((a) => depDe(a[0]) === dep);
+  const refs = ['piso-video', ...(dep === 'video' ? ['personaje-andres'] : []), ...suyos.map((a) => `personaje-${a[0]}`)];
+  const n = suyos.length + (dep === 'video' ? 1 : 0);
+  return {
+    id: `piso-${dep}${sufijo}`, tipo: 'imagen', aspecto: '16:9', refs,
+    titulo: `Piso de ${d.nombre}${sufijo ? ' (rehecho con su gente y los monitores hacia la cámara)' : ''}, quieto`,
+    prompt: `Cutaway isometric view of ONE office floor: the ${d.nombre} department. Use the FIRST reference image for the exact camera, framing, floor box shape, glass side walls, graphite ceiling slab with the thin lime neon (#9df626) edge, ceiling lights, plain light-grey studio background and rendering style. Back wall panel in ${d.tono}. ${dep === 'coordinacion' ? 'One coordinator at the head of a long table, standing with a tablet.' : `${n} standing desks, one person per desk; every monitor FACES THE CAMERA with a dark empty screen so a picture can be placed on it, and each person stands behind their desk facing the camera.`} The people are exactly the characters from the other reference sheets (same faces and clothes), one each: ${dep === 'video' ? 'Andrés, ' : ''}${suyos.map((a) => a[1]).join(', ')}. Tools of the trade: ${d.oficio}. No readable text, no logos. ${CAMARA} ${MARCA} ${ESTILO}`,
+  };
+};
+const LOBBY = {
+  id: 'piso-lobby', tipo: 'imagen', aspecto: '16:9', refs: ['piso-video', 'torre-noche'],
+  titulo: 'Lobby (donde entran los encargos), quieto',
+  prompt: `Cutaway isometric view of the ground-floor lobby of the tower in the second reference image, with the exact camera, framing, floor box shape and plain light-grey studio background of the FIRST reference image. A reception desk, a lounge with two sofas, plants, a glass entrance door, and on the right an elevator door with a glowing lime (#9df626) frame. Two visitors waiting. No readable text, no logos. ${CAMARA} ${MARCA} ${ESTILO}`,
+};
+const PISOS_RESTO = [...['coordinacion', 'analisis', 'whatsapp', 'landing', 'investigacion', 'imagen'].map((d) => pisoResto(d)), pisoResto('video', '-v2'), LOBBY];
+const bucle = (p) => ({ id: `${p.id}-bucle`, tipo: 'video', desde: p.id, titulo: `Bucle: ${p.titulo.replace(/, quieto$/, '')} (${VIDEO_SEG} s)`, prompt: MUESTRA[4].prompt });
+export const RESTO = [...AGENTES.map(hoja), ...PISOS_RESTO, ...PISOS_RESTO.map(bucle)];
+const RESTO_MODO = process.argv.includes('--resto');
+const PIEZAS = RESTO_MODO ? RESTO : MUESTRA;
+
 function costo(p) {
   if (p.tipo === 'imagen') return PRECIOS.imagen[IMG][RES];
   return creditosClip(VIDEO, VIDEO_SEG, VIDEO_RES, { conFinal: true }).creditos;
@@ -59,8 +124,12 @@ const archivo = (p) => path.join(SALIDA, `${p.id}.${p.tipo === 'imagen' ? 'png' 
 
 const arg = process.argv.slice(2);
 const total = PIEZAS.reduce((s, p) => s + (fs.existsSync(archivo(p)) ? 0 : costo(p)), 0);
-console.log(`\nMuestra del arte de la Oficina en torre · precios de kie.ai consultados el ${PRECIOS.consultado}\n`);
-PIEZAS.forEach((p, i) => {
+console.log(`\n${RESTO_MODO ? 'El resto del arte' : 'Muestra del arte'} de la Oficina en torre · precios de kie.ai consultados el ${PRECIOS.consultado}\n`);
+if (RESTO_MODO) {
+  const grupos = [['hojas de personaje', (p) => p.id.startsWith('personaje-')], ['pisos quietos', (p) => p.tipo === 'imagen' && p.id.startsWith('piso-')], ['bucles de 6 s', (p) => p.tipo === 'video']];
+  for (const [nom, f] of grupos) { const g = PIEZAS.filter(f); const c = g.reduce((s, p) => s + (fs.existsSync(archivo(p)) ? 0 : costo(p)), 0); console.log(`  ${g.length} ${nom}: ${c} créditos (US$${creditosAUsd(c).toFixed(2)})`); }
+}
+if (!RESTO_MODO || arg.includes('--detalle')) PIEZAS.forEach((p, i) => {
   const hecho = fs.existsSync(archivo(p));
   const modelo = p.tipo === 'imagen' ? `${IMG} ${RES} ${p.aspecto}` : `${VIDEO} ${VIDEO_RES} ${VIDEO_SEG} s`;
   console.log(`  ${i + 1}. ${p.titulo}\n     ${modelo} · ${hecho ? 'ya está, no se cobra' : `${costo(p)} créditos (US$${creditosAUsd(costo(p)).toFixed(2)})`}`);
