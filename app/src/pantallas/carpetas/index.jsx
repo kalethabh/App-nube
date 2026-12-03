@@ -3,7 +3,7 @@
 // desde la entrega de un video, subes tus propios archivos y descargas la carpeta entera en un zip.
 // Servidor: /api/carpetas (lib/carpetas.js).
 import { useRef, useState } from 'react';
-import { Download, Film, FolderOpen, FolderPlus, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
+import { Check, Download, Film, FolderOpen, FolderPlus, Image as ImageIcon, Pencil, Trash2, Upload, X } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, EstadoVacio, Pestanas, Selector, useAvisos } from '../../componentes/index.js';
 import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
@@ -75,6 +75,49 @@ function Lista() {
   );
 }
 
+/** El título de la carpeta con «Renombrar»: el nombre cambia en la pantalla; el id y los archivos se quedan donde están. */
+function NombreCarpeta({ id, nombre, alCambiar }) {
+  const { aviso } = useAvisos();
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  if (!editando) {
+    return (
+      <span className="cp-nombre">
+        {nombre || '…'}
+        {nombre ? <Boton variante="fantasma" tamano="chico" soloIcono icono={Pencil} etiqueta="Renombrar la carpeta" onClick={() => (setTexto(nombre), setEditando(true))} /> : null}
+      </span>
+    );
+  }
+  const guardar = async (e) => {
+    e.preventDefault();
+    if (texto.trim() === nombre) return setEditando(false);
+    setOcupado(true);
+    try {
+      await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`, { metodo: 'PUT', cuerpo: { nombre: texto } });
+      invalidar('carpetas');
+      await alCambiar?.();
+      setEditando(false);
+      aviso({ tipo: 'ok', titulo: 'Carpeta renombrada', texto: `Ahora se llama «${texto.replace(/\s+/g, ' ').trim()}».` });
+    } catch (err) {
+      aviso({ tipo: 'error', titulo: 'No pude renombrarla', texto: err.message });
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return (
+    <form className="cp-renombrar" onSubmit={guardar} onKeyDown={(e) => e.key === 'Escape' && setEditando(false)}>
+      <CampoTexto value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={60} aria-label="Nombre nuevo de la carpeta" autoFocus />
+      <Boton variante="primario" tamano="chico" icono={Check} cargando={ocupado} disabled={!texto.trim()} type="submit">
+        Guardar
+      </Boton>
+      <Boton variante="fantasma" tamano="chico" icono={X} onClick={() => setEditando(false)} disabled={ocupado}>
+        Cancelar
+      </Boton>
+    </form>
+  );
+}
+
 function Detalle({ id }) {
   const { aviso } = useAvisos();
   const { datos, recargar, error } = useDatos(`carpeta:${id}`, () => pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`));
@@ -82,6 +125,7 @@ function Detalle({ id }) {
   const [subiendo, setSubiendo] = useState(0);
   const [encima, setEncima] = useState(false);
   const elegir = useRef(null);
+  const productosOpc = useProductosDeCarpeta(); // (antes del «return» del error: los hooks van siempre en el mismo orden)
   if (error) return <div className="pagina"><EstadoVacio tono="error" titulo="No encuentro esa carpeta" descripcion={error.message} acciones={<Boton href={enlace.carpetas()}>Ver tus carpetas</Boton>} /></div>;
   const lista = datos?.[tab] || [];
   const subir = async (archivos) => {
@@ -114,7 +158,6 @@ function Detalle({ id }) {
         })
         .catch((e) => aviso({ tipo: 'error', titulo: 'No pude devolverlo', texto: e.message })),
   });
-  const productosOpc = useProductosDeCarpeta();
   const ligar = async (productoId) => {
     try {
       await pedirNuevo(`/api/carpetas/${encodeURIComponent(id)}`, { metodo: 'PUT', cuerpo: { productoId: productoId || null } });
@@ -169,7 +212,7 @@ function Detalle({ id }) {
       }}
     >
       <CabeceraPagina
-        titulo={datos?.nombre || '…'}
+        titulo={<NombreCarpeta id={id} nombre={datos?.nombre} alCambiar={recargar} />}
         descripcion="Arrastra aquí imágenes o videos, o súbelos con el botón."
         acciones={
           <div className="cp-acciones">

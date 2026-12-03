@@ -241,6 +241,49 @@ export function borrarFoto(id, n) {
   return { ok: true };
 }
 
+// ---------------------------------------------------------------- logo (2026-12-03)
+// temp/_productos/<id>/logo.png: lo sube el usuario en Productos y sale junto al de Kads en los entregables de
+// Investigación (lib/modos-investigacion: rutaLogoProducto). Siempre PNG (con su transparencia) y de 800 px como mucho.
+const LOGO_MAX = 800;
+export const rutaLogo = (id) => {
+  const f = path.join(PRODUCTOS, String(id), 'logo.png');
+  return idValido(id) && existe(f) ? f : null;
+};
+export const urlLogo = (id) => {
+  const f = rutaLogo(id);
+  return f ? `/api/productos/${encodeURIComponent(id)}/logo?v=${Math.round(fs.statSync(f).mtimeMs)}` : null;
+};
+
+export async function guardarLogo(id, bytes) {
+  if (!leerProducto(id)) throw new ErrorApp(404, 'No encuentro ese producto.');
+  if (!Buffer.isBuffer(bytes) || !bytes.length) throw new ErrorApp(400, 'No llegó ningún logo.');
+  const formato = formatoDeBytes(bytes);
+  if (!formato || formato === 'heic' || formato === 'avif') throw new ErrorApp(400, 'Eso no parece un logo que pueda abrir. Súbelo como PNG (mejor con fondo transparente), JPG o WEBP.');
+  const dir = path.join(PRODUCTOS, id);
+  const tmp = path.join(dir, `.logo-${crypto.randomBytes(3).toString('hex')}.${formato}`);
+  const final = path.join(dir, `.logo-${crypto.randomBytes(3).toString('hex')}.png`);
+  fs.writeFileSync(tmp, bytes);
+  try {
+    const lado = formato === 'png' ? await ladoMayor(tmp) : null;
+    if (formato === 'png' && lado && lado <= LOGO_MAX) fs.renameSync(tmp, final);
+    else {
+      const escala = `scale='if(gt(iw,ih),min(${LOGO_MAX},iw),-2)':'if(gt(iw,ih),-2,min(${LOGO_MAX},ih))'`;
+      if (!(await ffmpeg(['-i', tmp, '-frames:v', '1', '-vf', escala, final]))) throw new ErrorApp(400, 'No pude abrir ese logo. Guárdalo como PNG y súbelo otra vez.');
+    }
+    // el logo anterior no se pisa: va a la papelera (Biblioteca → Papelera) y se puede devolver
+    const anterior = path.join(dir, 'logo.png');
+    if (existe(anterior)) {
+      const { papelera } = await import('./papelera-recuperable.js');
+      papelera.enviar({ tipo: 'logo-de-producto', nombre: 'logo.png', detalle: leerProducto(id)?.nombre || id, rutas: [anterior] });
+    }
+    fs.renameSync(final, anterior);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+    fs.rmSync(final, { force: true });
+  }
+  return { url: urlLogo(id) };
+}
+
 /** La ruta en disco de la foto n, o null. */
 export function rutaFoto(id, n) {
   const p = leerProducto(id);
@@ -758,6 +801,7 @@ export function listarProductos() {
         nombre: f?.nombre || p.nombre || (p.url ? new URL(p.url).hostname.replace(/^www\./, '') : 'Producto sin nombre'),
         tipo: p.tipo,
         foto: primera ? urlFoto(id, Number(primera.match(/(\d+)\./)?.[1])) : null,
+        logo: urlLogo(id),
         fichaLista: Boolean(f) && t?.estado !== 'analizando',
         estado: t?.estado || 'sin',
         creado: p.creado || null,
