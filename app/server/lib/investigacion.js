@@ -28,6 +28,7 @@ import { POR_ID as PLANTILLA_POR_ID, PLANTILLAS_ANGULO, limpiarTextos, plantilla
 import { DIR_APRENDIZAJES } from './aprendizajes.js';
 import { pedirSincronizacion } from './biblioteca.js';
 import { erroresEvidencia, evidenciaDe as evidenciaDeDoc, leerVigenciaDias, vigencia as calcularVigencia } from './investigacion-politica.js';
+import { erroresParaCopy, paraCopyDe as paraCopyDeDoc, paraCopyATexto } from './investigacion-para-copy.js';
 
 export const SKILL = 'investigacion-mercado';
 const dir = (id) => path.join(PRODUCTOS, id, 'investigacion');
@@ -238,6 +239,13 @@ export function evidenciaDe(id) {
   return evidenciaDeDoc(leerInvestigacion(id));
 }
 
+/** (AG-investigacion) El bloque «para el copy» resuelto (avatar, dolores priorizados, deseos, frases, tiempos, jerga,
+ *  ángulos), o null. Lo lee AG-copy; ver lib/investigacion-para-copy.js. */
+export function paraCopyDe(id) {
+  if (!idValido(id)) return null;
+  return paraCopyDeDoc(leerInvestigacion(id));
+}
+
 export function estado(id) {
   const p = leerProducto(id);
   if (!p) return null;
@@ -350,7 +358,7 @@ function armarSesion(id, { pais, retomar }) {
       if (crudo && crudo.formato !== 'documento') return { ok: false, errores: ['"formato" tiene que ser "documento" (el formato de la tarea).'] };
       const v = validarInvestigacion(id);
       if (!v.ok) return { ok: false, errores: v.errores.slice(0, 15) };
-      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos), ...erroresEvidencia(v.datos)];
+      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos), ...erroresEvidencia(v.datos), ...erroresParaCopy(v.datos)];
       return e.length ? { ok: false, errores: e } : { ok: true };
     },
   };
@@ -490,6 +498,7 @@ function documentoAMarkdown(inv, res) {
   const partes = [
     `# Investigación de mercado: ${inv.producto} (${inv.pais})`,
     res.length ? `\n## LO QUE EL USUARIO RESALTÓ (tenlo en cuenta primero: es lo que más le importa)\n${res.map((r) => `- ${r.texto}${r.nota ? ` — nota del usuario: ${r.nota}` : ''}`).join('\n')}` : '',
+    inv.para_el_copy ? `\n## Para el copy (lo que manda al escribir títulos; [id] = hallazgo con fuente)\n${paraCopyATexto(paraCopyDeDoc(inv))}` : '',
     `\n## Lo más importante\n- Deseo central: ${inv.claves.deseo_central}\n- Beneficio principal: ${inv.claves.beneficio_principal}\n- Puntos de dolor:\n${inv.claves.puntos_dolor.map((d) => `  - ${d}`).join('\n')}\n- Avatar: ${inv.portada.avatar}`,
     ...inv.secciones.map((sec, i) => `\n## ${i + 1}. ${sec.titulo}\n${(sec.bloques || []).map(bloqueATexto).filter(Boolean).join('\n')}`),
     anunciosDe(inv).length ? `\n## Textos para las plantillas de imagen (los aprobó el usuario: úsalos tal cual)\n${anunciosDe(inv).map((a) => `- ${PLANTILLA_POR_ID.get(a.plantilla).nombre}${a.faceta ? ` (${a.faceta})` : ''}: ${Object.values(a.textos).map((v) => (Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? Object.values(x).join(' → ') : x)).join(' · ') : v)).filter(Boolean).join(' | ')}`).join('\n')}` : '',
