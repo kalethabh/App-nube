@@ -28,9 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .fila .cont{display:flex;gap:8px;font:500 11px 'Geist Mono',monospace;color:var(--suave)}
 .fila .cont b{font-weight:500;display:flex;align-items:center;gap:3px}
 .fila .cont .t{color:var(--texto)}
-.fila.alerta{animation:alerta 1.2s infinite}
+.fila.alerta{position:relative}.fila.alerta::before{content:'';position:absolute;inset:0;background:var(--rojo);opacity:.06;animation:alerta 1.2s infinite;pointer-events:none;border-radius:inherit}
 .fila.alerta .num{color:var(--rojo)}
-@keyframes alerta{0%,100%{background:rgba(255,75,75,.06)}50%{background:rgba(255,75,75,.22)}}
+@keyframes alerta{0%,100%{opacity:.06}50%{opacity:.2}}
 .leyenda{position:fixed;left:20px;bottom:18px;padding:8px 12px;display:flex;gap:14px;font-size:12px;color:var(--suave)}
 .leyenda span{display:flex;align-items:center;gap:6px}
 .nav{position:fixed;right:20px;bottom:18px;display:flex;gap:6px}

@@ -135,7 +135,7 @@ function pintar() {
     const sitio = `data-agente="${a.id}" title="${esc(a.nombre)} · ${esc(a.paso)}: ${esc(det)}" style="left:${pos[0] * 100}%;top:${pos[1] * 100}%"`;
     // quien no está trabajando lleva solo su nombre y un punto (para no tapar el arte); el que trabaja, su tarjeta
     if (!trabaja) return `<button class="pu chico ${nec ? 'nec' : ''} ${ficha === a.id ? 'sel' : ''}" ${sitio}><span class="punto p-${a.estado}"></span><b>${esc(a.nombre)}</b>${nec ? '<small>Te necesita</small>' : ''}</button>`;
-    return `<button class="pu trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}>${mini}<span class="pu-t"><b>${esc(a.nombre)}${HOJAS[a.id] ? ' <em>hoja</em>' : ''}</b><small><span class="vivo"></span>${esc(det)}${a.pct != null ? ` · ${a.pct}%` : ''}</small><i><u style="width:${a.pct ?? 50}%"></u></i></span></button>`;
+    return `<button class="pu trabaja ${ficha === a.id ? 'sel' : ''}" ${sitio}>${mini}<span class="pu-t"><b>${esc(a.nombre)}</b><small><span class="vivo"></span>${esc(det)}${a.pct != null ? ` · ${a.pct}%` : ''}</small><i><u style="width:${a.pct ?? 50}%"></u></i></span></button>`;
   }).join('');
   $('#estado-piso').innerHTML = enMarcha.length ? `<span class="vivo"></span>Trabajando · ${enMarcha.length} en marcha` : '<span class="punto p-libre"></span>Quieto · sin encargos en marcha';
   pintarFicha();

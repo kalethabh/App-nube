@@ -21,7 +21,7 @@ export function pisoEnTorre(id) {
     centro: [(XI + XD) / 2 + 0.01, (LA[k] + LA[k + 1] + LI[k] + LI[k + 1]) / 4],
     ancho: XD - XI,
     yAscensor: (LD[k] + LD[k + 1]) / 2 + 0.008,
-    yEtiqueta: (LD[k] + LD[k + 1]) / 2,
+    yEtiqueta: (LD[k] + LD[k + 1]) / 2 + (id === 'lobby' ? 0.022 : 0),
   };
 }
 
@@ -35,8 +35,8 @@ export const PISOS_ARTE = {
     mascara: 'arte/piso-video-mascara.png',
     pantalla: { x: 0.616, y: 0.322, w: 0.122, h: 0.16 },
     puestos: {
-      arte: [0.206, 0.49], 'v-plan': [0.304, 0.51], guion: [0.376, 0.485],
-      edicion: [0.534, 0.535], video: [0.681, 0.525], calidad: [0.825, 0.49],
+      arte: [0.206, 0.49], 'v-plan': [0.304, 0.545], guion: [0.376, 0.485],
+      edicion: [0.534, 0.535], video: [0.681, 0.565], calidad: [0.825, 0.49],
     },
   },
 };

@@ -21,12 +21,12 @@
 .et-c{font:500 10.5px 'Geist Mono',monospace;color:var(--suave);display:flex;align-items:center;gap:4px;white-space:nowrap}
 .et-alerta{grid-column:2;font:600 10px 'Geist Mono',monospace;color:var(--rojo);text-transform:uppercase;letter-spacing:.05em}
 .et i{grid-column:2;display:block;height:2px;background:rgba(127,127,127,.25)}.et i u{display:block;height:100%;background:var(--lima)}
-.et.alerta{border-color:rgba(255,75,75,.7);animation:alerta 1.2s infinite}
+.et{isolation:isolate}.et.alerta{border-color:rgba(255,75,75,.7)}.et.alerta::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--rojo);opacity:.06;animation:alerta 1.2s infinite;pointer-events:none}
 .et .vivo{width:6px;height:6px}
 
 /* el piso por dentro */
 #piso{border-radius:3px}
-:root:not([data-tema="claro"]) #piso>img.arte,:root:not([data-tema="claro"]) #piso>video{-webkit-mask-image:var(--mascara);mask-image:var(--mascara);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+#piso>img.arte,#piso>video{-webkit-mask-image:var(--mascara);mask-image:var(--mascara);-webkit-mask-size:100% 100%;mask-size:100% 100%}
 :root:not([data-tema="claro"]) #piso>img.arte,:root:not([data-tema="claro"]) #piso>video{filter:brightness(.9) contrast(1.04)}
 #piso>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
 #piso.trabajando>video{opacity:1}
@@ -73,3 +73,4 @@ body[data-calidad="baja"] .et,body[data-calidad="baja"] .pu{backdrop-filter:none
 @media (max-width:760px){.et{min-width:0;left:69%}.et-c,.et i{display:none}#ficha{left:16px;right:16px;width:auto;transform:none;grid-template-columns:1fr;bottom:52vh}}
 #estado-piso{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:5px 9px;font:600 10.5px 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.05em;background:var(--panel);border:1px solid var(--linea);border-radius:3px}
 #estado-piso .punto{width:6px;height:6px}
+#ficha:not([hidden])~.leyenda{display:none}
