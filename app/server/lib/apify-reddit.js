@@ -11,6 +11,7 @@
 //   await leer({ plan, dir, topeUsd }) corre el actor y deja dir/voz.json y dir/voz.md ->
 //                                      { estado: 'ok'|'sin-clave'|'sin-saldo'|'pasa-tope'|'falla'|'vacio', motivo, hilos, comentarios, costoUsd }
 //   leerVoz(dir) / vozAMarkdown(voz) / urlsDeVoz(voz)
+//   datoDeUrl(voz, url)               el hilo o comentario leído de un link (fecha y votos reales), o null
 //   sellarConVoz(inv, voz)             pone en los hallazgos que citan un link leído su fecha y votos reales
 //   erroresConVoz(inv, voz)            un hallazgo que cita Reddit tiene que citar un link que se leyó (nunca inventado)
 //
@@ -302,6 +303,11 @@ function buscarUrl(m, u) {
   if (!k) return null;
   for (const [url, d] of m) if (clave(url) === k) return { url, ...d };
   return null;
+}
+
+/** (2026-12-04) El hilo o comentario leído que corresponde a un link ({ url, fecha, votos }), o null si no se leyó. */
+export function datoDeUrl(voz, u) {
+  return voz?.hilos?.length ? buscarUrl(urlsDeVoz(voz), u) : null;
 }
 
 /** Los hallazgos que citan un link leído quedan con la fecha y los votos reales (la app manda, no la IA). */

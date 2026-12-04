@@ -97,7 +97,7 @@ check('El material privado está en esta copia: los modos están disponibles', O
 const paquete = fs.readFileSync(path.join(APP, 'herramientas', 'paquete-compartir.mjs'), 'utf8');
 const publicar = fs.readFileSync(path.join(RAIZ, 'instalar', '.github', 'workflows', 'publicar-solo.yml'), 'utf8');
 check('El material privado queda fuera del paquete para compartir y de la publicación', /_externo/.test(paquete) && /_externo/.test(publicar));
-const tareas = fs.readFileSync(path.join(APP, 'server', 'claude', 'tarea-modo-investigacion.md'), 'utf8') + JSON.stringify(MODOS);
+const tareas = fs.readFileSync(path.join(APP, 'server', 'claude', 'tarea-modo-investigacion.md'), 'utf8') + JSON.stringify(MODOS) + fs.readFileSync(path.join(APP, 'server', 'lib', 'modos-investigacion', 'index.js'), 'utf8');
 check('Ningún texto que ve el usuario nombra al curso', !/ecomm\s*x/i.test(fs.readFileSync(path.join(APP, 'src', 'pantallas', 'investigacion', 'Modos.jsx'), 'utf8') + fs.readFileSync(path.join(APP, 'src', 'pantallas', 'investigacion', 'Entregable.jsx'), 'utf8')) && /no lo nombres/i.test(tareas));
 
 // ---------------------------------------------------------------- 2. con la app
@@ -132,7 +132,7 @@ async function principal() {
   if (!check('La app de prueba arranca', arriba)) return;
 
   let r = await pedir('/api/investigacion/modos');
-  check('La lista general trae los dos radares, disponibles, sin pasar por /api/investigacion/:id', r.st === 200 && r.datos?.modos?.map((m) => m.modo).sort().join() === 'radar-laboratorio,radar-temu' && r.datos.modos.every((m) => m.disponible), r.datos);
+  check('La lista general trae los dos radares y la voz del cliente, disponibles, sin pasar por /api/investigacion/:id', r.st === 200 && r.datos?.modos?.map((m) => m.modo).sort().join() === 'radar-laboratorio,radar-temu,voz-cliente' && r.datos.modos.every((m) => m.disponible), r.datos);
 
   // ---- el sí antes de gastar
   r = await lanzar('radar-laboratorio', { opciones: { paises: 'Colombia, México' } });

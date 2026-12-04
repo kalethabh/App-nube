@@ -1,4 +1,5 @@
-// LOS MODOS NUEVOS DE LA INVESTIGACIÓN (2026-12-03): radares (Radar de marcas de laboratorio, Radar Temu) y los pasos de
+// LOS MODOS NUEVOS DE LA INVESTIGACIÓN (2026-12-03): radares (Radar de marcas de laboratorio, Radar Temu), la Voz del
+// cliente (2026-12-04: dolores y deseos que más se repiten y las palabras de la gente, con Reddit leído con Apify) y los pasos de
 // una marca propia de cada producto (Mecanismo y oferta, Nombre y empaque, Vigilancia de competidores). Cada uno se lanza
 // con su formulario, muestra su costo en créditos de TrendTrack y pide el sí antes de gastar; su resultado es un
 // entregable con la marca Kads (Entregable.jsx).
@@ -7,7 +8,7 @@
 //   <PaginaModo />                            #/investigacion/modo/:modo  (formulario y corridas anteriores)
 //   <PasosMarcaPropia id={productoId} />      en el informe de un producto
 import { useState } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Lock, Play, Radar } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Lock, MessagesSquare, Play, Radar } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Interruptor, Modal, Selector, useAvisos } from '../../componentes/index.js';
 import { invalidar } from '../../datos/api.js';
 import { apiModos, claveModos, useModos } from '../../datos/investigacion-modos.js';
@@ -31,6 +32,14 @@ const FORMULARIOS = {
     { k: 'catalogo', etiqueta: 'Catálogo de tu proveedor', opciones: [['ninguno', 'Ninguno'], ['effi', 'Effi (deja el enlace de búsqueda)']] },
     { k: 'brandtracker', etiqueta: 'Agregar Temu a mi brandtracker si no está', tipo: 'interruptor', ayuda: 'Gasta créditos de TrendTrack. Sin eso, la primera corrida trae menos datos.' },
     { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada', ayuda: 'Para traer la voz del cliente real (gasta saldo de Apify; te muestro el costo antes). Vacío = sin Reddit.' },
+  ],
+  // (2026-12-04) Voz del cliente: Reddit con Apify (opcional, con su costo antes) y la búsqueda web
+  'voz-cliente': [
+    { k: 'tema', etiqueta: 'El problema o deseo a escuchar', placeholder: 'Barriga inflada después de comer', ayuda: 'Como lo diría la gente, no el nombre del producto.' },
+    { k: 'publico', etiqueta: 'Quién lo vive', opcional: true, placeholder: 'Mujeres de 30 a 55' },
+    { k: 'paises', etiqueta: 'Países', placeholder: 'Colombia', ayuda: 'Se busca en español y en inglés.' },
+    { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada, me siento hinchada', ayuda: 'Separadas por coma, en español o inglés. Gasta saldo de Apify y te muestro el costo antes. Vacío = solo búsqueda web.' },
+    { k: 'subreddits', etiqueta: 'Subreddits', opcional: true, placeholder: 'Bloating, GutHealth', ayuda: 'Sin «r/». Vacío = en todo Reddit.' },
   ],
   'mecanismo-oferta': [
     { k: 'pais', etiqueta: 'País de lanzamiento', placeholder: 'Colombia' },
@@ -76,7 +85,7 @@ export function LanzarModo({ m, producto = null, alLanzar }) {
       invalidar(claveModos(producto));
       await alLanzar?.(r.corrida);
     } catch (e) {
-      if (e?.status === 428 && e.datos?.creditos) setPidiendo(e.datos.creditos);
+      if ((e?.estado ?? e?.status) === 428 && e.datos?.creditos) setPidiendo(e.datos.creditos);
       else aviso({ tipo: 'error', titulo: `No pude empezar «${m.titulo}»`, texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
       setOcupado(false);
@@ -108,8 +117,8 @@ export function LanzarModo({ m, producto = null, alLanzar }) {
       <Modal
         abierto={Boolean(pidiendo)}
         onCerrar={() => setPidiendo(null)}
-        titulo={valores.reddit?.trim() ? '¿Gastar créditos y saldo de Apify?' : '¿Gastar créditos de TrendTrack?'}
-        descripcion={`${pidiendo?.texto || ''}. Tarda ${m.tarda}. Sin tu sí no consulto TrendTrack${valores.reddit?.trim() ? ' ni Apify' : ''}.`}
+        titulo={valores.reddit?.trim() ? (m.trendtrack === false ? '¿Gastar saldo de Apify?' : '¿Gastar créditos y saldo de Apify?') : '¿Gastar créditos de TrendTrack?'}
+        descripcion={`${String(pidiendo?.texto || '').replace(/\.$/, '')}. Tarda ${m.tarda}. Sin tu sí no consulto ${m.trendtrack === false ? 'Apify' : valores.reddit?.trim() ? 'TrendTrack ni Apify' : 'TrendTrack'}.`}
         icono={CircleAlert}
         tamano="chico"
         pie={
@@ -156,13 +165,13 @@ export function ModosGenerales() {
   if (!modos.length) return null;
   return (
     <section className="pila" style={{ '--hueco': 'var(--e-4)' }}>
-      <h2 className="inv-h2">Radares</h2>
+      <h2 className="inv-h2">Radares y voz del cliente</h2>
       <div className="mod-tarjetas">
         {modos.map((m) => {
           const ultimas = (datos.corridas || []).filter((c) => c.modo === m.modo);
           return (
             <a key={m.modo} className="mod-tarjeta" href={enlace.modoInvestigacion(m.modo)}>
-              <span className="mod-tarjeta__icono"><Radar size={18} strokeWidth={2} aria-hidden="true" /></span>
+              <span className="mod-tarjeta__icono">{m.modo === 'voz-cliente' ? <MessagesSquare size={18} strokeWidth={2} aria-hidden="true" /> : <Radar size={18} strokeWidth={2} aria-hidden="true" />}</span>
               <strong>{m.titulo}</strong>
               <span className="mod-tarjeta__texto">{m.corto}</span>
               <span className="t-mini t-3">{ultimas.length ? `${ultimas.length} hecho${ultimas.length > 1 ? 's' : ''} · el último ${fechaRelativa(ultimas[0].inicio)}` : m.creditos?.texto}</span>
@@ -174,7 +183,7 @@ export function ModosGenerales() {
   );
 }
 
-/** #/investigacion/modo/:modo — el formulario de un radar y sus corridas anteriores. */
+/** #/investigacion/modo/:modo — el formulario de un radar (o de la voz del cliente) y sus corridas anteriores. */
 export function PaginaModo({ params }) {
   const modo = params?.modo;
   const { datos, cargando } = useModos(null, { cadaMs: 8000 });
@@ -187,7 +196,7 @@ export function PaginaModo({ params }) {
       <CabeceraPagina titulo={m.titulo} descripcion={m.corto} />
       {!m.disponible ? (
         <EstadoVacio icono={Lock} titulo="No disponible en esta copia" descripcion="Este modo necesita material que solo está en la copia del dueño de la app." />
-      ) : datos.motor !== 'claude' ? (
+      ) : datos.motor !== 'claude' && m.trendtrack !== false ? (
         <p className="img-nota img-nota--aviso">
           <CircleAlert size={14} strokeWidth={2} aria-hidden="true" /> Usa el conector de TrendTrack de tu cuenta de Claude. Elige Claude en <a href={enlace.ajustes()}>Ajustes › Conexiones</a>.
         </p>

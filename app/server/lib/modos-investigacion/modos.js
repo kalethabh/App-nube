@@ -30,6 +30,15 @@ export const REGLAS_KADS = [
   'Al cerrar, pasa el checklist de auditoría del método y escribe la "cobertura" de cada etapa: canales, países y búsquedas revisadas, y las que no.',
 ];
 
+// (2026-12-04) Las reglas de un modo propio de Kads (sin el curso ni TrendTrack)
+export const REGLAS_PROPIAS = [
+  REGLAS_KADS[0],
+  'El resultado lleva la marca de Kads y del usuario: la app lo dibuja con su propia marca a partir del JSON que escribes.',
+  REGLAS_KADS[6],
+  'Cada punto relevante empieza con "Dato:" (sale de una fuente con link) o "Inferencia:" (tu lectura). Lo de hace más de 2 años es hipótesis.',
+  'Al cerrar, escribe la "cobertura" de cada etapa: fuentes, idiomas, países y búsquedas revisadas, y las que no.',
+];
+
 const tt = (...x) => x;
 const BASE_TT = tt('check_credits', 'search_ads', 'scan_ad', 'search_shops', 'search_products', 'search_advertisers', 'lookup', 'lookup_filter_ids', 'list_tracked_brands', 'brief_competitor', 'get_brandtracker_transcripts', 'find_similar_shops', 'get_landing_page');
 
@@ -112,6 +121,25 @@ export const MODOS = {
       'Llena "alertas": [{ "tipo": "nuevo-entrante|se-consolida|angulo-nuevo|clon|escala", "titulo", "que_paso", "evidencia": { "id", "fecha", "dias", "url", "landing" }, "por_que_importa", "que_hacer", "pais" }] y "vistos": ["facebook_…"] (todos los IDs que viste hoy). Sin alertas: "alertas": [] y un "resumen" de una línea.',
     ],
   },
+  // (2026-12-04) Propio de Kads (no del curso): la voz del cliente, con Reddit leído con Apify y la web como respaldo
+  'voz-cliente': {
+    titulo: 'Voz del cliente',
+    paso: null,
+    corto: 'Los dolores y deseos que más se repiten, el dolor y el deseo masivo, y las palabras exactas con que la gente los cuenta.',
+    porProducto: false,
+    propio: true,
+    metodo: ['app/server/claude/metodo-voz-cliente.md'],
+    herramientas: [],
+    web: true,
+    creditos: { min: 0, max: 0, texto: 'Sin créditos de TrendTrack (busca en internet)' },
+    tarda: 'de 10 a 25 minutos',
+    adaptacion: [
+      'El problema y el público están en «Lo que pidió el usuario». Si hay voz de Reddit leída con Apify (abajo), es tu fuente principal; completa con la búsqueda web en español y en inglés, y en el país.',
+      'Llena "voz" (el formato va abajo). Cada lista ordenada de más a menos "menciones" (en cuántas fuentes distintas aparece). La app comprueba los links y pone ella la fecha y los votos de lo leído en Reddit.',
+      'Etapas: 1) Fuentes y cobertura (qué se leyó y qué no, con cifras), 2) Lo que más se repite (una tabla de dolores y otra de deseos con sus menciones, y barras con las menciones de los 5 primeros), 3) Para el copy: 5 a 8 ganchos o títulos escritos con las palabras de la gente (caja "clave"), con promesas defendibles.',
+      'En "traspaso" deja en markdown lo que necesita quien escriba los anuncios: dolor masivo, deseo masivo, las 10 frases más fuertes con su link, la jerga y las objeciones a responder.',
+    ],
+  },
   'radar-temu': {
     titulo: 'Radar Temu',
     paso: null,
@@ -139,5 +167,5 @@ export function disponible(modo) {
 
 export const aPublico = (modo) => {
   const d = MODOS[modo];
-  return { modo, titulo: d.titulo, paso: d.paso, corto: d.corto, porProducto: d.porProducto, requiere: d.requiere || null, creditos: d.creditos, tarda: d.tarda, imprimible: Boolean(d.imprimible), diario: d.diario || null, disponible: disponible(modo) };
+  return { modo, titulo: d.titulo, paso: d.paso, corto: d.corto, porProducto: d.porProducto, trendtrack: d.herramientas.length > 0, propio: Boolean(d.propio), requiere: d.requiere || null, creditos: d.creditos, tarda: d.tarda, imprimible: Boolean(d.imprimible), diario: d.diario || null, disponible: disponible(modo) };
 };

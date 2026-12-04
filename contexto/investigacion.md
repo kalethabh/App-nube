@@ -7,6 +7,24 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Voz del cliente: dolores, deseos y lenguaje de la gente (AG-investigacion, cuenta A, rama `ag/investigacion/voz-cliente`)
+
+**Qué quedó**
+- **Modo nuevo «Voz del cliente»** (`voz-cliente` en `app/server/lib/modos-investigacion/modos.js`), propio de Kads (no del curso): sale en la portada de Investigación bajo «Radares y voz del cliente» (no cambia el menú). Formulario: el problema o deseo a escuchar (obligatorio), quién lo vive, países, palabras para leer en Reddit con Apify (opcional) y subreddits.
+- **Fuentes**: si hay palabras para Reddit y clave de Apify, se lee Reddit antes de la sesión (8 hilos por búsqueda y 8 comentarios por hilo) con el mismo sí con el costo y el tope de siempre; si no, solo búsqueda web (gratis, empieza sin pedir el sí). El método está en `app/server/claude/metodo-voz-cliente.md` (orden de fuentes, cómo contar menciones, dolor y deseo masivo, lenguaje, objeciones, lo que ya probó, hipótesis a más de 2 años, nunca citas sin link). Usa `REGLAS_PROPIAS` (sin TrendTrack ni el curso) y la tarea `tarea-modo-investigacion.md` con `{{nota_metodo}}`. No exige TrendTrack ni el motor Claude.
+- **Resultado** (`resultado.json → voz`): `dolor_masivo`, `deseo_masivo`, `dolores`, `deseos`, `objeciones`, `ya_probo` (cada uno con `menciones` y `citas`), y `lenguaje` (palabra, significado, menciones, ejemplo). `voz-cliente.js`: `erroresVoz` (mínimos, cada cita con frase y link, links de Reddit solo de lo leído y al menos 5 citas de ahí) y `sellarVoz` (fecha y votos reales de lo leído con `datoDeUrl`, `hipotesis` si pasa de 24 meses, listas ordenadas por menciones, conteo de citas). Se sella al terminar y queda `reddit` (hilos, comentarios, costo) en el resultado.
+- **Entregable** (`Entregable.jsx`, `VozCliente`; estilos `.voz-*` en `modos.css`): las dos cajas de dolor y deseo masivo, «Cómo lo dice la gente», y las listas con su barra de menciones y sus citas (link, fecha, votos y «Hipótesis: más de 2 años»). El traspaso lleva lo que necesita quien escribe los anuncios.
+- **Arreglo de paso**: la ventana del costo (428) de todos los modos no se abría porque el error de la app trae `estado`, no `status` (`Modos.jsx` y dos lugares de `Entregable.jsx`). Las migas dicen «Voz del cliente» en su formulario.
+
+**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-voz-cliente.mjs` (25/25: validación, sello, hipótesis, costo sin clave, 428 sin el sí, 409 si pasa el tope, lectura antes de la sesión, link inventado que se corrige, sin Reddit gratis). También probar-modos-investigacion (48), probar-apify-reddit (42), probar-apify-reddit-app (14) y `vite build`. Capturas de la portada, la ventana del costo y el entregable en escritorio y móvil.
+
+**Límites y pendientes**
+- Nada contra Apify ni Claude reales: la primera corrida de verdad hay que mirarla (que las menciones sean razonables y los links abran).
+- Las citas de la web no se pueden comprobar como las de Reddit (solo que traigan link).
+- Por ahora no está dentro del informe de cada producto (solo en la portada).
+
+---
+
 ## 2026-12-04 · Reddit con Apify: la voz del cliente leída de verdad (AG-investigacion, cuenta A, rama `ag/investigacion/apify-reddit`)
 
 **Qué quedó**

@@ -128,7 +128,7 @@ export const RUTAS = [
   { patron: '/perfil', Pantalla: Perfil, menu: 'perfil', titulo: 'Mi perfil', migas: () => [{ texto: 'Mi perfil' }] },
   // Investigación de mercado: tus productos y el informe de cada uno
   { patron: '/investigacion', Pantalla: Investigaciones, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado' }] },
-  { patron: '/investigacion/modo/:modo', Pantalla: ModoInvestigacion, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado', href: enlace.investigacion() }, { texto: 'Radar' }] },
+  { patron: '/investigacion/modo/:modo', Pantalla: ModoInvestigacion, menu: 'investigacion', titulo: 'Investigación de mercado', migas: (p) => [{ texto: 'Investigación de mercado', href: enlace.investigacion() }, { texto: p?.modo === 'voz-cliente' ? 'Voz del cliente' : 'Radar' }] },
   { patron: '/investigacion/corrida/:cid', Pantalla: CorridaInvestigacion, menu: 'investigacion', titulo: 'Investigación de mercado', migas: () => [{ texto: 'Investigación de mercado', href: enlace.investigacion() }, { texto: 'Resultado' }] },
   {
     patron: '/investigacion/:id',

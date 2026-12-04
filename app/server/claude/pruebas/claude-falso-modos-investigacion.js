@@ -52,7 +52,37 @@ function candidato(i, extra = {}) {
   };
 }
 
-function resultadoDe(modo) {
+// (2026-12-04) «Voz del cliente»: cita los links de la voz de Reddit leída (si la hay, en <corrida>/reddit/voz.json) y
+// completa con fuentes web de prueba. Si el pedido dice «inventa un link», cita uno de Reddit que no se leyó.
+function vozDe(salida, inventar) {
+  let leidos = [];
+  try {
+    const v = JSON.parse(fs.readFileSync(path.join(path.dirname(salida), 'reddit', 'voz.json'), 'utf8'));
+    leidos = (v.hilos || []).flatMap((h) => [{ url: h.url, texto: h.titulo }, ...(h.comentarios || []).map((c) => ({ url: c.url, texto: c.texto }))]);
+  } catch {
+    /* sin Apify: solo la web */
+  }
+  let i = 0;
+  const cita = (donde = 'foro') => {
+    const l = leidos[i++ % Math.max(1, leidos.length)];
+    if (l && i <= leidos.length) return { frase: l.texto, fuente: l.url, fecha: '2020-01-01', votos: 1, donde: 'reddit' };
+    return { frase: `Frase de prueba ${i} de la gente en un ${donde}.`, fuente: `https://foro.ejemplo.co/hilo-${i}`, fecha: i === 3 ? '2021-03-01' : '2026-10-01', donde };
+  };
+  const item = (texto, menciones) => ({ texto, menciones, citas: [cita(), cita('reseña')] });
+  const voz = {
+    dolor_masivo: { texto: 'La barriga inflada que no deja cerrar el pantalón en la tarde', por_que: 'Inferencia: es lo que más se repite y da vergüenza.', menciones: 14, citas: [cita(), cita()] },
+    deseo_masivo: { texto: 'Sentirse liviana todo el día sin dejar de comer', por_que: 'Inferencia: lo piden con esas palabras en casi todos los hilos.', menciones: 11, citas: [cita()] },
+    dolores: [item('Me da pena salir a comer', 6), item('La barriga inflada en la tarde', 14), item('Nada me funciona', 9)],
+    deseos: [item('Que el pantalón me cierre', 7), item('Comer sin miedo', 5)],
+    objeciones: [{ ...item('Ya probé de todo y nada', 8), responder: 'Mostrar por qué esto es distinto, sin prometer de más.' }],
+    ya_probo: [{ ...item('Probióticos de farmacia', 4), por_que_no_sirvio: 'Dicen que no notan nada.' }],
+    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza'].map((palabra, k) => ({ palabra, significado: 'Cómo nombran la barriga inflada.', menciones: 10 - k, ejemplo: cita() })),
+  };
+  if (inventar) voz.dolores[0].citas[0] = { frase: 'inventada', fuente: 'https://www.reddit.com/r/Inventado/comments/zzz/no_existe/', fecha: '2026-01-01' };
+  return voz;
+}
+
+function resultadoDe(modo, salida = '', inventar = false) {
   const base = { titulo: `Hallazgo de prueba: ${modo}`, resumen: 'Dato: resultado de prueba del claude falso. Inferencia: la pantalla lo pinta entero.', fecha: new Date().toISOString().slice(0, 10), paises: ['CO'], advertencias: ['Datos de prueba: no salen de TrendTrack.'], creditos: { antes: 1000, despues: 1000 }, traspaso: TRASPASO };
   if (modo === 'radar-laboratorio') return { ...base, titulo: '3 marcas de laboratorio escalando en EE. UU. y libres en Colombia', etapas: [etapa('Candidatos', [{ tipo: 'candidatos', items: [0, 1, 2, 3].map((i) => candidato(i)) }])] };
   if (modo === 'radar-temu')
@@ -90,6 +120,7 @@ function resultadoDe(modo) {
       busquedas: [{ pais: 'CO', palabras: ['magnesio dormir', 'gomitas sueño'] }, { pais: 'US', palabras: ['magnesium sleep gummies'] }],
       etapas: [etapa('El montaje', [{ tipo: 'vinetas', items: ['Dato: 2 de las 6 marcas ya están en tu brandtracker.'] }])],
     };
+  if (modo === 'voz-cliente') return { ...base, titulo: 'La gente cuenta su problema como «me siento como un globo»', etapas: [etapa('Lo que más se repite', [{ tipo: 'tabla', columnas: ['Dolor', 'Menciones'], filas: [['La barriga inflada', '14']] }])], voz: vozDe(salida, inventar) };
   if (modo === 'vigilancia-diaria')
     return { resumen: 'Una marca nueva empezó a pautar en Colombia.', alertas: [{ tipo: 'nuevo-entrante', titulo: 'Marca Siete entró a Colombia', que_paso: 'Dato: 4 anuncios nuevos con el ángulo «dormir sin pastillas».', evidencia: { id: 'facebook_123', fecha: base.fecha, dias: 2, url: 'https://www.facebook.com/ads/library/?id=123', landing: 'https://marca7.com' }, por_que_importa: 'Usa tu mismo mecanismo.', que_hacer: 'Mira su landing y prepara un gancho que la diferencie.', pais: 'CO' }], vistos: ['facebook_123'] };
   return base;
@@ -117,13 +148,14 @@ else {
       rl.close();
       return delegar([linea]);
     }
-    if (primera) recordado = { modo, salida: path.resolve(process.cwd(), archivo) };
+    if (primera) recordado = { modo, salida: path.resolve(process.cwd(), archivo), inventar: /inventa un link/i.test(texto) };
+    const esPrimera = primera;
     const { salida } = recordado;
     // la primera vez, «json roto» deja el archivo a medias; la corrección lo completa
     const roto = primera && /json roto/i.test(texto);
     primera = false;
     fs.mkdirSync(path.dirname(salida), { recursive: true });
-    fs.writeFileSync(salida, JSON.stringify(roto ? { titulo: 'a medias' } : resultadoDe(recordado.modo), null, 2), 'utf8');
+    fs.writeFileSync(salida, JSON.stringify(roto ? { titulo: 'a medias' } : resultadoDe(recordado.modo, salida, recordado.inventar && esPrimera), null, 2), 'utf8');
     emitir({ type: 'system', subtype: 'init', cwd: process.cwd(), tools: String(val('--tools') || '').split(','), model: 'claude-falso', permissionMode: val('--permission-mode'), apiKeySource: 'none', claude_code_version: '2.1.288', mcp_servers: [] });
     emitir({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'toolu_1', name: 'Write', input: { file_path: salida, content: '...' } }] } });
     emitir({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'ok' }] } });
