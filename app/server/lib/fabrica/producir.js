@@ -8,7 +8,9 @@
 //   escalar      escalarAnuncio (Escalar este video ganador) sobre el anuncio de origen
 //   mas-ganchos  pedirGanchos (Más ganchos) sobre el anuncio de origen
 //   reciclar     editarAnuncio (Editar este anuncio) con OTRO estilo: el mismo guion re-envasado (G1, G2)
-//   estatico     abre Anuncios de imagen con el producto y el ángulo (el lote desde la Fábrica lo conecta AG-imagenes)
+//   estatico     un lote nuevo de Anuncios de imagen (borrador, lib/imagen-ads/desde-fabrica.js): se arranca en su
+//                pantalla con «Arrancar ahora», que pide tu sí con el costo
+//   variar-estatico  «Escalar este ganador» sobre tu estático que ya funciona (G1): abre su lote con la ventana lista
 // Si el estilo pide ajustes que la Fábrica no sabe (p. ej. el fondo de Zack D Films), abre Nuevo anuncio con todo lo
 // demás listo, para que los completes; tampoco cobra.
 //
@@ -26,13 +28,14 @@ export function pedidoDe(r) {
 
 const enc = encodeURIComponent;
 const irNuevo = (r) => `/nuevo?${new URLSearchParams({ producto: r.producto, estilo: r.estilo, pedido: pedidoDe(r) })}`;
-const irImagenes = (r) => `/imagenes/nuevo?${new URLSearchParams({ producto: r.producto, angulo: r.angulo || '', cantidad: String(r.cantidad || 1), fabrica: r.id })}`;
 
 async function depsReales() {
   const an = await import('../anuncios-nuevos.js');
   const g = await import('../ganchos.js');
   const sk = await import('../sketch.js');
+  const img = await import('../imagen-ads/desde-fabrica.js');
   return {
+    estatico: img.producirEstatico,
     crearAnuncio: an.crearAnuncio,
     obligatorios: an.AJUSTES_OBLIGATORIOS,
     escalarAnuncio: an.escalarAnuncio,
@@ -60,7 +63,8 @@ async function una(r, d) {
       return { slug: (await d.editarAnuncio(r.origen, { pedido, estilo: r.estilo, detener: false })).slug };
     }
     case 'estatico':
-      return { ir: irImagenes(r) };
+    case 'variar-estatico':
+      return d.estatico(r);
     default:
       throw new ErrorApp(400, 'No sé producir esa recomendación.');
   }
@@ -82,7 +86,7 @@ export async function producir(productoId, ids, { confirmo = false, costoVisto =
   if (!porHacer.length) throw new ErrorApp(409, yaHechas.length === 1 ? 'Esa recomendación ya se mandó a producir.' : 'Esas recomendaciones ya se mandaron a producir.');
   const total = r2(porHacer.reduce((s, r) => s + (Number(r.costo?.usd) || 0), 0));
   if (confirmo !== true || Number(costoVisto) !== total) {
-    throw new ErrorApp(428, `Esto cuesta unos US$${total}. Los anuncios nuevos te piden el sí otra vez al aprobar su guion; «Más ganchos» se produce directo con este sí. Confirma para crearlos.`, { costo: total, cuantas: porHacer.length });
+    throw new ErrorApp(428, `Esto cuesta unos US$${total}. Los anuncios nuevos te piden el sí otra vez al aprobar su guion; «Más ganchos» se produce directo con este sí; los lotes de imagen se arrancan con su costo en su pantalla. Confirma para crearlos.`, { costo: total, cuantas: porHacer.length });
   }
   const d = deps || (await depsReales());
   const hechos = [];
@@ -91,7 +95,8 @@ export async function producir(productoId, ids, { confirmo = false, costoVisto =
     try {
       const res = await una(r, d);
       hechos.push({ id: r.id, ...res });
-      if (res.slug || res.slugs) producidas[r.id] = { fecha: new Date().toISOString(), ...res };
+      // (un estático queda hecho con su lote; escalar un ganador solo abre la ventana, no se marca)
+      if (res.slug || res.slugs || (res.lote && !res.escalar)) producidas[r.id] = { fecha: new Date().toISOString(), ...res };
     } catch (e) {
       hechos.push({ id: r.id, error: e?.status ? e.message : 'No se pudo crear. Vuelve a intentar.' });
     }

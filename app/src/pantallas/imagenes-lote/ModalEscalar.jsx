@@ -18,8 +18,9 @@ export function ModalEscalar({ lote, ganador = null, precio, ocupado = false, on
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (abierto) setCantidad(3);
-  }, [abierto, ganador?.v]);
+    // (2026-12-04) desde la Fábrica llega con la cantidad del plan
+    if (abierto) setCantidad(Math.max(1, Math.min(MAXIMO_ESCALAR, Number(ganador?.cantidad) || 3)));
+  }, [abierto, ganador?.v, ganador?.cantidad]);
 
   useEffect(() => {
     if (!abierto || !lote) return undefined;

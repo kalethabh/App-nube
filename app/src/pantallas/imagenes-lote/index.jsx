@@ -5,6 +5,7 @@
 // Mira GET /api/imagen-ads/:lote cada 2 s mientras el lote está en la fila, creándose o con un cambio en camino
 // (y unos segundos después de tocar algo); si no, no pide nada.
 //   ?simular=1  el lote de ejemplo (src/datos/imagenes-simulacion.js): avanza solo y no se le pide nada al servidor
+//   ?escalar=V03&cantidad=4  (2026-12-04, desde la Fábrica) abre «Escalar este ganador» con esa imagen y esa cantidad
 import { AgenteLote } from './AgenteLote.jsx';
 import { AnalisisGanador } from './AnalisisGanador.jsx';
 import { ComparacionLote } from './ComparacionLote.jsx';
@@ -30,6 +31,9 @@ import { Visor } from './Visor.jsx';
 import { LoteFunciona } from '../../datos/funcionan.js';
 import '../produccion/produccion.css';
 import './lote.css';
+
+// las etapas de la Fábrica en palabras (las mismas de su pantalla)
+const ETAPA_FABRICA = { TOFU: 'no te conocen', MOFU: 'que te crean', BOFU: 'cerrar la venta' };
 
 const TEXTO_COPIADO = 'Si lo usas en otra herramienta, adjunta la foto de tu producto (y en el vertical, también el cuadrado).';
 
@@ -70,6 +74,22 @@ export default function PantallaLote({ params, consulta }) {
   const [mas, setMas] = useState(null);
   // (2026-12-03) «Escalar este ganador»: null cerrada, { v, url } abierta
   const [escalar, setEscalar] = useState(null);
+  // (2026-12-04) desde la Fábrica: ?escalar=V03&cantidad=N abre esta ventana una vez, con la imagen ya lista (el costo
+  // se ve y se confirma ahí, como siempre)
+  const escalarPedido = useRef(false);
+  const pedidoEscalar = simulando ? null : consulta?.get('escalar') || null;
+  const cantidadPedida = Number(consulta?.get('cantidad')) || 3;
+  useEffect(() => {
+    if (!pedidoEscalar || escalarPedido.current || !vista?.conductor || vista.conductor.estado === 'borrador') return;
+    const x = (vista.variaciones || []).find((y) => y.v === pedidoEscalar);
+    const p = x?.piezas?.['1:1'] || x?.piezas?.['9:16'];
+    escalarPedido.current = true;
+    if (!p?.url) {
+      aviso({ tipo: 'aviso', titulo: `No encontré la imagen ${pedidoEscalar} en este lote`, texto: 'Elige otra imagen ganadora para escalar.' });
+      return;
+    }
+    setEscalar({ v: pedidoEscalar, url: p.miniatura || p.url, cantidad: cantidadPedida });
+  }, [vista, pedidoEscalar, cantidadPedida]); // eslint-disable-line react-hooks/exhaustive-deps
   const [aEditar, setAEditar] = useState(null); // la variación de una plantilla (Editar textos)
   const [verEstrategia, setVerEstrategia] = useState(false);
   const [ocupado, setOcupado] = useState(null); // 'continuar' | 'detener' | 'generar' | 'borrar'
@@ -365,8 +385,12 @@ export default function PantallaLote({ params, consulta }) {
         {confirmacionCosto}
         <EstadoVacio
           icono={ImageOff}
-          titulo="Este lote todavía no empezó"
-          descripcion="Se guardó, pero no llegó a arrancar: no se hizo ni se pagó nada. Puedes arrancarlo ahora o borrarlo y armar otro."
+          titulo={brief.fabrica ? 'Tu lote de la Fábrica está listo para arrancar' : 'Este lote todavía no empezó'}
+          descripcion={
+            brief.fabrica
+              ? `${[brief.fabrica.etapa ? `Etapa ${brief.fabrica.etapa}${ETAPA_FABRICA[brief.fabrica.etapa] ? ` (${ETAPA_FABRICA[brief.fabrica.etapa]})` : ''}` : '', brief.fabrica.formato].filter(Boolean).join(' · ')}${brief.fabrica.angulo ? `. Ángulo: ${brief.fabrica.angulo}` : ''}. Todavía no se hizo ni se pagó nada: al arrancarlo ves el costo y confirmas.`
+              : 'Se guardó, pero no llegó a arrancar: no se hizo ni se pagó nada. Puedes arrancarlo ahora o borrarlo y armar otro.'
+          }
           acciones={
             <>
               <Boton

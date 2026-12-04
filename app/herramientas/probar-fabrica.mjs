@@ -108,6 +108,15 @@ const caro = await armarPlan(diagnosticar(entrada('s1'), a), a, { costoDe: async
 ok(caro.fuera > 0 && caro.total <= 25, 'Lo que se pasa del tope queda marcado, sin borrarlo', { fuera: caro.fuera, total: caro.total });
 const bloq = await armarPlan(n4, a, { costoDe: costoFalso });
 ok(!bloq.recomendaciones.length && bloq.bloqueo, 'Con bloqueo, el plan no propone gasto');
+// (AG-imagenes) G1 en estáticos: con un estático que ya funciona y toca repetir lo ganador, uno se escala
+const conGanadorImg = (e) => ({ ...entrada(e), hechos: { ...hechos, ganadorEstatico: { lote: '_img-ganador-prueba', v: 'V02', titulo: 'Gotas que sí llegan' } } });
+const pG = await armarPlan(diagnosticar(conGanadorImg('ganador'), a), a, { costoDe: costoFalso });
+const varE = pG.recomendaciones.filter((r) => r.accion === 'variar-estatico');
+ok(varE.length === 1 && varE[0].regla === 'G1' && varE[0].cita && varE[0].origen === '_img-ganador-prueba' && varE[0].origenV === 'V02' && varE[0].tipo === 'estatico', 'Con un estático ganador, UNO de la semana lo escala (G1), con su cita y su origen', varE);
+ok(varE[0]?.etapa === 'BOFU' && varE[0].reglasExtra.includes('E3'), 'El que se escala es el de BOFU y conserva su regla de etapa', varE[0]);
+ok(pG.recomendaciones.reduce((s, r) => s + r.cantidad, 0) === a.creativosSemana, 'Escalar el estático no cambia la cantidad de la semana (K4)');
+const pS1 = await armarPlan(diagnosticar(conGanadorImg('s1'), a), a, { costoDe: costoFalso });
+ok(!pS1.recomendaciones.some((r) => r.accion === 'variar-estatico'), 'Sin ventas (S1) no escala estáticos: no hay qué repetir');
 
 // ---------------------------------------------------------------- producir
 console.log('Producir');
@@ -122,6 +131,7 @@ const falsos = {
   editarAnuncio: async (o, x) => (llamadas.push(['reciclar', o, x.estilo, x.detener]), { slug: `rec-${x.estilo}` }),
   pedirGanchos: (o, x) => llamadas.push(['ganchos', o, x.cuantos]),
   crearSketch: (x) => (llamadas.push(['sketch', x.productoId]), { slug: 'sketch-1' }),
+  estatico: async (x) => (llamadas.push(['estatico', x.accion, x.cantidad]), { lote: `_img-fabrica-${x.id}`, ir: `/imagenes/_img-fabrica-${x.id}` }),
 };
 const ids = p4.recomendaciones.filter((r) => !r.fueraDeTope).map((r) => r.id);
 let e428 = null;
@@ -143,9 +153,9 @@ ok(r.hechos.length === ids.length && r.hechos.every((h) => !h.error), 'Con tu s�
 ok(llamadas.some((l) => l[0] === 'reciclar' && l[1] === 'origen-prueba' && l[3] === false), 'Reciclar usa «Editar este anuncio» con otro estilo, sin detener el original');
 ok(llamadas.some((l) => l[0] === 'escalar') && llamadas.some((l) => l[0] === 'ganchos' && l[2] === 2), 'Usa Escalar ganador y Más ganchos');
 ok(llamadas.filter((l) => l[0] === 'crear').every((l) => /Fábrica/.test(l[2]) && /Ángulo/.test(l[2])), 'El guion nuevo lleva el ángulo y el gancho de la Fábrica en el pedido');
-ok(r.hechos.some((h) => /^\/imagenes\/nuevo\?/.test(h.ir || '')), 'Los estáticos abren Anuncios de imagen con el producto y el ángulo');
+ok(llamadas.some((l) => l[0] === 'estatico') && r.hechos.some((h) => h.lote && /^\/imagenes\/_img-fabrica-/.test(h.ir || '')), 'Los estáticos crean su lote de Anuncios de imagen (desde-fabrica.js) y lo abren');
 let eRep = null;
-const hechasIds = r.hechos.filter((h) => h.slug || h.slugs).map((h) => h.id);
+const hechasIds = r.hechos.filter((h) => h.slug || h.slugs || h.lote).map((h) => h.id);
 try {
   await producir(id, hechasIds, { confirmo: true, costoVisto: 0 }, falsos);
 } catch (e) {

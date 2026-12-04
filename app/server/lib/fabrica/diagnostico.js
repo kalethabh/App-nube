@@ -100,7 +100,15 @@ export async function formatosHechos(productoId) {
   } catch {
     /* sin lotes */
   }
-  return { porEstilo, terminados };
+  // (AG-imagenes) el estático marcado con «Me funciona» que se puede escalar (G1 con Escalar este ganador)
+  let ganadorEstatico = null;
+  try {
+    const { ganadorEstatico: buscar } = await import('../imagen-ads/desde-fabrica.js');
+    ganadorEstatico = await buscar(productoId);
+  } catch {
+    /* sin ganador estático */
+  }
+  return { porEstilo, terminados, ganadorEstatico };
 }
 
 /** Todo lo que la Fábrica necesita de un producto, para diagnosticar(). */
