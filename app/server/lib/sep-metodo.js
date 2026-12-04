@@ -303,11 +303,11 @@ export function revisarEstructura(campanas, aj) {
   return avisos;
 }
 
-/** El canal de un anuncio según el destino de su conjunto (SEP9). */
-export function canalDe(destino, aj) {
-  const d = String(destino || '').toUpperCase();
-  if (/WHATSAPP|MESSENGER|MESSAGING/.test(d)) return aj.canales.whatsapp;
-  return 'web';
+/** El canal de un anuncio por el nombre de su campaña (SEP9; reglas de Ajustes: «LUCID» → LucidBot, «ICOMFLY» → iComfly, lo demás → web). */
+export function canalDe(campana, aj) {
+  const nombre = String(typeof campana === 'object' && campana ? campana.campana || '' : campana || '').toUpperCase();
+  for (const r of aj.canales?.reglas || []) if (r.contiene && nombre.includes(String(r.contiene).toUpperCase())) return r.canal;
+  return aj.canales?.otro || 'web';
 }
 
 /**
@@ -325,8 +325,9 @@ export function roiPorProducto(grupos, { aj, pedidosPorProducto = null }) {
     }
     const por = new Map();
     for (const a of g.anuncios) {
-      const k = `${a.pais || '—'}|${canalDe(a.destino, aj)}`;
-      const x = por.get(k) || { pais: a.pais || null, canal: canalDe(a.destino, aj), ventas: 0, pauta: 0 };
+      const canal = canalDe(a, aj);
+      const k = `${a.pais || '—'}|${canal}`;
+      const x = por.get(k) || { pais: a.pais || null, canal, ventas: 0, pauta: 0 };
       x.ventas += num(a.compras);
       x.pauta += num(a.gasto);
       por.set(k, x);

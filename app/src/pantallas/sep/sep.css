@@ -248,3 +248,7 @@
 .sep-jd .boton__texto { white-space: normal; text-align: left; }
 .sep-jd .sep-tabla__caja { max-width: 100%; }
 .sep-jd__caption { white-space: normal; }
+/* (2026-12-04) canal por nombre de campaña: dos campos y el botón; en el celular nada ensancha la página */
+.sep-aj__canal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; max-width: 640px; }
+.sep-aj input, .sep-aj select { min-width: 0; width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .sep-aj__producto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal > .boton { grid-column: 1 / -1; justify-self: start; } }

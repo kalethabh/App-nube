@@ -54,6 +54,7 @@ export default function SepAjustes() {
     }
   };
   const p = (i, campo, valor) => setA({ ...a, productos: a.productos.map((x, k) => (k === i ? { ...x, [campo]: valor } : x)) });
+  const setCanal = (i, campo, valor) => setA({ ...a, canales: { ...a.canales, reglas: a.canales.reglas.map((x, k) => (k === i ? { ...x, [campo]: valor } : x)) } });
   const props = { a, set: setA };
   return (
     <div className="sep-aj pila" style={{ '--hueco': 'var(--e-5)' }}>
@@ -117,17 +118,26 @@ export default function SepAjustes() {
             <span>CBO (muchos productos)</span>
             <input type="text" value={a.estructura.cbo.join(', ')} onChange={(e) => setA({ ...a, estructura: { ...a.estructura, cbo: lista(e.target.value) } })} />
           </label>
-          <label className="sep-campo sep-aj__campo">
-            <span>Los anuncios a WhatsApp van a</span>
-            <select value={a.canales.whatsapp} onChange={(e) => setA({ ...a, canales: { whatsapp: e.target.value } })}>
-              <option value="icomfly">iComfly</option>
-              <option value="lucidbot">LucidBot</option>
-            </select>
-          </label>
           <label className="sep-campo sep-aj__campo sep-aj__campo--ancho">
             <span>Tus columnas en el link a Meta</span>
             <input type="text" placeholder="por ejemplo columns=…" value={a.columnasMeta} onChange={(e) => setA({ ...a, columnasMeta: e.target.value })} />
           </label>
+        </div>
+
+        <h3>Canal de cada campaña (para el ROI)</h3>
+        <p className="sep-jd__ayuda">Se mira el nombre de la campaña, en este orden y sin importar mayúsculas. La primera palabra que aparezca decide el canal.</p>
+        {a.canales.reglas.map((r, i) => (
+          <div key={i} className="sep-aj__canal">
+            <label className="sep-campo"><span>Si el nombre tiene</span><input type="text" value={r.contiene} onChange={(e) => setCanal(i, 'contiene', e.target.value)} /></label>
+            <label className="sep-campo"><span>el canal es</span><input type="text" value={r.canal} onChange={(e) => setCanal(i, 'canal', e.target.value)} /></label>
+            <Boton variante="fantasma" tamano="chico" soloIcono icono={Trash2} etiqueta="Quitar esta regla" onClick={() => setA({ ...a, canales: { ...a.canales, reglas: a.canales.reglas.filter((_, k) => k !== i) } })} />
+          </div>
+        ))}
+        <div className="sep-aj__canal">
+          <label className="sep-campo"><span>Lo demás va a</span><input type="text" value={a.canales.otro} onChange={(e) => setA({ ...a, canales: { ...a.canales, otro: e.target.value } })} /></label>
+          <Boton variante="secundario" tamano="chico" icono={Plus} onClick={() => setA({ ...a, canales: { ...a.canales, reglas: [...a.canales.reglas, { contiene: '', canal: '' }] } })}>
+            Agregar regla
+          </Boton>
         </div>
 
         <h3>Tus productos (ROI y escalado horizontal)</h3>

@@ -115,7 +115,19 @@ for (const [k, factor, valor] of [['D', 3, 30], ["D'", 4, 40]]) {
   const f = Object.fromEntries(r.roi.filas.map((x) => [x.producto, x]));
   fila(c, r, `ROI uno ${f['Producto uno']?.roi} (CPA ${f['Producto uno']?.cpa}) · dos ${f['Producto dos']?.roi} (CPA ${f['Producto dos']?.cpa})`, r.roi.recomendacion, 'SEP9');
   check('I · ROI: producto 1 (CPA 12) 0,4 y producto 2 (CPA 18) 0,9 → más presupuesto al 2', f['Producto uno']?.roi === 0.4 && f['Producto dos']?.roi === 0.9 && /Más presupuesto a «Producto dos»/.test(r.roi.recomendacion || ''), r.roi);
-  check('I · el canal sale del destino (sitio web = web; WhatsApp = el de Ajustes)', f['Producto uno']?.canal === 'web' && metodo.canalDe('WHATSAPP', aju.limpiar({ canales: { whatsapp: 'lucidbot' } })) === 'lucidbot');
+  {
+    const porDefecto = aju.limpiar({});
+    const propias = aju.limpiar({ canales: { reglas: [{ contiene: 'wa', canal: 'WhatsApp' }], otro: 'tienda' } });
+    check(
+      'I · el canal sale del nombre de la campaña: «LUCID» → LucidBot, «ICOMFLY» → iComfly, lo demás → web (editable)',
+      f['Producto uno']?.canal === 'web' &&
+        metodo.canalDe('Colágeno CO · Lucid · ABO', porDefecto) === 'LucidBot' &&
+        metodo.canalDe({ campana: 'COL-ICOMFLY-01' }, porDefecto) === 'iComfly' &&
+        metodo.canalDe('Colágeno CO web', porDefecto) === 'web' &&
+        metodo.canalDe('Prueba WA', propias) === 'WhatsApp' &&
+        metodo.canalDe('Otra', propias) === 'tienda'
+    );
+  }
 }
 {
   const c = de('J');

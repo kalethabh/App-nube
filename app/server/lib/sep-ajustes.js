@@ -50,8 +50,9 @@ export const POR_DEFECTO = Object.freeze({
   acierto: { dias: 30, comprasMin: 5, alerta: 10, anunciosMin: 5 },
   // SEP11: seguimiento a los 2 días de lo que apliques
   seguimiento: { tolerancia: 15 },
-  // SEP9: canales. El destino «sitio web» es web; WhatsApp va a LucidBot o iComfly (PENDIENTE de Kaleth: cuál es cuál)
-  canales: { whatsapp: 'icomfly' },
+  // SEP9: canales por el nombre de la campaña (Kaleth, 2026-12-04): si contiene «LUCID» → LucidBot; «ICOMFLY» → iComfly;
+  // lo demás → web. Se revisan en orden y sin importar mayúsculas.
+  canales: { reglas: [{ contiene: 'LUCID', canal: 'LucidBot' }, { contiene: 'ICOMFLY', canal: 'iComfly' }], otro: 'web' },
   // SEP9 y SEP3: tus productos (precio y costo para el ROI; campañas; avatares de la investigación)
   //   [{ id, nombre, precio, costo, campanas: [ids], avatares: [textos], avataresUsados: [textos] }]
   productos: [],
@@ -119,7 +120,12 @@ function limpiar(g = {}) {
       anunciosMin: Math.round(num(a.anunciosMin, d.acierto.anunciosMin, 1, 100)),
     },
     seguimiento: { tolerancia: num(g.seguimiento?.tolerancia, d.seguimiento.tolerancia, 0, 200) },
-    canales: { whatsapp: ['lucidbot', 'icomfly'].includes(g.canales?.whatsapp) ? g.canales.whatsapp : d.canales.whatsapp },
+    canales: {
+      reglas: Array.isArray(g.canales?.reglas)
+        ? g.canales.reglas.slice(0, 10).map((r) => ({ contiene: texto(r?.contiene, 40), canal: texto(r?.canal, 30) })).filter((r) => r.contiene && r.canal)
+        : d.canales.reglas.map((r) => ({ ...r })),
+      otro: texto(g.canales?.otro, 30) || d.canales.otro,
+    },
     productos: (Array.isArray(g.productos) ? g.productos : []).slice(0, 40).map((p, i) => ({
       id: /^[a-z0-9-]{1,40}$/.test(String(p?.id || '')) ? p.id : `p${i + 1}`,
       nombre: texto(p?.nombre, 60),
