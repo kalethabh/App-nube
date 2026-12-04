@@ -75,6 +75,7 @@ const LISTAS_VOZ = [
   ['objeciones', 'Objeciones', 'Por qué no compra o desconfía, y cómo responderle sin prometer de más.'],
   ['ya_probo', 'Lo que ya probó', 'Y por qué no le sirvió.'],
 ];
+const menciones = (n) => `${n} ${Number(n) === 1 ? 'mención' : 'menciones'}`;
 const dominio = (u) => {
   try {
     return new URL(u).hostname.replace(/^www\./, '');
@@ -107,7 +108,7 @@ function Masivo({ etiqueta, x }) {
     <div className="voz-masivo">
       <p className="voz-masivo__etiqueta">{etiqueta}</p>
       <p className="voz-masivo__texto">{x.texto}</p>
-      <p className="voz-masivo__menciones">{x.menciones ? `${x.menciones} menciones` : ''}</p>
+      {x.menciones ? <p className="voz-masivo__menciones">{menciones(x.menciones)}</p> : null}
       {x.por_que ? <p className="voz-masivo__porque"><Rico>{x.por_que}</Rico></p> : null}
       {(x.citas || []).slice(0, 2).map((c, i) => <Cita key={i} c={c} />)}
     </div>
@@ -129,7 +130,7 @@ function ListaVoz({ titulo, ayuda, items }) {
               <span className="voz-fila__n">{i + 1}</span>
               <strong>{x.texto}</strong>
               {x.intensidad ? <Chip tono={x.intensidad === 'alta' ? 'rojo' : x.intensidad === 'media' ? 'ambar' : 'neutro'}>Intensidad {x.intensidad}</Chip> : null}
-              <span className="voz-fila__menciones">{Number(x.menciones) || 0}</span>
+              <span className="voz-fila__menciones">{Number(x.menciones) || 0} <small>{Number(x.menciones) === 1 ? 'mención' : 'menciones'}</small></span>
             </div>
             <span className="voz-barra" aria-hidden="true"><span style={{ width: `${Math.round(((Number(x.menciones) || 0) / max) * 100)}%` }} /></span>
             {x.responder ? <p className="voz-fila__nota"><b>Cómo responderla:</b> {x.responder}</p> : null}
@@ -167,7 +168,7 @@ function VozCliente({ r }) {
               <li key={i} className="voz-palabra">
                 <div className="voz-palabra__cabeza">
                   <strong>{x.palabra}</strong>
-                  {x.menciones ? <span className="voz-fila__menciones">{x.menciones}</span> : null}
+                  {x.menciones ? <span className="voz-fila__menciones">{x.menciones} <small>{Number(x.menciones) === 1 ? 'mención' : 'menciones'}</small></span> : null}
                 </div>
                 {x.significado ? <p className="voz-palabra__significado">{x.significado}</p> : null}
                 <Cita c={x.ejemplo} />
