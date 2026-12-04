@@ -666,7 +666,9 @@ export default function PantallaInforme({ params }) {
       const r = await (andromeda
         ? apiInvestigacion.agregarAndromeda(id)
         : apiInvestigacion.investigar(id, pais.trim(), competencia.trim(), { actualizar, conCompetencia: quiereComp, confirmoCreditos, reddit: redditOk }));
-      if (r?.reddit?.pasaTope) aviso({ tipo: 'error', titulo: 'Leer Reddit pasa tu tope', texto: `${r.reddit.costo?.texto || ''} Usa menos palabras o sube el tope.` });
+      if (r?.reddit?.necesitaPlan) aviso({ tipo: 'error', titulo: 'Faltan palabras para buscar en Reddit', texto: 'Escribe al menos una palabra del problema.' });
+      else if (r?.reddit?.necesitaConfirmar) aviso({ tipo: 'error', titulo: 'Falta tu sí para leer Reddit', texto: r.reddit.costo?.texto || '' });
+      else if (r?.reddit?.pasaTope) aviso({ tipo: 'error', titulo: 'Leer Reddit pasa tu tope', texto: `${r.reddit.costo?.texto || ''} Usa menos palabras o sube el tope.` });
       if (r?.mercado?.reutilizada) aviso({ tipo: 'ok', titulo: 'Usé tu investigación vigente', texto: `Tiene ${r.mercado.edadDias} día${r.mercado.edadDias === 1 ? '' : 's'} y vale ${r.mercado.dias}. Si quieres rehacerla, toca «Actualizar investigación».` });
       invalidar(claveInvestigacion(id));
       invalidar(CLAVE_INVESTIGACIONES);
@@ -708,11 +710,23 @@ export default function PantallaInforme({ params }) {
     setPreparandoReddit(true);
     try {
       const p = await apiInvestigacion.planReddit(id, { plan, pais: pais.trim() });
-      setReddit((x) => ({ ...x, ...p, textos: textosDePlan(p.plan) }));
+      setReddit((x) => ({ ...x, ...p, textos: x.textos })); // no pisa lo que se está escribiendo
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude calcular el costo', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
       setPreparandoReddit(false);
+    }
+  };
+  // el tope por corrida (US$0,10 a US$20): se guarda y se vuelve a calcular el costo
+  const cambiarTope = async (valor) => {
+    const n = Number(String(valor).replace(',', '.'));
+    if (!Number.isFinite(n) || n === reddit?.costo?.topeUsd) return;
+    try {
+      await apiInvestigacion.topeApify(n);
+      invalidar(claveInvestigacion(id));
+      await recalcularReddit(planDeTextos(reddit.textos));
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude cambiar el tope', texto: e?.message || 'Usa un valor entre 0,10 y 20.' });
     }
   };
   const planDeTextos = (t) => ({ ...reddit.plan, terminos: { es: t.es.split(','), en: t.en.split(',') }, subreddits: t.subreddits.split(',') });
@@ -835,7 +849,7 @@ export default function PantallaInforme({ params }) {
           <Boton
             variante="primario"
             cargando={lanzando || preparandoReddit}
-            deshabilitado={!reddit || reddit.costo?.pasaTope || reddit.costo?.vacio}
+            disabled={!reddit || reddit.costo?.pasaTope || reddit.costo?.vacio || !reddit.costo?.busquedas}
             onClick={() => {
               const ok = { plan: reddit.plan };
               const actualizar = reddit.actualizar;
@@ -853,6 +867,7 @@ export default function PantallaInforme({ params }) {
           <CampoTexto etiqueta="Palabras en español" value={t.es} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, es: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda="Como lo cuenta la gente con el problema, separadas por coma." />
           <CampoTexto etiqueta="Palabras en inglés" value={t.en} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, en: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} />
           <CampoTexto etiqueta="Subreddits" opcional value={t.subreddits} maxLength={200} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, subreddits: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda={`Últimos ${reddit.plan?.meses || 24} meses.`} />
+          <CampoTexto key={`tope-${reddit.costo?.topeUsd}`} etiqueta="Tope por corrida (US$)" type="number" min="0.1" max="20" step="0.1" defaultValue={reddit.costo?.topeUsd ?? 1} onBlur={(e) => cambiarTope(e.target.value)} ayuda="Lo máximo que puede gastar cada lectura de Reddit. Se guarda para las próximas." />
           {reddit.costo?.pasaTope ? (
             <p className="img-nota img-nota--aviso" role="alert">
               <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />

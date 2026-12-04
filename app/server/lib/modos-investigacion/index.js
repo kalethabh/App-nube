@@ -336,7 +336,7 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   }
   const cid = previa?.id || `${modo}-${hoyBogota()}-${crypto.randomBytes(3).toString('hex')}`;
   const uuid = previa?.uuid || crypto.randomUUID();
-  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, ...(reddit?.plan ? { redditPedido: { plan: reddit.plan, topeUsd: reddit.topeUsd } } : {}), estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
+  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, ...(reddit?.plan ? { redditPedido: { plan: reddit.plan, topeUsd: reddit.topeUsd } } : {}), ...(previa?.reddit ? { reddit: previa.reddit } : {}), estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
   fs.mkdirSync(path.join(dirDe(cid), 'registro'), { recursive: true });
   guardarCorrida(cid, c);
   const promesa = correr(cid, c, { retomar: Boolean(previa) })

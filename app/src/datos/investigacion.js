@@ -17,6 +17,8 @@ export const apiInvestigacion = {
   /** (2026-12-04) El plan de la búsqueda en Reddit con Apify y su costo, sin gastar: { clave, saldo, plan, costo, ajustado?, origen }
    *  (sin `plan`, la IA lo propone en ~1 minuto). */
   planReddit: (id, { plan = null, pais = '' } = {}) => pedirNuevo(`${BASE}/${enc(id)}/reddit/plan`, { metodo: 'POST', cuerpo: { plan, pais: pais || null } }),
+  /** (2026-12-04) El tope por corrida de Apify (US$0,10 a US$20): { topeUsd } */
+  topeApify: (topeUsd) => pedirNuevo(`${BASE}/apify/tope`, { metodo: 'PUT', cuerpo: { topeUsd } }),
   /** { creditos: { min, max, texto }, dias, mercado: { hay, vigente, edadDias }, competencia: {…} } */
   costo: (id, pais = '', brandtracker = false) => pedirNuevo(`${BASE}/${enc(id)}/costo?pais=${enc(pais || '')}&brandtracker=${brandtracker ? 1 : 0}`),
   /** Cambia los días que una investigación sigue vigente (1 a 365). */

@@ -20,7 +20,8 @@ const FORMULARIOS = {
   'radar-laboratorio': [
     { k: 'paises', etiqueta: 'Países de destino', placeholder: 'Colombia, México', ayuda: 'Se mide cada país por separado, nunca un promedio.' },
     { k: 'categorias', etiqueta: 'Categorías a priorizar', opcional: true, placeholder: 'Suplementos, belleza…' },
-    { k: 'excluir', etiqueta: 'Excluir', opcional: true, placeholder: 'Lo que no quieres ver' },    { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada', ayuda: 'Para traer la voz del cliente real (gasta saldo de Apify; te muestro el costo antes). Vacío = sin Reddit.' },
+    { k: 'excluir', etiqueta: 'Excluir', opcional: true, placeholder: 'Lo que no quieres ver' },
+    { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada', ayuda: 'Para traer la voz del cliente real (gasta saldo de Apify; te muestro el costo antes). Vacío = sin Reddit.' },
   ],
   'radar-temu': [
     { k: 'paises', etiqueta: 'Países donde vendes', placeholder: 'CO, MX, GT', ayuda: 'Competencia en español, país por país.' },
@@ -28,7 +29,8 @@ const FORMULARIOS = {
     { k: 'presupuesto', etiqueta: 'Presupuesto de créditos de TrendTrack', tipo: 'number', placeholder: '150', ayuda: 'Entre 50 y 400. Con 150 alcanza para unos 120 anuncios y la competencia de los 10 productos principales.' },
     { k: 'ruta', etiqueta: 'Ruta', opciones: [['ambas', 'Dropshipping e importación'], ['dropshipping', 'Dropshipping'], ['importacion', 'Importación desde Alibaba']] },
     { k: 'catalogo', etiqueta: 'Catálogo de tu proveedor', opciones: [['ninguno', 'Ninguno'], ['effi', 'Effi (deja el enlace de búsqueda)']] },
-    { k: 'brandtracker', etiqueta: 'Agregar Temu a mi brandtracker si no está', tipo: 'interruptor', ayuda: 'Gasta créditos de TrendTrack. Sin eso, la primera corrida trae menos datos.' },    { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada', ayuda: 'Para traer la voz del cliente real (gasta saldo de Apify; te muestro el costo antes). Vacío = sin Reddit.' },
+    { k: 'brandtracker', etiqueta: 'Agregar Temu a mi brandtracker si no está', tipo: 'interruptor', ayuda: 'Gasta créditos de TrendTrack. Sin eso, la primera corrida trae menos datos.' },
+    { k: 'reddit', etiqueta: 'Palabras para leer en Reddit con Apify', opcional: true, placeholder: 'bloating, barriga inflada', ayuda: 'Para traer la voz del cliente real (gasta saldo de Apify; te muestro el costo antes). Vacío = sin Reddit.' },
   ],
   'mecanismo-oferta': [
     { k: 'pais', etiqueta: 'País de lanzamiento', placeholder: 'Colombia' },
