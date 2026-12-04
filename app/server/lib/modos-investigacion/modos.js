@@ -121,23 +121,28 @@ export const MODOS = {
       'Llena "alertas": [{ "tipo": "nuevo-entrante|se-consolida|angulo-nuevo|clon|escala", "titulo", "que_paso", "evidencia": { "id", "fecha", "dias", "url", "landing" }, "por_que_importa", "que_hacer", "pais" }] y "vistos": ["facebook_…"] (todos los IDs que viste hoy). Sin alertas: "alertas": [] y un "resumen" de una línea.',
     ],
   },
-  // (2026-12-04) Propio de Kads (no del curso): la voz del cliente, con Reddit leído con Apify y la web como respaldo
+  // (2026-12-04) Propio de Kads (no del curso): la voz del cliente, con Reddit, Amazon, YouTube y TikTok leídos con Apify
+  // y la web como respaldo. Vive en su pestaña de Investigación (pestana: true), no en la lista de radares.
   'voz-cliente': {
     titulo: 'Voz del cliente',
     paso: null,
-    corto: 'Los dolores y deseos que más se repiten, el dolor y el deseo masivo, y las palabras exactas con que la gente los cuenta.',
+    corto: 'El dolor y el deseo masivo, lo que más se repite y las palabras exactas con que la gente cuenta su problema.',
     porProducto: false,
+    pestana: true,
     propio: true,
     metodo: ['app/server/claude/metodo-voz-cliente.md'],
     herramientas: [],
     web: true,
-    creditos: { min: 0, max: 0, texto: 'Sin créditos de TrendTrack (busca en internet)' },
+    creditos: { min: 0, max: 0, texto: 'Sin créditos de TrendTrack (lee con Apify y busca en internet)' },
     tarda: 'de 10 a 25 minutos',
     adaptacion: [
-      'El problema y el público están en «Lo que pidió el usuario». Si hay voz de Reddit leída con Apify (abajo), es tu fuente principal; completa con la búsqueda web en español y en inglés, y en el país.',
-      'Llena "voz" (el formato va abajo). Cada lista ordenada de más a menos "menciones" (en cuántas fuentes distintas aparece). La app comprueba los links y pone ella la fecha y los votos de lo leído en Reddit.',
-      'Etapas: 1) Fuentes y cobertura (qué se leyó y qué no, con cifras), 2) Lo que más se repite (una tabla de dolores y otra de deseos con sus menciones, y barras con las menciones de los 5 primeros), 3) Para el copy: 5 a 8 ganchos o títulos escritos con las palabras de la gente (caja "clave"), con promesas defendibles.',
-      'En "traspaso" deja en markdown lo que necesita quien escriba los anuncios: dolor masivo, deseo masivo, las 10 frases más fuertes con su link, la jerga y las objeciones a responder.',
+      'El producto o problema, el país, los idiomas, el periodo y las fuentes están en «Lo que pidió el usuario». Lo leído con Apify (abajo) es tu fuente principal: cuenta ahí las menciones. Completa con la búsqueda web solo lo que falte o no se pudo leer, y nunca cites algo de fuera del periodo pedido como si fuera de ahora.',
+      '"menciones" = cuántas personas distintas lo dicen en lo leído (no cuántas veces lo dice una). "intensidad" = qué tan fuerte lo dicen, de 1 (lo mencionan de pasada) a 10 (desesperación, vergüenza, rabia, lágrimas). La app ordena el ranking por menciones × intensidad.',
+      'Agrupa dolores, deseos y objeciones por "tema" (3 a 6 temas cortos, como «Cómo se ve», «Comer afuera», «Dinero», «Confianza»), con el mismo nombre de tema en cada uno que va junto.',
+      'El mapa de lenguaje sale tal cual de lo leído: "lenguaje" (8 a 20 palabras o expresiones exactas, con sus menciones), "antes_despues" (cómo describen su vida con el problema y cómo quieren verse o sentirse), "emociones", "jerga" por país (solo si de verdad cambia entre países) y "no_usan" (palabras de marca que la gente NO dice, como «inflamación abdominal» o «bienestar digestivo», con lo que dice en su lugar).',
+      'Llena "voz" (el formato va abajo). Cada cita lleva la frase tal cual, su link exacto y su fecha. La app comprueba los links contra lo leído y pone ella la fecha y los votos o likes.',
+      'Etapas: 1) Fuentes y cobertura (qué se leyó y qué no, con cifras por fuente), 2) Para el copy: 5 a 8 ganchos o títulos escritos con las palabras de la gente (caja "clave"), con promesas defendibles. Lo demás ya lo dibuja la app desde "voz": no lo repitas en etapas.',
+      'En "traspaso" deja en markdown lo que necesita quien escriba los anuncios: dolor masivo, deseo masivo, las 10 frases más fuertes con su link, la jerga, lo que no hay que decir y las objeciones a responder.',
     ],
   },
   'radar-temu': {
@@ -167,5 +172,5 @@ export function disponible(modo) {
 
 export const aPublico = (modo) => {
   const d = MODOS[modo];
-  return { modo, titulo: d.titulo, paso: d.paso, corto: d.corto, porProducto: d.porProducto, trendtrack: d.herramientas.length > 0, propio: Boolean(d.propio), requiere: d.requiere || null, creditos: d.creditos, tarda: d.tarda, imprimible: Boolean(d.imprimible), diario: d.diario || null, disponible: disponible(modo) };
+  return { modo, titulo: d.titulo, paso: d.paso, corto: d.corto, porProducto: d.porProducto, pestana: Boolean(d.pestana), trendtrack: d.herramientas.length > 0, propio: Boolean(d.propio), requiere: d.requiere || null, creditos: d.creditos, tarda: d.tarda, imprimible: Boolean(d.imprimible), diario: d.diario || null, disponible: disponible(modo) };
 };

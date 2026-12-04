@@ -52,31 +52,50 @@ function candidato(i, extra = {}) {
   };
 }
 
-// (2026-12-04) «Voz del cliente»: cita los links de la voz de Reddit leída (si la hay, en <corrida>/reddit/voz.json) y
-// completa con fuentes web de prueba. Si el pedido dice «inventa un link», cita uno de Reddit que no se leyó.
+// (2026-12-04) «Voz del cliente»: cita los links de lo leído con Apify (Reddit, Amazon, YouTube y TikTok, en
+// <corrida>/fuentes/voz.json; o solo Reddit en <corrida>/reddit/voz.json) y completa con fuentes web de prueba.
+// Si el pedido dice «inventa un link», cita uno de Reddit que no se leyó.
 function vozDe(salida, inventar) {
   let leidos = [];
-  try {
-    const v = JSON.parse(fs.readFileSync(path.join(path.dirname(salida), 'reddit', 'voz.json'), 'utf8'));
-    leidos = (v.hilos || []).flatMap((h) => [{ url: h.url, texto: h.titulo }, ...(h.comentarios || []).map((c) => ({ url: c.url, texto: c.texto }))]);
-  } catch {
-    /* sin Apify: solo la web */
+  for (const f of ['fuentes', 'reddit']) {
+    try {
+      const v = JSON.parse(fs.readFileSync(path.join(path.dirname(salida), f, 'voz.json'), 'utf8'));
+      leidos = (v.hilos || []).flatMap((h) => (h.comentarios || []).map((c) => ({ url: c.url, texto: c.texto, red: h.fuente || 'reddit' })));
+      break;
+    } catch {
+      /* sin Apify: solo la web */
+    }
   }
+  // de cada fuente, por turnos, para que salgan todas
+  const porRed = {};
+  for (const l of leidos) (porRed[l.red] ||= []).push(l);
+  const mezcla = [];
+  for (let k = 0; Object.values(porRed).some((x) => x[k]); k++) for (const x of Object.values(porRed)) if (x[k]) mezcla.push(x[k]);
   let i = 0;
   const cita = (donde = 'foro') => {
-    const l = leidos[i++ % Math.max(1, leidos.length)];
-    if (l && i <= leidos.length) return { frase: l.texto, fuente: l.url, fecha: '2020-01-01', votos: 1, donde: 'reddit' };
-    return { frase: `Frase de prueba ${i} de la gente en un ${donde}.`, fuente: `https://foro.ejemplo.co/hilo-${i}`, fecha: i === 3 ? '2021-03-01' : '2026-10-01', donde };
+    const l = mezcla[i++];
+    if (l) return { frase: l.texto, ...((/\b(I|my|the|and|this|it|is|just|after|work|feel|tried)\b/i.test(l.texto) && !/[áéíóúñ¿¡]/i.test(l.texto)) ? { idioma: 'en', traduccion: `(traducción de prueba) ${l.texto}` } : { idioma: 'es' }), fuente: l.url, fecha: '2020-01-01', votos: 1, donde: l.red };
+    return { frase: `Frase de prueba ${i} de la gente en un ${donde}.`, fuente: `https://foro.ejemplo.co/hilo-${i}`, fecha: i % 7 === 3 ? '2021-03-01' : '2026-10-01', donde };
   };
-  const item = (texto, menciones) => ({ texto, menciones, citas: [cita(), cita('reseña')] });
+  const item = (texto, tema, menciones, intensidad) => ({ texto, tema, menciones, intensidad, citas: [cita(), cita('reseña')] });
   const voz = {
-    dolor_masivo: { texto: 'La barriga inflada que no deja cerrar el pantalón en la tarde', por_que: 'Inferencia: es lo que más se repite y da vergüenza.', menciones: 14, citas: [cita(), cita()] },
-    deseo_masivo: { texto: 'Sentirse liviana todo el día sin dejar de comer', por_que: 'Inferencia: lo piden con esas palabras en casi todos los hilos.', menciones: 11, citas: [cita()] },
-    dolores: [item('Me da pena salir a comer', 6), item('La barriga inflada en la tarde', 14), item('Nada me funciona', 9)],
-    deseos: [item('Que el pantalón me cierre', 7), item('Comer sin miedo', 5)],
-    objeciones: [{ ...item('Ya probé de todo y nada', 8), responder: 'Mostrar por qué esto es distinto, sin prometer de más.' }],
-    ya_probo: [{ ...item('Probióticos de farmacia', 4), por_que_no_sirvio: 'Dicen que no notan nada.' }],
-    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza'].map((palabra, k) => ({ palabra, significado: 'Cómo nombran la barriga inflada.', menciones: 10 - k, ejemplo: cita() })),
+    dolor_masivo: { texto: 'La barriga inflada que no deja cerrar el pantalón en la tarde', por_que: 'Inferencia: es lo que más se repite y da vergüenza.', menciones: 41, intensidad: 9, citas: [cita(), cita(), cita()] },
+    deseo_masivo: { texto: 'Sentirse liviana todo el día sin dejar de comer', por_que: 'Inferencia: lo piden con esas palabras en casi todos los hilos.', menciones: 28, intensidad: 8, citas: [cita(), cita(), cita()] },
+    dolores: [item('Me da pena salir a comer', 'Vida social', 16, 8), item('La barriga inflada en la tarde', 'Cómo se ve', 41, 9), item('Nada me funciona', 'Frustración', 22, 7), item('Gases y dolor después de comer', 'Molestia física', 18, 6)],
+    deseos: [item('Que el pantalón me cierre', 'Cómo se ve', 19, 8), item('Comer sin miedo', 'Vida social', 12, 7), item('Algo natural que no me dé efectos', 'Confianza', 9, 5)],
+    objeciones: [{ ...item('Ya probé de todo y nada', 'Confianza', 14, 7), responder: 'Mostrar por qué esto es distinto, sin prometer de más.' }, { ...item('¿Y si es otra estafa?', 'Confianza', 8, 6), responder: 'Reseñas reales y garantía.' }, { ...item('Es muy caro para probar', 'Dinero', 6, 4), responder: 'El costo por día.' }],
+    ya_probo: [{ ...item('Probióticos de farmacia', 'Lo que ya probó', 11, 5), por_que_no_sirvio: 'Dicen que no notan nada.' }],
+    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza', 'parezco embarazada', 'el pantalón no me cierra', 'me siento pesada', 'food baby'].map((palabra, k) => ({ palabra, idioma: ['bloated', 'food baby'].includes(palabra) ? 'en' : 'es', significado: 'Cómo nombran la barriga inflada.', menciones: 30 - k * 3, ejemplo: cita() })),
+    antes_despues: {
+      antes: [{ expresion: 'parezco embarazada de 5 meses', menciones: 12, ejemplo: cita() }, { expresion: 'me escondo con ropa ancha', menciones: 8, ejemplo: cita() }],
+      despues: [{ expresion: 'sentirme liviana', menciones: 15, ejemplo: cita() }, { expresion: 'ponerme el jean sin pensarlo', menciones: 7, ejemplo: cita() }],
+    },
+    emociones: [{ emocion: 'Vergüenza', menciones: 21, ejemplo: cita() }, { emocion: 'Frustración', menciones: 17, ejemplo: cita() }, { emocion: 'Cansancio', menciones: 9, ejemplo: cita() }],
+    jerga: [{ pais: 'Colombia', idioma: 'es', palabra: 'la barriga', significa: 'el abdomen', ejemplo: cita() }, { pais: 'México', idioma: 'es', palabra: 'la panza', significa: 'el abdomen', ejemplo: cita() }],
+    tiempos: [{ expresion: 'a la semana ya no me hinchaba', menciones: 7, ejemplo: cita() }, { expresion: 'al otro día lo noté', menciones: 4, ejemplo: cita() }],
+    momentos: [{ expresion: 'después del almuerzo en la oficina', menciones: 15, ejemplo: cita() }, { expresion: 'frente al espejo en la noche', menciones: 9, ejemplo: cita() }],
+    no_usan: [{ palabra: 'inflamación abdominal', dicen: 'barriga inflada' }, { palabra: 'bienestar digestivo', dicen: 'sentirme liviana' }, { palabra: 'distensión', dicen: 'parezco embarazada' }],
+    no_revisado: [],
   };
   if (inventar) voz.dolores[0].citas[0] = { frase: 'inventada', fuente: 'https://www.reddit.com/r/Inventado/comments/zzz/no_existe/', fecha: '2026-01-01' };
   return voz;
@@ -120,7 +139,7 @@ function resultadoDe(modo, salida = '', inventar = false) {
       busquedas: [{ pais: 'CO', palabras: ['magnesio dormir', 'gomitas sueño'] }, { pais: 'US', palabras: ['magnesium sleep gummies'] }],
       etapas: [etapa('El montaje', [{ tipo: 'vinetas', items: ['Dato: 2 de las 6 marcas ya están en tu brandtracker.'] }])],
     };
-  if (modo === 'voz-cliente') return { ...base, titulo: 'La gente cuenta su problema como «me siento como un globo»', etapas: [etapa('Lo que más se repite', [{ tipo: 'tabla', columnas: ['Dolor', 'Menciones'], filas: [['La barriga inflada', '14']] }])], voz: vozDe(salida, inventar) };
+  if (modo === 'voz-cliente') return { ...base, titulo: 'La gente cuenta su problema como «me siento como un globo»', etapas: [etapa('Para el copy', [{ tipo: 'caja', estilo: 'clave', titulo: 'Ganchos con las palabras de la gente', texto: '«¿Tu pantalón tampoco cierra en la tarde?»' }])], voz: vozDe(salida, inventar) };
   if (modo === 'vigilancia-diaria')
     return { resumen: 'Una marca nueva empezó a pautar en Colombia.', alertas: [{ tipo: 'nuevo-entrante', titulo: 'Marca Siete entró a Colombia', que_paso: 'Dato: 4 anuncios nuevos con el ángulo «dormir sin pastillas».', evidencia: { id: 'facebook_123', fecha: base.fecha, dias: 2, url: 'https://www.facebook.com/ads/library/?id=123', landing: 'https://marca7.com' }, por_que_importa: 'Usa tu mismo mecanismo.', que_hacer: 'Mira su landing y prepara un gancho que la diferencie.', pais: 'CO' }], vistos: ['facebook_123'] };
   return base;

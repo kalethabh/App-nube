@@ -7,7 +7,7 @@
 //   <ModosGenerales />                        tarjetas en la portada de Investigación
 //   <PaginaModo />                            #/investigacion/modo/:modo  (formulario y corridas anteriores)
 //   <PasosMarcaPropia id={productoId} />      en el informe de un producto
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Lock, MessagesSquare, Play, Radar } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Interruptor, Modal, Selector, useAvisos } from '../../componentes/index.js';
 import { invalidar } from '../../datos/api.js';
@@ -161,11 +161,11 @@ function ListaCorridas({ corridas }) {
 /** En la portada de Investigación: los radares (no dependen de un producto). */
 export function ModosGenerales() {
   const { datos } = useModos(null, { cadaMs: 10000 });
-  const modos = (datos?.modos || []).filter((m) => m.disponible);
+  const modos = (datos?.modos || []).filter((m) => m.disponible && !m.pestana);
   if (!modos.length) return null;
   return (
     <section className="pila" style={{ '--hueco': 'var(--e-4)' }}>
-      <h2 className="inv-h2">Radares y voz del cliente</h2>
+      <h2 className="inv-h2">Radares</h2>
       <div className="mod-tarjetas">
         {modos.map((m) => {
           const ultimas = (datos.corridas || []).filter((c) => c.modo === m.modo);
@@ -187,6 +187,10 @@ export function ModosGenerales() {
 export function PaginaModo({ params }) {
   const modo = params?.modo;
   const { datos, cargando } = useModos(null, { cadaMs: 8000 });
+  // la voz del cliente es una pestaña de Investigación (2026-12-04)
+  useEffect(() => {
+    if (modo === 'voz-cliente') ir(rutas.vozCliente(), { reemplazar: true });
+  }, [modo]);
   const m = (datos?.modos || []).find((x) => x.modo === modo);
   if (cargando && !datos) return <div className="pagina"><Esqueleto alto={200} /></div>;
   if (!m) return <div className="pagina"><EstadoVacio titulo="Este modo no existe" descripcion="Vuelve a Investigación de mercado." /></div>;

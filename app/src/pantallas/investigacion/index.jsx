@@ -2,16 +2,23 @@
 // (con su investigación lista, en marcha o sin hacer) y la zona para subir la foto de uno nuevo. Tocar un producto abre
 // su informe (#/investigacion/:id, Informe.jsx).
 import { useState } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Search, Telescope } from 'lucide-react';
-import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Tarjeta, useAvisos } from '../../componentes/index.js';
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, MessagesSquare, Package, Radar, Search, Telescope } from 'lucide-react';
+import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Pestanas, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar } from '../../datos/api.js';
 import { CLAVE_INVESTIGACIONES, apiInvestigacion, useInvestigaciones } from '../../datos/investigacion.js';
 import { fechaRelativa } from '../../datos/formato.js';
-import { enlace, ir, rutas } from '../../datos/rutas.js';
+import { enlace, ir, partirRuta, rutas, useHash } from '../../datos/rutas.js';
 import { ZonaImagenes, liberarVistas } from '../imagenes/ZonaImagenes.jsx';
 import '../imagenes/imagenes.css';
 import './investigacion.css';
 import { ModosGenerales } from './Modos.jsx';
+import { PestanaVoz } from './VozCliente.jsx';
+
+const PESTANAS = [
+  { id: 'productos', etiqueta: 'Productos', icono: Package },
+  { id: 'voz', etiqueta: 'Voz del cliente', icono: MessagesSquare },
+  { id: 'radares', etiqueta: 'Radares', icono: Radar },
+];
 
 const ESTADOS = {
   lista: { texto: 'Lista', icono: CircleCheck, clase: 'inv-chip--ok' },
@@ -29,6 +36,9 @@ export default function Investigaciones() {
   const [ocupado, setOcupado] = useState(false);
   const productos = datos?.productos || [];
   const sinClaude = datos && datos.motor !== 'claude';
+  const consulta = partirRuta(useHash()).consulta;
+  const pestana = PESTANAS.some((p) => p.id === consulta.get('pestana')) ? consulta.get('pestana') : 'productos';
+  const cambiar = (id) => ir(id === 'productos' ? rutas.investigacion() : `/investigacion?pestana=${id}`, { reemplazar: true });
 
   const empezar = async () => {
     if (!foto.length) return;
@@ -54,6 +64,13 @@ export default function Investigaciones() {
         titulo="Investigación de mercado"
         descripcion="Qué quiere tu cliente, qué le duele y con qué mensajes venderle. Una vez por producto: tus anuncios la usan."
       />
+
+      <Pestanas items={PESTANAS} activa={pestana} onCambio={cambiar} etiqueta="Partes de la investigación" />
+
+      {pestana === 'voz' ? <PestanaVoz /> : null}
+      {pestana === 'radares' ? <ModosGenerales /> : null}
+      {pestana === 'productos' ? (
+      <>
 
       <Tarjeta variante="elevada" className="inv-nueva">
         <h2 className="inv-h2">Investigar un producto nuevo</h2>
@@ -108,8 +125,8 @@ export default function Investigaciones() {
           </ul>
         )}
       </section>
-
-      <ModosGenerales />
+      </>
+      ) : null}
     </div>
   );
 }

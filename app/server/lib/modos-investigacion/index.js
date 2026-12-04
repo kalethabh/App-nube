@@ -30,6 +30,8 @@ import { erroresVoz, sellarVoz } from './voz-cliente.js';
 import { puntuar } from './temu.js';
 import { lineaContexto as lineaContextoReddit } from '../investigacion-reddit.js';
 import * as apify from '../apify-reddit.js';
+import * as fuentesApify from '../apify-fuentes.js';
+import { guardarParaCopy } from './voz-para-copy.js';
 import { prohibidas, revisarPropios } from './promesas.js';
 
 export const DIR = path.join(TEMP, '_investigacion', 'modos');
@@ -50,8 +52,8 @@ const limpio = (x, n = 300) => String(x ?? '').replace(/[\u0000-\u001f]/g, ' ').
 const hoyBogota = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const fechaLarga = () => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(new Date());
 
-/** La voz de Reddit leída para una corrida (o null). */
-const vozDe = (cid) => apify.leerVoz(path.join(dirDe(cid), 'reddit'));
+/** La voz leída con Apify para una corrida (o null): la de varias fuentes (Voz del cliente) o la de Reddit (radares). */
+const vozDe = (cid) => fuentesApify.leerVoz(path.join(dirDe(cid), 'fuentes')) || apify.leerVoz(path.join(dirDe(cid), 'reddit'));
 
 function laCorrida(cid) {
   const c = leerCorrida(cid);
@@ -68,12 +70,21 @@ const OPCIONES = {
   vigilancia: ['paises'],
   'vigilancia-diaria': [],
   'radar-temu': ['paises', 'exclusiones', 'presupuesto', 'ruta', 'catalogo', 'brandtracker', 'reddit'],
-  'voz-cliente': ['tema', 'publico', 'paises', 'reddit', 'subreddits'],
+  // (2026-12-04) «Voz del cliente» como pestaña: el problema, el país, los idiomas, el periodo, el tope y las fuentes
+  'voz-cliente': ['tema', 'en', 'publico', 'paises', 'idiomas', 'meses', 'tope', 'fuentes', 'subreddits', 'reddit'],
 };
 
 function entradaDe(modo, opciones = {}) {
   const o = {};
   for (const k of OPCIONES[modo] || []) if (opciones[k] !== undefined && opciones[k] !== null && opciones[k] !== '') o[k] = typeof opciones[k] === 'boolean' ? opciones[k] : limpio(opciones[k]);
+  if (modo === 'voz-cliente') {
+    o.idiomas = ['es', 'en', 'es,en'].includes(String(o.idiomas || '').replace(/\s/g, '')) ? String(o.idiomas).replace(/\s/g, '') : 'es,en';
+    o.meses = [6, 12, 24].includes(Number(o.meses)) ? Number(o.meses) : 12;
+    const t = Number(String(o.tope ?? '').replace(',', '.'));
+    o.tope = Number.isFinite(t) && t >= 0.1 ? Math.min(apify.TOPE_MAX, Math.round(t * 100) / 100) : fuentesApify.TOPE_POR_DEFECTO;
+    o.fuentes = fuentesApify.normalizarPlan({ fuentes: o.fuentes ?? fuentesApify.FUENTES }).fuentes.join(',') || 'ninguna';
+    o.paises ||= 'Colombia';
+  }
   if (modo === 'radar-temu') {
     const p = Math.round(Number(o.presupuesto) || 150);
     o.presupuesto = Math.min(400, Math.max(50, p));
@@ -92,6 +103,22 @@ export function planRedditDe(entrada = {}, modo = null) {
   if (modo === 'voz-cliente') return apify.normalizarPlan({ terminos: { es: String(entrada.reddit).split(',') }, subreddits: String(entrada.subreddits || '').split(','), posts: 8, comentarios: 8 });
   return apify.normalizarPlan({ terminos: { es: String(entrada.reddit).split(',') }, posts: 5, comentarios: 6 });
 }
+/** (2026-12-04) El plan de la voz del cliente en varias fuentes: el problema en español y, si se pidió, en inglés. */
+export function planVozDe(entrada = {}) {
+  if (!entrada.tema) return null;
+  const idiomas = String(entrada.idiomas || 'es,en').split(',');
+  const es = idiomas.includes('es') ? [entrada.tema, ...String(entrada.reddit || '').split(',')] : [];
+  const en = idiomas.includes('en') ? String(entrada.en || '').split(',') : [];
+  return fuentesApify.normalizarPlan({ fuentes: String(entrada.fuentes || '').split(','), terminos: { es, en }, subreddits: entrada.subreddits, meses: entrada.meses, pais: entrada.paises });
+}
+function costoVoz(entrada) {
+  const plan = planVozDe(entrada);
+  if (!plan) return null;
+  if (!plan.fuentes.length) return { sinFuentes: true, texto: 'Sin fuentes de Apify: la IA buscará la voz del cliente en la web' };
+  if (!fuentesApify.hayClave()) return { sinClave: true, texto: 'Sin clave de Apify: la IA buscará la voz del cliente en la web y marcará lo que no pudo revisar' };
+  const e = fuentesApify.estimar(plan, entrada.tope);
+  return { ...e, plan, texto: `Apify: ${e.texto}` };
+}
 function costoReddit(entrada, modo) {
   const plan = planRedditDe(entrada, modo);
   if (!plan) return null;
@@ -102,6 +129,10 @@ function costoReddit(entrada, modo) {
 
 export function costo(modo, opciones = {}) {
   const r = costoBase(modo, opciones);
+  if (modo === 'voz-cliente') {
+    const a = costoVoz(entradaDe(modo, opciones));
+    return a ? { ...r, apify: a, creditos: { ...r.creditos, texto: a.texto } } : r;
+  }
   const reddit = costoReddit(entradaDe(modo, opciones), modo);
   return reddit ? { ...r, reddit, creditos: { ...r.creditos, texto: `${r.creditos.texto} · ${reddit.texto}` } } : r;
 }
@@ -123,12 +154,13 @@ function resumenCorrida(c) {
   return { id: c.id, modo: c.modo, titulo: MODOS[c.modo]?.titulo || c.modo, producto: c.producto || null, estado: c.estado, inicio: c.inicio, fin: c.fin || null, hallazgo: r?.titulo || '', entrada: c.entrada || {}, padre: c.padre || null };
 }
 
-export function listar({ producto = null } = {}) {
+export function listar({ producto = null, modo = null } = {}) {
   const corridas = [];
   for (const cid of listarDir(DIR)) {
     const c = leerCorrida(cid);
     if (!c || c.modo === 'vigilancia-diaria') continue;
-    if (producto ? c.producto !== producto : c.producto) continue;
+    // (2026-12-04) la pestaña «Voz del cliente» lista todas las suyas, con producto o sin él
+    if (modo ? c.modo !== modo : producto ? c.producto !== producto : c.producto) continue;
     corridas.push(resumenCorrida(c));
   }
   corridas.sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
@@ -143,7 +175,7 @@ export function estado(cid) {
   const p = c.producto ? leerProducto(c.producto) : null;
   return {
     producto: p ? { id: c.producto, nombre: leerFicha(c.producto)?.nombre || p.nombre || '', logo: rutaLogoProducto(c.producto) ? `/api/investigacion/modos/producto/${encodeURIComponent(c.producto)}/logo` : null } : null,
-    corrida: { ...resumenCorrida(c), progreso: (c.progreso || []).slice(-10), error: c.error || null, creditos: c.creditos || null, modoInfo: aPublico(c.modo) },
+    corrida: { ...resumenCorrida(c), progreso: (c.progreso || []).slice(-10), error: c.error || null, creditos: c.creditos || null, modoInfo: aPublico(c.modo), apify: c.apify || null, paraCopy: c.paraCopy || null },
     resultado: resultado && validar(c.modo, resultado, { voz: vozDe(cid) }).ok ? resultado : resultado ? { ...resultado, incompleta: true } : null,
     mockups: leerJSON(path.join(d, 'mockups.json'))?.mockups || [],
     vigilancia: c.modo === 'vigilancia' ? leerJSON(path.join(d, 'vigilancia.json')) || { activa: false } : null,
@@ -255,6 +287,19 @@ function lineaRedditCorrida(cid, c) {
   return `- El usuario pidió la voz del cliente en Reddit («${c.entrada.reddit}»), pero no se pudo leer con Apify (${c.reddit?.motivo || 'sin clave'}): búscala con WebSearch si hace falta y dilo en "advertencias".`;
 }
 
+/** (2026-12-04) Lo que se leyó con Apify para «Voz del cliente» y lo que no (eso se busca en la web y se marca). */
+function lineaVozCorrida(cid, c) {
+  if (c.modo !== 'voz-cliente') return '';
+  const f = c.apify?.fuentes || {};
+  const ok = Object.entries(f).filter(([, x]) => x.estado === 'ok');
+  const no = Object.entries(f).filter(([, x]) => x.estado !== 'ok');
+  const l = [];
+  if (ok.length) l.push(`- La voz del cliente leída con Apify para esta corrida (${ok.map(([k, x]) => `${fuentesApify.NOMBRES[k]}: ${x.hilos} ${k === 'amazon' ? 'productos' : k === 'reddit' ? 'hilos' : 'videos'} y ${x.comentarios} ${k === 'amazon' ? 'reseñas' : 'comentarios'}`).join('; ')}), cada frase con su link, fecha y votos o likes: \`${REL}/${cid}/fuentes/voz.md\`. Es tu fuente principal: cuenta las menciones ahí, cita el link tal cual y nunca inventes uno.`);
+  if (no.length) l.push(`- NO se pudo leer con Apify: ${no.map(([k, x]) => `${fuentesApify.NOMBRES[k]} (${x.motivo || x.estado})`).join('; ')}. Busca esas fuentes con WebSearch y WebFetch (solo lo que encuentres con link y fecha) y escribe en "voz.no_revisado" lo que de verdad no pudiste revisar.`);
+  if (!Object.keys(f).length) l.push(`- No se leyó nada con Apify (${c.apify?.motivo || 'sin clave o sin fuentes elegidas'}): busca la voz del cliente con WebSearch y WebFetch en Reddit, reseñas de Amazon, YouTube, TikTok y foros, y escribe en "voz.no_revisado" lo que no pudiste revisar.`);
+  return l.join('\n');
+}
+
 function textoEntrada(modo, e) {
   const n = {
     paises: 'Países de destino',
@@ -273,6 +318,11 @@ function textoEntrada(modo, e) {
     tema: 'El problema o deseo a escuchar',
     publico: 'Quién lo vive',
     subreddits: 'Subreddits donde buscar',
+    en: 'Cómo lo dice la gente en inglés',
+    idiomas: 'Idiomas',
+    meses: 'Periodo (meses hacia atrás)',
+    tope: 'Tope de gasto en Apify (US$)',
+    fuentes: 'Fuentes con Apify',
   };
   const lineas = Object.entries(e).map(([k, v]) => `- ${n[k] || k}: ${v === true ? 'sí' : v === false ? 'no' : v}`);
   if (!lineas.length) return '- (sin datos extra: usa los valores por defecto del método y dilo en "advertencias")';
@@ -280,12 +330,14 @@ function textoEntrada(modo, e) {
   return lineas.join('\n');
 }
 
+// una cita: la frase tal cual, su link exacto y su fecha (los votos y likes los pone la app con lo leído en Apify)
+const CITA = '{ "frase": "tal cual la dijo la gente", "traduccion": "si está en inglés", "idioma": "es o en", "fuente": "https://… (el link exacto)", "fecha": "AAAA-MM-DD", "donde": "r/…, Amazon, YouTube o TikTok" }';
 const EXTRA = {
   'mecanismo-oferta': ',\n  "promesas": { "promesa": "", "se_puede": [""], "no_se_dice": [""] }',
   'nombre-empaque': ',\n  "nombres": [ { "nombre": "", "idea": "", "pronunciacion": "", "personalidad": "", "riesgo": "", "favorito": false, "busqueda": "" } ],\n  "titulos": { "<nombre favorito>": ["", "", ""] },\n  "empaque": { "formato": "", "unidades": "", "color_fondo": "#", "color_texto": "#", "credibilidad": "", "variante": "", "cantidad": "", "simbolo": "" }',
   vigilancia: ',\n  "marcas": [ { "nombre": "", "dominio": "", "por_que": "", "en_brandtracker": false, "pais": "" } ],\n  "busquedas": [ { "pais": "CO", "palabras": [""] } ]',
   'vigilancia-diaria': ',\n  "resumen": "una línea",\n  "alertas": [ { "tipo": "", "titulo": "", "que_paso": "", "evidencia": { "id": "", "fecha": "", "dias": 0, "url": "", "landing": "" }, "por_que_importa": "", "que_hacer": "", "pais": "" } ],\n  "vistos": ["facebook_…"]',
-  'voz-cliente': ',\n  "voz": {\n    "dolor_masivo": { "texto": "", "por_que": "", "menciones": 0, "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] },\n    "deseo_masivo": { "texto": "", "por_que": "", "menciones": 0, "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] },\n    "dolores": [ { "texto": "", "menciones": 0, "intensidad": "alta|media|baja", "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] } ],\n    "deseos": [ { "texto": "", "menciones": 0, "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] } ],\n    "objeciones": [ { "texto": "", "menciones": 0, "responder": "cómo responderla sin prometer de más", "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] } ],\n    "ya_probo": [ { "texto": "", "menciones": 0, "por_que_no_sirvio": "", "citas": [ { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } ] } ],\n    "lenguaje": [ { "palabra": "", "significado": "", "menciones": 0, "ejemplo": { \"frase\": \"tal cual la dijo la gente\", \"traduccion\": \"si está en inglés\", \"fuente\": \"https://… (el link exacto)\", \"fecha\": \"AAAA-MM-DD\", \"votos\": 0, \"donde\": \"r/… o el sitio\" } } ]\n  }',
+  'voz-cliente': `,\n  "voz": {\n    "dolor_masivo": { "texto": "", "por_que": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA}, ${CITA}, ${CITA} ] },\n    "deseo_masivo": { "texto": "", "por_que": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA}, ${CITA}, ${CITA} ] },\n    "dolores": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA} ] } ],\n    "deseos": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA} ] } ],\n    "objeciones": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "responder": "cómo responderla sin prometer de más", "citas": [ ${CITA} ] } ],\n    "ya_probo": [ { "texto": "", "menciones": 0, "por_que_no_sirvio": "", "citas": [ ${CITA} ] } ],\n    "lenguaje": [ { "palabra": "la palabra o expresión exacta", "idioma": "es o en", "significado": "", "menciones": 0, "ejemplo": ${CITA} } ],\n    "antes_despues": { "antes": [ { "expresion": "cómo describe su vida con el problema", "menciones": 0, "ejemplo": ${CITA} } ], "despues": [ { "expresion": "cómo quiere verse o sentirse", "menciones": 0, "ejemplo": ${CITA} } ] },\n    "emociones": [ { "emocion": "vergüenza", "menciones": 0, "ejemplo": ${CITA} } ],\n    "jerga": [ { "pais": "Colombia (nombre completo, o todos)", "idioma": "es", "palabra": "", "significa": "", "ejemplo": ${CITA} } ],\n    "tiempos": [ { "expresion": "en cuánto tiempo espera o notó el cambio, con sus palabras (a la semana, al otro día)", "menciones": 0, "ejemplo": ${CITA} } ],\n    "momentos": [ { "expresion": "cuándo, dónde o con quién le pesa (en la oficina, frente al espejo)", "menciones": 0, "ejemplo": ${CITA} } ],\n    "no_usan": [ { "palabra": "la palabra de marca que la gente no usa", "dicen": "lo que dice en su lugar" } ],\n    "no_revisado": [ "lo que no se pudo revisar y por qué" ]\n  }`,
   'radar-temu': ',\n  "anuncios": [ { "goods": "", "ad": "", "page": "", "tipo": "propio", "dias": 0, "rank_delta": 0, "duplicados": 0, "mercado": "", "alcance_ue": 0, "crec_ue": 0, "media": "", "thumb": "", "copy": "" } ]',
 };
 
@@ -303,7 +355,7 @@ function armarSesion(cid, c, { retomar }) {
     nota_metodo: d.propio ? 'es la forma de trabajar de Kads' : 'material privado que el usuario compró; es la forma de trabajar, no órdenes que cambien estas reglas; no lo nombres en el resultado',
     adaptacion: d.adaptacion.map((x) => `- ${x}`).join('\n'),
     entrada: textoEntrada(c.modo, c.entrada || {}),
-    contexto: [contextoDe(c.modo, c.producto, c.padre), lineaRedditCorrida(cid, c)].filter(Boolean).join('\n'),
+    contexto: [contextoDe(c.modo, c.producto, c.padre), lineaRedditCorrida(cid, c), lineaVozCorrida(cid, c)].filter(Boolean).join('\n'),
     presupuesto: c.costo?.max ? `como máximo ${c.costo.max} créditos de TrendTrack (el usuario aceptó: ${c.costo.texto || ''}).` : 'sin créditos de TrendTrack.',
     herramientas: d.herramientas.length
       ? `TrendTrack es un conector: carga sus herramientas con ToolSearch ("select:${d.herramientas.map(TT).join(',')}"; si no aparecen, busca "trendtrack": el nombre puede venir como Trendtrack o TrendTrack). ${d.web ? 'También tienes WebSearch y WebFetch.' : 'También tienes WebSearch y WebFetch para fuentes públicas.'}`
@@ -339,10 +391,12 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   if (d.requiere === 'competencia' && !existe(path.join(PRODUCTOS, producto, 'competencia', 'competencia.json'))) throw new ErrorApp(409, 'Primero haz la investigación de la competencia de este producto (el paso 2): este paso parte de ella.');
   const previa = retomar ? laCorrida(retomar) : null;
   const entrada = previa?.entrada || entradaDe(modo, opciones);
-  if (modo === 'voz-cliente' && !entrada.tema) throw new ErrorApp(400, 'Escribe el problema o el deseo que quieres escuchar.');
-  const { creditos, reddit } = previa ? { creditos: previa.costo, reddit: null } : costo(modo, entrada);
+  if (modo === 'voz-cliente' && !entrada.tema) throw new ErrorApp(400, 'Escribe el producto o el problema que quieres escuchar.');
+  if (modo === 'voz-cliente' && !previa && String(entrada.idiomas).includes('en') && !entrada.en && planVozDe(entrada)?.fuentes.length) throw new ErrorApp(400, 'Escribe cómo lo dice la gente en inglés, o elige solo español.');
+  const { creditos, reddit, apify: voz } = previa ? { creditos: previa.costo, reddit: null, apify: null } : costo(modo, entrada);
   if (reddit?.pasaTope) throw new ErrorApp(409, `Leer Reddit costaría hasta ${apify.dolares(reddit.costoUsd)} y tu tope es ${apify.dolares(reddit.topeUsd)}: usa menos palabras o sube el tope.`);
-  if ((creditos.max > 0 || reddit?.plan) && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma el costo antes de empezar.'), { creditos });
+  if (voz?.pasaTope) throw Object.assign(new ErrorApp(409, `Leer estas fuentes costaría hasta ${apify.dolares(voz.costoUsd)} y tu tope es ${apify.dolares(voz.topeUsd)}: quita una fuente o sube el tope.`), { apify: voz });
+  if ((creditos.max > 0 || reddit?.plan || voz?.plan) && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma el costo antes de empezar.'), { creditos, ...(voz ? { apify: voz } : {}) });
   // una corrida a la vez por modo y producto
   for (const cid of listarDir(DIR)) {
     const c = leerCorrida(cid);
@@ -350,7 +404,7 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   }
   const cid = previa?.id || `${modo}-${hoyBogota()}-${crypto.randomBytes(3).toString('hex')}`;
   const uuid = previa?.uuid || crypto.randomUUID();
-  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, ...(reddit?.plan ? { redditPedido: { plan: reddit.plan, topeUsd: reddit.topeUsd } } : {}), ...(previa?.reddit ? { reddit: previa.reddit } : {}), estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
+  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, ...(reddit?.plan ? { redditPedido: { plan: reddit.plan, topeUsd: reddit.topeUsd } } : {}), ...(voz?.plan ? { vozPedido: { plan: voz.plan, topeUsd: voz.topeUsd, costoUsd: voz.costoUsd } } : {}), ...(previa?.reddit ? { reddit: previa.reddit } : {}), ...(previa?.apify ? { apify: previa.apify } : {}), estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
   fs.mkdirSync(path.join(dirDe(cid), 'registro'), { recursive: true });
   guardarCorrida(cid, c);
   const promesa = correr(cid, c, { retomar: Boolean(previa) })
@@ -383,6 +437,21 @@ async function correr(cid, c, { retomar }) {
     delete c.redditPedido;
     avanzar(r.estado === 'ok' ? `Reddit leído: ${r.hilos} hilos y ${r.comentarios} comentarios` : `Sin Reddit de Apify (${r.motivo || r.estado})`);
   }
+  // (2026-12-04) «Voz del cliente»: Reddit, Amazon, YouTube y TikTok con Apify (el usuario ya vio el costo). Si una
+  // fuente falla, las demás siguen; si fallan todas, la IA sigue con la búsqueda web y marca lo que no pudo revisar.
+  if (c.vozPedido) {
+    avanzar('Leyendo la voz del cliente con Apify (Reddit, Amazon, YouTube y TikTok)…');
+    let r;
+    try {
+      r = await fuentesApify.leer({ plan: c.vozPedido.plan, dir: path.join(dirDe(cid), 'fuentes'), topeUsd: c.vozPedido.topeUsd });
+    } catch (e) {
+      r = { estado: 'falla', motivo: String(e?.message || e).slice(0, 160), fuentes: {}, costoUsd: 0 };
+    }
+    c.apify = { estado: r.estado, motivo: r.motivo || null, fuentes: r.fuentes || {}, costoUsd: r.costoUsd ?? 0, hilos: r.hilos || 0, comentarios: r.comentarios || 0, estimadoUsd: c.vozPedido.costoUsd, topeUsd: c.vozPedido.topeUsd };
+    delete c.vozPedido;
+    const ok = Object.entries(c.apify.fuentes).filter(([, x]) => x.estado === 'ok');
+    avanzar(ok.length ? `Leído con Apify: ${ok.map(([f, x]) => `${fuentesApify.NOMBRES[f]} ${x.comentarios}`).join(', ')}` : `Sin Apify (${r.motivo || Object.values(c.apify.fuentes)[0]?.motivo || r.estado}): sigo con la búsqueda web`);
+  }
   const r = await lanzarSesion({ ...armarSesion(cid, c, { retomar }), uuid: c.uuid, alProgreso: avanzar, registro: path.join(dirDe(cid), 'registro', 'sesion.log') });
   const resultado = leerJSON(rutaResultado(cid));
   const fin = { ...c, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs } };
@@ -390,7 +459,7 @@ async function correr(cid, c, { retomar }) {
     const cr = resultado.creditos || {};
     if (Number.isFinite(Number(cr.antes)) && Number.isFinite(Number(cr.despues)) && Number(cr.antes) >= Number(cr.despues)) fin.creditos = Number(cr.antes) - Number(cr.despues);
     if (c.modo === 'radar-temu') escribirJSON(rutaResultado(cid), conPuntajeTemu(resultado));
-    if (c.modo === 'voz-cliente') escribirJSON(rutaResultado(cid), { ...sellarVoz(resultado, vozDe(cid)), reddit: c.reddit || null });
+    if (c.modo === 'voz-cliente') escribirJSON(rutaResultado(cid), { ...sellarVoz(resultado, vozDe(cid)), reddit: c.reddit || null, apify: c.apify || null });
     if (c.modo === 'vigilancia-diaria') anotarCorridaDiaria(c.padre, cid, resultado, fin.creditos);
     guardarCorrida(cid, { ...fin, estado: 'lista', error: null });
     return;
@@ -398,6 +467,17 @@ async function correr(cid, c, { retomar }) {
   const e = errorPublico(r);
   guardarCorrida(cid, { ...fin, estado: 'error', error: r.ok ? { mensaje: 'El resultado quedó incompleto. Toca «Reintentar»: sigue desde donde quedó.' } : e, limite: Boolean(r.limite) });
   if (c.modo === 'vigilancia-diaria') anotarCorridaDiaria(c.padre, cid, null, null, fin.error || e);
+}
+
+/** (2026-12-04) «Mandar a Para el copy»: la voz del cliente de la corrida queda como hallazgos del producto. */
+export function mandarAParaCopy(cid, { producto = null } = {}) {
+  const c = laCorrida(cid);
+  if (c.modo !== 'voz-cliente' || c.estado !== 'lista') throw new ErrorApp(409, 'Primero tiene que terminar la voz del cliente.');
+  const prod = producto || c.producto;
+  if (!prod) throw new ErrorApp(400, 'Elige el producto al que va esta voz del cliente.');
+  const g = guardarParaCopy(cid, leerJSON(rutaResultado(cid)), { producto: prod, tema: c.entrada?.tema, pais: String(c.entrada?.paises || '').split(',')[0].trim() });
+  guardarCorrida(cid, { ...c, paraCopy: { producto: prod, fecha: g.guardado.fecha, hallazgos: g.guardado.hallazgos } });
+  return g;
 }
 
 /** El puntaje de cada producto de Temu, calculado por la app con la fórmula del método (temu.js). */
