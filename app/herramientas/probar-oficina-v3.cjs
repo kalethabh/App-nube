@@ -178,6 +178,32 @@ function simular(base, fase) {
   e = await est();
   check('La flecha de arriba lleva a Imagen (piso abierto)', e.vista === 'piso' && e.piso === 3, e);
   await foto('05-imagen');
+  // Imagen por dentro: su estudio detallado, con su gente trabajando según la app
+  check('Imagen se arma por dentro con sus 6 agentes de la app', e.detalle === 3 && e.gente.includes('i-generacion') && e.gente.length === 6, e.gente);
+  check('Isabella teclea y Martín explica (revisando), como dice la app', e.fasesPiso?.[3]?.['i-generacion'] === 'writing' && e.fasesPiso?.[3]?.['i-revision'] === 'talking', e.fasesPiso?.[3]);
+  const isabella = p.locator('.of-lateral').getByText(/Isabella/).first();
+  if (await isabella.count()) await isabella.click();
+  await p.waitForTimeout(2200);
+  e = await est();
+  check('Elegir a Isabella enfoca su puesto en el piso de Imagen', e.agente === 'i-generacion' && e.vista === 'piso' && e.piso === 3, { agente: e.agente, vista: e.vista, piso: e.piso });
+  await foto('06-isabella');
+  // los demás pisos, de abajo arriba: cada uno con su interior y su equipo
+  const equipos = { lobby: 2, investigacion: 5, landing: 6, whatsapp: 6, analisis: 5, coordinacion: 1 };
+  const malos = [];
+  for (const [id, n] of Object.entries(equipos)) {
+    await p.evaluate((x) => window.__oficinaV3.ver(x), id);
+    await p.waitForTimeout(1400);
+    const d = await est();
+    if (d.detalle !== ['lobby', 'video', 'imagen', 'investigacion', 'landing', 'whatsapp', 'analisis', 'coordinacion'].indexOf(id) + 1 || d.gente.length !== n) malos.push({ id, detalle: d.detalle, gente: d.gente });
+  }
+  check('Los otros pisos (Lobby, Investigación, Landing, WhatsApp, Análisis y Coordinación) se arman por dentro con su gente', !malos.length, malos);
+  await foto('07-coordinacion');
+  await p.evaluate(() => window.__oficinaV3.ver('torre'));
+  await p.waitForTimeout(1500);
+  e = await est();
+  check('De vuelta en la torre ningún piso queda abierto por dentro', e.detalle === null && e.vista === 'torre', e.detalle);
+  await p.locator('[data-piso="imagen"]').click();
+  await p.waitForTimeout(1500);
   // voto de imagen: Imagen destella (solo que no rompa)
   await p.evaluate(() => window.dispatchEvent(new CustomEvent('kads:oficina-voto', { detail: { voto: 'bien' } })));
   await p.keyboard.press('Escape');

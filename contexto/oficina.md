@@ -7,6 +7,33 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Interiores de los otros 7 pisos al nivel de Video (rama `ag/oficina/interiores-pisos`, espera visto bueno de Kaleth)
+
+- Pedido de Kaleth (paso 4 del pedido de la Oficina v3): los interiores de los otros 7 pisos con el mismo nivel de
+  detalle que Video, cada uno con sus agentes y objetos de su oficio. Solo código, sin generar ni gastar.
+- Hecho: `video-studio.js` acepta `createVideoStudio(parent, cfg)` (equipo, colores del piso, pantallas por puesto,
+  puestos y zonas propias; sin cfg es Video idéntico, mismas 91 mallas). Pantallas nuevas: `gallery`, `research`, `web`,
+  `chat`, `flow`, `chart`, `doc`. `agents.js`: `createAgents(parent, {team, profiles, positions})` y `profilesFor` (colores
+  del piso y peinado según `genero` de la app). `pisos.js` (nuevo) trae lo de cada piso:
+  Lobby (mostrador con logo y punto en vivo, 2 recepcionistas no elegibles, sala de espera, directorio de pisos,
+  torniquetes, lámparas de doble altura); Imagen (set de foto con fondo continuo y mesa giratoria animada, mesa de
+  pruebas con mesa de luz, pared de anuncios impresos); Investigación (biblioteca, tablero de pistas con hilos rojos,
+  mapa, cajas de archivo, isla de síntesis, rincón de lectura); Landing (banco de pruebas con teléfonos/tableta/portátil,
+  pizarras de bocetos con ruedas, pared del navegador y tablero de tareas); WhatsApp (estación de 8 teléfonos, tablero del
+  flujo con un mensaje que lo recorre, mesa de soporte con auriculares, aro de luz); Análisis (pared de 6 tableros, mesa
+  de informes, pizarra con la curva de resultados, impresora); Coordinación (escritorio de Valentina con su botón «Dale»,
+  mesa de reuniones de 6, pared de los 8 pisos con su color, sofá junto a la terraza).
+- `escena.js`: cada piso arma su interior detallado la primera vez que entras; en la torre se sigue viendo la oficina
+  sencilla (para que la vista general no pese más) y solo el piso que miras se anima. Las 2 luces cálidas se mueven al
+  piso visto (sin luces nuevas). Por piso: trabajando → teclea, revisando → explica, te necesita/error → espera; quien
+  termina algo celebra y la entrega del piso tira confeti si lo estás mirando. Tocar a una persona o su pantalla en otro
+  piso abre su panel y la cámara va a su puesto (`agente(appId, piso)`). `depurar()` da `detalle`, `gente`, `fasesPiso`.
+- Probado (simulado, SwiftShader): `node app/herramientas/probar-oficina-v3.cjs` → 23/23 (5 nuevas: Imagen por dentro con
+  sus 6, fases de Isabella y Martín, elegir a Isabella, los demás pisos con su gente, volver a la torre). Página de muestra
+  con botón «Pedir un lote de imágenes». Capturas en `/mnt/project-files/oficina-v3/interiores/`.
+- Límites: no probado en la GPU de la Mac. El primer ingreso a un piso tarda un instante (lo arma). Las personas de
+  los pisos son las mismas del paquete con colores y peinado del piso, no sus hojas dibujadas.
+
 ## 2026-12-04 · Oficina v3 (Three.js de ChatGPT) dentro de la app, con datos reales (rama `ag/oficina/oficina-v3`, espera visto bueno de Kaleth)
 
 - Pedido de Kaleth (02:00 UTC): aprobó como base la «Oficina final» hecha en ChatGPT (zip con dist/, README y
