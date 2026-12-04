@@ -565,8 +565,8 @@ export function createVideoStudio(parent, cfg = {}) {
   // (Kads) el piso llega hasta FRONT por delante (Coordinación tiene terraza)
   const depth = FRONT + 5.40;
   const midZ = (FRONT - 5.40) / 2;
-  box(structure, [15.30, 0.004, depth + 0.2], [0, 0.002, midZ], m.floor);
-  for (let x = -6; x <= 6; x += 1.5) box(structure, [0.009, 0.001, depth + 0.1], [x, 0.0048, midZ], m.joint);
+  box(structure, [15.30, 0.004, depth + 0.40], [0, 0.002, midZ], m.floor);
+  for (let x = -6; x <= 6; x += 1.5) box(structure, [0.009, 0.001, depth + 0.30], [x, 0.0048, midZ], m.joint);
   for (let z = -4.5; z <= FRONT - 0.5; z += 1.5) box(structure, [15.20, 0.001, 0.009], [0, 0.0048, z], m.joint);
   for (const sign of [-1, 1]) {
     if (cfg.carpets !== false && (sign < 0 || FRONT > 4)) {
@@ -574,9 +574,9 @@ export function createVideoStudio(parent, cfg = {}) {
       box(structure, [9.2, 0.001, 0.024], [-2.2, 0.008, sign * 1.25], m.carpetEdge);
     }
     box(structure, [15.1, 0.012, 0.035], [0, 0.012, sign > 0 ? FRONT : -5.40], m.departmentDark);
+    box(structure, [0.025, 0.012, depth + 0.02], [sign * 7.55, 0.012, midZ], m.departmentDark);
     if (FRONT > 4) for (let i = 0; i < 3; i++) box(structure, [0.18, 0.002, 0.017], [6.45 + i * 0.25, 0.007, sign * 0.94], m.paperEdge);
   }
-  for (const sign of [-1, 1]) box(structure, [0.025, 0.012, depth - 0.58], [sign * 7.55, 0.012, midZ], m.departmentDark);
 
   const variants = cfg.variants || ['script', 'plan', 'storyboard', 'capture', 'timeline', 'review'];
   const deskCount = Math.min(cfg.desks ?? 6, TEAM.length, 6);
