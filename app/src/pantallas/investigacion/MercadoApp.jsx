@@ -5,7 +5,7 @@
 // PDF de antes (Documento.jsx, que va oculto y solo se imprime).
 //
 //   <MercadoApp inv={investigacion} foto={urlDeLaFoto} T={ComponenteDeTexto} />
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Boton } from '../../componentes/index.js';
 import { Maqueta } from './Documento.jsx';
 import { Indice } from './Indice.jsx';
@@ -179,7 +179,7 @@ function Guia({ inv, foto, color }) {
   );
 }
 
-export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null }) {
+export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null, irAVoz = 0 }) {
   const secciones = Array.isArray(inv?.secciones) ? inv.secciones : [];
   // (2026-12-04, Kaleth) «Voz del cliente» es una pestaña más de cada producto, justo después del resumen: con lo leído
   // de Reddit, o con el aviso y «Leer Reddit ahora» (avisoVoz, lo arma Informe.jsx) si se investigó sin Reddit
@@ -188,6 +188,11 @@ export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null 
   if (conVoz) tabs.splice(Math.min(1, tabs.length), 0, { titulo: 'Voz del cliente', voz: true });
   const pestañas = tabs.map((x) => x.titulo);
   const [actual, setActual] = useState(0);
+  // (2026-12-04) el link «Ver en Voz del cliente» de arriba del informe abre esta pestaña (irAVoz cambia con cada toque)
+  const iVoz = tabs.findIndex((x) => x.voz);
+  useEffect(() => {
+    if (irAVoz && iVoz >= 0) setActual(iVoz);
+  }, [irAVoz, iVoz]);
   const i = Math.min(actual, Math.max(0, pestañas.length - 1));
   const sec = tabs[i]?.sec || null;
   const vozCliente = inv?.voz_cliente || {};

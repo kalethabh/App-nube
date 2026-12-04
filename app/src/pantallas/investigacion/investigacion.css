@@ -252,3 +252,8 @@
 .inv-sin-reddit__texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
 .inv-sin-reddit__texto b { font-size: var(--t-ui); }
 .inv-sin-reddit__texto span { font-size: var(--t-chico); color: var(--texto-2); }
+/* (2026-12-04) arriba del informe: una línea corta con link a la pestaña «Voz del cliente» */
+.inv-sin-reddit--linea { gap: var(--e-2); padding: var(--e-2) var(--e-3); font-size: var(--t-chico); }
+.inv-sin-reddit--linea b { font-size: var(--t-chico); }
+.inv-sin-reddit__link { margin-left: auto; padding: 0; border: 0; background: none; color: var(--texto-1); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.inv-sin-reddit__link:hover { color: var(--acento); }

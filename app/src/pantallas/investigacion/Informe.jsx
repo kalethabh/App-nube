@@ -624,6 +624,7 @@ export default function PantallaInforme({ params }) {
   // (2026-11-20e) las DOS partes a la vista: el mercado (en la app o como el PDF de siempre) y la competencia
   const [vistaPdf, setVistaPdf] = useState(false);
   const parte1 = useRef(null);
+  const [irAVoz, setIrAVoz] = useState(0); // (2026-12-04) abre la pestaña «Voz del cliente» desde la línea de arriba
   const parte2 = useRef(null);
 
   // seleccionar texto del informe -> aparece «Resaltar»
@@ -876,6 +877,11 @@ export default function PantallaInforme({ params }) {
       )}
     </div>
   ) : null;
+  const verVozCliente = () => {
+    setVistaPdf(false);
+    setIrAVoz((n) => n + 1);
+    parte1.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const total = reddit?.total || null;
   const bloqueado = Boolean(reddit?.clave && (total?.pasaTope || reddit.costo?.vacio || !reddit.costo?.busquedas));
   const textoSi = !reddit
@@ -1026,8 +1032,17 @@ export default function PantallaInforme({ params }) {
             hrefAnuncios={enlace.crearImagenes({ producto: id, modo: 'investigacion' })}
           />
         </header>
-        {/* (2026-12-04) Reddit es parte fija: si esta salió sin Reddit, se dice claro y se puede leer solo esa parte */}
-        {avisoSinReddit}
+        {/* (2026-12-04, Kaleth) arriba solo una línea corta con el motivo y un link a la pestaña «Voz del cliente»,
+            donde está el botón «Leer Reddit ahora» */}
+        {avisoSinReddit ? (
+          <p className="inv-sin-reddit inv-sin-reddit--linea">
+            <CircleAlert size={15} strokeWidth={2} aria-hidden="true" />
+            <b>{tituloSinReddit(inv.voz_cliente, claveApify)}</b>
+            <button type="button" className="inv-sin-reddit__link" onClick={verVozCliente}>
+              Ver en «Voz del cliente» →
+            </button>
+          </p>
+        ) : null}
         {tarea.estado === 'error' ? (
           <p className="img-nota img-nota--aviso" role="alert">
             <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />
@@ -1057,7 +1072,7 @@ export default function PantallaInforme({ params }) {
           <div ref={parte1} className="inv-parte">
             {inv.formato === 'documento' ? (
               <>
-                <div className="inv-solo-pantalla">{vistaPdf ? <div className="inv-pdf-pantalla"><Documento inv={inv} foto={producto.foto} T={T} /></div> : <MercadoApp inv={inv} foto={producto.foto} T={T} avisoVoz={avisoSinReddit} />}</div>
+                <div className="inv-solo-pantalla">{vistaPdf ? <div className="inv-pdf-pantalla"><Documento inv={inv} foto={producto.foto} T={T} /></div> : <MercadoApp inv={inv} foto={producto.foto} T={T} avisoVoz={avisoSinReddit} irAVoz={irAVoz} />}</div>
                 <div className="inv-solo-impresion">
                   <Documento inv={inv} foto={producto.foto} T={T} />
                 </div>
