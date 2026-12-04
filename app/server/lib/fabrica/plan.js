@@ -1,9 +1,9 @@
 // LA FÁBRICA · EL PLAN DE LA SEMANA de un producto, a partir de su diagnóstico.
 //
 // Cada recomendación es el CONTRATO que comparten AG-video-creativo, AG-imagenes y AG-sep:
-//   { id, producto, tipo: video|estatico, accion: nuevo|sketch|mas-ganchos|escalar|reciclar|estatico, estilo,
+//   { id, producto, tipo: video|estatico, accion: nuevo|sketch|mas-ganchos|escalar|reciclar|estatico|variar-estatico, estilo,
 //     estiloNombre, etapa: TOFU|MOFU|BOFU, formato, gancho, angulo, avatar, cantidad, costo, porque, regla, cita,
-//     reglasExtra: [ids], origen?: slug, fueraDeTope?: true }
+//     reglasExtra: [ids], origen?: slug (o lote, en variar-estatico, con origenV: V##), fueraDeTope?: true }
 // `regla` y `cita` salen de la tabla aprobada de Juan Diego (E/S/G/A/F) o de las reglas de Kaleth (K…). Sin regla que
 // la respalde, la recomendación no sale.
 //
@@ -216,6 +216,19 @@ export async function armarPlan(diag, a, { costoDe, fecha = new Date() } = {}) {
     let i = 0;
     for (let k = 0; k < n - cuantosEstaticos; k++) agregar(videos[i++ % videos.length], etapa);
     if (cuantosEstaticos) agregar(estaticos[0], etapa, cuantosEstaticos);
+  }
+
+  // (AG-imagenes) G1 en estáticos: si hay un estático que ya funciona («Me funciona») y toca repetir lo ganador (S4,
+  // estable o con ganadores, como en los videos), UN estático de la semana (el de BOFU primero) se hace escalando ese
+  // ganador: el mismo ángulo con otra modelo, escenario, pose y composición, con el bloque de oferta resaltado.
+  const ge = diag.hechos?.ganadorEstatico;
+  if (ge && (diag.situacion === 'S4' || diag.situacion === 'estable' || (diag.ganadores || []).length > 0)) {
+    const r = recs.find((x) => x.tipo === 'estatico' && x.etapa === 'BOFU') || recs.find((x) => x.tipo === 'estatico');
+    if (r && reglaJD('G1')) {
+      r.reglasExtra = [r.regla, ...r.reglasExtra.filter((x) => x !== r.regla && x !== 'G1')];
+      Object.assign(r, { accion: 'variar-estatico', regla: 'G1', cita: reglaJD('G1').citas?.[0] || '', formato: `Variación del estático ganador (${bajo(r.formato)})`, origen: ge.lote, origenV: ge.v, origenTitulo: `${ge.titulo || ge.lote} (${ge.v}, Anuncios de imagen)` });
+      r.porque = porqueDe(r, diag);
+    }
   }
 
   // el costo de cada una y el tope semanal (K4): lo que se pase queda marcado, no se borra
