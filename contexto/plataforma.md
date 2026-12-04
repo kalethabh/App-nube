@@ -7,6 +7,41 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Tarjeta «Apify» en Ajustes › Conexiones (rama `ag/plataforma/tarjeta-apify`)
+
+**Pedido del usuario (2026-12-04, punto 1 de «conectar Apify a la Investigación»):** en Ajustes, una tarjeta «Apify»
+para pegar el token (va al .env, nunca vuelve al navegador), con «Probar conexión» y el saldo si la API lo da. La
+conexión con Reddit (actor, costo antes de gastar, hallazgos) es de AG-investigacion, en otro hilo.
+
+**Qué quedó:**
+- `lib/claves.js`: `CLAVES.apify = { variable: 'APIFY_TOKEN', nombre: 'Apify' }` (se guarda, limpia y valida como las
+  demás; «Bearer» y «APIFY_TOKEN=» delante se quitan). `cuentaApify(token)` hace dos consultas gratis: `GET /v2/users/me`
+  (el plan) y `GET /v2/users/me/limits` (`current.monthlyUsageUsd` y `limits.maxMonthlyUsageUsd` → usado, tope,
+  restante y cuándo se renueva). Si el saldo no se deja leer, el token igual cuenta como bueno. **Exporta
+  `saldoApify({ fresco })`** (caché 60 s) para que Investigación muestre lo que queda antes de pedir el sí. Nunca sale
+  el usuario, el correo ni el token: solo plan y dólares. `APIFY_API_BASE` en el entorno apunta a un Apify simulado.
+- En `ANUNCIOS_MODO_PRUEBA=1` sin `APIFY_API_BASE`, Probar y el saldo responden simulados (plan Free, US$ 0,42 de
+  US$ 5,00) y lo dicen, como Telegram y Meta.
+- `rutas/claves.js`: `POST /api/claves/probar { cual: 'apify' }` devuelve también `saldoApify`; nueva
+  `GET /api/apify/saldo[?fresco=1]` (solo desde la app). `rutas/estado.js`: `/api/estado` → `claves` ahora trae
+  también `metaAds`, `telegram` y `apify` (sí/no). Arreglo de paso: la tarjeta de S.E.P y Telegram leían
+  `claves.metaAds`/`claves.telegram` y siempre salía «Falta».
+- Pantalla: `ClaveApify` + `SaldoApify` en `pantallas/ajustes/Conexiones.jsx`, bloque «Investigación: Apify (Reddit)»
+  después de Voz, con «Cómo saco mi token de Apify (3 pasos)». `ENLACES_CLAVE.apify` y `apiAjustes.saldoApify` en
+  `datos.js`. En `ajustes.css`, al final: en pantallas de 900 px o menos el texto del saldo (kie y Apify) ya no se
+  aprieta en una columna.
+
+**Pruebas (modo prueba):** `node app/herramientas/probar-apify-clave.mjs` 24/24 (Apify simulado: con saldo, sin saldo
+legible, token malo, sin token, sin conexión; el .env de prueba queda igual salvo la línea nueva; la respuesta no trae
+el token; solo GET de la cuenta, ningún actor). `HUMO_SIN_ANUNCIO=1 node app/herramientas/prueba-humo.mjs` 86/86. Build
+OK. Capturas en la carpeta del proyecto `plataforma/tarjeta-apify/` (oscuro, claro y celular). **Límite:** no probado
+con un token real de Apify (las dos rutas de la API se tomaron de su documentación oficial).
+
+**Para AG-investigacion:** `import { leerClave, saldoApify } from '../lib/claves.js'`; el token es
+`leerClave('APIFY_TOKEN')` (solo en el servidor). Sin token → `saldoApify()` da `{ ok: false, motivo: 'sin-clave' }`.
+
+---
+
 ## 2026-12-03 · Inicio avisa en una sola tarjeta qué conexiones faltan (rama `ag/plataforma/tarjeta-conexiones`)
 
 **Pedido del usuario (2026-12-03):** «que la app avise en una sola tarjeta qué conexiones faltan en mi Mac (kie.ai,
