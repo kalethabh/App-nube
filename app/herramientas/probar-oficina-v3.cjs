@@ -48,14 +48,22 @@ function simular(base, fase) {
     v.estado = 'te-necesita';
     v.necesita = [{ titulo: 'Anuncio Pixar de la crema', detalle: 'Cuesta $1,20. ¿Lo produzco?', href: '#/oficina' }];
   }
-  if (fase >= 2) {
-    // empieza Lucía (el ascensor sube del lobby a Video) y Julián termina
-    hecho('v-plan', 1);
+  if (fase === 1.5) {
+    // Julián espera tu aprobación dentro del mismo encargo
     const p = ag('v-plan');
-    p.enEstacion = 'libre';
-    p.estado = 'libre';
-    p.ahora = [];
+    Object.assign(p, { enEstacion: 'esperando', estado: 'te-necesita', ahora: [], necesita: [{ titulo: 'Revisa el plan' }] });
+  }
+  if (fase >= 1.7) {
+    // relevo dentro de la cadena: Julián termina y empieza Lucía (sin ascensor)
+    hecho('v-plan', 1);
+    Object.assign(ag('v-plan'), { enEstacion: 'libre', estado: 'libre', ahora: [], necesita: [] });
     trabajar('arte', 'Crema de colágeno · Pixar', 'Imagen 1 de 6');
+  }
+  if (fase >= 2) {
+    // Video termina su encargo (entrega a Coordinación) y entra uno nuevo a Investigación (sube del lobby)
+    hecho('arte', 1);
+    Object.assign(ag('arte'), { enEstacion: 'libre', estado: 'libre', ahora: [] });
+    trabajar('r-competencia', 'Mercado de cremas', 'Leyendo 3 de 8');
   }
   if (fase >= 3) {
     // «Dale»: Valentina ya no tiene el pendiente
@@ -118,14 +126,21 @@ function simular(base, fase) {
   check('La etiqueta de Coordinación dice «Te necesita»', /te necesita/i.test(await p.locator('[data-piso="coordinacion"]').innerText()));
   await foto('01-torre');
 
-  // un encargo empieza: el ascensor sube del lobby a Video
+  // dentro del mismo encargo (espera de aprobación y relevo) el ascensor no se mueve
+  fase = 1.5;
+  await p.waitForFunction(() => window.__oficinaV3?.depurar().alerta.includes(2), null, { timeout: 12000 }).catch(() => {});
+  fase = 1.7;
+  await p.waitForFunction(() => window.__oficinaV3?.depurar().fases['video-3'] === 'writing', null, { timeout: 12000 }).catch(() => {});
+  e = await est();
+  check('Una espera de aprobación y el relevo de Julián a Lucía no mueven el ascensor', e.fases['video-3'] === 'writing' && e.viajes === 0, e);
+  // Video entrega y entra un encargo a Investigación
   fase = 2;
   await p.waitForFunction(() => window.__oficinaV3?.depurar().viajes > 0, null, { timeout: 12000 }).catch(() => {});
   e = await est();
-  check('Al empezar Lucía, el ascensor lleva el encargo del lobby a Video (y el de Julián a Coordinación)', e.viajes >= 1, e);
+  check('Video termina: el ascensor lleva el resultado a Coordinación, y sube el encargo nuevo de Investigación', e.viajes === 2, e);
   await p.waitForTimeout(2600);
   await foto('02-ascensor');
-  await p.waitForFunction(() => window.__oficinaV3?.depurar().viajes === 0, null, { timeout: 40000 }).catch(() => {});
+  await p.waitForFunction(() => window.__oficinaV3?.depurar().viajes === 0, null, { timeout: 60000 }).catch(() => {});
   e = await est();
   check('Los viajes terminan y el ascensor queda quieto', e.viajes === 0, e);
   fase = 3;

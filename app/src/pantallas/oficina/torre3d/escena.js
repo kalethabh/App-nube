@@ -460,6 +460,8 @@ export async function crearEscena(contenedor, opciones = {}) {
   // ---------- los datos de la app ----------
   let vivo = { fases: {}, flujo: false, progreso: undefined, activos: new Set(), alerta: [], marcadores: new Set() };
   const celebran = new Map(); // escenaId -> hasta (ms)
+  const hechosPrevios = {};
+  const hechosAlEmpezar = {}; // por piso: lo hecho cuando empezó su encargo actual
   let antes = null;
   function aplicarDatos(modelo) {
     if (!modelo) return;
@@ -492,29 +494,47 @@ export async function crearEscena(contenedor, opciones = {}) {
     // los cambios desde la última vez: encargos que entran, cosas que terminan, «Dale»
     const ahora = {};
     for (const p of modelo.pisos) for (const a of p.agentes) ahora[a.id] = { piso: p.id, estado: a.estado, hechos: a.hechos, necesita: a.necesita.length };
+    // un piso está «ocupado» mientras alguien de su cadena trabaja, espera, te necesita o se frenó (no libre ni pronto):
+    // así una espera de aprobación o un error dentro del mismo encargo no cuenta como encargo nuevo
+    const ocupado = (estadoDe, p) => p.agentes.some((a) => !['libre', 'pronto'].includes(estadoDe(a)));
     if (antes) {
-      const llegan = new Set();
       for (const p of modelo.pisos) {
-        const cadena = p.agentes;
-        for (const [i, a] of cadena.entries()) {
+        if (p.id === 'coordinacion') {
+          const v = p.agentes[0];
+          if (v && antes[v.id] && v.necesita.length < antes[v.id].necesita) tower.flashFloor(8, LIMA, 1.8);
+          continue;
+        }
+        const n = numeroDe(p.id);
+        let ultimoVideo = null;
+        for (const a of p.agentes) {
           const b = antes[a.id];
-          if (!b) continue;
-          // un encargo nuevo entra al piso solo si allí no trabajaba nadie (el relevo dentro de la cadena no usa el ascensor)
-          if (TRABAJA(a.estado) && !TRABAJA(b.estado) && p.id !== 'coordinacion' && !cadena.some((x) => TRABAJA(antes[x.id]?.estado))) llegan.add(p.id);
-          if (a.hechos > b.hechos) {
+          if (b && a.hechos > b.hechos) {
             const v = aVideo(a.id);
-            if (v) celebran.set(v, performance.now() + 2100);
-            // el último de la cadena entrega: el ascensor lo lleva a Coordinación
-            const ultimo = i === cadena.length - 1 || !cadena.slice(i + 1).some((x) => x.estado !== 'pronto');
-            if (ultimo && p.id !== 'coordinacion') {
-              pedirViaje(numeroDe(p.id), 8);
-              if (v) tirarConfeti(v);
+            if (v) {
+              celebran.set(v, performance.now() + 2100);
+              ultimoVideo = v;
             }
           }
-          if (p.id === 'coordinacion' && a.necesita < b.necesita) tower.flashFloor(8, LIMA, 1.8);
         }
+        const eraOcupado = ocupado((a) => antes[a.id]?.estado || 'libre', p);
+        const esOcupado = ocupado((a) => a.estado, p);
+        // entra un encargo: el piso estaba quieto y ahora alguien trabaja
+        if (!eraOcupado && p.agentes.some((a) => TRABAJA(a.estado))) pedirViaje(1, n);
+        // entrega: el piso termina (queda quieto) con más cosas hechas que cuando empezó
+        const hechos = p.agentes.reduce((s, a) => s + a.hechos, 0);
+        if (!eraOcupado) hechosAlEmpezar[p.id] = hechosPrevios[p.id] ?? hechos;
+        if (eraOcupado && !esOcupado && hechos > (hechosAlEmpezar[p.id] ?? hechos)) {
+          pedirViaje(n, 8);
+          if (p.id === 'video') tirarConfeti(ultimoVideo || 'video-6');
+        }
+        hechosPrevios[p.id] = hechos;
       }
-      for (const id of llegan) pedirViaje(1, numeroDe(id));
+    } else {
+      for (const p of modelo.pisos) {
+        const h = p.agentes.reduce((s, a) => s + a.hechos, 0);
+        hechosPrevios[p.id] = h;
+        hechosAlEmpezar[p.id] = h;
+      }
     }
     antes = ahora;
     forzar = true;
@@ -546,7 +566,10 @@ export async function crearEscena(contenedor, opciones = {}) {
     }
     confeti.instanceMatrix.needsUpdate = true;
   }
-  const alVoto = (e) => tower.flashFloor(3, e.detail?.voto === 'mal' ? ROJO : LIMA, 1.4);
+  const alVoto = (e) => {
+    const v = e.detail?.voto;
+    if (v === 'bien' || v === 'mal') tower.flashFloor(3, v === 'mal' ? ROJO : LIMA, 1.4);
+  };
   window.addEventListener('kads:oficina-voto', alVoto);
 
   // ---------- etiquetas de piso (DOM, se acomodan cada cuadro) ----------
@@ -562,7 +585,9 @@ export async function crearEscena(contenedor, opciones = {}) {
       const x = (proy.x * 0.5 + 0.5) * ancho;
       const y = (-proy.y * 0.5 + 0.5) * alto;
       el.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y)}px) translateY(-50%)`;
-      el.style.opacity = proy.z < 1 && x < ancho - estado.margen.derecha - 40 ? '1' : '0';
+      // si no cabe entera (pantallas chicas), no se muestra cortada
+      el.style.opacity = proy.z < 1 && x + 14 + el.offsetWidth < ancho - estado.margen.derecha - 8 ? '1' : '0';
+      el.style.pointerEvents = el.style.opacity === '1' ? '' : 'none';
     }
   }
 

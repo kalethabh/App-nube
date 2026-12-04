@@ -22,14 +22,15 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
   viajes y el adaptador `datos(aEscena(...))`. `TorreV3.jsx` la monta en la Oficina (carga aparte, chunk ~93 KB + three),
   con las etiquetas de piso del #317 acomodadas por la escena, Esc, flechas de piso y zoom. `index.jsx` usa TorreV3 en
   lugar de Torre (Torre.jsx y el arte dibujado siguen en el repo, sin uso). `Chat.jsx` lanza `kads:oficina-voto`.
-- Reglas de la escena con datos reales: empieza a trabajar alguien en un piso donde no trabajaba nadie → el ascensor
-  sube el encargo del lobby a ese piso; trabajando/revisando/te necesita → en Video teclea/explica/espera; piso con
-  `necesita` o `falla` → late en rojo; alguien termina (`hechos` sube) → en Video celebra; el último de la cadena →
-  confeti y el ascensor lo lleva a Coordinación; Valentina con un pendiente menos («Dale») → Coordinación destella en
+- Reglas de la escena con datos reales: un piso «quieto» (todos libres o pronto) donde alguien empieza a trabajar → el
+  ascensor sube el encargo del lobby (una espera de aprobación, un error o el relevo dentro de la cadena no cuentan); trabajando/revisando/te necesita → en Video teclea/explica/espera; piso con
+  `necesita` o `falla` → late en rojo; alguien termina (`hechos` sube) → en Video celebra; el piso vuelve a quedar quieto
+  con más cosas hechas que al empezar → entrega: el ascensor va a Coordinación (y confeti en Video); Valentina con un pendiente menos («Dale») → Coordinación destella en
   lima; voto de imagen → Imagen destella lima o rojo. Tocar un piso abre su panel (cadena); tocar un agente, su panel
   (con hoja); Video entra al estudio y el agente elegido se enfoca en su puesto; los otros pisos se abren por dentro.
 - Pruebas: `vite build` OK; `node app/herramientas/probar-oficina-v3.cjs <capturas>` (servidor en modo prueba,
-  /api/oficina simulado) 17/17. Página de muestra: `diseno/herramientas/oficina-v3/` (`armar.mjs` arma un HTML de un
+  /api/oficina simulado) 18/18 (incluye espera y relevo sin ascensor). qa: primera vuelta «no listo» por viajes de más y
+  entrega que no llegaba con los datos reales; corregido. Página de muestra: `diseno/herramientas/oficina-v3/` (`armar.mjs` arma un HTML de un
   solo archivo, 656 KB, con la escena y el adaptador reales y un encargo que se mueve con botones), publicada en
   https://claude.ai/artifact/NWkxAomfZcNRPqAbWz8B79. Capturas en la carpeta del proyecto `oficina-v3/`.
 - Límites: probado en Chromium con SwiftShader (sin GPU), no en la Mac; el 3D de Video es el de ChatGPT, no se parece a

@@ -16,7 +16,8 @@
 .of-t3__cargando { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px var(--fuente-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); pointer-events: none; }
 .of-t3__cargando--falla { color: var(--error); text-transform: none; letter-spacing: 0; font-family: var(--fuente-ui); }
 @media (max-width: 900px) {
-  .of-t3__estado, .of-t3__nav { top: 10px; }
+  .of-t3__nav { top: 10px; }
+  .of-t3__estado { top: 54px; }
   .of-t3__nav, .of-t3__zoom { right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .of-t3 .of-torre__et { transition: none; } }
