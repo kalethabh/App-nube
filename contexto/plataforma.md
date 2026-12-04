@@ -7,6 +7,32 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · La app ya no pide recargar en bucle en otra Mac (rama `ag/plataforma/recarga-sola`)
+
+**Problema que contó el usuario:** en el otro Mac, la app pide actualizar «en cualquier momento, en cualquier
+pantalla» y se recarga; a los pocos segundos otra vez.
+
+**Causa (la más probable, no vista en esa Mac):** `lib/interfaz.js` mira cada 30 s si algún archivo de `app/src`,
+`public/`, `index.html` o `vite.config.js` es más nuevo que `dist/index.html`. Si hay archivos con fecha «del
+futuro» (un zip descomprimido en otro huso horario, o el reloj movido), eso es cierto siempre: arma de nuevo cada
+30 s, `servidor.interfaz.armada` cambia y `marco/Actualizaciones.jsx` abre «Preparando la pantalla nueva…» y
+«Pantalla nueva disponible · Recargar» una y otra vez (cada armado es una clave nueva, así que «Después» no lo calla).
+`pantallaSinArmar` del botón Actualizar tampoco se apagaba nunca.
+
+**Arreglo:** después de cada armado se anota en `dist/.firma-fuentes.json` la firma de los archivos (ruta, tamaño y
+fecha de cada uno) y la fecha del armado. La interfaz solo está vieja si la firma cambió. Sin firma de ese armado (lo
+hizo el lanzador, que vacía `dist/`), se usa la regla de fechas sin contar las de más de 2 min en el futuro, y si
+sale al día se anota la firma de ese momento. `rearmarInterfaz` ahora corre el build en `FUENTES_RAIZ` (igual a `app/`;
+cambia solo en la prueba). No cambió la pantalla.
+
+**Pruebas (modo prueba):** `node app/herramientas/probar-interfaz-firma.mjs` 13/13 (archivos 5 h en el futuro: no
+pide armar; un cambio real sí se nota y después de armar queda al día; fechas normales como siempre; lanzador que
+vacía dist). `HUMO_SIN_ANUNCIO=1 node app/herramientas/prueba-humo.mjs` 86/86. `probar-avisos-actualizaciones-ui.mjs`
+no corre en la nube (falla igual en main: le faltan rutas del entorno de la Mac). **Límite:** no se vio la Mac
+afectada; si el aviso sigue, pedir una foto del título de la ventana.
+
+---
+
 ## 2026-12-04 · Tarjeta «Apify» en Ajustes › Conexiones (rama `ag/plataforma/tarjeta-apify`)
 
 **Pedido del usuario (2026-12-04, punto 1 de «conectar Apify a la Investigación»):** en Ajustes, una tarjeta «Apify»
