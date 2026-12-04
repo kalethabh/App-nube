@@ -953,3 +953,89 @@
 .barra__vivo-parte .t-num + .barra__vivo-texto {
   margin-left: -4px;
 }
+
+/* ---------------------------------------------------------------- Gala, fase 2 (2026-12-04): menú y barra
+   Sin brillos ni degradados: el menú es una columna serena de grafito (o marfil) con una sola marca de oro,
+   el subrayado de la página activa. «Crear anuncio» es el botón de oro, recto, sin halo. */
+.menu {
+  background: var(--fondo-2);
+  box-shadow: none;
+}
+.menu__marca svg {
+  filter: none;
+}
+.menu__nombre {
+  font-size: 13px;
+  font-weight: var(--peso-semi);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.menu__nombre-ia {
+  background-image: none;
+  color: var(--acento);
+}
+.menu__lema {
+  letter-spacing: 0.04em;
+}
+.nav__item {
+  border-radius: var(--r-control);
+}
+.nav__item:hover {
+  background: rgba(var(--tinte-rgb), 0.04);
+}
+.nav__item--activo,
+.nav__item--activo:hover {
+  color: var(--texto-1);
+  background: rgba(var(--tinte-rgb), 0.035);
+  box-shadow: none;
+}
+.nav__item--activo::before {
+  display: none;
+}
+.nav__item--activo .nav__texto {
+  font-weight: var(--peso-semi);
+  text-decoration: underline;
+  text-decoration-color: var(--acento);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  /* el texto recorta lo que se sale (puntos suspensivos): se le da aire abajo para que el subrayado se vea */
+  padding-bottom: 7px;
+  margin-bottom: -7px;
+}
+/* plegado no hay texto: la marca de la página activa es una raya de oro debajo del icono */
+.menu--plegado .nav__item--activo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 16px;
+  height: 1px;
+  translate: -50% 0;
+  background: var(--acento);
+}
+.nav__item--especial .nav__icono {
+  border-radius: var(--r-control);
+  background: var(--acento-boton);
+  box-shadow: none;
+}
+.menu:not(.menu--plegado) .nav__item--especial {
+  justify-content: flex-start;
+  border-radius: var(--r-control);
+  background: var(--acento-boton);
+  color: var(--texto-sobre-acento);
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+.menu:not(.menu--plegado) .nav__item--especial .nav__texto {
+  text-decoration: none;
+}
+.menu:not(.menu--plegado) .nav__item--especial:hover,
+.menu:not(.menu--plegado) .nav__item--especial.nav__item--activo {
+  background: var(--acento-boton-hover);
+}
+.nav__contador {
+  background: none;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}

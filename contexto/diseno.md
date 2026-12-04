@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala», fase 2: menú e Inicio
+
+La fase 1 (#332) quedó aprobada por Kaleth y fusionada. Esta fase cambia solo el menú lateral y la pantalla Inicio (`app/src/marco/marco.css` e `app/src/pantallas/inicio/inicio.css`, con bloques «Gala, fase 2» al final de cada archivo).
+
+- **Menú:** fondo liso, sin el resplandor ni la sombra del logo. «KADS STUDIO» va en Jost, en mayúsculas espaciadas, con «Studio» en oro. La página activa lleva un subrayado de oro de 1 px (con el menú plegado, una raya de oro bajo el icono) en lugar de la barra luminosa con degradado. «Crear anuncio» es el botón de oro, recto y sin halo. El contador no lleva fondo.
+- **Inicio:** las cifras grandes (resumen del mes 38 px, total del gráfico 30 px, saldo 24 px) pasan a Bodoni Moda con cifras tabulares; en el teléfono, 26 px. La barra de inversión por producto pasa del naranja de aviso al oro: es un dato, no una alerta.
+- **Arreglo de la fase 1:** en `tokens.css` un comentario sin cerrar se tragaba `--tinte-rgb` y `--acento-fondo` del tema oscuro. Sin ellos se perdían los velos al pasar el mouse y los rellenos de oro (por ejemplo, las barras del gráfico de Inicio no se veían). `probar-diseno.cjs` suma una prueba que confirma que cada ficha de `tokens.css` tiene valor en oscuro y en claro.
+
+Pruebas en modo prueba: `node app/herramientas/probar-diseno.cjs` pasó (y la prueba nueva de fichas falla con el `tokens.css` anterior); `npm run build` pasó. Capturas de antes y después en `diseno/capturas/marca-gala/fase-2/` (Inicio, Nuevo y Mis anuncios, en los dos temas). Límites: probado solo en Chrome sin pantalla, no en la Mac real. Siguiente: fase 3a (video e imágenes).
+
 ## 2026-12-04 · Marca «Gala» (reemplaza a «Corte»), fase 1: base de diseño
 
 Kaleth rechazó la ronda v2 (Corte Pro, Estreno, Mercado) y eligió **D · Gala** de la ronda v3 (páginas en `/mnt/project-files/diseno/marca-v2|v3/` del proyecto; v3: https://claude.ai/artifact/G9B9HsEkbSvrrqpzXQKFmS). Sus reglas: Bodoni Moda solo en títulos y cifras grandes (nunca en texto chico, botones ni tablas), Jost para todo lo demás; el oro viejo es la marca y la acción principal; avisos, errores y éxitos con colores propios; buen contraste en los dos temas.
