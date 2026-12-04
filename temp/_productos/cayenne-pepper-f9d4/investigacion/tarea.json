@@ -1,0 +1,19 @@
+{
+  "id": "1c4c9ae5-67a5-402d-8639-e367a6faaef0",
+  "uuid": "1c4c9ae5-67a5-402d-8639-e367a6faaef0",
+  "estado": "investigando",
+  "reddit": {
+    "estado": "no-pedido",
+    "motivo": null
+  },
+  "pais": null,
+  "progreso": [
+    "Claude está investigando tu mercado",
+    "Leyendo las instrucciones del estilo",
+    "Mirando las fotos de tu producto"
+  ],
+  "intentos": 1,
+  "inicio": "2026-12-04T18:27:09.862Z",
+  "error": null,
+  "actualizado": "2026-12-04T18:27:23.132Z"
+}
