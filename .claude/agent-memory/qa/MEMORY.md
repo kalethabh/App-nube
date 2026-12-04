@@ -6,3 +6,4 @@
 - [costoDelAnuncio da rango](fallas-costo-rango.md) — dolares es { min, max }: Number(c.dolares) = NaN; usar el máximo
 - [#/nuevo no es el paso del producto](fallas-enlace-nuevo.md) — sin consulta (o solo ?estilo=) abre carpetas; probar el flujo sin producto, mirar la pantalla
 - [Playwright: modales y WebGL](reference_playwright_modales.md) — cerrar bienvenida y modal de Oficina; swiftshader para la escena 3D; 404 de miniaturas = entorno
+- [Boton usa disabled, no deshabilitado](fallas-props-boton.md) — un «Sí, gastar» con la prop equivocada queda activo; probar tope bajo con PUT .../apify/tope

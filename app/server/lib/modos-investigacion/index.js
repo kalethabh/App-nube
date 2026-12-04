@@ -27,6 +27,8 @@ import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto
 import { TT, ttTodas } from '../trendtrack-conector.js';
 import { MODOS, LISTA, REGLAS_KADS, EXTERNO, disponible, aPublico } from './modos.js';
 import { puntuar } from './temu.js';
+import { lineaContexto as lineaContextoReddit } from '../investigacion-reddit.js';
+import * as apify from '../apify-reddit.js';
 import { prohibidas, revisarPropios } from './promesas.js';
 
 export const DIR = path.join(TEMP, '_investigacion', 'modos');
@@ -56,12 +58,12 @@ function laCorrida(cid) {
 // ---------------------------------------------------------------- costo y entrada
 
 const OPCIONES = {
-  'radar-laboratorio': ['paises', 'categorias', 'excluir'],
+  'radar-laboratorio': ['paises', 'categorias', 'excluir', 'reddit'],
   'mecanismo-oferta': ['pais', 'precio', 'carril'],
   'nombre-empaque': ['referencia', 'pais'],
   vigilancia: ['paises'],
   'vigilancia-diaria': [],
-  'radar-temu': ['paises', 'exclusiones', 'presupuesto', 'ruta', 'catalogo', 'brandtracker'],
+  'radar-temu': ['paises', 'exclusiones', 'presupuesto', 'ruta', 'catalogo', 'brandtracker', 'reddit'],
 };
 
 function entradaDe(modo, opciones = {}) {
@@ -78,7 +80,26 @@ function entradaDe(modo, opciones = {}) {
   return o;
 }
 
+/** (2026-12-04) En los radares, «Palabras para leer en Reddit» lee la voz del cliente con Apify antes de la sesión. */
+export function planRedditDe(entrada = {}) {
+  if (!entrada.reddit) return null;
+  return apify.normalizarPlan({ terminos: { es: String(entrada.reddit).split(',') }, posts: 5, comentarios: 6 });
+}
+function costoReddit(entrada) {
+  const plan = planRedditDe(entrada);
+  if (!plan) return null;
+  if (!apify.hayClave()) return { sinClave: true, texto: 'Reddit: no hay clave de Apify, la IA buscará la voz del cliente en la web' };
+  const e = apify.estimar(plan);
+  return { ...e, plan, texto: `Reddit con Apify: ${e.texto.replace(/ Tu tope.*$/, '')}` };
+}
+
 export function costo(modo, opciones = {}) {
+  const r = costoBase(modo, opciones);
+  const reddit = costoReddit(entradaDe(modo, opciones));
+  return reddit ? { ...r, reddit, creditos: { ...r.creditos, texto: `${r.creditos.texto} · ${reddit.texto}` } } : r;
+}
+
+function costoBase(modo, opciones = {}) {
   const d = MODOS[modo];
   if (!d) throw new ErrorApp(404, 'Ese modo no existe.');
   if (modo === 'radar-temu') {
@@ -196,6 +217,8 @@ function contextoDe(modo, producto, padre) {
     const rel = relProducto(producto);
     l.push(`- El producto del usuario: «${limpio(p?.nombre || producto, 120)}». Su carpeta: \`${rel}/\` (la foto y la ficha).`);
     if (existe(path.join(PRODUCTOS, producto, 'investigacion', 'investigacion.json'))) l.push(`- Su investigación de mercado: \`${rel}/investigacion/investigacion.json\`.`);
+    // (2026-12-04) la voz del cliente en Reddit (Apify) del producto, si ya se leyó
+    if (lineaContextoReddit(producto)) l.push(lineaContextoReddit(producto));
     if (existe(path.join(PRODUCTOS, producto, 'competencia', 'competencia.json'))) l.push(`- Su investigación de la competencia en TrendTrack (el paso 2, con su "traspaso" si lo tiene): \`${rel}/competencia/competencia.json\`.`);
     // lo que ya hicieron los pasos anteriores de este producto (el más reciente de cada modo)
     const vistos = new Set();
@@ -218,6 +241,12 @@ function contextoDe(modo, producto, padre) {
   return l.join('\n');
 }
 
+function lineaRedditCorrida(cid, c) {
+  if (!c.entrada?.reddit) return '';
+  if (c.reddit?.estado === 'ok') return `- La voz del cliente en Reddit, leída con Apify para esta corrida (${c.reddit.hilos} hilos, ${c.reddit.comentarios} comentarios, con link, fecha y votos): \`${REL}/${cid}/reddit/voz.md\`. Úsala para los dolores y deseos de la gente; cita el link tal cual (Dato:) y nunca inventes uno.`;
+  return `- El usuario pidió la voz del cliente en Reddit («${c.entrada.reddit}»), pero no se pudo leer con Apify (${c.reddit?.motivo || 'sin clave'}): búscala con WebSearch si hace falta y dilo en "advertencias".`;
+}
+
 function textoEntrada(modo, e) {
   const n = {
     paises: 'Países de destino',
@@ -232,6 +261,7 @@ function textoEntrada(modo, e) {
     ruta: 'Ruta',
     catalogo: 'Catálogo de proveedor',
     brandtracker: 'Permiso para agregar Temu al brandtracker',
+    reddit: 'Palabras para leer la voz del cliente en Reddit',
   };
   const lineas = Object.entries(e).map(([k, v]) => `- ${n[k] || k}: ${v === true ? 'sí' : v === false ? 'no' : v}`);
   if (!lineas.length) return '- (sin datos extra: usa los valores por defecto del método y dilo en "advertencias")';
@@ -260,7 +290,7 @@ function armarSesion(cid, c, { retomar }) {
     reglas: REGLAS_KADS.map((x) => `- ${x}`).join('\n'),
     adaptacion: d.adaptacion.map((x) => `- ${x}`).join('\n'),
     entrada: textoEntrada(c.modo, c.entrada || {}),
-    contexto: contextoDe(c.modo, c.producto, c.padre),
+    contexto: [contextoDe(c.modo, c.producto, c.padre), lineaRedditCorrida(cid, c)].filter(Boolean).join('\n'),
     presupuesto: c.costo?.max ? `como máximo ${c.costo.max} créditos de TrendTrack (el usuario aceptó: ${c.costo.texto || ''}).` : 'sin créditos de TrendTrack.',
     herramientas: d.herramientas.length
       ? `TrendTrack es un conector: carga sus herramientas con ToolSearch ("select:${d.herramientas.map(TT).join(',')}"; si no aparecen, busca "trendtrack": el nombre puede venir como Trendtrack o TrendTrack). ${d.web ? 'También tienes WebSearch y WebFetch.' : 'También tienes WebSearch y WebFetch para fuentes públicas.'}`
@@ -296,8 +326,9 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   if (d.requiere === 'competencia' && !existe(path.join(PRODUCTOS, producto, 'competencia', 'competencia.json'))) throw new ErrorApp(409, 'Primero haz la investigación de la competencia de este producto (el paso 2): este paso parte de ella.');
   const previa = retomar ? laCorrida(retomar) : null;
   const entrada = previa?.entrada || entradaDe(modo, opciones);
-  const { creditos } = previa ? { creditos: previa.costo } : costo(modo, entrada);
-  if (creditos.max > 0 && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma los créditos de TrendTrack antes de empezar.'), { creditos });
+  const { creditos, reddit } = previa ? { creditos: previa.costo, reddit: null } : costo(modo, entrada);
+  if (reddit?.pasaTope) throw new ErrorApp(409, `Leer Reddit costaría hasta ${apify.dolares(reddit.costoUsd)} y tu tope es ${apify.dolares(reddit.topeUsd)}: usa menos palabras o sube el tope.`);
+  if ((creditos.max > 0 || reddit?.plan) && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma el costo antes de empezar.'), { creditos });
   // una corrida a la vez por modo y producto
   for (const cid of listarDir(DIR)) {
     const c = leerCorrida(cid);
@@ -305,7 +336,7 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   }
   const cid = previa?.id || `${modo}-${hoyBogota()}-${crypto.randomBytes(3).toString('hex')}`;
   const uuid = previa?.uuid || crypto.randomUUID();
-  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
+  const c = { id: cid, uuid, modo, producto: producto || null, padre: padre || null, entrada, costo: creditos, ...(reddit?.plan ? { redditPedido: { plan: reddit.plan, topeUsd: reddit.topeUsd } } : {}), ...(previa?.reddit ? { reddit: previa.reddit } : {}), estado: 'investigando', progreso: [], inicio: previa?.inicio || ahora(), intentos: (previa?.intentos || 0) + 1, error: null };
   fs.mkdirSync(path.join(dirDe(cid), 'registro'), { recursive: true });
   guardarCorrida(cid, c);
   const promesa = correr(cid, c, { retomar: Boolean(previa) })
@@ -325,6 +356,19 @@ async function correr(cid, c, { retomar }) {
     c.progreso = c.progreso.slice(-30);
     guardarCorrida(cid, c);
   };
+  // (2026-12-04) la voz del cliente en Reddit con Apify (el usuario ya vio el costo): si falla, sigue sin ella
+  if (c.redditPedido) {
+    avanzar('Leyendo Reddit con Apify (la voz del cliente)…');
+    let r;
+    try {
+      r = await apify.leer({ plan: c.redditPedido.plan, dir: path.join(dirDe(cid), 'reddit'), topeUsd: c.redditPedido.topeUsd });
+    } catch (e) {
+      r = { estado: 'falla', motivo: String(e?.message || e).slice(0, 160) };
+    }
+    c.reddit = { estado: r.estado, motivo: r.motivo || null, hilos: r.hilos || 0, comentarios: r.comentarios || 0, costoUsd: r.costoUsd ?? null };
+    delete c.redditPedido;
+    avanzar(r.estado === 'ok' ? `Reddit leído: ${r.hilos} hilos y ${r.comentarios} comentarios` : `Sin Reddit de Apify (${r.motivo || r.estado})`);
+  }
   const r = await lanzarSesion({ ...armarSesion(cid, c, { retomar }), uuid: c.uuid, alProgreso: avanzar, registro: path.join(dirDe(cid), 'registro', 'sesion.log') });
   const resultado = leerJSON(rutaResultado(cid));
   const fin = { ...c, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs } };
