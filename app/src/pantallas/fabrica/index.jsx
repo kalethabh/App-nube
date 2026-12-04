@@ -11,8 +11,19 @@ import './fabrica.css';
 const usd = (n) => `US$${(Number(n) || 0).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const coma = (n) => (n === null || n === undefined ? '—' : String(n).replace('.', ','));
 const ETAPA_TEXTO = { TOFU: 'No te conocen', MOFU: 'Que te crean', BOFU: 'Cerrar la venta' };
+
+/** Lo que dice «Listo.» después de producir: solo lo que de verdad pasó (videos, ganchos, lotes de imagen, escalar). */
+function textoListo(hechos, recs) {
+  const bien = hechos.filter((h) => !h.error);
+  const accion = (h) => recs.find((x) => x.id === h.id)?.accion;
+  const partes = [];
+  if (bien.some((h) => h.slug || h.slugs || h.completar)) partes.push(`Cada anuncio nuevo está escribiendo su guion y te pedirá el sí con su costo antes de gastar${bien.some((h) => accion(h) === 'mas-ganchos') ? '; los ganchos nuevos ya se están produciendo' : ''}.`);
+  if (bien.some((h) => h.lote && !h.escalar)) partes.push('Los lotes de imagen esperan a que los arranques: ahí ves el costo y confirmas.');
+  if (bien.some((h) => h.escalar)) partes.push('Abre «Escalar la imagen ganadora»: la ventana para escalarla te espera en su lote, con el costo antes de tu sí.');
+  return partes.join(' ') || 'Revisa abajo qué se pudo crear.';
+}
 const FUENTE_COSTO = { motor: 'calculado', 'tus-anuncios': 'según tus anuncios', referencia: 'referencia', imagenes: 'por imagen' };
-const ACCION_TEXTO = { nuevo: 'Anuncio nuevo', sketch: 'Sketch nuevo', escalar: 'Escalar ganador', 'mas-ganchos': 'Más ganchos', reciclar: 'Reciclar el ganador', estatico: 'Anuncios de imagen' };
+const ACCION_TEXTO = { nuevo: 'Anuncio nuevo', sketch: 'Sketch nuevo', escalar: 'Escalar ganador', 'mas-ganchos': 'Más ganchos', reciclar: 'Reciclar el ganador', estatico: 'Anuncios de imagen', 'variar-estatico': 'Escalar el estático ganador' };
 const escenario = () => new URLSearchParams(window.location.hash.split('?')[1] || '').get('escenario');
 const conEscenario = (url) => (escenario() ? `${url}${url.includes('?') ? '&' : '?'}escenario=${encodeURIComponent(escenario())}` : url);
 
@@ -270,14 +281,14 @@ function Plan({ productoId, plan, reglas, alCambiar }) {
       </div>
       {resultado ? (
         <div className="fab-resultado" role="status">
-          <b>Listo.</b> Cada anuncio nuevo está escribiendo su guion y te pedirá el sí con su costo antes de gastar{resultado.hechos.some((h) => recs.find((x) => x.id === h.id)?.accion === 'mas-ganchos' && !h.error) ? '; los ganchos nuevos ya se están produciendo' : ''}.
+          <b>Listo.</b> {textoListo(resultado.hechos, recs)}
           <ul>
             {resultado.hechos.map((h) => {
               const r = recs.find((x) => x.id === h.id);
               const destino = h.error ? null : h.ir ? `#${h.ir}` : h.slugs?.length ? enlace.anuncios() : h.slug ? (r?.accion === 'sketch' ? enlace.sketch(h.slug) : enlace.anuncio(h.slug)) : null;
               return (
                 <li key={h.id}>
-                  {r?.estiloNombre} · {r?.formato}: {h.error ? <span className="fab-error">{h.error}</span> : destino ? <a href={destino}>{h.ir ? (h.completar ? 'Completar en Nuevo anuncio' : 'Abrir') : 'Ver'}</a> : 'creado'}
+                  {r?.estiloNombre} · {r?.formato}: {h.error ? <span className="fab-error">{h.error}</span> : destino ? <a href={destino}>{h.ir ? (h.completar ? 'Completar en Nuevo anuncio' : h.escalar ? `Escalar la imagen ganadora (${h.escalar})` : h.lote ? 'Abrir el lote' : 'Abrir') : 'Ver'}</a> : 'creado'}
                 </li>
               );
             })}

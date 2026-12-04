@@ -449,6 +449,8 @@ export function vistaDelLote({ lote, carpeta, brief, conductor = null, fila = nu
       logo: brief?.logo?.posicion ? { posicion: brief.logo.posicion, url: conLogo ? `${base}/entrada/logo.png?v=${firma(R.logo(carpeta))}` : null, transparente: logoInfo ? Boolean(logoInfo.transparente) : null } : null,
       // (2026-11-27a) el lote de un chat de imágenes: la pantalla del lote lleva a su chat
       ...(brief?.chat?.id ? { chat: brief.chat.id } : {}),
+      // (2026-12-04) el lote que pidió la Fábrica: su etapa, formato, ángulo y gancho (lib/imagen-ads/desde-fabrica.js)
+      ...(brief?.fabrica?.id ? { fabrica: brief.fabrica } : {}),
     },
     producto: { id: brief?.productoId || null, nombre: brief?.datos?.nombre || brief?.titulo || '', foto: fotoDelLote(carpeta) ? `${base}/${fotoDelLote(carpeta)}` : null },
     conductor: conductor
