@@ -25,7 +25,20 @@ const mencionesTexto = (n) => (n >= 20 ? 'muchas' : n >= 6 ? 'varias' : 'pocas')
 /** La cita que respalda un hallazgo: la primera con link y fecha que no sea hipótesis (o la primera que haya). */
 const respaldo = (x) => {
   const c = arr(x?.citas).find((c) => c?.fuente && c?.fecha && !c.hipotesis) || arr(x?.citas)[0] || null;
-  return c ? { fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...(c.hipotesis ? { estado: 'hipotesis' } : {}) } : { estado: 'hipotesis' };
+  return c ? { fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...fraseDe(c), ...(c.hipotesis ? { estado: 'hipotesis' } : {}) } : { estado: 'hipotesis' };
+};
+/** La frase real (tal cual) y su traducción: el `texto` de un dolor o deseo es un resumen, la frase es lo que dijo la gente. */
+const fraseDe = (c) => (c?.frase ? { frase: txt(c.frase, 240), ...(txt(c.traduccion) ? { traduccion: txt(c.traduccion, 240), idioma: 'otro' } : { idioma: 'es' }) } : {});
+/** Una expresión con cuántas personas la dicen y su fuente. */
+const expresion = (x, campo) => (txt(x?.[campo]) ? { texto: txt(x[campo], 160), menciones: Number(x?.menciones) || 0, ...(x?.ejemplo?.fuente ? { fuente: txt(x.ejemplo.fuente, 300), fecha: txt(x.ejemplo.fecha, 10) } : {}) } : null);
+const porMenciones = (l) => l.filter(Boolean).sort((a, b) => b.menciones - a.menciones);
+/** «Colombia» y «CO» son el mismo país; «todos» o vacío vale para todos. */
+const mismoPais = (a, b) => {
+  const n = (x) => String(x || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const A = n(a);
+  const B = n(b);
+  if (!A || A === 'todos' || !B) return true;
+  return A === B || A.startsWith(B) || B.startsWith(A) || (A.length === 2 && B.slice(0, 2) === A) || (B.length === 2 && A.slice(0, 2) === B);
 };
 
 /** Los hallazgos de la voz, con ids propios (VD, VS, VO, VF) para no chocar con los de la investigación (D, S, O, F). */
@@ -49,10 +62,11 @@ export function hallazgosDeVoz(r) {
   meter('objecion', 'VO', orden(v.objeciones), MAX.objeciones, (x) => ({ responder: txt(x?.responder, 300) }));
   // las frases: las textuales con link, primero las que no son hipótesis y las más votadas
   let n = 0;
-  for (const c of frasesDe(v)) {
+  const todas = frasesDe(v);
+  for (const c of [...todas.filter((c) => !txt(c?.traduccion)), ...todas.filter((c) => txt(c?.traduccion))]) {
     if (n >= MAX.frases || !c?.fuente || !c?.fecha) continue;
     n++;
-    out.push({ id: `VF${n}`, tipo: 'frase', texto: txt(c.frase), fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...(c.hipotesis ? { estado: 'hipotesis' } : {}), ...(Number.isInteger(c.votos) ? { votos: c.votos } : {}), ...(c.red ? { red: c.red } : {}) });
+    out.push({ id: `VF${n}`, tipo: 'frase', texto: txt(c.frase), ...fraseDe(c), fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...(c.hipotesis ? { estado: 'hipotesis' } : {}), ...(Number.isInteger(c.votos) ? { votos: c.votos } : {}), ...(c.red ? { red: c.red } : {}) });
   }
   return out;
 }
@@ -61,20 +75,21 @@ export function hallazgosDeVoz(r) {
 function jergaYEvitar(v) {
   const jerga = [];
   const vista = new Set();
-  const poner = (dice, significa, usar_en, ej) => {
+  const poner = (dice, significa, usar_en, ej, { pais = '', idioma = '' } = {}) => {
     const d = txt(dice, 80);
     if (!d || vista.has(d.toLowerCase()) || jerga.length >= MAX.jerga) return;
     vista.add(d.toLowerCase());
-    jerga.push({ dice: d, significa: txt(significa, 160), usar_en: txt(usar_en, 160), fuente: txt(ej?.fuente, 300), fecha: txt(ej?.fecha, 10), ...(ej?.hipotesis || !ej?.fuente ? { estado: 'hipotesis' } : {}) });
+    jerga.push({ dice: d, significa: txt(significa, 160), usar_en: txt(usar_en, 160), ...(txt(pais) ? { pais: txt(pais, 40) } : {}), ...(txt(idioma) ? { idioma: txt(idioma, 4).toLowerCase() } : {}), fuente: txt(ej?.fuente, 300), fecha: txt(ej?.fecha, 10), ...(ej?.hipotesis || !ej?.fuente ? { estado: 'hipotesis' } : {}) });
   };
-  for (const x of arr(v.lenguaje)) poner(x?.palabra, x?.significado, 'títulos, ganchos y mensajes', x?.ejemplo);
-  for (const x of arr(v.jerga)) poner(x?.palabra, x?.significa, x?.pais ? `en ${x.pais}` : '', x?.ejemplo);
+  // primero la jerga por país (para que el tope no la deje fuera), después el resto del lenguaje
+  for (const x of arr(v.jerga)) poner(x?.palabra, x?.significa, x?.pais ? `en ${x.pais}` : '', x?.ejemplo, { pais: x?.pais, idioma: x?.idioma });
+  for (const x of arr(v.lenguaje)) poner(x?.palabra, x?.significado, 'títulos, ganchos y mensajes', x?.ejemplo, { idioma: x?.idioma || (txt(x?.ejemplo?.traduccion) ? 'en' : '') });
   const evitar = arr(v.no_usan).map((x) => ({ no_decir: txt(x?.palabra, 160), decir: txt(x?.dicen, 160) })).filter((x) => x.no_decir).slice(0, MAX.evitar);
   return { jerga, evitar };
 }
 
 /** Guarda la voz de una corrida como hallazgos del producto. Reemplaza lo que se haya mandado antes. */
-export function guardarParaCopy(cid, r, { producto, tema = '' } = {}) {
+export function guardarParaCopy(cid, r, { producto, tema = '', pais = '' } = {}) {
   if (!idValido(producto) || !leerProducto(producto)) throw new ErrorApp(404, 'No encuentro ese producto.');
   if (!r?.voz) throw new ErrorApp(409, 'Esta investigación todavía no tiene la voz del cliente.');
   const v = r.voz;
@@ -83,13 +98,18 @@ export function guardarParaCopy(cid, r, { producto, tema = '' } = {}) {
   const guardado = {
     cid,
     tema: txt(tema, 160),
+    pais: txt(pais, 80),
     fecha: new Date().toISOString(),
     hallazgos,
     dolor_masivo: txt(v.dolor_masivo?.texto),
     deseo_masivo: txt(v.deseo_masivo?.texto),
-    antes: arr(v.antes_despues?.antes).map((x) => txt(x?.expresion, 160)).filter(Boolean).slice(0, 6),
-    despues: arr(v.antes_despues?.despues).map((x) => txt(x?.expresion, 160)).filter(Boolean).slice(0, 6),
-    emociones: arr(v.emociones).map((x) => txt(x?.emocion, 60)).filter(Boolean).slice(0, 6),
+    antes: porMenciones(arr(v.antes_despues?.antes).map((x) => expresion(x, 'expresion'))).slice(0, 6),
+    despues: porMenciones(arr(v.antes_despues?.despues).map((x) => expresion(x, 'expresion'))).slice(0, 6),
+    emociones: porMenciones(arr(v.emociones).map((x) => expresion(x, 'emocion'))).slice(0, 6),
+    // lo que ya probó y por qué no le sirvió (para el mecanismo y el «enemigo»), cuándo esperaba ver el cambio y en qué momentos le pesa
+    ya_probo: [...arr(v.ya_probo)].sort((a, b) => puntaje(b) - puntaje(a)).filter((x) => txt(x?.texto)).slice(0, 6).map((x) => ({ texto: txt(x.texto, 200), por_que_no_sirvio: txt(x.por_que_no_sirvio, 240), menciones: Number(x.menciones) || 0, ...respaldo(x) })),
+    tiempos: porMenciones(arr(v.tiempos).map((x) => expresion(x, 'expresion'))).slice(0, 6),
+    momentos: porMenciones(arr(v.momentos).map((x) => expresion(x, 'expresion'))).slice(0, 6),
     jerga,
     evitar,
   };
@@ -130,9 +150,11 @@ export function sumarVozAParaCopy(pc, vz) {
   const base = pc?.dolores?.length || 0;
   const dolores = ev.dolores.map((h, i) => {
     const c = crudo.get(h.id) || {};
-    return { ...h, prioridad: base + i + 1, menciones: mencionesTexto(Number(c.menciones) || 0), intensidad: Number.isInteger(c.intensidad) ? c.intensidad : null, por_que: c.tema ? `Tema: ${c.tema}` : '' };
+    return { ...h, prioridad: base + i + 1, menciones: mencionesTexto(Number(c.menciones) || 0), intensidad: Number.isInteger(c.intensidad) ? c.intensidad : null, por_que: c.tema ? `Tema: ${c.tema}` : '', ...(c.frase ? { dicen: c.frase, ...(c.traduccion ? { traduccion: c.traduccion } : {}) } : {}) };
   });
-  const vozCliente = { fecha: vz.fecha, tema: vz.tema, dolor_masivo: vz.dolor_masivo, deseo_masivo: vz.deseo_masivo, antes: vz.antes || [], despues: vz.despues || [], emociones: vz.emociones || [] };
+  const vozCliente = { fecha: vz.fecha, tema: vz.tema, pais: vz.pais || '', dolor_masivo: vz.dolor_masivo, deseo_masivo: vz.deseo_masivo, antes: vz.antes || [], despues: vz.despues || [], emociones: vz.emociones || [], ya_probo: vz.ya_probo || [], tiempos: vz.tiempos || [], momentos: vz.momentos || [] };
+  // los tiempos que dice la gente («a la semana») sirven para el título beneficio + tiempo + deseo
+  const tiempos = arr(vz.tiempos).map((t) => ({ texto: typeof t === 'string' ? t : t.texto, fuente: t.fuente || '', fecha: t.fecha || '', ...(t.fuente ? {} : { estado: 'hipotesis' }) })).filter((t) => t.texto);
   if (!pc) {
     return {
       origen: 'voz-cliente',
@@ -143,7 +165,7 @@ export function sumarVozAParaCopy(pc, vz) {
       deseos: ev.deseos,
       frases: ev.frases,
       objeciones: ev.objeciones,
-      tiempos: [],
+      tiempos,
       jerga: arr(vz.jerga),
       angulos: [],
       evitar: arr(vz.evitar),
@@ -157,6 +179,7 @@ export function sumarVozAParaCopy(pc, vz) {
     frases: [...pc.frases, ...ev.frases],
     objeciones: [...(pc.objeciones || []), ...ev.objeciones],
     jerga: [...pc.jerga, ...arr(vz.jerga)],
+    tiempos: [...arr(pc.tiempos), ...tiempos],
     evitar: [...pc.evitar, ...arr(vz.evitar)],
     voz_cliente: vozCliente,
   };
@@ -166,19 +189,33 @@ export function sumarVozAParaCopy(pc, vz) {
 export function vozATexto(vz) {
   if (!vz) return '';
   const marca = (h) => (h.estado === 'hipotesis' ? ' (hipótesis)' : '');
-  const linea = (h) => `- [${h.id}] ${h.texto}${h.menciones ? ` · ${h.menciones} personas` : ''}${h.intensidad ? ` · intensidad ${h.intensidad}/10` : ''}${h.fuente ? ` · ${h.fuente} (${h.fecha || 's/f'})` : ''}${marca(h)}`;
+  const dicho = (h) => (h.frase && h.frase !== h.texto ? ` · dicen: «${h.frase}»${h.traduccion ? ` (${h.traduccion})` : ''}` : '');
+  const linea = (h) => `- [${h.id}] ${h.tipo === 'frase' ? '' : 'resumen: '}${h.tipo === 'frase' ? `«${h.texto}»${h.traduccion ? ` (en otro idioma, solo referencia: ${h.traduccion})` : ''}` : h.texto}${h.menciones ? ` · ${h.menciones} personas` : ''}${h.intensidad ? ` · intensidad ${h.intensidad}/10` : ''}${h.tipo === 'frase' ? '' : dicho(h)}${h.fuente ? ` · ${h.fuente} (${h.fecha || 's/f'})` : ''}${marca(h)}`;
   const de = (t) => arr(vz.hallazgos).filter((h) => h.tipo === t);
-  const L = [`## Voz del cliente (mandada a «Para el copy» el ${String(vz.fecha).slice(0, 10)}${vz.tema ? `, sobre «${vz.tema}»` : ''}; frases reales con su link)`];
+  const exp = (l) => arr(l).map((x) => (typeof x === 'string' ? `«${x}»` : `«${x.texto}»${x.menciones ? ` (${x.menciones} personas)` : ''}`)).join(' · ');
+  const pais = vz.pais || '';
+  const L = [`## Voz del cliente (mandada a «Para el copy» el ${String(vz.fecha).slice(0, 10)}${vz.tema ? `, sobre «${vz.tema}»` : ''}${pais ? `, para ${pais}` : ''}; frases reales con su link)`];
+  L.push('El «resumen» lo escribió la investigación; lo que va en «dicen» y en las frases es lo que dijo la gente.');
   if (vz.dolor_masivo) L.push(`Dolor masivo: ${vz.dolor_masivo}`);
   if (vz.deseo_masivo) L.push(`Deseo masivo: ${vz.deseo_masivo}`);
   if (de('dolor').length) L.push('Dolores (del más fuerte al menos):', ...de('dolor').map(linea));
   if (de('deseo').length) L.push('Deseos:', ...de('deseo').map(linea));
   if (de('objecion').length) L.push('Objeciones:', ...de('objecion').map((h) => `${linea(h)}${h.responder ? ` → responder: ${h.responder}` : ''}`));
-  if (de('frase').length) L.push('Frases textuales (úsalas tal cual):', ...de('frase').map(linea));
-  if (arr(vz.antes).length) L.push(`Cómo describe el «antes»: ${vz.antes.join(' · ')}`);
-  if (arr(vz.despues).length) L.push(`Cómo describe el «después»: ${vz.despues.join(' · ')}`);
-  if (arr(vz.emociones).length) L.push(`Emociones: ${vz.emociones.join(', ')}`);
-  if (arr(vz.jerga).length) L.push(`Palabras de la gente: ${vz.jerga.map((j) => `«${j.dice}»${j.significa ? ` (${j.significa})` : ''}`).join(', ')}`);
+  if (arr(vz.ya_probo).length) L.push('Ya probó y no le sirvió:', ...vz.ya_probo.map((x) => `- ${x.texto}${x.por_que_no_sirvio ? ` porque ${x.por_que_no_sirvio}` : ''}${x.menciones ? ` · ${x.menciones} personas` : ''}${x.frase ? ` · dicen: «${x.frase}»` : ''}${x.fuente ? ` · ${x.fuente} (${x.fecha || 's/f'})` : ''}`));
+  if (de('frase').length) L.push('Frases textuales: cítalas tal cual solo si están en español; las de otro idioma son referencia (van traducidas):', ...de('frase').map(linea));
+  if (arr(vz.antes).length) L.push(`Cómo describe el «antes»: ${exp(vz.antes)}`);
+  if (arr(vz.despues).length) L.push(`Cómo describe el «después»: ${exp(vz.despues)}`);
+  if (arr(vz.emociones).length) L.push(`Emociones: ${exp(vz.emociones)}`);
+  if (arr(vz.tiempos).length) L.push(`En cuánto tiempo espera o notó el cambio (con sus palabras): ${exp(vz.tiempos)}`);
+  if (arr(vz.momentos).length) L.push(`Cuándo y dónde le pesa (escenas para la imagen): ${exp(vz.momentos)}`);
+  const jerga = arr(vz.jerga);
+  const suya = jerga.filter((j) => (!j.idioma || j.idioma === 'es') && (!j.pais || mismoPais(j.pais, pais)));
+  const otraPais = jerga.filter((j) => j.pais && !mismoPais(j.pais, pais));
+  const otroIdioma = jerga.filter((j) => j.idioma && j.idioma !== 'es' && !j.pais);
+  const pal = (j) => `«${j.dice}»${j.significa ? ` (${j.significa})` : ''}`;
+  if (suya.length) L.push(`Palabras de la gente${pais ? ` en ${pais}` : ''}: ${suya.map(pal).join(', ')}`);
+  if (otraPais.length) L.push(`Jerga de otro país (no la uses${pais ? ` en ${pais}` : ''}): ${otraPais.map((j) => `${pal(j)} [${j.pais}]`).join(', ')}`);
+  if (otroIdioma.length) L.push(`En inglés (solo referencia, no la copies): ${otroIdioma.map(pal).join(', ')}`);
   if (arr(vz.evitar).length) L.push(`No digas (suena a marca): ${vz.evitar.map((e) => `«${e.no_decir}»${e.decir ? ` → di «${e.decir}»` : ''}`).join(', ')}`);
   return L.join('\n');
 }

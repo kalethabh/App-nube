@@ -85,13 +85,15 @@ function vozDe(salida, inventar) {
     deseos: [item('Que el pantalón me cierre', 'Cómo se ve', 19, 8), item('Comer sin miedo', 'Vida social', 12, 7), item('Algo natural que no me dé efectos', 'Confianza', 9, 5)],
     objeciones: [{ ...item('Ya probé de todo y nada', 'Confianza', 14, 7), responder: 'Mostrar por qué esto es distinto, sin prometer de más.' }, { ...item('¿Y si es otra estafa?', 'Confianza', 8, 6), responder: 'Reseñas reales y garantía.' }, { ...item('Es muy caro para probar', 'Dinero', 6, 4), responder: 'El costo por día.' }],
     ya_probo: [{ ...item('Probióticos de farmacia', 'Lo que ya probó', 11, 5), por_que_no_sirvio: 'Dicen que no notan nada.' }],
-    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza', 'parezco embarazada', 'el pantalón no me cierra', 'me siento pesada', 'food baby'].map((palabra, k) => ({ palabra, significado: 'Cómo nombran la barriga inflada.', menciones: 30 - k * 3, ejemplo: cita() })),
+    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza', 'parezco embarazada', 'el pantalón no me cierra', 'me siento pesada', 'food baby'].map((palabra, k) => ({ palabra, idioma: ['bloated', 'food baby'].includes(palabra) ? 'en' : 'es', significado: 'Cómo nombran la barriga inflada.', menciones: 30 - k * 3, ejemplo: cita() })),
     antes_despues: {
       antes: [{ expresion: 'parezco embarazada de 5 meses', menciones: 12, ejemplo: cita() }, { expresion: 'me escondo con ropa ancha', menciones: 8, ejemplo: cita() }],
       despues: [{ expresion: 'sentirme liviana', menciones: 15, ejemplo: cita() }, { expresion: 'ponerme el jean sin pensarlo', menciones: 7, ejemplo: cita() }],
     },
     emociones: [{ emocion: 'Vergüenza', menciones: 21, ejemplo: cita() }, { emocion: 'Frustración', menciones: 17, ejemplo: cita() }, { emocion: 'Cansancio', menciones: 9, ejemplo: cita() }],
-    jerga: [{ pais: 'CO', palabra: 'la barriga', significa: 'el abdomen', ejemplo: cita() }, { pais: 'MX', palabra: 'la panza', significa: 'el abdomen', ejemplo: cita() }],
+    jerga: [{ pais: 'Colombia', idioma: 'es', palabra: 'la barriga', significa: 'el abdomen', ejemplo: cita() }, { pais: 'México', idioma: 'es', palabra: 'la panza', significa: 'el abdomen', ejemplo: cita() }],
+    tiempos: [{ expresion: 'a la semana ya no me hinchaba', menciones: 7, ejemplo: cita() }, { expresion: 'al otro día lo noté', menciones: 4, ejemplo: cita() }],
+    momentos: [{ expresion: 'después del almuerzo en la oficina', menciones: 15, ejemplo: cita() }, { expresion: 'frente al espejo en la noche', menciones: 9, ejemplo: cita() }],
     no_usan: [{ palabra: 'inflamación abdominal', dicen: 'barriga inflada' }, { palabra: 'bienestar digestivo', dicen: 'sentirme liviana' }, { palabra: 'distensión', dicen: 'parezco embarazada' }],
     no_revisado: [],
   };

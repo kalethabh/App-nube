@@ -115,6 +115,11 @@
   --pista-textos: #3ccff3;
   --pista-censuras: #ff5d5d;
   --pista-audios: #ff8a4c;
+  /* (2026-12-04) el color de cada red en la Voz del cliente (solo puntos y etiquetas) */
+  --red-reddit: #ff6a2b;
+  --red-amazon: #ffa31a;
+  --red-youtube: #ff4d4d;
+  --red-tiktok: #2ee6e0;
 
   /* ---------------------------------------------------------------- tipografía
      Dos familias (SIL OFL 1.1, instaladas con @fontsource, funcionan sin internet) + una mono para tiempos. */

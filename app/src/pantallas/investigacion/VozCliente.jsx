@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUp, CircleAlert, CircleCheck, CircleX, ExternalLink, Globe, Heart, LoaderCircle, Play, Send, ThumbsUp } from 'lucide-react';
 import { Boton, CampoTexto, Esqueleto, Modal, Selector, useAvisos } from '../../componentes/index.js';
-import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
+import { invalidar, pedirNuevo, refrescar, useDatos } from '../../datos/api.js';
 import { apiModos } from '../../datos/investigacion-modos.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { enlace, ir, rutas } from '../../datos/rutas.js';
@@ -39,7 +39,7 @@ const puntaje = (x) => num(x?.menciones) * (intensidad(x) || 5);
 // ---------------------------------------------------------------- la pestaña
 
 /** El costo por fuente antes de gastar: cuántos resultados y cuánto, y si cabe en el tope. */
-function CostoFuentes({ a, cargando }) {
+function CostoFuentes({ a, cargando, soloTotal = false }) {
   if (!a) return cargando ? <Esqueleto alto={64} /> : null;
   if (a.sinClave || a.sinFuentes) {
     return (
@@ -51,7 +51,7 @@ function CostoFuentes({ a, cargando }) {
   const filas = FUENTES.filter(([k]) => a.fuentes?.[k]);
   return (
     <div className={`vc-costo${a.pasaTope ? ' vc-costo--pasa' : ''}`}>
-      <ul className="vc-costo__filas">
+      {soloTotal ? null : <ul className="vc-costo__filas">
         {filas.map(([k, n]) => (
           <li key={k}>
             <span className={`vc-red vc-red--${k}`}>{n}</span>
@@ -59,9 +59,9 @@ function CostoFuentes({ a, cargando }) {
             <b>{usd(a.fuentes[k].costoUsd)}</b>
           </li>
         ))}
-      </ul>
+      </ul>}
       <p className="vc-costo__total">
-        <span>Como máximo</span>
+        <span>{soloTotal ? `${filas.map(([, n]) => n).join(', ')}: hasta ${a.resultados} comentarios y reseñas, como máximo` : 'Como máximo'}</span>
         <b>{usd(a.costoUsd)}</b>
         <span className={a.pasaTope ? 'vc-pasa' : 'vc-cabe'}>{a.pasaTope ? `Pasa tu tope de ${usd(a.topeUsd)}` : `Cabe en tu tope de ${usd(a.topeUsd)}`}</span>
       </p>
@@ -142,8 +142,8 @@ export function PestanaVoz() {
           <p className="t-3">El dolor y el deseo que más se repiten, y las palabras exactas con que los cuentan.</p>
         </header>
         <div className="vc-form">
-          <CampoTexto etiqueta="Producto o problema" placeholder="Barriga inflada después de comer" ayuda="Como lo diría la gente." maxLength={160} value={f.tema} onChange={(e) => poner('tema', e.target.value)} disabled={ocupado} />
-          <Selector etiqueta="Producto (para mandarle lo que salga)" value={f.producto} onChange={(e) => poner('producto', e.target.value)} opciones={[{ valor: '', etiqueta: 'Ninguno por ahora' }, ...productos.map((p) => ({ valor: p.id, etiqueta: p.nombre }))]} disabled={ocupado} />
+          <CampoTexto etiqueta="¿Qué problema o producto?" placeholder="Barriga inflada después de comer" ayuda="Como lo diría la gente." maxLength={160} value={f.tema} onChange={(e) => poner('tema', e.target.value)} disabled={ocupado} />
+          <Selector etiqueta="Para qué producto (opcional)" value={f.producto} onChange={(e) => poner('producto', e.target.value)} opciones={[{ valor: '', etiqueta: 'Ninguno por ahora' }, ...productos.map((p) => ({ valor: p.id, etiqueta: p.nombre }))]} disabled={ocupado} />
           <CampoTexto etiqueta="País" placeholder="Colombia" maxLength={80} value={f.paises} onChange={(e) => poner('paises', e.target.value)} disabled={ocupado} />
           <Selector etiqueta="Periodo" value={f.meses} onChange={(e) => poner('meses', e.target.value)} opciones={[{ valor: '6', etiqueta: 'Últimos 6 meses' }, { valor: '12', etiqueta: 'Últimos 12 meses' }, { valor: '24', etiqueta: 'Últimos 2 años' }]} disabled={ocupado} />
           <fieldset className="vc-grupo">
@@ -155,7 +155,7 @@ export function PestanaVoz() {
           </fieldset>
           {f.en ? <CampoTexto etiqueta="Cómo lo dice la gente en inglés" placeholder="bloated belly after eating" maxLength={120} value={f.enTexto} onChange={(e) => poner('enTexto', e.target.value)} disabled={ocupado} /> : null}
           <fieldset className="vc-grupo vc-grupo--ancho">
-            <legend>Fuentes con Apify</legend>
+            <legend>Dónde escuchar</legend>
             <div className="vc-pildoras">
               {FUENTES.map(([k, n]) => (
                 <button key={k} type="button" className={`vc-pildora vc-pildora--${k}`} aria-pressed={f.fuentes[k]} onClick={() => poner('fuentes', { ...f.fuentes, [k]: !f.fuentes[k] })} disabled={ocupado}>
@@ -164,9 +164,9 @@ export function PestanaVoz() {
               ))}
             </div>
           </fieldset>
-          <CampoTexto etiqueta="Tope de gasto en Apify (US$)" type="number" min="0.1" max="20" step="0.5" value={f.tope} onChange={(e) => poner('tope', e.target.value)} disabled={ocupado} />
+          <CampoTexto etiqueta="Gasto máximo en Apify (US$)" type="number" min="0.1" max="20" step="0.5" value={f.tope} onChange={(e) => poner('tope', e.target.value)} disabled={ocupado} />
         </div>
-        <CostoFuentes a={opciones.tema ? costo : null} cargando={calculando} />
+        <CostoFuentes a={opciones.tema ? costo : null} cargando={calculando} soloTotal />
         <div className="vc-nueva__pie">
           <Boton variante="primario" icono={Play} onClick={() => lanzar(false)} cargando={ocupado} disabled={Boolean(falta) || !m?.disponible}>
             Escuchar
@@ -240,9 +240,9 @@ export function Cita({ c, corta = false }) {
       {c.traduccion ? <p className="vc-cita__traduccion">{c.traduccion}</p> : null}
       <footer className="vc-cita__meta">
         <span className={`vc-red vc-red--${c.red || 'web'}`}>{NOMBRE[c.red] || c.donde || dominio(c.fuente) || 'Web'}</span>
-        {c.fecha ? <span>{c.fechaAprox ? `≈ ${c.fecha.slice(0, 7)}` : c.fecha}</span> : null}
+        {c.fecha ? <span title={c.fechaAprox ? 'Fecha aproximada (YouTube solo dice «hace N meses»)' : undefined}>{c.fechaAprox ? `≈ ${c.fecha.slice(0, 7)}` : c.fecha}</span> : null}
         {Number.isInteger(c.votos) && Icono ? <span className="vc-cita__votos"><Icono size={12} strokeWidth={2.4} aria-hidden="true" />{textoVotos(c.red, c.votos)}</span> : null}
-        {c.hipotesis ? <Chip tono="ambar">Hipótesis</Chip> : null}
+        {c.hipotesis ? <span title="Tiene más de 2 años o no se pudo comprobar la fecha: no la uses como dato firme"><Chip tono="ambar">Hipótesis</Chip></span> : null}
         {c.fuente ? <a href={c.fuente} target="_blank" rel="noreferrer noopener" aria-label="Ver la fuente">Ver <ExternalLink size={11} strokeWidth={2} aria-hidden="true" /></a> : null}
       </footer>
     </blockquote>
@@ -259,11 +259,11 @@ function Intensidad({ n }) {
   );
 }
 
-function Masivo({ etiqueta, x, tono }) {
+function Masivo({ etiqueta, sub, x, tono }) {
   if (!x?.texto) return null;
   return (
     <article className={`vc-masivo vc-masivo--${tono}`}>
-      <p className="vc-masivo__etiqueta">{etiqueta}</p>
+      <p className="vc-masivo__etiqueta">{etiqueta} <span>· {sub}</span></p>
       <p className="vc-masivo__texto">{x.texto}</p>
       <div className="vc-masivo__datos">
         <div>
@@ -282,7 +282,7 @@ function Masivo({ etiqueta, x, tono }) {
 }
 
 /** Un ranking (dolores, deseos, objeciones o lo que ya probó), agrupado por tema, con barras de frecuencia × intensidad. */
-function Ranking({ titulo, items, max, nota }) {
+function Ranking({ titulo, tipo, items, max, nota }) {
   const l = lista(items).filter((x) => x?.texto);
   if (!l.length) return null;
   const temas = [];
@@ -294,7 +294,7 @@ function Ranking({ titulo, items, max, nota }) {
   }
   temas.sort((a, b) => b.items.reduce((s, x) => s + puntaje(x), 0) - a.items.reduce((s, x) => s + puntaje(x), 0));
   return (
-    <section className="vc-ranking">
+    <section className={`vc-ranking vc-ranking--${tipo}`}>
       <h3 className="vc-h3">{titulo}</h3>
       {temas.map((g) => (
         <div key={g.tema} className="vc-tema">
@@ -304,7 +304,7 @@ function Ranking({ titulo, items, max, nota }) {
               <li key={i} className="vc-fila">
                 <div className="vc-fila__cabeza">
                   <strong>{x.texto}</strong>
-                  <span className="vc-fila__cifra">{num(x.menciones)} × {intensidad(x) || '–'}</span>
+                  <span className="vc-fila__cifra" title={`${num(x.menciones)} personas lo dicen, con intensidad ${intensidad(x) || '–'} de 10`}>{num(x.menciones)} · {intensidad(x) || '–'}/10</span>
                 </div>
                 <span className="vc-barra" aria-hidden="true"><span style={{ width: `${Math.max(4, Math.round((puntaje(x) / max) * 100))}%` }} /></span>
                 {x[nota] ? <p className="vc-fila__nota">{x[nota]}</p> : null}
@@ -342,7 +342,7 @@ function MapaLenguaje({ v }) {
           {palabras.map((x, i) => (
             <li key={i} style={{ '--peso': Math.max(0.15, num(x.menciones) / maxP) }} title={[x.significado, x.ejemplo?.frase ? `«${x.ejemplo.frase}»` : ''].filter(Boolean).join(' — ')}>
               {x.palabra}
-              <small>{num(x.menciones)}</small>
+              <small title={`${num(x.menciones)} personas`}>{num(x.menciones)}</small>
             </li>
           ))}
         </ul>
@@ -503,8 +503,8 @@ function MandarAlCopy({ cid, c, producto }) {
     try {
       await apiModos.paraCopy(cid, id);
       setEligiendo(false);
-      invalidar(`investigacion-modos:corrida:${cid}`);
-      aviso({ tipo: 'ok', titulo: 'Mandado a «Para el copy»', texto: `Los anuncios de imagen, las landings, el embudo y los ganchos de ${nombreDe(id)} ya usan estas palabras.` });
+      refrescar(`investigacion-modos:corrida:${cid}`);
+      aviso({ tipo: 'ok', titulo: 'Mandado a «Para el copy»', texto: `Quedó guardado para que los anuncios de imagen, las landings, el embudo y los ganchos de ${nombreDe(id)} usen estas palabras.` });
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude mandarlo', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
@@ -514,9 +514,9 @@ function MandarAlCopy({ cid, c, producto }) {
   return (
     <div className="vc-copy solo-pantalla">
       <Boton variante="primario" icono={Send} cargando={ocupado} onClick={() => (c?.producto ? mandar(c.producto) : setEligiendo(true))}>
-        {enviado ? 'Mandar otra vez a «Para el copy»' : 'Mandar a «Para el copy»'}
+        {enviado ? 'Mandar otra vez (reemplaza lo anterior)' : 'Mandar a «Para el copy»'}
       </Boton>
-      {enviado ? <span className="vc-copy__hecho"><CircleCheck size={14} strokeWidth={2.4} aria-hidden="true" /> En «Para el copy» de {nombreDe(enviado.producto)}</span> : <span className="t-mini t-3">Lo usan imágenes, landings, embudo y ganchos.</span>}
+      {enviado ? <span className="vc-copy__hecho"><CircleCheck size={14} strokeWidth={2.4} aria-hidden="true" /> En «Para el copy» de {nombreDe(enviado.producto)}</span> : <span className="t-mini t-3">Imágenes, landings, embudo y ganchos de tu producto usarán estas palabras.</span>}
       <Modal
         abierto={eligiendo}
         onCerrar={() => setEligiendo(false)}
@@ -557,17 +557,17 @@ export function VozResultado({ cid, r, c, producto }) {
       <MandarAlCopy cid={cid} c={c} producto={producto} />
       <Cobertura r={r} />
       <section className="vc-masivos" aria-label="Dolor y deseo masivo">
-        <Masivo etiqueta="Dolor masivo" x={v.dolor_masivo} tono="dolor" />
-        <Masivo etiqueta="Deseo masivo" x={v.deseo_masivo} tono="deseo" />
+        <Masivo etiqueta="Dolor masivo" sub="el problema que más gente tiene" x={v.dolor_masivo} tono="dolor" />
+        <Masivo etiqueta="Deseo masivo" sub="lo que más gente quiere lograr" x={v.deseo_masivo} tono="deseo" />
       </section>
       <section className="ent-panel">
         <h2 className="ent-h2">Lo que más se repite</h2>
-        <p className="vc-leyenda">Personas que lo dicen × intensidad (1 a 10)</p>
+        <p className="vc-leyenda">Personas que lo dicen · qué tan fuerte lo sienten (1 de pasada, 10 desesperación)</p>
         <div className="vc-rankings">
-          <Ranking titulo="Dolores" items={v.dolores} max={max} />
-          <Ranking titulo="Deseos" items={v.deseos} max={max} />
-          <Ranking titulo="Objeciones" items={v.objeciones} max={max} nota="responder" />
-          <Ranking titulo="Lo que ya probó" items={v.ya_probo} max={max} nota="por_que_no_sirvio" />
+          <Ranking titulo="Dolores" tipo="dolores" items={v.dolores} max={max} />
+          <Ranking titulo="Deseos" tipo="deseos" items={v.deseos} max={max} />
+          <Ranking titulo="Objeciones" tipo="objeciones" items={v.objeciones} max={max} nota="responder" />
+          <Ranking titulo="Lo que ya probó" tipo="ya-probo" items={v.ya_probo} max={max} nota="por_que_no_sirvio" />
         </div>
       </section>
       <MapaLenguaje v={v} />

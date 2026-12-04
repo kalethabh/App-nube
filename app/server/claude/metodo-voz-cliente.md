@@ -34,7 +34,13 @@ textos de los anuncios, así que cada frase tiene que ser real y tener su fuente
   - `antes_despues`: cómo describe la gente su vida con el problema («antes») y cómo quiere verse o sentirse
     («después»), con sus palabras.
   - `emociones`: las que más aparecen (vergüenza, frustración, miedo, cansancio, esperanza…), con sus menciones.
-  - `jerga`: palabras que cambian por país (solo si de verdad cambian), con el país.
+  - `jerga`: palabras que cambian por país (solo si de verdad cambian), con el país en nombre completo («Colombia»,
+    «México»; «todos» si vale para todos).
+  - En `lenguaje` y `jerga` pon `idioma` («es» o «en»): el copy no usa como suyas las palabras en inglés.
+  - `tiempos`: en cuánto tiempo espera o notó el cambio, con sus palabras («a la semana», «al otro día»). Sin
+    tiempos dichos por la gente, déjalo vacío: no inventes plazos.
+  - `momentos`: cuándo, dónde o con quién le pesa el problema («después del almuerzo en la oficina», «frente al
+    espejo»): son las escenas de las imágenes.
   - `no_usan`: las palabras de marca o técnicas que la gente NO dice (para no sonar a marca), con lo que dice en su
     lugar.
 - Una frase textual va TAL CUAL (con sus errores). Si está en inglés, va la frase original y al lado la traducción.

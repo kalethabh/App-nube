@@ -260,6 +260,9 @@ async function principal() {
   check('«Para el copy» (landings, embudo, ganchos) trae la voz, su jerga y lo que se evita', x.st === 200 && x.datos?.voz_cliente?.dolor_masivo && x.datos.jerga.length >= 5 && x.datos.evitar.length >= 3, x.datos);
   const mdInv = INV.aMarkdown(pid) || '';
   check('El texto de la investigación que leen las tareas trae la voz del cliente', /Voz del cliente/.test(mdInv) && /Dolor masivo/.test(mdInv) && /No digas/.test(mdInv), mdInv.slice(0, 300));
+  check('El dolor lleva la frase real de la gente, no solo el resumen', /\[VD1\] resumen: .* dicen: «/.test(mdInv) && x.datos?.dolores?.some((h) => /^VD/.test(h.id) && h.dicen), mdInv.split('\n').find((l) => l.includes('[VD1]')));
+  check('La jerga de otro país y las palabras en inglés quedan marcadas para no usarlas', /Jerga de otro país \(no la uses en Colombia\): «la panza»/.test(mdInv) && /En inglés \(solo referencia/.test(mdInv) && !/Palabras de la gente en Colombia:[^\n]*bloated/.test(mdInv), mdInv.split('\n').filter((l) => /Jerga|inglés|Palabras/.test(l)));
+  check('Guarda lo que ya probó, los tiempos y los momentos, y el antes con cuántas personas', /Ya probó y no le sirvió/.test(mdInv) && /a la semana/.test(mdInv) && /frente al espejo/.test(mdInv) && /personas\)/.test(mdInv) && x.datos?.tiempos?.length >= 2, mdInv.slice(-900));
   x = await pedir(`/api/investigacion/modos/corrida/${d?.corrida?.id}`);
   check('La corrida recuerda a qué producto se mandó', x.datos?.corrida?.paraCopy?.producto === pid, x.datos?.corrida?.paraCopy);
 
