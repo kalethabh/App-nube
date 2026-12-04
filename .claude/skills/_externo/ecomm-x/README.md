@@ -11,6 +11,7 @@
 | `originales/` | Los 4 zips tal cual llegaron. Los que terminan en `-c` son idénticos a los otros (mismo SHA-256), se guardan igual. |
 | `marcas-laboratorio/` | `ecommx-marcas-laboratorio.zip` descomprimido sin cambios (plugin v0.2.1, pasos 0 a 5). |
 | `radar-temu/` | `radar-temu.zip` descomprimido sin cambios (skill `radar-temu` con sus scripts). |
+| `sistema-creativo/` | Transcripción del evento EcomTravel (2026-12-02, sin cambios; SHA-256 `1f546639600023af2bd78a1e7561b2c1d94efd13ff0d7fcfc129a221a634a252`) y `reglas-fabrica.json`: las reglas de la Fábrica sacadas de ella con su cita exacta (borrador hasta que el usuario las apruebe). La subió el usuario el 2026-12-04 para la sección Fábrica. |
 
 SHA-256 de los originales:
 

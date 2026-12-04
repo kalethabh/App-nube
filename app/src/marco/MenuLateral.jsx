@@ -1,6 +1,6 @@
 import { useCuenta,tienePermiso,seccionesDePantalla } from '../datos/cuenta.js';
 import { useEffect, useState } from 'react';
-import { Building2, CirclePause, Clapperboard, House, LayoutTemplate, MessageCircle, Package, Rocket, Images, LayoutGrid, Library, PanelLeftClose, PanelLeftOpen, Plus, Telescope } from 'lucide-react';
+import { Building2, CirclePause, Clapperboard, Factory, House, LayoutTemplate, MessageCircle, Package, Rocket, Images, LayoutGrid, Library, PanelLeftClose, PanelLeftOpen, Plus, Telescope } from 'lucide-react';
 import { Logo } from '../componentes/Logo.jsx';
 import { Tooltip } from '../componentes/Tooltip.jsx';
 import { VistaPrevia } from '../componentes/VistaPrevia.jsx';
@@ -17,7 +17,7 @@ import { useMotorImagenes } from '../pantallas/ajustes/ChatGPTImagenes.jsx';
 
 // El menú (fase 3 del rediseño, 2026-12-02, aprobado por el usuario): 11 entradas y el botón «Crear anuncio».
 //   Inicio / Crear: Anuncio de video, Anuncios de imagen, Investigación, Landings, Embudo de WhatsApp /
-//   Tu contenido: Mis anuncios, Productos, Biblioteca / Resultados: Meta Ads (S.E.P), Oficina.
+//   Tu contenido: Mis anuncios, Productos, Biblioteca / Resultados: Meta Ads (S.E.P), Fábrica (2026-12-04), Oficina.
 // Lo que salió sigue a un toque: Estilos y Sketch como pestañas de Anuncio de video; Chat de imágenes, de Anuncios de
 // imagen; Progreso («En marcha»), Editor y Carpetas, de Mis anuncios (marco/PestanasSeccion.jsx); Ajustes, Saldo,
 // Shopify y Aprendizajes en el menú de tu cuenta y las pestañas de Ajustes. Las rutas #/ viejas siguen abriendo.
@@ -49,6 +49,8 @@ const GRUPOS = [
     titulo: 'Resultados',
     items: [
       { id: 'sep', texto: 'Meta Ads (S.E.P)', icono: Rocket, href: enlace.sep() },
+      // (2026-12-04, aprobado por el usuario: el menú pasa a 12 entradas) el plan de la semana de cada producto
+      { id: 'fabrica', texto: 'Fábrica', icono: Factory, href: enlace.fabrica() },
       // (2026-11-19q) tus agentes: el trabajo de la app, con nombre y personaje
       { id: 'oficina', texto: 'Oficina', icono: Building2, href: enlace.oficina() },
     ],

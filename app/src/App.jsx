@@ -29,6 +29,8 @@ const Productos = lazy(() => import('./pantallas/productos/index.jsx'));
 const EmbudoWhatsapp = lazy(() => import('./pantallas/embudo/index.jsx'));
 const Landings = lazy(() => import('./pantallas/landings/index.jsx'));
 const Sep = lazy(() => import('./pantallas/sep/index.jsx'));
+const Fabrica = lazy(() => import('./pantallas/fabrica/index.jsx'));
+const FabricaAjustes = lazy(() => import('./pantallas/fabrica/Ajustes.jsx'));
 const TrabajosTiendas = lazy(() => import('./pantallas/landings/TrabajosTiendas.jsx'));
 const Shopify = lazy(() => import('./pantallas/shopify/index.jsx'));
 const Carpetas = lazy(() => import('./pantallas/carpetas/index.jsx'));
@@ -85,6 +87,8 @@ export const RUTAS = [
   { patron: '/landings/tiendas', Pantalla: TrabajosTiendas, menu: 'landings', titulo: 'Cambios en tiendas', migas: () => [{ texto: 'Landings', href: enlace.landings() }, { texto: 'Cambios en tiendas' }] },
   { patron: '/landings', Pantalla: LandingsConCarpetas, menu: 'landings', titulo: 'Generador de Landings', migas: () => [{ texto: 'Generador de Landings' }] },
   { patron: '/sep', Pantalla: Sep, menu: 'sep', titulo: 'S.E.P', migas: () => [{ texto: 'S.E.P' }] },
+  { patron: '/fabrica', Pantalla: Fabrica, menu: 'fabrica', titulo: 'Fábrica', migas: () => [{ texto: 'Fábrica' }] },
+  { patron: '/fabrica/ajustes', Pantalla: FabricaAjustes, menu: 'fabrica', titulo: 'Ajustes de la Fábrica', migas: () => [{ texto: 'Fábrica', href: enlace.fabrica() }, { texto: 'Ajustes' }] },
   { patron: '/shopify/:carpetaId', Pantalla: Shopify, menu: 'shopify', titulo: 'Tiendas del negocio', migas: () => [{ texto: 'Shopify', href: enlace.shopify() }, { texto: 'Mis tiendas' }] },
   { patron: '/shopify', Pantalla: Shopify, menu: 'shopify', titulo: 'Shopify', migas: () => [{ texto: 'Shopify' }] },
   { patron: '/carpetas', Pantalla: Carpetas, menu: 'carpetas', titulo: 'Carpetas', migas: () => [{ texto: 'Carpetas' }] },
