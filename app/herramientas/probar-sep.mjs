@@ -51,7 +51,7 @@ const servidor = http.createServer((req, res) => {
     }
     if (u.searchParams.get('time_increment') === '1') {
       const ids = JSON.parse(u.searchParams.get('filtering'))[0].value;
-      const data = ids.flatMap((id) => dias.map((d, i) => ({ ad_id: id, date_start: d, spend: '10', impressions: '1000', inline_link_clicks: id === '9002' ? String(30 - i * 5) : '20', actions: [{ action_type: 'omni_purchase', value: id === '9001' ? '3' : id === '9002' ? '2' : '0' }, { action_type: 'landing_page_view', value: '15' }, { action_type: 'omni_landing_page_view', value: '15' }, { action_type: 'add_to_cart', value: '6' }, ...(id === '9001' ? [{ action_type: 'video_view', value: '300' }] : [])], action_values: [{ action_type: 'omni_purchase', value: id === '9001' ? '150' : id === '9002' ? '70' : '0' }] })));
+      const data = ids.flatMap((id) => dias.map((d, i) => ({ ad_id: id, date_start: d, spend: '10', impressions: '1000', inline_link_clicks: id === '9002' ? String(30 - i * 5) : '20', actions: [{ action_type: 'omni_purchase', value: id === '9001' ? '3' : id === '9002' ? '2' : '0' }, { action_type: 'landing_page_view', value: '15' }, { action_type: 'omni_landing_page_view', value: '15' }, { action_type: 'add_to_cart', value: '6' }, { action_type: 'initiate_checkout', value: '4' }, { action_type: 'offsite_conversion.fb_pixel_initiate_checkout', value: '4' }, ...(id === '9001' ? [{ action_type: 'video_view', value: '300' }] : [])], action_values: [{ action_type: 'omni_purchase', value: id === '9001' ? '150' : id === '9002' ? '70' : '0' }] })));
       return json({ data });
     }
     const filtro = u.searchParams.get('filtering') ? JSON.parse(u.searchParams.get('filtering'))[0] : null;
@@ -61,7 +61,7 @@ const servidor = http.createServer((req, res) => {
   }
   if (u.pathname === '/' && u.searchParams.get('ids')) {
     const o = {};
-    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', created_time: '2026-11-01T10:00:00+0000', adset: { id: `as${id}`, created_time: '2026-10-30T10:00:00+0000' }, campaign: { id: '11', created_time: '2026-10-20T10:00:00+0000' }, creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
+    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', created_time: '2026-11-01T10:00:00+0000', adset: { id: `as${id}`, created_time: '2026-10-30T10:00:00+0000', updated_time: '2026-11-08T10:00:00+0000', daily_budget: '1500000', destination_type: 'WEBSITE', targeting: { geo_locations: { countries: ['CO'] } } }, campaign: { id: '11', created_time: '2026-10-20T10:00:00+0000', updated_time: '2026-10-20T10:00:00+0000', bid_strategy: 'LOWEST_COST_WITHOUT_CAP' }, creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
     return json(o);
   }
   json({ error: { code: 100, message: `no simulado: ${u.pathname}` } }, 400);
@@ -70,6 +70,8 @@ await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
 process.env.SEP_GRAPH_BASE = `http://127.0.0.1:${servidor.address().port}`;
 process.env.SEP_TOKEN_PRUEBA = 'bueno';
 delete process.env.ANUNCIOS_MODO_PRUEBA;
+// (2026-12-04) los ajustes y la bitácora del método van a una carpeta de prueba: nunca tocan los tuyos
+process.env.SEP_DATOS_DIR = fs.mkdtempSync(path.join(RAIZ, 'temp', '_probar-sep-datos-'));
 
 const DIR_SEP = path.join(RAIZ, 'temp', '_sep');
 const habia = fs.existsSync(DIR_SEP);
@@ -98,7 +100,7 @@ try {
   const c = await sep.cuentas();
   check('Lee tus cuentas publicitarias', c.cuentas?.[0]?.id === 'act_123' && c.cuentas[0].moneda === 'COP' && !c.simulado, c);
   check('…agrupadas por Business Manager (y las que no tienen BM aparte, al final)', c.bms.length === 2 && c.bms[0].id === '777' && c.bms[0].cuentas.join(',') === 'act_123,act_456' && c.bms[1].id === 'sin-bm' && c.bms[1].cuentas[0] === 'act_789', c.bms);
-  const inf = await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 2 });
+  const inf = await sep.informe({ modo: 'anterior', cuenta: 'act_123', rango: '7d', roas: 2 });
   const ids = inf.anuncios.map((a) => a.id);
   check('Trae los anuncios de las dos páginas, sin los de gasto 0, ordenados por compras', ids.join(',') === '9001,9002,9004,9003', ids);
   const g = inf.anuncios.find((a) => a.id === '9001');
@@ -112,12 +114,18 @@ try {
   check('Fábrica: la serie diaria trae vistas de página y carritos sin contarlos dos veces, y las vistas de 3 s solo en el video', g.serie[0].vistasPagina === 15 && g.serie[0].carritos === 6 && g.serie[0].vistas3s === 300 && !('vistas3s' in inf.anuncios.find((a) => a.id === '9002').serie[0]), g.serie[0]);
   const f7 = await sep.frecuencias7('act_123', inf.anuncios);
   check('Fábrica: la frecuencia de 7 días, en una consulta de solo lectura (last_7d)', f7['9002'] === 2.9 && f7['9001'] === 1.3 && pedidos.some((p) => /last_7d/.test(p) && /fields=ad_id%2Cfrequency/.test(p)), f7);
+  // (2026-12-04) el método de Juan Diego (el modo por defecto)
+  check('Método: presupuesto del conjunto (COP sin centavos), ABO, país, destino y última edición', g.conjuntoPresupuesto === 1500000 && g.campanaEstructura === 'ABO' && g.pais === 'CO' && g.destino === 'WEBSITE' && g.conjuntoActualizado === '2026-11-08T10:00:00+0000' && g.puja === 'LOWEST_COST_WITHOUT_CAP', { p: g.conjuntoPresupuesto, e: g.campanaEstructura, pais: g.pais });
+  check('Método: los pagos iniciados del día, sin contarlos dos veces', g.serie[0].pagosIniciados === 4 && g.serie[0].conversaciones === 0, g.serie[0]);
+  const jd = await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 2, cpa: 20 });
+  check('Método: por defecto decide con el método de Juan Diego (lectura de 2 días) y trae conjuntos, campañas y productos', jd.modo === 'jd' && jd.metodo?.conjuntos?.length >= 1 && jd.anuncios.every((a) => ['esperando', 'escalar-vertical', 'renovar', 'revisar-oferta', 'bajar-50', 'apagar', 'sostener'].includes(a.decision.tipo) && a.lectura?.dias === 2 && a.contexto?.v14) && Array.isArray(jd.metodo.productos), { modo: jd.modo, d: jd.anuncios.map((a) => [a.id, a.decision.tipo]) });
+  check('Método: cada conjunto con su link a Meta', jd.metodo.conjuntos.every((u) => /adsmanager\.facebook\.com\/adsmanager\/manage\/adsets\?act=123&selected_adset_ids=/.test(u.link)), jd.metodo.conjuntos.map((u) => u.link));
   const antes = pedidos.length;
-  await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 3 });
+  await sep.informe({ modo: 'anterior', cuenta: 'act_123', rango: '7d', roas: 3 });
   check('Con la caché no vuelve a llamar a Meta (y el objetivo nuevo se aplica igual)', pedidos.length <= antes + 1);
-  const inf3 = await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 20 });
+  const inf3 = await sep.informe({ modo: 'anterior', cuenta: 'act_123', rango: '7d', roas: 20 });
   check('…el objetivo cambia las decisiones sin pedir de nuevo', inf3.anuncios.find((a) => a.id === '9001').decision.tipo !== 'escalar');
-  await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 2, forzar: true });
+  await sep.informe({ modo: 'anterior', cuenta: 'act_123', rango: '7d', roas: 2, forzar: true });
   check('«Traer de Meta» (forzar) sí vuelve a pedir', pedidos.length > antes + 1);
   // ------------------------------------------------------------ BM completo y una campaña
   const camps = await sep.campanas({ cuenta: 'act_123', rango: '7d' });
@@ -171,6 +179,7 @@ try {
 } finally {
   servidor.close();
   fs.rmSync(DIR_SEP, { recursive: true, force: true });
+  fs.rmSync(process.env.SEP_DATOS_DIR, { recursive: true, force: true });
   if (respaldo) {
     fs.renameSync(path.join(respaldo, 'sep'), DIR_SEP);
     fs.rmSync(respaldo, { recursive: true, force: true });

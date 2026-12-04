@@ -10,7 +10,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 process.env.ANUNCIOS_MODO_PRUEBA = '1';
+const fsPrueba = await import('node:fs');
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// (2026-12-04) los ajustes y la bitácora del S.E.P van a una carpeta de prueba: nunca tocan los tuyos
+fsPrueba.mkdirSync(path.resolve(APP, '..', 'temp'), { recursive: true });
+process.env.SEP_DATOS_DIR = fsPrueba.mkdtempSync(path.resolve(APP, '..', 'temp', '_probar-sep-ventanas-datos-'));
+process.on('exit', () => fsPrueba.rmSync(process.env.SEP_DATOS_DIR, { recursive: true, force: true }));
 const sep = await import(path.join(APP, 'server', 'lib', 'sep.js'));
 const prop = await import(path.join(APP, 'server', 'lib', 'sep-ventanas.js'));
 const { decidir, metricas } = sep._paraPruebas;
@@ -140,7 +145,7 @@ check('Sin fecha de creación la regla no inventa nada', prop.esNuevo({}, hoy) =
   try {
     const hoyF = new Date(Date.now() + 60000); // un minuto después de los datos simulados (se arman con la hora de ahora)
     const hoyIso = hoyF.toISOString().slice(0, 10);
-    const r = await prop.resumenParaFabrica({ cuenta: 'act_100200300', roas: 2, hoy: hoyF });
+    const r = await prop.resumenParaFabrica({ modo: 'anterior', cuenta: 'act_100200300', roas: 2, hoy: hoyF });
     const a0 = r.anuncios[0];
     check('Fábrica: modo prueba, sin llamar a Meta', r.simulado === true && !llamadas.some((u) => /graph\.facebook/.test(u)), llamadas);
     check('Fábrica: trae los anuncios de la cuenta', r.anuncios.length === 4 && r.cuenta === 'act_100200300' && r.moneda === 'USD', r.anuncios.map((a) => a.nombre));
@@ -148,7 +153,7 @@ check('Sin fecha de creación la regla no inventa nada', prop.esNuevo({}, hoy) =
     check('Fábrica: CTR y CPA en 3, 5 y 14 días', ['v3', 'v5', 'v14'].every((k) => typeof a0.ventanas[k].ctr === 'number' && 'cpa' in a0.ventanas[k]) && a0.ventanas.v3.dias === 3 && a0.ventanas.v5.dias === 5 && a0.ventanas.v14.dias === 14, a0.ventanas);
     check('Fábrica: el CTR día por día de los 14 días', a0.ctrDiario.length === 14 && a0.ctrDiario.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.fecha) && typeof d.ctr === 'number'), a0.ctrDiario);
     check('Fábrica: frecuencia de 7 días y fatiga solo si pasa de 2,5 (K1)', r.anuncios.find((a) => a.nombre === 'Antes y después 30 días').fatiga === true && a0.fatiga === false && a0.frecuencia7 === 1.44, r.anuncios.map((a) => [a.nombre, a.frecuencia7, a.fatiga]));
-    const conF = await prop.resumenParaFabrica({ cuenta: 'act_100200300', roas: 2, hoy: hoyF, umbralFatiga: 1.4 });
+    const conF = await prop.resumenParaFabrica({ modo: 'anterior', cuenta: 'act_100200300', roas: 2, hoy: hoyF, umbralFatiga: 1.4 });
     check('…el umbral de fatiga se puede cambiar (Ajustes de la Fábrica)', conF.anuncios[0].fatiga === true && conF.reglas.umbralFatiga === 1.4);
     check('Fábrica: retención de 3 s en videos y null en un anuncio de imagen', a0.retencion3s === 38 && r.anuncios.find((a) => a.tipo === 'SHARE')?.retencion3s === null, r.anuncios.map((a) => [a.tipo, a.retencion3s]));
     check('Fábrica: embudo de 14 días (vistas de página, carritos y compras) y sin iComfly los pedidos salen null', a0.embudo.vistasPagina > a0.embudo.carritos && a0.embudo.carritos > a0.embudo.compras && a0.embudo.compras === a0.ventanas.v14.compras && a0.embudo.pedidosConfirmados === null && r.icomfly.conectado === false && r.icomfly.pedidosConfirmados === null, { e: a0.embudo, i: r.icomfly });
@@ -156,13 +161,13 @@ check('Sin fecha de creación la regla no inventa nada', prop.esNuevo({}, hoy) =
     check('Fábrica: lo nuevo (2 días) sale marcado y «probando» (K2)', nuevo?.nuevo?.dias === 2 && nuevo.decision.tipo === 'probando', nuevo);
     check('Fábrica: cada anuncio trae su decisión con las ventanas 3/5/14', r.anuncios.every((a) => ['escalar', 'variar', 'sostener', 'pausar', 'probando'].includes(a.decision.tipo) && a.decision.razones.length) && a0.decision.tipo === 'escalar');
     const camp = r.campanas.find((c) => /Prospecci/.test(c.nombre));
-    const deUna = await prop.resumenParaFabrica({ cuenta: 'act_100200300', campanas: [camp.id], roas: 2, hoy: hoyF });
+    const deUna = await prop.resumenParaFabrica({ modo: 'anterior', cuenta: 'act_100200300', campanas: [camp.id], roas: 2, hoy: hoyF });
     check('Fábrica: solo las campañas del producto (una)', deUna.anuncios.length === 2 && deUna.anuncios.every((a) => a.campanaId === camp.id), deUna.anuncios.map((a) => a.campana));
     const otra = r.campanas.find((c) => /Remarketing/.test(c.nombre));
-    const deDos = await prop.resumenParaFabrica({ cuenta: 'act_100200300', campanas: [camp.id, otra.id], roas: 2, hoy: hoyF });
+    const deDos = await prop.resumenParaFabrica({ modo: 'anterior', cuenta: 'act_100200300', campanas: [camp.id, otra.id], roas: 2, hoy: hoyF });
     check('…o varias', deDos.anuncios.length === 3 && deDos.campanas.length === 2, deDos.campanas);
     const conIcomfly = await prop.resumenParaFabrica({
-      cuenta: 'act_100200300', roas: 2, hoy: hoyF,
+      modo: 'anterior', cuenta: 'act_100200300', roas: 2, hoy: hoyF,
       pedidos: async ({ desde, hasta }) => [
         { fecha: hoyIso, confirmados: 3, anuncioId: a0.id, campanaId: camp.id },
         { fecha: hoyIso, confirmados: 2, campanaId: camp.id },
@@ -172,6 +177,22 @@ check('Sin fecha de creación la regla no inventa nada', prop.esNuevo({}, hoy) =
       ],
     });
     check('Fábrica + iComfly: suma los pedidos confirmados de 14 días (por anuncio, campaña y total)', conIcomfly.icomfly.conectado === true && conIcomfly.icomfly.pedidosConfirmados === 6 && conIcomfly.anuncios[0].embudo.pedidosConfirmados === 3 && conIcomfly.campanas.find((c) => c.id === camp.id).pedidosConfirmados === 5, { i: conIcomfly.icomfly, c: conIcomfly.campanas });
+    // ---- versión 2 (2026-12-04): el método de Juan Diego, el modo por defecto
+    const v2 = await prop.resumenParaFabrica({ cuenta: 'act_100200303', roas: 2, cpa: 20, hoy: hoyF });
+    check('Fábrica v2: version 2, modo jd, lectura de 2 días y ventanas 3/5/14 de contexto', v2.version === 2 && v2.reglas.modo === 'jd' && v2.reglas.diasLectura === 2 && v2.reglas.cpaMax === 20 && v2.reglas.ventanasContexto.join(',') === '3,5,14', v2.reglas);
+    const a2 = v2.anuncios.find((a) => /^A ·/.test(a.nombre));
+    check('Fábrica v2: cada anuncio con lectura.v2 (vistas, impresiones, clics, pagos iniciados…), familias y CPA esperado', a2 && ['gasto', 'compras', 'cpa', 'ctr', 'cpm', 'cpc', 'retencion3s', 'pagosIniciados', 'carritos', 'conversaciones', 'vistasPagina', 'impresiones', 'clics'].every((k) => k in a2.lectura.v2) && a2.lectura.completa && a2.familias && a2.cpaEsperado && a2.frecuencia7 !== undefined && a2.ventanas.v14, a2?.lectura);
+    check('Fábrica v2: la decisión del método (escalar-vertical, regla, link, esta noche)', a2.decision.tipo === 'escalar-vertical' && a2.decision.regla === 'SEP2' && a2.decision.cuando === 'esta-noche' && /adsmanager/.test(a2.decision.link), a2.decision);
+    const tipos = new Set(v2.anuncios.map((a) => a.decision.tipo));
+    check('Fábrica v2: salen todos los tipos del método en la cuenta de casos', ['esperando', 'escalar-vertical', 'renovar', 'revisar-oferta', 'bajar-50', 'apagar', 'sostener'].every((t) => tipos.has(t)), [...tipos]);
+    check('Fábrica v2: conjuntos con su decisión y presupuesto; campañas con estructura y país', v2.conjuntos.length > 5 && v2.conjuntos.every((u) => u.decision?.tipo && u.link) && v2.campanas.every((c) => 'estructura' in c && 'pais' in c), v2.conjuntos.length);
+    const camL = v2.campanas.find((c) => /Colágeno/.test(c.nombre));
+    const deL = await prop.resumenParaFabrica({ cuenta: 'act_100200303', campanas: [camL.id], roas: 2, cpa: 20, hoy: hoyF, producto: { id: 'colageno', nombre: 'Colágeno' } });
+    check('Fábrica v2: escalar horizontal por producto, con los avatares sin usar y el link a la Fábrica', deL.producto?.horizontal?.proponer && deL.producto.horizontal.conjuntos.length === 2 && /pedido=horizontal/.test(deL.producto.horizontal.conjuntos[0].link), deL.producto);
+    const conAv = await prop.resumenParaFabrica({ cuenta: 'act_100200303', campanas: [camL.id], roas: 2, cpa: 20, hoy: hoyF, avatares: ['Uno', 'Dos', 'Tres'], avataresUsados: ['Uno'] });
+    check('…o con los avatares que le pase la Fábrica', conAv.producto.horizontal.conjuntos.map((x) => x.avatar).join(',') === 'Dos,Tres', conAv.producto.horizontal);
+    const nuevoJd = (await prop.resumenParaFabrica({ cuenta: 'act_100200300', roas: 2, cpa: 20, hoy: hoyF })).anuncios.find((a) => a.nombre === 'Gancho callejero nuevo');
+    check('Fábrica v2: lo nuevo = sin 2 días completos desde su último cambio → «esperando»', nuevoJd.nuevo && nuevoJd.decision.tipo === 'esperando', { n: nuevoJd.nuevo, d: nuevoJd.decision });
   } catch (x) {
     check('La prueba de la Fábrica no se cae', false, String(x?.stack || x));
   } finally {

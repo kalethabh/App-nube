@@ -249,10 +249,28 @@ export function revisarDeAbajoArriba(lista, obj, { hoy = new Date() } = {}) {
 //   [{ fecha: 'AAAA-MM-DD', confirmados, anuncioId?, campanaId? }] o una función async ({ desde, hasta, campanas }) que lo
 //   devuelve. Sin `pedidos`, iComfly cuenta como no conectado y `pedidosConfirmados` sale null (la app todavía no tiene
 //   conexión con iComfly: el que la conecte la pasa aquí).
-export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umbralFatiga = 2.5, pedidos = null, hoy = new Date(), forzar = false } = {}) {
+//
+// VERSIÓN 2 (2026-12-04, método de Juan Diego): todo lo anterior se mantiene y se suma `version: 2`; en `reglas`:
+// `modo` ('jd' | 'anterior'), `diasLectura` (2), `cpaMax` y `ventanasContexto` [3,5,14]. En modo 'jd' cada anuncio trae
+// `lectura` { desde, dias, completa, faltan, fechas, cambio: { que, cuando, fuente }, v2: { gasto, compras, ingresos,
+// impresiones, clics, vistasPagina, carritos, pagosIniciados, conversaciones, vistas3s, cpa, roas, ctr, cpm, cpc,
+// retencion3s } }, `familias` { interaccion, intencion, problema: 'creativo'|'oferta'|'ambos'|null, razones },
+// `cpaEsperado` { base, costoPagoIniciado, factor, valor, llega } y `decision` { tipo: esperando | escalar-vertical |
+// renovar | revisar-oferta | bajar-50 | apagar | sostener, paso: 'a'|'b'|'c'|null, regla: 'SEP1'…'SEP11', nivel,
+// razones, acciones, link, cuando: 'esta-noche'|'ya'|null, presupuestoNuevo?, sube? }; `nuevo` pasa a ser «sin los 2
+// días completos desde su último cambio». Además `conjuntos` (las unidades de presupuesto: conjunto en ABO, campaña en
+// CBO, con su decisión y link) y `producto` { tasaAcierto, costCap: [...], horizontal: { proponer, conjuntos: [{ avatar,
+// videos, link }], texto } | null, roi: { filas, recomendacion } }. Las campañas suman presupuestoDia, estructura, pais
+// y decision. `modo` ('jd' | 'anterior') manda sobre el de Ajustes. Parámetros nuevos: `producto` ({ id, nombre } para el bloque de producto) y `avatares` (los de la
+// investigación, para escalar en horizontal) y `avataresUsados`.
+export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umbralFatiga = 2.5, pedidos = null, hoy = new Date(), forzar = false, producto = null, avatares = null, avataresUsados = null, modo = null } = {}) {
   const sep = await import('./sep.js');
+  const { ajustes } = await import('./sep-ajustes.js');
+  const { revisarMetodo, productoDe } = await import('./sep-metodo.js');
+  const { bitacoraAplicada } = await import('./sep-plan.js');
+  const { cuentaSimulada } = await import('./sep-casos.js');
   const ids = [...new Set((Array.isArray(campanas) ? campanas : [campanas]).map(String).filter((c) => /^\d{1,30}$/.test(c)))];
-  const inf = await sep.informe(ids.length === 1 ? { alcance: 'campana', cuenta, campana: ids[0], rango: '14d', roas, cpa, forzar } : { alcance: 'cuenta', cuenta, rango: '14d', roas, cpa, forzar });
+  const inf = await sep.informe(ids.length === 1 ? { alcance: 'campana', cuenta, campana: ids[0], rango: '14d', roas, cpa, forzar, hoy, modo } : { alcance: 'cuenta', cuenta, rango: '14d', roas, cpa, forzar, hoy, modo });
   const obj = inf.reglas;
   const lista = ids.length > 1 ? inf.anuncios.filter((a) => ids.includes(String(a.campanaId))) : inf.anuncios;
   const frec7 = await sep.frecuencias7(cuenta, lista);
@@ -266,6 +284,25 @@ export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umb
     peds = (Array.isArray(l) ? l : []).filter((p) => !p?.fecha || (String(p.fecha) >= desde && String(p.fecha) <= hoyIso));
   }
   const sumaPedidos = (f) => (peds ? peds.filter(f).reduce((t, p) => t + num(p.confirmados ?? 1), 0) : null);
+
+  // el método de Juan Diego sobre ESTE producto (sus campañas): un solo grupo con su precio, costo y avatares
+  const jd = inf.modo !== 'anterior';
+  let met = null;
+  if (jd) {
+    const aj = ajustes();
+    const casos = inf.simulado && cuenta === 'act_100200303' ? cuentaSimulada({ hoy }) : null;
+    const camps = [...new Set(lista.map((a) => String(a.campanaId)))];
+    const deAjustes = (producto?.id && aj.productos.find((p) => p.id === producto.id)) || casos?.productos.find((p) => camps.some((c) => p.campanas?.includes(c))) || productoDe({ id: camps[0], nombre: lista[0]?.campana }, aj);
+    const p = { precio: null, costo: null, avatares: [], avataresUsados: [], ...(deAjustes || {}), id: producto?.id || deAjustes?.id || 'producto', nombre: producto?.nombre || deAjustes?.nombre || lista[0]?.campana || 'Producto', campanas: camps };
+    if (Array.isArray(avatares)) p.avatares = avatares.map(String);
+    if (Array.isArray(avataresUsados)) p.avataresUsados = avataresUsados.map(String);
+    const entregados = peds ? peds.reduce((t, x) => t + num(x.entregados), 0) : 0;
+    met = revisarMetodo(lista, {
+      cpaMax: obj.cpa, aj: { ...aj, productos: [p] }, hoy, bitacora: [...bitacoraAplicada(), ...(casos?.bitacora || [])], cuenta, moneda: inf.moneda || 'USD',
+      pedidosPorProducto: entregados ? { [p.id]: entregados } : null,
+    });
+  }
+  const jdDe = new Map((met?.anuncios || []).map((a) => [a.id, a]));
 
   const anuncios = lista.map((a) => {
     const v = ventanas(a.serie);
@@ -287,14 +324,15 @@ export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umb
       conjuntoCreado: a.conjuntoCreado || null,
       campanaCreada: a.campanaCreada || null,
       dias: { anuncio: diasDesde(a.creado, hoy), conjunto: diasDesde(a.conjuntoCreado, hoy), campana: diasDesde(a.campanaCreada, hoy) },
-      nuevo: esNuevo(a, hoy),
+      nuevo: jd ? (jdDe.get(a.id)?.lectura?.completa ? null : { que: jdDe.get(a.id)?.lectura?.cambio?.que === 'creado' ? 'el anuncio' : 'el último cambio', dias: diasDesde(jdDe.get(a.id)?.lectura?.cambio?.cuando, hoy) ?? 0, faltan: jdDe.get(a.id)?.lectura?.faltan ?? null }) : esNuevo(a, hoy),
       frecuencia7: f7,
       fatiga: f7 !== null && f7 > umbralFatiga,
       ventanas: v,
       ctrDiario,
       retencion3s: v.v14.retencion3s,
       embudo: { vistasPagina: v.v14.vistasPagina, carritos: v.v14.carritos, compras: v.v14.compras, pedidosConfirmados: sumaPedidos((p) => String(p.anuncioId || '') === String(a.id)) },
-      decision: { tipo: d.tipo, razones: d.razones, acciones: d.acciones, aviso3: d.aviso3 },
+      decision: jd ? jdDecision(jdDe.get(a.id)?.decision) : { tipo: d.tipo, razones: d.razones, acciones: d.acciones, aviso3: d.aviso3 },
+      ...(jd ? { lectura: jdDe.get(a.id)?.lectura || null, familias: jdDe.get(a.id)?.familias || null, cpaEsperado: jdDe.get(a.id)?.cpaEsperado || null } : {}),
     };
   });
 
@@ -306,18 +344,36 @@ export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umb
     x.compras14 += a.ventanas.v14.compras;
     porCampana.set(k, x);
   }
-  const campanasRes = [...porCampana.values()].map((c) => ({ ...c, pedidosConfirmados: sumaPedidos((p) => String(p.campanaId || '') === String(c.id)) }));
+  const campanasRes = [...porCampana.values()].map((c) => {
+    const m = met?.campanas.find((x) => String(x.id) === String(c.id));
+    return { ...c, pedidosConfirmados: sumaPedidos((p) => String(p.campanaId || '') === String(c.id)), ...(m ? { presupuestoDia: m.presupuestoDia, estructura: m.estructura, pais: m.pais, link: m.link, decision: jdDecision(m.decision) } : {}) };
+  });
+  const prod = met?.productos?.[0] || null;
 
   return {
     cuenta,
     moneda: inf.moneda,
     fecha: inf.fecha,
-    reglas: { roas: obj.roas, cpa: obj.cpa, umbralFatiga, ventanas: [3, 5, 14], diasNuevo: 3 },
+    version: 2,
+    reglas: { roas: obj.roas, cpa: obj.cpa, cpaMax: obj.cpa, umbralFatiga, ventanas: [3, 5, 14], ventanasContexto: [3, 5, 14], diasNuevo: 3, modo: jd ? 'jd' : 'anterior', diasLectura: jd ? ajustesDias(met) : null },
     campanas: campanasRes,
     icomfly: { conectado: Boolean(peds), pedidosConfirmados: sumaPedidos(() => true) },
     anuncios,
+    ...(jd ? {
+      conjuntos: met.conjuntos.map((u) => ({ nivel: u.nivel, id: u.id, nombre: u.nombre, campanaId: u.campanaId, presupuestoDia: u.presupuestoDia, pais: u.pais, anuncios: u.anuncios, lectura: u.lectura, familias: u.familias, cpaEsperado: u.cpaEsperado, link: u.link, decision: jdDecision(u.decision) })),
+      producto: prod ? { id: prod.id, nombre: prod.nombre, tasaAcierto: prod.tasaAcierto, costCap: prod.costCap, horizontal: prod.horizontal, roi: met.roi } : null,
+      avisos: met.avisos,
+      seguimiento: met.seguimiento,
+    } : {}),
     ...(inf.simulado ? { simulado: true } : {}),
   };
 }
+
+/** La decisión del método, solo con lo que usa la Fábrica. */
+function jdDecision(d) {
+  if (!d) return null;
+  return { tipo: d.tipo, paso: d.paso ?? null, regla: d.regla, nivel: d.nivel || null, razones: d.razones, acciones: d.acciones, link: d.link || null, cuando: d.cuando ?? null, ...(d.presupuestoNuevo !== undefined ? { presupuestoNuevo: d.presupuestoNuevo } : {}), ...(d.sube !== undefined ? { sube: d.sube } : {}), ...(d.problema !== undefined ? { problema: d.problema } : {}) };
+}
+const ajustesDias = (met) => met?.conjuntos?.[0]?.lectura?.dias ?? 2;
 
 export const _paraPruebas = { ventana };
