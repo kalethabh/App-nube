@@ -1,30 +1,27 @@
 // #/sep — S.E.P (2026-11-20k): tus anuncios de Meta que más venden, en tarjetas, con sus métricas y lo que el sistema
-// S.E.P sugiere para cada uno: ESCALAR (subir presupuesto y duplicar), hacer VARIACIONES (con el agente de imágenes),
-// SOSTENER, PAUSAR o seguir PROBANDO. Arriba, las cifras del rango y dos gráficas (compras por día; ingresos y gasto
+// S.E.P sugiere para cada uno. Desde el 2026-12-04 decide con el método de Juan Diego (metodo.jsx: subir presupuesto,
+// renovar, revisar la oferta, bajar 50 %, apagar, esperando lectura, sostener; por conjunto y campaña, con «Lo apliqué»)
+// y las reglas del 2026-12-02 (escalar duplicando, variar, sostener, pausar, probando) quedan como «Modo anterior» en
+// la pestaña Ajustes (ajustes.jsx). Arriba, las cifras del rango y dos gráficas (compras por día; ingresos y gasto
 // por día). Servidor: GET /api/sep/cuentas, /api/sep/informe, /api/sep/imagen/:id (lib/sep.js). Solo lee tu cuenta.
 //
 // Gráficas (guía dataviz): una sola escala por gráfica (nunca doble eje: las compras van aparte de los dólares),
 // marcas finas con extremos redondeados, leyenda con dos series, tooltip al pasar, y la tabla como alternativa.
 // Colores validados (validate_palette.js): ingresos/compras #65a30d, gasto #2563eb (claro) / #3b82f6 (oscuro).
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Bot, Hourglass, ImagePlus, LayoutGrid, Megaphone, Minus, PauseCircle, RefreshCw, Rocket, Settings, Shuffle, Table2, Target, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, Bot, ImagePlus, LayoutGrid, Megaphone, RefreshCw, Rocket, Settings, SlidersHorizontal, Table2, Target } from 'lucide-react';
 import { Boton, CabeceraPagina, Esqueleto, EstadoVacio, Pestanas } from '../../componentes/index.js';
 
 const SepPlan = lazy(() => import('./plan.jsx'));
 const SepCopiloto = lazy(() => import('./copiloto.jsx'));
+const SepAjustes = lazy(() => import('./ajustes.jsx'));
+const MetodoJD = lazy(() => import('./metodo.jsx'));
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
 import { fechaRelativa } from '../../datos/formato.js';
+import { DECISION, ORDEN_ANTERIOR, ORDEN_JD } from './decisiones.js';
 import './sep.css';
 
-const DECISION = {
-  escalar: { texto: 'Escalar', icono: TrendingUp, tono: 'bien', ayuda: 'Vende bien y sin fatiga' },
-  variar: { texto: 'Hacer variaciones', icono: Shuffle, tono: 'aviso', ayuda: 'Rinde, pero se está cansando' },
-  sostener: { texto: 'Sostener', icono: Minus, tono: 'neutro', ayuda: 'Cerca de tu objetivo' },
-  probando: { texto: 'Probando', icono: Hourglass, tono: 'neutro', ayuda: 'Todavía pocos datos' },
-  pausar: { texto: 'Pausar', icono: PauseCircle, tono: 'mal', ayuda: 'Gasta sin vender' },
-};
-const ORDEN = ['escalar', 'variar', 'sostener', 'probando', 'pausar'];
 const RANGOS = [['7d', '7 días'], ['14d', '14 días'], ['30d', '30 días'], ['90d', '90 días']];
 const PREF = 'sep:preferencias';
 const leerPref = () => {
@@ -193,9 +190,10 @@ function Chispa({ serie }) {
 
 function Tarjeta({ a, f: fGeneral, objetivo, conCuenta = false }) {
   const f = a.moneda ? fmt(a.moneda) : fGeneral;
-  const d = DECISION[a.decision.tipo];
+  const d = DECISION[a.decision.tipo] || DECISION.sostener;
   const Icono = d.icono;
-  const [abierta, setAbierta] = useState(a.decision.tipo === 'escalar' || a.decision.tipo === 'variar');
+  const [abierta, setAbierta] = useState(['escalar', 'variar', 'renovar', 'revisar-oferta'].includes(a.decision.tipo));
+  const v2 = a.lectura?.v2;
   const roasBien = a.roas >= objetivo;
   return (
     <article className={`sep-card sep-card--${d.tono}`}>
@@ -238,6 +236,13 @@ function Tarjeta({ a, f: fGeneral, objetivo, conCuenta = false }) {
           <div><dt>Frecuencia</dt><dd className={a.frecuencia >= 2.5 ? 'sep-bajo' : ''}>{a.frecuencia.toFixed(2)}</dd></div>
           <div><dt>Impresiones</dt><dd>{new Intl.NumberFormat('es', { notation: 'compact' }).format(a.impresiones)}</dd></div>
         </dl>
+        {v2 ? (
+          <div className="sep-card__jd">
+            <span>2 días: <b>{v2.compras} compra{v2.compras === 1 ? '' : 's'}</b> · CPA <b>{f.dinero(v2.cpa)}</b>{a.cpaEsperado?.valor !== null && a.cpaEsperado?.valor !== undefined ? <> · esperado <b>{f.dinero(a.cpaEsperado.valor)}</b></> : null}</span>
+            {a.contexto ? <small title="Las ventanas de 3, 5 y 14 días quedan solo de contexto">Contexto CPA · 3 d {f.dinero(a.contexto.v3.cpa)} · 5 d {f.dinero(a.contexto.v5.cpa)} · 14 d {f.dinero(a.contexto.v14.cpa)}</small> : null}
+            {a.decision.heredada ? <small>Decisión de su {a.decision.heredada === 'campana' ? 'campaña (CBO)' : 'conjunto'}</small> : null}
+          </div>
+        ) : null}
         <button type="button" className="sep-card__plan" onClick={() => setAbierta((x) => !x)} aria-expanded={abierta}>
           {abierta ? 'Ocultar' : 'Ver'} por qué y qué hacer
         </button>
@@ -249,12 +254,12 @@ function Tarjeta({ a, f: fGeneral, objetivo, conCuenta = false }) {
           </div>
         ) : null}
         <div className="sep-card__botones">
-          {a.miniatura && ['escalar', 'variar', 'sostener'].includes(a.decision.tipo) ? (
+          {a.miniatura && ['escalar', 'variar', 'sostener', 'escalar-vertical', 'renovar'].includes(a.decision.tipo) ? (
             <Boton variante={a.decision.tipo === 'variar' ? 'primario' : 'secundario'} tamano="chico" icono={ImagePlus} href={enlace.crearImagenes({ referencia: `/api/sep/imagen/${a.id}` })}>
               Hacer variaciones
             </Boton>
           ) : null}
-          <a className="sep-card__meta" href={`https://adsmanager.facebook.com/adsmanager/manage/ads?selected_ad_ids=${a.id}`} target="_blank" rel="noopener noreferrer">
+          <a className="sep-card__meta" href={a.decision.nivel === 'anuncio' && a.decision.link ? a.decision.link : `https://adsmanager.facebook.com/adsmanager/manage/ads?selected_ad_ids=${a.id}`} target="_blank" rel="noopener noreferrer">
             Abrir en Meta <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
@@ -307,26 +312,29 @@ export default function Sep() {
   const f = fmt(datos?.moneda);
   const objetivo = Number(roas) || 2;
   const lista = (datos?.anuncios || []).filter((a) => filtro === 'todos' || a.decision.tipo === filtro);
+  const jd = datos?.modo !== 'anterior';
+  const ORDEN = jd ? ORDEN_JD : ORDEN_ANTERIOR;
 
-  const cabecera = <CabeceraPagina sobretitulo="Escalar · Variar · Pausar" titulo="Sistema S.E.P" descripcion="Tus objetivos, el avance del día y tus anuncios de Meta que más venden, con el copiloto que te asesora con tu método. Solo lee tu cuenta: nunca cambia nada." />;
+  const cabecera = <CabeceraPagina sobretitulo="Leer · Escalar · Optimizar" titulo="Sistema S.E.P" descripcion="Tus objetivos, el avance del día y tus anuncios de Meta que más venden, con el copiloto que te asesora con tu método. Solo lee tu cuenta: nunca cambia nada." />;
   const pestanas = (
     <Pestanas
       items={[
         { id: 'anuncios', etiqueta: 'Anuncios de Meta', icono: Megaphone },
         { id: 'plan', etiqueta: 'Objetivos y avance', icono: Target },
         { id: 'copiloto', etiqueta: 'Copiloto', icono: Bot },
+        { id: 'ajustes', etiqueta: 'Ajustes', icono: SlidersHorizontal },
       ]}
       activa={seccion}
       onCambio={setSeccion}
     />
   );
 
-  if (seccion === 'plan' || seccion === 'copiloto') {
+  if (seccion === 'plan' || seccion === 'copiloto' || seccion === 'ajustes') {
     return (
       <div className="pagina sep pila" style={{ '--hueco': 'var(--e-5)' }}>
         {cabecera}
         {pestanas}
-        <Suspense fallback={<Esqueleto alto={420} />}>{seccion === 'plan' ? <SepPlan /> : <SepCopiloto />}</Suspense>
+        <Suspense fallback={<Esqueleto alto={420} />}>{seccion === 'plan' ? <SepPlan /> : seccion === 'ajustes' ? <SepAjustes /> : <SepCopiloto />}</Suspense>
       </div>
     );
   }
@@ -429,9 +437,16 @@ export default function Sep() {
             </section>
           ) : null}
 
+          {jd ? (
+            <>
+              {!Number(cpa) ? <p className="sep-aviso">Escribe tu CPA máximo arriba: el método de Juan Diego decide con él.</p> : null}
+              <Suspense fallback={<Esqueleto alto={240} />}><MetodoJD datos={datos} f={f} /></Suspense>
+            </>
+          ) : null}
+
           <section className="sep-sistema" aria-label="El sistema S.E.P">
             <div className="sep-sistema__cabeza">
-              <h2>Qué sugiere S.E.P</h2>
+              <h2>{jd ? 'Tus anuncios' : 'Qué sugiere S.E.P'}<small className="sep-modo">{jd ? 'Método de Juan Diego' : 'Modo anterior'}</small></h2>
               <div className="sep-segmento" role="group" aria-label="Cómo verlos">
                 <button type="button" className={!tabla ? 'activo' : ''} aria-pressed={!tabla} onClick={() => setTabla(false)}><LayoutGrid size={14} aria-hidden="true" /> Tarjetas</button>
                 <button type="button" className={tabla ? 'activo' : ''} aria-pressed={tabla} onClick={() => setTabla(true)}><Table2 size={14} aria-hidden="true" /> Tabla</button>
@@ -463,7 +478,7 @@ export default function Sep() {
                   {lista.map((a) => (
                     <tr key={a.id}>
                       <td><strong>{a.nombre}</strong><small>{datos.alcance === 'bm' && a.cuentaNombre ? `${a.cuentaNombre} · ` : ''}{a.campana}</small></td>
-                      <td><span className={`sep-badge sep-badge--${DECISION[a.decision.tipo].tono}`}>{DECISION[a.decision.tipo].texto}</span></td>
+                      <td><span className={`sep-badge sep-badge--${(DECISION[a.decision.tipo] || DECISION.sostener).tono}`}>{(DECISION[a.decision.tipo] || DECISION.sostener).texto}</span></td>
                       <td>{entero(a.compras)}</td>
                       <td className={a.roas >= objetivo ? 'sep-ok' : 'sep-bajo'}>{a.roas.toFixed(2)}</td>
                       <td>{fmt(a.moneda || datos.moneda).dinero(a.cpa)}</td>
@@ -481,7 +496,10 @@ export default function Sep() {
               {lista.map((a) => <Tarjeta key={a.id} a={a} f={f} objetivo={objetivo} conCuenta={datos.alcance === 'bm'} />)}
             </div>
           )}
-          <p className="sep-nota">Cómo decide S.E.P: <b>Escalar</b> si el ROAS supera tu objetivo en 20 % o más, con 5 compras o más, frecuencia bajo 2,5 y ventas en los últimos 3 días. <b>Hacer variaciones</b> si rinde pero la frecuencia pasa de 2,5 o el CTR cayó más de 25 %. <b>Pausar</b> si gastó sin vender o el ROAS está bajo el 60 % de tu objetivo. <b>Probando</b> si tiene menos de 3 compras y poco gasto. El resto, <b>Sostener</b>. Las compras son las de tu píxel o tu API de conversiones (sin contarlas dos veces).</p>
+          {jd ? (
+            <p className="sep-nota">Cómo decide S.E.P (método de Juan Diego): con el promedio de <b>2 días desde el último cambio</b>, nunca por un día suelto, de abajo arriba. <b>Subir presupuesto</b> si el CPA de 2 días está 20 % o más bajo tu máximo (+50 %; +100 % si está 40 % o más por debajo; +25-30 % sobre US$200/día), esta noche entre las 00:00 y las 05:00. Si empeora: <b>renovar creativos</b>, a los 2 días <b>bajar 50 %</b> y 2 días después <b>apagar</b>. Lo nuevo con un CPA esperado (pago iniciado × 3) sobre tu máximo baja 50 % de una (regla del tercio). Interacción mala con intención buena es problema de creativo; al revés, <b>revisar la oferta</b>. Las ventanas de 3, 5 y 14 días quedan de contexto. Todas las cifras se cambian en Ajustes.</p>
+          ) : null}
+          <p className="sep-nota" hidden={jd}>Cómo decide S.E.P: <b>Escalar</b> si el ROAS supera tu objetivo en 20 % o más, con 5 compras o más, frecuencia bajo 2,5 y ventas en los últimos 3 días. <b>Hacer variaciones</b> si rinde pero la frecuencia pasa de 2,5 o el CTR cayó más de 25 %. <b>Pausar</b> si gastó sin vender o el ROAS está bajo el 60 % de tu objetivo. <b>Probando</b> si tiene menos de 3 compras y poco gasto. El resto, <b>Sostener</b>. Las compras son las de tu píxel o tu API de conversiones (sin contarlas dos veces).</p>
         </>
       ) : null}
     </div>
