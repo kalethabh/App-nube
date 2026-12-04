@@ -119,6 +119,14 @@ async function cerrarBienvenida(p) {
         assert.match(await p.locator('.cabecera-pagina__titulo, h1').first().evaluate((e) => getComputedStyle(e).fontFamily), /^"?Bodoni Moda Variable/);
         ok('fuentes: Jost en la interfaz y Bodoni Moda en los títulos');
 
+        // Cada ficha de tokens.css existe de verdad en los dos temas (un comentario mal cerrado las borra sin avisar)
+        const nombresFichas = [...new Set([...require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/estilos/tokens.css'), 'utf8').matchAll(/^\s*(--[a-z0-9-]+)\s*:/gim)].map((m) => m[1]))];
+        for (const tema of ['oscuro', 'claro']) {
+          const faltan = await p.evaluate(([t, n]) => { document.documentElement.dataset.tema = t; const c = getComputedStyle(document.documentElement); return n.filter((x) => !c.getPropertyValue(x).trim()); }, [tema, nombresFichas]);
+          assert.deepStrictEqual(faltan, [], `fichas sin valor en ${tema}: ${faltan.join(', ')}`);
+        }
+        ok(`fichas: las ${nombresFichas.length} de tokens.css tienen valor en oscuro y en claro`);
+
         const radios = await p.$$eval('.boton, .tarjeta, .campo__entrada, .chip, .insignia, .modal__caja, .pestanas__item', (els) => els.map((e) => [e.className.split(' ')[0], getComputedStyle(e).borderTopLeftRadius]));
         const grandes = radios.filter(([, r]) => parseFloat(r) > 2);
         assert.deepEqual(grandes, [], 'esquinas de más de 2 px (Gala es recta)');
