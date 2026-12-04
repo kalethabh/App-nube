@@ -14,7 +14,7 @@ import { RAIZ } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { escribirJSON, ErrorApp } from './productos.js';
 
-const ARCHIVO = () => path.join(process.env.SEP_AJUSTES_DIR || path.join(RAIZ, 'mis_archivos', 'sep'), 'ajustes.json');
+const ARCHIVO = () => path.join(process.env.SEP_DATOS_DIR || path.join(RAIZ, 'mis_archivos', 'sep'), 'ajustes.json');
 
 export const POR_DEFECTO = Object.freeze({
   // 'jd' = el método de Juan Diego (por defecto). 'anterior' = las reglas del 2026-12-02 (decidir() y decidirVentanas()).

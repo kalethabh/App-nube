@@ -93,17 +93,17 @@ export function casos({ hoy = new Date() } = {}) {
     anuncios: [anuncio(hoy, { nombre: 'B · Conjunto grande', presupuesto: 220, conjuntoActualizado: hace(5), serie: conUltimos2(hoy, estable(220, 14), { gasto: 225, compras: 15 }, { gasto: 225, compras: 15 }) })] });
   // C · empeora (día 0): CPA 28 → a) renovar
   L.push({ caso: 'C', titulo: 'Empeora (día 0)', espera: 'renovar (paso a)', cpaMax: 20,
-    anuncios: [anuncio(hoy, { nombre: 'C · Se puso caro', presupuesto: 80, conjuntoId: '1305900C', conjuntoActualizado: hace(10), serie: conUltimos2(hoy, estable(80, 4), { gasto: 84, compras: 3 }, { gasto: 84, compras: 3 }, { ctr: 0.8 }) })] });
+    anuncios: [anuncio(hoy, { nombre: 'C · Se puso caro', presupuesto: 80, conjuntoId: '130590001', conjuntoActualizado: hace(10), serie: conUltimos2(hoy, estable(80, 4), { gasto: 84, compras: 3 }, { gasto: 84, compras: 3 }, { ctr: 0.8 }) })] });
   // C+2 · renovó hace 2 días (bitácora) y sigue mal (CPA 27) → b) bajar 50 %: 80 → 40
   L.push({ caso: 'C+2', titulo: 'Empeora · 2 días después de renovar', espera: 'bajar-50 (paso b, 80 → 40)', cpaMax: 20,
-    anuncios: [anuncio(hoy, { nombre: 'C+2 · Sigue caro', presupuesto: 80, conjuntoId: '1305900C2', serie: conUltimos2(hoy, estable(80, 3), { gasto: 81, compras: 3 }, { gasto: 81, compras: 3 }, { ctr: 0.8 }) })],
-    bitacora: [{ id: 'c2a', fecha: hace(3), texto: 'Renové los creativos', aplicado: { tipo: 'renovar', nivel: 'conjunto', entidadId: '1305900C2', nombre: 'Conjunto C+2', antes: { cpa: 28, presupuestoDia: 80 } } }] });
+    anuncios: [anuncio(hoy, { nombre: 'C+2 · Sigue caro', presupuesto: 80, conjuntoId: '130590002', serie: conUltimos2(hoy, estable(80, 3), { gasto: 81, compras: 3 }, { gasto: 81, compras: 3 }, { ctr: 0.8 }) })],
+    bitacora: [{ id: 'c2a', fecha: hace(3), texto: 'Renové los creativos', aplicado: { tipo: 'renovar', nivel: 'conjunto', entidadId: '130590002', nombre: 'Conjunto C+2', antes: { cpa: 28, presupuestoDia: 80 } } }] });
   // C+4 · después de bajar 50 % sigue mal (CPA 26) → c) apagar
   L.push({ caso: 'C+4', titulo: 'Empeora · 2 días después de bajar 50 %', espera: 'apagar (paso c)', cpaMax: 20,
-    anuncios: [anuncio(hoy, { nombre: 'C+4 · No mejora', presupuesto: 40, conjuntoId: '1305900C4', serie: conUltimos2(hoy, estable(40, 2), { gasto: 52, compras: 2 }, { gasto: 52, compras: 2 }, { ctr: 0.8 }) })],
+    anuncios: [anuncio(hoy, { nombre: 'C+4 · No mejora', presupuesto: 40, conjuntoId: '130590003', serie: conUltimos2(hoy, estable(40, 2), { gasto: 52, compras: 2 }, { gasto: 52, compras: 2 }, { ctr: 0.8 }) })],
     bitacora: [
-      { id: 'c4a', fecha: hace(5), texto: 'Renové los creativos', aplicado: { tipo: 'renovar', nivel: 'conjunto', entidadId: '1305900C4', nombre: 'Conjunto C+4', antes: { cpa: 28, presupuestoDia: 80 } } },
-      { id: 'c4b', fecha: hace(3), texto: 'Bajé 50 %', aplicado: { tipo: 'bajar-50', nivel: 'conjunto', entidadId: '1305900C4', nombre: 'Conjunto C+4', antes: { cpa: 27, presupuestoDia: 80 }, despues: { presupuestoDia: 40 } } },
+      { id: 'c4a', fecha: hace(5), texto: 'Renové los creativos', aplicado: { tipo: 'renovar', nivel: 'conjunto', entidadId: '130590003', nombre: 'Conjunto C+4', antes: { cpa: 28, presupuestoDia: 80 } } },
+      { id: 'c4b', fecha: hace(3), texto: 'Bajé 50 %', aplicado: { tipo: 'bajar-50', nivel: 'conjunto', entidadId: '130590003', nombre: 'Conjunto C+4', antes: { cpa: 27, presupuestoDia: 80 }, despues: { presupuestoDia: 40 } } },
     ] });
   // C' · día malo suelto: ayer CPA 40, hoy 8 → promedio 18,7 → sostener (nunca apagar)
   L.push({ caso: "C'", titulo: 'Día malo suelto', espera: 'sostener (nunca apagar por un día)', cpaMax: 20,
@@ -130,23 +130,23 @@ export function casos({ hoy = new Date() } = {}) {
     ] });
   // I · ROI: producto 1 CPA 12 (ROI 0,4); producto 2 CPA 18 (ROI 0,9) → más presupuesto al 2
   L.push({ caso: 'I', titulo: 'Presupuesto por ROI', espera: 'más presupuesto al producto 2 aunque su CPA sea más caro', cpaMax: 20,
-    ajustes: { productos: [{ id: 'p1', nombre: 'Producto uno', precio: 44.8, costo: 20, campanas: ['1205900I1'] }, { id: 'p2', nombre: 'Producto dos', precio: 53.2, costo: 10, campanas: ['1205900I2'] }] },
+    ajustes: { productos: [{ id: 'p1', nombre: 'Producto uno', precio: 44.8, costo: 20, campanas: ['120590091'] }, { id: 'p2', nombre: 'Producto dos', precio: 53.2, costo: 10, campanas: ['120590092'] }] },
     anuncios: [
-      anuncio(hoy, { nombre: 'I1 · Producto uno', campanaId: '1205900I1', campana: 'Producto uno CO', presupuesto: 60, conjuntoActualizado: hace(6), serie: serie(hoy, 14, (i) => (i < 4 ? { gasto: 0, compras: 0 } : { gasto: 12, compras: 1 })).filter((d) => d.gasto) }),
-      anuncio(hoy, { nombre: 'I2 · Producto dos', campanaId: '1205900I2', campana: 'Producto dos CO', presupuesto: 60, conjuntoActualizado: hace(6), serie: serie(hoy, 14, (i) => (i < 4 ? { gasto: 0, compras: 0 } : { gasto: 18, compras: 1 })).filter((d) => d.gasto) }),
+      anuncio(hoy, { nombre: 'I1 · Producto uno', campanaId: '120590091', campana: 'Producto uno CO', presupuesto: 60, conjuntoActualizado: hace(6), serie: serie(hoy, 14, (i) => (i < 4 ? { gasto: 0, compras: 0 } : { gasto: 12, compras: 1 })).filter((d) => d.gasto) }),
+      anuncio(hoy, { nombre: 'I2 · Producto dos', campanaId: '120590092', campana: 'Producto dos CO', presupuesto: 60, conjuntoActualizado: hace(6), serie: serie(hoy, 14, (i) => (i < 4 ? { gasto: 0, compras: 0 } : { gasto: 18, compras: 1 })).filter((d) => d.gasto) }),
     ] });
   // J · tasa de acierto: 12 anuncios en 30 días, 1 ganador (8 %)
   L.push({ caso: 'J', titulo: 'Tasa de acierto', espera: '«el problema es el creativo» (8 %)', cpaMax: 20,
-    anuncios: Array.from({ length: 12 }, (_, i) => anuncio(hoy, { nombre: `J · Anuncio ${i + 1}`, campanaId: '1205900J', campana: 'Producto J CO', conjuntoId: '1305900J', conjunto: 'Conjunto J', presupuesto: 120, conjuntoActualizado: hace(6), creado: hace(20),
+    anuncios: Array.from({ length: 12 }, (_, i) => anuncio(hoy, { nombre: `J · Anuncio ${i + 1}`, campanaId: '120590093', campana: 'Producto J CO', conjuntoId: '130590004', conjunto: 'Conjunto J', presupuesto: 120, conjuntoActualizado: hace(6), creado: hace(20),
       serie: serie(hoy, 14, () => (i === 0 ? { gasto: 10, compras: 1 } : { gasto: 8, compras: 0 })) })) });
   // K · trazabilidad: subiste 50 % hace 3 días, CPA 5 → 7
   L.push({ caso: 'K', titulo: 'Trazabilidad', espera: '«vuelve al presupuesto anterior o sube creativos nuevos»', cpaMax: 20,
-    anuncios: [anuncio(hoy, { nombre: 'K · Subí 50 %', conjuntoId: '1305900K', presupuesto: 75, serie: conUltimos2(hoy, estable(50, 10), { gasto: 70, compras: 10 }, { gasto: 70, compras: 10 }) })],
-    bitacora: [{ id: 'k1', fecha: hace(3), texto: 'Subí 50 % el conjunto K', aplicado: { tipo: 'escalar-vertical', nivel: 'conjunto', entidadId: '1305900K', nombre: 'Conjunto K', sube: 50, antes: { cpa: 5, presupuestoDia: 50 }, despues: { presupuestoDia: 75 } } }] });
+    anuncios: [anuncio(hoy, { nombre: 'K · Subí 50 %', conjuntoId: '130590005', presupuesto: 75, serie: conUltimos2(hoy, estable(50, 10), { gasto: 70, compras: 10 }, { gasto: 70, compras: 10 }) })],
+    bitacora: [{ id: 'k1', fecha: hace(3), texto: 'Subí 50 % el conjunto K', aplicado: { tipo: 'escalar-vertical', nivel: 'conjunto', entidadId: '130590005', nombre: 'Conjunto K', sube: 50, antes: { cpa: 5, presupuestoDia: 50 }, despues: { presupuestoDia: 75 } } }] });
   // L · horizontal: ganador estable, investigación con 3 avatares y 1 usado
   L.push({ caso: 'L', titulo: 'Escalar horizontal', espera: '2 conjuntos nuevos (uno por avatar), 3 videos cada uno → Fábrica', cpaMax: 20,
-    ajustes: { productos: [{ id: 'colageno', nombre: 'Colágeno', precio: 45, costo: 12, campanas: ['1205900L'], avatares: ['Mamá de 35 cansada', 'Mujer de 50 con arrugas', 'Deportista de 28'], avataresUsados: ['Mamá de 35 cansada'] }] },
-    anuncios: [anuncio(hoy, { nombre: 'L · Ganador Colágeno', campanaId: '1205900L', campana: 'Colágeno CO', presupuesto: 50, conjuntoActualizado: hace(4), serie: conUltimos2(hoy, estable(50, 3), { gasto: 50, compras: 4 }, { gasto: 50, compras: 4 }) })] });
+    ajustes: { productos: [{ id: 'colageno', nombre: 'Colágeno', precio: 45, costo: 12, campanas: ['120590094'], avatares: ['Mamá de 35 cansada', 'Mujer de 50 con arrugas', 'Deportista de 28'], avataresUsados: ['Mamá de 35 cansada'] }] },
+    anuncios: [anuncio(hoy, { nombre: 'L · Ganador Colágeno', campanaId: '120590094', campana: 'Colágeno CO', presupuesto: 50, conjuntoActualizado: hace(4), serie: conUltimos2(hoy, estable(50, 3), { gasto: 50, compras: 4 }, { gasto: 50, compras: 4 }) })] });
   // M · esperando: cambio de presupuesto hace 1 día
   L.push({ caso: 'M', titulo: 'Esperando lectura', espera: 'esperando (faltan los 2 días)', cpaMax: 20,
     anuncios: [anuncio(hoy, { nombre: 'M · Recién cambiado', presupuesto: 60, conjuntoActualizado: hace(1), serie: serie(hoy, 14, estable(60, 2)) })] });
