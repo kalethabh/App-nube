@@ -57,7 +57,7 @@
 .sep-filtro--aviso svg { color: var(--aviso); }
 .sep-filtro--mal svg { color: var(--mal); }
 
-.sep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.sep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; }
 .sep-card { display: flex; flex-direction: column; border-radius: var(--r-4); border: 1px solid var(--borde-1); background: var(--superficie-1); overflow: hidden; }
 .sep-card--bien { border-color: color-mix(in srgb, var(--bien) 40%, var(--borde-1)); }
 .sep-card--aviso { border-color: color-mix(in srgb, var(--aviso) 40%, var(--borde-1)); }
@@ -179,3 +179,76 @@
   .sep-plan__inp--nota { grid-column: 1 / -2; }
   .sep-copiloto__msj { max-width: 92%; }
 }
+
+/* (2026-12-04, AG-sep) el método de Juan Diego: conjuntos y campañas, por producto, seguimiento y Ajustes */
+.sep-modo { margin-left: 10px; padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--borde-2); font-size: 11.5px; font-weight: 700; color: var(--texto-2); vertical-align: middle; }
+.sep-jd { display: flex; flex-direction: column; gap: 12px; }
+.sep-jd h2, .sep-jd__titulo { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-family: var(--fuente-ui); }
+.sep-jd__titulo { margin-top: 8px; }
+.sep-jd .sep-segmento b { padding: 0 6px; border-radius: var(--r-pill); background: var(--superficie-3); font-size: 11px; }
+.sep-jd__ayuda { margin: 0; font-size: 13px; color: var(--texto-2); }
+.sep-jd__avisos { display: flex; flex-direction: column; gap: 6px; }
+.sep-jd__avisos .sep-aviso { display: flex; align-items: center; gap: 8px; }
+.sep-jd__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
+.sep-jd__unidad { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--r-4); border: 1px solid var(--borde-1); border-left-width: 3px; background: var(--superficie-1); min-width: 0; }
+.sep-jd__unidad--bien { border-left-color: var(--bien); }
+.sep-jd__unidad--aviso { border-left-color: var(--aviso); }
+.sep-jd__unidad--mal { border-left-color: var(--mal); }
+.sep-jd__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sep-jd__regla { padding: 1px 6px; border-radius: var(--r-2, 2px); background: var(--superficie-3); color: var(--texto-2); font-size: 11px; font-weight: 800; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.sep-jd__cuando { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--texto-2); }
+.sep-jd__nombre { margin: 0; font-size: 15px; line-height: 1.25; color: var(--texto-1); overflow-wrap: anywhere; }
+.sep-jd__donde { margin: -4px 0 0; font-size: 12px; color: var(--texto-3); }
+.sep-jd__cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; }
+.sep-jd__cifras div { display: flex; flex-direction: column; gap: 1px; }
+.sep-jd__cifras dt { font-size: 11px; font-weight: 700; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.sep-jd__cifras dd { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--texto-1); }
+.sep-jd__cifras dd b { color: var(--bien); }
+.sep-jd__familias { margin: 0; font-size: 12.5px; color: var(--texto-2); }
+.sep-jd__problema { font-weight: 800; color: var(--texto-1); }
+.sep-jd__unidad .sep-card__razones, .sep-jd__unidad .sep-card__acciones { font-size: 12.5px; color: var(--texto-2); }
+.sep-jd__unidad .sep-card__acciones { color: var(--texto-1); }
+.sep-jd__hecho { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--bien); }
+.sep-jd__bloque p { margin: 0; font-size: 13px; color: var(--texto-2); }
+.sep-jd__bloque b { color: var(--texto-1); }
+.sep-jd__chico { font-size: 11.5px !important; color: var(--texto-3) !important; overflow-wrap: anywhere; }
+.sep-jd__seguimiento { padding: 12px 16px; border-radius: var(--r-4); border: 1px solid var(--borde-1); background: var(--superficie-1); }
+.sep-jd__seguimiento h3 { margin: 0 0 6px; font-size: 14px; }
+.sep-jd__seguimiento ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-2); }
+.sep-jd__seg--mal { color: var(--mal); }
+.sep-jd__seg--bien { color: var(--texto-1); }
+.sep-jd__caption { caption-side: top; text-align: left; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--texto-1); }
+.sep-jd__caption svg { vertical-align: -2px; margin-right: 4px; }
+.sep-card__jd { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--r-4); background: var(--superficie-2); font-size: 12.5px; color: var(--texto-2); }
+.sep-card__jd b { color: var(--texto-1); font-variant-numeric: tabular-nums; }
+.sep-card__jd small { font-size: 11.5px; color: var(--texto-3); }
+
+.sep-aj__grupo { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px 18px; border-radius: var(--r-4); border: 1px solid var(--borde-1); background: var(--superficie-1); min-width: 0; }
+.sep-aj__grupo[disabled] { opacity: 0.55; }
+.sep-aj__grupo h2 { margin: 0; font-size: 17px; font-family: var(--fuente-ui); }
+.sep-aj__grupo h3 { margin: 6px 0 0; font-size: 13.5px; color: var(--texto-2); }
+.sep-aj__fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 10px 14px; }
+.sep-aj__entrada { display: flex; align-items: center; gap: 6px; }
+.sep-aj__entrada input { width: 100%; min-width: 0; }
+.sep-aj__entrada small { flex: none; font-size: 11.5px; font-weight: 600; color: var(--texto-3); max-width: 110px; }
+.sep-aj__campo--ancho { grid-column: span 2; }
+.sep-aj__producto { display: grid; grid-template-columns: 1.3fr 0.6fr 0.6fr 1fr 1.6fr 1fr auto; gap: 8px; align-items: end; }
+@media (max-width: 900px) {
+  .sep-aj__producto { grid-template-columns: 1fr 1fr; }
+  .sep-aj__campo--ancho { grid-column: auto; }
+}
+
+/* (2026-12-04) con la pestaña Ajustes, las cuatro pestañas se deslizan en el celular en vez de ensanchar la página */
+.sep > .pestanas { overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.sep > .pestanas::-webkit-scrollbar { display: none; }
+/* (2026-12-04) en el celular nada del método ensancha la página: los botones bajan de línea y la tabla de ROI se desliza */
+.sep-jd { min-width: 0; }
+.sep-jd .sep-card__botones { flex-wrap: wrap; justify-content: flex-start; }
+.sep-jd .boton { max-width: 100%; }
+.sep-jd .boton__texto { white-space: normal; text-align: left; }
+.sep-jd .sep-tabla__caja { max-width: 100%; }
+.sep-jd__caption { white-space: normal; }
+/* (2026-12-04) canal por nombre de campaña: dos campos y el botón; en el celular nada ensancha la página */
+.sep-aj__canal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; max-width: 640px; }
+.sep-aj input, .sep-aj select { min-width: 0; width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .sep-aj__producto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal > .boton { grid-column: 1 / -1; justify-self: start; } }

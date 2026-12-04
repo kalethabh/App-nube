@@ -26,8 +26,10 @@ import { RAIZ, TEMP } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { escribirJSON, ErrorApp } from './productos.js';
 import { lanzarSesion as preguntarIA, prohibidasComunes, nombreIA } from './motor-ia.js';
+import { ajustes as ajustesSep } from './sep-ajustes.js';
 
-const DIR = path.join(RAIZ, 'mis_archivos', 'sep');
+// (SEP_DATOS_DIR: solo para las pruebas, que no tocan tus datos)
+const DIR = process.env.SEP_DATOS_DIR || path.join(RAIZ, 'mis_archivos', 'sep');
 const PLAN = path.join(DIR, 'plan.json');
 const CHAT = path.join(DIR, 'copiloto.json');
 const DIR_INFORMES = path.join(TEMP, '_sep'); // los informes de Meta que ya trajo la pantalla (lib/sep.js)
@@ -198,6 +200,41 @@ export function agregarBitacora(texto) {
   return { bitacora: p.bitacora.slice(0, 60) };
 }
 
+/** (2026-12-04, método de Juan Diego, SEP11) Las entradas de la bitácora que marcaste «Lo apliqué» (para el seguimiento). */
+export function bitacoraAplicada() {
+  return leerPlan().bitacora.filter((b) => b.aplicado?.entidadId);
+}
+
+/**
+ * (2026-12-04, SEP11) «Lo apliqué»: guarda en la bitácora una recomendación del S.E.P que aplicaste en Meta, con el
+ * antes (CPA de 2 días y presupuesto) para que a los 2 días el S.E.P diga qué pasó. El S.E.P no toca Meta.
+ *   { tipo, nivel: 'anuncio'|'conjunto'|'campana', entidadId, nombre, sube?, antes: { cpa, presupuestoDia }, despues?: { presupuestoDia }, nota? }
+ */
+export function registrarAplicado(r = {}) {
+  const tipos = ['escalar-vertical', 'escalar-horizontal', 'renovar', 'revisar-oferta', 'bajar-50', 'apagar', 'cost-cap', 'sostener'];
+  if (!tipos.includes(r.tipo)) throw new ErrorApp(400, 'Esa recomendación no se puede marcar como aplicada.');
+  if (!['anuncio', 'conjunto', 'campana'].includes(r.nivel) || !/^[\w|-]{1,60}$/.test(String(r.entidadId || ''))) throw new ErrorApp(400, 'Falta qué anuncio, conjunto o campaña aplicaste.');
+  const n = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100) / 100);
+  const nombre = limpio(r.nombre, 120);
+  const sube = Array.isArray(r.sube) ? r.sube.slice(0, 2).map(n) : n(r.sube);
+  const aplicado = {
+    tipo: r.tipo,
+    nivel: r.nivel,
+    entidadId: String(r.entidadId),
+    nombre,
+    ...(sube !== null ? { sube } : {}),
+    antes: { cpa: n(r.antes?.cpa), presupuestoDia: n(r.antes?.presupuestoDia) },
+    despues: { presupuestoDia: Array.isArray(r.despues?.presupuestoDia) ? n(r.despues.presupuestoDia[1]) : n(r.despues?.presupuestoDia) },
+  };
+  const que = { 'escalar-vertical': `Subí ${Array.isArray(sube) ? sube.join('-') : sube ?? ''} % el presupuesto`, 'escalar-horizontal': 'Abrí conjuntos nuevos', renovar: 'Renové los creativos', 'revisar-oferta': 'Revisé la oferta', 'bajar-50': 'Bajé el presupuesto', apagar: 'Apagué', 'cost-cap': 'Creé la campaña de cost cap', sostener: 'Lo dejé igual' }[r.tipo];
+  const texto = `${que} de «${nombre}»${aplicado.antes.cpa !== null ? ` (CPA de 2 días: ${aplicado.antes.cpa})` : ''}${limpio(r.nota, 200) ? `. ${limpio(r.nota, 200)}` : ''}`;
+  const p = leerPlan();
+  p.bitacora.unshift({ id: id8(), fecha: ahora(), texto, aplicado });
+  p.bitacora = p.bitacora.slice(0, TOPE_BITACORA);
+  guardarPlan(p);
+  return { bitacora: p.bitacora.slice(0, 60) };
+}
+
 export function borrarBitacora(id) {
   const p = leerPlan();
   p.bitacora = p.bitacora.filter((b) => b.id !== id);
@@ -220,6 +257,31 @@ const guardarChat = (c) => {
 };
 
 export const copiloto = () => ({ ...leerChat(), pensando });
+
+/** (2026-12-04) El método que explica el copiloto: el de Juan Diego (por defecto) o el «Modo anterior» de Ajustes. */
+function metodoTexto() {
+  const aj = ajustesSep();
+  if (aj.modo === 'anterior') {
+    return `- La meta se mide en PEDIDOS REALES (Lucid/iComfly); el gasto se mide en Meta.
+- Para apagar: barrer SIEMPRE anuncio → conjunto → campaña, mirando ventanas de 3, 5 y 14 días. Nunca apagar una campaña entera por un solo anuncio malo. El presupuesto liberado va a lo que sí funciona.
+- Escalar = DUPLICAR los ganadores (S.E.P), nunca subirle +20 % al presupuesto de lo que ya corre.
+- Testeo 1.2.5 (1 campaña ABO · 2 conjuntos · 5 creativos); escala 1.5.5.
+- Una campaña nueva no se toca en sus primeros 3 días. Sin cambios después de las 8 PM; publicar a las 12 AM o 4 AM.
+`;
+  }
+  const e = aj.escalar;
+  return `- El método de Juan Diego Libreros. La meta se mide en PEDIDOS REALES (Lucid/iComfly); el gasto se mide en Meta.
+- Se decide con el promedio de ${aj.diasLectura} días completos desde el último cambio, nunca por un día malo suelto. Barrer de abajo arriba: anuncio → conjunto → campaña. Las ventanas 3/5/14 son solo contexto.
+- Escalar vertical: CPA de ${aj.diasLectura} días al menos ${e.bajoMaximo} % bajo el máximo → subir ${e.sube} % el presupuesto (hasta ${e.subeMuyBajo} % si está ${e.muyBajo} % o más por debajo), cada ${aj.diasLectura} días, a medianoche (${e.horaDesde}:00-${e.horaHasta}:00), nunca de día. Sobre ${e.tramo.USD} USD/día (o su equivalente) solo ${e.subeTramoMin}-${e.subeTramoMax} %. Es normal que el CPA suba ~${e.subidaNormalCpa} % en cada subida.
+- Escalar horizontal: conjuntos nuevos, uno por público (los avatares de la investigación), con ${aj.horizontal.videosPorConjunto} videos nuevos cada uno; segmentación amplia; TOFU, MOFU y BOFU mezclados dentro de cada conjunto.
+- Cuando empeora: a) renovar creativos; b) si a los ${aj.diasLectura} días no mejora, bajar ${aj.empeora.bajar} %; c) si ${aj.diasLectura} días después sigue mal, apagar ese conjunto o campaña.
+- Regla del tercio: CPA esperado = costo por pago iniciado × ${aj.tercio.factor} (× ${aj.tercio.factorBarato} en ${aj.tercio.paisesBaratos.join(', ')}). Si pasa el CPA máximo, no va a llegar: bajar ${aj.empeora.bajar} %.
+- Dos familias: interacción mala (CTR, CPC, CPM, retención 3 s) con intención buena = problema de creativo; interacción buena con intención mala (pagos iniciados, carritos, conversaciones) = problema de oferta (landing, combo, precio).
+- Cost cap: con ${aj.costCap.diasEstables}-10 días estables, campaña CBO con un conjunto, ganadores con el mismo post ID, puja = CPA promedio + ${aj.costCap.puja} %.
+- Colombia: ABO, una campaña por producto. Centroamérica: CBO con muchos productos.
+- El presupuesto se reparte por ROI (utilidad ÷ inversión en producto + pauta), no por el CPA más barato.
+`;
+}
 
 /** El último informe de Meta que ya trajo la pantalla S.E.P (si hay uno fresco), resumido para el copiloto. */
 function resumenInforme() {
@@ -261,12 +323,7 @@ function textoPrompt(rel, mensajes) {
   return `Eres el COPILOTO S.E.P de esta app: el asesor de campañas de Meta Ads del usuario (ecommerce COD en Colombia, pesos colombianos). SOLO aconsejas: no tienes acceso a su cuenta de Meta y no ejecutas nada.
 
 EL MÉTODO (no lo contradigas nunca):
-- La meta se mide en PEDIDOS REALES (Lucid/iComfly); el gasto se mide en Meta.
-- Para apagar: barrer SIEMPRE anuncio → conjunto → campaña, mirando ventanas de 3, 5 y 14 días. Nunca apagar una campaña entera por un solo anuncio malo. El presupuesto liberado va a lo que sí funciona.
-- Escalar = DUPLICAR los ganadores (S.E.P), nunca subirle +20 % al presupuesto de lo que ya corre.
-- Testeo 1.2.5 (1 campaña ABO · 2 conjuntos · 5 creativos); escala 1.5.5.
-- Una campaña nueva no se toca en sus primeros 3 días. Sin cambios después de las 8 PM; publicar a las 12 AM o 4 AM.
-- El CPA tolerable por producto es el del objetivo definido abajo.
+${metodoTexto()}- El CPA tolerable por producto es el del objetivo definido abajo.
 - Responde SIEMPRE en español simple y corto, con esta forma: diagnóstico (2-3 líneas) → qué apagar o bajar → qué duplicar o escalar → proyección o siguiente paso. Si te faltan datos (el corte de pedidos, el gasto, o las métricas de un anuncio), pídelos en una línea en vez de inventarlos.
 
 SUS OBJETIVOS:
