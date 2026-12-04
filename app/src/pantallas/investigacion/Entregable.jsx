@@ -205,7 +205,7 @@ function NombreEmpaque({ cid, r, mockups }) {
       invalidar(clave(cid));
       aviso({ tipo: 'exito', titulo: 'Mockup listo', texto: `${nombre} · ${elegido}` });
     } catch (e) {
-      if (e?.status === 428 && e.datos?.costo) {
+      if ((e?.estado ?? e?.status) === 428 && e.datos?.costo) {
         const c = e.datos.costo;
         setPedido({ titulo: '¿Generar el mockup?', texto: `Cuesta ${c.creditos} créditos de kie.ai (unos US$${c.dolares}), con ${c.modelo}. Sin tu sí no se genera nada.`, si: 'Sí, generarlo' });
       } else aviso({ tipo: 'error', titulo: 'No pude generar el mockup', texto: e?.message || 'Vuelve a intentarlo.' });
@@ -314,7 +314,7 @@ function Vigilancia({ cid, r, v, alertas, modoInfo }) {
       invalidar(clave(cid));
       aviso({ tipo: 'exito', titulo: activa ? `Vigilancia activa: cada día a las ${hora}` : 'Vigilancia en pausa' });
     } catch (e) {
-      if (e?.status === 428 && e.datos?.creditos) {
+      if ((e?.estado ?? e?.status) === 428 && e.datos?.creditos) {
         const c = e.datos.creditos;
         setPedido({ accion: () => guardar(true, true), titulo: '¿Activar la revisión diaria?', texto: `Cada día gasta de ${c.min} a ${c.max} créditos de TrendTrack (de ${c.mes?.min ?? c.min * 30} a ${c.mes?.max ?? c.max * 30} al mes). Puedes pausarla cuando quieras.`, si: 'Sí, activarla' });
       } else aviso({ tipo: 'error', titulo: 'No pude guardar la vigilancia', texto: e?.message || 'Vuelve a intentarlo.' });
@@ -490,7 +490,8 @@ export function PaginaCorrida({ params }) {
           <p className="ent-meta">
             {fecha(c.fin || c.inicio)}
             {paises ? ` · ${paises}` : ''}
-            {r?.creditos?.antes != null && r?.creditos?.despues != null && r.creditos.antes >= r.creditos.despues ? ` · ${r.creditos.antes - r.creditos.despues} créditos de TrendTrack` : ''}
+            {m.trendtrack !== false && r?.creditos?.antes != null && r?.creditos?.despues != null && r.creditos.antes >= r.creditos.despues ? ` · ${r.creditos.antes - r.creditos.despues} créditos de TrendTrack` : ''}
+            {r?.reddit?.costoUsd != null ? ` · Reddit con Apify: hasta US$${Number(r.reddit.costoUsd).toFixed(2).replace('.', ',')}` : ''}
           </p>
         </header>
 

@@ -85,7 +85,7 @@ export function LanzarModo({ m, producto = null, alLanzar }) {
       invalidar(claveModos(producto));
       await alLanzar?.(r.corrida);
     } catch (e) {
-      if (e?.status === 428 && e.datos?.creditos) setPidiendo(e.datos.creditos);
+      if ((e?.estado ?? e?.status) === 428 && e.datos?.creditos) setPidiendo(e.datos.creditos);
       else aviso({ tipo: 'error', titulo: `No pude empezar «${m.titulo}»`, texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
       setOcupado(false);
@@ -118,7 +118,7 @@ export function LanzarModo({ m, producto = null, alLanzar }) {
         abierto={Boolean(pidiendo)}
         onCerrar={() => setPidiendo(null)}
         titulo={valores.reddit?.trim() ? (m.trendtrack === false ? '¿Gastar saldo de Apify?' : '¿Gastar créditos y saldo de Apify?') : '¿Gastar créditos de TrendTrack?'}
-        descripcion={`${pidiendo?.texto || ''}. Tarda ${m.tarda}. Sin tu sí no consulto ${m.trendtrack === false ? 'Apify' : valores.reddit?.trim() ? 'TrendTrack ni Apify' : 'TrendTrack'}.`}
+        descripcion={`${String(pidiendo?.texto || '').replace(/\.$/, '')}. Tarda ${m.tarda}. Sin tu sí no consulto ${m.trendtrack === false ? 'Apify' : valores.reddit?.trim() ? 'TrendTrack ni Apify' : 'TrendTrack'}.`}
         icono={CircleAlert}
         tamano="chico"
         pie={
