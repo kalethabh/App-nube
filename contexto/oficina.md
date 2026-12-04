@@ -7,7 +7,32 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
-## 2026-12-04 · Interiores de los otros 7 pisos al nivel de Video (rama `ag/oficina/interiores-pisos`, espera visto bueno de Kaleth)
+## 2026-12-04 · Cada piso con su acomodo y los objetos de su oficio (rama `ag/oficina/objetos-por-piso`, espera visto bueno de Kaleth)
+
+- Pedido de Kaleth (en cola, al aprobar el #320): que cada piso tenga objetos propios de su oficio para que no se vean
+  todos iguales a Video. Solo código, sin generar ni gastar.
+- Hecho: `pisos.js` da a cada piso sus propios puestos (`deskSpots`) y su alfombra; las personas se sientan solas frente a
+  su escritorio (`configPiso` calcula `positions` desde `deskSpots`) y las lámparas del techo siguen los puestos
+  (`video-studio.js`). Imagen: puestos en islas de 2 al fondo y adelante un estudio de foto grande (fondo continuo contra la
+  pared izquierda, mesa giratoria con productos, 2 cámaras, softboxes, carro con la pantalla de la toma, mesa de producto
+  con flores y telas, cámara sobre rieles y estante de productos). Investigación: una fila de 5 al fondo y adelante la sala
+  de guerra (3 pizarras con gráficas y notas, mesa grande con hojas, portátiles y lupa), biblioteca y tablero de pistas.
+  Landing: puestos en L, pantalla grande de la landing en la pared izquierda con un cursor que la recorre, banco de pruebas
+  y la misma página en celular, tableta y computador. WhatsApp: isla central de 6, pared de 16 celulares con su
+  conversación, globo de chat en neón con los puntos «escribiendo», globos de mensajes colgando y sofá. Análisis: sala de
+  control (5 puestos frente a una pared entera de 10 pantallas de métricas con una cinta de cifras que corre), mesa de
+  informes, embudo de resultados hecho de discos. Coordinación: sala de juntas con paredes de vidrio, mesa larga de 9
+  sillas, teléfono de conferencia, pantalla grande, tablero de planeación y lámparas colgantes.
+- Video sin cfg sigue idéntico (comparación malla por malla, sin diferencias).
+- `probar-oficina-v3.cjs`: la respuesta simulada trae `configurada: true`, para que la bienvenida de la primera vez no
+  tape la prueba en una copia sin nombres puestos.
+- Pruebas: `node app/herramientas/probar-oficina-v3.cjs` → 23/23 (modo prueba, SwiftShader). Capturas en
+  `/mnt/project-files/oficina-v3/objetos/`. Muestra actualizada: https://claude.ai/artifact/NWkxAomfZcNRPqAbWz8B79.
+- Límites: probado solo con SwiftShader; desde la torre los pisos siguen con la oficina sencilla (el acomodo nuevo se ve
+  al entrar); en Imagen, al enfocar a quien se sienta de frente, la cámara mira por detrás de las pantallas de la otra
+  mitad de la isla.
+
+## 2026-12-04 · Interiores de los otros 7 pisos al nivel de Video (#320, fusionado el 2026-12-04)
 
 - Pedido de Kaleth (paso 4 del pedido de la Oficina v3): los interiores de los otros 7 pisos con el mismo nivel de
   detalle que Video, cada uno con sus agentes y objetos de su oficio. Solo código, sin generar ni gastar.
