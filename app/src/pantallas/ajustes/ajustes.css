@@ -2237,3 +2237,11 @@
     display: none;
   }
 }
+
+/* (2026-12-04) en pantallas angostas el texto del saldo (kie y Apify) no se aprieta en una columna: la cifra baja a su
+   propia línea. Va al final para ganarle a .saldo__textos { flex: 1 } de arriba. */
+@media (max-width: 900px) {
+  .saldo__textos {
+    flex: 1 1 calc(100% - 34px - var(--e-3) - 8px);
+  }
+}

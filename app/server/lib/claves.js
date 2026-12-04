@@ -6,6 +6,7 @@
 //   await probarClave('kie' | 'elevenlabs')  -> { ok, motivo?, mensaje, saldoKie? }
 //   await saldoKie({ fresco })        -> { ok, creditos, consultado } | { ok: false, motivo, mensaje }
 //   leerClave('KIE_API_KEY')          -> el valor, SOLO para usarlo aca en el servidor
+//   await saldoApify({ fresco })      -> { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } (2026-12-04, gratis)
 //
 // Reglas:
 // - Los valores nunca salen hacia el navegador ni a un registro: ni enteros ni recortados.
@@ -35,11 +36,14 @@ export const CLAVES = {
   metaAds: { variable: 'META_MARKETING_TOKEN', nombre: 'Meta (tu cuenta publicitaria)' },
   // (2026-11-20p) tu bot de Telegram (@BotFather), para hablar con la coordinadora desde el celular (lib/telegram.js)
   telegram: { variable: 'TELEGRAM_BOT_TOKEN', nombre: 'Telegram (tu bot)' },
+  // (2026-12-04) Apify: lee Reddit de verdad para la Investigación (la voz del cliente). Consultar la cuenta es gratis.
+  apify: { variable: 'APIFY_TOKEN', nombre: 'Apify' },
 };
 
 const BASES = {
   kie: 'https://api.kie.ai',
   elevenlabs: 'https://api.elevenlabs.io',
+  apify: 'https://api.apify.com',
 };
 
 // (30 s: con la red lenta, 15 s no alcanzaban para que ElevenLabs contestara la prueba de la clave)
@@ -50,11 +54,13 @@ const ESPERA_MS = 30000;
 // (2026-11-28d) una app de prueba (otro puerto) puede usar su propio .env con KADS_ENV_PRUEBA (probar-cuentas.mjs)
 let archivoEnv = PUERTO_DE_PRUEBA && process.env.KADS_ENV_PRUEBA ? process.env.KADS_ENV_PRUEBA : ENV;
 let bases = { ...BASES };
-export function _paraPruebas({ archivo, kie, elevenlabs } = {}) {
+export function _paraPruebas({ archivo, kie, elevenlabs, apify } = {}) {
   if (archivo) archivoEnv = archivo;
   if (kie) bases.kie = kie;
   if (elevenlabs) bases.elevenlabs = elevenlabs;
+  if (apify) bases.apify = apify;
   cacheSaldo = null;
+  cacheApify = null;
 }
 
 // ---------------------------------------------------------------- leer el .env
@@ -138,7 +144,7 @@ export function limpiarClave(cual, valor) {
   const prefijo = `${CLAVES[cual].variable}=`;
   if (v.startsWith(prefijo)) v = v.slice(prefijo.length).trim();
   if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1).trim();
-  if ((cual === 'kie' || cual === 'meta' || cual === 'metaAds') && /^bearer\s+/i.test(v)) v = v.replace(/^bearer\s+/i, '');
+  if ((cual === 'kie' || cual === 'meta' || cual === 'metaAds' || cual === 'apify') && /^bearer\s+/i.test(v)) v = v.replace(/^bearer\s+/i, '');
   if (cual === 'telegram') return /^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(v) ? v : null;
   if (cual === 'meta' || cual === 'metaAds') {
     // si pegaron la dirección entera con ?access_token=…, se toma solo el token
@@ -214,6 +220,7 @@ export function guardarClaves(nuevas) {
       // esta), los procesos que lance despues heredarian la clave vieja: se pone la nueva.
       if (variable in process.env) process.env[variable] = valor;
       if (cual === 'kie') cacheSaldo = null;
+      if (cual === 'apify') cacheApify = null;
     }
 
     // Siempre UTF-8 SIN BOM, aunque el original lo trajera (o viniera en UTF-16, como lo deja PowerShell 5):
@@ -445,7 +452,70 @@ export async function probarClave(cual, { valor } = {}) {
   }
   if (cual === 'metaAds') return probarTokenCuenta(valor || leerClave(CLAVES.metaAds.variable));
   if (cual === 'telegram') return probarBotTelegram(valor || leerClave(CLAVES.telegram.variable));
+  if (cual === 'apify') {
+    const r = await cuentaApify(valor || leerClave(CLAVES.apify.variable));
+    if (!r.ok) return r;
+    if (!valor) cacheApify = { t: Date.now(), r };
+    const plan = r.plan ? ` (plan ${r.plan})` : '';
+    const queda = typeof r.restanteUsd === 'number' ? ` Te quedan ${usd(r.restanteUsd)} de ${usd(r.limiteUsd)} este mes.` : '';
+    return { ok: true, mensaje: `Tu token de Apify funciona${plan}.${queda}${r.simulado ? ' (Simulado: en modo prueba no se llama a Apify.)' : ''}`, saldoApify: saldoPublico(r) };
+  }
   return { ok: false, motivo: 'desconocida', mensaje: 'Esa conexión no existe.' };
+}
+
+// ---------------------------------------------------------------- Apify (2026-12-04)
+// GET /v2/users/me (tu plan) y GET /v2/users/me/limits (lo usado y el tope del mes, en dolares). Las dos son gratis:
+// no corren ningun actor. En modo prueba, sin APIFY_API_BASE (un Apify simulado), no se llama a Apify.
+
+const usd = (n) => `US$ ${(Math.round(Number(n) * 100) / 100).toFixed(2).replace(".", ",")}`;
+
+/** Lo que de la cuenta puede ver la pantalla: solo el plan y el dinero (nunca el usuario, el correo ni el token). */
+const saldoPublico = (r) => ({
+  plan: r.plan ?? null,
+  usadoUsd: r.usadoUsd ?? null,
+  limiteUsd: r.limiteUsd ?? null,
+  restanteUsd: r.restanteUsd ?? null,
+  renueva: r.renueva ?? null,
+  ...(r.simulado ? { simulado: true } : {}),
+});
+
+const baseApify = () => process.env.APIFY_API_BASE || bases.apify;
+
+/** La cuenta de Apify con un token dado: { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } o { ok: false, motivo, mensaje }. */
+async function cuentaApify(token) {
+  if (!token) return { ok: false, motivo: 'sin-clave', mensaje: 'Todavía no guardaste tu token de Apify.' };
+  if (process.env.ANUNCIOS_MODO_PRUEBA === '1' && !process.env.APIFY_API_BASE && bases.apify === BASES.apify) {
+    return { ok: true, simulado: true, plan: 'Free', usadoUsd: 0.42, limiteUsd: 5, restanteUsd: 4.58, renueva: null };
+  }
+  const cab = { Authorization: `Bearer ${token}` };
+  const yo = await consultar(`${baseApify()}/v2/users/me`, cab);
+  if (yo.red) return sinConexion('Apify', yo.plazo, yo);
+  if (yo.estado === 401 || yo.estado === 403) return { ok: false, motivo: 'clave-invalida', mensaje: 'Apify no reconoce este token. Revisa que lo hayas copiado entero.' };
+  if (yo.estado === 429) return { ok: false, motivo: 'servicio', mensaje: 'Apify está recibiendo muchas consultas. Vuelve a probar en un minuto.' };
+  if (!(yo.estado >= 200 && yo.estado < 300) || !yo.json?.data) return { ok: false, motivo: 'servicio', mensaje: 'Apify tiene un problema en este momento. Vuelve a probar en unos minutos.' };
+  const p = yo.json.data.plan || {};
+  const nombrePlan = String(p.id || p.name || '').trim();
+  const plan = nombrePlan ? nombrePlan.charAt(0).toUpperCase() + nombrePlan.slice(1).toLowerCase() : null;
+  // el saldo: si no se puede leer, el token igual funciona
+  const lim = await consultar(`${baseApify()}/v2/users/me/limits`, cab);
+  const d = lim.json?.data;
+  const usado = Number(d?.current?.monthlyUsageUsd);
+  const limite = Number(d?.limits?.maxMonthlyUsageUsd);
+  if (!lim.red && lim.estado >= 200 && lim.estado < 300 && Number.isFinite(usado) && Number.isFinite(limite)) {
+    return { ok: true, plan, usadoUsd: usado, limiteUsd: limite, restanteUsd: Math.max(0, limite - usado), renueva: d?.monthlyUsageCycle?.endAt || null };
+  }
+  return { ok: true, plan };
+}
+
+// el saldo se guarda 60 s
+let cacheApify = null;
+
+/** El saldo de Apify con el token del .env (gratis): { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } o { ok: false, motivo, mensaje }. */
+export async function saldoApify({ fresco = false } = {}) {
+  if (!fresco && cacheApify && Date.now() - cacheApify.t < 60000) return cacheApify.r.ok ? { ok: true, ...saldoPublico(cacheApify.r) } : cacheApify.r;
+  const r = await cuentaApify(leerClave(CLAVES.apify.variable));
+  cacheApify = { t: Date.now(), r };
+  return r.ok ? { ok: true, ...saldoPublico(r) } : r;
 }
 
 /** El token de tu bot de Telegram: getMe. */

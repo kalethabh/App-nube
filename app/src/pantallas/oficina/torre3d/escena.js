@@ -4,7 +4,8 @@
 //   · un agente que empieza a trabajar   → el ascensor sube el encargo del lobby a su piso
 //   · trabajando / revisando / te necesita → en Video: teclea / explica / espera; en los demás pisos: teclea o está quieto
 //   · un piso con algo que te necesita    → su franja late en rojo (#E57268); varios pisos a la vez
-//   · un agente que termina algo          → celebra (Video: brazos arriba y confeti); el último de la cadena lo baja a Coordinación
+//   · un agente que termina algo          → celebra con los brazos arriba; cuando el piso entrega, confeti y el ascensor lo lleva a Coordinación
+//   · cada piso tiene su interior detallado (pisos.js): se arma al entrar y ahí su gente teclea, explica o espera como en Video
 //   · un «Dale» (Valentina tiene un pendiente menos) → Coordinación destella en lima
 //   · un voto de imagen (evento de la ventana kads:oficina-voto) → Imagen destella en lima (bien) o rojo (mal)
 // Three.js sale de node_modules (Vite), nunca de un CDN. Los módulos de la escena son los del paquete, con cambios
@@ -18,7 +19,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createTower } from './tower.js';
 import { createVideoStudio } from './video-studio.js';
-import { createAgents } from './agents.js';
+import { createAgents, profilesFor } from './agents.js';
+import { configPiso, paletaDe } from './pisos.js';
 import { FLOOR_DATA, VIDEO_TEAM, contactShadow } from './common.js';
 
 /** Los pisos de la escena (1..8) con los ids de la app. */
@@ -53,7 +55,7 @@ function nombrar(modelo) {
         if (v) Object.assign(v, { name: a.nombre, role: a.paso || a.rol });
       }
     } else if (p.agentes.length) {
-      FLOOR_DATA[n - 1].team = p.agentes.slice(0, 6).map((a) => ({ id: a.id, name: a.nombre, role: a.paso || a.rol }));
+      FLOOR_DATA[n - 1].team = p.agentes.slice(0, 6).map((a) => ({ id: a.id, name: a.nombre, role: a.paso || a.rol, genero: a.genero }));
     }
   }
 }
@@ -143,12 +145,59 @@ export async function crearEscena(contenedor, opciones = {}) {
   const interiorVideo = tower.floors[1].interior;
   const studio = createVideoStudio(interiorVideo);
   const people = createAgents(interiorVideo);
-  for (const x of [-3, 3]) {
+  const luces = [-3, 3].map((x) => {
     const luz = new THREE.PointLight('#FFDCA8', 92, 10, 2);
     luz.position.set(x, 3.05, 0);
     interiorVideo.add(luz);
-  }
+    return luz;
+  });
   for (const x of [-5.2, -2.2, 0.8]) for (const z of [-3, 3]) contactShadow(interiorVideo, x, z, 1.2, 1.1, 0.27);
+
+  // ---------- los otros pisos por dentro ----------
+  // Cada piso arma su estudio detallado (pisos.js) la primera vez que entras; en la torre se ve su oficina sencilla
+  // (así la vista general sigue fluida) y adentro, la detallada con su gente. Solo el piso que miras se anima.
+  const detalles = new Map(); // n -> { n, cont, studio, people, equipo:Set de ids de la app }
+  function armarPiso(n) {
+    if (n === 2 || detalles.has(n)) return detalles.get(n) || null;
+    const f = tower.floors[n - 1];
+    const cfg = f && configPiso(n, FLOOR_DATA[n - 1].team || []);
+    if (!cfg) return null;
+    const cont = new THREE.Group();
+    cont.name = `Interior detallado ${n}`;
+    cont.visible = false;
+    f.interior.add(cont);
+    const st = createVideoStudio(cont, cfg);
+    const gente = createAgents(cont, { team: cfg.team, profiles: profilesFor(cfg.team, paletaDe(n)), positions: cfg.positions, name: cfg.name });
+    for (const a of gente.agents) contactShadow(cont, a.home[0], a.home[1], 1.2, 1.1, 0.27);
+    st.setQuality(estado.calidad);
+    gente.setQuality(estado.calidad);
+    const d = { n, cont, studio: st, people: gente, equipo: new Set(n === 1 ? [] : cfg.team.map((a) => a.id)) };
+    detalles.set(n, d);
+    return d;
+  }
+  /** El piso que se ve por dentro (o ninguno). */
+  const pisoDetallado = () => (estado.vista === 'piso' ? detalles.get(estado.piso) || null : null);
+  function mostrarDetalles() {
+    const visto = pisoDetallado();
+    for (const d of detalles.values()) {
+      const ver = d === visto;
+      d.cont.visible = ver;
+      const amb = tower.floors[d.n - 1].ambient;
+      if (amb) {
+        amb.furniture.visible = !ver;
+        amb.pools.visible = !ver && estado.calidad !== 'low';
+        amb.people.group.visible = !ver;
+      }
+    }
+    // las dos luces cálidas van al piso que miras (no se crean luces nuevas: no se recompila nada)
+    const destino = visto ? visto.cont : interiorVideo;
+    const alto = visto?.n === 1 ? 4.6 : 3.05;
+    for (const luz of luces) {
+      if (luz.parent !== destino) destino.add(luz);
+      luz.position.y = alto;
+      luz.distance = visto?.n === 1 ? 14 : 10;
+    }
+  }
 
   let composer = null;
   let bloom = null;
@@ -200,6 +249,7 @@ export async function crearEscena(contenedor, opciones = {}) {
   function encuadrar() {
     estado.agente = null;
     people.setSelected(null);
+    for (const d of detalles.values()) d.people.setSelected(null);
     if (estado.vista === 'video') {
       const { w, h } = libre();
       const ratio = w / h;
@@ -228,6 +278,8 @@ export async function crearEscena(contenedor, opciones = {}) {
     tower.setSelectedFloor(vista === 'torre' ? 0 : estado.piso);
     // en un piso abierto, los de arriba se esconden para ver adentro
     if (vista === 'piso') for (const f of tower.floors) f.group.visible = f.id <= estado.piso;
+    if (vista === 'piso') armarPiso(estado.piso);
+    mostrarDetalles();
     tower.roof.visible = vista === 'torre';
     const esVideo = vista === 'video';
     scene.fog.density = esVideo ? 0.0008 : estado.dia ? 0.0035 : 0.0055;
@@ -268,6 +320,11 @@ export async function crearEscena(contenedor, opciones = {}) {
     people.setQuality(estado.calidad);
     studio.setQuality(estado.calidad);
     tower.setQuality(estado.calidad);
+    for (const d of detalles.values()) {
+      d.people.setQuality(estado.calidad);
+      d.studio.setQuality(estado.calidad);
+    }
+    mostrarDetalles();
     auto.lento = auto.rapido = 0;
     auto.cambio = performance.now();
     redimensionar();
@@ -300,14 +357,19 @@ export async function crearEscena(contenedor, opciones = {}) {
     composer?.setSize(ancho, alto);
     forzar = true;
   }
-  function inspeccionar(escenaId) {
-    const a = people.agents.find((x) => x.id === escenaId);
+  // n = 2 (Video, con los ids de la escena) u otro piso (con los ids de la app)
+  function inspeccionar(escenaId, n = 2) {
+    const d = n === 2 ? null : armarPiso(n);
+    const gente = n === 2 ? people : d?.people;
+    const a = gente?.agents.find((x) => x.id === escenaId);
     if (!a) return;
-    if (estado.vista !== 'video') ponerVista('video');
+    if (n === 2 && estado.vista !== 'video') ponerVista('video');
+    if (n !== 2 && (estado.vista !== 'piso' || estado.piso !== n)) ponerVista('piso', n);
     estado.agente = escenaId;
-    people.setSelected(escenaId);
+    gente.setSelected(escenaId);
     a.head.getWorldPosition(tmp);
-    const frente = people.agents.indexOf(a) < 3 ? -1 : 1;
+    // la cámara va del lado de su cara
+    const frente = Math.cos(a.yaw) < 0 ? -1 : 1;
     const obj = tmp.clone().add(new THREE.Vector3(0, -0.16, 0));
     limites(1.15, 9, 0.35, 1.65);
     moverCamara(obj.clone().add(new THREE.Vector3(1.5, 1.95, frente * 2.45)), obj, 42, 1.0);
@@ -351,9 +413,17 @@ export async function crearEscena(contenedor, opciones = {}) {
       return null;
     }
     if (estado.vista === 'piso') {
-      const amb = tower.floors[estado.piso - 1]?.ambient?.people?.agents || [];
-      const a = cabezas(amb, (x) => ({ tipo: 'agente', id: x.id }));
-      if (a && !String(a.id).startsWith('lobby-')) return a;
+      const d = pisoDetallado();
+      if (d) {
+        const a = cabezas(d.people.agents.filter((x) => d.equipo.has(x.id)), (x) => ({ tipo: 'agente', id: x.id }));
+        if (a) return a;
+        const hits = raycaster.intersectObjects(d.studio.monitors.filter((m) => d.equipo.has(m.agentId)).map((m) => m.mesh), false);
+        if (hits.length) return { tipo: 'agente', id: d.studio.monitors.find((x) => x.mesh === hits[0].object).agentId };
+      } else {
+        const amb = tower.floors[estado.piso - 1]?.ambient?.people?.agents || [];
+        const a = cabezas(amb, (x) => ({ tipo: 'agente', id: x.id }));
+        if (a && !String(a.id).startsWith('lobby-')) return a;
+      }
     }
     const hits = raycaster.intersectObjects(tower.pickMeshes.filter((m) => m.visible), false);
     if (hits.length) return { tipo: 'piso', id: PISOS[hits[0].object.userData.floorId - 1] };
@@ -458,7 +528,7 @@ export async function crearEscena(contenedor, opciones = {}) {
   };
 
   // ---------- los datos de la app ----------
-  let vivo = { fases: {}, flujo: false, progreso: undefined, activos: new Set(), alerta: [], marcadores: new Set() };
+  let vivo = { fases: {}, flujo: false, progreso: undefined, activos: new Set(), alerta: [], marcadores: new Set(), porPiso: {} };
   const celebran = new Map(); // escenaId -> hasta (ms)
   const hechosPrevios = {};
   const hechosAlEmpezar = {}; // por piso: lo hecho cuando empezó su encargo actual
@@ -471,12 +541,24 @@ export async function crearEscena(contenedor, opciones = {}) {
     let progreso;
     let flujo = false;
     const alerta = [];
+    const porPiso = {}; // n -> { fases (ids de la app), marcadores, progreso }
     for (const p of modelo.pisos) {
       const n = numeroDe(p.id);
       if (p.necesita.length || p.falla) alerta.push(n);
+      const pp = (porPiso[n] = { fases: {}, marcadores: new Set(), progreso: undefined, flujo: false });
       for (const a of p.agentes) {
         if (TRABAJA(a.estado)) activos.add(a.id);
-        if (p.id !== 'video') continue;
+        if (p.id !== 'video') {
+          if (a.estado !== 'libre' && a.estado !== 'pronto') pp.flujo = true;
+          if (a.estado === 'trabajando') pp.fases[a.id] = 'writing';
+          else if (a.estado === 'revisando') pp.fases[a.id] = 'talking';
+          else if (a.estado === 'necesita' || a.estado === 'error') pp.fases[a.id] = 'waiting';
+          if (TRABAJA(a.estado)) {
+            pp.marcadores.add(a.id);
+            if (pp.progreso === undefined && a.pct != null) pp.progreso = a.pct / 100;
+          }
+          continue;
+        }
         const v = aVideo(a.id);
         if (!v) continue;
         if (a.estado !== 'libre' && a.estado !== 'pronto') flujo = true;
@@ -489,7 +571,7 @@ export async function crearEscena(contenedor, opciones = {}) {
         }
       }
     }
-    vivo = { fases, flujo, progreso, activos, alerta, marcadores };
+    vivo = { fases, flujo, progreso, activos, alerta, marcadores, porPiso };
 
     // los cambios desde la última vez: encargos que entran, cosas que terminan, «Dale»
     const ahora = {};
@@ -501,19 +583,23 @@ export async function crearEscena(contenedor, opciones = {}) {
       for (const p of modelo.pisos) {
         if (p.id === 'coordinacion') {
           const v = p.agentes[0];
-          if (v && antes[v.id] && v.necesita.length < antes[v.id].necesita) tower.flashFloor(8, LIMA, 1.8);
+          if (v && antes[v.id] && v.necesita.length < antes[v.id].necesita) {
+            tower.flashFloor(8, LIMA, 1.8);
+            celebran.set(v.id, performance.now() + 2100);
+          }
           continue;
         }
         const n = numeroDe(p.id);
         let ultimoVideo = null;
+        let ultimoHecho = null;
         for (const a of p.agentes) {
           const b = antes[a.id];
           if (b && a.hechos > b.hechos) {
+            // en Video se celebra con el id de la escena; en los demás pisos, con el de la app
             const v = aVideo(a.id);
-            if (v) {
-              celebran.set(v, performance.now() + 2100);
-              ultimoVideo = v;
-            }
+            celebran.set(v || a.id, performance.now() + 2100);
+            if (v) ultimoVideo = v;
+            ultimoHecho = a.id;
           }
         }
         const eraOcupado = ocupado((a) => antes[a.id]?.estado || 'libre', p);
@@ -526,6 +612,7 @@ export async function crearEscena(contenedor, opciones = {}) {
         if (eraOcupado && !esOcupado && hechos > (hechosAlEmpezar[p.id] ?? hechos)) {
           pedirViaje(n, 8);
           if (p.id === 'video') tirarConfeti(ultimoVideo || 'video-6');
+          else tirarConfeti(ultimoHecho || p.agentes[p.agentes.length - 1]?.id, n);
         }
         hechosPrevios[p.id] = hechos;
       }
@@ -539,12 +626,17 @@ export async function crearEscena(contenedor, opciones = {}) {
     antes = ahora;
     forzar = true;
   }
-  function tirarConfeti(escenaId) {
+  function tirarConfeti(escenaId, n = 2) {
     if (reducido) return;
-    const a = people.agents.find((x) => x.id === escenaId);
+    // en otro piso solo hay confeti si lo estás mirando por dentro
+    const d = n === 2 ? null : pisoDetallado();
+    if (n !== 2 && d?.n !== n) return;
+    const lugar = d ? d.cont : interiorVideo;
+    if (confeti.parent !== lugar) lugar.add(confeti);
+    const a = (d ? d.people : people).agents.find((x) => x.id === escenaId);
     if (a) {
       a.head.getWorldPosition(tmp);
-      interiorVideo.worldToLocal(tmp);
+      lugar.worldToLocal(tmp);
       origenConfeti = tmp.clone().add(new THREE.Vector3(0, 0.25, 0));
     }
     edadConfeti = 0;
@@ -624,6 +716,12 @@ export async function crearEscena(contenedor, opciones = {}) {
     for (const [id, hasta] of celebran) if (hasta <= hoy) celebran.delete(id);
     people.update(estado.tiempo, reducido ? 0 : dt, { paused: reducido, workflowActive: vivo.flujo, phases: vivo.fases, celebrating: fiesta });
     studio.update(estado.tiempo, reducido ? 0 : dt, { paused: reducido, progress: vivo.progreso, activeAgent: vivo.marcadores, day: estado.dia });
+    const dp = pisoDetallado();
+    if (dp) {
+      const pp = vivo.porPiso[dp.n] || {};
+      dp.people.update(estado.tiempo, reducido ? 0 : dt, { paused: reducido, workflowActive: Boolean(pp.flujo), phases: pp.fases || {}, celebrating: fiesta });
+      dp.studio.update(estado.tiempo, reducido ? 0 : dt, { paused: reducido, progress: pp.progreso, activeAgent: pp.marcadores || new Set(), day: estado.dia });
+    }
     tower.update(estado.tiempo, dt, { paused: false, reduced: reducido, view: estado.vista === 'video' ? 'video' : 'tower', attentionFloor: vivo.alerta, active: vivo.activos });
     yAscensor = THREE.MathUtils.damp(yAscensor, yObjetivo, 6, dt);
     if (Math.abs(yAscensor - yObjetivo) < 0.025) yAscensor = yObjetivo;
@@ -681,7 +779,7 @@ export async function crearEscena(contenedor, opciones = {}) {
       } else if (destino === 'video') {
         if (estado.vista !== 'video' || estado.agente) ponerVista('video');
       } else if (PISOS.includes(destino)) {
-        if (estado.vista !== 'piso' || estado.piso !== numeroDe(destino)) ponerVista('piso', numeroDe(destino));
+        if (estado.vista !== 'piso' || estado.piso !== numeroDe(destino) || estado.agente) ponerVista('piso', numeroDe(destino));
       }
     },
     /** enfoca un agente de la app (en Video, la cámara va a su puesto; en otro piso, se abre ese piso) */
@@ -689,7 +787,12 @@ export async function crearEscena(contenedor, opciones = {}) {
       const v = aVideo(appId);
       if (v) {
         if (estado.agente !== v) inspeccionar(v);
-      } else if (piso && PISOS.includes(piso)) this.ver(piso);
+      } else if (piso && PISOS.includes(piso)) {
+        const n = numeroDe(piso);
+        if (estado.agente === appId && estado.piso === n) return;
+        if (n !== 2 && armarPiso(n)?.people.agents.some((a) => a.id === appId)) inspeccionar(appId, n);
+        else this.ver(piso);
+      }
     },
     datos: aplicarDatos,
     dia(si) {
@@ -725,7 +828,12 @@ export async function crearEscena(contenedor, opciones = {}) {
       return estado.vista;
     },
     /** para las pruebas: el estado vivo */
-    depurar: () => ({ ...estado, viajes: viajes.length + (viaje ? 1 : 0), alerta: vivo.alerta, fases: vivo.fases, activos: [...vivo.activos], carga, yAscensor }),
+    depurar: () => ({
+      ...estado, viajes: viajes.length + (viaje ? 1 : 0), alerta: vivo.alerta, fases: vivo.fases, activos: [...vivo.activos], carga, yAscensor,
+      detalle: pisoDetallado()?.n ?? null, armados: [...detalles.keys()],
+      fasesPiso: Object.fromEntries(Object.entries(vivo.porPiso).map(([n, x]) => [n, x.fases])),
+      gente: pisoDetallado()?.people.agents.map((a) => a.id) || [],
+    }),
     /** pruebas y la página de muestra: pedir un viaje a mano */
     viaje: pedirViaje,
     destruir() {
@@ -736,6 +844,7 @@ export async function crearEscena(contenedor, opciones = {}) {
       window.removeEventListener('kads:oficina-voto', alVoto);
       controls.dispose();
       composer?.dispose?.();
+      for (const d of detalles.values()) d.people.dispose();
       // las geometrías y materiales son compartidos (caché de common.js) y se reusan al volver: no se liberan aquí
       renderer.dispose?.();
       renderer.forceContextLoss?.();
