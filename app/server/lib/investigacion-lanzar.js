@@ -5,10 +5,15 @@
 //     Sin el sí no se llama a TrendTrack: responde `{ necesitaConfirmar: true, creditos }`.
 //   · Una investigación vigente (menos de N días, mismo país) se reutiliza; `actualizar: true` la rehace.
 import * as apifyReal from './apify-reddit.js';
+import { estimarTodo } from './investigacion-reddit.js';
 import { estimarCreditos, leerVigenciaDias, vigencia, PAIS_POR_DEFECTO } from './investigacion-politica.js';
 
-//   · (2026-12-04) Reddit con Apify: `conReddit: true` + `planReddit` + `confirmoReddit: true` (el sí al costo mostrado).
-//     Sin clave, sigue con la búsqueda web. Si el costo pasa el tope (`topeReddit` o el de Ajustes), no se lanza nada.
+//   · (2026-12-04) Reddit con Apify es parte FIJA de cada investigación (Kaleth): entra solo, salvo `conReddit: false`
+//     (solo para pruebas y llamadas internas). Necesita `planReddit` + `confirmoReddit: true` (el sí al costo mostrado).
+//     La investigación de un producto usa SOLO Reddit (Kaleth, 2026-12-04): Amazon, YouTube y TikTok quedan solo en la
+//     pestaña «Voz del cliente»; aquí no se pueden pedir (se ignora cualquier `fuentesExtra`).
+//     Sin clave, sigue con la búsqueda web y lo avisa. Si el total pasa el tope (`topeReddit` o el de Ajustes), no se lanza nada.
+//   · `soloVoz: true` («Leer Reddit ahora»): solo lee Reddit (y lo marcado) y se lo suma a la investigación hecha.
 /** `deps`: { mercado: { investigar, estadoVigente }, competencia: { investigar, estadoVigente }, apify? } (se inyectan en las pruebas). */
 export function lanzar(id, cuerpo = {}, deps) {
   deps = { apify: apifyReal, ...deps };
@@ -21,22 +26,43 @@ export function lanzar(id, cuerpo = {}, deps) {
   // solo los conceptos para Meta: sin internet ni TrendTrack, sobre la investigación hecha
   if (b.soloAndromeda === true) return { ...deps.mercado.investigar(id, { pais, soloAndromeda: true }), competencia: { omitida: 'solo-andromeda' } };
 
+  const esperando = (reddit) => ({ tarea: null, mercado: { esperando: 'reddit' }, competencia: { omitida: 'esperando-reddit' }, reddit });
+  // el costo de Apify (solo Reddit) contra el mismo tope por corrida
+  const costoApify = (plan) => {
+    const t = (deps.estimarTodo || estimarTodo)(plan, { pais, topeUsd: b.topeReddit });
+    return { ...t.reddit, costoReddit: t.reddit.costoUsd, costoUsd: t.costoUsd, pasaTope: t.pasaTope, texto: t.texto };
+  };
+  const revisarApify = () => {
+    const ap = deps.apify;
+    const plan = ap.normalizarPlan(b.planReddit || {});
+    const costo = costoApify(plan);
+    if (!ap.hayClave()) return { omitida: 'sin-clave', motivo: 'Falta la clave de Apify (Ajustes › Apify): sigo con la búsqueda web.' };
+    if (costo.vacio) return { espera: { necesitaPlan: true, costo } };
+    if (costo.pasaTope) return { espera: { pasaTope: true, costo, plan, ajustado: ap.ajustarAlTope(plan, costo.topeUsd) } };
+    if (b.confirmoReddit !== true) return { espera: { necesitaConfirmar: true, costo, plan } };
+    return { pedido: true, plan, costo };
+  };
+
+  // «Leer Reddit ahora» (la investigación salió sin Reddit): solo la voz, con el mismo sí al costo
+  if (b.soloVoz === true) {
+    const r = revisarApify();
+    if (r.omitida) throw Object.assign(new Error('Falta la clave de Apify: ponla en Ajustes › Apify y vuelve a tocar «Leer Reddit ahora».'), { status: 409 });
+    if (r.espera) return esperando(r.espera);
+    return { ...deps.mercado.investigar(id, { pais, soloVoz: true, reddit: { plan: r.plan, topeUsd: r.costo.topeUsd } }), competencia: { omitida: 'solo-voz' }, reddit: r };
+  }
+
   // 1) el mercado
   const previa = vigencia({ ...deps.mercado.estadoVigente(id), pedido, dias });
   const reutilizar = previa.hay && previa.vigente && !actualizar;
   // (2026-12-04) Reddit con Apify, antes del mercado: sin clave sigue con la web; sin el sí al costo NO se lanza nada
   // (ni el mercado ni la competencia) y vuelve el costo para mostrarlo; si pasa el tope, tampoco.
   let reddit = { omitida: 'no-pedido' };
-  if (b.conReddit === true && !reutilizar) {
-    const ap = deps.apify;
-    const plan = ap.normalizarPlan(b.planReddit || {});
-    const costo = ap.estimar(plan, b.topeReddit);
-    if (!ap.hayClave()) reddit = { omitida: 'sin-clave', motivo: 'No hay clave de Apify en Ajustes: sigo con la búsqueda web.' };
-    else if (costo.vacio) return { tarea: null, mercado: { esperando: 'reddit' }, competencia: { omitida: 'esperando-reddit' }, reddit: { necesitaPlan: true, costo } };
-    else if (costo.pasaTope) return { tarea: null, mercado: { esperando: 'reddit' }, competencia: { omitida: 'esperando-reddit' }, reddit: { pasaTope: true, costo, plan, ajustado: ap.ajustarAlTope(plan, costo.topeUsd) } };
-    else if (b.confirmoReddit !== true) return { tarea: null, mercado: { esperando: 'reddit' }, competencia: { omitida: 'esperando-reddit' }, reddit: { necesitaConfirmar: true, costo, plan } };
-    else reddit = { pedido: true, plan, costo };
-  } else if (b.conReddit === true) reddit = { omitida: 'reutilizada' };
+  const conReddit = b.conReddit !== false;
+  if (conReddit && !reutilizar) {
+    const r = revisarApify();
+    if (r.espera) return esperando(r.espera);
+    reddit = r;
+  } else if (conReddit) reddit = { omitida: 'reutilizada' };
 
   let mercado;
   if (reutilizar) mercado = { reutilizada: true, fecha: previa.fecha, edadDias: previa.edadDias, dias };

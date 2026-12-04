@@ -338,7 +338,7 @@ async function deMeta(cuenta, rango, { campana = null, moneda = 'USD' } = {}) {
     }
     for (let i = 0; i < ids.length; i += 50) {
       const lote = ids.slice(i, i + 50);
-      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,created_time,adset{id,created_time,updated_time,daily_budget,lifetime_budget,destination_type,targeting{geo_locations{countries}}},campaign{id,created_time,updated_time,daily_budget,lifetime_budget,bid_strategy},creative{thumbnail_url,image_url,title,body,object_type,effective_object_story_id}' }).catch(() => ({}));
+      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,created_time,adset{id,created_time,updated_time,daily_budget,lifetime_budget,destination_type,promoted_object{whatsapp_phone_number},targeting{geo_locations{countries}}},campaign{id,created_time,updated_time,daily_budget,lifetime_budget,bid_strategy},creative{thumbnail_url,image_url,title,body,object_type,effective_object_story_id}' }).catch(() => ({}));
       for (const a of anuncios.slice(i, i + 50)) {
         const x = info?.[a.id];
         a.estado = x?.effective_status || null;
@@ -363,6 +363,7 @@ async function deMeta(cuenta, rango, { campana = null, moneda = 'USD' } = {}) {
         const paises = x?.adset?.targeting?.geo_locations?.countries || [];
         a.pais = paises.length === 1 ? paises[0] : null;
         a.destino = x?.adset?.destination_type || null;
+        a.whatsapp = x?.adset?.promoted_object?.whatsapp_phone_number || null; // (2026-12-04) número de WhatsApp al que lleva (canal SEP9)
         a.postId = x?.creative?.effective_object_story_id || null;
       }
     }

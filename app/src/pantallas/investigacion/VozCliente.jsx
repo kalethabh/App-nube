@@ -23,6 +23,10 @@ export const FUENTES = [
   ['youtube', 'YouTube', 'videos', 'comentarios'],
   ['tiktok', 'TikTok', 'videos', 'comentarios'],
 ];
+// (2026-12-04, Kaleth) Amazon, YouTube y TikTok no se usan por ahora: ocultos en el formulario, sin borrar su código.
+// Para volver a ofrecerlos, vacía esta lista.
+export const FUENTES_OCULTAS = ['amazon', 'youtube', 'tiktok'];
+const FUENTES_VISIBLES = FUENTES.filter(([k]) => !FUENTES_OCULTAS.includes(k));
 const NOMBRE = Object.fromEntries(FUENTES.map(([k, n]) => [k, n]));
 const useProductos = () => useDatos('productos:lista', () => pedirNuevo('/api/productos'));
 const CLAVE_VOZ = 'investigacion-modos:voz-cliente';
@@ -74,7 +78,7 @@ export function PestanaVoz() {
   const { datos } = useDatos(CLAVE_VOZ, () => apiModos.lista(null, 'voz-cliente'), { cadaMs: 10000 });
   const { datos: inv } = useProductos();
   const productos = inv?.productos || [];
-  const [f, setF] = useState({ tema: '', producto: '', paises: 'Colombia', es: true, en: false, enTexto: '', meses: '12', tope: '2', fuentes: { reddit: true, amazon: true, youtube: true, tiktok: true } });
+  const [f, setF] = useState({ tema: '', producto: '', paises: 'Colombia', es: true, en: false, enTexto: '', meses: '12', tope: '2', fuentes: Object.fromEntries(FUENTES.map(([k]) => [k, !FUENTES_OCULTAS.includes(k)])) });
   const [costo, setCosto] = useState(null);
   const [calculando, setCalculando] = useState(false);
   const [pidiendo, setPidiendo] = useState(null);
@@ -157,7 +161,7 @@ export function PestanaVoz() {
           <fieldset className="vc-grupo vc-grupo--ancho">
             <legend>Dónde escuchar</legend>
             <div className="vc-pildoras">
-              {FUENTES.map(([k, n]) => (
+              {FUENTES_VISIBLES.map(([k, n]) => (
                 <button key={k} type="button" className={`vc-pildora vc-pildora--${k}`} aria-pressed={f.fuentes[k]} onClick={() => poner('fuentes', { ...f.fuentes, [k]: !f.fuentes[k] })} disabled={ocupado}>
                   <span className={`vc-punto vc-punto--${k}`} aria-hidden="true" /> {n}
                 </button>
@@ -541,7 +545,8 @@ function MandarAlCopy({ cid, c, producto }) {
   );
 }
 
-export function VozResultado({ cid, r, c, producto }) {
+/** `sinCopy`: dentro de la investigación de un producto no va «Mandar a «Para el copy»» (sus hallazgos ya van solos). */
+export function VozResultado({ cid, r, c, producto, sinCopy = false }) {
   const v = r?.voz;
   // al imprimir, las frases de cada fila se ven abiertas
   useEffect(() => {
@@ -554,7 +559,7 @@ export function VozResultado({ cid, r, c, producto }) {
   const max = Math.max(1, ...listas.map(puntaje));
   return (
     <>
-      <MandarAlCopy cid={cid} c={c} producto={producto} />
+      {sinCopy ? null : <MandarAlCopy cid={cid} c={c} producto={producto} />}
       <Cobertura r={r} />
       <section className="vc-masivos" aria-label="Dolor y deseo masivo">
         <Masivo etiqueta="Dolor masivo" sub="el problema que más gente tiene" x={v.dolor_masivo} tono="dolor" />

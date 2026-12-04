@@ -91,3 +91,12 @@ Pedido de Kaleth (19:31, plan en `/mnt/project-files/arquitecto/sep-metodo-jd-pl
 - Pruebas (modo prueba): `probar-sep-metodo.mjs` → 29/29 (`--tabla` imprime la tabla para Kaleth), `probar-sep.mjs` → 38/38, `probar-sep-ventanas.mjs` → 55/55, `vite build` bien. Capturas y tabla en `/mnt/project-files/sep/metodo-jd/`.
 - Límites: la lista de monedas sin centavos no está verificada contra Meta; el escalado horizontal y el ROI dependen de que Kaleth llene sus productos en Ajustes; la Fábrica (AG-video-creativo) conecta el contrato v2 por su lado.
 - Kaleth aprobó la tabla y las capturas (2026-12-04 20:12) y pidió el canal por nombre de campaña (incluido antes de fusionar). Él llena precio, costo, campañas y avatares de cada producto en Ajustes.
+
+### Canal por número de WhatsApp (2026-12-04, AG-sep · rama `ag/sep/canal-numero`)
+
+Kaleth: todo anuncio que lleve al WhatsApp +573229624139 cuenta para LucidBot y el que lleve al +573118978582, para iComfly. Ese criterio va primero; después, el nombre de la campaña («LUCID», «ICOMFLY»); lo demás, web. Todo es editable en S.E.P › Ajustes › «Canal de cada anuncio».
+- `lib/sep.js`: la consulta del anuncio pide `adset{promoted_object{whatsapp_phone_number}}` (solo lectura) y lo deja en `anuncio.whatsapp`.
+- `lib/sep-ajustes.js`: `canales.numeros` [{ numero, canal }], con los dos números por defecto. Se guarda solo con `+` y dígitos, y se descarta un número de menos de 7 dígitos.
+- `lib/sep-metodo.js`: `canalDe()` compara solo los dígitos, con o sin el 57 delante.
+- Límite: Meta documenta `whatsapp_phone_number` dentro del `promoted_object` del conjunto en los anuncios «clic a WhatsApp». Si un conjunto no lo trae, el canal sale del nombre de la campaña. No se probó contra Meta real.
+- Pruebas: `probar-sep-metodo.mjs` → 30/30, `probar-sep.mjs` → 39/39, `probar-sep-ventanas.mjs` → 55/55, `vite build` bien. A 390 px no hay desborde.

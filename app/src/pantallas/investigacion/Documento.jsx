@@ -87,6 +87,7 @@ function Bloque({ b, T, guia }) {
       return (
         <blockquote className={`doc-cita doc-cita--${['dolor', 'deseo', 'central'].includes(b.estilo) ? b.estilo : 'central'}`}>
           "<R>{String(b.texto || '').replace(/^["«“]+|["»”]+$/g, '')}</R>"
+          {/^https?:\/\//.test(b.fuente || '') ? <span className="doc-cita__fuente">{b.fuente}{b.fecha ? ` · ${b.fecha}` : ''}</span> : null}
         </blockquote>
       );
     case 'propuesta':

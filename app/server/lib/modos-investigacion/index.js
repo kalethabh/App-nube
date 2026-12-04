@@ -331,7 +331,7 @@ function textoEntrada(modo, e) {
 }
 
 // una cita: la frase tal cual, su link exacto y su fecha (los votos y likes los pone la app con lo leído en Apify)
-const CITA = '{ "frase": "tal cual la dijo la gente", "traduccion": "si está en inglés", "idioma": "es o en", "fuente": "https://… (el link exacto)", "fecha": "AAAA-MM-DD", "donde": "r/…, Amazon, YouTube o TikTok" }';
+export const CITA = '{ "frase": "tal cual la dijo la gente", "traduccion": "si está en inglés", "idioma": "es o en", "fuente": "https://… (el link exacto)", "fecha": "AAAA-MM-DD", "donde": "r/…, Amazon, YouTube o TikTok" }';
 const EXTRA = {
   'mecanismo-oferta': ',\n  "promesas": { "promesa": "", "se_puede": [""], "no_se_dice": [""] }',
   'nombre-empaque': ',\n  "nombres": [ { "nombre": "", "idea": "", "pronunciacion": "", "personalidad": "", "riesgo": "", "favorito": false, "busqueda": "" } ],\n  "titulos": { "<nombre favorito>": ["", "", ""] },\n  "empaque": { "formato": "", "unidades": "", "color_fondo": "#", "color_texto": "#", "credibilidad": "", "variante": "", "cantidad": "", "simbolo": "" }',
@@ -340,6 +340,8 @@ const EXTRA = {
   'voz-cliente': `,\n  "voz": {\n    "dolor_masivo": { "texto": "", "por_que": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA}, ${CITA}, ${CITA} ] },\n    "deseo_masivo": { "texto": "", "por_que": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA}, ${CITA}, ${CITA} ] },\n    "dolores": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA} ] } ],\n    "deseos": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "citas": [ ${CITA} ] } ],\n    "objeciones": [ { "texto": "", "tema": "", "menciones": 0, "intensidad": 1, "responder": "cómo responderla sin prometer de más", "citas": [ ${CITA} ] } ],\n    "ya_probo": [ { "texto": "", "menciones": 0, "por_que_no_sirvio": "", "citas": [ ${CITA} ] } ],\n    "lenguaje": [ { "palabra": "la palabra o expresión exacta", "idioma": "es o en", "significado": "", "menciones": 0, "ejemplo": ${CITA} } ],\n    "antes_despues": { "antes": [ { "expresion": "cómo describe su vida con el problema", "menciones": 0, "ejemplo": ${CITA} } ], "despues": [ { "expresion": "cómo quiere verse o sentirse", "menciones": 0, "ejemplo": ${CITA} } ] },\n    "emociones": [ { "emocion": "vergüenza", "menciones": 0, "ejemplo": ${CITA} } ],\n    "jerga": [ { "pais": "Colombia (nombre completo, o todos)", "idioma": "es", "palabra": "", "significa": "", "ejemplo": ${CITA} } ],\n    "tiempos": [ { "expresion": "en cuánto tiempo espera o notó el cambio, con sus palabras (a la semana, al otro día)", "menciones": 0, "ejemplo": ${CITA} } ],\n    "momentos": [ { "expresion": "cuándo, dónde o con quién le pesa (en la oficina, frente al espejo)", "menciones": 0, "ejemplo": ${CITA} } ],\n    "no_usan": [ { "palabra": "la palabra de marca que la gente no usa", "dicen": "lo que dice en su lugar" } ],\n    "no_revisado": [ "lo que no se pudo revisar y por qué" ]\n  }`,
   'radar-temu': ',\n  "anuncios": [ { "goods": "", "ad": "", "page": "", "tipo": "propio", "dias": 0, "rank_delta": 0, "duplicados": 0, "mercado": "", "alcance_ue": 0, "crec_ue": 0, "media": "", "thumb": "", "copy": "" } ]',
 };
+/** (2026-12-04) El formato del bloque "voz": lo usa también la investigación de cada producto (Reddit fijo). */
+export const FORMATO_VOZ = EXTRA['voz-cliente'];
 
 function armarSesion(cid, c, { retomar }) {
   const d = MODOS[c.modo];
