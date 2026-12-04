@@ -1,0 +1,48 @@
+# Avisa al instalador público (kalethabh/kads-studio) que hay algo nuevo en main, para que publique la versión
+# en seguida. Sin este aviso, su revisión programada («cada 10 minutos») solo la corre GitHub 1 a 3 veces al día.
+#
+# Necesita el secreto KADS_STUDIO_TOKEN en este repositorio: un token de GitHub «fine-grained» con acceso solo a
+# kalethabh/kads-studio y el permiso «Actions: Read and write». Sin el secreto, no hace nada y no falla.
+# kads-studio sigue decidiendo solo si hay algo que publicar: los guardados de anuncios, el contexto y el trabajo
+# interno no hacen versión nueva.
+name: Avisar al instalador público
+
+on:
+  push:
+    branches: [main]
+    # lo que nunca hace versión nueva (el guardado automático sube anuncios cada 2 minutos)
+    paths-ignore:
+      - 'temp/**'
+      - 'mis_archivos/**'
+      - 'output/**'
+      - 'respaldos/**'
+      - 'contexto/**'
+      - 'diseno/**'
+      - '.claude/agents/dev/**'
+      - '.claude/agent-memory/**'
+      - 'CONTEXTO-PROYECTO.md'
+      - 'CAMBIOS.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avisar-publicacion
+  cancel-in-progress: true
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pedir a kads-studio que publique
+        env:
+          GH_TOKEN: ${{ secrets.KADS_STUDIO_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Falta el secreto KADS_STUDIO_TOKEN: la versión saldrá en la próxima revisión programada de kads-studio."
+            exit 0
+          fi
+          gh workflow run publicar-solo.yml --repo kalethabh/kads-studio --ref main
+          echo "Listo: kads-studio va a revisar main y publicar si hay algo nuevo de la app."

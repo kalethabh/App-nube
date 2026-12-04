@@ -7,6 +7,19 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Versión pública 2026-12-04a y aviso a kads-studio al fusionar
+
+- **Publicada v2026-12-04a** en kalethabh/kads-studio (PR #331: VERSION 2026-12-01h → 2026-12-04a y CAMBIOS.md con
+  esa versión; luego se disparó `publicar-solo.yml` a mano). Pedido explícito de Kaleth.
+- **Por qué no salía sola:** el cron «cada 10 minutos» de `publicar-solo.yml` GitHub lo corre 1 a 3 veces al día
+  (el 2026-12-04 no corrió entre 10:09 y 18:25 UTC).
+- **Arreglo:** `.github/workflows/avisar-publicacion.yml` en App-nube: en cada push a main (sin contar anuncios,
+  contexto, diseño ni trabajo interno) dispara `publicar-solo.yml` de kads-studio. Necesita el secreto
+  `KADS_STUDIO_TOKEN` (token fine-grained, solo kads-studio, «Actions: Read and write»); sin él no hace nada y no
+  falla. **Pendiente:** que Kaleth cree el token y lo guarde.
+
+---
+
 ## 2026-12-04 · La app ya no pide recargar en bucle en otra Mac (rama `ag/plataforma/recarga-sola`)
 
 **Problema que contó el usuario:** en el otro Mac, la app pide actualizar «en cualquier momento, en cualquier
