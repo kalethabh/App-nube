@@ -140,10 +140,11 @@
   min-width: 0;
 }
 .eg-nombre__titulo {
+  /* Gala: la tarjeta entera es un botón, así que el nombre va en Jost (Bodoni nunca dentro de botones) */
   font-family: var(--fuente-ui);
   font-size: 17px;
-  font-weight: var(--peso-titulo);
-  letter-spacing: var(--tracking-titulo);
+  font-weight: var(--peso-semi);
+  letter-spacing: 0.01em;
   line-height: 1.15;
   color: #fff;
 }

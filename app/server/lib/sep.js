@@ -28,6 +28,11 @@ import { leerJSON } from './archivos.js';
 import { escribirJSON, ErrorApp } from './productos.js';
 import { leerClave } from './claves.js';
 import { modoPrueba } from './procesos.js';
+import { ajustes as ajustesSep } from './sep-ajustes.js';
+import { revisarMetodo } from './sep-metodo.js';
+import { cuentaSimulada } from './sep-casos.js';
+import { ventanas as ventanasDe } from './sep-ventanas.js';
+import { bitacoraAplicada } from './sep-plan.js';
 
 // (SEP_GRAPH_BASE y SEP_TOKEN_PRUEBA: solo para la prueba con un Meta simulado, probar-sep.mjs)
 const GRAPH = process.env.SEP_GRAPH_BASE || 'https://graph.facebook.com/v21.0';
@@ -79,6 +84,12 @@ async function todas(ruta, params, maxPaginas = 5) {
 const VISTAS_PAGINA = ['omni_landing_page_view', 'landing_page_view'];
 const CARRITOS = ['omni_add_to_cart', 'add_to_cart', 'offsite_conversion.fb_pixel_add_to_cart', 'onsite_web_add_to_cart'];
 const VISTAS_3S = ['video_view']; // las reproducciones de 3 segundos (solo existen en anuncios de video)
+// (2026-12-04, método de Juan Diego) la intención: pagos iniciados y conversaciones de WhatsApp
+const PAGOS_INICIADOS = ['omni_initiated_checkout', 'initiate_checkout', 'offsite_conversion.fb_pixel_initiate_checkout', 'onsite_web_initiate_checkout'];
+const CONVERSACIONES = ['onsite_conversion.messaging_conversation_started_7d'];
+// Meta da los presupuestos en la unidad mínima de la moneda: centavos, salvo estas monedas (sin decimales en Meta)
+const SIN_CENTAVOS = ['CLP', 'COP', 'CRC', 'HUF', 'ISK', 'IDR', 'JPY', 'KRW', 'PYG', 'TWD', 'VND'];
+const presupuesto = (v, moneda) => (v === undefined || v === null || v === '' || !Number(v) ? null : r2(Number(v) / (SIN_CENTAVOS.includes(moneda) ? 1 : 100)));
 
 /** Del arreglo actions/action_values: el valor del primer tipo de la lista que exista (o `siNo` si ninguno). */
 function accion(lista, tipos, siNo = 0) {
@@ -98,6 +109,8 @@ const SIMULADAS = [
   { id: 'act_100200300', nombre: 'Aguaje Colombia', moneda: 'USD', activa: true, bm: { id: '900100', nombre: 'BM Kads' } },
   { id: 'act_100200301', nombre: 'VitalDrops Colombia', moneda: 'USD', activa: true, bm: { id: '900100', nombre: 'BM Kads' } },
   { id: 'act_100200302', nombre: 'Cuenta personal', moneda: 'USD', activa: true, bm: null },
+  // (2026-12-04) los casos del método de Juan Diego (lib/sep-casos.js), para ver cada decisión en la pantalla
+  { id: 'act_100200303', nombre: 'Método de Juan Diego (casos de prueba)', moneda: 'USD', activa: true, bm: { id: '900100', nombre: 'BM Kads' } },
 ];
 
 /** (2026-11-20l) Tus cuentas publicitarias con su Business Manager: { bms: [{ id, nombre, cuentas: [ids] }], cuentas }. */
@@ -210,6 +223,7 @@ export function decidir(a, obj) {
 // ---------------------------------------------------------------- el informe
 
 function simulado(rango, cuenta = 'act_100200300') {
+  if (cuenta === 'act_100200303') return cuentaSimulada().anuncios;
   const n = { '7d': 7, '14d': 14, '30d': 30, '90d': 90 }[rango] || 30;
   const hoy = new Date();
   const fechas = Array.from({ length: n }, (_, i) => new Date(hoy.getTime() - (n - 1 - i) * 86400000).toISOString().slice(0, 10));
@@ -224,6 +238,8 @@ function simulado(rango, cuenta = 'act_100200300') {
   ];
   // cada cuenta simulada tiene sus anuncios (la de Aguaje, la de VitalDrops y la personal, con uno solo)
   const de = { act_100200300: (c) => /Aguaje/.test(c), act_100200301: (c) => /VitalDrops/.test(c), act_100200302: (c, k) => k === 6 }[cuenta] || (() => true);
+  // (2026-12-04) datos del método: presupuesto, estructura, país, post ID e intención (pagos iniciados)
+  const presup = [60, 45, 40, 35, 10, 15, 20];
   return base.map((x, k) => [x, k]).filter(([x, k]) => de(x[1], k)).map(([[nombre, campana, ventasDia, gastoDia, frec, ctr], k]) => {
     const serie = fechas.map((fecha, i) => {
       const ruido = 0.6 + ((Math.sin(i * 1.7 + k) + 1) / 2) * 0.8;
@@ -237,6 +253,8 @@ function simulado(rango, cuenta = 'act_100200300') {
     for (const d of serie) {
       d.vistasPagina = Math.round(d.clics * 0.7);
       d.carritos = Math.round(d.compras * 2.5 + d.clics * 0.03);
+      d.pagosIniciados = Math.round(d.compras * 2 + d.clics * 0.01);
+      d.conversaciones = 0;
       if (k !== 4) d.vistas3s = Math.round(d.impresiones * [0.38, 0.31, 0.27, 0.22, 0, 0.18, 0.12][k]);
     }
     const campanaId = `120${[...campana].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 1e8, 7)}`;
@@ -249,6 +267,8 @@ function simulado(rango, cuenta = 'act_100200300') {
       creado: haceDias(k === 6 ? 2 : 20 + k * 3), conjuntoCreado: haceDias(k === 6 ? 2 : 25 + k * 3), campanaCreada: haceDias(k === 6 ? 2 : 40),
       // frecuencia de los últimos 7 días (la regla de fatiga de la Fábrica: más de 2,5)
       frecuencia7: r2(frec * (k === 1 ? 1.05 : 0.9)),
+      conjuntoPresupuesto: presup[k], campanaPresupuesto: null, campanaEstructura: 'ABO', pais: 'CO', destino: 'WEBSITE', postId: `10200300_${k}`,
+      conjuntoActualizado: haceDias(k === 6 ? 2 : 6), campanaActualizada: null,
     };
   });
 }
@@ -276,7 +296,7 @@ function metricas(a) {
   };
 }
 
-async function deMeta(cuenta, rango, { campana = null } = {}) {
+async function deMeta(cuenta, rango, { campana = null, moneda = 'USD' } = {}) {
   const preset = RANGOS[rango];
   const campos = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impressions,reach,frequency,inline_link_clicks,actions,action_values';
   const deCampana = campana ? [{ field: 'campaign.id', operator: 'EQUAL', value: campana }] : null;
@@ -311,12 +331,14 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
         fecha: d.date_start, gasto: num(d.spend), compras: compras(d.actions), ingresos: compras(d.action_values), impresiones: num(d.impressions), clics: num(d.inline_link_clicks),
         // (2026-12-04, Fábrica) el embudo del día y las vistas de 3 s (solo videos)
         vistasPagina: accion(d.actions, VISTAS_PAGINA), carritos: accion(d.actions, CARRITOS), ...(v3s === null ? {} : { vistas3s: v3s }),
+        // (2026-12-04, método) la intención del día
+        pagosIniciados: accion(d.actions, PAGOS_INICIADOS), conversaciones: accion(d.actions, CONVERSACIONES),
       });
       porAd.set(d.ad_id, l);
     }
     for (let i = 0; i < ids.length; i += 50) {
       const lote = ids.slice(i, i + 50);
-      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,created_time,adset{id,created_time},campaign{id,created_time},creative{thumbnail_url,image_url,title,body,object_type}' }).catch(() => ({}));
+      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,created_time,adset{id,created_time,updated_time,daily_budget,lifetime_budget,destination_type,targeting{geo_locations{countries}}},campaign{id,created_time,updated_time,daily_budget,lifetime_budget,bid_strategy},creative{thumbnail_url,image_url,title,body,object_type,effective_object_story_id}' }).catch(() => ({}));
       for (const a of anuncios.slice(i, i + 50)) {
         const x = info?.[a.id];
         a.estado = x?.effective_status || null;
@@ -329,6 +351,19 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
         a.conjuntoCreado = x?.adset?.created_time || null;
         a.campanaCreada = x?.campaign?.created_time || null;
         if (!a.conjuntoId && x?.adset?.id) a.conjuntoId = x.adset.id;
+        // (2026-12-04, método de Juan Diego) presupuestos, ABO o CBO, puja, país, destino, post ID y últimas ediciones
+        const cboDia = presupuesto(x?.campaign?.daily_budget, moneda);
+        const cboTotal = presupuesto(x?.campaign?.lifetime_budget, moneda);
+        a.campanaEstructura = x?.campaign ? (cboDia || cboTotal ? 'CBO' : 'ABO') : null;
+        a.campanaPresupuesto = cboDia;
+        a.conjuntoPresupuesto = presupuesto(x?.adset?.daily_budget, moneda);
+        a.conjuntoActualizado = x?.adset?.updated_time || null;
+        a.campanaActualizada = x?.campaign?.updated_time || null;
+        a.puja = x?.campaign?.bid_strategy || null;
+        const paises = x?.adset?.targeting?.geo_locations?.countries || [];
+        a.pais = paises.length === 1 ? paises[0] : null;
+        a.destino = x?.adset?.destination_type || null;
+        a.postId = x?.creative?.effective_object_story_id || null;
       }
     }
     for (const a of anuncios) a.serie = (porAd.get(a.id) || []).sort((x, y) => x.fecha.localeCompare(y.fecha));
@@ -340,7 +375,7 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
  * (2026-11-20l) El informe de lo que elijas ver: `alcance` 'bm' (todas las cuentas de un Business Manager, juntas),
  * 'cuenta' (una cuenta publicitaria) o 'campana' (una campaña de una cuenta).
  */
-export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, campana = null, rango = '30d', roas, cpa, forzar = false } = {}) {
+export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, campana = null, rango = '30d', roas, cpa, forzar = false, modo = null, hoy = new Date() } = {}) {
   if (!RANGOS[rango]) rango = '30d';
   if (!['bm', 'cuenta', 'campana'].includes(alcance)) alcance = 'cuenta';
   const obj = reglas({ roas, cpa });
@@ -366,7 +401,7 @@ export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, ca
     for (let k = 0; k < deCuentas.length; k += 3) {
       const tanda = await Promise.all(
         deCuentas.slice(k, k + 3).map(async (c) => {
-          let l = simul ? simulado(rango, c) : await deMeta(c, rango, { campana: alcance === 'campana' ? campana : null });
+          let l = simul ? simulado(rango, c) : await deMeta(c, rango, { campana: alcance === 'campana' ? campana : null, moneda: porId.get(c)?.moneda || 'USD' });
           if (simul && alcance === 'campana') l = l.filter((a) => a.campanaId === campana);
           return l.map((a) => ({ ...a, cuenta: c, cuentaNombre: porId.get(c)?.nombre || c, moneda: porId.get(c)?.moneda || 'USD' }));
         }),
@@ -377,11 +412,26 @@ export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, ca
     fs.mkdirSync(DIR, { recursive: true });
     escribirJSON(archivo, datos);
   }
-  const anuncios = datos.anuncios
+  // (2026-12-04) el modo: el método de Juan Diego (por defecto) o el «Modo anterior» (las reglas del 2026-12-02)
+  const aj = ajustesSep();
+  const elModo = modo === 'anterior' || modo === 'jd' ? modo : aj.modo;
+  let anuncios = datos.anuncios
     .map(metricas)
-    .map((a) => ({ ...a, decision: decidir(a, obj) }))
     .sort((a, b) => b.compras - a.compras || b.ingresos - a.ingresos || b.gasto - a.gasto)
     .slice(0, 80);
+  let metodo = null;
+  if (elModo === 'anterior') {
+    anuncios = anuncios.map((a) => ({ ...a, decision: decidir(a, obj) }));
+  } else {
+    // en modo prueba, la cuenta de los casos trae su bitácora y sus productos de ejemplo (no se mezclan con los tuyos)
+    const casos = simul && deCuentas.includes('act_100200303') ? cuentaSimulada({ hoy }) : null;
+    const ajM = casos ? { ...aj, productos: [...aj.productos, ...casos.productos.map((p) => ({ precio: null, costo: null, campanas: [], avatares: [], avataresUsados: [], ...p }))] } : aj;
+    const bitacora = [...bitacoraAplicada(), ...(casos?.bitacora || [])];
+    const r = revisarMetodo(anuncios, { cpaMax: obj.cpa, aj: ajM, hoy, bitacora, cuenta: deCuentas[0], moneda: porId.get(deCuentas[0])?.moneda || 'USD' });
+    // las ventanas 3/5/14 quedan solo de contexto en pantalla
+    anuncios = r.anuncios.map((a) => ({ ...a, contexto: ventanasDe(a.serie) }));
+    metodo = { conjuntos: r.conjuntos, campanas: r.campanas, productos: r.productos, roi: r.roi, avisos: r.avisos, seguimiento: r.seguimiento };
+  }
   // un BM con cuentas en monedas distintas: el dinero no se suma (las compras sí)
   const monedas = [...new Set(anuncios.map((a) => a.moneda))];
   const mezcla = monedas.length > 1;
@@ -411,6 +461,8 @@ export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, ca
     serie: mezcla ? serie.map((x) => ({ ...x, gasto: null, ingresos: null })) : serie,
     cuantos,
     anuncios,
+    modo: elModo,
+    ...(metodo ? { metodo } : {}),
     ...(simul ? { simulado: true } : {}),
   };
 }

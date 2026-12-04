@@ -96,7 +96,7 @@ export async function producir(productoId, ids, { confirmo = false, costoVisto =
       const res = await una(r, d);
       hechos.push({ id: r.id, ...res });
       // (un estático queda hecho con su lote; escalar un ganador solo abre la ventana, no se marca)
-      if (res.slug || res.slugs || (res.lote && !res.escalar)) producidas[r.id] = { fecha: new Date().toISOString(), ...res };
+      if (res.slug || res.slugs || (res.lote && !res.escalar)) producidas[r.id] = { fecha: new Date().toISOString(), accion: r.accion, origen: r.origen || null, ...res };
     } catch (e) {
       hechos.push({ id: r.id, error: e?.status ? e.message : 'No se pudo crear. Vuelve a intentar.' });
     }

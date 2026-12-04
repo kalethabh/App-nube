@@ -589,7 +589,6 @@
   padding: var(--e-5);
   border-top: 1px solid var(--borde-1);
   background:
-    radial-gradient(420px 160px at 50% 0%, rgba(var(--marca-2-rgb), 0.1), transparent 70%),
     color-mix(in srgb, var(--fondo-1) 40%, transparent);
 }
 .img-resumen__pie {
@@ -1190,7 +1189,7 @@
   height: 112px;
   border-radius: var(--r-s);
   background:
-    linear-gradient(160deg, rgba(var(--marca-2-rgb), 0.35), rgba(var(--marca-3-rgb), 0.18)),
+    linear-gradient(160deg, rgba(var(--marca-2-rgb), 0.22), rgba(var(--marca-2-rgb), 0.06)),
     var(--superficie-3);
   box-shadow: inset 0 0 0 1px var(--borde-2);
   overflow: hidden;
