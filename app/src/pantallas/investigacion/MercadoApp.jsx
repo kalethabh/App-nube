@@ -179,13 +179,18 @@ function Guia({ inv, foto, color }) {
   );
 }
 
+/** (2026-12-04) Secciones que la vista «En la app» no muestra como pestaña (el PDF las sigue teniendo). */
+const SECCIONES_OCULTAS = /^\s*(resumen ejecutivo|ficha del producto|barrido por plataformas)\b/i;
+
 export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null, irAVoz = 0 }) {
   const secciones = Array.isArray(inv?.secciones) ? inv.secciones : [];
   // (2026-12-04, Kaleth) «Voz del cliente» es una pestaña más de cada producto, justo después del resumen: con lo leído
   // de Reddit, o con el aviso y «Leer Reddit ahora» (avisoVoz, lo arma Informe.jsx) si se investigó sin Reddit
   const conVoz = Boolean(inv?.voz) || Boolean(avisoVoz);
-  const tabs = [...secciones.map((sec) => ({ titulo: sec?.titulo || 'Sección', sec })), ...(inv?.fuentes?.length ? [{ titulo: 'Fuentes', fuentes: true }] : [])];
-  if (conVoz) tabs.splice(Math.min(1, tabs.length), 0, { titulo: 'Voz del cliente', voz: true });
+  // (2026-12-04, Kaleth) en la app NO se muestran «Resumen ejecutivo», «Ficha del producto», «Barrido por plataformas» ni
+  // «Fuentes»: los datos siguen en la investigación (PDF, «Para el copy», anuncios) y solo se ocultan aquí
+  const tabs = secciones.filter((sec) => !SECCIONES_OCULTAS.test(String(sec?.titulo || ''))).map((sec) => ({ titulo: sec?.titulo || 'Sección', sec }));
+  if (conVoz) tabs.unshift({ titulo: 'Voz del cliente', voz: true });
   const pestañas = tabs.map((x) => x.titulo);
   const [actual, setActual] = useState(0);
   // (2026-12-04) el link «Ver en Voz del cliente» de arriba del informe abre esta pestaña (irAVoz cambia con cada toque)
