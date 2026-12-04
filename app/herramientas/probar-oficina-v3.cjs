@@ -70,6 +70,8 @@ function simular(base, fase) {
     v.estado = 'libre';
     v.necesita = [];
   }
+  // la prueba no depende de que esta copia ya tenga los nombres puestos (sin la bienvenida de la primera vez)
+  d.configurada = true;
   return d;
 }
 
