@@ -1,0 +1,212 @@
+{
+  "formato": "documento",
+  "producto": "Cayenne Pepper Vivonu",
+  "pais": "Colombia",
+  "fecha": "4 de diciembre de 2026",
+  "color": "#8E1B1B",
+  "portada": {
+    "titulo": "Cayenne Pepper 12 en 1",
+    "subtitulo": "Vivonu · 120 cápsulas blandas · suplemento dietario con cayena, semilla de uva, espino blanco, cúrcuma, remolacha y vitaminas D3 + K2",
+    "avatar": "Doña Gloria, la de las piernas pesadas y los pies helados",
+    "quien_compra": "Ella misma, o su hija, que se lo pide por WhatsApp",
+    "canal": "Meta Ads + WhatsApp · pago contra entrega · oferta x3"
+  },
+  "claves": {
+    "deseo_central": "Volver a sentir las piernas livianas y el cuerpo calientico, sin vivir con el susto de que la circulación me dé una sorpresa.",
+    "beneficio_principal": "Apoya la sensación de buena circulación: piernas más livianas y pies y manos menos fríos",
+    "puntos_dolor": [
+      "Llego a la casa y las piernas me pesan como si cargara plomo",
+      "Vivo con los pies helados, ni con dos pares de medias me calientan",
+      "Por la noche me dan calambres y se me duermen las piernas",
+      "Al final del día tengo los tobillos hinchados y los zapatos me aprietan",
+      "Me salieron arañitas y ya me da pena ponerme falda",
+      "Me asusta la tensión: en mi familia todos sufren de la circulación",
+      "Ya probé cremas, medias y aguas de hierbas y sigo igual"
+    ]
+  },
+  "secciones": [
+    {
+      "titulo": "Resumen ejecutivo",
+      "bloques": [
+        { "tipo": "parrafo", "texto": "**Cayenne Pepper de Vivonu** es un suplemento dietario en cápsulas blandas (120 por bolsa) con una fórmula «12 en 1»: pimienta cayena como ingrediente principal (equivalente a 3.000 mg por porción, según el empaque), más semilla de uva, espino blanco, pimienta negra, cúrcuma, remolacha y vitaminas D3 + K2. En Estados Unidos la marca lo vende en TikTok Shop como apoyo para las venas de las piernas, el corazón y los vasos sanguíneos; la tienda de la marca muestra allí 4,4 de calificación con cerca de 3.200 reseñas y 47.300 unidades vendidas (dato de la tienda, visto el 4 de diciembre de 2026)." },
+        { "tipo": "parrafo", "texto": "En Colombia el dolor es grande y cotidiano: la insuficiencia venosa afectaría a cerca del 30 % de la población según la Fundación Valle del Lili, las várices aparecen en 25 a 33 % de las mujeres, y hay más de 6 millones de personas con hipertensión registradas. La gente no habla de «circulación periférica»: habla de **piernas pesadas, pies helados, calambres de noche, tobillos hinchados y arañitas**. No encontramos en el país un producto de cayena en cápsulas blandas con marca fuerte: la competencia local es castaño de Indias, centella asiática y medias de compresión." },
+        { "tipo": "parrafo", "texto": "La evidencia de la cayena es **modesta**: los estudios recientes muestran efectos pequeños y poco consistentes sobre la presión, y no hay estudios grandes sobre circulación en las piernas. Lo que sí existe son experiencias de clientes: sensación de calor en el cuerpo, pies que calientan más rápido después de un mes y más energía al caminar. Por eso todo el mensaje va como experiencia y bienestar, nunca como tratamiento." },
+        { "tipo": "caja", "estilo": "recomendacion", "titulo": "Recomendación central", "texto": "Entra con el ángulo de **piernas livianas y pies calienticos** para mujeres de 45 a 65 años, con la cayena como «el calor que se siente por dentro» y la fórmula 12 en 1 como diferenciador. Vende el tratamiento de 3 bolsas con pago al recibir. Deja el tema de la tensión y el corazón fuera de los anuncios: es el de mayor riesgo legal y el que puede tentar a alguien a dejar su medicamento.", "items": [], "pie": "" },
+        { "tipo": "caja", "estilo": "alerta", "titulo": "Alertas antes de pautar", "texto": "", "items": [
+          "**Registro sanitario INVIMA.** En la foto no se ve número de registro. El INVIMA publicó varias alertas en 2025 por productos vendidos en redes como suplementos dietarios sin registro. Confirma el registro o el permiso de importación antes de invertir en pauta.",
+          "**Dosis sin confirmar.** El empaque dice «equivalente a 3.000 mg por porción», pero no muestra cuántas cápsulas son una porción. En otra presentación de la marca (240 cápsulas) la porción es de 3 cápsulas al día. Queda como [X] hasta ver la tabla de información del empaque.",
+          "**Solo se ven 7 de los 12 ingredientes.** Los otros 5 no aparecen en la foto. En otras fichas de la marca se mencionan vitamina E, canela de Ceilán, ginseng y berberina, pero no están confirmados para esta bolsa. No los uses en el copy hasta ver la ficha técnica.",
+          "**Interacciones.** Trae vitamina K2 (cuidado con warfarina), espino blanco (cuidado con digoxina y betabloqueadores) y cayena (puede irritar el estómago y afectar el efecto de medicamentos para la presión). Hay que preguntar en WhatsApp antes de cerrar la venta.",
+          "**Riesgo de que dejen el medicamento.** En reseñas de un producto parecido hay personas que cuentan que redujeron su medicina para la presión. Eso no se puede usar ni sugerir. El guion debe decir siempre: «no reemplaza tu tratamiento ni tus controles».",
+          "**«US Company» y la bandera.** El empaque lo dice; úsalo solo si puedes demostrarlo con el proveedor. No digas «aprobado por la FDA».",
+          "**Reseñas y calificación.** No hay reseñas del producto en Colombia. En las piezas van como [calificación real] y [N] hasta tener las propias."
+        ], "pie": "" }
+      ]
+    },
+    {
+      "titulo": "Ficha del producto",
+      "bloques": [
+        { "tipo": "ficha", "filas": [
+          ["Nombre", "Cayenne Pepper · Fórmula botánica avanzada 12 en 1"],
+          ["Marca", "Vivonu («Quality Natural Ingredients»). El empaque dice «US Company». No encontramos sitio oficial de la marca: se vende en TikTok Shop, eBay y Mercado Libre México."],
+          ["Categoría", "Suplemento dietario (así lo dice el empaque, que es el término correcto en Colombia)"],
+          ["Presentación", "Bolsa resellable con 120 cápsulas blandas"],
+          ["Ingredientes visibles en el empaque", "Pimienta cayena, semilla de uva, espino blanco (hawthorn), pimienta negra, cúrcuma, remolacha, vitaminas D3 + K2"],
+          ["Ingredientes por confirmar", "Los otros 5 de la fórmula «12 en 1» no se ven en la foto. Pendiente la ficha técnica."],
+          ["Dato clave del empaque", "Equivalente a 3.000 mg de cayena por porción (no dice cuántas cápsulas son una porción)"],
+          ["Modo de uso", "Pendiente. Referencia: la presentación de 240 cápsulas de la misma marca indica 3 cápsulas al día (rinde 80 días)."],
+          ["Duración por bolsa", "Estimación: 40 días si la porción es de 3 cápsulas al día; [X] días hasta confirmar"],
+          ["Para qué lo vende la marca en EE. UU.", "Apoyo a las venas de las piernas, el corazón y los vasos sanguíneos (texto de su ficha en TikTok Shop)"],
+          ["Validación en EE. UU.", "Tienda de la marca en TikTok Shop: 4,4 de calificación, cerca de 3.200 reseñas y 47.300 unidades vendidas (toda la tienda, no solo este producto)"],
+          ["Precio de referencia", "No se pudo ver el precio en EE. UU. ni en México (las tiendas bloquearon la consulta). Pendiente."],
+          ["Nivel de evidencia", "Bajo a moderado. Revisiones de 2026 encuentran efectos pequeños y poco estables de la cayena sobre la presión diastólica y el colesterol; no hay estudios grandes sobre circulación en piernas."],
+          ["Registro sanitario en Colombia", "No visible en la foto. Pendiente de confirmar."]
+        ], "nota": "Fuentes: foto del empaque; ficha de la marca en TikTok Shop y búsquedas del 4 de diciembre de 2026; revisiones científicas de 2026 citadas en las fuentes." },
+        { "tipo": "subtitulo", "texto": "Seguridad: quién debe consultar antes de tomarlo" },
+        { "tipo": "tabla", "columnas": ["Ingrediente", "Cuidado", "Fuente"], "filas": [
+          ["Pimienta cayena", "Puede causar ardor o irritación de estómago y sudoración. Precaución con gastritis, úlcera, reflujo o hernia hiatal. Puede afectar el efecto de medicamentos para la presión y aumentar la tos con algunos de ellos. En animales mostró efecto sobre las plaquetas. No se recomienda en embarazo ni lactancia.", "Memorial Sloan Kettering, ficha de cayena (vista el 4 dic. 2026)"],
+          ["Espino blanco", "Puede potenciar el efecto de la digoxina y sumar su efecto al de los betabloqueadores (riesgo de presión y pulso muy bajos).", "Mayo Clinic y NCCIH (vistas el 4 dic. 2026)"],
+          ["Vitamina K2", "Puede interferir con anticoagulantes como la warfarina. Quien los tome no debe usarlo sin permiso de su médico.", "Precaución general conocida; confirmar con el médico tratante"],
+          ["Cúrcuma y semilla de uva", "Precaución con anticoagulantes y antes de cirugías.", "Precaución general de la categoría (estimación; no se halló fuente específica en esta búsqueda)"],
+          ["Toda la fórmula", "No para menores de 18 años, embarazo o lactancia. Suspender antes de una cirugía según indique el médico.", "Práctica habitual de la categoría"]
+        ], "nota": "Este cuadro es informativo y no reemplaza la etiqueta ni el concepto médico.", "estilo": "normal" }
+      ]
+    },
+    {
+      "titulo": "Panorama del mercado en Colombia",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "Tamaño del dolor" },
+        { "tipo": "tabla", "columnas": ["Indicador", "Dato", "Fuente"], "filas": [
+          ["Insuficiencia venosa crónica", "Afectaría al 30 % de la población general", "Fundación Valle del Lili, citada por Blu Radio (3 oct. 2026)"],
+          ["Várices", "25 a 33 % de las mujeres y 10 a 20 % de los hombres", "Blu Radio (3 oct. 2026), sin fuente primaria"],
+          ["Adultos que podrían tener el problema sin saberlo", "Entre 25 y 50 %; cerca del 50 % en mayores de 50 años", "El Tiempo (6 jul. 2025), nota con contenido patrocinado"],
+          ["Sueño afectado", "1 de cada 4 pacientes duerme mal por calambres y hormigueo de noche", "El Tiempo (6 jul. 2025)"],
+          ["Hipertensión registrada", "6.077.364 casos con corte a diciembre de 2024 (dato preliminar) y 214.659 diagnósticos nuevos en un año", "Cuenta de Alto Costo, citada por Publimetro (17 may. 2026)"],
+          ["Riesgo cardiovascular", "7.074.181 personas con hipertensión, diabetes o enfermedad renal", "Cuenta de Alto Costo, citada por Consultorsalud (2025)"],
+          ["Población mayor de 60 años", "Pasó de 8,98 % en 2005 a 15,38 % en 2025", "DANE, citado por Blu Radio (3 oct. 2026)"]
+        ], "nota": "Las cifras de prensa sobre venas no citan el estudio de origen: úsalas como contexto, no como dato en los anuncios.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "Contexto cultural" },
+        { "tipo": "vinetas", "items": [
+          "**«Sufrir de la circulación» es un dicho de familia.** Se hereda como tema: «mi mamá sufría de las piernas, yo también». Las piernas pesadas se aceptan como «cosas de la edad» hasta que duelen (hipótesis a confirmar con los chats).",
+          "**Trabajos de pie o sentados todo el día.** Vendedoras, estilistas, vigilantes, enfermeras, conductores y modistas pasan 8 a 12 horas en la misma posición. La prensa señala las jornadas largas de pie como factor de riesgo.",
+          "**El frío de Bogotá y el altiplano.** Los pies helados son queja diaria en Bogotá, Tunja, Pasto y Manizales; en tierra caliente pesa más la hinchazón (hipótesis).",
+          "**Confianza en lo natural.** La cayena, la cúrcuma y la remolacha ya suenan a remedio casero. Medios como Semana y El Tiempo han publicado notas sobre la pimienta cayena y la circulación, así que el ingrediente no es desconocido.",
+          "**Miedo al «enemigo silencioso».** La prensa de 2026 habla de la hipertensión como «asesino silencioso». El miedo existe, pero no es terreno para un suplemento: se usa solo como contexto.",
+          "**Diciembre.** Viajes largos en bus, novenas, mucho tiempo de pie cocinando, y plata de la prima: buen momento para el tratamiento de 3 bolsas y para el regalo a la mamá."
+        ] },
+        { "tipo": "subtitulo", "texto": "E-commerce, contraentrega y comercio social" },
+        { "tipo": "tabla", "columnas": ["Indicador", "Dato", "Fuente"], "filas": [
+          ["Ventas en línea 2025", "$145,4 billones y más de 684 millones de transacciones", "Cámara Colombiana de Comercio Electrónico, citada por El Colombiano (2026)"],
+          ["Primer trimestre de 2026", "186,4 millones de transacciones, 22,2 % más que un año antes", "CCCE, citada por Portafolio (2026)"],
+          ["Segundo trimestre de 2026", "223,87 millones de transacciones, 31,1 % más", "Portafolio (2026)"],
+          ["Efectivo y contra entrega en el comercio formal", "2,7 % de las transacciones en el segundo trimestre de 2025 (venía de 5,2 %)", "CCCE, citada por Valora Analitik y MinTIC (2025)"]
+        ], "nota": "Lectura: la cifra de contra entrega mide las tiendas formales. La venta por redes y WhatsApp con pago al recibir casi no queda en esos registros; para el público de 45 a 65 años sigue siendo la forma de quitar el miedo a pagar por adelantado (hipótesis basada en el modelo del negocio).", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "Competencia" },
+        { "tipo": "tabla", "columnas": ["Producto", "Presentación", "Precio", "Lectura", "Fuente"], "filas": [
+          ["Castaño de Indias Natural Systems", "500 mg x 100 cápsulas", "$64.500", "El clásico de droguería para las piernas. Un solo ingrediente.", "Farmatodo Colombia (visto el 4 dic. 2026)"],
+          ["Centella Asiática Natural Systems", "400 mg x 60 cápsulas", "$38.400", "Barato; se toma 3 veces al día. Su ficha habla de circulación en las piernas.", "Farmatodo Colombia (visto el 4 dic. 2026)"],
+          ["Cúrcuma con pimienta Naturela", "60 cápsulas", "$47.000", "Con registro INVIMA visible. Otro posicionamiento (articulaciones).", "Farmatodo Colombia (visto el 4 dic. 2026)"],
+          ["Cayena importada Pure Original Ingredients", "Cápsulas", "$202.919", "Importada por casillero; cara y demorada. Muestra el techo de precio.", "Desertcart Colombia (visto el 4 dic. 2026)"],
+          ["Cayena 600 mg Piping Rock", "350 cápsulas", "Pendiente", "Importada, cápsula de polvo, sin fórmula combinada.", "Piping Rock Colombia (visto el 4 dic. 2026)"],
+          ["Medias de compresión", "Par", "Pendiente", "La solución que recomienda la prensa. Incómodas con calor: es la frustración a aprovechar.", "El Tiempo (6 jul. 2025)"]
+        ], "nota": "No encontramos en Mercado Libre Colombia una publicación de Vivonu ni un competidor fuerte de cayena en cápsulas blandas: hay espacio, pero también falta de referencia de precio.", "estilo": "normal" }
+      ]
+    },
+    {
+      "titulo": "Problemas que resuelve",
+      "bloques": [
+        { "tipo": "parrafo", "texto": "El producto no resuelve enfermedades. Estos son los problemas cotidianos frente a los que la persona busca apoyo, agrupados por tipo." },
+        { "tipo": "ficha", "filas": [
+          ["Sensación física", "Piernas pesadas y cansadas al final del día · pies y manos fríos · hormigueo y sensación de piernas dormidas · calambres de noche · tobillos hinchados"],
+          ["Estético", "Arañitas y venas marcadas que dan pena · tobillos que se ven gruesos al final del día"],
+          ["Ciclo de vida", "Después de los 45 a 50 años · menopausia · después de los embarazos · herencia familiar («mi mamá sufría de lo mismo»)"],
+          ["Hábitos", "Trabajo de pie o sentado todo el día · poco movimiento · poca agua · viajes largos en bus o carro"],
+          ["Ambiente", "Frío del altiplano (pies helados) · calor de tierra caliente (más hinchazón) · oficinas con aire acondicionado"],
+          ["Emocional y familiar", "No poder seguirles el paso a los nietos · sentirse «vieja» antes de tiempo · miedo a un susto de salud · la hija preocupada por la mamá"],
+          ["Económico", "Plata gastada en cremas, medias y remedios que no sintió · citas con especialista que se demoran"],
+          ["Energía", "Cansancio al subir escaleras o caminar cuadras largas"]
+        ], "nota": "" }
+      ]
+    },
+    {
+      "titulo": "Problema y solución, con el sentimiento de las comunidades",
+      "bloques": [
+        { "tipo": "tabla", "columnas": ["#", "Problema", "Cómo lo dicen (parafraseado)", "Sentimiento", "Solución del producto", "Fuente"], "filas": [
+          ["1", "Piernas pesadas y cansadas", "Que al final del día las piernas pesan y se hinchan, y que eso no debería dejarse pasar", "Cansancio, resignación", "Fórmula con cayena, semilla de uva y espino blanco que apoya la sensación de circulación y de piernas más livianas", "Blu Radio (3 oct. 2026)"],
+          ["2", "Pies y manos fríos", "Un usuario contó que sus pies pasaron de demorarse unas 2 horas en calentar a unos 30 minutos tras un mes con cayena en cápsulas", "Alivio, sorpresa", "La cayena da una sensación de calor por dentro que muchas personas notan", "Foro Science for ME (14 dic. 2024)"],
+          ["3", "Calambres y hormigueo de noche", "Que uno de cada cuatro pacientes duerme mal por calambres y hormigueo", "Desespero, mal dormir", "Apoyo diario a la sensación de buena circulación; no promete quitar calambres", "El Tiempo (6 jul. 2025)"],
+          ["4", "Tobillos hinchados", "Que los tobillos y los pies se hinchan sobre todo al final del día", "Incomodidad, pena", "Rutina diaria más hábitos: moverse, subir las piernas, tomar agua", "El Tiempo (6 jul. 2025)"],
+          ["5", "Falta de energía al caminar", "Un cliente dijo que al salir a caminar una hora después de tomar cayena sentía la sangre correr por todo el cuerpo", "Entusiasmo", "Sensación de calor y de cuerpo activo", "Trustpilot, producto parecido (19 nov. 2026)"],
+          ["6", "Miedo a la tensión y al corazón", "Clientes de un producto parecido dicen que lo compran para «limpiar» los vasos; algunos cuentan que bajaron su medicina", "Miedo, esperanza exagerada", "No se promete. Se dice: «es un complemento de tu rutina; no reemplaza tu tratamiento»", "Trustpilot, producto parecido (21 y 25 nov. 2026)"],
+          ["7", "Ardor de estómago", "Una persona contó que tomar tres cápsulas juntas le dio acidez; otra, que solo le pasó al empezar y que ayuda tomarlas con comida y agua", "Molestia, duda", "Cápsula blanda, sin sabor picante en la boca; se toma con comida", "Trustpilot y reseñas de tiendas (vistas el 4 dic. 2026)"],
+          ["8", "Desconfianza", "Alertas oficiales por suplementos vendidos en redes sin registro", "Recelo", "Pago al recibir, registro a la vista (cuando se confirme) y asesora real por WhatsApp", "INVIMA, alertas 2025"]
+        ], "nota": "Orden: del problema más repetido y cotidiano al menos. El número 6 se escucha mucho, pero no se usa en anuncios.", "estilo": "normal" },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Nota metodológica", "texto": "Voz del cliente: búsqueda web (sin Apify: esta vez no se pidió leer Reddit con Apify). Las búsquedas en Reddit no devolvieron hilos, así que se usó un foro abierto (Science for ME), reseñas de Trustpilot de un producto muy parecido de otra marca (cápsulas blandas de cayena) y prensa colombiana de 2025 y 2026. TikTok Shop, Walmart, eBay, Desertcart y Mercado Libre bloquearon la lectura directa de sus páginas: de ellos solo se tiene lo que mostró el buscador. No se encontraron reseñas del producto escritas por compradores colombianos. Las citas van parafraseadas; las frases textuales están en inglés, tal como se escribieron, en la evidencia para el copy.", "items": [], "pie": "" }
+      ]
+    },
+    {
+      "titulo": "Barrido por plataformas",
+      "bloques": [
+        { "tipo": "tabla", "columnas": ["Plataforma", "Qué dicen", "Insight para la venta", "Fuente"], "filas": [
+          ["TikTok Shop (EE. UU.)", "La marca vende la versión de 240 cápsulas como apoyo a las venas de las piernas, el corazón y los vasos. Tienda con 4,4 y cerca de 3.200 reseñas; 47.300 unidades vendidas. Las reseñas visibles hablan también de articulaciones.", "El ángulo «venas de las piernas» ya está validado por la propia marca. El formato que vende es video corto.", "TikTok Shop, vía buscador (4 dic. 2026)"],
+          ["Trustpilot (producto parecido, Aurivita)", "4,6 con 1.592 reseñas. Elogios: sentir el flujo de sangre al caminar, energía. Quejas: acidez con 3 cápsulas juntas, cobros de suscripción y demoras de envío.", "Decir «tómalo con comida» desde el anuncio. El pago al recibir y sin suscripción es ventaja directa.", "Trustpilot (nov. 2026)"],
+          ["Foros de salud", "Un usuario reportó que tras un mes con 1.000 mg de cayena los pies le calentaban mucho más rápido y prendía menos la calefacción.", "El tiempo de transformación más creíble es «alrededor de un mes». El beneficio que la gente nota primero es el calor.", "Science for ME (14 dic. 2024)"],
+          ["Walmart y eBay", "Cápsulas de cayena de varias marcas con 4 a 4,7 estrellas y pocas reseñas. Las fórmulas combinadas resaltan «circulación y corazón».", "La categoría existe pero sin líder claro: la fórmula 12 en 1 diferencia.", "Buscador (4 dic. 2026); páginas bloqueadas"],
+          ["Mercado Libre México", "Tienda oficial Vivonu con «Cayenne Pepper cápsulas blandas 3000 mg, 240 cápsulas, 2 piezas, sin sabor».", "La marca ya vende en español en la región. «Sin sabor» es un atributo que conviene confirmar y usar.", "Mercado Libre México, vía buscador (4 dic. 2026)"],
+          ["Mercado Libre Colombia", "No aparece Vivonu. En «cápsulas para las venas y várices» dominan castaño de Indias, centella y fórmulas locales.", "Hay espacio para ser el primero con cayena 12 en 1. Subir publicación propia como respaldo de confianza.", "Mercado Libre Colombia, vía buscador (4 dic. 2026)"],
+          ["Droguerías (Farmatodo)", "Castaño de Indias $64.500 y centella $38.400.", "El cliente compara con $40.000 a $65.000 por frasco: el combo x3 debe verse como tratamiento completo, no como frasco suelto.", "Farmatodo (4 dic. 2026)"],
+          ["Prensa colombiana", "Semana y El Tiempo han explicado la pimienta cayena y la circulación; Blu Radio y El Tiempo hablan de piernas que pesan y se hinchan.", "El lenguaje del anuncio ya está en la prensa: «le pesan o se le hinchan las piernas».", "Blu Radio (3 oct. 2026); El Tiempo (6 jul. 2025)"],
+          ["YouTube, Amazon, AliExpress", "No se pudieron revisar reseñas de este producto.", "Pendiente: revisar a mano los comentarios de videos en español sobre cayena y circulación.", "No revisado"]
+        ], "nota": "", "estilo": "normal" }
+      ]
+    },
+    {
+      "titulo": "Puntos de dolor en las reseñas",
+      "bloques": [
+        { "tipo": "vinetas", "items": [
+          "**Frío que no se quita.** Pies que tardan horas en calentar aunque haya abrigo. Es el dolor con la mejoría más clara contada por un usuario (foro Science for ME, 14 dic. 2024).",
+          "**Pesadez al final del día.** Piernas que pesan y se hinchan después de la jornada (Blu Radio, 3 oct. 2026).",
+          "**Noches cortadas.** Calambres y hormigueo que despiertan (El Tiempo, 6 jul. 2025).",
+          "**Ardor de estómago.** La queja principal de las cápsulas de cayena: pasa al tomar varias juntas o con el estómago vacío (Trustpilot, visto el 4 dic. 2026).",
+          "**Expectativa exagerada.** Hay quien compra para «limpiar las venas» o bajar su medicina (Trustpilot, 21 y 25 nov. 2026). Es un riesgo: hay que corregir la expectativa en WhatsApp.",
+          "**Cobros y envíos.** En marcas de EE. UU. molestan las suscripciones que cobran solas y los paquetes que se pierden (Trustpilot, 19 oct. 2026). El pago al recibir lo resuelve.",
+          "**Duda de si sirve.** Hay compradores que dicen que siguen esperando a ver si mejora la circulación: el resultado no es inmediato y hay que decirlo."
+        ] }
+      ]
+    },
+    { "titulo": "__PENDIENTE__", "bloques": [] }
+  ],
+  "fuentes": [
+    { "titulo": "TikTok Shop · ficha de Vivonu Cayenne Pepper Softgels (240 cápsulas)", "url": "https://www.tiktokshop.com/pdp/cayenne-pepper-softgels-supplement-supports-circulation/1731315079510725077" },
+    { "titulo": "Mercado Libre México · tienda oficial Vivonu", "url": "https://www.mercadolibre.com.mx/tienda/vivonu" },
+    { "titulo": "eBay · publicación de cayena 12 en 1", "url": "https://www.ebay.com/itm/336200645159" },
+    { "titulo": "Trustpilot · reseñas de Aurivita (cápsulas blandas de cayena, producto parecido)", "url": "https://www.trustpilot.com/review/aurivita.co?page=5" },
+    { "titulo": "Trustpilot · reseñas de Aurivita, página 3", "url": "https://www.trustpilot.com/review/aurivita.co?page=3" },
+    { "titulo": "Science for ME · hilo sobre cayena, circulación y calor", "url": "https://www.s4me.info/threads/cayenne-pepper-improved-my-circulation-warmth.41646" },
+    { "titulo": "Memorial Sloan Kettering · ficha de la cayena (efectos e interacciones)", "url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/cayenne" },
+    { "titulo": "Mayo Clinic · suplementos de hierbas y medicamentos para el corazón", "url": "https://www.mayoclinic.org/drugs-supplements/herbal-supplements/art-20046488" },
+    { "titulo": "NCCIH · espino blanco (hawthorn)", "url": "https://www.nccih.nih.gov/health/hawthorn" },
+    { "titulo": "Food & Function 2026 · metaanálisis de capsaicinoides y presión arterial", "url": "https://pubs.rsc.org/en/content/articlepdf/2026/fo/d6fo00419a" },
+    { "titulo": "PubMed · revisión 2026 de pimiento rojo y capsaicina en factores de riesgo cardiovascular", "url": "https://pubmed.ncbi.nlm.nih.gov/41856833/" },
+    { "titulo": "PubMed · metaanálisis 2021: pimiento rojo, presión y pulso", "url": "https://pubmed.ncbi.nlm.nih.gov/34676607/" },
+    { "titulo": "Blu Radio · ¿Le pesan o se le hinchan las piernas? (3 oct. 2026)", "url": "https://www.bluradio.com/salud/le-pesan-o-se-le-hinchan-las-piernas-estas-senales-no-deberian-pasar-desapercibidas-rs15" },
+    { "titulo": "El Tiempo · insuficiencia venosa crónica (6 jul. 2025)", "url": "https://www.eltiempo.com/salud/hasta-el-50-de-los-adultos-podria-padecer-de-insuficiencia-venosa-cronica-ivc-sin-saberlo-de-que-se-trata-3469440" },
+    { "titulo": "Publimetro Colombia · más de 6 millones con hipertensión (17 may. 2026)", "url": "https://www.publimetro.co/estilo-vida/2026/05/18/el-enemigo-silencioso-que-crece-en-colombia-mas-de-6-millones-viven-con-hipertension-sin-saberlo/" },
+    { "titulo": "Vanguardia · 214 mil nuevos diagnósticos de hipertensión (14 may. 2026)", "url": "https://www.vanguardia.com/entretenimiento/salud/2026/05/14/el-asesino-silencioso-no-da-tregua-214-mil-nuevos-diagnosticos-de-hipertension-en-colombia/" },
+    { "titulo": "Consultorsalud · siete millones de colombianos con riesgo cardiovascular", "url": "https://consultorsalud.com/?p=343777" },
+    { "titulo": "Noticias RCN · por qué se duermen los pies o las manos", "url": "https://www.noticiasrcn.com/salud/por-que-en-ocasiones-se-duermen-los-pies-o-las-manos-460157" },
+    { "titulo": "Semana · pimienta de cayena y circulación", "url": "https://www.semana.com/vida-moderna/articulo/pimienta-de-cayena-como-tomarla-para-mejorar-la-circulacion/202229/" },
+    { "titulo": "Farmatodo Colombia · Castaño de Indias Natural Systems", "url": "https://www.farmatodo.com.co/producto/500014254-castano-de-indias-500-mg-x-100-natural-systems-frasco-x-100" },
+    { "titulo": "Farmatodo Colombia · Centella Asiática Natural Systems", "url": "https://www.farmatodo.com.co/producto/500014294-centella-asiatica-400-mg-x-60-natural-systems-frasco-x-60" },
+    { "titulo": "Farmatodo Colombia · cúrcuma y pimienta Naturela", "url": "https://www.farmatodo.com.co/producto/500028057-capsulas-con-extracto-de-curcuma-y-pimienta-naturela-natuirela-frasco-x-60-unidades" },
+    { "titulo": "Desertcart Colombia · cayena importada", "url": "https://www.desertcart.co/products/306338292-cayenne-pepper.md" },
+    { "titulo": "Piping Rock Colombia · Cayena 600 mg", "url": "https://co.pipingrock.com/cayenne-supplements/cayenne-600-mg-350-quick-release-capsules-18541" },
+    { "titulo": "Mercado Libre Colombia · cápsulas para las venas y várices", "url": "https://listado.mercadolibre.com.co/capsulas-para-las-venas-varices" },
+    { "titulo": "INVIMA · alerta 253-2025, productos promocionados como suplementos dietarios", "url": "https://www.invima.gov.co/alertas-sanitarias/productos-promocionados-como-suplementos-dietarios-253-2025" },
+    { "titulo": "INVIMA · alerta 130-2025, productos vendidos en redes como suplementos dietarios", "url": "https://www.invima.gov.co/alertas-sanitarias/productos-promocionados-y-comercializados-en-redes-sociales-de-comercio-eletronico-como-suplementos-dietarios-son-fraudu-130-2025" },
+    { "titulo": "El Colombiano · comercio electrónico 2025: $145 billones", "url": "https://www.elcolombiano.com/negocios/comercio-electronico-colombia-ventas-145-billones-2025-CD33740640" },
+    { "titulo": "Portafolio · 186 millones de compras en línea en el arranque de 2026", "url": "https://www.portafolio.co/tecnologia/colombianos-realizaron-mas-de-186-millones-de-compras-en-linea-en-el-arranque-de-494290" },
+    { "titulo": "Valora Analitik · comercio electrónico, segundo trimestre de 2025", "url": "https://www.valoraanalitik.com/?p=499270" }
+  ],
+  "nota_fuentes": "Varias tiendas (TikTok Shop, Walmart, eBay, Mercado Libre y Desertcart) no dejaron abrir sus páginas: de ellas solo se usó lo que mostró el buscador el 4 de diciembre de 2026. Las reseñas de Trustpilot son de un producto parecido de otra marca, no de Vivonu."
+}
