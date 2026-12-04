@@ -179,12 +179,13 @@ function Guia({ inv, foto, color }) {
   );
 }
 
-export function MercadoApp({ inv, foto = null, T = SinResaltar }) {
+export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null }) {
   const secciones = Array.isArray(inv?.secciones) ? inv.secciones : [];
-  // (2026-12-04) «La voz del cliente» (lo leído con Apify) va como pestaña, justo después del resumen
-  const conVoz = Boolean(inv?.voz);
+  // (2026-12-04, Kaleth) «Voz del cliente» es una pestaña más de cada producto, justo después del resumen: con lo leído
+  // de Reddit, o con el aviso y «Leer Reddit ahora» (avisoVoz, lo arma Informe.jsx) si se investigó sin Reddit
+  const conVoz = Boolean(inv?.voz) || Boolean(avisoVoz);
   const tabs = [...secciones.map((sec) => ({ titulo: sec?.titulo || 'Sección', sec })), ...(inv?.fuentes?.length ? [{ titulo: 'Fuentes', fuentes: true }] : [])];
-  if (conVoz) tabs.splice(Math.min(1, tabs.length), 0, { titulo: 'La voz del cliente', voz: true });
+  if (conVoz) tabs.splice(Math.min(1, tabs.length), 0, { titulo: 'Voz del cliente', voz: true });
   const pestañas = tabs.map((x) => x.titulo);
   const [actual, setActual] = useState(0);
   const i = Math.min(actual, Math.max(0, pestañas.length - 1));
@@ -223,10 +224,12 @@ export function MercadoApp({ inv, foto = null, T = SinResaltar }) {
       <div className="tt-cuerpo" key={i}>
         {tabs[i]?.voz ? (
           <div className="mc-voz">
+            {!inv?.voz ? avisoVoz : (<>
             <p className="tt-p">
               Lo que dice la gente que tiene el problema, leído con Apify{vozCliente.fecha ? ` el ${vozCliente.fecha}` : ''}: cada frase con su link, su fecha y sus votos o likes. Esto alimenta el avatar, los dolores, los deseos y las objeciones del informe.
             </p>
             <VozResultado r={{ voz: inv.voz, apify: { fuentes: vozCliente.fuentes || {}, costoUsd: vozCliente.costoUsd || 0 } }} sinCopy />
+            </>)}
           </div>
         ) : sec ? (
           (sec.bloques || []).map((b, k) => <Bloque key={k} b={b} T={T} guia={<Guia inv={inv} foto={foto} color={color} />} />)

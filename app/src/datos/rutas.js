@@ -105,7 +105,8 @@ export const rutas = {
   modoInvestigacion: (modo) => `/investigacion/modo/${s(modo)}`,
   corridaInvestigacion: (cid) => `/investigacion/corrida/${s(cid)}`,
   // (2026-12-04) la voz del cliente, pestaña de la portada de Investigación
-  vozCliente: () => '/investigacion?pestana=voz',
+  // (2026-12-04) la pestaña suelta se quitó: la voz del cliente vive en la investigación de cada producto
+  vozCliente: () => '/investigacion',
   radaresInvestigacion: () => '/investigacion?pestana=radares',
 };
 

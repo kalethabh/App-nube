@@ -857,6 +857,25 @@ export default function PantallaInforme({ params }) {
     </div>
   );
   const t = reddit?.textos;
+  // (2026-12-04) el aviso «Sin Reddit» con «Leer Reddit ahora»: arriba del informe y en su pestaña «Voz del cliente»
+  const avisoSinReddit = inv?.formato === 'documento' && inv.voz_cliente?.fuente !== 'reddit-apify' ? (
+    <div className="inv-sin-reddit" role="alert">
+      <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
+      <div className="inv-sin-reddit__texto">
+        <b>{tituloSinReddit(inv.voz_cliente, claveApify)}</b>
+        <span>Esta investigación usó solo la búsqueda web para la voz del cliente. {claveApify ? 'Puedes leer Reddit ahora y se lo sumo sin rehacerla (te muestro el costo antes).' : 'Pon tu clave de Apify en Ajustes y después lee Reddit desde aquí.'}</span>
+      </div>
+      {claveApify ? (
+        <Boton variante="primario" tamano="chico" cargando={preparandoReddit || lanzando} onClick={() => investigar({ soloVoz: true })}>
+          Leer Reddit ahora
+        </Boton>
+      ) : (
+        <Boton variante="secundario" tamano="chico" href={enlace.ajustes()}>
+          Ir a Ajustes
+        </Boton>
+      )}
+    </div>
+  ) : null;
   const total = reddit?.total || null;
   const bloqueado = Boolean(reddit?.clave && (total?.pasaTope || reddit.costo?.vacio || !reddit.costo?.busquedas));
   const textoSi = !reddit
@@ -1008,24 +1027,7 @@ export default function PantallaInforme({ params }) {
           />
         </header>
         {/* (2026-12-04) Reddit es parte fija: si esta salió sin Reddit, se dice claro y se puede leer solo esa parte */}
-        {inv.formato === 'documento' && inv.voz_cliente?.fuente !== 'reddit-apify' ? (
-          <div className="inv-sin-reddit" role="alert">
-            <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
-            <div className="inv-sin-reddit__texto">
-              <b>{tituloSinReddit(inv.voz_cliente, claveApify)}</b>
-              <span>Esta investigación usó solo la búsqueda web para la voz del cliente. {claveApify ? 'Puedes leer Reddit ahora y se lo sumo sin rehacerla (te muestro el costo antes).' : 'Pon tu clave de Apify en Ajustes y después lee Reddit desde aquí.'}</span>
-            </div>
-            {claveApify ? (
-              <Boton variante="primario" tamano="chico" cargando={preparandoReddit || lanzando} onClick={() => investigar({ soloVoz: true })}>
-                Leer Reddit ahora
-              </Boton>
-            ) : (
-              <Boton variante="secundario" tamano="chico" href={enlace.ajustes()}>
-                Ir a Ajustes
-              </Boton>
-            )}
-          </div>
-        ) : null}
+        {avisoSinReddit}
         {tarea.estado === 'error' ? (
           <p className="img-nota img-nota--aviso" role="alert">
             <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />
@@ -1055,7 +1057,7 @@ export default function PantallaInforme({ params }) {
           <div ref={parte1} className="inv-parte">
             {inv.formato === 'documento' ? (
               <>
-                <div className="inv-solo-pantalla">{vistaPdf ? <div className="inv-pdf-pantalla"><Documento inv={inv} foto={producto.foto} T={T} /></div> : <MercadoApp inv={inv} foto={producto.foto} T={T} />}</div>
+                <div className="inv-solo-pantalla">{vistaPdf ? <div className="inv-pdf-pantalla"><Documento inv={inv} foto={producto.foto} T={T} /></div> : <MercadoApp inv={inv} foto={producto.foto} T={T} avisoVoz={avisoSinReddit} />}</div>
                 <div className="inv-solo-impresion">
                   <Documento inv={inv} foto={producto.foto} T={T} />
                 </div>

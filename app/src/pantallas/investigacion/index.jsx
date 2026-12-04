@@ -2,7 +2,7 @@
 // (con su investigación lista, en marcha o sin hacer) y la zona para subir la foto de uno nuevo. Tocar un producto abre
 // su informe (#/investigacion/:id, Informe.jsx).
 import { useState } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, MessagesSquare, Package, Radar, Search, Telescope } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Package, Radar, Search, Telescope } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Pestanas, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar } from '../../datos/api.js';
 import { CLAVE_INVESTIGACIONES, useInvestigaciones } from '../../datos/investigacion.js';
@@ -12,11 +12,12 @@ import { ZonaImagenes, liberarVistas } from '../imagenes/ZonaImagenes.jsx';
 import '../imagenes/imagenes.css';
 import './investigacion.css';
 import { ModosGenerales } from './Modos.jsx';
-import { PestanaVoz } from './VozCliente.jsx';
 
+// (2026-12-04, Kaleth) «Voz del cliente» ya no es pestaña suelta: vive dentro de la investigación de cada producto
+// (MercadoApp.jsx). PestanaVoz (VozCliente.jsx) queda sin usar y las búsquedas sueltas ya hechas siguen guardadas en
+// temp/_investigacion/modos/ (no se borran). ?pestana=voz cae en Productos.
 const PESTANAS = [
   { id: 'productos', etiqueta: 'Productos', icono: Package },
-  { id: 'voz', etiqueta: 'Voz del cliente', icono: MessagesSquare },
   { id: 'radares', etiqueta: 'Radares', icono: Radar },
 ];
 
@@ -67,7 +68,6 @@ export default function Investigaciones() {
 
       <Pestanas items={PESTANAS} activa={pestana} onCambio={cambiar} etiqueta="Partes de la investigación" />
 
-      {pestana === 'voz' ? <PestanaVoz /> : null}
       {pestana === 'radares' ? <ModosGenerales /> : null}
       {pestana === 'productos' ? (
       <>
