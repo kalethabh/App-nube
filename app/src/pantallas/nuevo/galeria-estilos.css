@@ -140,13 +140,12 @@
   min-width: 0;
 }
 .eg-nombre__titulo {
-  /* Gala: el nombre del estilo es un título de cartel, en Bodoni Moda (20 px o más) */
-  font-family: var(--fuente-titulo);
-  font-size: 23px;
-  font-weight: var(--peso-titulo);
-  font-optical-sizing: auto;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  /* Gala: la tarjeta entera es un botón, así que el nombre va en Jost (Bodoni nunca dentro de botones) */
+  font-family: var(--fuente-ui);
+  font-size: 17px;
+  font-weight: var(--peso-semi);
+  letter-spacing: 0.01em;
+  line-height: 1.15;
   color: #fff;
 }
 .eg-nombre__lema {
