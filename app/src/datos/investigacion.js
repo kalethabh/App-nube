@@ -11,8 +11,12 @@ export const apiInvestigacion = {
   una: (id) => pedirNuevo(`${BASE}/${enc(id)}`),
   /** La de mercado y, a la vez, la de la competencia en TrendTrack (`competencia`: link o dominio; vacío = la IA la busca). */
   /** (E8) Reutiliza lo vigente; `actualizar` la rehace. La competencia solo con `conCompetencia` Y `confirmoCreditos`. */
-  investigar: (id, pais, competencia = '', { actualizar = false, conCompetencia = false, confirmoCreditos = false } = {}) =>
-    pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '', actualizar, conCompetencia, confirmoCreditos } }),
+  /** (2026-12-04) `reddit`: { plan } con el sí del usuario al costo de Apify (sin él, el servidor no lanza nada). */
+  investigar: (id, pais, competencia = '', { actualizar = false, conCompetencia = false, confirmoCreditos = false, reddit = null } = {}) =>
+    pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '', actualizar, conCompetencia, confirmoCreditos, ...(reddit ? { conReddit: true, planReddit: reddit.plan, confirmoReddit: true } : {}) } }),
+  /** (2026-12-04) El plan de la búsqueda en Reddit con Apify y su costo, sin gastar: { clave, saldo, plan, costo, ajustado?, origen }
+   *  (sin `plan`, la IA lo propone en ~1 minuto). */
+  planReddit: (id, { plan = null, pais = '' } = {}) => pedirNuevo(`${BASE}/${enc(id)}/reddit/plan`, { metodo: 'POST', cuerpo: { plan, pais: pais || null } }),
   /** { creditos: { min, max, texto }, dias, mercado: { hay, vigente, edadDias }, competencia: {…} } */
   costo: (id, pais = '', brandtracker = false) => pedirNuevo(`${BASE}/${enc(id)}/costo?pais=${enc(pais || '')}&brandtracker=${brandtracker ? 1 : 0}`),
   /** Cambia los días que una investigación sigue vigente (1 a 365). */

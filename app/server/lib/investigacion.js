@@ -223,7 +223,7 @@ export function resumenDe(id) {
 
 const vistaDeTarea = (t) =>
   t
-    ? { estado: t.estado, modo: t.modo || null, progreso: (t.progreso || []).slice(-12), error: t.error || null, limite: Boolean(t.limite), reinicio: t.reinicio || null, inicio: t.inicio || null, fin: t.fin || null, pais: t.pais || null }
+    ? { estado: t.estado, modo: t.modo || null, progreso: (t.progreso || []).slice(-12), error: t.error || null, limite: Boolean(t.limite), reinicio: t.reinicio || null, inicio: t.inicio || null, fin: t.fin || null, pais: t.pais || null, reddit: t.reddit || (t.redditPedido ? { estado: 'leyendo' } : null) }
     : { estado: 'sin', progreso: [], error: null };
 
 /** Cuándo terminó la investigación hecha y de qué país (para saber si sigue vigente): { fin, pais } o { fin: null }. */

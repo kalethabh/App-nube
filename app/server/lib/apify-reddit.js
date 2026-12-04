@@ -28,7 +28,7 @@ import path from 'node:path';
 import { TEMP } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { escribirJSON } from './productos.js';
-import { leerClave } from './claves.js';
+import { leerClave, saldoApify } from './claves.js';
 import { modoPrueba } from './procesos.js';
 
 export const VARIABLE = 'APIFY_TOKEN';
@@ -57,7 +57,7 @@ export const dolares = (usd) => `US$${redondo(usd).toFixed(2).replace('.', ',')}
 // ---------------------------------------------------------------- pruebas
 
 let paraPruebas = {};
-/** Solo para las pruebas: { token, fetch, ahora }. `token: null` = sin clave. */
+/** Solo para las pruebas: { token, fetch, ahora, saldo }. `token: null` = sin clave; `saldo`: async () => lo de saldoApify. */
 export function _paraPruebas(o = {}) {
   paraPruebas = { ...o };
 }
@@ -219,8 +219,18 @@ export async function leer({ plan, dir, topeUsd } = {}) {
   if (!hayClave()) return { estado: 'sin-clave', motivo: 'No hay clave de Apify (Ajustes › Apify).' };
   if (e.vacio) return { estado: 'falla', motivo: 'El plan no traía palabras para buscar.' };
   if (e.pasaTope) return { estado: 'pasa-tope', motivo: `Costaría hasta ${dolares(e.costoUsd)} y tu tope es ${dolares(e.topeUsd)}.`, estimado: e };
-  const pedir = paraPruebas.fetch || (modoPrueba() ? apifySimulado() : globalThis.fetch);
-  const url = `https://api.apify.com/v2/actors/${ACTOR.id}/run-sync-get-dataset-items?format=json&clean=true&maxItems=${e.maxResultados}&maxTotalChargeUsd=${e.topeUsd}&timeout=${Math.round(ESPERA_MS / 1000) - 20}`;
+  // el saldo (gratis, lo lee Ajustes): si alcanza menos que el máximo estimado, no se corre
+  try {
+    const sa = await (paraPruebas.saldo || saldoApify)();
+    if (sa?.ok && Number.isFinite(Number(sa.restanteUsd)) && Number(sa.restanteUsd) < e.costoUsd) return { estado: 'sin-saldo', motivo: `A tu cuenta de Apify le quedan ${dolares(Number(sa.restanteUsd))} este mes y esta lectura puede costar hasta ${dolares(e.costoUsd)}.` };
+    if (sa && sa.ok === false && sa.motivo === 'clave-invalida') return { estado: 'falla', motivo: 'Apify no aceptó tu clave. Revísala en Ajustes › Apify.' };
+  } catch {
+    /* sin saldo legible: Apify igual corta en el tope */
+  }
+  const real = !modoPrueba() || Boolean(process.env.APIFY_API_BASE);
+  const pedir = paraPruebas.fetch || (real ? globalThis.fetch : apifySimulado());
+  const base = (process.env.APIFY_API_BASE || 'https://api.apify.com').replace(/\/+$/, '');
+  const url = `${base}/v2/actors/${ACTOR.id}/run-sync-get-dataset-items?format=json&clean=true&maxItems=${e.maxResultados}&maxTotalChargeUsd=${e.topeUsd}&timeout=${Math.round(ESPERA_MS / 1000) - 20}`;
   let r;
   try {
     r = await pedir(url, {
@@ -328,7 +338,7 @@ export function erroresConVoz(inv, voz) {
 export function apifySimulado(escenario = process.env.ANUNCIOS_APIFY_SIMULADO || 'resultados') {
   return async (url, opciones = {}) => {
     const responder = (status, cuerpo) => ({ ok: status >= 200 && status < 300, status, json: async () => cuerpo });
-    if (!/^https:\/\/api\.apify\.com\/v2\/actors\/[^/]+\/run-sync-get-dataset-items/.test(url)) return responder(404, { error: { type: 'record-not-found' } });
+    if (!/\/v2\/actors\/[^/]+\/run-sync-get-dataset-items/.test(url)) return responder(404, { error: { type: 'record-not-found' } });
     if (!/^Bearer \S+/.test(opciones.headers?.Authorization || '')) return responder(401, { error: { type: 'token-not-provided' } });
     if (escenario === 'sin-saldo') return responder(402, { error: { type: 'not-enough-usage-to-run-paid-actor', message: 'Not enough usage' } });
     if (escenario === 'falla') return responder(500, { error: { type: 'internal-server-error' } });

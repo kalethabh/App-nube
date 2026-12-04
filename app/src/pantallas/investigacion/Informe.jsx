@@ -20,6 +20,10 @@ import { TextosAnuncios } from './TextosAnuncios.jsx';
 import { ChatInvestigacion } from './ChatInvestigacion.jsx';
 import { PasosMarcaPropia } from './Modos.jsx';
 
+// (2026-12-04) leer Reddit con Apify: el plan como texto editable y los dólares como los escribe la app
+const textosDePlan = (p) => ({ es: (p?.terminos?.es || []).join(', '), en: (p?.terminos?.en || []).join(', '), subreddits: (p?.subreddits || []).join(', ') });
+const dolares = (n) => `US$${(Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace('.', ',')}`;
+
 // ---------------------------------------------------------------- el texto, con lo resaltado marcado
 
 const Resaltados = createContext([]);
@@ -591,6 +595,10 @@ export default function PantallaInforme({ params }) {
   const [conComp, setConComp] = useState(null); // null = el valor por defecto según lo que ya hay
   const [confirmar, setConfirmar] = useState(null); // { actualizar } mientras se muestra el estimado
   const [creditos, setCreditos] = useState(null);
+  // (2026-12-04) leer la voz del cliente en Reddit con Apify: cuesta saldo de Apify, siempre con tu sí al costo
+  const [conReddit, setConReddit] = useState(null); // null = el valor por defecto (encendido si hay clave)
+  const [reddit, setReddit] = useState(null); // { plan, costo, saldo, ajustado?, textos } mientras se muestra el costo
+  const [preparandoReddit, setPreparandoReddit] = useState(false);
   const [dias, setDias] = useState('');
   const [resaltados, setResaltados] = useState(null);
   useEffect(() => {
@@ -650,12 +658,15 @@ export default function PantallaInforme({ params }) {
     if (datos?.vigencia?.dias) setDias((d) => d || String(datos.vigencia.dias));
   }, [datos]);
 
-  const lanzarYa = async ({ andromeda = false, actualizar = false, confirmoCreditos = false } = {}) => {
+  const claveApify = Boolean(datos?.reddit?.clave);
+  const quiereReddit = claveApify && (conReddit ?? true);
+  const lanzarYa = async ({ andromeda = false, actualizar = false, confirmoCreditos = false, redditOk = null } = {}) => {
     setLanzando(true);
     try {
       const r = await (andromeda
         ? apiInvestigacion.agregarAndromeda(id)
-        : apiInvestigacion.investigar(id, pais.trim(), competencia.trim(), { actualizar, conCompetencia: quiereComp, confirmoCreditos }));
+        : apiInvestigacion.investigar(id, pais.trim(), competencia.trim(), { actualizar, conCompetencia: quiereComp, confirmoCreditos, reddit: redditOk }));
+      if (r?.reddit?.pasaTope) aviso({ tipo: 'error', titulo: 'Leer Reddit pasa tu tope', texto: `${r.reddit.costo?.texto || ''} Usa menos palabras o sube el tope.` });
       if (r?.mercado?.reutilizada) aviso({ tipo: 'ok', titulo: 'Usé tu investigación vigente', texto: `Tiene ${r.mercado.edadDias} día${r.mercado.edadDias === 1 ? '' : 's'} y vale ${r.mercado.dias}. Si quieres rehacerla, toca «Actualizar investigación».` });
       invalidar(claveInvestigacion(id));
       invalidar(CLAVE_INVESTIGACIONES);
@@ -665,11 +676,24 @@ export default function PantallaInforme({ params }) {
     } finally {
       setLanzando(false);
       setConfirmar(null);
+      setReddit(null);
     }
   };
   // con la competencia encendida, primero se muestra el costo y se espera tu sí
-  const investigar = async ({ andromeda = false, actualizar = false } = {}) => {
-    if (andromeda || !quiereComp) return lanzarYa({ andromeda, actualizar });
+  const investigar = async ({ andromeda = false, actualizar = false, redditOk = null } = {}) => {
+    // (2026-12-04) primero Reddit: la IA propone qué buscar y la app muestra el costo; sin tu sí no se gasta
+    if (!andromeda && quiereReddit && !redditOk) {
+      setPreparandoReddit(true);
+      try {
+        const p = await apiInvestigacion.planReddit(id, { pais: pais.trim() });
+        if (p?.clave) return setReddit({ ...p, actualizar, textos: textosDePlan(p.plan) });
+      } catch (e) {
+        aviso({ tipo: 'error', titulo: 'No pude preparar la búsqueda en Reddit', texto: `${e?.message || ''} Sigo sin Reddit.`.trim() });
+      } finally {
+        setPreparandoReddit(false);
+      }
+    }
+    if (andromeda || !quiereComp) return lanzarYa({ andromeda, actualizar, redditOk });
     try {
       const c = await apiInvestigacion.costo(id, pais.trim(), false);
       setCreditos(c.creditos);
@@ -677,8 +701,21 @@ export default function PantallaInforme({ params }) {
     } catch {
       setCreditos({ min: 450, max: 650, texto: 'Entre 450 y 650 créditos de TrendTrack.' });
     }
-    setConfirmar({ actualizar });
+    setConfirmar({ actualizar, redditOk });
   };
+  // cambiar las palabras de la búsqueda y volver a calcular el costo (no gasta)
+  const recalcularReddit = async (plan) => {
+    setPreparandoReddit(true);
+    try {
+      const p = await apiInvestigacion.planReddit(id, { plan, pais: pais.trim() });
+      setReddit((x) => ({ ...x, ...p, textos: textosDePlan(p.plan) }));
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude calcular el costo', texto: e?.message || 'Vuelve a intentarlo.' });
+    } finally {
+      setPreparandoReddit(false);
+    }
+  };
+  const planDeTextos = (t) => ({ ...reddit.plan, terminos: { es: t.es.split(','), en: t.en.split(',') }, subreddits: t.subreddits.split(',') });
   const guardarDias = async () => {
     const n = Number(dias);
     if (!Number.isInteger(n) || n < 1 || n > 365 || n === vig?.dias) return;
@@ -735,6 +772,13 @@ export default function PantallaInforme({ params }) {
     <div className="inv-empezar__campos">
       <CampoTexto etiqueta="País" opcional placeholder="Colombia" maxLength={60} value={pais} onChange={(e) => setPais(e.target.value)} disabled={lanzando} ayuda="Sin país se entiende Colombia." />
       <Interruptor
+        activado={quiereReddit}
+        onCambio={setConReddit}
+        deshabilitado={lanzando || !claveApify}
+        etiqueta="Leer la voz del cliente en Reddit con Apify"
+        descripcion={claveApify ? `Hilos y comentarios reales, con su link, fecha y votos. Gasta saldo de Apify (tope ${dolares(datos?.reddit?.topeUsd ?? 1)} por corrida) y te pido tu sí antes.` : 'Pon tu token de Apify en Ajustes para usarlo. Sin él, la IA busca Reddit en la web como siempre.'}
+      />
+      <Interruptor
         activado={quiereComp}
         onCambio={setConComp}
         deshabilitado={lanzando}
@@ -743,7 +787,7 @@ export default function PantallaInforme({ params }) {
       />
       {quiereComp ? <CampoTexto etiqueta="Competencia a investigar" opcional placeholder="Link de TrendTrack o dominio de la tienda" maxLength={400} value={competencia} onChange={(e) => setCompetencia(e.target.value)} disabled={lanzando} ayuda="Si la dejas vacía, la IA busca la tienda que más vende algo como tu producto." /> : null}
       {inv ? <CampoTexto etiqueta="Sigue vigente (días)" type="number" min={1} max={365} value={dias} onChange={(e) => setDias(e.target.value)} onBlur={guardarDias} disabled={lanzando} ayuda="Una investigación más nueva que esto se reutiliza en vez de repetirse." /> : null}
-      <Boton variante="primario" icono={inv ? RotateCcw : Telescope} onClick={() => investigar({ actualizar: true })} cargando={lanzando}>
+      <Boton variante="primario" icono={inv ? RotateCcw : Telescope} onClick={() => investigar({ actualizar: true })} cargando={lanzando || preparandoReddit}>
         {inv ? 'Actualizar investigación' : tarea.estado === 'error' ? 'Reintentar' : 'Investigar este producto'}
       </Boton>
     </div>
@@ -761,12 +805,63 @@ export default function PantallaInforme({ params }) {
           <Boton variante="fantasma" onClick={() => setConfirmar(null)}>
             Cancelar
           </Boton>
-          <Boton variante="primario" cargando={lanzando} onClick={() => lanzarYa({ actualizar: confirmar?.actualizar, confirmoCreditos: true })}>
+          <Boton variante="primario" cargando={lanzando} onClick={() => lanzarYa({ actualizar: confirmar?.actualizar, confirmoCreditos: true, redditOk: confirmar?.redditOk || null })}>
             Sí, gastar los créditos
           </Boton>
         </>
       }
     />
+  );
+
+  const t = reddit?.textos;
+  const modalReddit = (
+    <Modal
+      abierto={Boolean(reddit)}
+      onCerrar={() => setReddit(null)}
+      titulo="¿Leer Reddit con Apify?"
+      descripcion={reddit ? `${reddit.costo?.texto || ''}${reddit.saldo?.restanteUsd != null ? ` Te quedan ${dolares(reddit.saldo.restanteUsd)} este mes.` : ''} Sin tu sí no se gasta nada.` : ''}
+      icono={CircleAlert}
+      tamano="chico"
+      pie={
+        <>
+          <Boton variante="fantasma" onClick={() => setReddit(null)}>
+            Cancelar
+          </Boton>
+          {reddit?.costo?.pasaTope && reddit.ajustado ? (
+            <Boton variante="secundario" cargando={preparandoReddit} onClick={() => setReddit((x) => ({ ...x, plan: x.ajustado.plan, costo: x.ajustado.costo, ajustado: null, textos: textosDePlan(x.ajustado.plan) }))}>
+              Ajustar a mi tope
+            </Boton>
+          ) : null}
+          <Boton
+            variante="primario"
+            cargando={lanzando || preparandoReddit}
+            deshabilitado={!reddit || reddit.costo?.pasaTope || reddit.costo?.vacio}
+            onClick={() => {
+              const ok = { plan: reddit.plan };
+              const actualizar = reddit.actualizar;
+              setReddit(null);
+              investigar({ actualizar, redditOk: ok });
+            }}
+          >
+            {reddit ? `Sí, gastar hasta ${dolares(reddit.costo?.costoUsd ?? 0)}` : 'Sí'}
+          </Boton>
+        </>
+      }
+    >
+      {t ? (
+        <div className="inv-empezar__campos">
+          <CampoTexto etiqueta="Palabras en español" value={t.es} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, es: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda="Como lo cuenta la gente con el problema, separadas por coma." />
+          <CampoTexto etiqueta="Palabras en inglés" value={t.en} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, en: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} />
+          <CampoTexto etiqueta="Subreddits" opcional value={t.subreddits} maxLength={200} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, subreddits: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda={`Últimos ${reddit.plan?.meses || 24} meses.`} />
+          {reddit.costo?.pasaTope ? (
+            <p className="img-nota img-nota--aviso" role="alert">
+              <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />
+              Pasa tu tope de {dolares(reddit.costo.topeUsd)}. Usa menos palabras o toca «Ajustar a mi tope».
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </Modal>
   );
 
   if (!inv) {
@@ -784,6 +879,7 @@ export default function PantallaInforme({ params }) {
         )}
         {formulario}
         {modalCreditos}
+        {modalReddit}
       </div>
     );
   }
@@ -807,10 +903,15 @@ export default function PantallaInforme({ params }) {
                   </p>
                   {formulario}
                   {modalCreditos}
+                  {modalReddit}
                 </div>
               </details>
             </div>
-            <p className="inv-cabeza__desc">{tarea.fin ? `Hecha ${fechaRelativa(tarea.fin)}. ` : ''}Selecciona cualquier texto para resaltarlo.</p>
+            <p className="inv-cabeza__desc">
+              {tarea.fin ? `Hecha ${fechaRelativa(tarea.fin)}. ` : ''}
+              {inv.voz_cliente?.fuente === 'reddit-apify' ? `Voz del cliente: ${inv.voz_cliente.hilos} hilos y ${inv.voz_cliente.comentarios} comentarios de Reddit, con su link, fecha y votos. ` : inv.voz_cliente?.fuente === 'busqueda-web' ? 'Voz del cliente: búsqueda web (sin Apify). ' : ''}
+              Selecciona cualquier texto para resaltarlo.
+            </p>
             {inv.formato === 'documento' ? (
               <div className="inv-cabeza__acciones">
                 <Boton variante="secundario" tamano="chico" icono={Download} onClick={() => window.print()}>

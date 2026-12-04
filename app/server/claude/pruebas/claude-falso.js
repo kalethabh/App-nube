@@ -466,6 +466,13 @@ async function alMensaje(texto) {
     fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos', 'nuevas-imagenes')), JSON.stringify(conProducto ? [{ id: 0, prompt: 'the product on a white table', aspecto: '1:1' }, ...deDatos.map((id) => ({ id, prompt: 'the product in a carousel slide', aspecto: '1:1' }))] : []));
     return resultado({ result: 'LISTO' });
   }
+  // (2026-12-04) el plan de la búsqueda en Reddit (Apify): términos en español e inglés y subreddits
+  const planReddit = /TAREA: plan de reddit/.test(textoTarea) ? /archivo `(temp\/\S+?plan-propuesto\.json)`/.exec(textoTarea) : null;
+  if (planReddit) {
+    fs.mkdirSync(path.dirname(path.join(RAIZ, planReddit[1])), { recursive: true });
+    fs.writeFileSync(path.join(RAIZ, planReddit[1]), JSON.stringify({ terminos: { es: ['barriga inflada', 'hinchazón después de comer'], en: ['bloating after eating', 'always bloated'] }, subreddits: ['Supplements', 'ibs'], por_que: 'plan de prueba' }));
+    return resultado({ result: 'LISTO' });
+  }
   // (2026-11-29e) el chat al final de la investigación de mercado: titulares (N propuestas) o una respuesta; lee el
   // contexto y la imagen de referencia por su ruta, como lo haría la IA, y dice qué vio (para la prueba)
   const chatInv = /TAREA: chat de investigaci[oó]n/.test(textoTarea) ? /Escribe `?(temp\/\S+?\.json)`? con este JSON/.exec(textoTarea) : null;
@@ -610,7 +617,7 @@ function familiaDelTexto(texto) {
 function especialista(texto) {
   if (process.env.FALSO_DESPACHADO) return null;
   const tarea = (String(texto).match(/^TAREA: ([^\n]+)/m) || [])[1] || '';
-  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
+  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^plan de reddit/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
   if (/^imagen-ads-/.test(tarea)) return 'claude-falso-imagen-ads.js';
   if (/^modo de investigaci[oó]n/.test(tarea)) return 'claude-falso-modos-investigacion.js';
   if (/^(guion|cambios)\b/.test(tarea)) return MODOS_DE_ESTILOS.has(modo(tarea.split(/\s/)[0])) ? 'claude-falso-estilos.js' : null;

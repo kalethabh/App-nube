@@ -15,6 +15,7 @@ import { prohibidasComunes, textoClaude } from './claude.js';
 import { lanzarSesion } from './colas.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto } from './productos.js';
 import * as apify from './apify-reddit.js';
+import { saldoApify } from './claves.js';
 
 export const dirReddit = (id) => path.join(PRODUCTOS, id, 'investigacion', 'reddit');
 export const relReddit = (id) => `${relProducto(id)}/investigacion/reddit`;
@@ -85,7 +86,18 @@ export async function proponerPlan(id, { plan = null, pais = null, topeUsd = nul
     origen = 'app';
   }
   const limpio = apify.normalizarPlan(elegido);
-  return { clave: apify.hayClave(), plan: limpio, costo: apify.estimar(limpio, topeUsd), origen, porQue: typeof elegido?.por_que === 'string' ? elegido.por_que.slice(0, 300) : '' };
+  let saldo = null;
+  if (apify.hayClave()) {
+    try {
+      const r = await saldoApify();
+      if (r?.ok) saldo = { restanteUsd: r.restanteUsd ?? null, limiteUsd: r.limiteUsd ?? null, plan: r.plan ?? null };
+    } catch {
+      /* el saldo es informativo */
+    }
+  }
+  const costo = apify.estimar(limpio, topeUsd);
+  const ajustado = costo.pasaTope ? apify.ajustarAlTope(limpio, costo.topeUsd) : null;
+  return { clave: apify.hayClave(), saldo, plan: limpio, costo, ...(ajustado ? { ajustado: { plan: ajustado, costo: apify.estimar(ajustado, costo.topeUsd) } } : {}), origen, porQue: typeof elegido?.por_que === 'string' ? elegido.por_que.slice(0, 300) : '' };
 }
 
 /** Guarda el plan que el usuario confirmó (para proponerlo igual la próxima vez). */
