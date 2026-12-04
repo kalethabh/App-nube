@@ -7,6 +7,16 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala», fase 4: Tu contenido
+
+La fase 3b (#340) quedó aprobada y fusionada. Esta fase toca solo el CSS de Producción, Entrega, En marcha (`tablero`), la generación, Carpetas y Mis anuncios.
+
+- **Resplandores y colores sueltos:** los rojos `rgba(255,93,93,…)` y verdes `rgba(52,211,154,…)` de Corte pasan a `color-mix` con `--error` y `--ok`, así siguen a la marca en los dos temas; los latidos de «te necesita» se conservan. Se quitaron los dos resplandores de fondo de la cabecera de Producción. En Entrega, los votos usan ok/error y la opción elegida usa el oro; ya no queda el lima de respaldo `#a3e635`.
+- **Títulos en Bodoni:** en todas las reglas con `--fuente-titulo` de estos archivos (cifras de Producción, la frase de la revisión, el costo de Entrega, las cifras de En marcha, `.ge h2`), el peso pasa a `--peso-titulo` (500) y el espaciado a -0.01em. Antes llevaban pesos de 620 a 760.
+- **Pesos 800** en Carpetas y En marcha pasan a semi.
+
+Pruebas en modo prueba: `probar-diseno.cjs` pasó y `npm run build` pasó. Capturas de antes y después en `diseno/capturas/marca-gala/fase-4/` (Mis anuncios, En marcha, Producción y Entrega de un anuncio de prueba, Productos, Biblioteca y Carpetas). Límites: el Editor de video sigue oscuro a propósito y no se tocó. Siguiente: fase 5 (Ajustes, Saldo, Shopify, Aprendizajes, Usuarios, Perfil y la página de entrar).
+
 ## 2026-12-04 · Marca «Gala», fase 3b: Landings, Embudo de WhatsApp, S.E.P y Fábrica
 
 La fase 3a (#337) quedó aprobada y fusionada. En `embudo.css` y `landings.css`, los títulos en Bodoni pasan de peso 800 a 500, el peso de Gala; con 800 la Bodoni se ve tosca. El nombre de cada opción del embudo va dentro de un `<label>`, así que pasa a Jost 17 px (regla: Bodoni nunca en etiquetas). Los colores de WhatsApp de la vista previa (#25d366 y #8696a0) se quedan, porque imitan WhatsApp.

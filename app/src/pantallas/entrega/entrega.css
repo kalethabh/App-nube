@@ -757,8 +757,8 @@
 .ent-costo__numero {
   font-family: var(--fuente-titulo);
   font-size: var(--t-h1);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 .ent-costo__creditos {
@@ -1025,7 +1025,7 @@ flex-direction: column;
 .ent-recrear__producto img { width: 44px; height: 44px; object-fit: cover; border-radius: var(--r-4); flex: none; }
 .ent-recrear__producto span { display: flex; flex-direction: column; min-width: 0; font-size: var(--t-chico, 13px); }
 .ent-recrear__producto small { color: var(--texto-3); }
-.ent-recrear__producto--elegido { border-color: var(--acento, #a3e635); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento, #a3e635) 30%, transparent); }
+.ent-recrear__producto--elegido { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
 .ent-recrear__producto:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* «¿Cómo quedó?» (2026-11-19r): el 👍/👎 que enseña a tu equipo */
@@ -1033,11 +1033,11 @@ flex-direction: column;
 .ent-opinion__titulo { margin: 0; font-size: 13px; font-weight: 700; }
 .ent-opinion__votos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ent-opinion__voto { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2, transparent); color: var(--texto-1); font: inherit; font-size: 13px; cursor: pointer; }
-.ent-opinion__voto--bien { border-color: #4ade80; color: #4ade80; background: color-mix(in srgb, #4ade80 12%, transparent); }
-.ent-opinion__voto--mal { border-color: #f87171; color: #f87171; background: color-mix(in srgb, #f87171 12%, transparent); }
+.ent-opinion__voto--bien { border-color: var(--ok); color: var(--ok); background: var(--ok-suave); }
+.ent-opinion__voto--mal { border-color: var(--error); color: var(--error); background: var(--error-suave); }
 .ent-opinion__partes { display: flex; flex-wrap: wrap; gap: 5px; }
 .ent-opinion__parte { padding: 4px 9px; border-radius: var(--r-pill); border: 1px solid var(--borde-2); background: none; color: var(--texto-2); font: inherit; font-size: 12px; cursor: pointer; }
-.ent-opinion__parte--activa { border-color: var(--acento, #a3e635); color: var(--texto-1); background: color-mix(in srgb, var(--acento, #a3e635) 14%, transparent); }
+.ent-opinion__parte--activa { border-color: var(--acento); color: var(--texto-1); background: color-mix(in srgb, var(--acento) 14%, transparent); }
 .ent-opinion__todos { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto-2); }
 .ent-opinion--hecha { flex-direction: row; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--texto-2); }
 .ent-opinion--hecha span { display: inline-flex; align-items: center; gap: 6px; }
