@@ -252,3 +252,10 @@
 .sep-aj__canal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; max-width: 640px; }
 .sep-aj input, .sep-aj select { min-width: 0; width: 100%; box-sizing: border-box; }
 @media (max-width: 640px) { .sep-aj__producto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sep-aj__canal > .boton { grid-column: 1 / -1; justify-self: start; } }
+
+/* ---------------------------------------------------------------- Gala, fase 3b (2026-12-04)
+   Las cifras grandes del resumen en Bodoni Moda (26 px; la Bodoni es ancha); lo chico, en Jost con peso semi, nunca 800. */
+.sep-kpi__valor { font-family: var(--fuente-titulo); font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--peso-titulo); font-optical-sizing: auto; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
+.sep-kpi__de { font-family: var(--fuente-ui); font-size: 13px; font-weight: var(--peso-medio); letter-spacing: 0; color: var(--texto-3); }
+.sep-card__grandes dd, .sep-card__que, .sep-jd__problema { font-weight: var(--peso-semi); }
+@media (max-width: 640px) { .sep-kpi__valor { font-family: var(--fuente-ui); font-size: 17px; font-weight: var(--peso-semi); } }

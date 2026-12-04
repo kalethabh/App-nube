@@ -7,13 +7,19 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
-## 2026-12-04 · Marca «Gala», fase 3b (parte 1): Landings y Embudo de WhatsApp
+## 2026-12-04 · Marca «Gala», fase 3b: Landings, Embudo de WhatsApp, S.E.P y Fábrica
 
 La fase 3a (#337) quedó aprobada y fusionada. En `embudo.css` y `landings.css`, los títulos en Bodoni pasan de peso 800 a 500, el peso de Gala; con 800 la Bodoni se ve tosca. El nombre de cada opción del embudo va dentro de un `<label>`, así que pasa a Jost 17 px (regla: Bodoni nunca en etiquetas). Los colores de WhatsApp de la vista previa (#25d366 y #8696a0) se quedan, porque imitan WhatsApp.
 
-Investigación y S.E.P quedan para la parte 2: sus CSS los tocan ahora mismo las ramas abiertas `ag/investigacion/reddit-fijo` (#335) y `ag/sep/metodo-jd`. Se hacen cuando esas se fusionen, para no chocar.
+En `.em-seccion h2` el espaciado también pasa de -.03em a -.01em, porque a la Bodoni le sobra apretarla.
 
-Pruebas en modo prueba: `probar-diseno.cjs` pasó y `npm run build` pasó. Capturas en `diseno/capturas/marca-gala/fase-3b/`. En modo prueba solo se ven los estados vacíos; los títulos de las carpetas abiertas no aparecen.
+**S.E.P y Fábrica** (ya en main con #336 y #338):
+- Las cifras del resumen de S.E.P (`.sep-kpi__valor`) pasan a Bodoni de 26 px. La Bodoni es ancha: a 30 px «US$ 15.760,50» tocaba el borde. En el teléfono vuelven a Jost de 17 px. El «/ meta» chico (`.sep-kpi__de`) queda en Jost.
+- Los pesos 800 de S.E.P y Fábrica pasan a semi.
+
+**Investigación** queda para la siguiente fase: su CSS lo toca la rama abierta `ag/investigacion/reddit-fijo` (#335), que espera a Kaleth.
+
+Pruebas en modo prueba: `probar-diseno.cjs` pasó y `npm run build` pasó. Capturas en `diseno/capturas/marca-gala/fase-3b/` (landings, embudo, S.E.P y Fábrica). En Landings y Embudo, el modo prueba muestra solo los estados vacíos, así que los títulos de las carpetas abiertas no aparecen.
 
 ## 2026-12-04 · Marca «Gala», fase 3a: Anuncio de video e Imágenes
 
