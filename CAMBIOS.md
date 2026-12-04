@@ -2,10 +2,32 @@
 
 Cada versión nueva va arriba. La versión que tienes está en el archivo VERSION y en la app, en Ajustes, Acerca de.
 
-### Sin publicar todavía · en `main` después de 2026-12-01h
+### Sin publicar todavía · en `main` después de 2026-12-04a
 
-Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
+Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique. Nada todavía.
 
+## 2026-12-04a · Voz del cliente con Apify, la Fábrica y la Oficina en 3D
+
+Junta todo lo fusionado desde 2026-12-01h (algunas partes ya habían salido solas en 2026-12-02a, 2026-12-03 y 2026-12-04).
+
+- **#330 · Anuncios de imagen:** estáticos desde la Fábrica.
+- **#329 · Anuncio de video:** la Fábrica.
+- **#328 · S.E.P:** datos de Meta para la Fábrica.
+- **#327 · Fábrica:** material privado (transcripción y borrador de reglas).
+- **#325 y #326 · Investigación:** Voz del cliente, con su pestaña de Reddit, Amazon, YouTube y TikTok.
+- **#322 · Investigación:** Reddit de verdad con Apify; antes de gastar te muestra el costo y espera tu sí.
+- **#321 · Ajustes:** tarjeta «Apify» para pegar tu token, con «Probar» y tu saldo del mes. Las tarjetas de S.E.P y Telegram ya dicen bien si su clave está guardada.
+- **#324 · La app ya no pide recargar en bucle** en un computador con archivos de fecha «del futuro» (por ejemplo, un zip descomprimido en otro huso horario).
+- **#317 a #320 y #323 · Oficina:** la torre en 3D dentro de la app, con encargos reales, caras realistas de los agentes y los 8 pisos con su acomodo y los objetos de su oficio.
+- **#316 · Landings:** listas para el método de copy.
+- **#315 · Productos:** el logo de cada producto.
+- **#314 · Anuncio de video:** «Escalar este video ganador».
+- **#313 · Investigación:** los paquetes Ecomm X (radares, competencia, mecanismo, marca y vigilancia).
+- **#312 · Carpetas y Productos:** renombrar carpetas y crear un producto sin anuncio.
+- **#311 · Producción:** las causas de las generaciones que fallan o se traban.
+- **#310 · Anuncios de imagen:** «Escalar este ganador».
+- **#309 · Anuncio de video:** el estilo pasa a ser el paso 2.
+- **#308 · Inicio:** una sola tarjeta dice qué conexiones faltan, con el botón para arreglar cada una.
 - **#304 · Diseño, fase 4 «Resultados» (cierra la fase 4):** Meta Ads (S.E.P) toma los colores de la marca sin cambiar textos ni cómo funciona (en claro, ingresos en verde y gasto en gris oscuro punteado). La Oficina pierde los restos de la Ciudad creativa: esquinas casi rectas, bienvenida en una frase, colores de agentes y departamentos apagados, y en modo claro la escena pasa a blanco hueso y grafito.
 - **#299 · Diseño, fase 4 «Tu contenido»:** Mis anuncios se titula igual que el menú; En marcha deja el saludo con la fecha (ya está en Inicio); Productos dice dónde nacen y, si no hay, ofrece «Crear un anuncio»; Biblioteca y Carpetas con textos de una línea, pantallas vacías que dicen qué hacer, «Subir música» en Música y un solo botón lima por pantalla.
 - **#302 · Anuncios de imagen:** sin productos, el formulario (y el «Encargar» de la Oficina) explica que se crean en Nuevo anuncio, y «Crear mi producto» abre directo el paso «Tu producto».
@@ -30,7 +52,7 @@ Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publ
 - **#275 · Copy:** primera versión del cerebro de copy y un detector de títulos genéricos (aún sin conectar a las pantallas).
 - **#273 · Diseño, fase 2:** sistema de diseño de la marca Corte (negro, blanco y lima, esquinas casi rectas); se retira la Ciudad creativa.
 - **#263 · Oficina:** Landings trabaja en la Oficina, los votos del mismo producto van primero y el Estado de la IA se ve en vivo (propone la otra IA si una falla 3 veces seguidas).
-- **Trabajo interno de desarrollo (no cambia la app):** #269 y #274 equipo de agentes, #270 contexto por secciones, #271 fase 1 del rediseño (auditoría y tres marcas), #272 el paquete público deja fuera el trabajo interno, #281 entorno de la nube para pruebas, #284 y #285 trabajo con dos cuentas de Claude.
+- **Trabajo interno de desarrollo (no cambia la app):** #269 y #274 equipo de agentes, #270 contexto por secciones, #271 fase 1 del rediseño (auditoría y tres marcas), #272 el paquete público deja fuera el trabajo interno, #281 entorno de la nube para pruebas, #284 y #285 trabajo con dos cuentas de Claude, #305 a #307 contexto (entorno de la nube, fase 4 y la decisión de quedarse local).
 
 ## 2026-12-01h · Landings: clonar tal cual para tu producto, o crear desde cero con tu base SCION
 
