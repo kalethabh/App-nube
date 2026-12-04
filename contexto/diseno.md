@@ -7,6 +7,14 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala», fase 3b (parte 1): Landings y Embudo de WhatsApp
+
+La fase 3a (#337) quedó aprobada y fusionada. En `embudo.css` y `landings.css`, los títulos en Bodoni pasan de peso 800 a 500, el peso de Gala; con 800 la Bodoni se ve tosca. El nombre de cada opción del embudo va dentro de un `<label>`, así que pasa a Jost 17 px (regla: Bodoni nunca en etiquetas). Los colores de WhatsApp de la vista previa (#25d366 y #8696a0) se quedan, porque imitan WhatsApp.
+
+Investigación y S.E.P quedan para la parte 2: sus CSS los tocan ahora mismo las ramas abiertas `ag/investigacion/reddit-fijo` (#335) y `ag/sep/metodo-jd`. Se hacen cuando esas se fusionen, para no chocar.
+
+Pruebas en modo prueba: `probar-diseno.cjs` pasó y `npm run build` pasó. Capturas en `diseno/capturas/marca-gala/fase-3b/`. En modo prueba solo se ven los estados vacíos; los títulos de las carpetas abiertas no aparecen.
+
 ## 2026-12-04 · Marca «Gala», fase 3a: Anuncio de video e Imágenes
 
 La fase 2 (#334) quedó aprobada y fusionada. Esta fase toca solo CSS de Nuevo anuncio, la galería de estilos, Anuncios de imagen, el lote de imágenes y el editor de imágenes.
