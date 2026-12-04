@@ -67,6 +67,9 @@ export const rutas = {
   embudoWhatsapp: () => '/embudo-whatsapp',
   embudo: (id) => `/embudo-whatsapp/${encodeURIComponent(id)}`,
   sep: () => '/sep',
+  // (2026-12-04) la Fábrica: el plan de la semana de cada producto y sus ajustes
+  fabrica: (producto) => (producto ? `/fabrica?producto=${encodeURIComponent(producto)}` : '/fabrica'),
+  fabricaAjustes: () => '/fabrica/ajustes',
   shopify: () => '/shopify',
   shopifyCarpeta: (id) => `/shopify/${encodeURIComponent(id)}`,
   carpetas: () => '/carpetas',
