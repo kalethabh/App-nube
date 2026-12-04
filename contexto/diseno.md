@@ -14,7 +14,7 @@ La fase 3a (#337) quedó aprobada y fusionada. En `embudo.css` y `landings.css`,
 En `.em-seccion h2` el espaciado también pasa de -.03em a -.01em, porque a la Bodoni le sobra apretarla.
 
 **S.E.P y Fábrica** (ya en main con #336 y #338):
-- Las cifras del resumen de S.E.P (`.sep-kpi__valor`) pasan a Bodoni de 26 px. La Bodoni es ancha: a 30 px «US$ 15.760,50» tocaba el borde. En el teléfono vuelven a Jost de 17 px. El «/ meta» chico (`.sep-kpi__de`) queda en Jost.
+- Las cifras del resumen de S.E.P (`.sep-kpi__valor`) pasan a Bodoni, de 20 a 26 px según el ancho (`clamp`), y parten línea en vez de cortarse. qa midió que con `nowrap` y puntos suspensivos «US$ 15.760,50» se cortaba a 700 px y a 390 px. Ahora nada se corta en 1440, 1024, 900, 700 ni 390 px. En el teléfono vuelven a Jost de 17 px. El «/ meta» chico (`.sep-kpi__de`) queda en Jost.
 - Los pesos 800 de S.E.P y Fábrica pasan a semi.
 
 **Investigación** queda para la siguiente fase: su CSS lo toca la rama abierta `ag/investigacion/reddit-fijo` (#335), que espera a Kaleth.
