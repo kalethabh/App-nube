@@ -59,7 +59,7 @@
 
   /* ---------------------------------------------------------------- marca: oro viejo
      Para luces y sombras en otros archivos: rgba(var(--acento-rgb), 0.08), nunca un rgba escrito a mano. */
-  --acento: #d4b47c;             /* iconos, enlaces, indicador activo, foco (13:1 sobre superficie-1) */
+  --acento: #d4b47c;             /* iconos, enlaces, indicador activo, foco (9:1 sobre superficie-1) */
   --acento-hover: #e0c48f;
   --acento-fuerte: #c9a66b;
   --acento-rgb: 201, 166, 107;
