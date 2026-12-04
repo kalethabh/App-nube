@@ -1,0 +1,241 @@
+{
+  "cuenta": null,
+  "campanas": [],
+  "sinCampanas": true,
+  "temporada": false,
+  "ultimoPlan": {
+    "semana": "2026-11-30",
+    "producto": {
+      "id": "vitalabh-aguaje-fcf3",
+      "nombre": "VITALABH - AGUAJE",
+      "foto": "/api/productos/vitalabh-aguaje-fcf3/fotos/1"
+    },
+    "fecha": "2026-12-04T18:02:24.791Z",
+    "situacion": "S1",
+    "situacionTexto": "Producto nuevo o sin ventas",
+    "bloqueo": null,
+    "tope": 25,
+    "creativos": 8,
+    "etapa": "TOFU",
+    "mezcla": [
+      70,
+      20,
+      10
+    ],
+    "reglaMezcla": "S1",
+    "cuenta": {
+      "TOFU": 6,
+      "MOFU": 1,
+      "BOFU": 1
+    },
+    "recomendaciones": [
+      {
+        "id": "f1874b8c8ea0",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "sketch",
+        "estilo": "sketch",
+        "estiloNombre": "Sketch de comedia",
+        "etapa": "TOFU",
+        "formato": "Drama",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 4,
+          "fuente": "referencia"
+        }
+      },
+      {
+        "id": "88067221e781",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "estilo-pixar",
+        "estiloNombre": "Estilo Pixar",
+        "etapa": "TOFU",
+        "formato": "Animado",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 4.5,
+          "fuente": "referencia"
+        }
+      },
+      {
+        "id": "1f7c8539b240",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "talking-object-pixar",
+        "estiloNombre": "Objeto parlante",
+        "etapa": "TOFU",
+        "formato": "Objeto que habla",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 4,
+          "fuente": "referencia"
+        }
+      },
+      {
+        "id": "7069ad945b3d",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "zack-d-films",
+        "estiloNombre": "Zack D Films",
+        "etapa": "TOFU",
+        "formato": "Animado",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 11.37,
+          "fuente": "tus-anuncios"
+        }
+      },
+      {
+        "id": "112ed332617b",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "claymation",
+        "estiloNombre": "Claymation",
+        "etapa": "TOFU",
+        "formato": "Animado",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 5.8,
+          "fuente": "tus-anuncios"
+        },
+        "fueraDeTope": true
+      },
+      {
+        "id": "180f47ad357e",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "musical",
+        "estiloNombre": "Musical",
+        "etapa": "TOFU",
+        "formato": "Cantado",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "S1",
+        "cita": "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Producto sin ventas: 70 % tofu, 20 % mofu, 10 % bofu.",
+        "costo": {
+          "usd": 25.08,
+          "fuente": "tus-anuncios"
+        },
+        "fueraDeTope": true
+      },
+      {
+        "id": "13160763769a",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "video",
+        "accion": "nuevo",
+        "estilo": "ugc",
+        "estiloNombre": "UGC",
+        "etapa": "MOFU",
+        "formato": "UGC",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "E2",
+        "cita": "el objetivo son resolver dudas y generar confianza. Esto, ¿cómo se mide? Con clics, tiempo en página e intención de compra en agregados al carrito.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Para que te crean: UGC resuelve dudas y genera confianza.",
+        "costo": {
+          "usd": 4.38,
+          "fuente": "tus-anuncios"
+        },
+        "fueraDeTope": true
+      },
+      {
+        "id": "4e43137ba52a",
+        "producto": "vitalabh-aguaje-fcf3",
+        "tipo": "estatico",
+        "accion": "estatico",
+        "estilo": "estatico",
+        "estiloNombre": "Anuncios de imagen",
+        "etapa": "BOFU",
+        "formato": "Estático de precio, regalo, fecha límite y urgencia",
+        "gancho": "",
+        "angulo": "El ángulo principal de tu investigación",
+        "avatar": "Leidy Johana",
+        "cantidad": 1,
+        "regla": "E3",
+        "cita": "lo único que nosotros debemos de hacer es darles una razón para hacerlo ahora.",
+        "reglasExtra": [
+          "A1"
+        ],
+        "porque": "Para cerrar la venta: darles una razón para comprar ahora.",
+        "costo": {
+          "usd": 0,
+          "fuente": "imagenes"
+        }
+      }
+    ],
+    "total": 23.87,
+    "fuera": 3,
+    "avisos": [],
+    "toca": {
+      "nuevosGanchos": true,
+      "nuevoFormato": false,
+      "reciclar": false
+    }
+  },
+  "ultimaRevision": null,
+  "producidas": {},
+  "productoId": "vitalabh-aguaje-fcf3",
+  "actualizado": "2026-12-04T18:02:24.798Z"
+}
