@@ -10,7 +10,7 @@ import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
 import { enlace } from '../../datos/rutas.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { Oficina3D } from './Oficina3D.jsx';
-import { Torre } from './Torre.jsx';
+import { TorreV3 } from './TorreV3.jsx';
 import { Cara } from './Cara.jsx';
 import { hojaDe } from './torre/geometria.js';
 import { Chat } from './Chat.jsx';
@@ -360,7 +360,7 @@ export default function Oficina() {
       <div ref={escenario} className={`of-escenario${lateral ? '' : ' of-escenario--sin-lateral'}`}>
         <div className="of-mundo" role="region" aria-label={motor === 'torre' ? 'La oficina en torre: toca un piso para entrar y un agente para ver lo que hace' : 'La oficina en 3D: arrastra para girarla, rueda para acercarte, toca un agente'}>
           {agentes.length && motor === 'torre' ? (
-            <Torre
+            <TorreV3
               datos={datos}
               tema={temaApp}
               depElegido={depElegido}

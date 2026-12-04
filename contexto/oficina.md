@@ -7,6 +7,37 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Oficina v3 (Three.js de ChatGPT) dentro de la app, con datos reales (rama `ag/oficina/oficina-v3`, espera visto bueno de Kaleth)
+
+- Pedido de Kaleth (02:00 UTC): aprobó como base la «Oficina final» hecha en ChatGPT (zip con dist/, README y
+  especificación); reemplaza la torre de bloques. Solo código, sin generar ni gastar. 1) meterla en la pantalla Oficina
+  respetando su estructura, con Three.js local; 2) cambiar su encargo de demostración por los encargos, votos, «Dale» y
+  «Te necesita» reales, conservando los paneles del #317; 3) personajes más grandes en la vista general; 4) después,
+  los interiores de los otros 7 pisos al nivel de Video. Primero Video conectado, con capturas y página antes de fusionar.
+- Hecho: `app/src/pantallas/oficina/torre3d/` con `common.js`, `tower.js`, `video-studio.js`, `agents.js` y
+  `software-renderer.js` del paquete (cambios marcados «(Kads)»: varios pisos en rojo a la vez y destellos
+  `flashFloor`; personas de los pisos un 18 % más grandes, `AMBIENT_SCALE`; en los pisos, quien trabaja teclea y los demás
+  quedan quietos; en Video, `phases` deja trabajar a varios a la vez y los marcadores aceptan un Set). `escena.js` es su
+  app.js sin la interfaz HTML ni la demo: cámara, calidad automática, día/noche, tocar y pasar, ascensor con cola de
+  viajes y el adaptador `datos(aEscena(...))`. `TorreV3.jsx` la monta en la Oficina (carga aparte, chunk ~93 KB + three),
+  con las etiquetas de piso del #317 acomodadas por la escena, Esc, flechas de piso y zoom. `index.jsx` usa TorreV3 en
+  lugar de Torre (Torre.jsx y el arte dibujado siguen en el repo, sin uso). `Chat.jsx` lanza `kads:oficina-voto`.
+- Reglas de la escena con datos reales: un piso «quieto» (todos libres o pronto) donde alguien empieza a trabajar → el
+  ascensor sube el encargo del lobby (una espera de aprobación, un error o el relevo dentro de la cadena no cuentan); trabajando/revisando/te necesita → en Video teclea/explica/espera; piso con
+  `necesita` o `falla` → late en rojo; alguien termina (`hechos` sube) → en Video celebra; el piso vuelve a quedar quieto
+  con más cosas hechas que al empezar → entrega: el ascensor va a Coordinación (y confeti en Video); Valentina con un pendiente menos («Dale») → Coordinación destella en
+  lima; voto de imagen → Imagen destella lima o rojo. Tocar un piso abre su panel (cadena); tocar un agente, su panel
+  (con hoja); Video entra al estudio y el agente elegido se enfoca en su puesto; los otros pisos se abren por dentro.
+- Pruebas: `vite build` OK; `node app/herramientas/probar-oficina-v3.cjs <capturas>` (servidor en modo prueba,
+  /api/oficina simulado) 18/18 (incluye espera y relevo sin ascensor). qa: primera vuelta «no listo» por viajes de más y
+  entrega que no llegaba con los datos reales; corregido. Página de muestra: `diseno/herramientas/oficina-v3/` (`armar.mjs` arma un HTML de un
+  solo archivo, 656 KB, con la escena y el adaptador reales y un encargo que se mueve con botones), publicada en
+  https://claude.ai/artifact/NWkxAomfZcNRPqAbWz8B79. Capturas en la carpeta del proyecto `oficina-v3/`.
+- Límites: probado en Chromium con SwiftShader (sin GPU), no en la Mac; el 3D de Video es el de ChatGPT, no se parece a
+  las hojas dibujadas del #317 (la hoja del panel sigue siendo la dibujada). Votos: solo un destello, no hay más estado.
+- Pendiente: visto bueno de Kaleth con capturas; después los interiores de Imagen, Investigación, Landing, WhatsApp,
+  Análisis, Coordinación y Lobby al nivel de Video (hoy son los simplificados del paquete).
+
 ## 2026-12-03 (noche, 2) · Caras realistas de los agentes (rama `ag/oficina/caras`, espera visto bueno de Kaleth)
 
 - Pedido de Kaleth (17:20 UTC): cambiar las caritas de emoji (Tu empresa, panel del agente, En vivo) por un recorte en
