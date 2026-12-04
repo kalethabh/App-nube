@@ -63,7 +63,7 @@ async function planConIA(id, { pais }) {
 }
 
 /** El plan de la búsqueda y su costo, sin gastar nada. */
-export async function proponerPlan(id, { plan = null, pais = null, topeUsd = null, extras = [] } = {}) {
+export async function proponerPlan(id, { plan = null, pais = null, topeUsd = null } = {}) {
   if (!leerProducto(id)) throw new ErrorApp(404, 'No encuentro ese producto.');
   let origen = 'usuario';
   let elegido = plan && typeof plan === 'object' ? plan : null;
@@ -97,14 +97,11 @@ export async function proponerPlan(id, { plan = null, pais = null, topeUsd = nul
     }
   }
   const costo = apify.estimar(limpio, topeUsd);
-  // (2026-12-04) el total con las casillas marcadas (Amazon, YouTube, TikTok): «Ajustar a mi tope» deja a Reddit lo que sobra
-  const total = estimarTodo(limpio, { extras, pais, topeUsd });
-  const espacio = Math.max(0.05, costo.topeUsd - (total.extras?.costoUsd || 0));
-  const ajustado = total.pasaTope ? apify.ajustarAlTope(limpio, espacio) : null;
-  const ajustadoTotal = ajustado ? estimarTodo(ajustado, { extras, pais, topeUsd }) : null;
-  // lo que sumaría cada casilla (para mostrarlo junto a ella antes de marcarla)
-  const precios = estimarTodo(limpio, { extras: EXTRAS, pais, topeUsd }).porFuente;
-  return { clave: apify.hayClave(), saldo, plan: limpio, costo, total, precios, extras: extrasLimpios(extras), ...(ajustado && !ajustadoTotal.pasaTope ? { ajustado: { plan: ajustado, costo: apify.estimar(ajustado, costo.topeUsd), total: ajustadoTotal } } : {}), origen, porQue: typeof elegido?.por_que === 'string' ? elegido.por_que.slice(0, 300) : '' };
+  // (2026-12-04, Kaleth) en un producto solo se lee Reddit: el total es el de Reddit, sin casillas de otras fuentes
+  const total = estimarTodo(limpio, { pais, topeUsd });
+  const ajustado = total.pasaTope ? apify.ajustarAlTope(limpio, costo.topeUsd) : null;
+  const ajustadoTotal = ajustado ? estimarTodo(ajustado, { pais, topeUsd }) : null;
+  return { clave: apify.hayClave(), saldo, plan: limpio, costo, total, ...(ajustado && !ajustadoTotal.pasaTope ? { ajustado: { plan: ajustado, costo: apify.estimar(ajustado, costo.topeUsd), total: ajustadoTotal } } : {}), origen, porQue: typeof elegido?.por_que === 'string' ? elegido.por_que.slice(0, 300) : '' };
 }
 
 /** Guarda el plan que el usuario confirmó (para proponerlo igual la próxima vez). */
@@ -184,8 +181,9 @@ export function lineaContexto(id) {
 }
 
 // ---------------------------------------------------------------- (2026-12-04) Reddit fijo + Amazon, YouTube y TikTok opcionales
-// Reddit entra solo en cada investigación de producto; Amazon, YouTube y TikTok son casillas apagadas por defecto en la
-// misma confirmación. Todo cabe en el mismo tope por corrida (el de Ajustes, temp/_investigacion/apify.json).
+// Reddit entra solo en cada investigación de producto y es su ÚNICA fuente con Apify (Kaleth): Amazon, YouTube y TikTok
+// quedan solo en la pestaña «Voz del cliente». Cabe en el tope por corrida de Ajustes (temp/_investigacion/apify.json).
+// (estimarTodo acepta `extras` solo para las pruebas y por si algún día se vuelven a sumar; la investigación no los pasa.)
 
 export const EXTRAS = ['amazon', 'youtube', 'tiktok'];
 export const dirFuentes = (id) => path.join(PRODUCTOS, id, 'investigacion', 'fuentes');
@@ -217,19 +215,6 @@ export function estimarTodo(planReddit, { extras = [], pais = null, topeUsd = nu
     vacio: reddit.vacio,
     texto: `${Object.keys(porFuente).map((f) => fuentesApify.NOMBRES[f]).join(', ')}: como máximo ${apify.dolares(costoUsd)} de tu saldo de Apify (tu tope por corrida es ${apify.dolares(reddit.topeUsd)}).`,
   };
-}
-
-/** Lee Amazon, YouTube y TikTok (lo marcado) y deja su voz en investigacion/fuentes/. No lanza. */
-export async function leerExtras(id, { plan, extras, pais, topeUsd }) {
-  const lista = extrasLimpios(extras);
-  for (const f of ['voz.json', 'voz.md']) fs.rmSync(path.join(dirFuentes(id), f), { force: true });
-  if (!lista.length) return null;
-  try {
-    return await fuentesApify.leer({ plan: planExtras(plan, lista, pais), dir: dirFuentes(id), topeUsd: Math.max(0.1, Number(topeUsd) || 0.1) });
-  } catch (e) {
-    const motivo = `No pude leer ${lista.map((f) => fuentesApify.NOMBRES[f]).join(', ')} (${String(e?.message || e).slice(0, 120)}).`;
-    return { estado: 'falla', motivo, fuentes: Object.fromEntries(lista.map((f) => [f, { estado: 'falla', motivo }])), costoUsd: 0 };
-  }
 }
 
 /** La voz leída (Reddit + extras) en el formato de la Voz del cliente, para revisar el bloque "voz" del informe. */

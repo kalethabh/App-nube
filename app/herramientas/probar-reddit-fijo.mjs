@@ -75,17 +75,15 @@ try {
 
   console.log('\n1. El costo total contra el mismo tope');
   const solo = invReddit.estimarTodo(PLAN, {});
-  const con = invReddit.estimarTodo(PLAN, { extras: ['amazon', 'tiktok', 'nada'], pais: 'Colombia' });
   check('Solo Reddit: el total es el de Reddit', solo.costoUsd === solo.reddit.costoUsd && Object.keys(solo.porFuente).join() === 'reddit', solo);
-  check('Con Amazon y TikTok: el total suma las tres y descarta lo que no es una fuente', Object.keys(con.porFuente).join() === 'reddit,amazon,tiktok' && Math.abs(con.costoUsd - (con.reddit.costoUsd + con.extras.costoUsd)) < 0.011, con.porFuente);
-  check('El tope es el de Ajustes (US$1) y cuenta el total', con.topeUsd === 1 && con.pasaTope === con.costoUsd > 1, con);
-  const chico = invReddit.estimarTodo(PLAN, { extras: ['amazon', 'youtube', 'tiktok'], topeUsd: 0.3 });
-  check('Con un tope chico, el total con las tres casillas pasa el tope', chico.pasaTope === true, chico);
+  check('El tope es el de Ajustes (US$1) y cuenta el total', solo.topeUsd === 1 && solo.pasaTope === solo.costoUsd > 1, solo);
+  const chico = invReddit.estimarTodo(PLAN, { topeUsd: 0.01 });
+  check('Con un tope chico, el total pasa el tope', chico.pasaTope === true, chico);
 
   fuentes._paraPruebas({ token: 'token-falso-de-prueba' });
   const p = await invReddit.proponerPlan(ID, { plan: PLAN, pais: 'Colombia', extras: ['youtube'] });
-  check('El plan trae el total, el precio de cada casilla y la casilla marcada', p.total?.porFuente?.youtube && p.precios?.amazon?.costoUsd > 0 && p.precios?.tiktok?.costoUsd > 0 && p.extras.join() === 'youtube', p);
-  const pp = await invReddit.proponerPlan(ID, { plan: { ...PLAN, posts: 25, comentarios: 25 }, extras: ['amazon'], topeUsd: 1 });
+  check('El plan trae un solo total (solo Reddit) y no ofrece casillas aunque se las pidan', p.total?.costoUsd > 0 && Object.keys(p.total.porFuente).join() === 'reddit' && !p.precios && !p.extras?.length, p);
+  const pp = await invReddit.proponerPlan(ID, { plan: { ...PLAN, posts: 25, comentarios: 25 }, topeUsd: 0.3 });
   check('Si el total pasa el tope, «Ajustar a mi tope» deja a Reddit lo que sobra y el total cabe', pp.total.pasaTope && pp.ajustado && !pp.ajustado.total.pasaTope, { total: pp.total?.costoUsd, ajustado: pp.ajustado?.total });
 
   console.log('\n2. Reddit entra solo y con un solo sí');
@@ -101,16 +99,16 @@ try {
   };
   let f = falsos();
   let x = lanzar(ID, { planReddit: PLAN, fuentesExtra: ['amazon'] }, f.deps);
-  check('Sin pedirlo, Reddit entra: sin el sí no se lanza nada y vuelve el costo total con Amazon', f.l.mercado === 0 && x.reddit.necesitaConfirmar && x.reddit.costo.porFuente.amazon && x.reddit.costo.costoUsd > x.reddit.costo.costoReddit, x.reddit);
+  check('Sin pedirlo, Reddit entra: sin el sí no se lanza nada y el total es solo Reddit (ignora Amazon)', f.l.mercado === 0 && x.reddit.necesitaConfirmar && x.reddit.costo.costoUsd === x.reddit.costo.costoReddit && !x.reddit.costo.porFuente?.amazon, x.reddit);
   f = falsos();
   x = lanzar(ID, { planReddit: PLAN, fuentesExtra: ['amazon', 'tiktok'], confirmoReddit: true, conCompetencia: true, confirmoCreditos: true }, f.deps);
-  check('Con un solo sí: el mercado lleva el plan y las casillas, y la competencia corre', f.l.mercado === 1 && f.l.ultimo.reddit.extras.join() === 'amazon,tiktok' && f.l.comp === 1, f.l.ultimo);
+  check('Con un solo sí: el mercado lleva solo el plan de Reddit (sin otras fuentes) y la competencia corre', f.l.mercado === 1 && f.l.ultimo.reddit.plan && !f.l.ultimo.reddit.extras?.length && f.l.comp === 1, f.l.ultimo);
   f = falsos();
-  x = lanzar(ID, { planReddit: { ...PLAN, posts: 25, comentarios: 25 }, fuentesExtra: ['youtube'], confirmoReddit: true }, f.deps);
+  x = lanzar(ID, { planReddit: { ...PLAN, posts: 25, comentarios: 25 }, confirmoReddit: true, topeReddit: 0.3 }, f.deps);
   check('Si el total pasa el tope, no se lanza aunque diga que sí, y propone un plan ajustado', f.l.mercado === 0 && x.reddit.pasaTope && x.reddit.ajustado, x.reddit);
   f = falsos();
   x = lanzar(ID, { planReddit: PLAN, confirmoReddit: true, soloVoz: true, fuentesExtra: ['tiktok'] }, f.deps);
-  check('«Leer Reddit ahora»: solo la voz, con el plan y las casillas, sin competencia', f.l.mercado === 1 && f.l.ultimo.soloVoz === true && f.l.ultimo.reddit.extras.join() === 'tiktok' && x.competencia.omitida === 'solo-voz', f.l.ultimo);
+  check('«Leer Reddit ahora»: solo la voz de Reddit, sin otras fuentes ni competencia', f.l.mercado === 1 && f.l.ultimo.soloVoz === true && !f.l.ultimo.reddit.extras?.length && x.competencia.omitida === 'solo-voz', f.l.ultimo);
   f = falsos();
   x = lanzar(ID, { planReddit: PLAN, soloVoz: true }, f.deps);
   check('«Leer Reddit ahora» sin el sí tampoco gasta', f.l.mercado === 0 && x.reddit.necesitaConfirmar, x);
@@ -136,15 +134,14 @@ try {
     ['sin-saldo', 'Sin Reddit: sin saldo'],
     ['falla', 'falla'],
     ['vacio', 'vacío'],
-    ['resultados', 'con resultados y Amazon'],
+    ['resultados', 'con resultados'],
   ];
   for (const [esc, nombre] of casos) {
     process.env.ANUNCIOS_APIFY_SIMULADO = esc;
     fs.rmSync(path.join(DIR, 'investigacion'), { recursive: true, force: true });
     escribir('investigacion/investigacion.json', docSinVoz());
     escribir('investigacion/tarea.json', { id: 'vieja', estado: 'lista', fin: new Date().toISOString() });
-    const extras = esc === 'resultados' ? ['amazon'] : [];
-    inv.investigar(ID, { soloVoz: true, reddit: { plan: PLAN, topeUsd: 1, extras } });
+    inv.investigar(ID, { soloVoz: true, reddit: { plan: PLAN, topeUsd: 1, extras: ['amazon'] } }); // aunque llegue, se ignora
     const t = await esperarFin();
     const d = leerInv();
     const vc = d.voz_cliente || {};
@@ -154,7 +151,7 @@ try {
       check(`${nombre}: el dolor masivo cita frases de Reddit selladas por la app (link y fecha reales)`, sellada.length >= 1 && sellada.every((c) => /reddit\.com/.test(c.fuente) && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha)), d.voz?.dolor_masivo);
       const enSecciones = (re) => (d.secciones.find((s) => re.test(s.titulo))?.bloques || []).filter((b) => b.tipo === 'cita' && /^https:\/\//.test(b.fuente)).length;
       check(`${nombre}: «Avatar principal» y «Puntos de dolor» traen frases con su link`, enSecciones(/avatar principal/i) >= 2 && enSecciones(/puntos de dolor/i) >= 2, d.secciones.map((s) => [s.titulo, s.bloques.length]));
-      check(`${nombre}: anota cada fuente (Reddit y Amazon leídos) y el costo`, vc.fuentes?.reddit?.estado === 'ok' && vc.fuentes?.amazon?.estado === 'ok' && vc.hilos > 0 && vc.costoUsd >= 0, vc);
+      check(`${nombre}: lee solo Reddit (nada de Amazon, YouTube ni TikTok) y anota el costo`, vc.fuentes?.reddit?.estado === 'ok' && !vc.fuentes?.amazon && !fs.existsSync(path.join(DIR, 'investigacion', 'fuentes', 'voz.json')) && vc.hilos > 0 && vc.costoUsd >= 0, vc);
       check(`${nombre}: el lenguaje («cómo lo dice la gente») viene en la voz`, (d.voz?.lenguaje || []).length >= 8, d.voz?.lenguaje?.length);
       const e = inv.estado(ID);
       check(`${nombre}: la pantalla recibe la investigación con la voz`, e?.investigacion?.voz && e.investigacion.voz_cliente?.fuente === 'reddit-apify', e?.tarea);
@@ -166,7 +163,7 @@ try {
 
   console.log('\n5. La revisión del informe con Reddit leído');
   const voz = invReddit.vozCombinada(ID);
-  check('La voz combinada junta Reddit y Amazon con su estado', voz?.hilos?.some((h) => h.fuente === 'reddit') && voz.hilos.some((h) => h.fuente === 'amazon') && voz.fuentes.reddit.estado === 'ok', voz?.fuentes);
+  check('La voz del producto es solo de Reddit', voz?.hilos?.length && voz.hilos.every((h) => h.fuente === 'reddit') && voz.fuentes.reddit.estado === 'ok', voz?.fuentes);
   const sinVoz = inv.erroresVozInforme(docSinVoz(), voz);
   check('Sin el bloque "voz" ni citas en el avatar, la revisión los pide', sinVoz.some((x) => /Falta "voz"/.test(x)) && sinVoz.some((x) => /Avatar principal/.test(x)) && sinVoz.some((x) => /Puntos de dolor/.test(x)), sinVoz);
   check('El informe que quedó pasa la revisión', inv.erroresVozInforme(leerInv(), voz).length === 0, inv.erroresVozInforme(leerInv(), voz));
@@ -174,8 +171,8 @@ try {
   inventada.secciones.find((s) => /avatar principal/i.test(s.titulo)).bloques = [{ tipo: 'cita', texto: 'inventada', fuente: 'https://www.reddit.com/r/Inventado/comments/zzz/x/' }, { tipo: 'cita', texto: 'otra', fuente: 'https://www.reddit.com/r/Inventado/comments/yyy/x/' }];
   check('Una cita del avatar con un link de Reddit que no se leyó no cuenta', inv.erroresVozInforme(inventada, voz).some((x) => /Avatar principal/.test(x)));
   check('Sin nada leído con Apify no se pide el bloque "voz"', inv.erroresVozInforme(docSinVoz(), null).length === 0);
-  const tarea = invReddit.textoParaTarea(ID, { estado: 'ok', comentarios: 10, extras: { estado: 'ok' } }, { formatoVoz: ',\n  "voz": { "dolor_masivo": {} }' });
-  check('Con Reddit leído, la tarea pide el bloque "voz" y las citas en el avatar y los puntos de dolor, y nombra Amazon', /"voz"/.test(tarea) && /Avatar principal/.test(tarea) && /Puntos de dolor/.test(tarea) && /fuentes\/voz\.md/.test(tarea) && /reddit\/voz\.md/.test(tarea), tarea.slice(0, 400));
+  const tarea = invReddit.textoParaTarea(ID, { estado: 'ok', comentarios: 10 }, { formatoVoz: ',\n  "voz": { "dolor_masivo": {} }' });
+  check('Con Reddit leído, la tarea pide el bloque "voz" y las citas en el avatar y los puntos de dolor, solo con Reddit', /"voz"/.test(tarea) && /Avatar principal/.test(tarea) && /Puntos de dolor/.test(tarea) && /reddit\/voz\.md/.test(tarea) && !/fuentes\/voz\.md/.test(tarea), tarea.slice(0, 400));
 } catch (e) {
   fallas++;
   console.error('  MAL  la prueba se cayó:', e);

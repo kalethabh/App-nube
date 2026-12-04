@@ -460,7 +460,7 @@ export function investigar(id, { pais = null, retomar = false, soloAndromeda = f
   }
   const uuid = retomar && previa?.uuid ? previa.uuid : crypto.randomUUID();
   // (2026-12-04) leer Reddit con Apify antes de la sesión: solo llega aquí con el sí del usuario al costo (investigacion-lanzar.js)
-  const vozPedida = modo !== 'andromeda' && pedidoReddit?.plan ? { plan: pedidoReddit.plan, topeUsd: pedidoReddit.topeUsd ?? null, extras: reddit.extrasLimpios(pedidoReddit.extras), pais: paisLimpio || previa?.pais || null } : null;
+  const vozPedida = modo !== 'andromeda' && pedidoReddit?.plan ? { plan: pedidoReddit.plan, topeUsd: pedidoReddit.topeUsd ?? null, pais: paisLimpio || previa?.pais || null } : null;
   const tarea = { id: uuid, uuid, estado: 'investigando', ...(modo ? { modo } : {}), ...(vozPedida ? { redditPedido: vozPedida } : retomar && previa?.reddit ? { reddit: previa.reddit } : !modo ? { reddit: { estado: pedidoReddit?.estado || 'no-pedido', motivo: pedidoReddit?.motivo || null } } : {}), pais: retomar ? previa?.pais || paisLimpio : modo ? previa?.pais || paisLimpio : paisLimpio, progreso: [], intentos: (previa?.intentos || 0) + 1, inicio: ahora(), error: null };
   fs.mkdirSync(path.join(dir(id), 'registro'), { recursive: true });
   guardarTarea(id, tarea);
@@ -493,13 +493,8 @@ async function correr(id, tarea, { retomar }) {
     const r = await reddit.leerParaInvestigacion(id, pedido);
     tarea.reddit = { estado: r.estado, motivo: r.motivo || null, hilos: r.hilos || 0, comentarios: r.comentarios || 0, costoUsd: r.costoUsd ?? null };
     avanzar(r.estado === 'ok' ? `Reddit leído: ${r.hilos} hilos y ${r.comentarios} comentarios` : `Sin Reddit de Apify (${r.motivo || r.estado}): sigo con la búsqueda web`);
-    // (2026-12-04) Amazon, YouTube y TikTok si se marcaron: con lo que queda del mismo tope por corrida
-    if (pedido.extras?.length) {
-      avanzar(`Leyendo ${pedido.extras.map((f) => ({ amazon: 'Amazon', youtube: 'YouTube', tiktok: 'TikTok' })[f]).join(', ')} con Apify…`);
-      const resto = Math.max(0.1, (Number(pedido.topeUsd) || leerTopeApify()) - (r.costoUsd || 0));
-      const x = await reddit.leerExtras(id, { plan: pedido.plan, extras: pedido.extras, pais: pedido.pais || tarea.pais, topeUsd: resto });
-      if (x) tarea.reddit.extras = { estado: x.estado, motivo: x.motivo || null, fuentes: x.fuentes || {}, costoUsd: x.costoUsd ?? null };
-    } else fs.rmSync(path.join(reddit.dirFuentes(id), 'voz.json'), { force: true });
+    // (solo Reddit: Amazon, YouTube y TikTok están en la pestaña «Voz del cliente»; se borra lo de una lectura vieja)
+    fs.rmSync(path.join(reddit.dirFuentes(id), 'voz.json'), { force: true });
     delete tarea.redditPedido;
     guardarTarea(id, tarea);
   }

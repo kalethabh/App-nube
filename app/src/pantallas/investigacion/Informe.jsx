@@ -610,8 +610,8 @@ export default function PantallaInforme({ params }) {
   // (E8) la competencia (TrendTrack) gasta créditos: opcional, apagada si ya hay una investigación vigente, y siempre con tu sí
   const [conComp, setConComp] = useState(null); // null = el valor por defecto según lo que ya hay
   // (2026-12-04) Reddit con Apify entra SOLO en cada investigación (Kaleth): antes de empezar, UNA confirmación con el
-  // costo total (Apify de Reddit + Amazon, YouTube y TikTok si los marcas + los créditos de TrendTrack) y un solo sí
-  const [reddit, setReddit] = useState(null); // { actualizar, soloVoz, clave, plan, costo, total, precios, extras, creditos, textos }
+  // costo total (Apify de Reddit, la única fuente con Apify en un producto, + los créditos de TrendTrack) y un solo sí
+  const [reddit, setReddit] = useState(null); // { actualizar, soloVoz, clave, plan, costo, total, creditos, textos }
   const [preparandoReddit, setPreparandoReddit] = useState(false);
   const [dias, setDias] = useState('');
   const [resaltados, setResaltados] = useState(null);
@@ -722,28 +722,23 @@ export default function PantallaInforme({ params }) {
     }
     setPreparandoReddit(false);
     if (soloVoz && !p?.clave) return aviso({ tipo: 'error', titulo: 'Falta la clave de Apify', texto: 'Ponla en Ajustes › Apify y vuelve a tocar «Leer Reddit ahora».' });
-    setReddit({ ...(p || { clave: false }), clave: Boolean(p?.clave), actualizar, soloVoz, extras: [], creditos, textos: p?.plan ? textosDePlan(p.plan) : null });
+    setReddit({ ...(p || { clave: false }), clave: Boolean(p?.clave), actualizar, soloVoz, creditos, textos: p?.plan ? textosDePlan(p.plan) : null });
   };
-  // cambiar las palabras de la búsqueda o las casillas y volver a calcular el costo (no gasta)
-  const recalcularReddit = async (plan, extras = reddit?.extras || []) => {
+  // cambiar las palabras de la búsqueda y volver a calcular el costo (no gasta)
+  const recalcularReddit = async (plan) => {
     setPreparandoReddit(true);
     try {
-      const p = await apiInvestigacion.planReddit(id, { plan, pais: pais.trim(), extras });
-      setReddit((x) => (x ? { ...x, ...p, ajustado: p.ajustado || null, extras, textos: x.textos } : x)); // no pisa lo que se está escribiendo
+      const p = await apiInvestigacion.planReddit(id, { plan, pais: pais.trim() });
+      setReddit((x) => (x ? { ...x, ...p, ajustado: p.ajustado || null, textos: x.textos } : x)); // no pisa lo que se está escribiendo
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude calcular el costo', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
       setPreparandoReddit(false);
     }
   };
-  const marcarExtra = (f) => {
-    const extras = reddit.extras.includes(f) ? reddit.extras.filter((x) => x !== f) : [...reddit.extras, f];
-    setReddit((x) => ({ ...x, extras }));
-    recalcularReddit(planDeTextos(reddit.textos), extras);
-  };
   const confirmarTodo = () => {
     const x = reddit;
-    const ok = x.clave ? { plan: x.plan, extras: x.extras } : null;
+    const ok = x.clave ? { plan: x.plan } : null;
     lanzarYa({ actualizar: x.actualizar, soloVoz: x.soloVoz, confirmoCreditos: Boolean(x.creditos), redditOk: ok });
   };
   // el tope por corrida (US$0,10 a US$20): se guarda y se vuelve a calcular el costo
@@ -863,12 +858,11 @@ export default function PantallaInforme({ params }) {
   );
   const t = reddit?.textos;
   const total = reddit?.total || null;
-  const NOMBRES_EXTRA = { amazon: ['Amazon', 'reseñas de productos parecidos'], youtube: ['YouTube', 'comentarios de videos del problema'], tiktok: ['TikTok', 'comentarios de videos del problema'] };
   const bloqueado = Boolean(reddit?.clave && (total?.pasaTope || reddit.costo?.vacio || !reddit.costo?.busquedas));
   const textoSi = !reddit
     ? 'Sí'
     : reddit.clave
-      ? `Sí, empezar · ${dolares(total?.costoUsd ?? reddit.costo?.costoUsd ?? 0)}${reddit.creditos ? ' + créditos' : ''}`
+      ? `Sí, empezar · hasta ${dolares(reddit.costo?.costoUsd ?? 0)}${reddit.creditos ? ' + créditos' : ''}`
       : reddit.creditos
         ? 'Sí, gastar los créditos y empezar'
         : 'Sí, empezar';
@@ -877,7 +871,7 @@ export default function PantallaInforme({ params }) {
       abierto={Boolean(reddit)}
       onCerrar={() => setReddit(null)}
       titulo={reddit?.soloVoz ? '¿Leer Reddit ahora?' : '¿Empiezo la investigación?'}
-      descripcion={reddit?.soloVoz ? 'Leo Reddit (y lo que marques) y se lo sumo a esta investigación, sin rehacerla. Sin tu sí no se gasta nada.' : 'Esto es todo lo que cuesta. Sin tu sí no se gasta nada.'}
+      descripcion={reddit?.soloVoz ? 'Leo Reddit y se lo sumo a esta investigación, sin rehacerla. Sin tu sí no se gasta nada.' : 'Esto es todo lo que cuesta. Sin tu sí no se gasta nada.'}
       icono={CircleAlert}
       tamano="chico"
       pie={
@@ -899,27 +893,6 @@ export default function PantallaInforme({ params }) {
       {reddit ? (
         <div className="inv-empezar__campos">
           <ul className="inv-costos" aria-label="Lo que cuesta">
-            <li>
-              <span className="inv-costos__que">
-                <b>Reddit con Apify</b>
-                <small>{reddit.clave ? `${reddit.costo?.busquedas || 0} búsqueda${reddit.costo?.busquedas === 1 ? '' : 's'}, hilos y comentarios con su link` : 'Sigo con la búsqueda web'}</small>
-              </span>
-              <span className="inv-costos__cuanto">{reddit.clave ? `hasta ${dolares(reddit.costo?.costoUsd)}` : 'sin clave'}</span>
-            </li>
-            {reddit.clave
-              ? Object.entries(NOMBRES_EXTRA).map(([f, [nombre, que]]) => (
-                  <li key={f} className="inv-costos__opcional">
-                    <label className="inv-costos__casilla">
-                      <input type="checkbox" checked={reddit.extras.includes(f)} onChange={() => marcarExtra(f)} disabled={lanzando} />
-                      <span className="inv-costos__que">
-                        <b>{nombre}</b>
-                        <small>{que} · opcional</small>
-                      </span>
-                    </label>
-                    <span className="inv-costos__cuanto">+{dolares(reddit.precios?.[f]?.costoUsd)}</span>
-                  </li>
-                ))
-              : null}
             {reddit.creditos ? (
               <li>
                 <span className="inv-costos__que">
@@ -929,15 +902,17 @@ export default function PantallaInforme({ params }) {
                 <span className="inv-costos__cuanto">{reddit.creditos.min && reddit.creditos.max ? `${reddit.creditos.min} a ${reddit.creditos.max} créditos` : reddit.creditos.texto}</span>
               </li>
             ) : null}
+            {/* (2026-12-04, Kaleth) un solo total: la investigación + Reddit (la única fuente con Apify aquí), y el tope */}
             <li className="inv-costos__total">
               <span className="inv-costos__que">
-                <b>Total</b>
-                <small>{reddit.clave ? `Tu tope de Apify por corrida es ${dolares(total?.topeUsd ?? reddit.costo?.topeUsd)}${reddit.saldo?.restanteUsd != null ? ` · te quedan ${dolares(reddit.saldo.restanteUsd)} este mes` : ''}` : 'La búsqueda web no cuesta saldo'}</small>
+                <b>{reddit.soloVoz ? 'Total: Reddit' : 'Total: investigación + Reddit'}</b>
+                <small>
+                  {reddit.clave
+                    ? `${reddit.costo?.busquedas || 0} búsqueda${reddit.costo?.busquedas === 1 ? '' : 's'} en Reddit, hilos y comentarios con su link · tope por corrida ${dolares(reddit.costo?.topeUsd)}${reddit.saldo?.restanteUsd != null ? ` · te quedan ${dolares(reddit.saldo.restanteUsd)} este mes` : ''}`
+                    : 'Sin Reddit: sigo con la búsqueda web, que no cuesta saldo'}
+                </small>
               </span>
-              <span className="inv-costos__cuanto">
-                {reddit.clave ? `hasta ${dolares(total?.costoUsd ?? reddit.costo?.costoUsd)} de Apify` : 'US$0 de Apify'}
-                {reddit.creditos ? ' + créditos' : ''}
-              </span>
+              <span className="inv-costos__cuanto">{reddit.clave ? `hasta ${dolares(reddit.costo?.costoUsd)}` : 'US$0'}</span>
             </li>
           </ul>
           {!reddit.clave ? (
@@ -949,7 +924,7 @@ export default function PantallaInforme({ params }) {
           {reddit.clave && total?.pasaTope ? (
             <p className="img-nota img-nota--aviso" role="alert">
               <CircleAlert size={14} strokeWidth={2} aria-hidden="true" />
-              Pasa tu tope de {dolares(total.topeUsd)}. Quita una casilla, usa menos palabras o toca «Ajustar a mi tope».
+              Pasa tu tope de {dolares(total.topeUsd)}. Usa menos palabras o toca «Ajustar a mi tope».
             </p>
           ) : null}
           {reddit.clave && t ? (
@@ -958,7 +933,7 @@ export default function PantallaInforme({ params }) {
               <CampoTexto etiqueta="Palabras en español" value={t.es} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, es: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda="Como lo cuenta la gente con el problema, separadas por coma." />
               <CampoTexto etiqueta="Palabras en inglés" value={t.en} maxLength={300} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, en: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} />
               <CampoTexto etiqueta="Subreddits" opcional value={t.subreddits} maxLength={200} onChange={(e) => setReddit((x) => ({ ...x, textos: { ...x.textos, subreddits: e.target.value } }))} onBlur={() => recalcularReddit(planDeTextos(t))} ayuda={`Últimos ${reddit.plan?.meses || 24} meses.`} />
-              <CampoTexto key={`tope-${reddit.costo?.topeUsd}`} etiqueta="Tope por corrida (US$)" type="number" min="0.1" max="20" step="0.1" defaultValue={reddit.costo?.topeUsd ?? 1} onBlur={(e) => cambiarTope(e.target.value)} ayuda="Lo máximo que puede gastar cada lectura con Apify (Reddit y lo que marques). Se guarda para las próximas." />
+              <CampoTexto key={`tope-${reddit.costo?.topeUsd}`} etiqueta="Tope por corrida (US$)" type="number" min="0.1" max="20" step="0.1" defaultValue={reddit.costo?.topeUsd ?? 1} onBlur={(e) => cambiarTope(e.target.value)} ayuda="Lo máximo que puede gastar cada lectura de Reddit con Apify. Se guarda para las próximas." />
             </details>
           ) : null}
         </div>

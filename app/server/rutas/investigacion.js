@@ -4,9 +4,9 @@
 //   GET  /api/investigacion/:id                  -> { producto, tarea, investigacion, resaltados }
 //   POST /api/investigacion/:id  { pais?, soloAndromeda?, actualizar?, conCompetencia?, confirmoCreditos?, competencia?, brandtracker? }  lanza la investigación (10 a 30 minutos; no espera) -> { tarea, mercado, competencia }
 //                                                 (E8: reutiliza la vigente salvo `actualizar`; la competencia solo con conCompetencia Y confirmoCreditos)
-//        (2026-12-04) Reddit entra solo (salvo conReddit: false): + { planReddit, topeReddit?, confirmoReddit, fuentesExtra?: [amazon,youtube,tiktok] }
-//        lee Reddit (y lo marcado) con Apify antes; sin el sí al total no lanza nada. { soloVoz: true }: «Leer Reddit ahora» sobre la hecha
-//   POST /api/investigacion/:id/reddit/plan { plan?, pais?, topeUsd?, extras?, conCompetencia?, brandtracker? } -> { clave, plan, costo, total, creditos?, origen }   GET .../reddit
+//        (2026-12-04) Reddit entra solo (salvo conReddit: false): + { planReddit, topeReddit?, confirmoReddit } (solo Reddit)
+//        lee Reddit con Apify antes; sin el sí al total no lanza nada. { soloVoz: true }: «Leer Reddit ahora» sobre la hecha
+//   POST /api/investigacion/:id/reddit/plan { plan?, pais?, topeUsd?, conCompetencia?, brandtracker? } -> { clave, plan, costo, total, creditos?, origen }   GET .../reddit
 //   GET/PUT /api/investigacion/apify/tope { topeUsd }   el tope por corrida de Apify (US$1 por defecto)
 //   GET  /api/investigacion/:id/costo?pais=&brandtracker=1  -> { creditos, dias, mercado, competencia }   PUT .../vigencia { dias }   GET .../evidencia
 //                                                 (soloAndromeda: le agrega a la hecha los conceptos para Meta, unos minutos)
@@ -86,7 +86,7 @@ export default function rutasInvestigacion(app) {
   // (2026-12-04) el plan de la búsqueda en Reddit y su costo, sin gastar (sin `plan`, la IA lo propone en ~1 minuto)
   app.post('/api/investigacion/:id/reddit/plan', soloDesdeLaApp, conErrores(async (req, res) => {
     const b = req.body || {};
-    const r = await invReddit.proponerPlan(elId(req), { plan: b.plan || null, pais: b.pais || null, topeUsd: b.topeUsd ?? null, extras: b.extras || [] });
+    const r = await invReddit.proponerPlan(elId(req), { plan: b.plan || null, pais: b.pais || null, topeUsd: b.topeUsd ?? null });
     // (2026-12-04) un solo sí: con la competencia encendida, también los créditos de TrendTrack que gastaría
     res.set('Cache-Control', 'no-store').json({ ...r, ...(b.conCompetencia ? { creditos: estimarCreditos({ brandtracker: b.brandtracker === true }) } : {}) });
   }));
