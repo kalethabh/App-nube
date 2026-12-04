@@ -69,6 +69,18 @@ r = buena();
 r.voz.dolores[0].citas[0].fuente = 'https://www.reddit.com/r/Inventado/comments/zzz/x/';
 check('Con voz leída: un link de Reddit que no se leyó no pasa', erroresVoz(r, voz).some((e) => /no está en lo leído/.test(e)));
 check('Sin voz leída (búsqueda web) ese mismo link no se puede comprobar y no frena', !erroresVoz(r, null).some((e) => /no está en lo leído/.test(e)));
+for (const f of ['https://m.reddit.com/r/X/comments/zzz/inv/', 'https://new.reddit.com/r/X/comments/zzz/inv/', 'https://redd.it/zzz']) {
+  r = buena();
+  r.voz.dolores[2].citas[0].fuente = f;
+  check(`Con voz leída: ${f.split('/')[2]} tampoco se cuela si no se leyó`, erroresVoz(r, voz).some((e) => /no está en lo leído/.test(e)));
+}
+r = buena();
+delete r.voz.dolores[0].citas[0].fecha;
+r.voz.deseos[0].citas[0].fecha = 'hace 3 años';
+check('Una cita sin fecha AAAA-MM-DD no pasa', erroresVoz(r).some((e) => /AAAA-MM-DD/.test(e)));
+const sinVotosIA = sellarVoz({ voz: { ...buena().voz, deseo_masivo: { texto: 'x', citas: [{ frase: 'f', fuente: 'https://www.reddit.com/r/X/comments/q/y/', fecha: '2026-11-01', votos: 9999 }, { frase: 'g', fuente: 'https://foro.ejemplo.co/z' }] } } }, null, { hoy: Date.parse('2026-12-04') });
+check('Los votos que escribe la IA no se muestran (solo los leídos con Apify)', sinVotosIA.voz.deseo_masivo.citas[0].votos === undefined, sinVotosIA.voz.deseo_masivo.citas[0]);
+check('Una cita sin fecha queda como hipótesis', sinVotosIA.voz.deseo_masivo.citas[1].hipotesis === true);
 const s = sellarVoz(buena(), voz, { hoy: Date.parse('2026-12-04') });
 const c0 = s.voz.dolor_masivo.citas[0];
 check('El sello pone la fecha y los votos reales de lo leído (no los de la IA)', c0.fecha === '2026-11-01' && c0.votos === 87 && c0.origen === 'reddit-apify' && c0.hipotesis === false, c0);

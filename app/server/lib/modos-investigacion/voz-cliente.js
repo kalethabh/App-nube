@@ -18,7 +18,9 @@ const MESES_HIPOTESIS = 24;
 
 const txt = (x) => (typeof x === 'string' ? x.trim() : '');
 const esUrl = (u) => /^https?:\/\/\S+$/i.test(txt(u));
-const deReddit = (u) => /^https?:\/\/(www\.|old\.)?reddit\.com\//i.test(txt(u));
+// cualquier link de Reddit (www., old., m., new., np. o redd.it): si hay voz leída, tiene que estar ahí
+const deReddit = (u) => /^https?:\/\/(([a-z0-9-]+\.)*reddit\.com|redd\.it)\//i.test(txt(u));
+const esFecha = (f) => /^\d{4}-\d{2}-\d{2}$/.test(txt(f)) && Number.isFinite(Date.parse(f));
 const citasDe = (x) => (Array.isArray(x?.citas) ? x.citas : []);
 
 /** Todas las citas del resultado, con dónde están (para los mensajes). */
@@ -52,6 +54,8 @@ export function erroresVoz(r, voz = null) {
   const citas = todasLasCitas(v);
   const sinFuente = citas.filter(([, c]) => !txt(c?.frase) || !esUrl(c?.fuente));
   if (sinFuente.length) e.push(`Estas citas no traen "frase" o un link en "fuente": ${sinFuente.slice(0, 6).map(([d]) => d).join(', ')}. Sin link no es cita.`);
+  const sinFecha = citas.filter(([, c]) => esUrl(c?.fuente) && !esFecha(c?.fecha));
+  if (sinFecha.length) e.push(`Estas citas no traen "fecha" AAAA-MM-DD (la de la publicación): ${sinFecha.slice(0, 6).map(([d]) => d).join(', ')}. Si no la sabes, búscala o quita la cita.`);
   if (voz?.hilos?.length) {
     const inventadas = citas.filter(([, c]) => deReddit(c?.fuente) && !datoDeUrl(voz, c.fuente));
     if (inventadas.length) e.push(`Estas citas traen un link de Reddit que no está en lo leído (voz.md): ${inventadas.slice(0, 6).map(([d]) => d).join(', ')}. Copia el link exacto de voz.md.`);
@@ -77,12 +81,16 @@ export function sellarVoz(r, voz = null, { hoy = Date.now() } = {}) {
     total++;
     const d = datoDeUrl(voz, c.fuente);
     const out = { ...c };
+    // los votos solo los pone la app (de lo leído con Apify); los que escribió la IA no se muestran
+    delete out.votos;
+    delete out.origen;
     if (d) {
       deApify++;
       Object.assign(out, { fuente: d.url, fecha: d.fecha, origen: 'reddit-apify' }, Number.isInteger(d.votos) ? { votos: d.votos } : {});
-    } else delete out.origen;
+    }
     const m = mesesDesde(out.fecha, hoy);
-    out.hipotesis = m != null && m > MESES_HIPOTESIS;
+    // sin fecha legible no se sabe si es de hace 2 años: cuenta como hipótesis
+    out.hipotesis = m == null || m > MESES_HIPOTESIS;
     return out;
   };
   const item = (x) => (x && typeof x === 'object' ? { ...x, citas: citasDe(x).map(sellar) } : x);
