@@ -67,12 +67,10 @@
 }
 .prod-mando--espera {
   background:
-    radial-gradient(520px 260px at 12% 0%, rgba(255, 93, 93, 0.09), transparent 70%),
     linear-gradient(180deg, var(--superficie-2) 0%, var(--superficie-1) 62%);
 }
 .prod-mando--listo {
   background:
-    radial-gradient(520px 260px at 12% 0%, rgba(52, 211, 154, 0.09), transparent 70%),
     linear-gradient(180deg, var(--superficie-2) 0%, var(--superficie-1) 62%);
 }
 .prod-mando--cargando {
@@ -292,8 +290,8 @@
 .prod-dato__valor {
   font-family: var(--fuente-titulo);
   font-size: var(--t-h3);
-  font-weight: 680;
-  letter-spacing: -0.02em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   line-height: 1.15;
   color: var(--texto-1);
   white-space: nowrap;
@@ -375,7 +373,7 @@
 .prod-mando--espera .prod-etapa--actual .prod-etapa__nodo {
   color: var(--error);
   background: color-mix(in srgb, var(--error) 13%, var(--superficie-1));
-  box-shadow: inset 0 0 0 1px var(--error), 0 0 22px -4px rgba(255, 93, 93, 0.6);
+  box-shadow: inset 0 0 0 1px var(--error), 0 0 22px -4px color-mix(in srgb, var(--error) 60%, transparent);
 }
 .prod-mando--espera .prod-etapa--actual .prod-etapa__nodo::after {
   border-color: var(--error-borde);
@@ -873,7 +871,7 @@
 
 /* te necesita: anillo rojo que respira */
 .prod-pieza--te-necesita .prod-pieza__marco {
-  box-shadow: 0 0 0 2px var(--error), 0 0 26px -6px rgba(255, 93, 93, 0.75);
+  box-shadow: 0 0 0 2px var(--error), 0 0 26px -6px color-mix(in srgb, var(--error) 75%, transparent);
   animation: prod-respira 2.2s var(--curva-suave) infinite;
 }
 .prod-pieza--te-necesita .prod-pieza__etiqueta {
@@ -893,7 +891,7 @@
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), rgba(52, 211, 154, 0.18) 45%, transparent 75%);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), color-mix(in srgb, var(--ok) 18%, transparent) 45%, transparent 75%);
   animation: prod-destello 900ms var(--curva-salida) forwards;
 }
 .prod-pieza--llega .prod-pieza__punto {
@@ -909,7 +907,7 @@
   border-radius: var(--r-l);
   border: 1px solid var(--error-borde);
   background: linear-gradient(180deg, var(--error-suave), transparent 85%), var(--superficie-1);
-  box-shadow: var(--resalte-superior), 0 14px 34px -18px rgba(255, 93, 93, 0.55);
+  box-shadow: var(--resalte-superior), 0 14px 34px -18px color-mix(in srgb, var(--error) 55%, transparent);
   animation: subir var(--dur-escena) var(--curva-salida) both;
 }
 .prod-necesita__icono {
@@ -1179,7 +1177,7 @@ button.prod-registro__boton:hover {
   box-shadow: 0 0 0 1px var(--borde-2), var(--sombra-3);
 }
 .prod-panel__media--te-necesita {
-  box-shadow: 0 0 0 2px var(--error), 0 0 40px -10px rgba(255, 93, 93, 0.6);
+  box-shadow: 0 0 0 2px var(--error), 0 0 40px -10px color-mix(in srgb, var(--error) 60%, transparent);
 }
 .prod-panel__media--arreglado {
   box-shadow: 0 0 0 1px var(--aviso-borde), var(--sombra-3);
@@ -1504,8 +1502,8 @@ button.prod-registro__boton:hover {
 .prod-rev__frase {
   font-family: var(--fuente-titulo);
   font-size: 26px;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   line-height: 1.28;
   color: var(--texto-1);
   text-wrap: pretty;
@@ -1673,7 +1671,7 @@ button.prod-registro__boton:hover {
   border-radius: 50%;
   color: var(--ok);
   background: var(--ok-suave);
-  box-shadow: inset 0 0 0 1px var(--ok-borde), 0 0 40px -8px rgba(52, 211, 154, 0.6);
+  box-shadow: inset 0 0 0 1px var(--ok-borde), 0 0 40px -8px color-mix(in srgb, var(--ok) 60%, transparent);
   animation: prod-pop 520ms var(--curva-resorte) both;
 }
 .prod-rev__hecho .boton {
@@ -1733,10 +1731,10 @@ button.prod-registro__boton:hover {
 @keyframes prod-respira {
   0%,
   100% {
-    box-shadow: 0 0 0 2px var(--error), 0 0 18px -6px rgba(255, 93, 93, 0.6);
+    box-shadow: 0 0 0 2px var(--error), 0 0 18px -6px color-mix(in srgb, var(--error) 60%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 2px var(--error), 0 0 30px -2px rgba(255, 93, 93, 0.85);
+    box-shadow: 0 0 0 2px var(--error), 0 0 30px -2px color-mix(in srgb, var(--error) 85%, transparent);
   }
 }
 @keyframes prod-onda-nodo {
@@ -2137,10 +2135,10 @@ from {
 @keyframes prod-respira {
 0%,
   100% {
-    box-shadow: 0 0 0 2px var(--error), 0 0 18px -6px rgba(255, 93, 93, 0.6);
+    box-shadow: 0 0 0 2px var(--error), 0 0 18px -6px color-mix(in srgb, var(--error) 60%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 2px var(--error), 0 0 30px -2px rgba(255, 93, 93, 0.85);
+    box-shadow: 0 0 0 2px var(--error), 0 0 30px -2px color-mix(in srgb, var(--error) 85%, transparent);
   }
 }
 @keyframes prod-onda-nodo {
