@@ -133,7 +133,7 @@
   display: grid;
   place-items: center;
   border-radius: var(--r-4);
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: var(--t-destacado);
   font-weight: 700;
   color: var(--texto-3);
@@ -172,7 +172,7 @@
   color: var(--acento);
 }
 .nv-paso__titulo {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: var(--t-destacado);
   font-weight: 650;
   letter-spacing: -0.012em;

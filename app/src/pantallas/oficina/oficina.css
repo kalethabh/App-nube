@@ -55,7 +55,7 @@
 .o3-tarjeta { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: var(--r-pill); background: var(--of-panel); border: 1.5px solid var(--color, var(--neutro)); box-shadow: 2px 2px 0 var(--of-tinta); backdrop-filter: blur(6px); transition: transform 0.15s ease; }
 .o3-etiqueta:hover .o3-tarjeta, .o3-etiqueta--elegida .o3-tarjeta { transform: scale(1.08); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color) 45%, transparent), 3px 3px 0 var(--of-tinta); }
 .o3-cara { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 15px; background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--color, var(--neutro)) 45%, #fff)); }
-.o3-nombre { font-family: var(--fuente-titulo); font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--texto-1); white-space: nowrap; }
+.o3-nombre { font-family: var(--fuente-ui); font-size: 12.5px; font-weight: var(--peso-semi); letter-spacing: -0.01em; color: var(--texto-1); white-space: nowrap; }
 .o3-etiqueta--te-necesita .o3-tarjeta { border-color: var(--error); animation: o3-latido 1.2s ease-in-out infinite; }
 @keyframes o3-latido { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--error) 40%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--error) 0%, transparent); } }
 .o3-burbuja { max-width: 190px; padding: 5px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1.25; color: var(--texto-1); background: var(--superficie-1); border: 1.5px solid var(--of-tinta); box-shadow: 2px 2px 0 var(--of-tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
@@ -190,7 +190,7 @@ a.of-accion:hover { border-color: var(--color); }
 .o3-etiqueta--caida .o3-tarjeta { border-color: var(--aviso); }
 .o3-etiqueta--caida .o3-burbuja { background: color-mix(in srgb, var(--aviso) 16%, var(--superficie-1)); color: var(--aviso); border-color: var(--aviso); }
 .o3-etiqueta--caida .o3-burbuja::after { border-top-color: var(--aviso); }
-.o3-zona { padding: 4px 11px; border-radius: 4px; font-family: var(--fuente-titulo); font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--texto-1); background: var(--of-panel); border: 1.5px solid var(--color); box-shadow: 2px 2px 0 var(--of-tinta); text-decoration: none; white-space: nowrap; pointer-events: auto; }
+.o3-zona { padding: 4px 11px; border-radius: 4px; font-family: var(--fuente-ui); font-size: 12.5px; font-weight: var(--peso-semi); letter-spacing: -0.01em; color: var(--texto-1); background: var(--of-panel); border: 1.5px solid var(--color); box-shadow: 2px 2px 0 var(--of-tinta); text-decoration: none; white-space: nowrap; pointer-events: auto; }
 .o3-zona--pronto { border-style: dashed; color: var(--aviso); }
 a.o3-zona:hover { background: var(--superficie-3); }
 
@@ -344,7 +344,7 @@ a.o3-zona:hover { background: var(--superficie-3); }
 .o3-icono { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--texto-1); transform: translateY(-4px); }
 .o3-icono__circulo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie-1); border: 2px solid var(--acento); color: var(--texto-1); box-shadow: 0 0 0 3px var(--acento-suave), 2px 2px 0 var(--of-tinta); transition: transform 0.18s ease, opacity 0.2s; }
 .o3-icono:hover .o3-icono__circulo, .o3-icono--elegido .o3-icono__circulo { transform: scale(1.18); }
-.o3-icono__nombre { display: none; padding: 3px 9px; border-radius: 4px; background: var(--of-panel); border: 1px solid var(--of-panel-borde); color: var(--texto-1); font-family: var(--fuente-titulo); font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 2px 2px 0 var(--of-tinta); }
+.o3-icono__nombre { display: none; padding: 3px 9px; border-radius: 4px; background: var(--of-panel); border: 1px solid var(--of-panel-borde); color: var(--texto-1); font-family: var(--fuente-ui); font-size: 11.5px; font-weight: var(--peso-semi); white-space: nowrap; box-shadow: 2px 2px 0 var(--of-tinta); }
 .o3-icono:hover .o3-icono__nombre, .o3-icono--elegido .o3-icono__nombre { display: block; }
 .o3-icono--libre .o3-icono__circulo { opacity: 0.72; border-color: var(--neutro); box-shadow: none; }
 .o3-icono--pronto .o3-icono__circulo { opacity: 0.45; border-color: var(--neutro); border-style: dashed; box-shadow: none; }

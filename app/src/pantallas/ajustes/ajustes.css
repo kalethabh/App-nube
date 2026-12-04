@@ -396,6 +396,7 @@
 }
 .conexion-bloque__titulo,
 .pref-bloque__titulo {
+  font-family: var(--fuente-ui);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1468,7 +1469,7 @@
   box-shadow: inset 0 0 0 1px var(--acento-borde);
 }
 .ia-opcion__titulo {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: var(--t-destacado);
   font-weight: var(--peso-titulo);
   letter-spacing: -0.02em;
@@ -2197,7 +2198,7 @@
 .cuentas__paso--falta .cuentas__n { background: var(--acento-suave-2); color: var(--acento); box-shadow: inset 0 0 0 1.5px var(--acento); }
 .cuentas__cuerpo { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
 .cuentas__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cuentas__titulo h3 { margin: 0; font-family: var(--fuente-titulo); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+.cuentas__titulo h3 { margin: 0; font-family: var(--fuente-ui); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
 .cuentas__texto, .cuentas__ayuda { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
 .cuentas__ayuda { font-size: 12.5px; color: var(--texto-3); }
 .cuentas__mini { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }

@@ -39,14 +39,14 @@
   grid-column: 1 / -1;
 }
 
-/* (2026-12-02) marca «Corte»: marca, esquinas, espacios, sombras y movimiento */
+/* (2026-12-04) marca «Gala» (antes «Corte»): marca, esquinas, espacios, sombras y movimiento */
 .guia__marca { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr); gap: var(--e-5); align-items: stretch; }
 .guia__logo { display: flex; align-items: center; gap: var(--e-4); padding: var(--e-6); border-radius: var(--r-4); border: 1px solid var(--borde-2); }
-.guia__logo--oscuro { background: #0a0a0b; color: #f4f4f2; }
-.guia__logo--claro { background: #fafaf7; color: #0a0a0b; }
-.guia__nombre { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 34px; letter-spacing: -0.03em; }
-.guia__nombre b { font-size: 15px; color: #9df626; font-weight: 700; letter-spacing: 0; }
-.guia__logo--claro .guia__nombre b { color: #376e0b; }
+.guia__logo--oscuro { background: #16161a; color: #f3eee3; }
+.guia__logo--claro { background: #fffdf8; color: #16161a; }
+.guia__nombre { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: 34px; letter-spacing: -0.01em; }
+.guia__nombre b { font-family: var(--fuente-ui); font-size: 12px; color: #c9a66b; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
+.guia__logo--claro .guia__nombre b { color: #8a6a35; }
 .guia__reglas { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--e-2); color: var(--texto-2); }
 .guia__radios { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--e-4); }
 .guia__radio { display: flex; flex-direction: column; gap: 4px; }

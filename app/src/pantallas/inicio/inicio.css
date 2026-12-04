@@ -29,6 +29,7 @@
 }
 .ini-tarjeta__titulo {
   margin: 0;
+  font-family: var(--fuente-ui);
   font-size: var(--t-micro);
   font-weight: var(--peso-semi);
   letter-spacing: var(--tracking-etiqueta);
@@ -711,7 +712,7 @@ a.ini-cifra:hover {
 .ini-faltan { padding: 14px 16px; border-radius: var(--r-l, 4px); border: 1px solid var(--error-borde); background: var(--superficie-1); display: grid; gap: 10px; }
 .ini-faltan__cabecera { display: flex; align-items: center; gap: 8px; }
 .ini-faltan__cabecera > svg { color: var(--error); flex: none; }
-.ini-faltan__titulo { margin: 0; font-size: 15px; font-weight: 600; color: var(--texto-1); }
+.ini-faltan__titulo { margin: 0; font-family: var(--fuente-ui); font-size: 15px; font-weight: 600; color: var(--texto-1); }
 .ini-faltan__lista { list-style: none; margin: 0; padding: 0; display: grid; }
 .ini-faltan__fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--borde-1); }
 .ini-faltan__icono { display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--r-s, 2px); background: var(--superficie-2); color: var(--texto-2); }

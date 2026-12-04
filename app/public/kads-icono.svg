@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kads Studio">
-  <!-- Marca «Corte» (2026-12-02): la K con la pierna en lima, el corte que frena el scroll. Esquinas casi rectas. -->
-  <rect width="64" height="64" rx="4" fill="#0B0B0C"/>
-  <rect x="0.5" y="0.5" width="63" height="63" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.14"/>
-  <rect x="16" y="14" width="9.5" height="36" rx="0.5" fill="#FFFFFF"/>
-  <path d="M27 31.5 L40.5 14 H51 L33.5 37 Z" fill="#FFFFFF"/>
-  <path d="M30.5 34.5 L51 50 H40 L26.5 39.5 Z" fill="#9DF626"/>
+  <!-- Marca «Gala» (2026-12-04): una K de portada (trazo grueso y fino, como Bodoni) en marfil sobre grafito,
+       dentro de un marco fino de oro viejo y con su filete debajo, como el sello de una revista. Todo en trazos: no depende de fuentes. -->
+  <rect width="64" height="64" fill="#16161A"/>
+  <rect x="5.5" y="5.5" width="53" height="53" fill="none" stroke="#C9A66B" stroke-width="1"/>
+  <g fill="#F3EEE3">
+    <rect x="20" y="16.5" width="6.4" height="29"/>
+    <rect x="16" y="15.6" width="14.4" height="1.5"/>
+    <rect x="16" y="45" width="14.4" height="1.5"/>
+    <path d="M26.4 33.2 L41.2 17.1 L43.1 17.1 L27.4 34.6 Z"/>
+    <rect x="37.4" y="15.6" width="10" height="1.5"/>
+    <path d="M29.6 30.3 L34 27.6 L47.4 45.4 L41.2 45.4 Z"/>
+    <rect x="37.6" y="45" width="12.4" height="1.5"/>
+  </g>
+  <rect x="18" y="50.4" width="28" height="1.4" fill="#C9A66B"/>
 </svg>

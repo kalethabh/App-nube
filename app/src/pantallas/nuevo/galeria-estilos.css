@@ -140,7 +140,7 @@
   min-width: 0;
 }
 .eg-nombre__titulo {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 17px;
   font-weight: var(--peso-titulo);
   letter-spacing: var(--tracking-titulo);
