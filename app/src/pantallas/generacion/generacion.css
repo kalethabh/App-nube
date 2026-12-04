@@ -7,7 +7,7 @@
 .ge-carpeta:focus-visible,.ge-proyecto:focus-visible { outline:2px solid var(--acento); outline-offset:4px; }
 .ge-carpeta__icono { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; color:var(--texto-2); }
 .ge-carpeta__icono > span { display:grid; place-items:center; min-width:30px; height:30px; border-radius:var(--r-2); background:var(--superficie-3); color:var(--texto-1); font:700 13px var(--fuente-mono); }
-.ge h2 { font:760 22px/1.2 var(--fuente-titulo); letter-spacing:-.025em; margin:0 0 8px; overflow-wrap:anywhere; }
+.ge h2 { font:500 22px/1.2 var(--fuente-titulo); letter-spacing: -0.01em; margin:0 0 8px; overflow-wrap:anywhere; }
 .ge p { font-size:14px; color:var(--texto-2); line-height:1.6; margin:0 0 12px; }
 .ge small { font-size:12px; line-height:1.5; color:var(--texto-3); }
 .ge-abrir { display:flex; align-items:center; justify-content:space-between; padding-top:18px; margin-top:22px; border-top:1px solid var(--borde-2); color:var(--texto-1); font-size:13px; font-weight:700; }
