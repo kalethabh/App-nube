@@ -724,3 +724,34 @@ a.ini-cifra:hover {
   .ini-faltan__fila { grid-template-columns: auto minmax(0, 1fr) auto; }
   .ini-faltan__que { grid-column: 2 / -1; grid-row: 2; }
 }
+
+/* ---------------------------------------------------------------- Gala, fase 2 (2026-12-04): las cifras grandes en Bodoni Moda
+   Regla de la marca: Bodoni solo en títulos y cifras de 20 px o más; las etiquetas y los detalles siguen en Jost. */
+.ini-cifra__valor,
+.ini-grafico__total,
+.ini-saldo__valor {
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ini-cifra__valor {
+  font-size: 38px;
+  line-height: 1.05;
+}
+.ini-grafico__total {
+  font-size: 30px;
+}
+.ini-saldo__valor {
+  font-size: 24px;
+}
+/* la barra de inversión por producto es un dato, no un aviso: va en el oro de la marca */
+.ini-tabla__pista span {
+  background: var(--acento-fondo);
+}
+@media (max-width: 720px) {
+  .ini-cifra__valor {
+    font-size: 26px;
+  }
+}
