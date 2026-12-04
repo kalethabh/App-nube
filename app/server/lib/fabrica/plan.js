@@ -7,7 +7,8 @@
 // `regla` y `cita` salen de la tabla aprobada de Juan Diego (E/S/G/A/F) o de las reglas de Kaleth (K…). Sin regla que
 // la respalde, la recomendación no sale.
 //
-//   armarPlan(diag, ajustes, { costoDe })  -> { semana, situacion, mezcla, cuenta: {TOFU,MOFU,BOFU}, recomendaciones, total, tope, ... }
+//   armarPlan(diag, ajustes, { costoDe, pedido })  -> { semana, situacion, mezcla, cuenta: {TOFU,MOFU,BOFU}, recomendaciones, total, tope, ... }
+//   `pedido` = { tipo: 'horizontal', avatar } cuando el S.E.P manda a la Fábrica a abrir un público nuevo (A1).
 //   PURO salvo costoDe (async, se pasa para poder simularlo en las pruebas).
 import crypto from 'node:crypto';
 import { reglaJD, ESTILOS_FABRICA } from './reglas.js';
@@ -109,21 +110,38 @@ function opciones(diag, a) {
   return { TOFU: tofu, MOFU: mofu, BOFU: bofu };
 }
 
-/** Los guiones ganadores para reciclar o escalar (G1, G2): los anuncios terminados del producto. */
+// K15: a qué formato se re-envasa un ganador según el suyo (UGC y realistas → animado; drama → podcast; animado → UGC)
+const ANIMADOS = ['estilo-pixar', 'zack-d-films', 'talking-object-pixar', 'claymation', 'crochet', 'estilo-lego', 'musical'];
+const DESTINOS = {
+  ugc: ANIMADOS,
+  'realista-narrado': ANIMADOS,
+  podcast: [...ANIMADOS, 'ugc'],
+  sketch: ['podcast', 'ugc', ...ANIMADOS],
+  animado: ['ugc', 'podcast', 'realista-narrado'],
+};
+export function destinoDeReenvase(estilo, hechos = {}) {
+  const lista = (DESTINOS[ANIMADOS.includes(estilo) ? 'animado' : estilo] || ['podcast', 'ugc', 'estilo-pixar']).filter((e) => e !== estilo);
+  return lista.find((e) => !(hechos[e] || 0)) || lista[0];
+}
+
+/**
+ * Los guiones ganadores para reciclar o escalar (G1, G2): los anuncios terminados del producto. K15: lo primero es
+ * re-envasar el guion en otro formato; después escalar (otra persona y lugar) y, de último, cambiar solo el gancho.
+ */
 function reciclajes(diag, a, cupo) {
   if (!diag.toca?.reciclar || cupo <= 0) return [];
   const listos = (diag.hechos?.terminados || []).filter((t) => t.estado === 'listo');
   const origen = listos[0] || (diag.hechos?.terminados || [])[0];
   if (!origen) return [];
   const hechos = diag.hechos?.porEstilo || {};
-  // re-envasar en un formato que todavía no se hizo (G2 primero), después escalar (G1) y después Más ganchos (G2, segundo lugar)
-  const destino = ['podcast', 'estilo-pixar', 'zack-d-films', 'ugc', 'talking-object-pixar', 'claymation'].find((e) => e !== origen.estilo && !(hechos[e] || 0)) || ['podcast', 'ugc', 'estilo-pixar'].find((e) => e !== origen.estilo);
+  const destino = destinoDeReenvase(origen.estilo, hechos);
+  const extra = (diag.sinReemplazo || []).length ? ['G1', 'K15', 'K16'] : ['G1', 'K15'];
   const out = [
-    { estilo: destino, accion: 'reciclar', formato: `Guion ganador en ${ESTILOS_FABRICA[destino]}`, regla: 'G2', reglasExtra: ['G1'], origen: origen.slug, origenTitulo: `${origen.titulo} (${origen.estiloNombre})` },
+    { estilo: destino, accion: 'reciclar', formato: `Guion ganador en ${ESTILOS_FABRICA[destino]}`, regla: 'G2', reglasExtra: extra, origen: origen.slug, origenTitulo: `${origen.titulo} (${origen.estiloNombre})` },
     { estilo: origen.estilo, accion: 'escalar', formato: 'Variación del ganador (otra persona, lugar y gancho)', regla: 'G1', origen: origen.slug, origenTitulo: `${origen.titulo} (${origen.estiloNombre})` },
   ];
   // Más ganchos solo sobre un anuncio que lo acepta (ganchos.js porQueNo: narrador, sin continuidad, listo); siempre 2 versiones
-  if (origen.estado === 'listo' && origen.gancheable && diag.toca?.nuevosGanchos) out.push({ estilo: origen.estilo, accion: 'mas-ganchos', cantidad: 2, formato: 'Ganchos nuevos al ganador', regla: diag.situacion === 'S4' ? 'S4' : 'G2', origen: origen.slug, origenTitulo: `${origen.titulo} (${origen.estiloNombre})` });
+  if (origen.estado === 'listo' && origen.gancheable && diag.toca?.nuevosGanchos) out.push({ estilo: origen.estilo, accion: 'mas-ganchos', cantidad: 2, formato: 'Ganchos nuevos al ganador', regla: diag.situacion === 'S4' ? 'S4' : 'G2', reglasExtra: ['K15'], origen: origen.slug, origenTitulo: `${origen.titulo} (${origen.estiloNombre})` });
   return out.slice(0, cupo);
 }
 
@@ -143,6 +161,7 @@ const porqueDe = (r, diag) => {
     E3: `Para cerrar la venta: darles una razón para comprar ahora.`,
     G1: `Hay un guion que ya funciona: repetirlo en otra versión.`,
     G2: `Re-envasar el ganador en otro formato rinde más que cambiarle solo el inicio.`,
+    A1: `Público nuevo (escalar horizontal): ${bajo(r.formato)} para «${r.avatar}», en su propio conjunto.`,
   }[r.regla];
   return base || (sit ? `${sit}.` : hacer);
 };
@@ -151,17 +170,37 @@ const porqueDe = (r, diag) => {
  * El plan de la semana. `costoDe(rec)` -> { usd, fuente } (lib/fabrica/costos.js).
  * Sin diagnóstico válido (bloqueo), el plan no trae recomendaciones y explica por qué.
  */
-export async function armarPlan(diag, a, { costoDe, fecha = new Date() } = {}) {
+/**
+ * Escalar horizontal (S.E.P, A1): los públicos nuevos para abrir conjuntos. El que pide el S.E.P (botón «Pedir a la
+ * Fábrica»), los que sugiere su decisión, o los segmentos de la investigación que no son el avatar de siempre.
+ */
+export function publicosNuevos(diag, pedido = null) {
+  const usados = new Set([diag.investigacion?.avatar?.nombre].filter(Boolean).map((x) => x.toLowerCase()));
+  if (pedido?.tipo === 'horizontal' && pedido.avatar) {
+    const pedido1 = String(pedido.avatar).trim().slice(0, 80);
+    return pedido1 && !usados.has(pedido1.toLowerCase()) ? [pedido1] : [];
+  }
+  if (!diag.toca?.horizontal) return [];
+  const sugeridos = [...(diag.horizontal?.publicos || []), ...(diag.ganadores || []).flatMap((g) => g.avatares || [])];
+  const deInvestigacion = [...(diag.investigacion?.avatares || []).map((x) => x?.nombre || x), ...(diag.investigacion?.angulos || []).filter((x) => x.tipo === 'segmento').map((x) => x.nombre)];
+  const limpio = (l) => l.map((x) => String(x || '').trim()).filter(Boolean);
+  // un público NUEVO: nunca el avatar de siempre, venga del S.E.P o de la investigación
+  const lista = [...limpio(sugeridos), ...limpio(deInvestigacion)].filter((x) => !usados.has(x.toLowerCase()));
+  return [...new Set(lista)];
+}
+
+export async function armarPlan(diag, a, { costoDe, fecha = new Date(), pedido = null } = {}) {
   const semana = semanaDe(fecha);
   const base = { semana, producto: diag.producto, fecha: new Date(fecha).toISOString(), situacion: diag.situacion || null, situacionTexto: diag.situacionTexto || null, bloqueo: diag.bloqueo || null, tope: a.topeSemanaUsd, creativos: a.creativosSemana };
   if (diag.bloqueo || !diag.situacion) return { ...base, mezcla: null, cuenta: null, recomendaciones: [], total: 0 };
   const cuenta = repartir(a.creativosSemana, diag.mezcla);
   const ops = opciones(diag, a);
   const angulo = selectorDeAngulos(diag);
-  const avatar = diag.investigacion?.avatar?.nombre || null;
+  const avatarBase = diag.investigacion?.avatar?.nombre || null;
   const recs = [];
   const agregar = (o, etapa, cantidad = 1) => {
     const ang = angulo();
+    const avatar = o.avatar || avatarBase;
     const r = {
       id: '',
       producto: diag.producto.id,
@@ -177,16 +216,36 @@ export async function armarPlan(diag, a, { costoDe, fecha = new Date() } = {}) {
       cantidad,
       regla: o.regla,
       cita: reglaJD(o.regla)?.citas?.[o.regla === 'S1' ? 2 : o.regla === 'S2' ? 1 : o.regla === 'S3' ? 2 : 0] || reglaJD(o.regla)?.citas?.[0] || '',
-      reglasExtra: [...(o.reglasExtra || []), ...(ang.reglaAngulo ? [ang.reglaAngulo] : []), ...(avatar ? ['A1'] : [])],
+      reglasExtra: [...new Set([...(o.reglasExtra || []), ...(ang.reglaAngulo ? [ang.reglaAngulo] : []), ...(avatar && o.regla !== 'A1' ? ['A1'] : [])])],
       ...(o.nota ? { nota: o.nota } : {}),
       ...(o.origen ? { origen: o.origen, origenTitulo: o.origenTitulo } : {}),
     };
     if (!r.regla || !reglaJD(r.regla)) return; // sin regla que la respalde, no sale
     r.porque = porqueDe(r, diag);
-    if (diag.fatigados?.length && avatar) r.avatarNota = 'Si este avatar ya está cansado, abre otro de tu investigación que compre la misma transformación (A1).';
+    if (diag.fatigados?.length && avatar && !o.avatar) r.avatarNota = 'Si este avatar ya está cansado, abre otro de tu investigación que compre la misma transformación (A1).';
     r.id = crypto.createHash('sha1').update(`${semana}|${diag.producto.id}|${recs.length}|${r.accion}|${r.estilo}|${r.etapa}`).digest('hex').slice(0, 12);
     recs.push(r);
   };
+
+  // Escalar horizontal (A1): un conjunto nuevo por público, cada uno con 3 videos nuevos (TOFU, MOFU y BOFU mezclados
+  // dentro, el mismo público). Como mucho 3/4 de la semana (con 8: 2 públicos); el resto sigue la mezcla.
+  const publicos = publicosNuevos(diag, pedido).slice(0, Math.max(1, Math.floor((a.creativosSemana * 0.75) / 3)));
+  const restar = (etapa) => {
+    const e = cuenta[etapa] > 0 ? etapa : [...ETAPAS].sort((x, y) => cuenta[y] - cuenta[x])[0];
+    cuenta[e] = Math.max(0, cuenta[e] - 1);
+  };
+  for (const publico of publicos) {
+    const tofu = ops.TOFU.find((o) => o.tipo !== 'estatico');
+    const conjunto = [
+      [{ ...tofu }, 'TOFU'],
+      [{ estilo: 'ugc', formato: 'UGC' }, 'MOFU'],
+      [{ estilo: a.demostracion[0] || 'ugc', formato: 'Oferta y llamado a comprar' }, 'BOFU'],
+    ];
+    for (const [o, etapa] of conjunto) {
+      agregar({ ...o, accion: o.accion || 'nuevo', regla: 'A1', reglasExtra: [o.regla || (etapa === 'TOFU' ? 'E1' : etapa === 'MOFU' ? 'E2' : 'E3')], avatar: publico, nota: `Conjunto nuevo para «${publico}»: este video va con los otros 2 de este público, nunca mezclado con otro público. Segmentación amplia.` }, etapa);
+      restar(etapa);
+    }
+  }
 
   // las etapas en el orden de su peso en la mezcla (lo más importante de la semana primero)
   const orden = [...ETAPAS].sort((x, y) => cuenta[y] - cuenta[x]);
@@ -230,6 +289,9 @@ export async function armarPlan(diag, a, { costoDe, fecha = new Date() } = {}) {
       r.porque = porqueDe(r, diag);
     }
   }
+
+  // K16: el reemplazo de un ganador va primero, para que ni el escalado horizontal ni el tope lo dejen por fuera
+  recs.sort((x, y) => Number(y.reglasExtra.includes('K16')) - Number(x.reglasExtra.includes('K16')));
 
   // el costo de cada una y el tope semanal (K4): lo que se pase queda marcado, no se borra
   let total = 0;

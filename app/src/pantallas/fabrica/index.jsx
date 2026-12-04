@@ -74,35 +74,48 @@ function Mezcla({ mezcla, cuenta }) {
   );
 }
 
+// K2: con la lectura del S.E.P decide la columna de 2 días (desde el último cambio); 3, 5 y 14 días son contexto.
+// Sin ella (modo anterior del S.E.P) deciden 5 y 14 días, como antes.
 function Senales({ d }) {
   const s = d.senales;
   if (!s) return null;
-  const fila = (t, v3, v5, v14) => (
+  const cols = s.v2 ? ['v2', 'v3', 'v5', 'v14'] : ['v3', 'v5', 'v14'];
+  const decide = (k) => (s.v2 ? k === 'v2' : k === 'v5' || k === 'v14');
+  const titulo = { v2: '2 días', v3: '3 días', v5: '5 días', v14: '14 días' };
+  const ayuda = (k) => (decide(k) ? (k === 'v2' ? 'Decide: los 2 días completos desde el último cambio' : 'Decide') : 'Contexto');
+  const fila = (t, campo, formato = (x) => x) => (
     <tr>
       <th scope="row">{t}</th>
-      <td className="t-num">{v3}</td>
-      <td className="t-num">{v5}</td>
-      <td className="t-num">{v14}</td>
+      {cols.map((k) => (
+        <td key={k} className={`t-num${decide(k) ? ' fab-senales__decide' : ''}`}>
+          {formato(s[k]?.[campo])}
+        </td>
+      ))}
     </tr>
   );
   return (
-    <table className="fab-senales">
-      <thead>
-        <tr>
-          <th scope="col">Señal</th>
-          <th scope="col" title="Solo avisa">3 días</th>
-          <th scope="col">5 días</th>
-          <th scope="col">14 días</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fila('Compras', s.v3.compras, s.v5.compras, s.v14.compras)}
-        {fila('Costo por compra', coma(s.v3.cpa), coma(s.v5.cpa), coma(s.v14.cpa))}
-        {fila('CTR %', coma(s.v3.ctr), coma(s.v5.ctr), coma(s.v14.ctr))}
-        {fila('Conversión %', coma(s.v3.conversion), coma(s.v5.conversion), coma(s.v14.conversion))}
-        {fila('Compras por carrito', coma(s.v3.carritoACompra), coma(s.v5.carritoACompra), coma(s.v14.carritoACompra))}
-      </tbody>
-    </table>
+    <>
+      <table className="fab-senales">
+        <thead>
+          <tr>
+            <th scope="col">Señal</th>
+            {cols.map((k) => (
+              <th key={k} scope="col" title={ayuda(k)} className={decide(k) ? 'fab-senales__decide' : ''}>
+                {titulo[k]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {fila('Compras', 'compras')}
+          {fila('Costo por compra', 'cpa', coma)}
+          {fila('CTR %', 'ctr', coma)}
+          {fila('Conversión %', 'conversion', coma)}
+          {fila('Compras por carrito', 'carritoACompra', coma)}
+        </tbody>
+      </table>
+      <p className="fab-ayuda">{s.v2 ? 'Decide la columna resaltada: los 2 días completos desde el último cambio (como el S.E.P). 3, 5 y 14 días son contexto.' : 'Deciden 5 y 14 días (el S.E.P está en su modo anterior); 3 días solo avisa.'}</p>
+    </>
   );
 }
 
@@ -350,16 +363,16 @@ function Bloqueo({ d, productoId }) {
   );
 }
 
-function Producto({ productoId, reglas }) {
+function Producto({ productoId, reglas, pedido = null }) {
   const clave = `fabrica:${productoId}:${escenario() || ''}`;
   const { datos: det, error, recargar } = useDatos(clave, () => pedirNuevo(conEscenario(`/api/fabrica/${encodeURIComponent(productoId)}`)));
   const [armando, setArmando] = useState(false);
   const [errorPlan, setErrorPlan] = useState('');
-  const armar = async () => {
+  const armar = async (conPedido = null) => {
     setArmando(true);
     setErrorPlan('');
     try {
-      await pedirNuevo(conEscenario(`/api/fabrica/${encodeURIComponent(productoId)}/plan`), { metodo: 'POST', cuerpo: {} });
+      await pedirNuevo(conEscenario(`/api/fabrica/${encodeURIComponent(productoId)}/plan`), { metodo: 'POST', cuerpo: conPedido ? { pedido: conPedido } : {} });
       await recargar();
       refrescar('fabrica:lista');
     } catch (e) {
@@ -428,10 +441,20 @@ function Producto({ productoId, reglas }) {
       <div className="fab-columna fab-columna--ancha">
         {!d.bloqueo ? (
           <div className="fab-armar">
-            <Boton variante={planVigente ? 'fantasma' : 'primario'} icono={planVigente ? RefreshCw : Factory} disabled={armando} onClick={armar}>
+            <Boton variante={planVigente ? 'fantasma' : 'primario'} icono={planVigente ? RefreshCw : Factory} disabled={armando} onClick={() => armar()}>
               {armando ? 'Armando…' : planVigente ? 'Volver a armar el plan' : 'Armar el plan de la semana'}
             </Boton>
             {det.plan?.fecha ? <span className="fab-ayuda">Semana del {new Date(`${det.plan.semana}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'long' })}</span> : null}
+          </div>
+        ) : null}
+        {pedido?.avatar && !d.bloqueo && det.plan?.pedido?.avatar !== pedido.avatar ? (
+          <div className="fab-pedido" role="status">
+            <p>
+              <b>El S.E.P pide un conjunto nuevo para «{pedido.avatar}».</b> La Fábrica arma 3 videos nuevos para ese público (TOFU, MOFU y BOFU), en su propio conjunto.
+            </p>
+            <Boton variante="primario" icono={Factory} disabled={armando} onClick={() => armar(pedido)}>
+              Armar el plan con ese público
+            </Boton>
           </div>
         ) : null}
         {errorPlan ? <p className="fab-error">{errorPlan}</p> : null}
@@ -475,7 +498,12 @@ export default function Fabrica({ consulta }) {
               </button>
             ))}
           </nav>
-          {elegido ? <Producto key={elegido} productoId={elegido} reglas={reglas} /> : null}
+          {consulta?.get?.('pedido') === 'horizontal' && pedido !== elegido ? (
+            <p className="fab-pedido fab-pedido--sin-producto" role="status">
+              El S.E.P pidió un conjunto nuevo{consulta.get('avatar') ? ` para «${consulta.get('avatar')}»` : ''}, pero no sé de qué producto es. Elige el producto y arma su plan desde aquí.
+            </p>
+          ) : null}
+          {elegido ? <Producto key={elegido} productoId={elegido} reglas={reglas} pedido={consulta?.get?.('pedido') === 'horizontal' && pedido === elegido ? { tipo: 'horizontal', avatar: consulta.get('avatar') || '' } : null} /> : null}
         </>
       )}
       <p className="fab-pie">

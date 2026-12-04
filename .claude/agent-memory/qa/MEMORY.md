@@ -8,3 +8,4 @@
 - [Playwright: modales y WebGL](reference_playwright_modales.md) — cerrar bienvenida y modal de Oficina; swiftshader para la escena 3D; 404 de miniaturas = entorno
 - [Boton usa disabled, no deshabilitado](fallas-props-boton.md) — un «Sí, gastar» con la prop equivocada queda activo; probar tope bajo con PUT .../apify/tope
 - [Citas de Reddit en Voz del cliente](fallas-citas-reddit.md) — probar m./redd.it, citas sin fecha y votos de la IA sin Apify
+- [Contrato S.E.P ↔ Fábrica](fallas-contrato-sep-fabrica.md) — traer la rama de AG-sep; avatar de siempre como "público nuevo"; pedido sobre otro producto

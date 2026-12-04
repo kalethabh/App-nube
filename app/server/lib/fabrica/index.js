@@ -4,11 +4,11 @@
 //
 //   resumen()                              -> { productos: [{ id, nombre, foto, atendido, situacion, plan? }], reglas }
 //   detalle(productoId, { escenario })     -> { diagnostico, plan, fabrica, campanasSugeridas }
-//   armar(productoId, { escenario })       -> arma y guarda el plan de la semana
+//   armar(productoId, { escenario, pedido }) -> arma y guarda el plan de la semana (pedido: { tipo: 'horizontal', avatar })
 //   reglas()                               -> { juanDiego, kaleth, ajustes, estilos }
 import { listarProductos } from '../productos.js';
 import { leerAjustes, reglasJD, describirReglasKaleth, ESTILOS_FABRICA } from './reglas.js';
-import { leerProductoFabrica, anotar } from './datos.js';
+import { leerProductoFabrica, anotar, recordarGanadores } from './datos.js';
 import { juntarDatos, diagnosticar } from './diagnostico.js';
 import { armarPlan } from './plan.js';
 import { costoDe } from './costos.js';
@@ -41,6 +41,7 @@ export function resumen() {
 export async function detalle(productoId, { escenario = null } = {}) {
   const datos = await juntarDatos(productoId, { escenario });
   const diag = diagnosticar(datos, leerAjustes());
+  if (!diag.bloqueo) recordarGanadores(productoId, diag.ganadores);
   let campanas = [];
   let sugeridas = [];
   if (datos.fabrica.cuenta) {
@@ -54,13 +55,15 @@ export async function detalle(productoId, { escenario = null } = {}) {
   return { diagnostico: diag, plan: datos.fabrica.ultimoPlan, fabrica: { ...datos.fabrica, ultimoPlan: undefined }, campanas, sugeridas, meta: { disponible: datos.meta.disponible, simulado: Boolean(datos.meta.simulado), anuncios: (datos.meta.anuncios || []).map(vistaAnuncio) } };
 }
 
-const vistaAnuncio = (a) => ({ id: a.id, nombre: a.nombre, campana: a.campana, dias: a.dias?.anuncio ?? null, frecuencia7: a.frecuencia7, fatiga: Boolean(a.fatiga), decision: a.decision?.tipo || null, nuevo: Boolean(a.nuevo), retencion3s: a.retencion3s ?? null, v3: a.ventanas?.v3 || null, v5: a.ventanas?.v5 || null, v14: a.ventanas?.v14 || null });
+const vistaAnuncio = (a) => ({ id: a.id, nombre: a.nombre, campana: a.campana, dias: a.dias?.anuncio ?? null, frecuencia7: a.frecuencia7, fatiga: Boolean(a.fatiga), decision: a.decision?.tipo || null, nuevo: Boolean(a.nuevo), retencion3s: a.retencion3s ?? null, lectura: a.lectura ? { desde: a.lectura.desde, completa: Boolean(a.lectura.completa), cambio: a.lectura.cambio?.que || null } : null, problema: a.familias?.problema || null, v2: a.lectura?.v2 || null, v3: a.ventanas?.v3 || null, v5: a.ventanas?.v5 || null, v14: a.ventanas?.v14 || null });
 
-export async function armar(productoId, { escenario = null } = {}) {
+export async function armar(productoId, { escenario = null, pedido = null } = {}) {
   const datos = await juntarDatos(productoId, { escenario });
   const a = leerAjustes();
   const diag = diagnosticar(datos, a);
-  const plan = await armarPlan(diag, a, { costoDe });
+  if (!diag.bloqueo) recordarGanadores(productoId, diag.ganadores);
+  const plan = await armarPlan(diag, a, { costoDe, pedido });
+  if (pedido?.tipo === 'horizontal' && pedido.avatar) plan.pedido = { tipo: 'horizontal', avatar: String(pedido.avatar).slice(0, 80) };
   // lo ya producido de la misma semana se conserva marcado
   const previas = leerProductoFabrica(productoId).producidas || {};
   for (const r of plan.recomendaciones) if (previas[r.id]) r.producida = previas[r.id];
