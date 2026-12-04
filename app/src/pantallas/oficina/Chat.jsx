@@ -73,6 +73,8 @@ function ImagenesDelChat({ lote }) {
   const votar = async (pieza, voto, texto = '') => {
     try {
       await pedirNuevo('/api/oficina/imagenes/voto', { metodo: 'POST', cuerpo: { lote, pieza, voto, motivo: texto } });
+      // (2026-12-04) la torre 3D hace destellar el piso de Imagen con cada voto
+      window.dispatchEvent(new CustomEvent('kads:oficina-voto', { detail: { lote, pieza, voto } }));
       await recargar?.();
       setMotivo(null);
     } catch (e) {

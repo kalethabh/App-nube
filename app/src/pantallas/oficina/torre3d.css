@@ -1,0 +1,22 @@
+/* (2026-12-04) La Oficina v3 en Three.js: el lienzo ocupa todo el escenario; encima, las etiquetas de piso (las de la
+   torre #317, acomodadas por la escena), la etiqueta al pasar y los botones para moverse. */
+.of-t3 { background: #080d10; }
+.of-t3[data-tema-torre='claro'] { background: #c5cfd3; }
+.of-t3__escena { position: absolute; inset: 0; }
+.of-t3__lienzo { display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+.of-t3__lienzo:active { cursor: grabbing; }
+.of-t3__etiquetas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.of-t3 .of-torre__et { left: 0; top: 0; transform: none; opacity: 0; transition: opacity 0.25s ease, border-color 0.15s; will-change: transform; }
+.of-t3__encima { position: absolute; z-index: 3; pointer-events: none; padding: 4px 8px; white-space: nowrap; font: 600 11.5px var(--fuente-ui); color: var(--texto-1);
+  background: var(--of-panel, var(--vidrio-panel)); border: 1px solid var(--borde-2); border-radius: var(--r-2); }
+/* dentro de un piso: arriba a la izquierda del área libre, debajo de la barra de la oficina */
+.of-t3__estado { left: 12px; top: calc(var(--of-alto-hud, 120px) + 8px); }
+.of-t3__nav { right: calc(var(--of-lado, 0px) + 12px); left: auto; top: calc(var(--of-alto-hud, 120px) + 8px); }
+.of-t3__zoom { right: calc(var(--of-lado, 0px) + 12px); left: auto; top: auto; bottom: 70px; flex-direction: column; }
+.of-t3__cargando { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px var(--fuente-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); pointer-events: none; }
+.of-t3__cargando--falla { color: var(--error); text-transform: none; letter-spacing: 0; font-family: var(--fuente-ui); }
+@media (max-width: 900px) {
+  .of-t3__estado, .of-t3__nav { top: 10px; }
+  .of-t3__nav, .of-t3__zoom { right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .of-t3 .of-torre__et { transition: none; } }
