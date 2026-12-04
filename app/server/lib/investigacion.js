@@ -535,6 +535,12 @@ function anotarVozCliente(id, r) {
   // (2026-12-04) el bloque "voz" con fechas y votos reales de lo leído (Reddit + lo que se marcó)
   const todo = vozLeida(id, r);
   if (todo && inv.voz) inv = sellarVoz(inv, todo);
+  // y las citas de las secciones (avatar, puntos de dolor…): su fecha y sus votos salen de lo leído, no de la IA
+  if (todo) for (const sec of inv.secciones || []) for (const b of sec?.bloques || []) {
+    const d = b?.tipo === 'cita' ? datoDeVoz(todo, b.fuente) : null;
+    if (!d) continue;
+    Object.assign(b, { fuente: d.url, fecha: d.fecha }, Number.isInteger(d.votos) ? { votos: d.votos } : {});
+  }
   // lo que pasó con cada fuente (para el aviso de arriba del informe: «Sin Reddit: falta la clave de Apify», «sin saldo»…)
   const extras = r?.extras?.fuentes || {};
   const fuentes = { reddit: { estado: r?.estado || 'no-pedido', motivo: r?.motivo || null, hilos: r?.hilos || 0, comentarios: r?.comentarios || 0 }, ...Object.fromEntries(Object.entries(extras).map(([f, x]) => [f, { estado: x.estado, motivo: x.motivo || null, hilos: x.hilos || 0, comentarios: x.comentarios || 0 }])) };

@@ -868,7 +868,7 @@ export default function PantallaInforme({ params }) {
   const textoSi = !reddit
     ? 'Sí'
     : reddit.clave
-      ? `Sí, empezar · hasta ${dolares(total?.costoUsd ?? reddit.costo?.costoUsd ?? 0)} de Apify${reddit.creditos ? ' y los créditos' : ''}`
+      ? `Sí, empezar · ${dolares(total?.costoUsd ?? reddit.costo?.costoUsd ?? 0)}${reddit.creditos ? ' + créditos' : ''}`
       : reddit.creditos
         ? 'Sí, gastar los créditos y empezar'
         : 'Sí, empezar';

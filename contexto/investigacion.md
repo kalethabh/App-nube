@@ -7,6 +7,21 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Reddit fijo en cada investigación de producto (AG-investigacion, cuenta A, rama `ag/investigacion/reddit-fijo`)
+
+Pedido de Kaleth: la voz del cliente con Apify es parte fija de la investigación de cada producto, no algo aparte.
+
+- **Entra sola** (`investigacion-lanzar.js`): Reddit con Apify ya no es un interruptor; solo `conReddit: false` lo salta (pruebas y llamadas internas). Sin el sí al costo no se lanza nada.
+- **Un solo sí** (`Informe.jsx`, modal «¿Empiezo la investigación?»): Reddit (con su costo), casillas **Amazon, YouTube y TikTok apagadas por defecto** con lo que suma cada una, los créditos de TrendTrack si la competencia está encendida y el total. Las palabras de Reddit y el tope van plegados en «Qué busco en Reddit y el tope». `POST …/reddit/plan` acepta `extras`, `conCompetencia` y `brandtracker`, y devuelve `total`, `precios` (las tres casillas) y `creditos`. La portada («Investigar» con la foto) ya no lanza directo: abre el informe con `?investigar=1&pais=` y sale la confirmación.
+- **Tope**: el mismo tope por corrida de antes (`temp/_investigacion/apify.json`, US$1) cubre Reddit + lo marcado (`estimarTodo` en `investigacion-reddit.js`); «Ajustar a mi tope» le deja a Reddit lo que sobra. Las casillas leen con `apify-fuentes.leer` en `investigacion/fuentes/` con lo que queda del tope.
+- **Alimenta el informe**: con algo leído, la tarea pide el bloque `"voz"` (mismo formato que la pestaña Voz del cliente, `FORMATO_VOZ` exportado de `modos-investigacion/index.js`) y al menos 2 bloques `cita` con `fuente` leída en «Avatar principal» y en «Puntos de dolor en las reseñas» (`erroresVozInforme`). La app sella la voz (`sellarVoz`) y las citas de las secciones con fecha y votos reales. En la pantalla, pestaña «La voz del cliente» (2.ª) con `VozResultado` (sin «Mandar a «Para el copy»»), y las citas muestran «r/… · fecha · votos ↗» (también en el PDF).
+- **Sin Reddit** (sin clave, sin saldo, falla, vacío, pasa tope o una investigación de antes): aviso arriba del informe «Sin Reddit: falta la clave de Apify / sin saldo en Apify / …» con **«Leer Reddit ahora»** (`soloVoz`, modo `voz`, tarea `tarea-investigacion-voz.md`, solo Read/Edit): lee Reddit (y lo marcado) con el mismo sí y se lo suma a la investigación hecha sin rehacerla. Si no se lee nada, la investigación queda igual y el aviso dice el motivo nuevo. `voz_cliente.fuentes` guarda el estado de cada fuente.
+- La pestaña «Voz del cliente» de la portada sigue igual, para temas sueltos sin producto.
+
+**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-reddit-fijo.mjs` 32/32 (costo total y tope, un solo sí, sin clave, «Leer Reddit ahora» con resultados, sin-saldo, falla y vacío, revisión del informe). Siguen bien: `probar-apify-reddit` 43/43 (se actualizó la regla «sin pedir Reddit»), `probar-apify-reddit-app` 14/14, `probar-voz-cliente` 71/71, `probar-modos-investigacion` 48/48, `probar-investigacion-para-copy` 30/30, `probar-investigacion-andromeda` 17/17, `probar-investigacion-chat` 31/31, `probar-investigacion-costo` 40/40, `probar-voz-auto` 27/27, `vite build`. Capturas en `/mnt/project-files/investigacion/reddit-fijo/`.
+
+**Límites y pendientes:** nada contra Apify ni Claude reales; el Claude falso no escribe una investigación completa, así que el camino «investigación nueva con Reddit» se probó hasta la lectura y la tarea (la revisión con `erroresVozInforme` sí se probó aparte). La voz del informe no se manda sola a «Para el copy» (sus hallazgos ya entran por la investigación).
+
 ## 2026-12-04 · Voz del cliente v2: pestaña, cuatro fuentes con Apify, mapa de lenguaje y «Para el copy» (AG-investigacion, cuenta A, rama `ag/investigacion/voz-cliente-2`)
 
 - **Pestaña, no tarjeta**: la portada de Investigación tiene pestañas Productos · Voz del cliente · Radares (`#/investigacion?pestana=voz`, `rutas.vozCliente()`; `index.jsx`). `#/investigacion/modo/voz-cliente` redirige a la pestaña. El modo lleva `pestana: true` en `modos.js` y `ModosGenerales` ya no lo muestra.
