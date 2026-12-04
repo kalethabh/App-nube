@@ -45,9 +45,13 @@ const servidor = http.createServer((req, res) => {
   }
   if (u.pathname === '/act_123/insights' && u.searchParams.get('level') === 'campaign') return json({ data: [{ campaign_id: '11', campaign_name: 'Prospección', spend: '120', actions: [{ action_type: 'omni_purchase', value: '30' }] }, { campaign_id: '22', campaign_name: 'Pruebas', spend: '85', actions: [{ action_type: 'omni_purchase', value: '1' }] }] });
   if (u.pathname === '/act_123/insights') {
+    if (u.searchParams.get('fields') === 'ad_id,frequency') {
+      const ids = JSON.parse(u.searchParams.get('filtering'))[0].value;
+      return json({ data: ids.map((id) => ({ ad_id: id, frequency: id === '9002' ? '2.9' : '1.3' })) });
+    }
     if (u.searchParams.get('time_increment') === '1') {
       const ids = JSON.parse(u.searchParams.get('filtering'))[0].value;
-      const data = ids.flatMap((id) => dias.map((d, i) => ({ ad_id: id, date_start: d, spend: '10', impressions: '1000', inline_link_clicks: id === '9002' ? String(30 - i * 5) : '20', actions: [{ action_type: 'omni_purchase', value: id === '9001' ? '3' : id === '9002' ? '2' : '0' }], action_values: [{ action_type: 'omni_purchase', value: id === '9001' ? '150' : id === '9002' ? '70' : '0' }] })));
+      const data = ids.flatMap((id) => dias.map((d, i) => ({ ad_id: id, date_start: d, spend: '10', impressions: '1000', inline_link_clicks: id === '9002' ? String(30 - i * 5) : '20', actions: [{ action_type: 'omni_purchase', value: id === '9001' ? '3' : id === '9002' ? '2' : '0' }, { action_type: 'landing_page_view', value: '15' }, { action_type: 'omni_landing_page_view', value: '15' }, { action_type: 'add_to_cart', value: '6' }, ...(id === '9001' ? [{ action_type: 'video_view', value: '300' }] : [])], action_values: [{ action_type: 'omni_purchase', value: id === '9001' ? '150' : id === '9002' ? '70' : '0' }] })));
       return json({ data });
     }
     const filtro = u.searchParams.get('filtering') ? JSON.parse(u.searchParams.get('filtering'))[0] : null;
@@ -57,7 +61,7 @@ const servidor = http.createServer((req, res) => {
   }
   if (u.pathname === '/' && u.searchParams.get('ids')) {
     const o = {};
-    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
+    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', created_time: '2026-11-01T10:00:00+0000', adset: { id: `as${id}`, created_time: '2026-10-30T10:00:00+0000' }, campaign: { id: '11', created_time: '2026-10-20T10:00:00+0000' }, creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
     return json(o);
   }
   json({ error: { code: 100, message: `no simulado: ${u.pathname}` } }, 400);
@@ -103,6 +107,11 @@ try {
   check('Las decisiones: el ganador a escalar, el cansado a variar, el sin ventas a pausar, el nuevo probando', g.decision.tipo === 'escalar' && inf.anuncios.find((a) => a.id === '9002').decision.tipo === 'variar' && inf.anuncios.find((a) => a.id === '9003').decision.tipo === 'pausar' && inf.anuncios.find((a) => a.id === '9004').decision.tipo === 'probando', inf.anuncios.map((a) => [a.id, a.decision.tipo]));
   check('Totales, moneda y conteo por sugerencia', inf.totales.compras === 31 && inf.totales.gasto === 205 && inf.moneda === 'COP' && Object.values(inf.cuantos).reduce((s, n) => s + n, 0) === 4, { totales: inf.totales, cuantos: inf.cuantos });
   check('La serie de la cuenta suma los anuncios día por día', inf.serie.length === 6 && inf.serie[0].compras === 5 && inf.serie[0].gasto === 40, inf.serie[0]);
+  // (2026-12-04) lo que necesita la Fábrica, leído de Meta (solo lectura)
+  check('Fábrica: pide adset_id y cuándo se creó el anuncio, su conjunto y su campaña', pedidos.some((p) => /adset_id/.test(decodeURIComponent(p))) && g.creado === '2026-11-01T10:00:00+0000' && g.conjuntoCreado === '2026-10-30T10:00:00+0000' && g.campanaCreada === '2026-10-20T10:00:00+0000' && g.conjuntoId === 'as9001', { c: g.creado, cc: g.conjuntoCreado, ca: g.campanaCreada, id: g.conjuntoId });
+  check('Fábrica: la serie diaria trae vistas de página y carritos sin contarlos dos veces, y las vistas de 3 s solo en el video', g.serie[0].vistasPagina === 15 && g.serie[0].carritos === 6 && g.serie[0].vistas3s === 300 && !('vistas3s' in inf.anuncios.find((a) => a.id === '9002').serie[0]), g.serie[0]);
+  const f7 = await sep.frecuencias7('act_123', inf.anuncios);
+  check('Fábrica: la frecuencia de 7 días, en una consulta de solo lectura (last_7d)', f7['9002'] === 2.9 && f7['9001'] === 1.3 && pedidos.some((p) => /last_7d/.test(p) && /fields=ad_id%2Cfrequency/.test(p)), f7);
   const antes = pedidos.length;
   await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 3 });
   check('Con la caché no vuelve a llamar a Meta (y el objetivo nuevo se aplica igual)', pedidos.length <= antes + 1);
