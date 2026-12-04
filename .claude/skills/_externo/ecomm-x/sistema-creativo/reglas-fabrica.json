@@ -1,0 +1,275 @@
+{
+ "estado": "borrador: espera la aprobación de Kaleth (pedida el 2026-12-04)",
+ "fuente": "transcripcion-ecomtravel-2026-12-02.txt",
+ "nota": "Cada cita es texto exacto de la transcripción. Lo que el documento no dice va en falta_definir y lo decide Kaleth.",
+ "reglas": [
+  {
+   "id": "E1",
+   "grupo": "Etapas",
+   "sit": "El anuncio es para gente que no te conoce (TOFU).",
+   "hacer": "Detener el scroll. Formatos: drama, animados, objetos que hablan y cantados. Se mide con la retención de los primeros 3 segundos y el CPM.",
+   "app": "Sketch de comedia · Pixar, Zack D Films, Claymation, Crochet, Lego · Objeto parlante · Musical o Historia musical",
+   "citas": [
+    "Básicamente es llegar a la audiencia que te vea. Es como si fuese la vitrina de tu tienda.",
+    "observar la retención en los primeros 3 segundos y el CPM. ¿Qué tipo de formatos funcionan muy bien para este tipo de audiencia? Dramas, animados, objetos y singings."
+   ]
+  },
+  {
+   "id": "E2",
+   "grupo": "Etapas",
+   "sit": "El anuncio es para que te crean (MOFU).",
+   "hacer": "Resolver dudas y generar confianza. Formatos: UGC con IA, demostraciones, fotos caseras o estáticos, podcast y autoridad médica. Se mide con clics, tiempo en página y agregados al carrito.",
+   "app": "UGC · Podcast · Anuncios de imagen (fotos caseras) · «Demostración» y «Autoridad médica»: falta definir",
+   "citas": [
+    "el objetivo son resolver dudas y generar confianza. Esto, ¿cómo se mide? Con clics, tiempo en página e intención de compra en agregados al carrito.",
+    "anuncios móviles UGC demostraciones fotos caseras o contenido estático y formatos tipo podcast",
+    "MOFU, puros avatars, AI UGC, contenido estático, demostraciones.",
+    "Autoridad médica, este tipo de formatos me gusta demasiado."
+   ]
+  },
+  {
+   "id": "E3",
+   "grupo": "Etapas",
+   "sit": "El anuncio es para cerrar la venta (BOFU).",
+   "hacer": "Darles una razón para comprar ahora: estáticos de precio, regalos, fechas límite, ofertas, urgencia y anti copias. Se mide con compras, costo por compra y ROAS.",
+   "app": "Anuncios de imagen (estático de oferta) · Escalar ganador de imagen con el bloque de oferta",
+   "citas": [
+    "lo único que nosotros debemos de hacer es darles una razón para hacerlo ahora.",
+    "Esto se mide en compras, costo por compra y ROAS, y principalmente desarrollamos formatos en estáticos hablando de precios, regalos, fechas límites, ofertas, urgencia y anticopias"
+   ]
+  },
+  {
+   "id": "E4",
+   "grupo": "Etapas",
+   "sit": "Decidir la mezcla TOFU/MOFU/BOFU de la semana.",
+   "hacer": "La mezcla nunca es fija: sale de la situación del producto esa semana (S1 a S5). Resumen: si no te ven, TOFU; si te ven y no te creen, MOFU; si te creen y no te compran, BOFU.",
+   "app": "La Fábrica recalcula la mezcla cada semana",
+   "citas": [
+    "Esto es dinámico, depende de lo que usted está atravesando a nivel de métricas en su empresa",
+    "Si no te ven, principalmente TOFU. Si te ven y no te creen, MOFU. Y si te creen y no te compran, BOF."
+   ]
+  },
+  {
+   "id": "S1",
+   "grupo": "Situaciones",
+   "sit": "Producto nuevo o sin ventas. Señal de Meta: poco alcance y menos de 25 % de retención en los primeros 3 segundos.",
+   "hacer": "70 % TOFU, 20 % MOFU, 10 % BOFU. Muchos ganchos distintos (drama, animados, objetos que hablan) y probar audiencias y ángulos rápido.",
+   "app": "Sketch · animados · Objeto parlante, luego UGC/Podcast e imagen",
+   "citas": [
+    "Situación número 1, producto nuevo. O sin ventas.",
+    "Poco alcance. Y una retención del menos, de menos del 25% los primeros 3 segundos.",
+    "70% anuncios tofu, 20% anuncios Mofu y 10% bofu, que producimos muchos ganchos distintos: dramas, animados, objetos que hablan, y probamos audiencias y ángulos rápidamente."
+   ]
+  },
+  {
+   "id": "S2",
+   "grupo": "Situaciones",
+   "sit": "Muchas visitas y alcance, pero el CPA sube: buenos clics y menos de 1 % de conversión («te ven pero no te creen»).",
+   "hacer": "Solo 30 % TOFU. Esa semana, más UGC, demostraciones, testimonios y antes y después.",
+   "app": "UGC · Realista con narrador (antes y después) · demostración: falta definir",
+   "citas": [
+    "Te están viendo pero no te creen. Entonces puedes tener buenos clics pero menos del 1% de conversión de tu producto.",
+    "El 30% de su audiencia va a estar dirigida un público TOFU y nos vamos a concentrar esa semana en ejecutar y producir más anuncios UGC, más demostraciones, más testimonios y más antes y después."
+   ]
+  },
+  {
+   "id": "S3",
+   "grupo": "Situaciones",
+   "sit": "Muchos carritos y pocas compras («te quieren pero dudan»).",
+   "hacer": "Primero sospechar de la oferta. Quitar objeciones con mucho estático de ofertas, garantías, urgencia y pago contra entrega, y revisar el checkout.",
+   "app": "Anuncios de imagen (BOFU) + aviso: revisar oferta y checkout",
+   "citas": [
+    "este es un indicador muy grande de que tu oferta no es muy buena.",
+    "te quieren pero dudan del precio del envío o de la garantía satisfacción. Entonces nosotros tenemos que eliminar objeciones.",
+    "Mucho contenido estático que ustedes pueden producir hablando de ofertas, garantías, urgencias, pago contra entrega si usted lo tiene, y de paso revisamos el checkout."
+   ]
+  },
+  {
+   "id": "S4",
+   "grupo": "Situaciones",
+   "sit": "Vende, pero el costo por compra sube: fatiga, que se ve en la frecuencia.",
+   "hacer": "Probar ganchos y formatos nuevos. Si se hizo mucho drama, pasar a podcast. Reciclar guiones que ya funcionaron y re-envasarlos en otros formatos.",
+   "app": "Escalar ganador / reciclar en otro estilo · Más ganchos · Podcast",
+   "citas": [
+    "Existe una fatiga en los anuncios y esto se ve representado en frecuencia.",
+    "lo que nosotros debemos de hacer es empezar a probar ganchos y formatos nuevos. Entonces, si hacemos mucho contenido drama, empecemos a probar contenidos formatos en podcast y reciclar guiones que ya nos han funcionado y reenvasarlos en otros formatos."
+   ]
+  },
+  {
+   "id": "S5",
+   "grupo": "Situaciones",
+   "sit": "Temporada u oferta especial (Black Friday, diciembre).",
+   "hacer": "Concentrar la semana en BOFU: estáticos de oferta, cuentas regresivas, últimas unidades y últimos paquetes.",
+   "app": "Anuncios de imagen (oferta)",
+   "citas": [
+    "nosotros concentramos nuestra estrategia principalmente en anuncios BOF. Estáticos de oferta, como lo que pudimos ver de Black Friday, cuentas regresivas porque existe una temporalidad, y hablamos de últimas unidades, últimos paquetes"
+   ]
+  },
+  {
+   "id": "G1",
+   "grupo": "Ganadores y reciclaje",
+   "sit": "Hay un guion o un formato que ya funciona con una audiencia.",
+   "hacer": "Repetirlo: el mismo guion y la misma problemática, envasados en muchos formatos distintos.",
+   "app": "Escalar ganador · Clonar en otro estilo",
+   "citas": [
+    "todas estas marcas reciclan y repiten el mismo guión en una proporción de que pueden tener 400 anuncios con un formato diferente hablando de lo mismo.",
+    "Empecemos a ejecutar y a repetir los guiones. Y los formatos que nos están funcionando bajo distintos creativos."
+   ]
+  },
+  {
+   "id": "G2",
+   "grupo": "Ganadores y reciclaje",
+   "sit": "Hay un video ganador y se quieren variaciones.",
+   "hacer": "Re-envasarlo en otro formato (por ejemplo, el mismo anuncio animado) en vez de cambiar solo los primeros segundos: cuesta más, pero rinde más porque Meta reconoce el concepto.",
+   "app": "Primero Escalar ganador en otro estilo; Más ganchos queda en segundo lugar",
+   "citas": [
+    "Últimamente Meta logra reconocer el concepto general del producto del video, por lo tanto, si este anuncio para mí es ganador y la comunicación de este anuncio funciona, lo que yo hago es reenvasarlo en otro formato.",
+    "Lógicamente es más costoso que cambiarle los primeros 5, 10, 15 segundos, pero el resultado sí es más eficiente."
+   ]
+  },
+  {
+   "id": "G3",
+   "grupo": "Ganadores y reciclaje",
+   "sit": "Un solo anuncio sostiene las ventas.",
+   "hacer": "No depender de uno: varios anuncios y formatos que sostengan la cuenta (diversidad creativa).",
+   "app": "El plan nunca pone todo en un solo formato",
+   "citas": [
+    "Antes funcionaba de que nosotros Teníamos un anuncio ganador y ese anuncio ganador era el que sostenía toda la mesa. En este momento eso no es posible.",
+    "La diversidad creativa te pide que tengas distintas piernas o distintos soportes que sobrelleven tu mesa."
+   ]
+  },
+  {
+   "id": "G4",
+   "grupo": "Ganadores y reciclaje",
+   "sit": "Se necesita un formato nuevo.",
+   "hacer": "Partir de anuncios que ya escalaron otras marcas (aunque vendan otro producto) y adaptarlos, en vez de inventar desde cero.",
+   "app": "Clonar un video (referencia de Investigación o de la biblioteca de Meta)",
+   "citas": [
+    "yo no voy a ser la persona que va a tratar de descubrir la luna, sino que me apalanco del formato que más funciona.",
+    "no necesariamente siempre tenemos que buscar el competidor que vende lo mismo"
+   ]
+  },
+  {
+   "id": "A1",
+   "grupo": "Avatar y ángulo",
+   "sit": "Elegir a quién le habla el anuncio.",
+   "hacer": "Usar la investigación: dejar los avatares fatigados y abrir avatares y audiencias nuevas que compran la misma transformación (ej.: menopausia, antojo de dulce en la noche). Cada audiencia nueva va con su propia página de producto.",
+   "app": "Avatar y ángulo salen del entregable de Investigación del producto",
+   "citas": [
+    "detectar cuáles son los avatars fatigados y cuáles son las oportunidades de nuevos avatars",
+    "nosotros podemos crecer a nivel de generación de nuevas audiencias y nuevos avatars para nuestros compradores.",
+    "esas nuevas audiencias deben estar acompañadas de una página de producto diferente."
+   ]
+  },
+  {
+   "id": "A2",
+   "grupo": "Avatar y ángulo",
+   "sit": "Se adapta un anuncio de otro país.",
+   "hacer": "Cambiar al menos el avatar para que se vea como la gente del país donde se vende.",
+   "app": "Clonar / Escalar ganador con persona local",
+   "citas": [
+    "cambie por lo menos el avatar a que a nivel físico tenga características más locales del país que ustedes están vendiendo."
+   ]
+  },
+  {
+   "id": "F1",
+   "grupo": "Sofisticación del mercado",
+   "sit": "Nivel 1: casi nadie vende el producto.",
+   "hacer": "Basta con decir qué hace el producto.",
+   "app": "Ángulo: la promesa directa",
+   "citas": [
+    "únicamente diciendo qué es lo que hace Nosotros ya estábamos obteniendo resultados."
+   ]
+  },
+  {
+   "id": "F2",
+   "grupo": "Sofisticación del mercado",
+   "sit": "Nivel 2: ya hay competencia con la misma promesa.",
+   "hacer": "Agrandar la promesa: en cuánto tiempo funciona (7 días, 30 días).",
+   "app": "Ángulo: resultado con tiempo",
+   "citas": [
+    "mi producto funciona en 7 días. Entonces esto es básicamente maximizar lo que hace el producto"
+   ]
+  },
+  {
+   "id": "F3",
+   "grupo": "Sofisticación del mercado",
+   "sit": "Nivel 3: todos prometen tiempos.",
+   "hacer": "Cambiar el mecanismo, el componente o la presentación, y contarlo así.",
+   "app": "Ángulo: mecanismo único (ataca a la competencia)",
+   "citas": [
+    "En la etapa número 3 básicamente debe existir un cambio de mecanismo."
+   ]
+  },
+  {
+   "id": "F4",
+   "grupo": "Sofisticación del mercado",
+   "sit": "Nivel 4: la competencia ya vende un componente superior.",
+   "hacer": "Aunque el marketing sea el mejor, no da buenos resultados: el cambio es de producto, no de anuncio.",
+   "app": "Aviso: no producir más; revisar el producto",
+   "citas": [
+    "así yo hiciese el mejor marketing posible, yo no voy a poder obtener buenos resultados porque la etapa de sofisticación de mercado está mucho más avanzada."
+   ]
+  },
+  {
+   "id": "F5",
+   "grupo": "Sofisticación del mercado",
+   "sit": "Nivel 5: hay mucha oferta parecida.",
+   "hacer": "La gente compra por identificación con una marca.",
+   "app": "Ángulo: identidad de marca (falta definir cómo se traduce en anuncios)",
+   "citas": [
+    "En una etapa número 5, básicamente las personas compran por identificación."
+   ]
+  }
+ ],
+ "falta_definir": [
+  {
+   "pregunta": "¿Con qué frecuencia hablamos de fatiga?",
+   "por_que": "Juan Diego dice que la fatiga «se ve representado en frecuencia», pero no da un número. Tu S.E.P usa 2,5. ¿Uso ese?"
+  },
+  {
+   "pregunta": "¿Cómo se usan las ventanas de 3, 5 y 14 días y la tendencia del CTR?",
+   "por_que": "El documento no las menciona. Propongo usar tus reglas aprobadas del S.E.P (3 días solo avisan; deciden 5 y 14)."
+  },
+  {
+   "pregunta": "¿Cómo repartes el resto de la mezcla en las situaciones 2 a 5?",
+   "por_que": "Solo la situación 1 trae los tres porcentajes (70/20/10). La 2 dice 30 % TOFU y nada más; la 3, 4 y 5 no dan números."
+  },
+  {
+   "pregunta": "¿Cuántos anuncios por semana, o con qué presupuesto?",
+   "por_que": "Él dice: «A nivel de cuánto debes de probar al día, eso termina siendo una estrategia que depende de cada una de las personas». Dame una cantidad o un tope en dólares por producto."
+  },
+  {
+   "pregunta": "¿Qué estilo de Kads es «demostración» y cuál «autoridad médica»?",
+   "por_que": "Son formatos MOFU del documento que no existen como estilo en la app."
+  },
+  {
+   "pregunta": "¿«Testimonios» y «antes y después» van con UGC y Realista con narrador?",
+   "por_que": "Es mi propuesta para la situación 2; el documento nombra los formatos, no los estilos de Kads."
+  },
+  {
+   "pregunta": "¿Cómo sabe la Fábrica qué campañas de Meta son de cada producto?",
+   "por_que": "Meta no conoce tus productos de Kads. Propongo que lo elijas una vez por producto."
+  },
+  {
+   "pregunta": "¿Qué hace la Fábrica si el producto no tiene investigación?",
+   "por_que": "Sin investigación no sabe el nivel de sofisticación ni los avatares. ¿Pide primero la investigación (que cuesta) o arranca con la situación 1 sin ángulo?"
+  },
+  {
+   "pregunta": "¿De dónde salen visitas, conversión y carritos?",
+   "por_que": "Las situaciones 2 y 3 los necesitan. ¿Los de Meta (vistas de página y agregados al carrito) o los de iComfly/Shopify?"
+  },
+  {
+   "pregunta": "¿Cómo sabe la Fábrica que estás en temporada de oferta?",
+   "por_que": "La situación 5 (Black Friday, diciembre) no se ve en los números. ¿Un interruptor «Temporada de oferta» que tú prendes?"
+  },
+  {
+   "pregunta": "¿Qué pasa con productos virales o genéricos?",
+   "por_que": "Él usa para esos un formato orgánico de «bodega + B-roll» que Kads no tiene. ¿Se construye ese estilo o la Fábrica no los atiende?"
+  },
+  {
+   "pregunta": "En nivel 4 de sofisticación, ¿la Fábrica deja de proponer anuncios?",
+   "por_que": "El documento dice que ni el mejor marketing funciona ahí. Propongo que avise «revisa el producto» y no proponga gasto."
+  }
+ ]
+}
