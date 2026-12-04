@@ -82,7 +82,7 @@
   font-weight: var(--peso-semi);
   letter-spacing: -0.01em;
 }
-.md h3 { font-size: var(--t-destacado); }
+.md h3 { font-size: var(--t-destacado); font-family: var(--fuente-ui); }
 .md h4, .md h5, .md h6 { font-size: var(--t-ui); color: var(--acento); }
 .md > :first-child { margin-top: 0; }
 .md ul {

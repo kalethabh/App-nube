@@ -333,7 +333,7 @@
   font-weight: 700;
 }
 .es-efecto__lema {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: var(--t-destacado);
   color: var(--cian);
 }

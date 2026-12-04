@@ -8,6 +8,7 @@
   gap: var(--e-8);
 }
 .an-bloque__titulo {
+  font-family: var(--fuente-ui);
   display: flex;
   align-items: center;
   gap: var(--e-2);

@@ -51,7 +51,7 @@
 
 /* ---------------------------------------------------------------- el resultado (dentro de .tt.ent) */
 .tt.ent .vc-red { color: var(--tinta); }
-.vc-h3 { margin: 0; font-family: var(--fuente-titulo); font-size: 15px; font-weight: 800; letter-spacing: -0.005em; color: var(--tinta); }
+.vc-h3 { margin: 0; font-family: var(--fuente-ui); font-size: 15px; font-weight: 800; letter-spacing: -0.005em; color: var(--tinta); }
 
 /* Para el copy */
 .vc-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: var(--e-3) var(--e-4); border: 1px solid var(--azul-b); border-radius: var(--r-2); background: var(--azul-s); }
@@ -126,7 +126,7 @@
 .vc-mapa { gap: 18px; }
 .vc-nube { list-style: none; margin: 0; padding: 18px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 16px; border: 1px solid var(--linea); border-radius: var(--r-2); background: var(--carta-2); }
 .vc-nube li {
-  font-family: var(--fuente-titulo); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; cursor: default;
+  font-family: var(--fuente-ui); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; cursor: default;
   font-size: calc(14px + 20px * var(--peso)); color: color-mix(in srgb, var(--tinta) calc(45% + 55% * var(--peso)), transparent);
 }
 .vc-nube li:nth-child(-n + 3) { color: color-mix(in srgb, var(--azul) calc(55% + 45% * var(--peso)), transparent); }
