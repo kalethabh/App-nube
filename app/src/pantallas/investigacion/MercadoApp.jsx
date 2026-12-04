@@ -5,10 +5,11 @@
 // PDF de antes (Documento.jsx, que va oculto y solo se imprime).
 //
 //   <MercadoApp inv={investigacion} foto={urlDeLaFoto} T={ComponenteDeTexto} />
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Boton } from '../../componentes/index.js';
 import { Maqueta } from './Documento.jsx';
 import { Indice } from './Indice.jsx';
+import { VozResultado } from './VozCliente.jsx';
 import './competencia.css';
 
 const lista = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && v.trim()) : []);
@@ -24,6 +25,17 @@ function Rico({ children, T }) {
 // las cajas del documento, con los colores de las de la competencia
 const CAJA = { recomendacion: 'oportunidad', alerta: 'riesgo', cuidado: 'riesgo', 'te-pasa': 'riesgo', pendiente: 'limite', nota: 'limite', avatar: 'clave', encapsulada: 'clave' };
 const CITA = { dolor: 'rojo', deseo: 'verde', central: 'ambar' };
+/** «r/KneePain», «Amazon», «YouTube», «TikTok» o el dominio. */
+export function donde(u) {
+  const url = String(u || '');
+  const sub = /reddit\.com\/r\/([^/?#]+)/i.exec(url)?.[1];
+  if (sub) return `r/${sub}`;
+  if (/reddit\.com|redd\.it/i.test(url)) return 'Reddit';
+  if (/amazon\./i.test(url)) return 'Amazon';
+  if (/youtube\.com|youtu\.be/i.test(url)) return 'YouTube';
+  if (/tiktok\.com/i.test(url)) return 'TikTok';
+  return /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(url)?.[1] || 'fuente';
+}
 
 function Bloque({ b, T, guia }) {
   const R = ({ children }) => <Rico T={T}>{children}</Rico>;
@@ -85,6 +97,12 @@ function Bloque({ b, T, guia }) {
       return (
         <blockquote className={`tt-gancho mc-cita mc-cita--${CITA[b.estilo] || 'ambar'}`}>
           <span className="tt-gancho__original">«<R>{String(b.texto || '').replace(/^["«“]+|["»”]+$/g, '')}</R>»</span>
+          {/* (2026-12-04) la frase de la gente con su link (Reddit, Amazon, YouTube o TikTok leídos con Apify) */}
+          {/^https?:\/\//.test(b.fuente || '') ? (
+            <a className="mc-cita__fuente" href={b.fuente} target="_blank" rel="noreferrer noopener">
+              {donde(b.fuente)}{b.fecha ? ` · ${b.fecha}` : ''}{Number.isInteger(b.votos) ? ` · ${b.votos} votos` : ''} ↗
+            </a>
+          ) : null}
         </blockquote>
       );
     case 'propuesta':
@@ -161,12 +179,23 @@ function Guia({ inv, foto, color }) {
   );
 }
 
-export function MercadoApp({ inv, foto = null, T = SinResaltar }) {
+export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null, irAVoz = 0 }) {
   const secciones = Array.isArray(inv?.secciones) ? inv.secciones : [];
-  const pestañas = [...secciones.map((s) => s?.titulo || 'Sección'), ...(inv?.fuentes?.length ? ['Fuentes'] : [])];
+  // (2026-12-04, Kaleth) «Voz del cliente» es una pestaña más de cada producto, justo después del resumen: con lo leído
+  // de Reddit, o con el aviso y «Leer Reddit ahora» (avisoVoz, lo arma Informe.jsx) si se investigó sin Reddit
+  const conVoz = Boolean(inv?.voz) || Boolean(avisoVoz);
+  const tabs = [...secciones.map((sec) => ({ titulo: sec?.titulo || 'Sección', sec })), ...(inv?.fuentes?.length ? [{ titulo: 'Fuentes', fuentes: true }] : [])];
+  if (conVoz) tabs.splice(Math.min(1, tabs.length), 0, { titulo: 'Voz del cliente', voz: true });
+  const pestañas = tabs.map((x) => x.titulo);
   const [actual, setActual] = useState(0);
+  // (2026-12-04) el link «Ver en Voz del cliente» de arriba del informe abre esta pestaña (irAVoz cambia con cada toque)
+  const iVoz = tabs.findIndex((x) => x.voz);
+  useEffect(() => {
+    if (irAVoz && iVoz >= 0) setActual(iVoz);
+  }, [irAVoz, iVoz]);
   const i = Math.min(actual, Math.max(0, pestañas.length - 1));
-  const sec = secciones[i] || null;
+  const sec = tabs[i]?.sec || null;
+  const vozCliente = inv?.voz_cliente || {};
   const color = /^#[0-9a-f]{6}$/i.test(inv?.color || '') ? inv.color : '#A8431F';
   const p = inv?.portada || {};
   const datos = [
@@ -198,7 +227,16 @@ export function MercadoApp({ inv, foto = null, T = SinResaltar }) {
       ) : null}
       <Indice titulos={pestañas} actual={i} onElegir={setActual} etiqueta="Secciones de la investigación de mercado" />
       <div className="tt-cuerpo" key={i}>
-        {sec ? (
+        {tabs[i]?.voz ? (
+          <div className="mc-voz">
+            {!inv?.voz ? avisoVoz : (<>
+            <p className="tt-p">
+              Lo que dice la gente que tiene el problema, leído con Apify{vozCliente.fecha ? ` el ${vozCliente.fecha}` : ''}: cada frase con su link, su fecha y sus votos o likes. Esto alimenta el avatar, los dolores, los deseos y las objeciones del informe.
+            </p>
+            <VozResultado r={{ voz: inv.voz, apify: { fuentes: vozCliente.fuentes || {}, costoUsd: vozCliente.costoUsd || 0 } }} sinCopy />
+            </>)}
+          </div>
+        ) : sec ? (
           (sec.bloques || []).map((b, k) => <Bloque key={k} b={b} T={T} guia={<Guia inv={inv} foto={foto} color={color} />} />)
         ) : (
           <>

@@ -2,21 +2,22 @@
 // (con su investigación lista, en marcha o sin hacer) y la zona para subir la foto de uno nuevo. Tocar un producto abre
 // su informe (#/investigacion/:id, Informe.jsx).
 import { useState } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, MessagesSquare, Package, Radar, Search, Telescope } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, Package, Radar, Search, Telescope } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Pestanas, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar } from '../../datos/api.js';
-import { CLAVE_INVESTIGACIONES, apiInvestigacion, useInvestigaciones } from '../../datos/investigacion.js';
+import { CLAVE_INVESTIGACIONES, useInvestigaciones } from '../../datos/investigacion.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { enlace, ir, partirRuta, rutas, useHash } from '../../datos/rutas.js';
 import { ZonaImagenes, liberarVistas } from '../imagenes/ZonaImagenes.jsx';
 import '../imagenes/imagenes.css';
 import './investigacion.css';
 import { ModosGenerales } from './Modos.jsx';
-import { PestanaVoz } from './VozCliente.jsx';
 
+// (2026-12-04, Kaleth) «Voz del cliente» ya no es pestaña suelta: vive dentro de la investigación de cada producto
+// (MercadoApp.jsx). PestanaVoz (VozCliente.jsx) queda sin usar y las búsquedas sueltas ya hechas siguen guardadas en
+// temp/_investigacion/modos/ (no se borran). ?pestana=voz cae en Productos.
 const PESTANAS = [
   { id: 'productos', etiqueta: 'Productos', icono: Package },
-  { id: 'voz', etiqueta: 'Voz del cliente', icono: MessagesSquare },
   { id: 'radares', etiqueta: 'Radares', icono: Radar },
 ];
 
@@ -47,10 +48,10 @@ export default function Investigaciones() {
       const r = await apiNuevo.crearProducto({ nombre: nombre.trim(), tipo: 'fisico' });
       if (!r?.id) throw new Error('La app no devolvió tu producto.');
       await apiNuevo.subirFoto(r.id, 1, foto[0].archivo);
-      await apiInvestigacion.investigar(r.id, pais.trim());
       liberarVistas(foto);
       invalidar(CLAVE_INVESTIGACIONES);
-      ir(rutas.investigacion(r.id));
+      // (2026-12-04) Reddit entra solo: el informe abre la confirmación con el costo total y espera tu sí
+      ir(`${rutas.investigacion(r.id)}?investigar=1${pais.trim() ? `&pais=${encodeURIComponent(pais.trim())}` : ''}`);
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar la investigación', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
@@ -67,7 +68,6 @@ export default function Investigaciones() {
 
       <Pestanas items={PESTANAS} activa={pestana} onCambio={cambiar} etiqueta="Partes de la investigación" />
 
-      {pestana === 'voz' ? <PestanaVoz /> : null}
       {pestana === 'radares' ? <ModosGenerales /> : null}
       {pestana === 'productos' ? (
       <>

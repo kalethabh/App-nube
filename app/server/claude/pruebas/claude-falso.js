@@ -473,6 +473,21 @@ async function alMensaje(texto) {
     fs.writeFileSync(path.join(RAIZ, planReddit[1]), JSON.stringify({ terminos: { es: ['barriga inflada', 'hinchazón después de comer'], en: ['bloating after eating', 'always bloated'] }, subreddits: ['Supplements', 'ibs'], por_que: 'plan de prueba' }));
     return resultado({ result: 'LISTO' });
   }
+  // (2026-12-04) «Leer Reddit ahora»: le suma a la investigación hecha el bloque "voz" y citas con link leído en el
+  // avatar y los puntos de dolor, con los links de lo leído con Apify (reddit/voz.json y fuentes/voz.json)
+  const invVoz = /TAREA: investigacion-voz/.test(textoTarea) ? /`(temp\/_productos\/\S+?\/investigacion\/investigacion\.json)`/.exec(textoTarea) : null;
+  if (invVoz) {
+    const ruta = path.join(RAIZ, invVoz[1]);
+    const inv = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+    inv.voz = vozDePrueba(path.dirname(ruta));
+    const citas = inv.voz.dolores.flatMap((d) => d.citas).filter((c) => /reddit|amazon|youtube|tiktok/.test(c.fuente));
+    for (const [re, estilo] of [[/avatar principal/i, 'deseo'], [/puntos de dolor/i, 'dolor']]) {
+      const sec = (inv.secciones || []).find((x) => re.test(x.titulo || ''));
+      if (sec) sec.bloques.push(...citas.splice(0, 2).map((c) => ({ tipo: 'cita', estilo, texto: c.frase, fuente: c.fuente, fecha: c.fecha })));
+    }
+    fs.writeFileSync(ruta, JSON.stringify(inv, null, 2));
+    return resultado({ result: 'LISTO' });
+  }
   // (2026-11-29e) el chat al final de la investigación de mercado: titulares (N propuestas) o una respuesta; lee el
   // contexto y la imagen de referencia por su ruta, como lo haría la IA, y dice qué vio (para la prueba)
   const chatInv = /TAREA: chat de investigaci[oó]n/.test(textoTarea) ? /Escribe `?(temp\/\S+?\.json)`? con este JSON/.exec(textoTarea) : null;
@@ -613,11 +628,48 @@ function familiaDelTexto(texto) {
   return null;
 }
 
+/** (2026-12-04) Un bloque "voz" válido que cita lo leído con Apify (Reddit primero) y completa con un foro de prueba. */
+function vozDePrueba(dirInv) {
+  const leidos = [];
+  for (const f of ['reddit', 'fuentes']) {
+    try {
+      const v = JSON.parse(fs.readFileSync(path.join(dirInv, f, 'voz.json'), 'utf8'));
+      for (const h of v.hilos || []) for (const c of h.comentarios || []) leidos.push({ url: c.url, texto: c.texto, red: h.fuente || 'reddit' });
+    } catch {
+      /* esa fuente no se leyó */
+    }
+  }
+  let i = 0;
+  const cita = () => {
+    const l = leidos[i % Math.max(1, leidos.length)];
+    i++;
+    if (l) return { frase: l.texto, ...(/[áéíóúñ¿¡]/i.test(l.texto) || !/\b(I|my|the|and|it|is)\b/.test(l.texto) ? { idioma: 'es' } : { idioma: 'en', traduccion: `(traducción de prueba) ${l.texto}` }), fuente: l.url, fecha: '2026-10-01', donde: l.red };
+    return { frase: `Frase de prueba ${i}.`, fuente: `https://foro.ejemplo.co/hilo-${i}`, fecha: '2026-10-01', donde: 'foro' };
+  };
+  const item = (texto, tema, menciones, intensidad) => ({ texto, tema, menciones, intensidad, citas: [cita(), cita()] });
+  return {
+    dolor_masivo: { texto: 'La barriga inflada que no deja cerrar el pantalón en la tarde', por_que: 'Es lo que más se repite y da vergüenza.', menciones: 41, intensidad: 9, citas: [cita(), cita(), cita()] },
+    deseo_masivo: { texto: 'Sentirse liviana todo el día sin dejar de comer', por_que: 'Lo piden con esas palabras en casi todos los hilos.', menciones: 28, intensidad: 8, citas: [cita(), cita(), cita()] },
+    dolores: [item('La barriga inflada en la tarde', 'Cómo se ve', 41, 9), item('Me da pena salir a comer', 'Vida social', 16, 8), item('Nada me funciona', 'Frustración', 22, 7)],
+    deseos: [item('Que el pantalón me cierre', 'Cómo se ve', 19, 8), item('Comer sin miedo', 'Vida social', 12, 7)],
+    objeciones: [{ ...item('Ya probé de todo y nada', 'Confianza', 14, 7), responder: 'Mostrar por qué esto es distinto, sin prometer de más.' }, { ...item('¿Y si es otra estafa?', 'Confianza', 8, 6), responder: 'Reseñas reales y garantía.' }],
+    ya_probo: [{ ...item('Probióticos de farmacia', 'Lo que ya probó', 11, 5), por_que_no_sirvio: 'Dicen que no notan nada.' }],
+    lenguaje: ['como un globo', 'hinchada', 'bloated', 'inflada', 'panza', 'parezco embarazada', 'el pantalón no me cierra', 'me siento pesada'].map((palabra, k) => ({ palabra, idioma: palabra === 'bloated' ? 'en' : 'es', significado: 'Cómo nombran la barriga inflada.', menciones: 30 - k * 3, ejemplo: cita() })),
+    antes_despues: { antes: [{ expresion: 'parezco embarazada de 5 meses', menciones: 12, ejemplo: cita() }, { expresion: 'me escondo con ropa ancha', menciones: 8, ejemplo: cita() }], despues: [{ expresion: 'sentirme liviana', menciones: 15, ejemplo: cita() }, { expresion: 'ponerme el jean sin pensarlo', menciones: 7, ejemplo: cita() }] },
+    emociones: [{ emocion: 'Vergüenza', menciones: 21, ejemplo: cita() }, { emocion: 'Frustración', menciones: 17, ejemplo: cita() }],
+    jerga: [{ pais: 'Colombia', idioma: 'es', palabra: 'la barriga', significa: 'el abdomen', ejemplo: cita() }],
+    tiempos: [{ expresion: 'a la semana ya no me hinchaba', menciones: 7, ejemplo: cita() }],
+    momentos: [{ expresion: 'después del almuerzo en la oficina', menciones: 15, ejemplo: cita() }],
+    no_usan: [{ palabra: 'inflamación abdominal', dicen: 'barriga inflada' }, { palabra: 'bienestar digestivo', dicen: 'sentirme liviana' }, { palabra: 'distensión', dicen: 'parezco embarazada' }],
+    no_revisado: [],
+  };
+}
+
 /** El falso propio de esta tarea, o null si la hace este. */
 function especialista(texto) {
   if (process.env.FALSO_DESPACHADO) return null;
   const tarea = (String(texto).match(/^TAREA: ([^\n]+)/m) || [])[1] || '';
-  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^plan de reddit/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
+  if (!tarea || /^ficha\b/.test(tarea) || /^regenerar una l[ií]nea/.test(tarea) || /^lo que se ve en una parte/.test(tarea) || /^escena de apoyo/.test(tarea) || /^coordinadora/.test(tarea) || /^chat de investigaci/.test(tarea) || /^plan de reddit/.test(tarea) || /^investigacion-voz/.test(tarea) || /^reescribir la descripci[oó]n/.test(tarea) || /^imagen de anuncio rechazada/.test(tarea) || /^análisis de landing/.test(tarea)) return null;
   if (/^imagen-ads-/.test(tarea)) return 'claude-falso-imagen-ads.js';
   if (/^modo de investigaci[oó]n/.test(tarea)) return 'claude-falso-modos-investigacion.js';
   if (/^(guion|cambios)\b/.test(tarea)) return MODOS_DE_ESTILOS.has(modo(tarea.split(/\s/)[0])) ? 'claude-falso-estilos.js' : null;

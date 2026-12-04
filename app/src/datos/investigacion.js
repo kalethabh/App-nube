@@ -13,10 +13,12 @@ export const apiInvestigacion = {
   /** (E8) Reutiliza lo vigente; `actualizar` la rehace. La competencia solo con `conCompetencia` Y `confirmoCreditos`. */
   /** (2026-12-04) `reddit`: { plan } con el sí del usuario al costo de Apify (sin él, el servidor no lanza nada). */
   investigar: (id, pais, competencia = '', { actualizar = false, conCompetencia = false, confirmoCreditos = false, reddit = null } = {}) =>
-    pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '', actualizar, conCompetencia, confirmoCreditos, ...(reddit ? { conReddit: true, planReddit: reddit.plan, confirmoReddit: true } : {}) } }),
+    pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, competencia: competencia || '', actualizar, conCompetencia, confirmoCreditos, ...(reddit ? { planReddit: reddit.plan, confirmoReddit: true, ...(reddit.topeUsd ? { topeReddit: reddit.topeUsd } : {}) } : {}) } }),
+  /** (2026-12-04) «Leer Reddit ahora»: solo la voz del cliente en Reddit, sumada a la investigación hecha. */
+  leerVoz: (id, pais, reddit) => pedirNuevo(`${BASE}/${enc(id)}`, { metodo: 'POST', cuerpo: { pais: pais || null, soloVoz: true, planReddit: reddit.plan, confirmoReddit: true, ...(reddit.topeUsd ? { topeReddit: reddit.topeUsd } : {}) } }),
   /** (2026-12-04) El plan de la búsqueda en Reddit con Apify y su costo, sin gastar: { clave, saldo, plan, costo, ajustado?, origen }
    *  (sin `plan`, la IA lo propone en ~1 minuto). */
-  planReddit: (id, { plan = null, pais = '' } = {}) => pedirNuevo(`${BASE}/${enc(id)}/reddit/plan`, { metodo: 'POST', cuerpo: { plan, pais: pais || null } }),
+  planReddit: (id, { plan = null, pais = '', conCompetencia = false, brandtracker = false } = {}) => pedirNuevo(`${BASE}/${enc(id)}/reddit/plan`, { metodo: 'POST', cuerpo: { plan, pais: pais || null, conCompetencia, brandtracker } }),
   /** (2026-12-04) El tope por corrida de Apify (US$0,10 a US$20): { topeUsd } */
   topeApify: (topeUsd) => pedirNuevo(`${BASE}/apify/tope`, { metodo: 'PUT', cuerpo: { topeUsd } }),
   /** { creditos: { min, max, texto }, dias, mercado: { hay, vigente, edadDias }, competencia: {…} } */

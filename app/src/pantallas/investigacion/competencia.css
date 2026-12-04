@@ -328,3 +328,7 @@
 .tt-traspaso__texto { margin: 10pt 0 0; max-height: 420px; overflow: auto; white-space: pre-wrap; font-family: var(--fuente-mono, ui-monospace, monospace); font-size: 9.5pt; line-height: 1.55; color: var(--tinta-2); }
 .tt-cobertura { margin: 0; padding: 6pt 10pt; border-left: 3pt solid var(--linea); font-size: 9.5pt; color: var(--tinta-3); }
 .tt-cobertura b { color: var(--tinta-2); }
+/* (2026-12-04) la frase de la gente con su link, en las citas del informe de mercado */
+.mc-cita__fuente { display: inline-block; margin-top: 6px; font-size: var(--t-mini, 12px); font-style: normal; color: var(--texto-2); text-decoration: none; }
+.mc-cita__fuente:hover { color: var(--texto-1); text-decoration: underline; }
+.mc-voz > .tt-p { margin-bottom: 14px; }

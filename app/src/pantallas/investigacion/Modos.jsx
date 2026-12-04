@@ -187,7 +187,7 @@ export function ModosGenerales() {
 export function PaginaModo({ params }) {
   const modo = params?.modo;
   const { datos, cargando } = useModos(null, { cadaMs: 8000 });
-  // la voz del cliente es una pestaña de Investigación (2026-12-04)
+  // (2026-12-04) la voz del cliente vive en la investigación de cada producto: el modo suelto vuelve a Investigación
   useEffect(() => {
     if (modo === 'voz-cliente') ir(rutas.vozCliente(), { reemplazar: true });
   }, [modo]);
