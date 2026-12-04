@@ -45,6 +45,20 @@ export function guardarProductoFabrica(id, cambios = {}) {
   return d;
 }
 
+/** K16: la primera vez que se vio cada ganador (desde ahí se cuenta si ya tiene una variación hecha). */
+export function recordarGanadores(productoId, ganadores = []) {
+  const vistos = { ...(leerProductoFabrica(productoId).ganadoresVistos || {}) };
+  let cambio = false;
+  for (const g of ganadores) {
+    if (g?.id && !vistos[g.id]) {
+      vistos[g.id] = new Date().toISOString().slice(0, 10);
+      cambio = true;
+    }
+  }
+  if (cambio) anotar(productoId, 'ganadoresVistos', vistos);
+  return vistos;
+}
+
 export function anotar(id, campo, valor) {
   const d = leerProductoFabrica(id);
   d[campo] = valor;

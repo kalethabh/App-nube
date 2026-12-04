@@ -160,7 +160,7 @@ async function cerrarBienvenida(p) {
       const p = await ctx.newPage();
       try {
         const malos = [];
-        for (const ruta of ['/componentes', '/inicio', '/nuevo', '/investigacion', '/anuncios', '/productos', '/imagenes', '/ajustes']) {
+        for (const ruta of ['/componentes', '/inicio', '/nuevo', '/estilos', '/investigacion', '/anuncios', '/productos', '/imagenes', '/ajustes']) {
           await p.goto(`${base}/#${ruta}`);
           await p.waitForTimeout(1200);
           await cerrarBienvenida(p);
@@ -181,7 +181,7 @@ async function cerrarBienvenida(p) {
           for (const x of lista) malos.push(`${ruta}: ${x}`);
         }
         assert.deepEqual(malos, [], 'Bodoni Moda en texto chico, botones, tablas o menú');
-        ok('Bodoni Moda solo en títulos y cifras de 20 px o más (8 pantallas)');
+        ok('Bodoni Moda solo en títulos y cifras de 20 px o más (9 pantallas)');
       } catch (e) { mal('regla de letras de Gala', e); }
       await ctx.close();
     }

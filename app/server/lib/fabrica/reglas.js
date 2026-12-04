@@ -47,7 +47,7 @@ export const citaDe = (id, n = 0) => {
   return r?.citas?.[Math.min(n, (r.citas?.length || 1) - 1)] || '';
 };
 
-// ---------------------------------------------------------------- las reglas de Kaleth (K1-K14)
+// ---------------------------------------------------------------- las reglas de Kaleth (K1-K18)
 
 /** Los estilos de la app que la Fábrica puede proponer (las claves de lib/anuncios-nuevos.js ESTILOS + sketch). */
 export const ESTILOS_FABRICA = {
@@ -69,7 +69,8 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   // K1 fatiga: frecuencia mayor a 2,5 en los últimos 7 días (igual que el S.E.P)
   fatigaFrecuencia: 2.5,
   fatigaDias: 7,
-  // K2 ventanas del S.E.P: 3 días solo avisa; 5 y 14 deciden; lo nuevo no se toca sus primeros 3 días
+  // K2 (método de Juan Diego, 2026-12-04): se decide con los 2 días completos desde el último cambio; 3/5/14 son
+  // contexto. Si el S.E.P todavía no manda esa lectura (modo anterior), deciden 5 y 14 y lo nuevo espera `diasNuevo`.
   diasNuevo: 3,
   // K3 la mezcla TOFU/MOFU/BOFU de cada situación (S1 es de Juan Diego; S2-S5 de Kaleth)
   mezcla: { S1: [70, 20, 10], S2: [30, 50, 20], S3: [20, 30, 50], S4: [50, 30, 20], S5: [20, 20, 60], estable: [50, 30, 20] },
@@ -87,7 +88,13 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   // K13 (Kaleth, 2026-12-04: opción A) situación 3: compras por debajo de esta parte de los carritos
   carritosACompra: 0.33,
   // K14 (Kaleth, 2026-12-04: opción A) la mezcla cuando vende estable (ninguna situación de S1 a S4): mezcla.estable
+  // K16 reemplazo listo: un ganador sin variación hecha sale en la revisión diaria (antes de pasar fatigaFrecuencia)
 });
+
+/** Las acciones de «Producir» que cuentan como variación (reemplazo) de un ganador (K16). */
+export const ACCIONES_VARIACION = ['reciclar', 'escalar', 'mas-ganchos'];
+/** Las decisiones del S.E.P que marcan un ganador (contrato v2 y el de antes). */
+export const DECISIONES_GANADOR = ['escalar', 'escalar-vertical', 'escalar-horizontal', 'cost-cap'];
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const archivoAjustes = () => path.join(dirFabrica(), 'ajustes.json');
@@ -165,7 +172,7 @@ const pct = (m) => `${m[0]}/${m[1]}/${m[2]}`;
 export function describirReglasKaleth(a = leerAjustes()) {
   return [
     { id: 'K1', titulo: 'Fatiga', texto: `Frecuencia mayor a ${String(a.fatigaFrecuencia).replace('.', ',')} en los últimos ${a.fatigaDias} días (igual que el S.E.P).`, editable: true },
-    { id: 'K2', titulo: 'Ventanas', texto: `Los últimos 3 días solo avisan; deciden 5 y 14 días. Lo nuevo no se toca en sus primeros ${a.diasNuevo} días.`, editable: true },
+    { id: 'K2', titulo: 'Lectura de 2 días', texto: `Se decide con el promedio de los 2 días completos desde el último cambio (el mismo del S.E.P), nunca por un día malo suelto. Las ventanas de 3, 5 y 14 días quedan como contexto. Lo que no tiene sus 2 días espera. (Si el S.E.P está en su modo anterior: deciden 5 y 14 días y lo nuevo espera ${a.diasNuevo} días.)`, editable: true },
     { id: 'K3', titulo: 'Mezcla TOFU/MOFU/BOFU', texto: `S1 ${pct(a.mezcla.S1)} · S2 ${pct(a.mezcla.S2)} · S3 ${pct(a.mezcla.S3)} · S4 ${pct(a.mezcla.S4)} con formatos nuevos y guiones reciclados · S5 ${pct(a.mezcla.S5)}.`, editable: true },
     { id: 'K4', titulo: 'Cantidad y tope', texto: `${a.creativosSemana} creativos por semana y por producto activo (videos y estáticos), con un tope de US$${a.topeSemanaUsd} de generación.`, editable: true },
     { id: 'K5', titulo: 'Demostración y autoridad médica', texto: `Demostración = ${nombresDe(a.demostracion)} con el producto en mano. Autoridad médica = explicación del mecanismo en ${nombresDe(a.autoridad)} con un experto como personaje, sin decir que es un médico real ni prometer curas.`, editable: true },
@@ -177,6 +184,10 @@ export function describirReglasKaleth(a = leerAjustes()) {
     { id: 'K11', titulo: 'Virales o genéricos', texto: 'Por ahora la Fábrica no los atiende. Pendiente para después.', editable: false, pendiente: true },
     { id: 'K12', titulo: 'Sofisticación nivel 4', texto: 'Avisa «revisa el producto» y no propone gasto.', editable: false },
     { id: 'K14', titulo: 'Vende estable', texto: `Si no aplica ninguna situación de S1 a S4: ${pct(a.mezcla.estable)}, repitiendo el guion ganador en otros formatos.`, editable: true },
-    { id: 'K13', titulo: 'Muchos carritos y pocas compras', texto: `Situación 3 cuando las compras son menos del ${Math.round(a.carritosACompra * 100)} % de los carritos en 5 y 14 días.`, editable: true },
+    { id: 'K13', titulo: 'Muchos carritos y pocas compras', texto: `Situación 3 cuando las compras son menos del ${Math.round(a.carritosACompra * 100)} % de los carritos en los 2 días de lectura y en 14 días.`, editable: true },
+    { id: 'K15', titulo: 'Variar un ganador', texto: 'La primera opción es re-envasar el mismo guion en otro formato (UGC → animado, drama → podcast). Cambiar solo el gancho va de segunda.', editable: false },
+    { id: 'K16', titulo: 'Reemplazo listo', texto: `Cada ganador activo tiene al menos 1 variación hecha antes de que su frecuencia pase ${String(a.fatigaFrecuencia).replace('.', ',')}. Si no la tiene, sale en la revisión diaria.`, editable: false },
+    { id: 'K17', titulo: 'Clonar un video', texto: 'Se conserva la velocidad y la entonación de la voz original, cada escena lleva su fotograma del original como referencia y el avatar tiene rasgos del país de venta.', editable: false },
+    { id: 'K18', titulo: 'Creativo u oferta (del S.E.P)', texto: 'Si el S.E.P ve que la gente no se detiene ni hace clic (interacción mala) pero sí quiere comprar, es el creativo: la Fábrica propone creativos nuevos. Si se detiene y hace clic pero no compra, es la oferta: aviso para revisar la landing, el combo o el precio, sin gasto.', editable: false },
   ];
 }

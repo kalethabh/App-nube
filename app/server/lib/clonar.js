@@ -10,6 +10,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { RAIZ, TEMP } from './rutas.js';
 import { rutaDeReferencia } from '../rutas/referencias.js';
+import { leerFicha } from './productos.js';
 
 const SCRIPT_ANALISIS = path.join(RAIZ, '.claude', 'skills', 'anuncios-clonacion', 'scripts', 'analizar-referencia.mjs');
 const SCRIPT_BAJAR = path.join(RAIZ, 'produccion', 'bajar-referencias.js');
@@ -22,6 +23,26 @@ export function referenciaPedida(brief) {
   if (esLink(v)) return { link: v };
   const m = v.match(/^subido:([a-z0-9]{6,30})(?:\|(.*))?$/);
   return m ? { subido: m[1], nombre: m[2] || 'video' } : null;
+}
+
+/** El país de venta del producto (la ficha; si no, Colombia), para el avatar del clon (regla 14 de Kaleth). */
+export function paisDeVenta(brief) {
+  const f = brief?.productoId ? leerFicha(brief.productoId) : null;
+  return String(f?.pais || brief?.respuestas?.pais || 'Colombia').trim() || 'Colombia';
+}
+
+/**
+ * Regla 14 de Kaleth (2026-12-04): al clonar se conserva la voz del original (velocidad y entonación), cada escena
+ * lleva su fotograma del original como referencia y el avatar tiene rasgos del país de venta.
+ */
+export function textoConservarDelOriginal(c, pais) {
+  return [
+    '### Lo que se conserva del original (regla de Kaleth)',
+    `- **La voz: misma velocidad y entonación.** En \`${c}/adn-base.json\` cada toma trae \`palabras_por_segundo\` y el análisis de la voz (\`voz\`: tono, energía). Escribe cada línea para que quepa a ese mismo ritmo en su toma (no la estires ni la apures) y copia la entonación en la dirección de la voz (dónde sube, dónde baja, dónde hace pausa). Con narrador (ElevenLabs), pon en el manifiesto \`"voz": { ..., "ajustes": { "speed": <de 0.7 a 1.2, con punto> } }\`: 1.0 si el original va a unas 2,6 palabras por segundo, más si va más rápido y menos si va más pausado; y \`style\`/\`stability\` según lo expresivo que suene. Si la voz sale del clip (alguien habla a cámara), el ritmo y el tono van escritos en el prompt de video de cada bloque.`,
+    `- **Una imagen de referencia por escena.** Cada toma del clon usa el fotograma de su toma del original: suma a \`"referencias"\` una entrada por escena, \`{ "id": "escena-NN", "tipo": "escena", "archivo": "referencia/tomas/toma-NN.jpg" }\` (NN con dos cifras, la toma del original), y en esa toma \`"referencias": [..., "escena-NN"]\`. En el prompt de la imagen escribe que de esa referencia se toma **solo** el encuadre, la pose, la luz y el lugar: nunca la cara, el texto, la marca ni el producto.`,
+    `- **El avatar tiene rasgos de ${pais}** (el país de venta del producto): edad, cuerpo, ropa y lugar como en el original, pero con la cara, la piel, el pelo y el estilo de una persona típica de ${pais}. Nunca la cara de la persona del video.`,
+    '- En "decisiones", una línea: "Voz del original: <N> palabras por segundo, speed <x> · <N> escenas con su fotograma · avatar de <país>".',
+  ].join('\n');
 }
 
 const adaptarGancho = (brief) => !/^\s*no\b/i.test(String(brief?.respuestas?.clonar_gancho || ''));
@@ -251,6 +272,7 @@ export function textoClonar(slug, brief, prep, { guionPropio = false, agregar = 
     `- **Paso 4, contestado:** el modo es "Clonar para mi producto"; ${adaptarGancho(brief) ? 'el gancho y el ángulo **se adaptan** a este producto' : 'el gancho y el ángulo **se conservan** del original (cambia solo lo que es del producto)'}; el estilo es el de esta tarea.`,
     `- Escribe \`${c}/adn.md\` (Paso 3) y \`${c}/guion-clonado.md\` (Paso 5).`,
     '- Con el guion clonado: mismo número de tomas y la misma duración por toma (±15 %), cada toma con su plano y su acción del original pero con el look del estilo. Si el estilo arma bloques (UGC), agrúpalas respetando los cortes.',
+    textoConservarDelOriginal(c, paisDeVenta(brief)),
     '- De la referencia nunca se copian marcas, logos, precios, caras ni la música, ni promesas que este producto no cumple.',
     '- En "decisiones", la primera línea: "Clonado de: <nombre o link del video> · <N> tomas · <duración> s".',
   ].join('\n');

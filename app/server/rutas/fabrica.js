@@ -14,9 +14,18 @@ import { resumen, reglas, detalle, armar } from '../lib/fabrica/index.js';
 import { guardarAjustes } from '../lib/fabrica/reglas.js';
 import { guardarProductoFabrica } from '../lib/fabrica/datos.js';
 import { producir } from '../lib/fabrica/producir.js';
+import { SIMULADOS } from '../lib/fabrica/meta.js';
 import { revisarProducto, programarRevision } from '../lib/fabrica/revision-diaria.js';
 
-const escenarioDe = (req) => (modoPrueba() && /^(s[1-5]|ganador)$/.test(String(req.query.escenario || '')) ? String(req.query.escenario) : null);
+const escenarioDe = (req) => (modoPrueba() && Object.hasOwn(SIMULADOS, String(req.query.escenario || '')) ? String(req.query.escenario) : null);
+
+// El botón «Pedir a la Fábrica» del S.E.P (escalar horizontal): ?pedido=horizontal&avatar=… o en el cuerpo.
+const pedidoDe = (req) => {
+  const p = req.body?.pedido || {};
+  const tipo = String(p.tipo || req.query?.pedido || '');
+  const avatar = String(p.avatar || req.query?.avatar || '').trim().slice(0, 80);
+  return tipo === 'horizontal' ? { tipo, avatar: avatar || null } : null;
+};
 
 export default function rutasFabrica(app) {
   const conErrores = (fn) => async (req, res) => {
@@ -33,7 +42,7 @@ export default function rutasFabrica(app) {
   app.post('/api/fabrica/ajustes', soloDesdeLaApp, conErrores((req) => ({ ajustes: guardarAjustes(req.body || {}), ...reglas() })));
   app.get('/api/fabrica/:id', conErrores((req) => detalle(String(req.params.id), { escenario: escenarioDe(req) })));
   app.post('/api/fabrica/:id', soloDesdeLaApp, conErrores((req) => guardarProductoFabrica(String(req.params.id), req.body || {})));
-  app.post('/api/fabrica/:id/plan', soloDesdeLaApp, conErrores((req) => armar(String(req.params.id), { escenario: escenarioDe(req) })));
+  app.post('/api/fabrica/:id/plan', soloDesdeLaApp, conErrores((req) => armar(String(req.params.id), { escenario: escenarioDe(req), pedido: pedidoDe(req) })));
   app.post('/api/fabrica/:id/producir', soloDesdeLaApp, conErrores((req) => producir(String(req.params.id), req.body?.ids, { confirmo: req.body?.confirmo === true, costoVisto: req.body?.costoVisto })));
   app.post('/api/fabrica/:id/revisar', soloDesdeLaApp, conErrores((req) => revisarProducto(String(req.params.id), { escenario: escenarioDe(req) })));
   programarRevision();
