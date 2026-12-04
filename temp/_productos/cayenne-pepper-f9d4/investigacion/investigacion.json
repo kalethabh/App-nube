@@ -174,7 +174,343 @@
         ] }
       ]
     },
-    { "titulo": "__PENDIENTE__", "bloques": [] }
+    {
+      "titulo": "Impulso de compra",
+      "bloques": [
+        { "tipo": "tabla", "columnas": ["Detonante", "Momento real", "Cómo activarlo en el anuncio"], "filas": [
+          ["El final de la jornada", "7 p. m.: se quita los zapatos, tiene la marca de la media y las piernas le pesan", "Abrir con esa escena exacta: los zapatos en el piso y las manos sobándose las pantorrillas"],
+          ["La noche fría", "Se acuesta con medias de lana y bolsa de agua caliente y los pies siguen helados", "Selfie en la cama: «yo dormía con dos pares de medias»"],
+          ["El calambre de madrugada", "Se despierta a las 3 a. m. con la pierna encalambrada", "Historia narrada en primera persona; cierre con rutina diaria, sin prometer que se quitan"],
+          ["El comentario de la hija", "«Mami, usted vive quejándose de las piernas»", "Anuncio para la hija: regalo útil, lo pide ella y la mamá paga o recibe en casa"],
+          ["Una nota de prensa o un susto ajeno", "Ve una noticia de la tensión o a una vecina le dio un susto", "No usar el miedo. Hablar de «cuidarse a tiempo con una rutina natural»"],
+          ["Un viaje o una fecha", "Viaje largo en bus en diciembre, novenas, fiestas de pie", "«Que este diciembre las piernas no te sienten»"],
+          ["La quincena y la prima", "Días 15 y 30, y la prima de diciembre", "Empujar el tratamiento x3 con pago al recibir"]
+        ], "nota": "Detonantes construidos con los dolores hallados; los momentos exactos son hipótesis a confirmar con los chats de WhatsApp.", "estilo": "normal" }
+      ]
+    },
+    {
+      "titulo": "Beneficios que evalúa el cliente (en orden de prioridad)",
+      "bloques": [
+        { "tipo": "numerada", "items": [
+          "**Que se sienta.** Piernas más livianas al final del día. Es lo primero que va a evaluar y lo que más repite la prensa local como queja.",
+          "**Calor en pies y manos.** El efecto que los usuarios de cayena cuentan con más claridad (foro Science for ME, dic. 2024).",
+          "**Que no le caiga pesado.** Cápsula blanda, sin picante en la boca; se toma con comida para cuidar el estómago.",
+          "**Fórmula completa.** 12 en 1: no tiene que comprar cayena, cúrcuma, remolacha y vitaminas por separado.",
+          "**Natural y conocido.** Ingredientes que reconoce de la cocina y de los remedios de la casa.",
+          "**Fácil de seguir.** Unas cápsulas al día ([X], por confirmar) y una bolsa que rinde más de un mes (estimación).",
+          "**Compra sin riesgo.** Paga cuando le llega y habla con una persona real.",
+          "**Precio por tratamiento.** Compara contra frascos de $40.000 a $65.000 en droguería: el x3 debe mostrar el ahorro."
+        ] }
+      ]
+    },
+    {
+      "titulo": "Los 5 resultados deseados",
+      "bloques": [
+        { "tipo": "numerada", "items": [
+          "**Terminar el día con las piernas livianas**, sin esa pesadez de plomo ni los tobillos hinchados.",
+          "**Tener los pies y las manos calienticos**, sin dormir con medias dobles.",
+          "**Dormir de corrido**, sin que la despierten los calambres ni el hormigueo.",
+          "**Moverse con energía**: subir escaleras, caminar al mercado y jugar con los nietos sin tener que sentarse.",
+          "**Sentir que se está cuidando a tiempo**, con algo natural y sin vivir con el susto."
+        ] },
+        { "tipo": "cita", "estilo": "deseo", "texto": "Yo lo que quiero es llegar a la casa y no sentir que cargo las piernas, y acostarme con los pies calienticos." }
+      ]
+    },
+    {
+      "titulo": "Tiempos de transformación",
+      "bloques": [
+        { "tipo": "tabla", "columnas": ["#", "Resultado", "Tiempo", "De dónde sale", "Fuente"], "filas": [
+          ["1", "Sensación de calor y de «sangre que corre» en el cuerpo", "Desde la primera hora después de tomarlo, al moverse", "Experiencia de un cliente (producto parecido)", "Trustpilot (19 nov. 2026)"],
+          ["2", "Pies que calientan más rápido", "Alrededor de 1 mes de uso diario", "Experiencia de un usuario con 1.000 mg de cayena", "Science for ME (14 dic. 2024)"],
+          ["3", "Piernas que se sienten más livianas al final del día", "Desde las primeras 4 semanas", "Hipótesis: se toma el mismo plazo del resultado 2; no hay testimonio directo", "Análisis propio"],
+          ["4", "Más energía al caminar", "Primeras semanas", "Experiencias de clientes (producto parecido)", "Trustpilot (21 nov. 2026)"],
+          ["5", "Cambios pequeños en la presión diastólica", "12 semanas o más, y de alcance incierto", "Estudio (metaanálisis de 14 ensayos). **No se usa en anuncios.**", "Food & Function (2026)"]
+        ], "nota": "Son experiencias reportadas, no garantías. El plazo para el copy es «desde las primeras 4 semanas» o «en un mes», siempre con «muchas personas notan».", "estilo": "normal" }
+      ]
+    },
+    {
+      "titulo": "Avatar principal",
+      "bloques": [
+        { "tipo": "caja", "estilo": "avatar", "titulo": "Doña Gloria, la de las piernas pesadas y los pies helados", "texto": "Tiene 56 años, lleva toda la vida trabajando de pie y ya se acostumbró a llegar a la casa a sobarse las piernas. Cree que «eso es la circulación», como le pasaba a la mamá.", "items": [], "pie": "" },
+        { "tipo": "tabla", "columnas": ["Dato", "Doña Gloria (quien lo toma)", "Carolina, la hija (quien a veces compra)"], "filas": [
+          ["Edad", "48 a 65 años", "28 a 40 años"],
+          ["Sexo", "Mujer (también hombres de 55 a 68)", "Mujer"],
+          ["Ciudades", "Bogotá, Medellín, Cali, Bucaramanga, Eje Cafetero, Tunja, Pasto", "Las mismas, o vive en otra ciudad y le manda el pedido"],
+          ["Estrato", "2 a 4", "3 a 4"],
+          ["Estado civil", "Casada, separada o viuda", "Soltera o en unión libre"],
+          ["Hijos", "2 a 3 hijos grandes; nietos", "0 a 2 hijos pequeños"],
+          ["Ocupación", "Vendedora, estilista, modista, auxiliar, docente, ama de casa, pensionada", "Empleada de oficina o independiente"],
+          ["Ingresos", "1 a 2 salarios mínimos, o pensión", "2 a 4 salarios mínimos"],
+          ["Educación", "Bachillerato o técnico", "Técnico o universitario"],
+          ["Momento de vida", "Menopausia o después; muchos años de pie; ya le salieron arañitas", "Ve a la mamá cansada y quejándose"],
+          ["Historial", "Cremas, medias de compresión, castaño de Indias, aguas de hierbas, subir las piernas", "Le ha comprado cosas por internet a la mamá"],
+          ["Medios", "Facebook, WhatsApp, videos cortos, noticias de TV y radio", "Instagram, TikTok, WhatsApp"],
+          ["Cómo compra", "Pregunta todo por WhatsApp, pide que le expliquen y paga al recibir", "Compra rápido si ve confianza; paga contra entrega o transferencia"]
+        ], "nota": "Perfil construido con los datos de prevalencia (más mujeres y mayores de 50) y el modelo de venta. Es una hipótesis hasta confirmarlo con los chats.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "El dolor masivo que no la deja dormir" },
+        { "tipo": "cita", "estilo": "dolor", "texto": "Llego a la casa con las piernas como dos bloques, me acuesto con los pies helados y a la madrugada me despierta un calambre. Y me da miedo que esto sea el aviso de algo peor." },
+        { "tipo": "subtitulo", "texto": "Puntos de dolor" },
+        { "tipo": "vinetas", "items": [
+          "Las piernas le pesan y se le hinchan al final del día.",
+          "Vive con los pies y las manos fríos.",
+          "Calambres y hormigueo de noche que le cortan el sueño.",
+          "Los zapatos le aprietan en la tarde y la media le deja marca.",
+          "Le salieron arañitas y evita la falda.",
+          "Se cansa al subir escaleras o caminar varias cuadras.",
+          "Le asusta lo que oye de la tensión y el corazón."
+        ] },
+        { "tipo": "subtitulo", "texto": "Puntos débiles y objeciones" },
+        { "tipo": "vinetas", "items": [
+          "«¿Eso sí sirve o es otro cuento?» Ya gastó en cosas que no sintió.",
+          "«¿Tiene INVIMA?» Ha oído de productos falsos vendidos por redes.",
+          "«Yo tomo pastillas para la tensión, ¿lo puedo tomar?»",
+          "«Sufro de gastritis, ¿eso no me quema el estómago?»",
+          "«¿Y si pago y no me llega?»",
+          "«¿Cuánto me dura y cuánto me demoro en sentir algo?»"
+        ] },
+        { "tipo": "subtitulo", "texto": "Motivaciones" },
+        { "tipo": "vinetas", "items": [
+          "Seguir trabajando y valerse por sí misma.",
+          "Jugar y salir con los nietos sin tener que sentarse.",
+          "Volver a ponerse lo que le gusta sin pena.",
+          "Dormir tranquila.",
+          "Cuidarse a tiempo con algo natural, sin llenarse de pastillas."
+        ] },
+        { "tipo": "subtitulo", "texto": "Resultado deseado en sus palabras" },
+        { "tipo": "cita", "estilo": "deseo", "texto": "Que al final del día las piernas no me pesen y que los pies se me calienten sin tanta cobija." },
+        { "tipo": "subtitulo", "texto": "Lenguaje que usa" },
+        { "tipo": "tabla", "columnas": ["Dice", "Significa", "Fuente"], "filas": [
+          ["«Me pesan las piernas»", "Cansancio y pesadez al final del día", "Blu Radio (3 oct. 2026)"],
+          ["«Se me hinchan las piernas»", "Tobillos y pies hinchados en la tarde", "Blu Radio (3 oct. 2026)"],
+          ["«Arañitas»", "Venitas delgadas visibles en las piernas", "Blu Radio (3 oct. 2026); El Tiempo (6 jul. 2025)"],
+          ["«Se me duermen los pies o las manos»", "Hormigueo, adormecimiento", "Noticias RCN (vista el 4 dic. 2026)"],
+          ["«La tensión»", "La presión arterial", "Noticias RCN y prensa local (vistas el 4 dic. 2026)"],
+          ["«Sufrir de la circulación»", "Tener molestias en piernas, frío u hormigueo", "Hipótesis: uso común, por confirmar con los chats"],
+          ["«Pies helados», «calientico»", "Frío que no se quita; sensación de calor agradable", "Hipótesis: uso común, por confirmar con los chats"],
+          ["«Se me encalambran las piernas»", "Calambres, sobre todo de noche", "Hipótesis: uso común, por confirmar con los chats"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "Avatares secundarios" },
+        { "tipo": "ficha", "filas": [
+          ["Luz Dary, la que trabaja de pie todo el día", "38 a 50 años. Estilista, vendedora de almacén o enfermera. Llega con las piernas hinchadas, usa medias de compresión que le dan calor y le preocupan las arañitas. Compra por Instagram y WhatsApp."],
+          ["Don Jairo, el conductor de las piernas dormidas", "55 a 68 años. Taxista, conductor de bus o vigilante: 10 horas sentado o quieto. Se le duermen las piernas y le dan calambres. No le gusta ir al médico; muchas veces le compra la esposa o la hija."],
+          ["Carolina, la hija que cuida a la mamá", "28 a 40 años. No lo toma: lo compra. Busca algo natural y confiable para la mamá y pregunta por interacciones con los medicamentos."]
+        ], "nota": "" }
+      ]
+    },
+    {
+      "titulo": "Recomendaciones estratégicas",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "Posicionamiento" },
+        { "tipo": "ficha", "filas": [
+          ["Promesa", "Piernas más livianas y pies calienticos: muchas personas lo notan desde las primeras 4 semanas."],
+          ["Mecanismo único", "El calor de la cayena, que se siente por dentro, en una cápsula blanda que no pica en la boca."],
+          ["Diferenciador", "Fórmula 12 en 1: cayena más semilla de uva, espino blanco, cúrcuma, remolacha, pimienta negra y vitaminas D3 + K2 en una sola cápsula. En droguería se venden por separado."],
+          ["Enemigo común", "Acostumbrarse: «eso es la edad». Y las soluciones a medias: cremas que solo refrescan y medias que dan calor."],
+          ["Tono", "Cercano y de casa, sin miedo ni términos médicos."]
+        ], "nota": "" },
+        { "tipo": "subtitulo", "texto": "Oferta escalonada (estimación en pesos)" },
+        { "tipo": "tabla", "columnas": ["Oferta", "Precio sugerido", "Rinde", "Para quién"], "filas": [
+          ["1 bolsa", "$89.900", "Cerca de 40 días (estimación)", "La que quiere probar"],
+          ["2 bolsas", "$139.900", "Cerca de 80 días (estimación)", "Ella y un familiar"],
+          ["3 bolsas · tratamiento completo", "$179.900", "Cerca de 4 meses (estimación)", "La oferta principal: envío gratis y pago al recibir"]
+        ], "nota": "Precios de referencia: se ajustan a tu costo real, al flete y al porcentaje de devoluciones. No hay precio del producto en Colombia para comparar; la droguería vende frascos de un ingrediente entre $38.400 y $64.500. La duración depende de la dosis, que está pendiente.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "Plan de entrada de 30 días" },
+        { "tipo": "ficha", "filas": [
+          ["Semana 0", "Confirmar registro INVIMA, dosis, los 12 ingredientes y el costo puesto en Colombia. Sin eso no se pauta."],
+          ["Semana 1", "Lanzar 6 a 8 conceptos distintos en un solo conjunto amplio (Colombia, 40 a 65+). Guion de WhatsApp con las preguntas de seguridad."],
+          ["Semana 2", "Leer el gasto: ver a qué faceta le habla el anuncio que se lleva más inversión y crear 2 o 3 conceptos vecinos."],
+          ["Semana 3", "Pedir fotos y audios a las primeras compradoras. Empezar a reemplazar [calificación real] y [N] con reseñas propias."],
+          ["Semana 4", "Medir confirmación y entrega por anuncio. Subir presupuesto al conjunto que entrega, no al que solo trae mensajes. Preparar el ángulo de enero («propósito: cuidarme»)."]
+        ], "nota": "" },
+        { "tipo": "subtitulo", "texto": "Canales" },
+        { "tipo": "ficha", "filas": [
+          ["Meta Ads", "Canal principal. Facebook e Instagram, mujeres y hombres de 40 a 65+, segmentación amplia. Video corto y estáticos de las plantillas."],
+          ["WhatsApp", "Cierre con asesora: explica el uso, hace las preguntas de seguridad, ofrece el x3 y confirma dirección."],
+          ["TikTok", "Orgánico con testimonios y la rutina de la mañana. La marca ya vende así en EE. UU."],
+          ["Mercado Libre", "Publicación propia como respaldo: mucha gente busca el producto allí antes de comprar."],
+          ["Alianzas", "Peluquerías, tiendas naturistas y grupos de adulto mayor: muestras y referidos."]
+        ], "nota": "" },
+        { "tipo": "subtitulo", "texto": "5 hooks" },
+        { "tipo": "numerada", "items": [
+          "«Yo dormía con dos pares de medias y los pies seguían helados.»",
+          "«Si a las 7 de la noche las piernas te pesan como plomo, mira esto.»",
+          "«Mi mamá vivía quejándose de las piernas. Esto fue lo que le regalé.»",
+          "«Diez horas sentado en el taxi y las piernas dormidas: así empecé a cuidarme.»",
+          "«No es una crema ni una media: es el calor de la cayena por dentro.»"
+        ] },
+        { "tipo": "subtitulo", "texto": "Cumplimiento: evita / usa en su lugar" },
+        { "tipo": "tabla", "columnas": ["Evita", "Usa en su lugar"], "filas": [
+          ["«Cura o elimina las várices»", "«Apoya la sensación de piernas livianas»"],
+          ["«Baja la tensión», «controla la presión»", "No hablar de presión. «Un complemento para tu rutina de cuidado»"],
+          ["«Limpia las arterias», «destapa las venas»", "«Fórmula con cayena y 11 ingredientes más»"],
+          ["«Previene infartos o trombosis»", "«Cuídate a tiempo con buenos hábitos»"],
+          ["«Deja tus pastillas»", "«No reemplaza tu tratamiento ni tus controles médicos»"],
+          ["«Resultados garantizados en 7 días»", "«Muchas personas notan cambios desde las primeras 4 semanas. Los resultados varían»"],
+          ["«Mejora la circulación» como hecho", "«Ayuda a la sensación de buena circulación»"],
+          ["«Aprobado por la FDA», «probado en laboratorio»", "Solo lo que puedas demostrar: «suplemento dietario», registro INVIMA si lo tiene"],
+          ["«Suplemento alimenticio»", "«Suplemento dietario» (término de Colombia)"],
+          ["«4,9 estrellas, miles de clientes» sin soporte", "[calificación real] y [N] con reseñas propias"]
+        ], "nota": "En Colombia la publicidad de suplementos dietarios no puede atribuirles propiedades para tratar o prevenir enfermedades, y el INVIMA ha sancionado y alertado por ello en 2025 y 2026.", "estilo": "evita" },
+        { "tipo": "caja", "estilo": "alerta", "titulo": "Preguntas de seguridad para WhatsApp (antes de cerrar la venta)", "texto": "", "items": [
+          "¿Tomas algún medicamento para la tensión, el corazón o para adelgazar la sangre (warfarina, aspirina diaria, clopidogrel, digoxina)? Si dice que sí: «consúltalo primero con tu médico».",
+          "¿Sufres de gastritis, úlcera o reflujo fuerte? La cayena puede irritar el estómago.",
+          "¿Estás embarazada o lactando? No se recomienda.",
+          "¿Tienes una cirugía programada? Avísale a tu médico antes de tomarlo.",
+          "¿Es para una persona menor de 18 años? No se vende.",
+          "Decir siempre: «Es un suplemento dietario. No reemplaza tus medicamentos ni tus controles. No dejes tu tratamiento.»",
+          "Si cuenta dolor fuerte en una pierna, hinchazón de un solo lado, dolor en el pecho o falta de aire: «eso es para ir a urgencias, no para un suplemento»."
+        ], "pie": "" }
+      ]
+    },
+    {
+      "titulo": "Deseo central, propuestas de valor y copy para la landing",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "14.1 Deseo central" },
+        { "tipo": "cita", "estilo": "central", "texto": "Volver a sentir las piernas livianas y el cuerpo calientico, sin vivir con el susto de que la circulación me dé una sorpresa." },
+        { "tipo": "parrafo", "texto": "**Deseo de superficie:** que las piernas no pesen al final del día, que los pies calienten y que los calambres no la despierten. **Deseo profundo:** seguir siendo la mujer activa que trabaja, camina y carga a los nietos, y no convertirse en «la enferma de la casa» como le pasó a su mamá. Para la hija que compra, el deseo es tranquilidad: ver a la mamá moverse sin quejarse y sentir que está haciendo algo por ella." },
+        { "tipo": "subtitulo", "texto": "14.2 Seis propuestas de valor" },
+        { "tipo": "propuesta", "titulo": "1. Piernas pesadas al final del día", "dolor": "«Llego a la casa y las piernas me pesan como si cargara plomo.»", "propuesta": "«Cayenne Pepper 12 en 1 junta cayena, semilla de uva y espino blanco en una cápsula blanda para apoyar la sensación de piernas livianas, también después de un día entero de pie.»", "tiempo": "Muchas personas notan las piernas más livianas desde las primeras 4 semanas de uso diario (estimación a partir de experiencias de usuarios)." },
+        { "tipo": "propuesta", "titulo": "2. Pies y manos helados", "dolor": "«Vivo con los pies helados; ni con dos pares de medias me calientan.»", "propuesta": "«La cayena es el picante que se siente como calor por dentro. En cápsula blanda, sin picar en la boca, acompaña tu cuerpo para que el frío no mande.»", "tiempo": "Hay quienes sienten calor en el cuerpo desde la primera hora; un usuario contó que al mes sus pies calentaban mucho más rápido." },
+        { "tipo": "propuesta", "titulo": "3. La hija que ve a la mamá quejarse", "dolor": "«Mi mamá vive sobándose las piernas y dice que eso es la edad.»", "propuesta": "«Regálale una rutina fácil: una fórmula natural 12 en 1 que ella se toma con el desayuno. Tú la pides por WhatsApp y ella paga o recibe en la puerta de la casa.»", "tiempo": "Muchas personas notan cambios desde las primeras 4 semanas; la constancia es la clave." },
+        { "tipo": "propuesta", "titulo": "4. Todo el día de pie o sentada", "dolor": "«Trabajo ocho horas parada y no tengo tiempo de caminar ni de subir las piernas.»", "propuesta": "«No tienes que cambiar tu jornada: suma [X] cápsulas al desayuno. Cayenne Pepper acompaña tus piernas mientras tú sigues con tu día.»", "tiempo": "Menos de 1 minuto al día; muchas personas notan la diferencia al final de la jornada tras las primeras semanas." },
+        { "tipo": "propuesta", "titulo": "5. Ya no les sigo el paso", "dolor": "«Subo unas escaleras o camino al parque con los nietos y me toca sentarme.»", "propuesta": "«Con las piernas más livianas y el cuerpo activo, vuelves a caminar, a salir y a jugar sin estar buscando dónde sentarte.»", "tiempo": "Clientes de productos parecidos cuentan más energía al caminar en las primeras semanas." },
+        { "tipo": "propuesta", "titulo": "6. Ya me han tumbado", "dolor": "«He comprado cremas y pastas que no sirven, y por internet me da miedo que no llegue.»", "propuesta": "«Aquí no pagas nada por adelantado: pides por WhatsApp, te llega a la casa y pagas al recibir. Una asesora real te explica cómo tomarlo y si es para ti.»", "tiempo": "Entrega en [X] días hábiles según la ciudad (por confirmar con la transportadora)." },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Cómo usarlas", "texto": "", "items": [
+          "**Ángulos de prueba en Meta Ads:** la 1 (piernas pesadas; mujeres de 45 a 65), la 2 (pies helados; Bogotá y clima frío, 45 a 65+) y la 3 (la hija; mujeres de 28 a 40, fuerte en diciembre y en mayo).",
+          "**La 6 (desconfianza) cierra todos los anuncios y el guion de WhatsApp:** «pagas cuando te llegue».",
+          "**La garantía** solo se menciona si de verdad la vas a ofrecer y puedes cumplirla.",
+          "**Aviso legal:** suplemento dietario. No es un medicamento y no reemplaza tratamiento médico. Los resultados varían de una persona a otra."
+        ], "pie": "" },
+        { "tipo": "subtitulo", "texto": "14.3 Propuesta de valor encapsulada" },
+        { "tipo": "caja", "estilo": "encapsulada", "titulo": "", "texto": "Cayenne Pepper 12 en 1 es tu rutina diaria para sentir las piernas más livianas, los pies calienticos y el cuerpo activo, mientras sigues siendo la que trabaja, camina y juega con los nietos. Pagas al recibir.", "items": [], "pie": "" },
+        { "tipo": "vinetas", "items": [
+          "**«Tu rutina diaria»**: propuesta 4 (fácil, sin cambiar la jornada).",
+          "**«Piernas más livianas»**: propuesta 1.",
+          "**«Pies calienticos»**: propuesta 2.",
+          "**«Cuerpo activo… la que trabaja, camina y juega con los nietos»**: propuestas 5 y 3.",
+          "**«Pagas al recibir»**: propuesta 6."
+        ] },
+        { "tipo": "subtitulo", "texto": "14.4 Títulos para el hero" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Piernas livianas y pies calienticos desde las primeras 4 semanas", "subtitulo": "Cayena 12 en 1 en cápsula blanda: el calor que se siente por dentro, para que vuelvas a moverte tranquila." },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2 (más emocional)", "titulo": "En un mes, vuelve a seguirles el paso a tus nietos con las piernas livianas", "subtitulo": "Una rutina natural con cayena y 11 ingredientes más, para que el día no te pese." },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3 (para la hija que compra)", "titulo": "Regálale a tu mamá piernas más livianas en 4 semanas y a ti, tranquilidad", "subtitulo": "Tú lo pides por WhatsApp; ella lo recibe en casa y paga al recibir." },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 4 (corta, para celular)", "titulo": "Piernas livianas en 4 semanas. Vuelve a moverte tranquila.", "subtitulo": "Cayena 12 en 1 · 120 cápsulas blandas" },
+        { "tipo": "nota", "texto": "Texto legal bajo el hero: «Muchas personas notan cambios desde las primeras 4 semanas. Los resultados varían. No reemplaza tratamiento médico.»" },
+        { "tipo": "subtitulo", "texto": "14.5 Títulos para la sección de dolor (sección 2 de la landing)" },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 1 (recomendada · identificación directa)", "titulo": "¿Llegas a la casa a las 7 de la noche y las piernas te pesan como plomo?", "subtitulo": "No es solo cansancio: es tu cuerpo pidiendo apoyo. Muchas personas lo notan distinto desde las primeras 4 semanas." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 2 (sensación física)", "titulo": "¿Pies helados aunque te pongas dos pares de medias?", "subtitulo": "El calor que buscas puede venir de adentro." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 3 (el dolor de la hija)", "titulo": "¿Tu mamá vive sobándose las piernas y dice que «eso es la edad»?", "subtitulo": "No tiene que acostumbrarse. Hay una rutina fácil que puedes regalarle." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 4 (el hábito)", "titulo": "¿Ocho horas de pie o sentada y cero tiempo para ti?", "subtitulo": "Tus piernas llevan la cuenta. Dales apoyo sin cambiar tu jornada." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 5 (la limitación)", "titulo": "¿Ya no les sigues el paso a los nietos sin tener que sentarte?", "subtitulo": "Volver a caminar tranquila empieza por las piernas." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 6 (el entorno)", "titulo": "¿El frío de la madrugada se te mete en los pies y no sale en todo el día?", "subtitulo": "En clima frío, el calor de la cayena se agradece." },
+        { "tipo": "opcion", "estilo": "dolor", "etiqueta": "Opción 7 (lo que ya probó)", "titulo": "¿Cremas, medias apretadas, aguas de hierbas… y las piernas siguen pesando?", "subtitulo": "Todo eso trabaja por fuera. Prueba una fórmula que trabaja por dentro." },
+        { "tipo": "parrafo", "texto": "**Cómo armar la sección:** usa la opción 1 como título principal; debajo, el bloque «¿Te pasa esto?» con los 6 síntomas y, al final, la frase puente hacia el producto." },
+        { "tipo": "caja", "estilo": "te-pasa", "titulo": "¿Te pasa esto?", "texto": "", "items": [
+          "Al final del día las piernas te pesan y solo quieres sentarte",
+          "Tienes los pies y las manos fríos casi siempre",
+          "En la tarde los zapatos te aprietan y la media te deja marca",
+          "De noche te despiertan los calambres o el hormigueo",
+          "Se te duermen las piernas cuando pasas mucho rato quieta",
+          "Te cansas al subir escaleras o caminar varias cuadras"
+        ], "pie": "Si marcaste 2 o más, tus piernas te están pidiendo apoyo. Y la respuesta puede estar en el calor de la cayena." },
+        { "tipo": "caja", "estilo": "cuidado", "titulo": "Cuidado", "texto": "No nombres enfermedades (várices, trombosis, hipertensión, insuficiencia venosa, infarto) ni daños en venas, arterias o corazón. Solo sensaciones que la persona siente: pesadez, frío, cansancio, hormigueo. Si una clienta cuenta hinchazón de una sola pierna, dolor fuerte o cambios de color, se le recomienda ir al médico.", "items": [], "pie": "" },
+        { "tipo": "subtitulo", "texto": "14.6 Sección de beneficios (texto corto para la imagen)" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Siente tus piernas livianas desde las primeras 4 semanas", "subtitulo": "Cayena 12 en 1 para tus piernas, tus pies y tu energía de todos los días" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2", "titulo": "El calor de la cayena, ahora en una cápsula", "subtitulo": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3", "titulo": "Que el día no te pese en las piernas", "subtitulo": "" },
+        { "tipo": "tabla", "columnas": ["#", "Beneficio (en grande)", "Frase (mediana)"], "filas": [
+          ["1", "Piernas más livianas", "Apoya la sensación de buena circulación"],
+          ["2", "Pies y manos calienticos", "El calor de la cayena, por dentro"],
+          ["3", "Días con más energía", "Camina y sube escaleras con más ánimo"],
+          ["4", "Tardes sin tanta pesadez", "Acompaña tus piernas después de la jornada"],
+          ["5", "Fórmula 12 en 1", "Cayena, cúrcuma, remolacha y vitaminas D3 + K2"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "franja", "etiqueta": "Franja inferior:", "texto": "Suplemento dietario · 120 cápsulas blandas · Fórmula 12 en 1 · Pagas al recibir", "nota": "Agrega «Registro INVIMA» solo cuando lo tengas confirmado." },
+        { "tipo": "nota", "texto": "Nota de diseño: el título del beneficio va grande y la frase, mediana. Si la imagen queda cargada, deja solo los 5 títulos con íconos. Fondo limpio, sin follaje; el rojo del empaque como color de acento." },
+        { "tipo": "subtitulo", "texto": "14.7 Modo de uso" },
+        { "tipo": "caja", "estilo": "pendiente", "titulo": "Pendiente", "texto": "El frente del empaque no muestra la dosis. Solo dice «equivalente a 3.000 mg de cayena por porción». La referencia es otra presentación de la misma marca, que indica 3 cápsulas al día. Hasta ver la tabla de información del empaque, la cantidad queda como [X]. Se arma con una toma principal en el desayuno, porque la cayena cae mejor con comida.", "items": [], "pie": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 1 (recomendada)", "titulo": "Solo [X] cápsulas al día con el desayuno para sentir tus piernas livianas", "subtitulo": "Tu rutina de cayena en menos de 1 minuto" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 2", "titulo": "Una toma al día y sigue con tu jornada: así de fácil", "subtitulo": "" },
+        { "tipo": "opcion", "estilo": "marca", "etiqueta": "Opción 3", "titulo": "Desayuna, toma tus [X] cápsulas y deja que el calor haga lo suyo", "subtitulo": "" },
+        { "tipo": "tabla", "columnas": ["Momento", "Cómo tomarlo", "Valor de cada toma"], "filas": [
+          ["☀ Con el desayuno", "[X] cápsulas blandas con un vaso de agua, después de comer", "Arrancas el día con el calor de la cayena, sin ardor porque va con comida"],
+          ["🚶 Durante el día", "Muévete unos minutos cada hora y toma agua", "Acompaña la sensación de piernas livianas en la jornada"],
+          ["📅 Todos los días, sin falta", "Misma hora, mismo vaso de agua", "La constancia es lo que cuenta: muchas personas notan cambios desde las primeras 4 semanas"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "nota", "texto": "Nota legal para la imagen: «Suplemento dietario. Para mayores de 18 años. No usar en embarazo ni lactancia. Si tomas medicamentos para la tensión, el corazón o anticoagulantes, o sufres de gastritis, consulta a tu médico. No reemplaza tratamiento médico.»" },
+        { "tipo": "franja", "etiqueta": "Franja inferior:", "texto": "Cápsula blanda · Con el desayuno · Menos de 1 minuto", "nota": "Por confirmar con el producto: «sin sabor» y «no pica en la boca» (la marca lo anuncia así en México)." },
+        { "tipo": "nota", "texto": "Variante: si la etiqueta reparte la porción en dos o tres tomas, agrega «🍽 Con el almuerzo: [X] cápsulas, para llegar a la tarde con las piernas más livianas» y cambia el título a «Solo [X] tomas al día, con tus comidas, para sentir tus piernas livianas»." },
+        { "tipo": "subtitulo", "texto": "14.8 Guía visual de la estructura de 4 mensajes" },
+        { "tipo": "tabla", "columnas": ["Mensaje", "Objetivo", "Título"], "filas": [
+          ["1 · Hero (producto e ingredientes)", "Qué es, para quién y su valor", "Piernas livianas y pies calienticos desde las primeras 4 semanas"],
+          ["2 · Punto de dolor", "Conectar y mostrar la solución", "¿Llegas a la casa y las piernas te pesan como plomo?"],
+          ["3 · Beneficios", "Mostrar el valor para su vida", "Siente tus piernas livianas desde las primeras 4 semanas"],
+          ["4 · Modo de uso", "Explicar cómo usarlo, sin dudas", "Solo [X] cápsulas al día con el desayuno"]
+        ], "nota": "", "estilo": "azul" },
+        { "tipo": "caja", "estilo": "alerta", "titulo": "Antes de diseñar", "texto": "", "items": [
+          "Confirma la dosis y reemplaza [X] en los mensajes 1 y 4.",
+          "Confirma los 12 ingredientes con la ficha técnica: por ahora solo se muestran los 7 que se ven en el empaque.",
+          "Las estrellas y el número de clientes van como [calificación real] y [N] hasta tener reseñas propias.",
+          "El sello «Registro INVIMA» solo entra cuando esté confirmado.",
+          "Fondo limpio, sin follaje, y textos de beneficios grandes para leer en celular."
+        ], "pie": "" },
+        { "tipo": "guia-visual" }
+      ]
+    },
+    {
+      "titulo": "Conceptos para Meta (Andromeda)",
+      "bloques": [
+        { "tipo": "subtitulo", "texto": "15.1 Lo que cambió" },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Lo que cambió", "texto": "", "items": [
+          "**El creativo es la segmentación.** Quién aparece, qué dice y qué problema muestra le dice a Meta a quién mostrárselo. Segmentación amplia (Colombia, 40 a 65+) y que el anuncio filtre.",
+          "**Diversidad real de conceptos.** De 6 a 10 conceptos distintos por conjunto. Cambiar el color, el texto o el hook de un ganador es el mismo anuncio.",
+          "**La señal de compra real.** En contra entrega, reporta a Meta el pedido confirmado y la entrega, no solo el mensaje de WhatsApp."
+        ], "pie": "" },
+        { "tipo": "subtitulo", "texto": "15.2 Facetas del cliente" },
+        { "tipo": "tabla", "columnas": ["Persona base", "Faceta", "Dolor en sus palabras", "Escenario visual"], "filas": [
+          ["Doña Gloria", "La friolenta de la casa", "Que vive con los pies helados y ni con medias dobles le calientan", "En la cama, noche bogotana, cobija gruesa y medias de lana"],
+          ["Doña Gloria", "La abuela que quiere seguirles el paso", "Que camina dos cuadras con los nietos y le toca sentarse", "Parque del barrio un domingo, banca de cemento, nietos corriendo"],
+          ["Doña Gloria", "La que se cuida a tiempo", "Que en su familia todos sufren de la circulación y no quiere seguir igual", "Cocina en la mañana, tinto, desayuno y la bolsa del producto en el mesón"],
+          ["Luz Dary", "La que trabaja de pie todo el día", "Que llega con las piernas hinchadas y los zapatos apretándole", "Salón de belleza o almacén al cierre, 7 p. m., quitándose los zapatos"],
+          ["Luz Dary", "La vanidosa que ya no se pone falda", "Que le salieron arañitas y le da pena mostrar las piernas", "Frente al espejo, vestido en la mano, antes de la fiesta de diciembre"],
+          ["Don Jairo", "El conductor sentado diez horas", "Que se le duermen las piernas y le dan calambres en el taxi", "Taxi amarillo parqueado, se baja a estirar las piernas al mediodía"],
+          ["Don Jairo", "El que dice «eso es la edad»", "Que no le gusta ir al médico ni que lo llenen de pastas", "Tienda del barrio, silla plástica, conversación con el vecino"],
+          ["Carolina, la hija", "La que cuida a la mamá", "Que la mamá vive quejándose de las piernas y no se deja ayudar", "Visita de domingo, almuerzo en casa de la mamá, le entrega el paquete"]
+        ], "nota": "Las facetas reales se confirman con los chats de WhatsApp: exporta 100 chats cerrados como venta y clasifica para quién compraba, qué frase usó y qué objeción puso. De ahí salen de 4 a 7 facetas.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.3 Momentos y contexto" },
+        { "tipo": "tabla", "columnas": ["Momento", "Cómo está la persona", "Mensaje que conecta", "Formato"], "filas": [
+          ["Madrugada antes de salir", "Con frío, de afán, tomando tinto", "«Súmale esto a tu desayuno»: la rutina de menos de 1 minuto", "Video corto de rutina o estático de modo de uso"],
+          ["Almuerzo o pausa del mediodía", "Sentada o parada hace horas, piernas dormidas", "«Diez horas sentado y las piernas dormidas»", "Realista con narrador o UGC en el puesto de trabajo"],
+          ["Final de la jornada (6 a 8 p. m.)", "Piernas pesadas, zapatos apretados", "«¿A esta hora las piernas te pesan como plomo?»", "Estático antes y después con plazo; selfie en el sofá"],
+          ["Noche, en la cama", "Scroll largo, pies fríos, cansancio", "Historia: «yo dormía con dos pares de medias»", "Historia narrada o testimonio largo"],
+          ["Quincena (15 y 30) y prima", "Con plata y con ganas de darse algo", "Tratamiento completo x3 con envío gratis", "Estático de oferta en el mensaje de WhatsApp, no en el anuncio de imagen"],
+          ["Mitad de mes", "Plata apretada, desconfianza", "«No pagas nada hoy: pagas cuando te llegue»", "UGC de entrega: la clienta recibe y paga en la puerta"],
+          ["Diciembre (ahora)", "Novenas, viajes en bus, fiestas de pie, regalos", "«Que este diciembre las piernas no te sienten» y «el regalo que tu mamá sí va a usar»", "Testimonio de la hija; estático de historia"],
+          ["Enero", "Propósitos de cuidarse", "«Este año sí me cuido las piernas»", "Línea de tiempo por semanas"]
+        ], "nota": "", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.4 Matriz de conceptos" },
+        { "tipo": "tabla", "columnas": ["#", "Faceta", "Problema", "Contexto", "Formato", "Hook"], "filas": [
+          ["1", "La friolenta de la casa", "Síntoma visible: pies helados", "Noche, en la cama, clima frío", "UGC selfie", "«Yo dormía con dos pares de medias y los pies seguían helados.»"],
+          ["2", "La que trabaja de pie todo el día", "Síntoma visible: piernas pesadas e hinchadas", "7 p. m., al cierre del local", "Imagen estática: antes y después con plazo", "«A las 7 de la noche mis piernas ya no daban más.»"],
+          ["3", "El conductor sentado diez horas", "No tiene tiempo: no puede parar a caminar", "Mediodía, en el taxi", "Realista con narrador", "«Diez horas sentado y las piernas dormidas: así empecé a cuidarme.»"],
+          ["4", "La abuela que quiere seguirles el paso", "Consecuencia social: se queda sentada mientras los nietos juegan", "Domingo en el parque", "Historia narrada", "«Mis nietos corrían y yo buscando banca.»"],
+          ["5", "La hija que cuida a la mamá", "Miedo a futuro: ver a la mamá cada vez más quieta", "Diciembre, visita de domingo", "Testimonio", "«Mi mamá vivía quejándose de las piernas. Esto fue lo que le regalé.»"],
+          ["6", "La vanidosa que ya no se pone falda", "Frustración con lo que ya probó: cremas y medias", "Frente al espejo antes de una fiesta", "Imagen estática: tu producto vs. lo de siempre", "«Cremas por fuera, medias que aprietan… y nada por dentro.»"],
+          ["7", "La que se cuida a tiempo", "Mecanismo: quiere entender qué tiene y cómo se toma", "Mañana, en el desayuno", "Demostración", "«Doce ingredientes en una cápsula: te muestro mi rutina de la mañana.»"],
+          ["8", "El que dice «eso es la edad»", "Desconfianza: no cree y no quiere pagar por adelantado", "Mitad de mes, tienda del barrio", "Imagen estática: no compres esto si…", "«No compres esto si te gusta vivir con las piernas pesadas.»"]
+        ], "nota": "Para probar primero: el 1 (el beneficio más claro en las experiencias de clientes: el calor), el 2 (el dolor más común y más visual) y el 5 (la hija compra rápido y diciembre ayuda). Los tres cambian de persona, problema, momento y formato.", "estilo": "normal" },
+        { "tipo": "subtitulo", "texto": "15.5 Estructura y señal" },
+        { "tipo": "ficha", "filas": [
+          ["Estructura", "Menos campañas y conjuntos. Segmentación amplia por país y edad. De 6 a 10 conceptos por conjunto. Escala el conjunto que funciona en vez de duplicarlo."],
+          ["Leer el gasto", "Si Meta no le invierte a un anuncio, es un veredicto: no apagues el que gasta ni saques el olvidado a otro conjunto. Mira a qué faceta y situación le habla el que se lleva más del 50 % del gasto y crea conceptos vecinos."],
+          ["Señal", "Envía a Meta la compra cuando el pedido se confirma en WhatsApp, con la API de Conversiones, y ojalá marca los entregados. En la landing, píxel más API de Conversiones con el pedido confirmado."],
+          ["Qué medir por anuncio", "Porcentaje de confirmación y porcentaje de entrega, no solo el costo por mensaje."]
+        ], "nota": "" },
+        { "tipo": "subtitulo", "texto": "15.6 Prompt con contexto para la IA" },
+        { "tipo": "caja", "estilo": "nota", "titulo": "Plantilla llena para este producto", "texto": "Eres copywriter de respuesta directa para Colombia. Vendemos con pago contra entrega y cierre por WhatsApp. **Producto:** Cayenne Pepper 12 en 1 de Vivonu, suplemento dietario en cápsulas blandas (120 por bolsa) con cayena, semilla de uva, espino blanco, pimienta negra, cúrcuma, remolacha y vitaminas D3 + K2. **Faceta:** [elige una de 15.2, por ejemplo «la que trabaja de pie todo el día»]. **Frases de clientes (parafraseadas):** llego a la casa y las piernas me pesan; vivo con los pies helados; al mes los pies me calentaban mucho más rápido; salgo a caminar y siento que la sangre me corre por el cuerpo; siento un impulso de energía agradable; si me tomo varias juntas me da acidez, mejor con comida; ya probé cremas y medias y sigo igual. **Momento:** [elige uno de 15.3]. **Objeción principal:** «¿eso sí sirve?» y «me da miedo pagar y que no llegue». **Formato:** [UGC selfie, testimonio, estático…]. **Reglas:** lenguaje natural de Colombia, con tuteo; sin promesas de cura ni nombres de enfermedades; no hablar de la tensión ni de dejar medicamentos; beneficios como experiencia («muchas personas notan…»); mencionar el pago contra entrega; llamado a escribir por WhatsApp. **Entrega:** 3 hooks, un guion de 30 a 40 segundos y el texto principal del anuncio.", "items": [], "pie": "Las frases de clientes se reemplazan por las reales de tus chats de WhatsApp en cuanto las tengas." },
+        { "tipo": "caja", "estilo": "cuidado", "titulo": "Cuidado", "texto": "Los conceptos hablan de bienestar, rutina y experiencia; nunca de curar enfermedades ni de resultados garantizados. Además del riesgo legal en Colombia, Meta rechaza o limita esos anuncios. Con este producto, el tema de la tensión, el corazón y los medicamentos queda fuera de toda pieza.", "items": [], "pie": "" }
+      ]
+    }
   ],
   "fuentes": [
     { "titulo": "TikTok Shop · ficha de Vivonu Cayenne Pepper Softgels (240 cápsulas)", "url": "https://www.tiktokshop.com/pdp/cayenne-pepper-softgels-supplement-supports-circulation/1731315079510725077" },
