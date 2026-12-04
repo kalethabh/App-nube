@@ -339,6 +339,7 @@ export function lanzar(modo, { producto = null, opciones = {}, confirmoCreditos 
   if (d.requiere === 'competencia' && !existe(path.join(PRODUCTOS, producto, 'competencia', 'competencia.json'))) throw new ErrorApp(409, 'Primero haz la investigación de la competencia de este producto (el paso 2): este paso parte de ella.');
   const previa = retomar ? laCorrida(retomar) : null;
   const entrada = previa?.entrada || entradaDe(modo, opciones);
+  if (modo === 'voz-cliente' && !entrada.tema) throw new ErrorApp(400, 'Escribe el problema o el deseo que quieres escuchar.');
   const { creditos, reddit } = previa ? { creditos: previa.costo, reddit: null } : costo(modo, entrada);
   if (reddit?.pasaTope) throw new ErrorApp(409, `Leer Reddit costaría hasta ${apify.dolares(reddit.costoUsd)} y tu tope es ${apify.dolares(reddit.topeUsd)}: usa menos palabras o sube el tope.`);
   if ((creditos.max > 0 || reddit?.plan) && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma el costo antes de empezar.'), { creditos });
