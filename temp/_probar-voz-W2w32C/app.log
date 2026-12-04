@@ -1,0 +1,11 @@
+
+  Kads Studio by Kalethabh 
+  Abre http://127.0.0.1:4498
+  Rutas cargadas: _nube, acceso, actualizar, ajustes, anuncios-github, anuncios, archivos, biblioteca, cambiar, cancion, carpetas, chat-imagenes, claude, claves, conector, costo, dashboard, editar-ia, editar-imagen, editor, embudos, estado, estilos, flow, fuentes-entrar, funcionan, ganadores, ganchos, generaciones, github, guardado, guion, ia, imagen-ads, imagenes-motor, inspiracion, inversion, investigacion-modos, investigacion, landings, material, miniaturas, notificaciones, oficina, organizar-productos, papelera, para-despues, produccion, productos, rechazo-imagen, reemplazo, referencias, salud, seguimiento, sep, shopify, sketch, subestilos, tablero, telegram, video-propio, voces
+
+
+  MODO PRUEBA: no se gasta nada. kie http://127.0.0.1:40413, ElevenLabs http://127.0.0.1:45499, guardia http://127.0.0.1:36885
+  Escala 0.05, fallos kie: ninguno, voz: ninguno
+  ojo: el motor no pudo cargar su .env: No encuentro el archivo .env en la raiz del proyecto. Copia .env.example como .env y pega tus claves.
+  Registro: temp/_modo-prueba-4498/simulados.log
+

@@ -10,6 +10,7 @@
 //   POST /api/investigacion/modos/corrida/:cid/mockup { nombre, titulo, confirmoCosto }  -> { mockup }  (kie.ai; 428 sin el sí)
 //   PUT  /api/investigacion/modos/corrida/:cid/vigilancia { activa, hora, marcas, brandtracker, confirmoCreditos }
 //   POST /api/investigacion/modos/corrida/:cid/vigilancia/ahora { confirmoCreditos }
+//   POST /api/investigacion/modos/corrida/:cid/para-copy { producto }  -> { guardado }  (Voz del cliente → hallazgos del producto)
 //   GET  /api/investigacion/modos/corrida/:cid/mockups/:archivo  (los mockups; bajo /api/investigacion por los permisos)
 import { soloDesdeLaApp, ErrorApp, idValido } from '../lib/productos.js';
 import * as modos from '../lib/modos-investigacion/index.js';
@@ -18,7 +19,7 @@ const conErrores = (fn) => async (req, res, next) => {
   try {
     await fn(req, res);
   } catch (e) {
-    if (e instanceof ErrorApp || (Number.isInteger(e?.status) && e.status >= 400 && e.status < 600)) return res.status(e.status).json({ error: e.message, ...(e.creditos ? { creditos: e.creditos, necesitaConfirmar: true } : {}), ...(e.costo ? { costo: e.costo, necesitaConfirmar: true } : {}) });
+    if (e instanceof ErrorApp || (Number.isInteger(e?.status) && e.status >= 400 && e.status < 600)) return res.status(e.status).json({ error: e.message, ...(e.creditos ? { creditos: e.creditos, necesitaConfirmar: true } : {}), ...(e.costo ? { costo: e.costo, necesitaConfirmar: true } : {}), ...(e.apify ? { apify: e.apify } : {}) });
     next(e);
   }
 };
@@ -32,7 +33,9 @@ export default function rutasInvestigacionModos(app) {
   modos.cerrarLasCortadas();
   modos.programarVigilancia();
 
-  app.get('/api/investigacion/modos', conErrores((req, res) => res.set('Cache-Control', 'no-store').json(modos.listar({ producto: producto(req.query.producto) }))));
+  app.get('/api/investigacion/modos', conErrores((req, res) => res.set('Cache-Control', 'no-store').json(modos.listar({ producto: producto(req.query.producto), modo: req.query.modo === 'voz-cliente' ? 'voz-cliente' : null }))));
+  // (2026-12-04) «Mandar a Para el copy»: la voz del cliente queda como hallazgos del producto
+  app.post('/api/investigacion/modos/corrida/:cid/para-copy', soloDesdeLaApp, conErrores((req, res) => res.json(modos.mandarAParaCopy(req.params.cid, { producto: producto(req.body?.producto) }))));
   app.get('/api/investigacion/modos/mockup/costo', (req, res) => res.json(modos.costoMockup()));
   app.get('/api/investigacion/modos/corrida/:cid', conErrores((req, res) => res.set('Cache-Control', 'no-store').json(modos.estado(req.params.cid))));
   app.get('/api/investigacion/modos/:modo/costo', conErrores((req, res) => res.json(modos.costo(req.params.modo, req.query || {}))));
