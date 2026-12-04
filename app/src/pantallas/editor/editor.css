@@ -169,7 +169,7 @@
   padding-left: 2px;
 }
 .ed-barra__titulo h1 {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 15px;
   font-weight: 660;
   letter-spacing: -0.012em;
@@ -239,7 +239,7 @@
   padding: var(--e-4) var(--e-4) var(--e-3);
 }
 .ed-panel__titulo {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 17px;
   font-weight: 680;
   letter-spacing: -0.018em;
@@ -940,7 +940,7 @@
   quotes: '«' '»';
 }
 .ed-elegido__cita--grande {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 16px;
   font-weight: 680;
   letter-spacing: -0.01em;
@@ -1927,7 +1927,7 @@
   color: var(--acento);
 }
 .ed-opcion__titulo {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -2068,7 +2068,7 @@
   gap: 6px;
 }
 .ed-exportando__etapa {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 18px;
   font-weight: 680;
   letter-spacing: -0.015em;
@@ -2150,7 +2150,7 @@
   gap: 4px;
 }
 .ed-rehacer__nombre {
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 16px;
   font-weight: 680;
 }
@@ -2306,7 +2306,7 @@
   padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4);
   background: var(--fondo-2);
   border-bottom: 1px solid var(--borde-1);
-  font-family: var(--fuente-titulo);
+  font-family: var(--fuente-ui);
   font-size: 16px;
   font-weight: 680;
   letter-spacing: -0.015em;

@@ -15,9 +15,9 @@
 .us-persona--rechazado { opacity: 0.8; }
 .us-persona--admin { border-color: var(--acento-borde); }
 .us-persona__cabeza { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.us-persona__inicial { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; font-family: var(--fuente-titulo); font-weight: 800; font-size: 18px; color: var(--texto-sobre-acento); background: var(--acento-fondo, var(--acento)); }
+.us-persona__inicial { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; font-family: var(--fuente-ui); font-weight: 800; font-size: 18px; color: var(--texto-sobre-acento); background: var(--acento-fondo, var(--acento)); }
 .us-persona__quien { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.us-persona__quien strong { font-family: var(--fuente-titulo); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us-persona__quien strong { font-family: var(--fuente-ui); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .us-persona__quien span { font-size: 12.5px; color: var(--texto-3); overflow-wrap: anywhere; }
 .us-persona__nota { margin: 0; font-size: 13px; color: var(--texto-3); }
 .us-persona__rapido { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-m, 6px); background: var(--necesita-suave, var(--aviso-suave)); }

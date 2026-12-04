@@ -7,6 +7,25 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala» (reemplaza a «Corte»), fase 1: base de diseño
+
+Kaleth rechazó la ronda v2 (Corte Pro, Estreno, Mercado) y eligió **D · Gala** de la ronda v3 (páginas en `/mnt/project-files/diseno/marca-v2|v3/` del proyecto; v3: https://claude.ai/artifact/G9B9HsEkbSvrrqpzXQKFmS). Sus reglas: Bodoni Moda solo en títulos y cifras grandes (nunca en texto chico, botones ni tablas), Jost para todo lo demás; el oro viejo es la marca y la acción principal; avisos, errores y éxitos con colores propios; buen contraste en los dos temas.
+
+Rama `ag/diseno/marca-gala-fase-1`. Terminado:
+- `tokens.css`: mismos nombres, valores de Gala en oscuro (grafito #121214, marfil #f3eee3, oro #c9a66b) y claro (marfil #fffdf8, grafito #16161a, oro hondo #8a6a35 con letra marfil). Botón principal en oro (`--acento-boton`). `--cian` pasa a azul tinta (#93a6cc / #2b3a55). Éxito/aviso/error propios (#74c69d/#f28c4b/#f2716a y #2f7a4f/#b5530e/#b3261e). Esquinas: `--r-2` = 0 y `--r-4` = 2 px, más los nombres por función `--r-control`, `--r-tarjeta`, `--r-pastilla`. Curva «pasar página» y escalón de 60 ms. Contraste AA comprobado en todos los textos y sobre el oro.
+- Fuentes: `@fontsource-variable/bodoni-moda` (opsz) y `@fontsource-variable/jost` (OFL 1.1). Geist queda solo para la hoja de impresión de Investigación; Inter y Bricolage, solo como fuentes elegibles del editor de imágenes.
+- `base.css`: fondo quieto con un foco cálido mínimo, h4/h5 en Jost, títulos con tamaño óptico. `Boton.css`: primario en oro sin barrido; marca con brillo lento.
+- Regla de letras: 28 reglas CSS que ponían Bodoni en textos de menos de 20 px pasaron a Jost (marco, editor, generación, investigación, usuarios, nuevo, galería de estilos, ajustes, estilos, embudo, landings, perfil, Tarjeta), más 9 títulos chicos que la heredaban (Inicio, Investigación, Mis anuncios, Ajustes, S.E.P, Aprendizajes, EstadoVacio compacto). Solo se cambió la familia de letra.
+- Logo: K de portada en trazos, marfil sobre grafito con marco y filete de oro (`kads-icono.svg` y PNG 32/180/512, `?v=gala-1`), `theme-color` #121214.
+- Catálogo `#/componentes` y `DISENO.md` reescritos para Gala.
+- `probar-diseno.cjs`: Jost + Bodoni, esquinas ≤ 2 px, hover del primario y la regla nueva (Bodoni solo a 20 px o más, nunca en botones, tablas ni menú; 8 pantallas).
+
+Pruebas (modo prueba, sin gasto): `npm run build` OK; `probar-diseno.cjs` → «Todo bien» (incluye abrir 23 rutas × 2 temas); auditoría de Bodoni en 25 rutas → nada fuera de regla. Capturas antes/después en `diseno/capturas/marca-gala/`.
+
+Límites: el menú, Inicio y cada pantalla conservan su estructura de Corte (eso es de las fases 2 a 6). Las cifras grandes de Inicio aún van en Jost (fase 2). Las portadas de estilos siguen en lima (rehacerlas cobra: se pregunta con costo). La escena 3D de la Oficina no cambió. No se probó en la Mac.
+
+Siguiente: visto bueno de Kaleth con capturas → fase 2 (menú e Inicio).
+
 ## Rediseño 2026-12 (AG-diseno): estado y fases
 
 Identidad de marca, sistema de diseño (`app/src/estilos/`, `app/src/componentes/`, `app/src/marco/`, fuentes, logo, `DISENO.md`) y presentación de todas las pantallas. La lógica y `app/server/` son de cada sección.

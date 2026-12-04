@@ -1,0 +1,1 @@
+- [Rediseño de marca: puntos ocultos](rediseno-marca-puntos-ocultos.md) — dónde vive la marca fuera de tokens.css y el pedido premium del 2026-12-04

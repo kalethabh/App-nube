@@ -91,6 +91,7 @@
 }
 .vacio--compacto .vacio__titulo {
   font-size: var(--t-destacado);
+  font-family: var(--fuente-ui); /* Gala: Bodoni solo a 20 px o más */
 }
 .vacio__texto {
   max-width: 440px;

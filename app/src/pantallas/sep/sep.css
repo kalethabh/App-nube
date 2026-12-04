@@ -48,7 +48,7 @@
 
 .sep-sistema { display: flex; flex-direction: column; gap: 10px; }
 .sep-sistema__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sep-sistema__cabeza h2 { margin: 0; font-size: 18px; }
+.sep-sistema__cabeza h2 { margin: 0; font-size: 18px; font-family: var(--fuente-ui); }
 .sep-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
 .sep-filtros button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--borde-2); background: var(--superficie-1); color: var(--texto-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .sep-filtros button b { padding: 1px 7px; border-radius: var(--r-pill); background: var(--superficie-3); color: var(--texto-1); font-size: 11.5px; }
@@ -71,7 +71,7 @@
 .sep-badge--aviso { background: var(--aviso); color: var(--fondo-1); }
 .sep-badge--mal { background: var(--mal); color: var(--fondo-1); }
 .sep-card__cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 14px; flex: 1; }
-.sep-card__nombre { margin: 0; font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sep-card__nombre { margin: 0; font-family: var(--fuente-ui); font-size: 15px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sep-card__campana { margin: -6px 0 0; font-size: 12px; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sep-card__grandes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
 .sep-card__grandes div { padding: 8px 10px; border-radius: var(--r-4); background: var(--superficie-2); }

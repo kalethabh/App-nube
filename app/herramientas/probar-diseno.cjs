@@ -1,4 +1,4 @@
-// Revisión del sistema de diseño (marca «Corte», 2026-12-02) sin producir anuncios. Usa la app en modo prueba.
+// Revisión del sistema de diseño (marca «Gala», 2026-12-04; antes «Corte») sin producir anuncios. Usa la app en modo prueba.
 //   ANUNCIOS_MODO_PRUEBA=1 PUERTO=4471 node app/server/index.js     (en otra terminal)
 //   NODE_PATH=<paquetes con playwright> PUERTO_PANTALLAS=4471 PLAYWRIGHT_CHROME=<opcional> node app/herramientas/probar-diseno.cjs
 // Reemplaza a probar-diseno-juego.cjs (el tema «juego» se retiró).
@@ -114,16 +114,16 @@ async function cerrarBienvenida(p) {
         await cerrarBienvenida(p);
         await p.evaluate(() => document.fonts.ready);
         const fuentes = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')));
-        for (const f of ['Geist Variable', 'Bricolage Grotesque Variable']) assert.ok(fuentes.includes(f), `no cargó ${f}`);
-        assert.match(await p.evaluate(() => getComputedStyle(document.body).fontFamily), /^"?Geist Variable/);
-        assert.match(await p.locator('.cabecera-pagina__titulo, h1').first().evaluate((e) => getComputedStyle(e).fontFamily), /^"?Bricolage Grotesque Variable/);
-        ok('fuentes: Geist en la interfaz y Bricolage en los títulos');
+        for (const f of ['Jost Variable', 'Bodoni Moda Variable']) assert.ok(fuentes.includes(f), `no cargó ${f}`);
+        assert.match(await p.evaluate(() => getComputedStyle(document.body).fontFamily), /^"?Jost Variable/);
+        assert.match(await p.locator('.cabecera-pagina__titulo, h1').first().evaluate((e) => getComputedStyle(e).fontFamily), /^"?Bodoni Moda Variable/);
+        ok('fuentes: Jost en la interfaz y Bodoni Moda en los títulos');
 
         const radios = await p.$$eval('.boton, .tarjeta, .campo__entrada, .chip, .insignia, .modal__caja, .pestanas__item', (els) => els.map((e) => [e.className.split(' ')[0], getComputedStyle(e).borderTopLeftRadius]));
-        const grandes = radios.filter(([, r]) => parseFloat(r) > 4);
-        assert.deepEqual(grandes, [], 'esquinas de más de 4 px');
+        const grandes = radios.filter(([, r]) => parseFloat(r) > 2);
+        assert.deepEqual(grandes, [], 'esquinas de más de 2 px (Gala es recta)');
         assert.equal(await p.locator('.punto').first().evaluate((e) => getComputedStyle(e).borderTopLeftRadius), '50%');
-        ok(`esquinas: ${radios.length} piezas con 4 px o menos; los puntos de estado, redondos`);
+        ok(`esquinas: ${radios.length} piezas con 2 px o menos; los puntos de estado, redondos`);
 
         const bajos = await p.$$eval('.pagina .boton', (els) => els.filter((e) => e.offsetParent).map((e) => {
           const r = e.getBoundingClientRect();
@@ -135,14 +135,46 @@ async function cerrarBienvenida(p) {
         ok('todos los botones del catálogo se tocan en 44 px o más');
 
         const primario = p.locator('.boton--primario').first();
-        const antes = await primario.evaluate((e) => getComputedStyle(e, '::after').transform);
+        const antes = await primario.evaluate((e) => getComputedStyle(e).backgroundColor);
         await primario.hover();
         await p.waitForTimeout(500);
-        const luego = await primario.evaluate((e) => getComputedStyle(e, '::after').transform);
-        assert.notEqual(antes, luego, 'el barrido lima no se mueve');
+        const luego = await primario.evaluate((e) => getComputedStyle(e).backgroundColor);
+        assert.notEqual(antes, luego, 'el botón principal no responde al pasar el mouse');
         assert.notEqual(await p.locator('.punto--latido').first().evaluate((e) => getComputedStyle(e, '::before').animationName), 'none');
-        ok('movimiento: barrido lima del botón principal y ondas del punto en vivo');
+        ok('movimiento: el botón principal cambia de fondo al pasar el mouse y el punto en vivo late');
       } catch (e) { mal('catálogo', e); }
+      await ctx.close();
+    }
+
+    // 4b. Regla de Gala: Bodoni Moda solo en títulos y cifras grandes (20 px o más), nunca en botones, tablas ni menú
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+      const p = await ctx.newPage();
+      try {
+        const malos = [];
+        for (const ruta of ['/componentes', '/inicio', '/nuevo', '/investigacion', '/anuncios', '/productos', '/imagenes', '/ajustes']) {
+          await p.goto(`${base}/#${ruta}`);
+          await p.waitForTimeout(1200);
+          await cerrarBienvenida(p);
+          const lista = await p.evaluate(() => {
+            const fuera = [];
+            for (const e of document.querySelectorAll('body *')) {
+              if (!e.offsetParent || e.closest('[data-tema="oscuro"].editor, svg, canvas')) continue;
+              const propio = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+              if (!propio) continue;
+              const cs = getComputedStyle(e);
+              if (!/Bodoni/i.test(cs.fontFamily.split(',')[0])) continue;
+              const chico = parseFloat(cs.fontSize) < 20;
+              const prohibido = e.closest('button, .boton, table, nav, .menu, .chip, .insignia, label');
+              if (chico || prohibido) fuera.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${Math.round(parseFloat(cs.fontSize))}px «${e.textContent.trim().slice(0, 24)}»`);
+            }
+            return fuera;
+          });
+          for (const x of lista) malos.push(`${ruta}: ${x}`);
+        }
+        assert.deepEqual(malos, [], 'Bodoni Moda en texto chico, botones, tablas o menú');
+        ok('Bodoni Moda solo en títulos y cifras de 20 px o más (8 pantallas)');
+      } catch (e) { mal('regla de letras de Gala', e); }
       await ctx.close();
     }
 

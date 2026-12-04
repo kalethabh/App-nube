@@ -1,4 +1,5 @@
-/* Botones · marca «Corte»: esquinas casi rectas, lima plano para la acción principal y nada que brille de más.
+/* Botones · marca «Gala»: esquinas rectas, letra Jost (nunca Bodoni) y el oro viejo para la acción principal.
+   El de marca (boton--marca) es el mismo oro con un brillo lento: solo para el gran «sí». Al pasar el mouse solo cambia el fondo: nada salta ni brilla.
    Alto normal = 44 px (lo mínimo que se toca); el chico mide 36 y agranda su zona de toque con ::before. */
 .boton {
   --alto: var(--tactil);
@@ -86,27 +87,15 @@
   inset: calc((var(--alto) - var(--tactil)) / 2);
 }
 
-/* primario: lima plano con texto negro. Al pasar el mouse, una franja de luz lo cruza (el «barrido lima»). */
+/* primario: oro viejo (#c9a66b en oscuro con letra grafito, #8a6a35 en claro con letra marfil). Hover: solo cambia el fondo. */
 .boton--primario {
-  overflow: hidden;
   background: var(--acento-boton);
   color: var(--texto-sobre-acento);
-}
-.boton--primario::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.6) 50%, transparent 70%);
-  transform: translateX(-120%);
-  pointer-events: none;
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.01em;
 }
 .boton--primario:hover:not(:disabled) {
   background: var(--acento-boton-hover);
-}
-.boton--primario:hover:not(:disabled)::after {
-  transform: translateX(120%);
-  transition: transform var(--dur-lento) var(--curva-salida);
 }
 .boton--primario:focus-visible {
   box-shadow: var(--anillo-foco);
@@ -145,12 +134,12 @@
   color: var(--error);
 }
 
-/* marca: el gran «Producir N anuncios» (uno por pantalla como mucho). El degradado lima y un barrido más ancho. */
+/* marca: el gran «Producir N anuncios» (uno por pantalla como mucho). El oro viejo y un brillo lento que lo cruza. */
 .boton--marca {
   overflow: hidden;
   background: var(--marca-degradado);
   color: var(--texto-sobre-acento);
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-semi);
   box-shadow: var(--brillo-acento);
 }
 .boton--marca::after {
@@ -158,7 +147,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.55) 50%, transparent 75%);
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
   transform: translateX(-120%);
   pointer-events: none;
 }
