@@ -1,7 +1,7 @@
 {
- "estado": "borrador: espera la aprobación de Kaleth (pedida el 2026-12-04)",
+ "estado": "aprobado por Kaleth el 2026-12-04 (las 20 reglas). Lo que faltaba lo respondió él: son sus reglas K1-K14, aparte, editables en «Ajustes de la Fábrica» (app/server/lib/fabrica/reglas.js).",
  "fuente": "transcripcion-ecomtravel-2026-12-02.txt",
- "nota": "Cada cita es texto exacto de la transcripción. Lo que el documento no dice va en falta_definir y lo decide Kaleth.",
+ "nota": "Cada cita es texto exacto de la transcripción. Lo que el documento no dice va en falta_definir; sus respuestas son reglas de Kaleth (K…), que no se mezclan con estas.",
  "reglas": [
   {
    "id": "E1",
@@ -225,51 +225,63 @@
  "falta_definir": [
   {
    "pregunta": "¿Con qué frecuencia hablamos de fatiga?",
-   "por_que": "Juan Diego dice que la fatiga «se ve representado en frecuencia», pero no da un número. Tu S.E.P usa 2,5. ¿Uso ese?"
+   "por_que": "Juan Diego dice que la fatiga «se ve representado en frecuencia», pero no da un número. Tu S.E.P usa 2,5. ¿Uso ese?",
+   "respondida": "K1"
   },
   {
    "pregunta": "¿Cómo se usan las ventanas de 3, 5 y 14 días y la tendencia del CTR?",
-   "por_que": "El documento no las menciona. Propongo usar tus reglas aprobadas del S.E.P (3 días solo avisan; deciden 5 y 14)."
+   "por_que": "El documento no las menciona. Propongo usar tus reglas aprobadas del S.E.P (3 días solo avisan; deciden 5 y 14).",
+   "respondida": "K2"
   },
   {
    "pregunta": "¿Cómo repartes el resto de la mezcla en las situaciones 2 a 5?",
-   "por_que": "Solo la situación 1 trae los tres porcentajes (70/20/10). La 2 dice 30 % TOFU y nada más; la 3, 4 y 5 no dan números."
+   "por_que": "Solo la situación 1 trae los tres porcentajes (70/20/10). La 2 dice 30 % TOFU y nada más; la 3, 4 y 5 no dan números.",
+   "respondida": "K3"
   },
   {
    "pregunta": "¿Cuántos anuncios por semana, o con qué presupuesto?",
-   "por_que": "Él dice: «A nivel de cuánto debes de probar al día, eso termina siendo una estrategia que depende de cada una de las personas». Dame una cantidad o un tope en dólares por producto."
+   "por_que": "Él dice: «A nivel de cuánto debes de probar al día, eso termina siendo una estrategia que depende de cada una de las personas». Dame una cantidad o un tope en dólares por producto.",
+   "respondida": "K4"
   },
   {
    "pregunta": "¿Qué estilo de Kads es «demostración» y cuál «autoridad médica»?",
-   "por_que": "Son formatos MOFU del documento que no existen como estilo en la app."
+   "por_que": "Son formatos MOFU del documento que no existen como estilo en la app.",
+   "respondida": "K5"
   },
   {
    "pregunta": "¿«Testimonios» y «antes y después» van con UGC y Realista con narrador?",
-   "por_que": "Es mi propuesta para la situación 2; el documento nombra los formatos, no los estilos de Kads."
+   "por_que": "Es mi propuesta para la situación 2; el documento nombra los formatos, no los estilos de Kads.",
+   "respondida": "K6"
   },
   {
    "pregunta": "¿Cómo sabe la Fábrica qué campañas de Meta son de cada producto?",
-   "por_que": "Meta no conoce tus productos de Kads. Propongo que lo elijas una vez por producto."
+   "por_que": "Meta no conoce tus productos de Kads. Propongo que lo elijas una vez por producto.",
+   "respondida": "K7"
   },
   {
    "pregunta": "¿Qué hace la Fábrica si el producto no tiene investigación?",
-   "por_que": "Sin investigación no sabe el nivel de sofisticación ni los avatares. ¿Pide primero la investigación (que cuesta) o arranca con la situación 1 sin ángulo?"
+   "por_que": "Sin investigación no sabe el nivel de sofisticación ni los avatares. ¿Pide primero la investigación (que cuesta) o arranca con la situación 1 sin ángulo?",
+   "respondida": "K8"
   },
   {
    "pregunta": "¿De dónde salen visitas, conversión y carritos?",
-   "por_que": "Las situaciones 2 y 3 los necesitan. ¿Los de Meta (vistas de página y agregados al carrito) o los de iComfly/Shopify?"
+   "por_que": "Las situaciones 2 y 3 los necesitan. ¿Los de Meta (vistas de página y agregados al carrito) o los de iComfly/Shopify?",
+   "respondida": "K9"
   },
   {
    "pregunta": "¿Cómo sabe la Fábrica que estás en temporada de oferta?",
-   "por_que": "La situación 5 (Black Friday, diciembre) no se ve en los números. ¿Un interruptor «Temporada de oferta» que tú prendes?"
+   "por_que": "La situación 5 (Black Friday, diciembre) no se ve en los números. ¿Un interruptor «Temporada de oferta» que tú prendes?",
+   "respondida": "K10"
   },
   {
    "pregunta": "¿Qué pasa con productos virales o genéricos?",
-   "por_que": "Él usa para esos un formato orgánico de «bodega + B-roll» que Kads no tiene. ¿Se construye ese estilo o la Fábrica no los atiende?"
+   "por_que": "Él usa para esos un formato orgánico de «bodega + B-roll» que Kads no tiene. ¿Se construye ese estilo o la Fábrica no los atiende?",
+   "respondida": "K11 (pendiente: por ahora no se atienden)"
   },
   {
    "pregunta": "En nivel 4 de sofisticación, ¿la Fábrica deja de proponer anuncios?",
-   "por_que": "El documento dice que ni el mejor marketing funciona ahí. Propongo que avise «revisa el producto» y no proponga gasto."
+   "por_que": "El documento dice que ni el mejor marketing funciona ahí. Propongo que avise «revisa el producto» y no proponga gasto.",
+   "respondida": "K12"
   }
  ]
 }
