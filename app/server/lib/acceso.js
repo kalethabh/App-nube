@@ -257,21 +257,22 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 function pagina(titulo, cuerpo, { req = null } = {}) {
   // (2026-11-28d; 2026-12-02 fase 4 del rediseño) con la marca de la app, «Corte»: negro, blanco y lima, esquinas de
   // 2-4 px y el logo de Kads, en oscuro o claro según el computador (antes: rosa de la «Ciudad creativa»)
-  // (2026-12-02) con sus letras de verdad, Geist y Bricolage Grotesque, servidas por la app (lib/fuentes-entrar.js)
+  // (2026-12-02) con sus letras de verdad, servidas por la app (lib/fuentes-entrar.js)
+  // (2026-12-04 marca Gala) grafito, marfil y oro viejo; Bodoni Moda solo en el título y Jost en todo lo demás
   const apagar = req && apagableAqui(req)
     ? `<form class="local" method="post" action="/api/acceso/apagar-local" onsubmit="return confirm('¿Apagar el ingreso con cuenta en este computador? La app vuelve a abrir sin pedir cuenta.')"><p class="suave">¿No puedes entrar? Esto solo aparece en tu propio computador.</p><button class="sec">Apagar el ingreso en este computador</button></form>`
     : '';
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)} · Kads Studio</title><link rel="icon" href="/kads-icono.svg">${ETIQUETAS_PRECARGA}
 <style>${CSS_FUENTES}
-:root{--bg:#0a0a0b;--fg:#f4f4f2;--suave:#b4b4b8;--linea:rgba(255,255,255,.12);--acento:#9df626;--acento-texto:#9df626;--sobre:#0a0a0b;--tarjeta:#131315;--campo:#1b1b1e;--error:#ff5d5d;color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#fafaf7;--fg:#0a0a0b;--suave:#3f3f45;--linea:rgba(10,10,11,.14);--acento:#9df626;--acento-texto:#376e0b;--sobre:#0a0a0b;--tarjeta:#fff;--campo:#f4f4ef;--error:#c62828;color-scheme:light}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 'Geist Variable',Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
-main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:420px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:4px;padding:32px 28px}
-.marca{display:flex;align-items:center;gap:12px;margin-bottom:20px}.marca img{width:40px;height:40px;border-radius:4px}.marca span{font-weight:700;font-size:15px;letter-spacing:-.01em}.marca span b{color:var(--acento-texto);font-weight:700}
-h1{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',system-ui,sans-serif;font-size:26px;font-weight:760;letter-spacing:-.025em;line-height:1.1;margin:0}.suave{color:var(--suave);font-size:14px}
-label{display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:600}input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--linea);border-radius:2px;background:var(--campo);color:var(--fg)}input:focus,select:focus,button:focus-visible,.google:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
-button,.google{font:600 14px/1 inherit;font-family:inherit;margin-top:18px;width:100%;min-height:44px;padding:13px;border:0;border-radius:2px;background:var(--acento);color:var(--sobre);cursor:pointer;transition:filter .15s}
-button:hover,.google:hover{filter:brightness(1.06)}button.sec{background:transparent;color:var(--fg);border:1px solid var(--linea);margin-top:8px}a{color:var(--acento-texto)}
+:root{--bg:#121214;--fg:#f3eee3;--suave:#bdb6a8;--linea:rgba(240,230,210,.14);--acento:#c9a66b;--acento-hover:#d8b77f;--acento-texto:#d4b47c;--sobre:#16161a;--tarjeta:#18181b;--campo:#1f1f23;--error:#f2716a;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#fffdf8;--fg:#16161a;--suave:#4a463f;--linea:rgba(22,22,26,.15);--acento:#8a6a35;--acento-hover:#765a2c;--acento-texto:#8a6a35;--sobre:#fffdf8;--tarjeta:#fffefb;--campo:#f4efe4;--error:#b3261e;color-scheme:light}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 'Jost Variable',Jost,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
+main{min-width:0;overflow-wrap:anywhere;width:100%;max-width:420px;background:var(--tarjeta);border:1px solid var(--linea);border-top:1px solid var(--acento);border-radius:0;padding:32px 28px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:20px}.marca img{width:40px;height:40px;border-radius:0}.marca span{font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase}.marca span b{color:var(--acento-texto);font-weight:600}
+h1{font-family:'Bodoni Moda Variable','Bodoni Moda',Didot,'Times New Roman',serif;font-size:30px;font-weight:500;letter-spacing:-.01em;line-height:1.1;margin:0}.suave{color:var(--suave);font-size:14px}
+label{display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:600}input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--linea);border-radius:0;background:var(--campo);color:var(--fg)}input:focus,select:focus,button:focus-visible,.google:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+button,.google{font:600 14px/1 inherit;font-family:inherit;margin-top:18px;width:100%;min-height:44px;padding:13px;border:0;border-radius:0;background:var(--acento);color:var(--sobre);cursor:pointer;transition:background .15s}
+button:hover,.google:hover{background:var(--acento-hover)}button.sec{background:transparent;color:var(--fg);border:1px solid var(--linea);margin-top:8px}button.sec:hover{background:var(--campo)}a{color:var(--acento-texto)}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}.google svg{flex:none;background:#fff;border-radius:50%;padding:2px}
 .o{display:flex;align-items:center;gap:10px;margin:20px 0 0;color:var(--suave);font-size:13px}.o::before,.o::after{content:'';flex:1;height:1px;background:var(--linea)}
 .error{color:var(--error);font-size:14px;min-height:1.2em;margin:10px 0 0}.local{margin-top:24px;padding-top:14px;border-top:1px solid var(--linea)}

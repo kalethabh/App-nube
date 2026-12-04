@@ -21,7 +21,7 @@
 .mod-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-0); border: 1px solid rgba(var(--tinte-rgb), 0.14); color: var(--texto-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .mod-chip--ok { color: var(--ok); border-color: var(--ok-borde); background: var(--ok-suave); }
 .mod-chip--vivo { color: var(--acento); border-color: var(--acento-borde); background: var(--acento-suave); }
-.mod-chip--error { color: var(--error); border-color: var(--error-borde, rgba(255, 93, 93, 0.38)); background: var(--error-suave); }
+.mod-chip--error { color: var(--error); border-color: var(--error-borde); background: var(--error-suave); }
 
 .mod-corridas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mod-corrida { display: flex; align-items: center; gap: var(--e-3); padding: 10px 12px; border-radius: var(--r-2); border: 1px solid rgba(var(--tinte-rgb), 0.08); background: var(--superficie-1); color: var(--texto-3); text-decoration: none; }
@@ -46,7 +46,7 @@
 .ent-volver:hover { color: var(--acento); }
 
 .tt.ent {
-  /* la paleta de la marca encima de la de .tt: lima en vez del azul de «dato», negro y blanco puros */
+  /* la paleta de la marca encima de la de .tt: el oro de Gala en vez del azul de «dato», grafito y marfil */
   --azul: var(--acento); --azul-s: var(--acento-suave); --azul-b: var(--acento-borde);
   --tinta: #f4f4f2; --tinta-2: #d2d2d4; --tinta-3: #9a9aa0; --linea: rgba(255, 255, 255, 0.1);
   --carta: #121214; --carta-2: #18181b; --fondo: #0a0a0b; --th-fondo: #1d1d21; --th-tinta: #f4f4f2;
@@ -54,7 +54,7 @@
   font-family: var(--fuente-ui); font-size: 15px; line-height: 1.6;
 }
 [data-tema='claro'] .tt.ent, .tt.ent.ent--claro {
-  --azul: #376e0b; --azul-s: rgba(55, 110, 11, 0.08); --azul-b: rgba(55, 110, 11, 0.35);
+  --azul: #8a6a35; --azul-s: rgba(138, 106, 53, 0.08); --azul-b: rgba(138, 106, 53, 0.35);
   --tinta: #0a0a0b; --tinta-2: #2b2b2f; --tinta-3: #5c5c63; --linea: rgba(0, 0, 0, 0.12);
   --carta: #ffffff; --carta-2: #f4f4f2; --fondo: #fafaf8; --th-fondo: #0a0a0b; --th-tinta: #ffffff;
 }
@@ -67,14 +67,14 @@
 
 .ent-cabeza { display: flex; flex-direction: column; gap: 6px; padding-bottom: 18px; border-bottom: 3px solid var(--acento-fondo); }
 .ent-marcas { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
-.ent-marca { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fuente-titulo); font-size: 22px; color: var(--tinta); letter-spacing: -0.02em; }
-.ent-marca b { font-weight: 800; }
+.ent-marca { display: inline-flex; align-items: center; gap: 8px; font-family: var(--fuente-titulo); font-size: 22px; color: var(--tinta); letter-spacing: -0.01em; }
+.ent-marca b { font-weight: var(--peso-semi); }
 .ent-logo-producto { height: 34px; max-width: 140px; object-fit: contain; padding-left: 14px; border-left: 1px solid var(--linea); }
 .ent-sobre { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--azul); }
-.tt.ent .ent-titulo-principal { margin: 0; font-family: var(--fuente-titulo); font-size: clamp(24px, 3.4vw, 34px); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; color: var(--tinta); }
+.tt.ent .ent-titulo-principal { margin: 0; font-family: var(--fuente-titulo); font-size: clamp(24px, 3.4vw, 34px); line-height: 1.12; font-weight: var(--peso-titulo); letter-spacing: -0.01em; color: var(--tinta); }
 .ent-resumen { margin: 4px 0 0; max-width: 78ch; font-size: 16px; color: var(--tinta-2); }
 .ent-meta { margin: 4px 0 0; font-size: 13px; color: var(--tinta-3); }
-.tt.ent .ent-h2 { margin: 6px 0 0; font-family: var(--fuente-titulo); font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; color: var(--tinta); }
+.tt.ent .ent-h2 { margin: 6px 0 0; font-family: var(--fuente-titulo); font-size: 22px; line-height: 1.2; font-weight: var(--peso-titulo); letter-spacing: -0.015em; color: var(--tinta); }
 .ent-etapa { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid var(--linea); }
 .ent-panel { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; border: 1px solid var(--linea); background: var(--carta); }
 .ent-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -85,7 +85,7 @@
 @media (max-width: 760px) { .ent-dos { grid-template-columns: 1fr; } .tt.ent { padding: 20px 16px; } }
 
 /* mecanismo y oferta */
-.ent-promesa { margin: 0; padding: 12px 16px; border-left: 4px solid var(--acento-fondo); background: var(--azul-s); font-family: var(--fuente-titulo); font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--tinta); }
+.ent-promesa { margin: 0; padding: 12px 16px; border-left: 4px solid var(--acento-fondo); background: var(--azul-s); font-family: var(--fuente-titulo); font-size: 20px; line-height: 1.3; font-weight: var(--peso-titulo); color: var(--tinta); }
 .ent-no li::marker { color: var(--rojo); }
 
 /* nombre y empaque */
@@ -131,7 +131,7 @@
   :root:has(.ent) { color-scheme: light; }
   .tt.ent {
     display: flex !important; border: 0; padding: 0; background: #fff;
-    --azul: #376e0b; --azul-s: rgba(55, 110, 11, 0.08); --azul-b: rgba(55, 110, 11, 0.35);
+    --azul: #8a6a35; --azul-s: rgba(138, 106, 53, 0.08); --azul-b: rgba(138, 106, 53, 0.35);
     --verde: #15803d; --verde-s: rgba(22, 163, 74, 0.1); --verde-b: rgba(22, 163, 74, 0.4);
     --ambar: #b45309; --ambar-s: rgba(217, 119, 6, 0.1); --ambar-b: rgba(217, 119, 6, 0.42);
     --rojo: #c62828; --rojo-s: rgba(220, 38, 38, 0.08); --rojo-b: rgba(220, 38, 38, 0.38);
@@ -139,7 +139,7 @@
     --carta: #ffffff; --carta-2: #f4f4f2; --fondo: #ffffff; --th-fondo: #0a0a0b; --th-tinta: #ffffff;
     font-size: 10.5pt;
   }
-  .ent-cabeza { border-bottom-color: #9df626; }
+  .ent-cabeza { border-bottom-color: #8a6a35; }
   .ent-panel, .tt-caja, .ent-dia { break-inside: avoid-page; }
   .tt.ent .tt-candidatos__lista { display: block; } .tt.ent .tt-candidato { margin-bottom: 10pt; break-inside: avoid-page; }
   body:has(.ent), body:has(.ent) #raiz, body:has(.ent) .app, body:has(.ent) .principal, body:has(.ent) .principal__contenido, .ent-pagina, .tt.ent { page: kads; }
@@ -156,6 +156,6 @@
   @top-left { content: none !important; background: none !important; }
   @top-center { content: none !important; background: none !important; }
   @top-right { content: none !important; background: none !important; }
-  @bottom-left { content: 'Kads Studio' !important; font-family: 'Geist Variable', 'Geist', sans-serif !important; font-size: 8pt !important; color: #5c5c63 !important; }
-  @bottom-right { content: 'Página ' counter(page) !important; font-family: 'Geist Variable', 'Geist', sans-serif !important; font-size: 8pt !important; color: #5c5c63 !important; }
+  @bottom-left { content: 'Kads Studio' !important; font-family: 'Jost Variable', 'Jost', sans-serif !important; font-size: 8pt !important; color: #5c5c63 !important; }
+  @bottom-right { content: 'Página ' counter(page) !important; font-family: 'Jost Variable', 'Jost', sans-serif !important; font-size: 8pt !important; color: #5c5c63 !important; }
 }
