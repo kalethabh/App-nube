@@ -75,15 +75,22 @@ async function todas(ruta, params, maxPaginas = 5) {
   return out;
 }
 
-/** Del arreglo actions/action_values: las compras (sin duplicar tipos). */
-function compras(lista) {
+// (2026-12-04, Fábrica) el embudo, con la misma regla: el primer tipo que exista, sin sumar duplicados
+const VISTAS_PAGINA = ['omni_landing_page_view', 'landing_page_view'];
+const CARRITOS = ['omni_add_to_cart', 'add_to_cart', 'offsite_conversion.fb_pixel_add_to_cart', 'onsite_web_add_to_cart'];
+const VISTAS_3S = ['video_view']; // las reproducciones de 3 segundos (solo existen en anuncios de video)
+
+/** Del arreglo actions/action_values: el valor del primer tipo de la lista que exista (o `siNo` si ninguno). */
+function accion(lista, tipos, siNo = 0) {
   const l = Array.isArray(lista) ? lista : [];
-  for (const tipo of COMPRAS) {
+  for (const tipo of tipos) {
     const x = l.find((a) => a.action_type === tipo);
     if (x) return num(x.value);
   }
-  return 0;
+  return siNo;
 }
+/** Del arreglo actions/action_values: las compras (sin duplicar tipos). */
+const compras = (lista) => accion(lista, COMPRAS);
 
 // ---------------------------------------------------------------- las cuentas
 
@@ -226,7 +233,23 @@ function simulado(rango, cuenta = 'act_100200300') {
       const impresiones = Math.round(gasto * 85);
       return { fecha, compras: comprasDia, gasto, ingresos: r2(comprasDia * 39.9), impresiones, clics: Math.round(impresiones * (ctr / 100) * cansa) };
     });
-    return { id: `2385000000${k}`, nombre, campana, campanaId: `120${[...campana].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 1e8, 7)}`, conjunto: `${campana} · conjunto ${k + 1}`, estado: k === 6 ? 'PAUSED' : 'ACTIVE', frecuencia: frec, serie, titulo: nombre, texto: 'Texto del anuncio de prueba.', miniatura: null };
+    // (2026-12-04, Fábrica) el embudo y la retención de 3 s de prueba; el carrusel (k = 4) es imagen: sin vistas de 3 s
+    for (const d of serie) {
+      d.vistasPagina = Math.round(d.clics * 0.7);
+      d.carritos = Math.round(d.compras * 2.5 + d.clics * 0.03);
+      if (k !== 4) d.vistas3s = Math.round(d.impresiones * [0.38, 0.31, 0.27, 0.22, 0, 0.18, 0.12][k]);
+    }
+    const campanaId = `120${[...campana].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 1e8, 7)}`;
+    const haceDias = (d) => new Date(hoy.getTime() - d * 86400000).toISOString();
+    return {
+      id: `2385000000${k}`, nombre, campana, campanaId, conjunto: `${campana} · conjunto ${k + 1}`, conjuntoId: `130000000${k}`,
+      estado: k === 6 ? 'PAUSED' : 'ACTIVE', frecuencia: frec, serie, titulo: nombre, texto: 'Texto del anuncio de prueba.', miniatura: null,
+      tipo: k === 4 ? 'SHARE' : 'VIDEO',
+      // «Gancho callejero nuevo» (k = 6) tiene 2 días: lo nuevo no se toca en sus primeros 3 días
+      creado: haceDias(k === 6 ? 2 : 20 + k * 3), conjuntoCreado: haceDias(k === 6 ? 2 : 25 + k * 3), campanaCreada: haceDias(k === 6 ? 2 : 40),
+      // frecuencia de los últimos 7 días (la regla de fatiga de la Fábrica: más de 2,5)
+      frecuencia7: r2(frec * (k === 1 ? 1.05 : 0.9)),
+    };
   });
 }
 
@@ -255,7 +278,7 @@ function metricas(a) {
 
 async function deMeta(cuenta, rango, { campana = null } = {}) {
   const preset = RANGOS[rango];
-  const campos = 'ad_id,ad_name,adset_name,campaign_id,campaign_name,spend,impressions,reach,frequency,inline_link_clicks,actions,action_values';
+  const campos = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impressions,reach,frequency,inline_link_clicks,actions,action_values';
   const deCampana = campana ? [{ field: 'campaign.id', operator: 'EQUAL', value: campana }] : null;
   const filas = await todas(`${cuenta}/insights`, { level: 'ad', date_preset: preset, fields: campos, limit: '500', ...(deCampana ? { filtering: deCampana } : {}) }, 4);
   let anuncios = filas
@@ -265,6 +288,7 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
       campana: f.campaign_name,
       campanaId: f.campaign_id || null,
       conjunto: f.adset_name,
+      conjuntoId: f.adset_id || null,
       gasto: num(f.spend),
       impresiones: num(f.impressions),
       clics: num(f.inline_link_clicks),
@@ -282,12 +306,17 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
     const porAd = new Map();
     for (const d of diarias) {
       const l = porAd.get(d.ad_id) || [];
-      l.push({ fecha: d.date_start, gasto: num(d.spend), compras: compras(d.actions), ingresos: compras(d.action_values), impresiones: num(d.impressions), clics: num(d.inline_link_clicks) });
+      const v3s = accion(d.actions, VISTAS_3S, null);
+      l.push({
+        fecha: d.date_start, gasto: num(d.spend), compras: compras(d.actions), ingresos: compras(d.action_values), impresiones: num(d.impressions), clics: num(d.inline_link_clicks),
+        // (2026-12-04, Fábrica) el embudo del día y las vistas de 3 s (solo videos)
+        vistasPagina: accion(d.actions, VISTAS_PAGINA), carritos: accion(d.actions, CARRITOS), ...(v3s === null ? {} : { vistas3s: v3s }),
+      });
       porAd.set(d.ad_id, l);
     }
     for (let i = 0; i < ids.length; i += 50) {
       const lote = ids.slice(i, i + 50);
-      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,creative{thumbnail_url,image_url,title,body,object_type}' }).catch(() => ({}));
+      const info = await graph('', { ids: lote.join(','), fields: 'effective_status,created_time,adset{id,created_time},campaign{id,created_time},creative{thumbnail_url,image_url,title,body,object_type}' }).catch(() => ({}));
       for (const a of anuncios.slice(i, i + 50)) {
         const x = info?.[a.id];
         a.estado = x?.effective_status || null;
@@ -295,6 +324,11 @@ async function deMeta(cuenta, rango, { campana = null } = {}) {
         a.titulo = x?.creative?.title || null;
         a.texto = x?.creative?.body || null;
         a.tipo = x?.creative?.object_type || null;
+        // (2026-12-04, Fábrica) cuándo se creó el anuncio, su conjunto y su campaña (regla: lo nuevo no se toca 3 días)
+        a.creado = x?.created_time || null;
+        a.conjuntoCreado = x?.adset?.created_time || null;
+        a.campanaCreada = x?.campaign?.created_time || null;
+        if (!a.conjuntoId && x?.adset?.id) a.conjuntoId = x.adset.id;
       }
     }
     for (const a of anuncios) a.serie = (porAd.get(a.id) || []).sort((x, y) => x.fecha.localeCompare(y.fecha));
@@ -381,6 +415,22 @@ export async function informe({ alcance = 'cuenta', bm = null, cuenta = null, ca
   };
 }
 
+/**
+ * (2026-12-04, Fábrica) La frecuencia de los últimos 7 días de cada anuncio: { [adId]: frecuencia }. Una sola consulta
+ * a Meta (solo lectura). En modo prueba sale de los datos simulados (`frecuencia7`).
+ */
+export async function frecuencias7(cuenta, anuncios = []) {
+  const ids = anuncios.map((a) => a.id).filter((id) => /^\d{1,30}$/.test(String(id)));
+  if (!ids.length) return {};
+  if (modoPrueba() && !process.env.SEP_GRAPH_BASE) return Object.fromEntries(anuncios.map((a) => [a.id, num(a.frecuencia7 ?? a.frecuencia)]));
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const filas = await todas(`${cuenta}/insights`, { level: 'ad', date_preset: 'last_7d', fields: 'ad_id,frequency', filtering: [{ field: 'ad.id', operator: 'IN', value: ids.slice(i, i + 50) }], limit: '500' }, 4);
+    for (const f of filas) out[f.ad_id] = r2(num(f.frequency));
+  }
+  return out;
+}
+
 /** La imagen de un anuncio guardada en la app (para usarla como referencia del agente de variaciones). */
 export async function imagenDe(adId) {
   if (!/^\d{1,30}$/.test(String(adId || ''))) throw new ErrorApp(400, 'Ese anuncio no existe.');
@@ -400,4 +450,4 @@ export async function imagenDe(adId) {
   return destino;
 }
 
-export const _paraPruebas = { decidir, metricas, compras, simulado };
+export const _paraPruebas = { decidir, metricas, compras, accion, simulado };

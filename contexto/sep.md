@@ -12,7 +12,7 @@ Las entradas del S.E.P hasta 2026-12-02 siguen en `contexto/ventas.md` (busca «
 
 ## Pendientes conocidos
 
-- Conectar las ventanas 3/5/14 (ya aprobadas, abajo) a la app: `lib/sep.js` (serie de al menos 14 días, `adset_id` y `created_time` de anuncio, conjunto y campaña, `revisarDeAbajoArriba` en `informe()`), `rutas/sep.js` y la pantalla (3 ventanas, aviso de 3 días, bloque de conjuntos y campañas, con revisión de `diseno`). La pantalla `pantallas/sep/index.jsx` aún dice en su comentario de arriba «subir presupuesto y duplicar».
+- Conectar las ventanas 3/5/14 a la PANTALLA del S.E.P (la Fábrica ya las usa por `resumenParaFabrica`, abajo): `lib/sep.js` (serie de al menos 14 días, `adset_id` y `created_time` de anuncio, conjunto y campaña, `revisarDeAbajoArriba` en `informe()`), `rutas/sep.js` y la pantalla (3 ventanas, aviso de 3 días, bloque de conjuntos y campañas, con revisión de `diseno`). La pantalla `pantallas/sep/index.jsx` aún dice en su comentario de arriba «subir presupuesto y duplicar».
 - S.E.P fase 2: llenar solo el corte del día con los pedidos de iComfly.
 - Que «escalar» y «variar» pidan solas las variaciones a `imagenes` y `video-creativo`.
 
@@ -63,3 +63,15 @@ Cambios en `lib/sep-ventanas.js`: `esNuevo()`, `decidirVentanas(a, obj, { hoy })
 Tabla actualizada (`--tabla`): las 5 decisiones no cambian con las respuestas; cambia lo que se hace. «Despegó tarde» → duplicar el Conjunto C (copia con su propio presupuesto, original quieto) y los ~25/día liberados van a esa copia. «Ganador que se cae», «Mal día suelto», «Dejó de vender» y «Nunca rindió» llevan aviso de 3 días, pero ninguno se pausa por 3 días solos (los dos que se pausan son malos en 5 y 14).
 
 Pruebas (modo prueba, sin Meta): `node app/herramientas/probar-sep-ventanas.mjs --tabla` → 33/33; `node app/herramientas/probar-sep.mjs` → 31/31.
+
+## Datos de Meta para la Fábrica (2026-12-04, AG-sep · cuenta A por la B, rama `ag/sep/datos-fabrica`)
+
+Pedido de Kaleth (plan aprobado en `/mnt/project-files/arquitecto/fabrica-plan.md`, reglas K1, K2, K7 y K9). Solo lectura de Meta; no cambia nada visible ni el informe del S.E.P.
+
+- `lib/sep.js`: la lectura por anuncio ahora pide `adset_id` y, en la consulta de estado, `created_time` del anuncio, del conjunto y de la campaña (`creado`, `conjuntoCreado`, `campanaCreada`, `conjuntoId`). La serie diaria suma `vistasPagina` (landing_page_view), `carritos` (add_to_cart) y, solo en videos, `vistas3s` (`video_view` = reproducciones de 3 s), con la misma regla de las compras: el primer tipo que exista, sin contar dos veces (`accion()`). Nueva `frecuencias7(cuenta, anuncios)`: una consulta `last_7d` de solo `ad_id,frequency`. Los datos simulados traen todo eso (un anuncio de 2 días, uno con frecuencia 3,26 y un carrusel sin vistas de 3 s).
+- `lib/sep-ventanas.js`: cada ventana (3, 5, 14) suma también impresiones, clics, vistas de página, carritos, vistas de 3 s y `retencion3s` (% de impresiones; null si no es video). Nueva `resumenParaFabrica({ cuenta, campanas, roas, cpa, umbralFatiga = 2.5, pedidos, hoy, forzar })`: usa el mismo `informe()` (caché de 30 min) siempre con 14 días, filtra por las campañas del producto (K7; vacío = toda la cuenta), y por anuncio entrega `dias {anuncio, conjunto, campana}`, `nuevo` (K2), `frecuencia7` y `fatiga` (> 2,5, K1, umbral editable), `ventanas {v3,v5,v14}` con CTR y CPA, `ctrDiario` (14 días), `retencion3s`, `embudo {vistasPagina, carritos, compras, pedidosConfirmados}` (K9) y `decision` (la de `decidirVentanas`). También `campanas` (gasto y compras de 14 días, días desde creada) e `icomfly`. La forma exacta está comentada arriba de la función.
+- iComfly: la app todavía no tiene conexión con iComfly. `resumenParaFabrica` recibe `pedidos` (arreglo `[{ fecha, confirmados, anuncioId?, campanaId? }]` o función async `({ desde, hasta, campanas })`) y suma los confirmados de 14 días por anuncio, por campaña y en total. Sin `pedidos`: `icomfly.conectado = false` y los pedidos salen null.
+- Fatiga: K1 dice «más de 2,5»; `decidir()` y `decidirVentanas()` del S.E.P usan «2,5 o más». La Fábrica usa `> umbralFatiga` (lo de Kaleth); el S.E.P no se cambió.
+- Límites: `informe()` se queda con los 40 anuncios que más venden por cuenta (y 80 en total), así que anuncios con poco gasto y sin ventas pueden no salir. `rutas/sep.js` no cambió (la Fábrica importa la función en el servidor).
+- Pruebas (modo prueba, sin Meta): `node app/herramientas/probar-sep.mjs` → 34/34 (Meta simulado local: created_time, adset_id, embudo sin duplicar, vistas de 3 s solo en video, frecuencia de 7 días); `node app/herramientas/probar-sep-ventanas.mjs` → 47/47 (14 casos nuevos de la Fábrica, incluido que no llama a Meta y la suma de iComfly).
+- Pendientes: conectar iComfly en Ajustes (plataforma) y pasarlo como `pedidos`; las ventanas 3/5/14 en la pantalla del S.E.P.

@@ -34,6 +34,9 @@ function ventana(serie, n) {
   const compras = s('compras');
   const ingresos = s('ingresos');
   const imp = s('impresiones');
+  // (2026-12-04, Fábrica) las vistas de 3 s solo existen en videos: sin ningún día con el dato, la retención es null
+  const esVideo = d.some((x) => x.vistas3s !== undefined && x.vistas3s !== null);
+  const v3s = s('vistas3s');
   return {
     dias: d.length,
     gasto: r2(gasto),
@@ -42,6 +45,12 @@ function ventana(serie, n) {
     roas: gasto ? r2(ingresos / gasto) : 0,
     cpa: compras ? r2(gasto / compras) : null,
     ctr: imp ? r2((s('clics') / imp) * 100) : 0,
+    impresiones: imp,
+    clics: s('clics'),
+    vistasPagina: s('vistasPagina'),
+    carritos: s('carritos'),
+    vistas3s: esVideo ? v3s : null,
+    retencion3s: esVideo && imp ? r2((v3s / imp) * 100) : null,
   };
 }
 
@@ -210,6 +219,104 @@ export function revisarDeAbajoArriba(lista, obj, { hoy = new Date() } = {}) {
           : `Se liberan ~${liberado} por día; van a ${recibe.length ? recibe.map((n) => `«${n}»`).join(', ') : 'lo que sí funciona'}.`
         : 'No se libera presupuesto.',
     },
+  };
+}
+
+// ---------------------------------------------------------------- lo que lee la Fábrica (2026-12-04, AG-sep)
+//
+// resumenParaFabrica({ cuenta, campanas, roas, cpa, umbralFatiga, pedidos, hoy, forzar })
+//   Solo lectura de Meta (la misma lectura del informe, siempre con 14 días de serie, más una consulta de frecuencia de
+//   7 días). En modo prueba no llama a Meta. Devuelve, por anuncio:
+//   {
+//     id, nombre, estado, tipo ('VIDEO', 'SHARE', … el object_type de Meta), titulo, miniatura,
+//     campanaId, campana, conjuntoId, conjunto,
+//     creado, conjuntoCreado, campanaCreada,          // created_time de Meta (ISO) o null
+//     dias: { anuncio, conjunto, campana },           // días completos desde su creación (null sin fecha)
+//     nuevo: null | { que, dias },                    // regla K2: lo nuevo no se toca sus primeros 3 días
+//     frecuencia7, fatiga,                            // regla K1: fatiga = frecuencia de 7 días > umbralFatiga (2,5)
+//     ventanas: { v3, v5, v14 },                      // cada una { dias, gasto, compras, ingresos, roas, cpa, ctr,
+//                                                     //   impresiones, clics, vistasPagina, carritos, vistas3s, retencion3s }
+//     ctrDiario: [{ fecha, ctr }],                    // los 14 días, de viejo a nuevo
+//     retencion3s,                                    // % de impresiones que vieron 3 s (14 días); null si no es video
+//     embudo: { vistasPagina, carritos, compras, pedidosConfirmados },   // 14 días (K9); pedidosConfirmados: null sin iComfly
+//     decision: { tipo, razones, acciones, aviso3 },  // la del S.E.P con las ventanas 3/5/14 (escalar|variar|sostener|pausar|probando)
+//   }
+//   y además { cuenta, moneda, fecha, reglas, campanas: [{ id, nombre, creada, dias, gasto14, compras14, pedidosConfirmados }],
+//   icomfly: { conectado, pedidosConfirmados }, simulado? }.
+//
+//   `campanas`: los ids de las campañas de ESE producto (regla K7, las elige el usuario). Vacío = toda la cuenta.
+//   `pedidos` (regla K9, opcional): los pedidos confirmados de iComfly, solo lectura. Un arreglo
+//   [{ fecha: 'AAAA-MM-DD', confirmados, anuncioId?, campanaId? }] o una función async ({ desde, hasta, campanas }) que lo
+//   devuelve. Sin `pedidos`, iComfly cuenta como no conectado y `pedidosConfirmados` sale null (la app todavía no tiene
+//   conexión con iComfly: el que la conecte la pasa aquí).
+export async function resumenParaFabrica({ cuenta, campanas = [], roas, cpa, umbralFatiga = 2.5, pedidos = null, hoy = new Date(), forzar = false } = {}) {
+  const sep = await import('./sep.js');
+  const ids = [...new Set((Array.isArray(campanas) ? campanas : [campanas]).map(String).filter((c) => /^\d{1,30}$/.test(c)))];
+  const inf = await sep.informe(ids.length === 1 ? { alcance: 'campana', cuenta, campana: ids[0], rango: '14d', roas, cpa, forzar } : { alcance: 'cuenta', cuenta, rango: '14d', roas, cpa, forzar });
+  const obj = inf.reglas;
+  const lista = ids.length > 1 ? inf.anuncios.filter((a) => ids.includes(String(a.campanaId))) : inf.anuncios;
+  const frec7 = await sep.frecuencias7(cuenta, lista);
+  const hoyIso = new Date(hoy).toISOString().slice(0, 10);
+  const desde = new Date(new Date(hoy).getTime() - 14 * 86400000).toISOString().slice(0, 10);
+
+  // iComfly (solo lectura): los pedidos confirmados de los últimos 14 días, por anuncio y por campaña si traen origen
+  let peds = null;
+  if (pedidos) {
+    const l = typeof pedidos === 'function' ? await pedidos({ desde, hasta: hoyIso, campanas: ids }) : pedidos;
+    peds = (Array.isArray(l) ? l : []).filter((p) => !p?.fecha || (String(p.fecha) >= desde && String(p.fecha) <= hoyIso));
+  }
+  const sumaPedidos = (f) => (peds ? peds.filter(f).reduce((t, p) => t + num(p.confirmados ?? 1), 0) : null);
+
+  const anuncios = lista.map((a) => {
+    const v = ventanas(a.serie);
+    const f7 = frec7[a.id] ?? null;
+    const d = decidirVentanas({ ...a, frecuencia: f7 ?? a.frecuencia }, obj, { hoy });
+    const ctrDiario = (a.serie || []).slice(-14).map((x) => ({ fecha: x.fecha, ctr: num(x.impresiones) ? r2((num(x.clics) / num(x.impresiones)) * 100) : 0 }));
+    return {
+      id: a.id,
+      nombre: a.nombre,
+      estado: a.estado || null,
+      tipo: a.tipo || null,
+      titulo: a.titulo || null,
+      miniatura: a.miniatura || null,
+      campanaId: a.campanaId || null,
+      campana: a.campana || null,
+      conjuntoId: a.conjuntoId || null,
+      conjunto: a.conjunto || null,
+      creado: a.creado || null,
+      conjuntoCreado: a.conjuntoCreado || null,
+      campanaCreada: a.campanaCreada || null,
+      dias: { anuncio: diasDesde(a.creado, hoy), conjunto: diasDesde(a.conjuntoCreado, hoy), campana: diasDesde(a.campanaCreada, hoy) },
+      nuevo: esNuevo(a, hoy),
+      frecuencia7: f7,
+      fatiga: f7 !== null && f7 > umbralFatiga,
+      ventanas: v,
+      ctrDiario,
+      retencion3s: v.v14.retencion3s,
+      embudo: { vistasPagina: v.v14.vistasPagina, carritos: v.v14.carritos, compras: v.v14.compras, pedidosConfirmados: sumaPedidos((p) => String(p.anuncioId || '') === String(a.id)) },
+      decision: { tipo: d.tipo, razones: d.razones, acciones: d.acciones, aviso3: d.aviso3 },
+    };
+  });
+
+  const porCampana = new Map();
+  for (const a of anuncios) {
+    const k = a.campanaId || a.campana;
+    const x = porCampana.get(k) || { id: a.campanaId, nombre: a.campana, creada: a.campanaCreada, dias: a.dias.campana, gasto14: 0, compras14: 0 };
+    x.gasto14 = r2(x.gasto14 + a.ventanas.v14.gasto);
+    x.compras14 += a.ventanas.v14.compras;
+    porCampana.set(k, x);
+  }
+  const campanasRes = [...porCampana.values()].map((c) => ({ ...c, pedidosConfirmados: sumaPedidos((p) => String(p.campanaId || '') === String(c.id)) }));
+
+  return {
+    cuenta,
+    moneda: inf.moneda,
+    fecha: inf.fecha,
+    reglas: { roas: obj.roas, cpa: obj.cpa, umbralFatiga, ventanas: [3, 5, 14], diasNuevo: 3 },
+    campanas: campanasRes,
+    icomfly: { conectado: Boolean(peds), pedidosConfirmados: sumaPedidos(() => true) },
+    anuncios,
+    ...(inf.simulado ? { simulado: true } : {}),
   };
 }
 
