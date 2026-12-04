@@ -244,21 +244,8 @@ export function MercadoApp({ inv, foto = null, T = SinResaltar, avisoVoz = null,
         ) : sec ? (
           (sec.bloques || []).map((b, k) => <Bloque key={k} b={b} T={T} guia={<Guia inv={inv} foto={foto} color={color} />} />)
         ) : (
-          <>
-            <ul className="tt-lista mc-fuentes">
-              {(inv?.fuentes || []).map((f, k) => (
-                <li key={k}>
-                  <strong>{f.titulo}</strong>{' '}
-                  {/^https?:\/\//.test(f.url || '') ? (
-                    <a href={f.url} target="_blank" rel="noreferrer noopener">{f.url}</a>
-                  ) : (
-                    <span>{f.url}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {inv?.nota_fuentes ? <p className="tt-nota">{inv.nota_fuentes}</p> : null}
-          </>
+          // (2026-12-04) la pestaña «Fuentes» ya no va en la app (está en el PDF); si no queda ninguna sección visible:
+          <p className="tt-p">Esta investigación no tiene secciones para mostrar aquí. Míralas completas en «Como PDF».</p>
         )}
         <div className="tt-pasar">
           {i > 0 ? <Boton variante="fantasma" tamano="chico" onClick={() => setActual(i - 1)}>← {pestañas[i - 1]}</Boton> : <span />}
