@@ -11,7 +11,7 @@ import path from 'node:path';
 import { TEMP } from '../rutas.js';
 import { leerJSON, listar } from '../archivos.js';
 import { PRODUCTOS, leerProducto, leerFicha, urlFoto } from '../productos.js';
-import { leerAjustes, reglaJD } from './reglas.js';
+import { leerAjustes, reglaJD, ACCIONES_VARIACION, DECISIONES_GANADOR } from './reglas.js';
 import { leerProductoFabrica } from './datos.js';
 import { leerMeta } from './meta.js';
 
@@ -133,7 +133,10 @@ export async function juntarDatos(productoId, { escenario = null } = {}) {
   } catch {
     /* sin investigación */
   }
-  const meta = fab.campanas.length ? await leerMeta({ cuenta: fab.cuenta, campanas: fab.campanas, umbralFatiga: ajustes.fatigaFrecuencia, escenario }) : { disponible: false, motivo: fab.sinCampanas ? 'producto-nuevo' : 'sin-campanas', anuncios: [] };
+  // escalar horizontal: los públicos candidatos (los segmentos de la investigación) y el avatar que ya está en uso
+  const usado = investigacion.avatar?.nombre || null;
+  const avatares = investigacion.angulos.filter((x) => x.tipo === 'segmento').map((x) => x.nombre).filter((x) => x && x !== usado);
+  const meta = fab.campanas.length ? await leerMeta({ cuenta: fab.cuenta, campanas: fab.campanas, umbralFatiga: ajustes.fatigaFrecuencia, escenario, avatares, avataresUsados: usado ? [usado] : [], producto: { id: productoId, nombre: ficha?.nombre || p?.nombre || productoId } }) : { disponible: false, motivo: fab.sinCampanas ? 'producto-nuevo' : 'sin-campanas', anuncios: [] };
   return {
     producto: { id: productoId, nombre: ficha?.nombre || p?.nombre || productoId, foto: fotos.length ? urlFoto(productoId, fotos[0]) : null },
     fabrica: fab,
@@ -148,7 +151,8 @@ export async function juntarDatos(productoId, { escenario = null } = {}) {
 
 /** Las sumas de una ventana sobre varios anuncios. */
 function sumar(anuncios, k) {
-  const s = (c) => anuncios.reduce((t, a) => t + num(a.ventanas?.[k]?.[c]), 0);
+  const de = (a) => (k === 'v2' ? a.lectura?.v2 : a.ventanas?.[k]);
+  const s = (c) => anuncios.reduce((t, a) => t + num(de(a)?.[c]), 0);
   const gasto = s('gasto');
   const compras = s('compras');
   const vistas = s('vistasPagina');
@@ -183,26 +187,59 @@ export function diagnosticar(e, a = leerAjustes()) {
   if (e.fabrica?.campanas?.length && !e.meta?.disponible && !e.fabrica?.temporada) return { ...base, bloqueo: { tipo: 'sin-meta', regla: 'K9', texto: e.meta?.motivo === 'sin-lectura' ? 'Todavía no puedo leer tus campañas de Meta en detalle.' : 'No pude leer tus campañas de Meta. Revisa la conexión en Ajustes › Conexiones.' }, situacion: null, avisos };
 
   const anuncios = e.meta?.anuncios || [];
+  // K2 (método de Juan Diego): con la lectura del S.E.P (contrato v2) decide el promedio de los 2 días completos desde
+  // el último cambio; lo que no los tiene espera. Sin ella (modo anterior), deciden 5 y 14 días y lo nuevo espera.
+  const lectura2 = Number(e.meta?.version) >= 2 ? e.meta?.reglas?.modo !== 'anterior' : anuncios.some((x) => x.lectura);
   const diasNuevo = a.diasNuevo;
-  const esNuevo = (x) => x.nuevo || (Number.isFinite(x.dias?.anuncio) && x.dias.anuncio < diasNuevo);
-  const maduros = anuncios.filter((x) => !esNuevo(x));
+  const espera = (x) => (lectura2 ? x.decision?.tipo === 'esperando' || !x.lectura?.completa : x.nuevo || (Number.isFinite(x.dias?.anuncio) && x.dias.anuncio < diasNuevo));
+  const maduros = anuncios.filter((x) => !espera(x));
   const v3 = sumar(anuncios, 'v3');
   const v5 = sumar(anuncios, 'v5');
   const v14 = sumar(anuncios, 'v14');
+  const v2 = lectura2 ? sumar(maduros, 'v2') : null;
+  const decide = v2 || v5; // la ventana corta que decide
   const fatigados = maduros.filter((x) => num(x.frecuencia7) > a.fatigaFrecuencia).map((x) => ({ id: x.id, nombre: x.nombre, frecuencia7: x.frecuencia7 }));
-  const ganadores = maduros.filter((x) => x.decision?.tipo === 'escalar').map((x) => ({ id: x.id, nombre: x.nombre }));
+  const ganadores = maduros.filter((x) => DECISIONES_GANADOR.includes(x.decision?.tipo)).map((x) => ({ id: x.id, nombre: x.nombre, frecuencia7: num(x.frecuencia7), tipo: x.decision.tipo, avatares: x.decision?.avatares || null }));
   const retencion = anuncios.map((x) => x.retencion3s).filter((x) => Number.isFinite(x));
   const retencion3s = retencion.length ? r2(retencion.reduce((s, x) => s + x, 0) / retencion.length) : null;
-  const cpaSube = v5.cpa !== null && v14.cpa !== null && v5.cpa > v14.cpa;
-  const senales = { v3, v5, v14, retencion3s, cpaSube, nuevos: anuncios.length - maduros.length, anuncios: anuncios.length };
-  // K2: los 3 días solo avisan
-  if (v3.cpa !== null && v5.cpa !== null && v3.cpa > v5.cpa) avisos.push({ regla: 'K2', texto: `Los últimos 3 días el costo por compra subió a ${coma(v3.cpa)} (aviso: deciden 5 y 14 días).` });
-  if (senales.nuevos) avisos.push({ regla: 'K2', texto: `${senales.nuevos} anuncio${senales.nuevos === 1 ? '' : 's'} con menos de ${diasNuevo} días: no se toca${senales.nuevos === 1 ? '' : 'n'} todavía.` });
+  const cpaSube = decide.cpa !== null && v14.cpa !== null && decide.cpa > v14.cpa;
+  const senales = { v2, v3, v5, v14, decide: v2 ? 'v2' : 'v5', retencion3s, cpaSube, nuevos: anuncios.length - maduros.length, anuncios: anuncios.length };
+  if (v2) {
+    if (senales.nuevos) avisos.push({ regla: 'K2', texto: `${senales.nuevos} anuncio${senales.nuevos === 1 ? '' : 's'} sin sus 2 días completos desde el último cambio: esperando la lectura, no se decide con ${senales.nuevos === 1 ? 'él' : 'ellos'}.` });
+  } else {
+    // modo anterior: los 3 días solo avisan
+    if (v3.cpa !== null && v5.cpa !== null && v3.cpa > v5.cpa) avisos.push({ regla: 'K2', texto: `Los últimos 3 días el costo por compra subió a ${coma(v3.cpa)} (aviso: deciden 5 y 14 días).` });
+    if (senales.nuevos) avisos.push({ regla: 'K2', texto: `${senales.nuevos} anuncio${senales.nuevos === 1 ? '' : 's'} con menos de ${diasNuevo} días: no se toca${senales.nuevos === 1 ? '' : 'n'} todavía.` });
+  }
+
+  // K18: el diagnóstico de las dos familias del S.E.P (creativo u oferta)
+  const conProblema = (p) => maduros.filter((x) => x.familias?.problema === p || x.familias?.problema === 'ambos' || (p === 'creativo' && x.decision?.tipo === 'renovar') || (p === 'oferta' && x.decision?.tipo === 'revisar-oferta'));
+  const problemaCreativo = conProblema('creativo').map((x) => ({ id: x.id, nombre: x.nombre }));
+  const problemaOferta = conProblema('oferta').map((x) => ({ id: x.id, nombre: x.nombre }));
+  if (problemaCreativo.length) avisos.push({ regla: 'K18', texto: `Problema de creativo en ${problemaCreativo.map((x) => `«${x.nombre}»`).join(', ')}: la gente no se detiene, pero quien entra sí quiere comprar. Esta semana van creativos nuevos.` });
+  if (problemaOferta.length) avisos.push({ regla: 'K18', texto: `Problema de oferta en ${problemaOferta.map((x) => `«${x.nombre}»`).join(', ')}: se detienen y hacen clic, pero no compran. Revisa la landing, el combo o el precio (no es de creativos).` });
+
+  // K16: cada ganador necesita al menos 1 variación hecha antes de que su frecuencia pase el umbral de fatiga
+  const hoy = e.hoy || new Date().toISOString();
+  const variaciones = Object.values(e.fabrica?.producidas || {}).filter((p) => ACCIONES_VARIACION.includes(p?.accion));
+  const sinReemplazo = ganadores
+    .filter((g) => {
+      const visto = e.fabrica?.ganadoresVistos?.[g.id] || hoy;
+      return !variaciones.some((p) => String(p.fecha || '') >= String(visto).slice(0, 10));
+    })
+    .map((g) => ({ ...g, pasado: g.frecuencia7 > a.fatigaFrecuencia }));
+  for (const g of sinReemplazo) {
+    avisos.push({ regla: 'K16', texto: g.pasado ? `«${g.nombre}» es ganador y ya pasó la frecuencia ${coma(a.fatigaFrecuencia)} (va en ${coma(g.frecuencia7)}) sin reemplazo: hazle una variación ya.` : `«${g.nombre}» es ganador y no tiene reemplazo: hazle una variación antes de que su frecuencia pase ${coma(a.fatigaFrecuencia)} (va en ${coma(g.frecuencia7)}).` });
+  }
+
+  // escalar horizontal (A1): el S.E.P propone abrir conjuntos nuevos, uno por público
+  const hz = e.meta?.producto?.horizontal;
+  if (hz?.proponer) avisos.push({ regla: 'A1', texto: `El S.E.P propone abrir conjuntos nuevos${(hz.conjuntos || []).length ? ` para ${(hz.conjuntos || []).map((c) => `«${c.avatar}»`).join(' y ')}` : ''}: el plan trae 3 videos nuevos por público, cada público en su propio conjunto.` });
 
   const cumple = {
     S1: e.fabrica?.sinCampanas || v14.compras === 0,
-    S2: v14.conversion !== null && v14.conversion < 1 && v5.conversion !== null && v5.conversion < 1 && cpaSube,
-    S3: v14.carritoACompra !== null && v14.carritoACompra < a.carritosACompra && v5.carritoACompra !== null && v5.carritoACompra < a.carritosACompra,
+    S2: v14.conversion !== null && v14.conversion < 1 && decide.conversion !== null && decide.conversion < 1 && cpaSube,
+    S3: v14.carritoACompra !== null && v14.carritoACompra < a.carritosACompra && decide.carritoACompra !== null && decide.carritoACompra < a.carritosACompra,
     S4: v14.compras > 0 && cpaSube && fatigados.length > 0,
   };
   let situacion = e.fabrica?.temporada ? 'S5' : ['S1', 'S2', 'S3', 'S4'].find((s) => cumple[s]) || 'estable';
@@ -227,13 +264,20 @@ export function diagnosticar(e, a = leerAjustes()) {
     senales,
     fatigados,
     ganadores,
+    sinReemplazo,
+    problemaCreativo,
+    problemaOferta,
     avisos,
-    // qué toca: nuevos ganchos, un formato nuevo, reciclar un guion ganador (S4, G1, G2, G3)
+    // qué toca: nuevos ganchos, un formato nuevo, reciclar un guion ganador (S4, G1, G2, G3, K15, K16, K18) y abrir
+    // públicos nuevos (escalar horizontal del S.E.P, A1)
     toca: {
-      nuevosGanchos: situacion === 'S1' || situacion === 'S4' || fatigados.length > 0,
-      nuevoFormato: situacion === 'S4' || concentrado(e.hechos?.porEstilo),
-      reciclar: (situacion === 'S4' || situacion === 'estable' || ganadores.length > 0) && (e.hechos?.terminados || []).length > 0,
+      nuevosGanchos: situacion === 'S1' || situacion === 'S4' || fatigados.length > 0 || problemaCreativo.length > 0,
+      nuevoFormato: situacion === 'S4' || concentrado(e.hechos?.porEstilo) || problemaCreativo.length > 0,
+      reciclar: (situacion === 'S4' || situacion === 'estable' || ganadores.length > 0 || problemaCreativo.length > 0) && (e.hechos?.terminados || []).length > 0,
+      horizontal: Boolean(e.meta?.producto?.horizontal?.proponer) || ganadores.some((g) => g.tipo === 'escalar-horizontal'),
     },
+    // escalar horizontal del S.E.P (por producto): los públicos que propone, uno por conjunto
+    horizontal: e.meta?.producto?.horizontal?.proponer ? { texto: e.meta.producto.horizontal.texto || '', publicos: (e.meta.producto.horizontal.conjuntos || []).map((c) => c.avatar).filter(Boolean) } : null,
   };
 }
 

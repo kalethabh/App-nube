@@ -1,9 +1,10 @@
 // LA FÁBRICA · LA REVISIÓN DIARIA. Al abrir la app (un minuto después) y cada 24 h mientras esté abierta (Kads es
 // local: con la Mac apagada no corre), revisa cada producto que la Fábrica atiende. Solo avisa si algo CAMBIÓ desde la
 // revisión anterior: un anuncio nuevo con fatiga, un ganador nuevo o un cambio de situación (etapa). La primera
-// revisión de un producto solo guarda cómo está, sin aviso. Solo lee Meta; nunca escribe ni gasta.
+// revisión de un producto solo guarda cómo está, sin aviso, salvo K16: un ganador sin reemplazo (sin variación hecha)
+// sale siempre que aparece, y otra vez si pasa la frecuencia de fatiga sin él. Solo lee Meta; nunca escribe ni gasta.
 //
-//   cambiosEntre(antes, ahora)        -> [{ tipo: 'fatiga'|'ganador'|'situacion', texto }]   (PURO)
+//   cambiosEntre(antes, ahora)        -> [{ tipo: 'fatiga'|'ganador'|'situacion'|'reemplazo', texto }]   (PURO)
 //   revisarProducto(id, opciones)     -> { cambios, revision }
 //   revisarTodo(opciones)             -> [{ productoId, cambios }]
 //   programarRevision()               arranca el reloj (una sola vez)
@@ -13,7 +14,7 @@ import { listar } from '../archivos.js';
 import { idValido } from '../productos.js';
 import { notificar } from '../notificaciones.js';
 import { dirFabrica, leerAjustes } from './reglas.js';
-import { leerProductoFabrica, anotar } from './datos.js';
+import { leerProductoFabrica, anotar, recordarGanadores } from './datos.js';
 import { juntarDatos, diagnosticar } from './diagnostico.js';
 
 const DIA_MS = 24 * 3600000;
@@ -25,11 +26,22 @@ export function firmaDe(diag) {
     situacionTexto: diag.situacionTexto || null,
     fatigados: (diag.fatigados || []).map((f) => ({ id: f.id, nombre: f.nombre })).sort((a, b) => a.id.localeCompare(b.id)),
     ganadores: (diag.ganadores || []).map((g) => ({ id: g.id, nombre: g.nombre })).sort((a, b) => a.id.localeCompare(b.id)),
+    sinReemplazo: (diag.sinReemplazo || []).map((g) => ({ id: g.id, nombre: g.nombre, frecuencia7: g.frecuencia7, pasado: Boolean(g.pasado) })).sort((a, b) => a.id.localeCompare(b.id)),
   };
 }
 
+const coma = (n) => String(n).replace('.', ',');
+
+/** K16: los ganadores sin reemplazo que hay que avisar (los nuevos, y los que pasaron la fatiga sin él). */
+function reemplazosPorAvisar(antes, ahora) {
+  const previo = new Map((antes?.sinReemplazo || []).map((g) => [g.id, g]));
+  return (ahora.sinReemplazo || [])
+    .filter((g) => !previo.has(g.id) || (g.pasado && !previo.get(g.id).pasado))
+    .map((g) => ({ tipo: 'reemplazo', texto: g.pasado ? `«${g.nombre}» ya pasó la frecuencia de fatiga sin reemplazo: hazle una variación ya.` : `«${g.nombre}» es ganador y no tiene reemplazo: hazle una variación antes de que se canse (frecuencia ${coma(g.frecuencia7)}).` }));
+}
+
 export function cambiosEntre(antes, ahora) {
-  if (!antes) return [];
+  if (!antes) return reemplazosPorAvisar(null, ahora);
   const out = [];
   const ids = (l) => new Set((l || []).map((x) => x.id));
   const fatAntes = ids(antes.fatigados);
@@ -37,6 +49,7 @@ export function cambiosEntre(antes, ahora) {
   const ganAntes = ids(antes.ganadores);
   for (const g of ahora.ganadores || []) if (!ganAntes.has(g.id)) out.push({ tipo: 'ganador', texto: `«${g.nombre}» es un ganador nuevo.` });
   if (antes.situacion && ahora.situacion && antes.situacion !== ahora.situacion) out.push({ tipo: 'situacion', texto: `Pasó de «${antes.situacionTexto || antes.situacion}» a «${ahora.situacionTexto || ahora.situacion}»: toca cambiar el plan.` });
+  out.push(...reemplazosPorAvisar(antes, ahora));
   return out;
 }
 
@@ -55,6 +68,7 @@ export function productosAtendidos() {
 export async function revisarProducto(productoId, { escenario = null, avisar = true, juntar = juntarDatos } = {}) {
   const diag = diagnosticar(await juntar(productoId, { escenario }), leerAjustes());
   if (diag.bloqueo) return { cambios: [], revision: null };
+  recordarGanadores(productoId, diag.ganadores);
   const antes = leerProductoFabrica(productoId).ultimaRevision;
   const ahora = { ...firmaDe(diag), fecha: new Date().toISOString() };
   const cambios = cambiosEntre(antes, ahora);

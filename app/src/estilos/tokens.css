@@ -48,7 +48,9 @@
   --texto-sobre-acento: #16161a; /* sobre el oro y sobre el botón marfil */
 
   /* ---------------------------------------------------------------- para los dos temas
-     --tinte-rgb: 240, 230, 210;
+     --tinte-rgb: el color de los velos y bordes suaves (marfil en oscuro, grafito en claro).
+     Úsalo así: rgba(var(--tinte-rgb), 0.05). Encima de un video o una foto, en cambio, va blanco de verdad. */
+  --tinte-rgb: 240, 230, 210;
   --acento-fondo: #c9a66b;       /* el oro como FONDO (marcas, barras, seleccionado), con --texto-sobre-acento encima */
   --menu-fondo-fin: #141416;
   --scroll-hover: #45454c;

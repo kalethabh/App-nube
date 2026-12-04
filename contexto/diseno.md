@@ -7,6 +7,27 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala», fase 3a: Anuncio de video e Imágenes
+
+La fase 2 (#334) quedó aprobada y fusionada. Esta fase toca solo CSS de Nuevo anuncio, la galería de estilos, Anuncios de imagen, el lote de imágenes y el editor de imágenes.
+
+- **Nuevo anuncio:** el número del paso activo y la barra de avance van en oro plano, sin degradado ni resplandor. Se quitaron los brillos de color en la ficha del producto y en «Producir». Los bordes de los campos (dedujo, falta, respondido) usan las fichas de aviso, error y éxito. Las fotos del producto van sobre marfil (#fffdf8) en vez de gris.
+- **Galería de estilos:** el nombre de cada estilo sigue en Jost (semi, 17 px). Se probó en Bodoni, pero la tarjeta entera es un `<button>`, y la regla de Kaleth no permite Bodoni en botones (lo detectó qa). `probar-diseno.cjs` ahora revisa también `#/estilos` (9 pantallas).
+- **Anuncios de imagen y lote:** fuera el lima (#A3FF12) y los verdes, ámbar y rojos sueltos. El agente de variaciones y las marcas del supervisor usan el oro; las notas alta, media y baja y la comparación usan ok, aviso y error. El nivel B va en azul tinta y el C en gris (texto-2).
+- **Editor de imágenes:** la capa elegida y sus asas pasan del cian al oro. La zona punteada amarilla sobre la imagen no cambia.
+
+Pruebas en modo prueba: `node app/herramientas/probar-diseno.cjs` pasó y `npm run build` pasó. Capturas de antes y después en `diseno/capturas/marca-gala/fase-3a/`. Límites: las portadas de Agregar, Clonar un video y Más ganchos tienen el verde lima pintado en la imagen; rehacerlas cobra, así que hay que preguntarle antes a Kaleth con el costo. Siguiente: fase 3b (landings, embudo, Investigación y S.E.P).
+
+## 2026-12-04 · Marca «Gala», fase 2: menú e Inicio
+
+La fase 1 (#332) quedó aprobada por Kaleth y fusionada. Esta fase cambia solo el menú lateral y la pantalla Inicio (`app/src/marco/marco.css` e `app/src/pantallas/inicio/inicio.css`, con bloques «Gala, fase 2» al final de cada archivo).
+
+- **Menú:** fondo liso, sin el resplandor ni la sombra del logo. «KADS STUDIO» va en Jost, en mayúsculas espaciadas, con «Studio» en oro. La página activa lleva un subrayado de oro de 1 px (con el menú plegado, una raya de oro bajo el icono) en lugar de la barra luminosa con degradado. «Crear anuncio» es el botón de oro, recto y sin halo. El contador no lleva fondo.
+- **Inicio:** las cifras grandes (resumen del mes 38 px, total del gráfico 30 px, saldo 24 px) pasan a Bodoni Moda con cifras tabulares; en el teléfono, 26 px. La barra de inversión por producto pasa del naranja de aviso al oro: es un dato, no una alerta.
+- **Arreglo de la fase 1:** en `tokens.css` un comentario sin cerrar se tragaba `--tinte-rgb` y `--acento-fondo` del tema oscuro. Sin ellos se perdían los velos al pasar el mouse y los rellenos de oro (por ejemplo, las barras del gráfico de Inicio no se veían). `probar-diseno.cjs` suma una prueba que confirma que cada ficha de `tokens.css` tiene valor en oscuro y en claro.
+
+Pruebas en modo prueba: `node app/herramientas/probar-diseno.cjs` pasó (y la prueba nueva de fichas falla con el `tokens.css` anterior); `npm run build` pasó. Capturas de antes y después en `diseno/capturas/marca-gala/fase-2/` (Inicio, Nuevo y Mis anuncios, en los dos temas). Límites: probado solo en Chrome sin pantalla, no en la Mac real. Siguiente: fase 3a (video e imágenes).
+
 ## 2026-12-04 · Marca «Gala» (reemplaza a «Corte»), fase 1: base de diseño
 
 Kaleth rechazó la ronda v2 (Corte Pro, Estreno, Mercado) y eligió **D · Gala** de la ronda v3 (páginas en `/mnt/project-files/diseno/marca-v2|v3/` del proyecto; v3: https://claude.ai/artifact/G9B9HsEkbSvrrqpzXQKFmS). Sus reglas: Bodoni Moda solo en títulos y cifras grandes (nunca en texto chico, botones ni tablas), Jost para todo lo demás; el oro viejo es la marca y la acción principal; avisos, errores y éxitos con colores propios; buen contraste en los dos temas.
