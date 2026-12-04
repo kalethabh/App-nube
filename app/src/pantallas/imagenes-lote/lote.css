@@ -1217,8 +1217,8 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 }
 
 /* (2026-11-20) lo que entrega el agente de variaciones */
-.agl { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-4); border: 1px solid color-mix(in srgb, #A3FF12 35%, var(--borde-2)); background: color-mix(in srgb, #A3FF12 5%, var(--superficie-1)); }
-.agl__titulo { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #A3FF12; }
+.agl { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-4); border: 1px solid var(--acento-borde); background: var(--superficie-1); }
+.agl__titulo { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--acento); }
 .agl__resumen { margin: 0; font-size: 15px; font-weight: 700; }
 .agl__ref p { margin: 0 0 6px; font-size: 13px; color: var(--texto-2); }
 .agl__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1230,9 +1230,9 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .agl__lista li { display: grid; grid-template-columns: 190px 1fr 1fr; gap: 10px; font-size: 12.5px; color: var(--texto-2); padding: 7px 10px; border-radius: var(--r-4); background: var(--superficie-2, rgba(255, 255, 255, 0.04)); }
 @media (max-width: 760px) { .agl__lista li { grid-template-columns: 1fr; } }
 .agl__nivel { font-weight: 800; color: var(--texto-1); }
-.agl__nivel--A { color: #A3FF12; }
-.agl__nivel--B { color: #38bdf8; }
-.agl__nivel--C { color: #c084fc; }
+.agl__nivel--A { color: var(--acento); }
+.agl__nivel--B { color: var(--cian); }
+.agl__nivel--C { color: var(--texto-2); }
 
 /* (2026-11-26a) Qué hace vender a tu ganador (AnalisisGanador.jsx) y la nota de cada variación */
 .agl__datos { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 14px; }
@@ -1241,9 +1241,9 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .agl__datos dd { margin: 2px 0 0; font-size: 13px; color: var(--texto-1); }
 .lote-var__venta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 0 2px; }
 .lote-var__nota { flex: none; padding: 1px 7px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.lote-var__nota--alta { background: color-mix(in srgb, #22c55e 18%, transparent); color: #16a34a; }
-.lote-var__nota--media { background: color-mix(in srgb, #eab308 18%, transparent); color: #a16207; }
-.lote-var__nota--baja { background: color-mix(in srgb, #ef4444 16%, transparent); color: #dc2626; }
+.lote-var__nota--alta { background: var(--ok-suave); color: var(--ok); }
+.lote-var__nota--media { background: var(--aviso-suave); color: var(--aviso); }
+.lote-var__nota--baja { background: var(--error-suave); color: var(--error); }
 .lote-var__porque { flex-basis: 100%; margin: 0; color: var(--texto-2); }
 
 /* (2026-11-26b) Comparación con la estructura ganadora (ComparacionLote.jsx) */
@@ -1251,12 +1251,12 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .cmp__ayuda { margin: 0; font-size: 13px; color: var(--texto-2); }
 .cmp__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; }
 .cmp__item { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--r-4); border: 1px solid var(--borde-2); min-width: 0; }
-.cmp__item--pasa { border-color: color-mix(in srgb, #22c55e 45%, var(--borde-2)); }
-.cmp__item--rehacer { border-color: color-mix(in srgb, #ef4444 45%, var(--borde-2)); }
+.cmp__item--pasa { border-color: var(--ok-borde); }
+.cmp__item--rehacer { border-color: var(--error-borde); }
 .cmp__cabecera { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .cmp__estado { margin-left: auto; padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; }
-.cmp__estado--pasa { background: color-mix(in srgb, #22c55e 18%, transparent); color: #16a34a; }
-.cmp__estado--rehacer { background: color-mix(in srgb, #ef4444 16%, transparent); color: #dc2626; }
+.cmp__estado--pasa { background: var(--ok-suave); color: var(--ok); }
+.cmp__estado--rehacer { background: var(--error-suave); color: var(--error); }
 .cmp__estado--espera { background: rgba(var(--tinte-rgb), 0.06); color: var(--texto-3); }
 .cmp__montaje { width: 100%; height: auto; border-radius: var(--r-4); display: block; }
 .cmp__par { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1266,7 +1266,7 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .cmp__puntajes div { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
 .cmp__puntajes dt { color: var(--texto-2); }
 .cmp__puntajes dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
-.cmp__bajo dd, .cmp__bajo dt { color: #dc2626; }
+.cmp__bajo dd, .cmp__bajo dt { color: var(--error); }
 .cmp__rehacer { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .cmp__rehacer p { margin: 0; }
 .cmp__prompt { color: var(--texto-2); overflow-wrap: anywhere; }
@@ -1275,8 +1275,8 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .sup__resumen { margin: 0; font-size: 14px; font-weight: 600; }
 .sup__reglas { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .sup__reglas small { color: var(--texto-3); }
-.sup__marca { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: var(--r-pill); font-size: 11px; font-weight: 800; background: color-mix(in srgb, #A3FF12 20%, transparent); color: #5c8f0a; }
-.sup__marca--repite { background: color-mix(in srgb, #f59e0b 20%, transparent); color: #b45309; }
+.sup__marca { display: inline-block; margin-right: 4px; padding: 0 7px; border-radius: var(--r-pill); font-size: 11px; font-weight: 800; background: var(--acento-suave); color: var(--acento); }
+.sup__marca--repite { background: var(--aviso-suave); color: var(--aviso); }
 
 /* (2026-11-26g) el anuncio dentro de «¿Regenerar esta imagen?» */
 .lote-regenerar__cuerpo { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -1299,7 +1299,7 @@ button.lote-pieza__marco:hover .lote-pieza__img {
 .lote-regenerar__piezas button { width: 40px; height: 40px; padding: 2px; border-radius: var(--r-4); border: 1px solid var(--borde-2); background: var(--superficie-2); cursor: pointer; }
 .lote-regenerar__piezas button.activo { border-color: var(--acento); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
 .lote-regenerar__piezas img { width: 100%; height: 100%; object-fit: contain; }
-.lote-regenerar__falta { font-size: 12.5px; color: #f59e0b; font-weight: 600; }
+.lote-regenerar__falta { font-size: 12.5px; color: var(--aviso); font-weight: 600; }
 
 /* (2026-11-26i) el retrato 4:5 al lado del cuadrado (y del vertical), a la misma altura */
 .lote-var--retrato .lote-var__par { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }

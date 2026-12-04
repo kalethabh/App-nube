@@ -140,11 +140,13 @@
   min-width: 0;
 }
 .eg-nombre__titulo {
-  font-family: var(--fuente-ui);
-  font-size: 17px;
+  /* Gala: el nombre del estilo es un título de cartel, en Bodoni Moda (20 px o más) */
+  font-family: var(--fuente-titulo);
+  font-size: 23px;
   font-weight: var(--peso-titulo);
-  letter-spacing: var(--tracking-titulo);
-  line-height: 1.15;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   color: #fff;
 }
 .eg-nombre__lema {

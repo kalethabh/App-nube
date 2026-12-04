@@ -11,10 +11,10 @@
 .ed__lienzo > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .ed__lienzo--zona { cursor: crosshair; }
 .ed__capa { position: absolute; display: grid; place-items: center; cursor: move; outline: 1px dashed transparent; }
-.ed__capa--elegida { outline-color: #22d3ee; }
+.ed__capa--elegida { outline-color: var(--acento); }
 .ed__capa img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 .ed__texto { display: grid; place-items: center; width: 100%; height: 100%; text-align: center; line-height: 1.12; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
-.ed__asa { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #22d3ee; border: 2px solid #fff; }
+.ed__asa { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--acento-fondo); border: 2px solid #fff; }
 .ed__asa--tamano { right: -7px; bottom: -7px; cursor: nwse-resize; }
 .ed__asa--girar { left: calc(50% - 7px); top: -26px; cursor: grab; }
 .ed__zona { position: absolute; border: 2px dashed #facc15; background: rgba(250, 204, 21, 0.12); pointer-events: none; }
@@ -28,7 +28,7 @@
 .ed__colores { display: flex; flex-direction: column; gap: 4px; }
 .ed__colores > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .ed__color { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde-2); cursor: pointer; padding: 0; }
-.ed__color.activo { border-color: #22d3ee; }
+.ed__color.activo { border-color: var(--acento); }
 .ed__color--ninguno { background: linear-gradient(135deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%), var(--superficie-1); }
 .ed__colores input[type='color'] { width: 26px; height: 26px; padding: 0; border: 0; background: none; }
 .ed__piezas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
