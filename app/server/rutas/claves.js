@@ -6,7 +6,8 @@
 //                              dice que no existe, NO se guarda (asi no se pisa una clave buena con
 //                              una mal copiada). Si no hay internet para comprobarla, se guarda igual
 //                              y vuelve un aviso.
-// POST /api/claves/probar   <- { cual: "kie" | "elevenlabs" } -> { ok, mensaje, saldoKie? }
+// POST /api/claves/probar   <- { cual: "kie" | "elevenlabs" | "apify" | ... } -> { ok, mensaje, saldoKie?, saldoApify? }
+// GET  /api/apify/saldo[?fresco=1] -> { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } | { ok: false, motivo, error }
 // GET  /api/saldo[?fresco=1][&necesita=<creditos>]
 //                           -> { kie: { creditos, dolares, alcanza?, consultado } }  o, si no se pudo,
 //                              { kie: { creditos: null, motivo, error } }  (siempre 200: la pantalla
@@ -16,7 +17,7 @@
 // en ningun registro. Las respuestas de error dicen que paso en palabras simples.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { buscarOtraApp, clavesGuardadas, guardarClaves, limpiarClave, probarClave, saldoKie, saldoElevenLabs, repararEnv, traerClavesDeOtraApp, CLAVES } from '../lib/claves.js';
+import { buscarOtraApp, clavesGuardadas, guardarClaves, limpiarClave, probarClave, saldoKie, saldoElevenLabs, saldoApify, repararEnv, traerClavesDeOtraApp, CLAVES } from '../lib/claves.js';
 import { DOLARES_POR_CREDITO, PUERTO, RAIZ, TEMP } from '../lib/rutas.js';
 import { origenesPermitidos } from '../lib/servidor.js';
 import { stat, listar } from '../lib/archivos.js';
@@ -163,7 +164,15 @@ export default function rutasClaves(app) {
     const r = { ok: p.ok, mensaje: p.mensaje };
     if (p.motivo) r.motivo = p.motivo;
     if (typeof p.saldoKie === 'number') r.saldoKie = p.saldoKie;
+    if (p.saldoApify) r.saldoApify = p.saldoApify;
     res.json(r);
+  });
+
+  // (2026-12-04) El saldo de Apify del mes (gratis: no corre ningun actor). Siempre 200: la pantalla muestra el motivo.
+  app.get('/api/apify/saldo', desdeLaApp, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const s = await saldoApify({ fresco: req.query.fresco === '1' });
+    res.json(s.ok ? s : { ok: false, motivo: s.motivo, error: s.mensaje });
   });
 
   // IA-VID-AUTOMATIC en este computador: si tiene claves que aquí faltan, se pueden traer con un clic (nunca se

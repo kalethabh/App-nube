@@ -14,7 +14,7 @@
 //
 // Las claves viajan solo del navegador al servidor: ninguna respuesta trae su valor.
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
-import { apiNuevo, invalidar, useDatos } from '../../datos/api.js';
+import { apiNuevo, invalidar, refrescar, useDatos } from '../../datos/api.js';
 import { useAvisos } from '../../componentes/Avisos.jsx';
 
 class ErrorAjustes extends Error {
@@ -116,9 +116,12 @@ export const apiAjustes = {
       return await pedir('/api/claves/probar', { metodo: 'POST', cuerpo: { cual } });
     } finally {
       if (cual === 'kie') avisarConexiones();
+      if (cual === 'apify') refrescar('saldo-apify');
     }
   },
   saldo: ({ fresco = false } = {}) => pedir(`/api/saldo${fresco ? '?fresco=1' : ''}`),
+  /** (2026-12-04) El saldo de Apify del mes: { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } | { ok: false, motivo, error }. Gratis. */
+  saldoApify: ({ fresco = false } = {}) => pedir(`/api/apify/saldo${fresco ? '?fresco=1' : ''}`),
   // ---------------------------------------------------------------- cuenta de Claude
   /**
    * { instalado, version, sesion: "ok" | "sin-sesion" | "desconocido", cuenta? }.
@@ -611,6 +614,7 @@ export const ENLACES_CLAVE = {
   kie: 'https://kie.ai/api-key',
   elevenlabs: 'https://elevenlabs.io/app/settings/api-keys',
   meta: 'https://developers.facebook.com/tools/explorer/',
+  apify: 'https://console.apify.com/settings/integrations',
 };
 
 /** Donde se recarga el saldo de kie (su página oficial). */

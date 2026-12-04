@@ -15,6 +15,7 @@ import {
   Library,
   LogIn,
   MessageCircle,
+  MessagesSquare,
   PenLine,
   RefreshCw,
   RotateCcw,
@@ -26,7 +27,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { BarraDeProgreso, Boton, Esqueleto, Insignia, Modal, PuntoEstado, Seccion, Tarjeta, Tooltip, useAvisos } from '../../componentes/index.js';
-import { invalidar, miniatura } from '../../datos/api.js';
+import { invalidar, miniatura, refrescar, useDatos } from '../../datos/api.js';
 import { useMuestras } from '../../datos/muestras.js';
 import { dinero, fechaRelativa, numero } from '../../datos/formato.js';
 import {
@@ -121,6 +122,87 @@ export function ClaveMetaAds({ estado, compacto = false, alCambiar }) {
       compacto={compacto}
       alCambiar={alCambiar}
     />
+  );
+}
+
+/**
+ * (2026-12-04) El token de Apify: con él, la Investigación lee Reddit de verdad (la voz del cliente). Va al .env
+ * (APIFY_TOKEN) y nunca vuelve al navegador. Probar y el saldo son consultas gratis: no corren nada.
+ */
+export function ClaveApify({ estado, compacto = false, alCambiar }) {
+  return (
+    <CampoClave
+      id="apify"
+      nombre="Apify"
+      para={compacto ? undefined : 'Investigación: lo que dice la gente en Reddit'}
+      icono={MessagesSquare}
+      tono="cian"
+      guardada={estado ? Boolean(estado.claves?.apify) : null}
+      enlace={ENLACES_CLAVE.apify}
+      compacto={compacto}
+      alCambiar={async () => {
+        refrescar('saldo-apify');
+        await alCambiar?.();
+      }}
+    />
+  );
+}
+
+/** Lo que queda de Apify este mes (GET /api/apify/saldo, gratis). Sin dato del saldo, solo el estado. */
+export function SaldoApify({ guardada }) {
+  const { datos, cargando, recargar } = useDatos(guardada === true ? 'saldo-apify' : null, () => apiAjustes.saldoApify());
+  const [actualizando, setActualizando] = useState(false);
+  const tiene = datos?.ok && typeof datos.restanteUsd === 'number';
+  const revisando = guardada === null || (guardada && cargando && !datos);
+
+  const actualizar = async () => {
+    setActualizando(true);
+    try {
+      await apiAjustes.saldoApify({ fresco: true });
+      invalidar('saldo-apify');
+      await recargar?.();
+    } finally {
+      setActualizando(false);
+    }
+  };
+
+  const detalle = revisando
+    ? 'Revisando…'
+    : !guardada
+      ? 'Guarda tu token de Apify y aquí vas a ver lo que te queda este mes.'
+      : tiene
+        ? [`Usaste ${dinero(datos.usadoUsd)} de ${dinero(datos.limiteUsd)}`, datos.plan ? `plan ${datos.plan}` : null, datos.renueva ? `se renueva ${fechaRelativa(datos.renueva)}` : null, datos.simulado ? 'simulado' : null]
+            .filter(Boolean)
+            .join(' · ')
+        : datos?.ok
+          ? 'Tu token funciona, pero Apify no dejó ver el saldo.'
+          : datos?.error || 'No pude consultar tu saldo de Apify.';
+
+  return (
+    <div className={`saldo${tiene ? ' saldo--con-dato' : ''}${guardada && datos && !tiene ? ' saldo--sin-dato' : ''}`}>
+      <span className="saldo__icono" aria-hidden="true">
+        <Wallet size={17} strokeWidth={2} />
+      </span>
+      <span className="saldo__textos">
+        <span className="saldo__titulo">Tu saldo de Apify este mes</span>
+        <span className="saldo__detalle">{detalle}</span>
+      </span>
+      {revisando ? (
+        <Esqueleto ancho={110} alto={28} />
+      ) : tiene ? (
+        <span className="saldo__valor t-num">
+          {dinero(datos.restanteUsd)}
+          <span className="saldo__unidad">quedan</span>
+        </span>
+      ) : (
+        <span className="saldo__pendiente">{!guardada ? 'Sin token' : datos?.motivo === 'clave-invalida' ? 'Revisa el token' : datos?.motivo === 'sin-conexion' ? 'Sin conexión' : datos?.ok ? 'Conectado' : 'Sin consultar'}</span>
+      )}
+      {guardada ? (
+        <Tooltip texto="Volver a consultar (gratis)">
+          <Boton variante="fantasma" tamano="chico" soloIcono icono={RefreshCw} etiqueta="Volver a consultar el saldo de Apify" cargando={actualizando} onClick={actualizar} />
+        </Tooltip>
+      ) : null}
+    </div>
   );
 }
 
@@ -789,6 +871,41 @@ export function Conexiones({ estado, recargar, alElegirModelos }) {
           </div>
         </div>
         <ClaveElevenLabs estado={e} alCambiar={recargar} />
+      </Tarjeta>
+
+      {/* Investigación: Apify lee Reddit (opcional) */}
+      <Tarjeta className="conexion-bloque">
+        <div className="conexion-bloque__cabecera">
+          <div className="pila" style={{ '--hueco': '4px' }}>
+            <h3 className="conexion-bloque__titulo">Investigación: Apify (Reddit)</h3>
+            <p className="conexion-bloque__texto">
+              Opcional. Con tu token, la Investigación de mercado lee lo que la gente dice de verdad en Reddit: sus dolores, deseos y frases, cada una con su link. Antes de cada búsqueda te muestra cuánto cuesta y espera tu sí. Sin token, sigue con la búsqueda web.
+            </p>
+          </div>
+        </div>
+        <ClaveApify estado={e} alCambiar={recargar} />
+        <SaldoApify guardada={e ? Boolean(e.claves?.apify) : null} />
+        <details className="conexion-ayuda">
+          <summary>Cómo saco mi token de Apify (3 pasos)</summary>
+          <ol>
+            <li>
+              Crea tu cuenta gratis en{' '}
+              <a href="https://console.apify.com/sign-up" target="_blank" rel="noopener noreferrer">
+                apify.com
+              </a>
+              . El plan gratis trae un poco de saldo cada mes.
+            </li>
+            <li>
+              Abre{' '}
+              <a href={ENLACES_CLAVE.apify} target="_blank" rel="noopener noreferrer">
+                Settings › API &amp; Integrations
+              </a>{' '}
+              y copia tu «Personal API token» (empieza con apify_api_).
+            </li>
+            <li>Pégalo aquí y toca Guardar. La app lo comprueba antes de guardarlo.</li>
+          </ol>
+          <p>Tu token queda solo en este computador (en el archivo .env) y nunca se muestra en la app.</p>
+        </details>
       </Tarjeta>
 
       {/* Inspiración: la Biblioteca de anuncios de Meta (opcional) */}
