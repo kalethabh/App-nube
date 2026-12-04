@@ -1,10 +1,21 @@
 import * as THREE from 'three';
 import { box, cyl, sphere, mat, mergeStatic, VIDEO_TEAM } from './common.js';
 
-/** Procedural video department. All coordinates are local to its finished floor. */
-export function createVideoStudio(parent) {
+/**
+ * Procedural video department. All coordinates are local to its finished floor.
+ * (Kads) cfg lo vuelve el estudio de cualquier piso con el mismo nivel de detalle:
+ *   { floorId, name, team, palette: {main, dark, pale, fabric, carpet, carpetEdge}, ui: {accent, accentDark, blue, teal},
+ *     variants: [6 pantallas], desks (cuántos puestos), deskSpots: [{x, z, row}], dualMonitor (índice o -1),
+ *     roleProp(kit, g, i), zones(kit), room: {front} (hasta dónde llega el piso hacia la fachada) }
+ * Sin cfg es el estudio de Video del paquete, tal cual.
+ */
+export function createVideoStudio(parent, cfg = {}) {
+  const TEAM = cfg.team || VIDEO_TEAM;
+  const FLOOR_ID = cfg.floorId ?? 2;
+  const pal = cfg.palette || {};
+  const FRONT = cfg.room?.front ?? 5.40;
   const group = new THREE.Group();
-  group.name = 'Video production studio';
+  group.name = cfg.name || 'Video production studio';
   parent.add(group);
 
   const makeLayer = (name) => {
@@ -44,18 +55,18 @@ export function createVideoStudio(parent) {
   const m = {
     floor: mat('#6A6255', 0.94),
     joint: mat('#4B463E', 0.98),
-    carpet: mat('#354D61', 0.98),
-    carpetEdge: mat('#7897AC', 0.94),
+    carpet: mat(pal.carpet || '#354D61', 0.98),
+    carpetEdge: mat(pal.carpetEdge || '#7897AC', 0.94),
     wood: mat('#A17A50', 0.76),
     woodEdge: mat('#624831', 0.82),
     metal: mat('#222A30', 0.42, 0.72),
     brushed: mat('#AC997D', 0.36, 0.75),
     graphite: mat('#252A31', 0.64),
     rubber: mat('#13191E', 0.93),
-    department: mat('#5D7F9C', 0.81),
-    departmentDark: mat('#263F56', 0.88),
-    departmentPale: mat('#ADC4D3', 0.77),
-    fabric: mat('#456177', 0.97),
+    department: mat(pal.main || '#5D7F9C', 0.81),
+    departmentDark: mat(pal.dark || '#263F56', 0.88),
+    departmentPale: mat(pal.pale || '#ADC4D3', 0.77),
+    fabric: mat(pal.fabric || '#456177', 0.97),
     cream: mat('#E4D5BA', 0.68),
     paper: mat('#ECE3D2', 0.94),
     paperEdge: mat('#928671', 0.97),
@@ -68,14 +79,14 @@ export function createVideoStudio(parent) {
     warmLight: mat('#FFE4B9', 0.3, 0, { emissive: '#FFE1AB', emissiveIntensity: 0.72 }),
     softbox: mat('#FFF3DC', 0.3, 0, { emissive: '#FFEBC8', emissiveIntensity: 1.16 }),
     deskLight: mat('#FFE6BB', 0.3, 0, { emissive: '#FFDEA3', emissiveIntensity: 0.96 }),
-    accentLight: mat('#8DB2CC', 0.35, 0, { emissive: '#86ACC9', emissiveIntensity: 0.34 }),
+    accentLight: mat(pal.pale || '#8DB2CC', 0.35, 0, { emissive: pal.pale || '#86ACC9', emissiveIntensity: 0.34 }),
   };
   const ui = Object.fromEntries(Object.entries({
     background: '#101F2C', panel: '#1D3346', panelLight: '#304B60',
     line: '#567187', muted: '#8FA6B6', white: '#E4E2D8',
     accent: '#8DB7D3', accentDark: '#466C8B', blue: '#6795BA',
     teal: '#7AA99A', lime: '#9DF626', amber: '#D5B07B',
-    sand: '#C6AA81', terracotta: '#B47F66', ink: '#405161',
+    sand: '#C6AA81', terracotta: '#B47F66', ink: '#405161', ...(cfg.ui || {}),
   }).map(([name, color]) => [name, new THREE.MeshBasicMaterial({ color, toneMapped: false })]));
 
   function layerGroup(layer, position = [0, 0, 0], yaw = 0, name = '') {
@@ -141,8 +152,8 @@ export function createVideoStudio(parent) {
 
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(width, height), ui.background);
     screen.position.z = 0.030;
-    const identity = VIDEO_TEAM.find(person => person.id === agentId);
-    screen.userData = { interactive: true, noMerge: true, type: 'monitor', agentId, floorId: 2,
+    const identity = TEAM.find(person => person.id === agentId);
+    screen.userData = { interactive: Boolean(identity), noMerge: true, type: 'monitor', agentId, floorId: FLOOR_ID,
       variant, name: identity?.name, role: identity?.role, content: 'Procedural editing preview' };
     moving.add(screen);
     // The returned position is the floor-local centre, useful for inspection cameras.
@@ -252,6 +263,108 @@ export function createVideoStudio(parent) {
         flat(graphics, w * 0.023, h * 0.25, x, -h * 0.24, ui.panelLight);
         meterDefs.push({ position, yaw, x, y: -h * 0.36, width: w * 0.023, maxHeight: h * 0.24, phase: i * 0.67 + position[0], color: i > 12 ? '#C3AA76' : '#7CB5A2' });
       }
+    } else if (variant === 'gallery') {
+      // (Kads) Imagen: un lote de anuncios en cuadrícula, con el cursor que va revisando cada uno
+      const slots = [];
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
+        const cx = -w * 0.21 + col * w * 0.19;
+        const cy = h * (0.27 - row * 0.255);
+        thumbnail(cx, cy, w * 0.16, h * 0.21, row * 4 + col + 1);
+        slots.push([cx, cy]);
+      }
+      thumbnailCursor(slots, w * 0.16, h * 0.21);
+    } else if (variant === 'research') {
+      // (Kads) Investigación: un documento con frases subrayadas y una barra de fuentes
+      flat(graphics, w * 0.44, h * 0.74, -w * 0.06, h * 0.0, ui.panelLight);
+      for (let i = 0; i < 12; i++) {
+        const y = h * (0.31 - i * 0.052);
+        flat(graphics, w * (0.30 + ((i * 7) % 5) * 0.022), h * 0.011, -w * 0.07, y, i === 3 || i === 7 ? ui.amber : ui.muted);
+      }
+      for (let i = 0; i < 4; i++) {
+        flat(graphics, w * 0.24, h * 0.15, w * 0.32, h * (0.27 - i * 0.19), ui.panel);
+        flat(graphics, w * 0.035, h * 0.06, w * 0.225, h * (0.28 - i * 0.19), [ui.teal, ui.accent, ui.sand, ui.terracotta][i]);
+        flat(graphics, w * 0.14, h * 0.012, w * 0.33, h * (0.29 - i * 0.19), ui.white);
+        flat(graphics, w * 0.10, h * 0.010, w * 0.31, h * (0.25 - i * 0.19), ui.muted);
+      }
+    } else if (variant === 'web') {
+      // (Kads) Landing: una página en el navegador (barra, portada, botón y bloques)
+      flat(graphics, w * 0.66, h * 0.80, w * 0.035, -h * 0.02, ui.white);
+      flat(graphics, w * 0.66, h * 0.05, w * 0.035, h * 0.355, ui.panelLight);
+      for (let i = 0; i < 3; i++) flat(graphics, w * 0.012, h * 0.022, -w * 0.28 + i * w * 0.022, h * 0.355, [ui.terracotta, ui.amber, ui.teal][i]);
+      flat(graphics, w * 0.62, h * 0.30, w * 0.035, h * 0.15, ui.accentDark);
+      flat(graphics, w * 0.30, h * 0.03, -w * 0.10, h * 0.22, ui.white);
+      flat(graphics, w * 0.22, h * 0.016, -w * 0.14, h * 0.16, ui.muted);
+      flat(graphics, w * 0.11, h * 0.05, -w * 0.18, h * 0.07, ui.lime);
+      flat(graphics, w * 0.18, h * 0.24, w * 0.22, h * 0.15, ui.sand);
+      for (let i = 0; i < 3; i++) {
+        flat(graphics, w * 0.19, h * 0.17, -w * 0.17 + i * w * 0.205, -h * 0.13, ui.panelLight);
+        flat(graphics, w * 0.12, h * 0.012, -w * 0.17 + i * w * 0.205, -h * 0.24, ui.ink);
+      }
+      flat(graphics, w * 0.60, h * 0.012, w * 0.035, -h * 0.31, ui.muted);
+      flat(graphics, w * 0.45, h * 0.012, w * 0.035, -h * 0.35, ui.muted);
+      const slots = [[-w * 0.17, -h * 0.13], [w * 0.035, -h * 0.13], [w * 0.24, -h * 0.13]];
+      thumbnailCursor(slots, w * 0.19, h * 0.17);
+    } else if (variant === 'chat') {
+      // (Kads) WhatsApp: una conversación con burbujas de ida y vuelta
+      flat(graphics, w * 0.42, h * 0.80, -w * 0.05, -h * 0.02, ui.panel);
+      flat(graphics, w * 0.42, h * 0.07, -w * 0.05, h * 0.345, ui.accentDark);
+      sphere(graphics, [w * 0.018, w * 0.018, 0.001], [-w * 0.23, h * 0.345, 0.045], ui.white);
+      for (let i = 0; i < 6; i++) {
+        const mine = i % 2 === 1;
+        const bw = w * (0.18 + ((i * 5) % 4) * 0.03);
+        flat(graphics, bw, h * 0.075, mine ? w * 0.15 - bw / 2 : -w * 0.25 + bw / 2, h * (0.24 - i * 0.1), mine ? ui.teal : ui.panelLight);
+      }
+      for (let i = 0; i < 3; i++) {
+        flat(graphics, w * 0.22, h * 0.17, w * 0.33, h * (0.25 - i * 0.22), ui.panelLight);
+        flat(graphics, w * 0.16, h * 0.012, w * 0.33, h * (0.28 - i * 0.22), ui.white);
+        flat(graphics, w * 0.10, h * 0.012, w * 0.30, h * (0.24 - i * 0.22), ui.muted);
+      }
+    } else if (variant === 'flow') {
+      // (Kads) WhatsApp: el flujo como nodos unidos
+      const nodes = [[-0.28, 0.25], [0.0, 0.25], [0.28, 0.25], [-0.14, -0.02], [0.14, -0.02], [0.0, -0.28]];
+      for (const [a, b] of [[0, 1], [1, 2], [1, 3], [1, 4], [3, 5], [4, 5]]) {
+        const [ax, ay] = nodes[a];
+        const [bx, by] = nodes[b];
+        const len = Math.hypot((bx - ax) * w, (by - ay) * h);
+        const link = flat(graphics, len, h * 0.008, (ax + bx) / 2 * w, (ay + by) / 2 * h, ui.line);
+        link.rotation.z = Math.atan2((by - ay) * h, (bx - ax) * w);
+      }
+      nodes.forEach(([x, y], i) => {
+        flat(graphics, w * 0.15, h * 0.11, x * w, y * h, i === 5 ? ui.teal : ui.panelLight);
+        flat(graphics, w * 0.09, h * 0.012, x * w, y * h + h * 0.015, ui.white);
+        flat(graphics, w * 0.06, h * 0.010, x * w - w * 0.015, y * h - h * 0.022, ui.muted);
+      });
+      thumbnailCursor(nodes.map(([x, y]) => [x * w, y * h]), w * 0.15, h * 0.11);
+    } else if (variant === 'chart') {
+      // (Kads) Análisis: barras, una línea y tres cifras grandes
+      for (let i = 0; i < 3; i++) {
+        flat(graphics, w * 0.24, h * 0.14, -w * 0.27 + i * w * 0.265, h * 0.30, ui.panel);
+        flat(graphics, w * 0.11, h * 0.035, -w * 0.30 + i * w * 0.265, h * 0.31, [ui.lime, ui.white, ui.amber][i]);
+        flat(graphics, w * 0.07, h * 0.012, -w * 0.31 + i * w * 0.265, h * 0.26, ui.muted);
+      }
+      flat(graphics, w * 0.78, h * 0.52, 0, -h * 0.14, ui.panel);
+      for (let i = 0; i < 12; i++) {
+        const bh = h * (0.09 + Math.abs(Math.sin(i * 0.9 + 0.4)) * 0.30);
+        flat(graphics, w * 0.035, bh, -w * 0.33 + i * w * 0.06, -h * 0.38 + bh / 2, i === 9 ? ui.lime : ui.accent);
+      }
+      let prev = null;
+      for (let i = 0; i < 12; i++) {
+        const pt = [-w * 0.33 + i * w * 0.06, -h * 0.05 + Math.sin(i * 0.55) * h * 0.07 + i * h * 0.006];
+        if (prev) {
+          const seg = flat(graphics, Math.hypot(pt[0] - prev[0], pt[1] - prev[1]), h * 0.009, (pt[0] + prev[0]) / 2, (pt[1] + prev[1]) / 2, ui.amber);
+          seg.rotation.z = Math.atan2(pt[1] - prev[1], pt[0] - prev[0]);
+        }
+        prev = pt;
+      }
+    } else if (variant === 'doc') {
+      // (Kads) un informe: título, párrafos y una tabla
+      flat(graphics, w * 0.56, h * 0.80, -w * 0.03, -h * 0.02, ui.white);
+      flat(graphics, w * 0.30, h * 0.035, -w * 0.14, h * 0.31, ui.ink);
+      for (let i = 0; i < 6; i++) flat(graphics, w * (0.42 + (i % 3) * 0.03), h * 0.012, -w * 0.05, h * (0.23 - i * 0.045), ui.muted);
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) {
+        flat(graphics, w * 0.15, h * 0.055, -w * 0.20 + col * w * 0.165, -h * (0.08 + row * 0.07), row === 0 ? ui.accentDark : ui.panelLight);
+      }
+      for (let i = 0; i < 4; i++) flat(graphics, w * 0.15, h * 0.10, w * 0.37, h * (0.28 - i * 0.16), i === 1 ? ui.teal : ui.panelLight);
     } else {
       // Abstract framing and safe-area guides: no image or video assets.
       flat(graphics, w * 0.49, h * 0.43, -w * 0.033, h * 0.15, ui.panel);
@@ -349,6 +462,7 @@ export function createVideoStudio(parent) {
   }
 
   function roleProp(g, index) {
+    if (cfg.roleProp) return cfg.roleProp(kit, g, index);
     if (index === 0) {
       notebook(g, -0.65, 0.17, 0.23, -0.08);
       box(g, [0.11, 0.002, 0.020], [-0.645, 0.778, 0.12], m.department);
@@ -442,25 +556,38 @@ export function createVideoStudio(parent) {
   }
 
   // Quiet architectural finish. The circulation band z=-1.1..1.1 stays empty.
-  box(structure, [15.30, 0.004, 11.20], [0, 0.002, 0], m.floor);
-  for (let x = -6; x <= 6; x += 1.5) box(structure, [0.009, 0.001, 11.10], [x, 0.0048, 0], m.joint);
-  for (let z = -4.5; z <= 4.5; z += 1.5) box(structure, [15.20, 0.001, 0.009], [0, 0.0048, z], m.joint);
+  const extraUpdates = [];
+  let cameraRoot = null;
+  let mixerRoot = null;
+  const kit = { m, ui, group, structure, details, micro, screenArt, live, lightEffects, layerGroup, rod, flat, monitor, speaker, notebook,
+    headphones, deskLamp, chair, plant, lightPatch, clapper, warmPool, windowPool, meterDefs, DESK_SCALE, TEAM, box, cyl, sphere, mat,
+    softbox, onUpdate: (fn) => extraUpdates.push(fn) };
+  // (Kads) el piso llega hasta FRONT por delante (Coordinación tiene terraza)
+  const depth = FRONT + 5.40;
+  const midZ = (FRONT - 5.40) / 2;
+  box(structure, [15.30, 0.004, depth + 0.40], [0, 0.002, midZ], m.floor);
+  for (let x = -6; x <= 6; x += 1.5) box(structure, [0.009, 0.001, depth + 0.30], [x, 0.0048, midZ], m.joint);
+  for (let z = -4.5; z <= FRONT - 0.5; z += 1.5) box(structure, [15.20, 0.001, 0.009], [0, 0.0048, z], m.joint);
   for (const sign of [-1, 1]) {
-    box(structure, [9.2, 0.004, 2.8], [-2.2, 0.005, sign * 2.65], m.carpet);
-    box(structure, [9.2, 0.001, 0.024], [-2.2, 0.008, sign * 1.25], m.carpetEdge);
-    box(structure, [15.1, 0.012, 0.035], [0, 0.012, sign * 5.40], m.departmentDark);
-    box(structure, [0.025, 0.012, 10.82], [sign * 7.55, 0.012, 0], m.departmentDark);
-    // A few understated threshold markers, not a luminous road through the room.
-    for (let i = 0; i < 3; i++) box(structure, [0.18, 0.002, 0.017], [6.45 + i * 0.25, 0.007, sign * 0.94], m.paperEdge);
+    if (cfg.carpets !== false && (sign < 0 || FRONT > 4)) {
+      box(structure, [9.2, 0.004, 2.8], [-2.2, 0.005, sign * 2.65], m.carpet);
+      box(structure, [9.2, 0.001, 0.024], [-2.2, 0.008, sign * 1.25], m.carpetEdge);
+    }
+    box(structure, [15.1, 0.012, 0.035], [0, 0.012, sign > 0 ? FRONT : -5.40], m.departmentDark);
+    box(structure, [0.025, 0.012, depth + 0.02], [sign * 7.55, 0.012, midZ], m.departmentDark);
+    if (FRONT > 4) for (let i = 0; i < 3; i++) box(structure, [0.18, 0.002, 0.017], [6.45 + i * 0.25, 0.007, sign * 0.94], m.paperEdge);
   }
 
-  const variants = ['script', 'plan', 'storyboard', 'capture', 'timeline', 'review'];
-  for (let i = 0; i < 6; i++) {
-    const row = i < 3 ? 1 : -1;
-    const x = [-5.2, -2.2, 0.8][i % 3];
-    const z = row * 2.25;
+  const variants = cfg.variants || ['script', 'plan', 'storyboard', 'capture', 'timeline', 'review'];
+  const deskCount = Math.min(cfg.desks ?? 6, TEAM.length, 6);
+  const dual = cfg.dualMonitor ?? 4;
+  for (let i = 0; i < deskCount; i++) {
+    const spot = cfg.deskSpots?.[i];
+    const row = spot ? spot.row : i < 3 ? 1 : -1;
+    const x = spot ? spot.x : [-5.2, -2.2, 0.8][i % 3];
+    const z = spot ? spot.z : row * 2.25;
     const yaw = row === 1 ? 0 : Math.PI;
-    const identity = VIDEO_TEAM[i];
+    const identity = TEAM[i];
     const desk = layerGroup(structure, [x, 0, z], yaw, `Workstation ${String.fromCharCode(65 + i)} · ${identity.name}`);
     const detail = layerGroup(details, [x, 0, z], yaw);
     desk.scale.setScalar(DESK_SCALE);
@@ -498,18 +625,18 @@ export function createVideoStudio(parent) {
     box(detail, [0.003, 0.003, 0.04], [0.34, 0.782, 0.26], m.brushed);
     box(desk, [0.17, 0.004, 0.19], [0.34, 0.744, 0.278], m.departmentDark);
 
-    const monitorX = i === 4 ? x - row * 0.35 * DESK_SCALE : x;
+    const monitorX = i === dual ? x - row * 0.35 * DESK_SCALE : x;
     const monitorY = 1.075 * DESK_SCALE;
     const monitorZ = z - row * 0.238 * DESK_SCALE;
-    monitor([monitorX, monitorY, monitorZ], yaw, (i === 4 ? 0.65 : 0.88) * DESK_SCALE, 0.35 * DESK_SCALE,
-      identity.id, variants[i], true, { surfaceY: 0.74 * DESK_SCALE });
-    if (i === 4) {
+    monitor([monitorX, monitorY, monitorZ], yaw, (i === dual ? 0.65 : 0.88) * DESK_SCALE, 0.35 * DESK_SCALE,
+      identity.id, variants[i] || 'timeline', true, { surfaceY: 0.74 * DESK_SCALE });
+    if (i === dual) {
       pendingExtraMonitors.push({ position: [x + row * 0.35 * DESK_SCALE, monitorY, monitorZ], yaw,
         width: 0.65 * DESK_SCALE, height: 0.35 * DESK_SCALE, agentId: identity.id });
     } else speaker(desk, -0.72, 0.86, -0.23, 0.82);
     roleProp(desk, i);
     deskLamp(desk);
-    if (i !== 3 && i !== 4) {
+    if (cfg.roleProp ? i % 3 !== 1 : i !== 3 && i !== 4) {
       cyl(detail, 0.039, 0.097, [0.69, 0.795, 0.25], m.cream, 16);
       cyl(detail, 0.031, 0.003, [0.69, 0.845, 0.25], m.woodEdge, 16);
       rod(detail, [0.726, 0.822, 0.25], [0.75, 0.822, 0.25], 0.006, m.cream, 8);
@@ -521,21 +648,21 @@ export function createVideoStudio(parent) {
     for (let pass = 0; pass < 3; pass++) lightPatch(poolGroup, 0.77 - pass * 0.12, 0.51 - pass * 0.08,
       [0.41, 0.742 + pass * 0.0015, 0.13], warmPool, 0.10);
     for (let pass = 0; pass < 3; pass++) {
-      const shadow = cyl(lightEffects, 0.47 - pass * 0.07, 0.0005, [x, 0.0086 + pass * 0.0008, row * 3.0], penumbra, 24);
+      const shadow = cyl(lightEffects, 0.47 - pass * 0.07, 0.0005, [x, 0.0086 + pass * 0.0008, z + row * 0.75], penumbra, 24);
       shadow.scale.z *= 0.82;
       shadow.castShadow = false;
       shadow.receiveShadow = false;
     }
-    chair(x, row * 3.0, yaw);
+    chair(x, z + row * 0.75, yaw);
     workstationSpecs.push({ agentId: identity.id, name: identity.name, role: identity.role, prop: identity.prop,
-      position: [x, 0.74 * DESK_SCALE, z], seatPosition: [x, 0.46 * DESK_SCALE, row * 3],
+      position: [x, 0.74 * DESK_SCALE, z], seatPosition: [x, 0.46 * DESK_SCALE, z + row * 0.75],
       keyboardPosition: [x, 0.773 * DESK_SCALE, z + row * 0.278 * DESK_SCALE],
       monitorPosition: [monitorX, monitorY, monitorZ], scale: DESK_SCALE });
   }
 
   // Keep the first six returned monitors in the permanent A–F station order.
   for (const extra of pendingExtraMonitors) monitor(extra.position, extra.yaw, extra.width, extra.height,
-    extra.agentId, 'preview', true, { surfaceY: 0.74 * DESK_SCALE });
+    extra.agentId, cfg.dualVariant || 'preview', true, { surfaceY: 0.74 * DESK_SCALE });
 
   if (keyDefs.length) {
     const keys = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#FFFFFF', 0.74), keyDefs.length);
@@ -567,13 +694,12 @@ export function createVideoStudio(parent) {
         phase: i * 0.72 + x * 0.31 + z * 0.18, color: i % 3 ? '#5C735D' : '#819477' });
     }
   }
-  plant(-7.02, 4.69, 1.42);
-  plant(-7.02, -4.73, 1.24);
-  plant(7.05, 1.73, 0.95);
+  for (const [x, z, hgt] of cfg.plants || [[-7.02, Math.min(4.69, FRONT - 0.7), 1.42], [-7.02, -4.73, 1.24], [7.05, 1.73, 0.95]]) plant(x, z, hgt);
 
   // Window spill is made from transparent planes, with no image or light map.
   // The directional lights supplied by the host still illuminate the geometry.
   for (const sign of [-1, 1]) {
+    if (sign > 0 && FRONT < 4) continue;
     for (let strip = 0; strip < 3; strip++) {
       lightPatch(lightEffects, 0.69, 2.65, [-6.36 + strip * 0.80, 0.012 + strip * 0.0004, sign * 3.60], windowPool, -sign * 0.22);
     }
@@ -582,6 +708,28 @@ export function createVideoStudio(parent) {
     box(structure, [0.026, 0.027, 2.33], [-7.76, 2.85, sign * 3.67], m.warmLight);
   }
 
+  function softbox(x, z, targetX, targetZ) {
+    const g = layerGroup(structure, [x, 0, z]);
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI * 2 / 3;
+      rod(g, [0, 0.18, 0], [Math.sin(a) * 0.22, 0.045, Math.cos(a) * 0.22], 0.013, m.metal, 10);
+    }
+    cyl(g, 0.022, 1.67, [0, 0.88, 0], m.metal, 12);
+    cyl(g, 0.030, 0.07, [0, 1.12, 0], m.brushed, 12);
+    const head = layerGroup(g, [0, 1.88, 0]);
+    const direction = new THREE.Vector3(targetX - x, -0.24, targetZ - z).normalize();
+    head.quaternion.setFromUnitVectors(zAxis, direction);
+    box(head, [0.64, 0.82, 0.11], [0, 0, 0], m.rubber);
+    box(head, [0.59, 0.77, 0.012], [0, 0, 0.061], m.cream);
+    box(head, [0.55, 0.73, 0.004], [0, 0, 0.071], m.softbox);
+    for (let line = -1; line <= 1; line++) box(head, [0.002, 0.71, 0.002], [line * 0.16, 0, 0.075], m.paper);
+    for (let line = -1; line <= 1; line++) box(head, [0.53, 0.002, 0.002], [0, line * 0.20, 0.075], m.paper);
+    box(head, [0.15, 0.20, 0.08], [0, 0, -0.085], m.graphite);
+  }
+  // (Kads) lo propio de cada piso: Video trae su set, su isla de audio y su pantalla de revisión; los otros pisos, cfg.zones
+  if (cfg.zones) cfg.zones(kit);
+  else videoZones();
+  function videoZones() {
   // Storage and the shared production review monitor on the rear wall.
   for (let cabinet = 0; cabinet < 3; cabinet++) {
     const x = -5.5 + cabinet * 1.16;
@@ -615,7 +763,7 @@ export function createVideoStudio(parent) {
   rod(structure, [3.80, 2.48, 4.82], [6.96, 2.48, 4.82], 0.024, m.metal);
   for (const x of [3.82, 6.94]) box(structure, [0.30, 0.035, 0.30], [x, 0.025, 4.82], m.metal);
 
-  const cameraRoot = layerGroup(structure, [4.20, 0, 2.72], Math.atan2(1.15, 1.38), 'Cinema camera on tripod');
+  cameraRoot = layerGroup(structure, [4.20, 0, 2.72], Math.atan2(1.15, 1.38), 'Cinema camera on tripod');
   for (let i = 0; i < 3; i++) {
     const a = Math.PI / 6 + i * Math.PI * 2 / 3;
     const foot = [Math.sin(a) * 0.39, 0.05, Math.cos(a) * 0.39];
@@ -647,24 +795,6 @@ export function createVideoStudio(parent) {
   rod(cameraRoot, [0.08, 1.25, -0.04], [0.24, 1.22, -0.33], 0.012, m.metal, 10);
   rod(cameraRoot, [0.24, 1.22, -0.33], [0.29, 1.22, -0.43], 0.023, m.rubber, 10);
 
-  function softbox(x, z, targetX, targetZ) {
-    const g = layerGroup(structure, [x, 0, z]);
-    for (let i = 0; i < 3; i++) {
-      const a = i * Math.PI * 2 / 3;
-      rod(g, [0, 0.18, 0], [Math.sin(a) * 0.22, 0.045, Math.cos(a) * 0.22], 0.013, m.metal, 10);
-    }
-    cyl(g, 0.022, 1.67, [0, 0.88, 0], m.metal, 12);
-    cyl(g, 0.030, 0.07, [0, 1.12, 0], m.brushed, 12);
-    const head = layerGroup(g, [0, 1.88, 0]);
-    const direction = new THREE.Vector3(targetX - x, -0.24, targetZ - z).normalize();
-    head.quaternion.setFromUnitVectors(zAxis, direction);
-    box(head, [0.64, 0.82, 0.11], [0, 0, 0], m.rubber);
-    box(head, [0.59, 0.77, 0.012], [0, 0, 0.061], m.cream);
-    box(head, [0.55, 0.73, 0.004], [0, 0, 0.071], m.softbox);
-    for (let line = -1; line <= 1; line++) box(head, [0.002, 0.71, 0.002], [line * 0.16, 0, 0.075], m.paper);
-    for (let line = -1; line <= 1; line++) box(head, [0.53, 0.002, 0.002], [0, line * 0.20, 0.075], m.paper);
-    box(head, [0.15, 0.20, 0.08], [0, 0, -0.085], m.graphite);
-  }
   softbox(3.82, 3.65, 5.35, 4.20);
   softbox(6.86, 3.51, 5.35, 4.15);
 
@@ -679,7 +809,7 @@ export function createVideoStudio(parent) {
   rod(stool, [-0.15, 0.23, 0], [0.15, 0.23, 0], 0.012, m.metal, 10);
 
   // Audio control island, coherent with the six permanent assigned stations.
-  const mixerRoot = layerGroup(structure, [5.15, 0, -3.29], 0, 'Audio mixing console');
+  mixerRoot = layerGroup(structure, [5.15, 0, -3.29], 0, 'Audio mixing console');
   box(mixerRoot, [2.55, 0.075, 1.05], [0, 0.755, 0], m.wood);
   for (const x of [-1.12, 1.12]) {
     box(mixerRoot, [0.075, 0.68, 0.80], [x, 0.38, 0], m.metal);
@@ -723,8 +853,10 @@ export function createVideoStudio(parent) {
     box(structure, [0.07, 2.36, 0.09], [x, 1.33, -5.21], m.metal);
     box(structure, [0.019, 2.24, 0.007], [x, 1.33, -5.159], m.accentLight);
   }
+  }
+
   // Suspended architectural fixtures use emission, never extra real-time lights.
-  for (const x of [-5.20, -2.20, 0.80]) {
+  for (const x of cfg.fixtures === false ? [] : [-5.20, -2.20, 0.80]) {
     for (const z of [-2.25, 2.25]) {
       box(structure, [1.58, 0.065, 0.085], [x, 3.13, z], m.metal);
       box(structure, [1.50, 0.009, 0.065], [x, 3.092, z], m.warmLight);
@@ -823,6 +955,7 @@ export function createVideoStudio(parent) {
         : Math.min(cursor.slots.length - 1, Math.floor(realProgress * cursor.slots.length));
       cursor.node.position.set(cursor.slots[step][0], cursor.slots[step][1], 0);
     }
+    for (const fn of extraUpdates) fn(visualTime, safeDt);
     m.softbox.emissiveIntensity = 1.16 + Math.sin(visualTime * 0.61) * 0.012;
     m.deskLight.emissiveIntensity = 0.96 + Math.sin(visualTime * 0.42) * 0.014;
     const interval = quality === 'low' ? 0.16 : quality === 'medium' ? 0.08 : 0.04;

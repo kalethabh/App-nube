@@ -27,6 +27,34 @@ const PROFILES = [
   { height: 1.70, build: .99, skin: '#DEB392', hair: '#6F716B', coat: '#A3B7C7', shirt: '#EEF2F3', trousers: '#3B4752', style: 'silver', beard: null, glasses: 'rect', accent: '#A3B7C7' }
 ];
 
+/** (Kads) Perfiles para el equipo de otro piso: los colores de su departamento y el peinado según la persona. */
+export function profilesFor(team, palette) {
+  const skins = ['#D5A079', '#C58E68', '#DEAF89', '#8D5C43', '#B87F5D', '#DEB392', '#E8C2A0', '#6E4632'];
+  const hairs = ['#29262A', '#3A2924', '#4C352D', '#282123', '#6F716B', '#5A3B2A', '#1E1B1C'];
+  // el peinado sale de la persona de la app (mujer u hombre), alternando para que no se repita en el mismo piso
+  const mujer = ['ponytail', 'bun', 'curls'];
+  const hombre = ['part', 'crop', 'silver'];
+  let nm = 0;
+  let nh = 0;
+  return team.map((member, i) => {
+    const woman = member.genero === 'mujer';
+    const style = woman ? mujer[nm++ % 3] : hombre[nh++ % 3];
+    const coat = new THREE.Color(palette.main).lerp(new THREE.Color(i % 2 ? '#E6E2DA' : palette.dark), i % 2 ? .22 : .18);
+    return {
+      height: woman ? [1.65, 1.68, 1.63, 1.70][i % 4] : [1.76, 1.80, 1.74, 1.78][i % 4],
+      build: woman ? [.92, .95, .90, .94][i % 4] : [1.0, 1.04, .98, 1.03][i % 4],
+      skin: skins[(i * 3 + (member.seed || 0)) % skins.length],
+      hair: style === 'silver' ? '#6F716B' : hairs[(i * 2 + (member.seed || 0)) % hairs.length],
+      coat: '#' + coat.getHexString(),
+      shirt: '#' + new THREE.Color(palette.main).lerp(new THREE.Color('#F2F0EA'), .78).getHexString(),
+      trousers: '#' + new THREE.Color(palette.dark).lerp(new THREE.Color('#2A2F35'), .55).getHexString(),
+      style, beard: !woman && i % 3 === 1 ? 'short' : null, glasses: i % 4 === 3 ? 'rect' : null,
+      headphones: Boolean(member.headphones),
+      faceWidth: woman ? .238 : undefined, jawWidth: woman ? .153 : undefined, accent: palette.main,
+    };
+  });
+}
+
 function group(parent, name, xyz = [0, 0, 0]) {
   const g = new THREE.Group();
   g.name = name;
@@ -61,8 +89,12 @@ function matches(value, agent) {
   return value.id === agent.id;
 }
 
-export function createAgents(parent) {
-  const container = group(parent, 'Kads People · Video');
+// (Kads) opts: { team, profiles, positions: [{x, z, yaw}], name } para usar a las mismas personas en todos los pisos.
+// Sin opts es el equipo de Video tal cual el paquete.
+export function createAgents(parent, opts = {}) {
+  const TEAM = opts.team || VIDEO_TEAM;
+  const PROFILE_LIST = opts.profiles || PROFILES;
+  const container = group(parent, `Kads People · ${opts.name || 'Video'}`);
   container.userData.dynamic = true;
   const geometrySets = [makeGeometries(0), makeGeometries(1), makeGeometries(2)];
   const finishes = {
@@ -194,18 +226,20 @@ export function createAgents(parent) {
   }
 
   function buildAgent(profile, index) {
-    const team=VIDEO_TEAM[index];
-    if(!team)throw new Error(`Falta la configuración del agente de Video ${index+1}.`);
-    const x = [-5.2, -2.2, .8][index % 3];
-    const z = index < 3 ? 3 : -3;
+    const team=TEAM[index];
+    if(!team)throw new Error(`Falta la configuración del agente ${index+1}.`);
+    const spot = opts.positions?.[index];
+    const x = spot ? spot.x : [-5.2, -2.2, .8][index % 3];
+    const z = spot ? spot.z : index < 3 ? 3 : -3;
+    const yaw = spot ? spot.yaw : index < 3 ? Math.PI : 0;
     const root = group(container, team.name, [x, 0, z]);
-    root.rotation.y = index < 3 ? Math.PI : 0;
+    root.rotation.y = yaw;
     root.scale.setScalar(profile.height / 1.72 * PRESENTATION_SCALE);
     root.userData.dynamic = true;
     root.userData.agentId = team.id;
     const a = {
       id: team.id, name: team.name, role: team.role, description:team.description, prop:team.prop, age:team.age, root, head: null,
-      home: [x,z], status: 'working', activity: 'Escribiendo', accent: profile.accent,
+      home: [x,z], yaw, status: 'working', activity: 'Escribiendo', accent: profile.accent,
       profile, index, scale: profile.height / 1.72 * PRESENTATION_SCALE, phaseOffset: index * 1.171, phase:'writing', isActive:false, clock: index*.63,
       celebration: -10, wasCelebrating: false, walkBlend: 0,
       lastClock: 0, eyes: [], bodyEuler: new THREE.Euler(), bodyQuaternion: new THREE.Quaternion(),
@@ -298,7 +332,7 @@ export function createAgents(parent) {
     return a;
   }
 
-  PROFILES.forEach(buildAgent);
+  PROFILE_LIST.slice(0, TEAM.length).forEach(buildAgent);
 
   for (const batch of batches.values()) {
     const mesh = new THREE.InstancedMesh(geometrySets[quality][batch.shape], finishes[batch.finish], batch.parts.length);
@@ -350,7 +384,7 @@ export function createAgents(parent) {
       if(Number.isFinite(walk.heading)) a.root.rotation.y=walk.heading;
     } else {
       a.root.position.set(a.home[0],0,a.home[1]);
-      a.root.rotation.y=a.index<3?Math.PI:0;
+      a.root.rotation.y=a.yaw;
     }
     const requestedCelebrate=matches(options.celebrating,a);
     if(requestedCelebrate&&!a.wasCelebrating) a.celebration=clock;

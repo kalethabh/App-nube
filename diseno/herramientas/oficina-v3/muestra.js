@@ -1,5 +1,6 @@
 // Página de muestra de la Oficina v3 tal como está en la app: la misma escena (app/src/pantallas/oficina/torre3d/escena.js)
-// y el mismo adaptador (aEscena de torre/datos.js), con un encargo simulado que el usuario mueve con botones.
+// y el mismo adaptador (aEscena de torre/datos.js), con encargos simulados que el usuario mueve con botones:
+// un anuncio de video (pasa por el «Dale» y la revisión) y un lote de imágenes (para ver un piso de los nuevos por dentro).
 // Se arma con:  node diseno/herramientas/oficina-v3/armar.mjs  → oficina-v3.html (un solo archivo, sin CDN)
 import { crearEscena } from '../../../app/src/pantallas/oficina/torre3d/escena.js';
 import { aEscena } from '../../../app/src/pantallas/oficina/torre/datos.js';
@@ -17,8 +18,7 @@ const terminar = (id) => {
   soltar(id);
 };
 // ambiente: Imagen y Landing con algo en marcha
-trabajar('i-generacion', 'Lote de 6 imágenes', 'Imagen 3 de 6');
-trabajar('i-revision', 'Lote de 6 imágenes', 'Revisando', 'revisando');
+trabajar('r-publico', 'Mercado de cremas', 'Leyendo 3 de 8');
 trabajar('l-copy', 'Landing Sérum', 'Cambió 8 textos');
 
 let escena;
@@ -65,6 +65,34 @@ $('dia').onclick = () => {
   document.body.dataset.dia = si ? '1' : '0';
   escena?.dia(si);
 };
+// el lote de imágenes: la cadena de Imagen paso a paso; la escena entra al piso para que se vea por dentro
+const LOTE = ['i-investigacion', 'i-estrategia', 'i-prompts', 'i-generacion', 'i-revision', 'i-entrega'];
+let pasoLote = null;
+let tLote = 0;
+$('lote').onclick = () => {
+  for (const id of LOTE) soltar(id);
+  pasoLote = 0;
+  tLote = 0;
+  trabajar(LOTE[0], 'Lote de 6 imágenes', 'Paso 1 de 6');
+  escena?.ver('imagen');
+  pintarLote();
+};
+const pintarLote = () => {
+  $('lote').disabled = pasoLote !== null;
+  pintar();
+};
+setInterval(() => {
+  if (pasoLote === null) return;
+  tLote += 0.25;
+  if (tLote < 3.2) return;
+  tLote = 0;
+  terminar(LOTE[pasoLote]);
+  pasoLote++;
+  if (pasoLote < LOTE.length) trabajar(LOTE[pasoLote], 'Lote de 6 imágenes', `Paso ${pasoLote + 1} de 6`, LOTE[pasoLote] === 'i-revision' ? 'revisando' : 'trabajando');
+  else pasoLote = null;
+  pintarLote();
+}, 250);
+
 setInterval(() => {
   if (typeof paso !== 'number') return;
   t += 0.25;
@@ -88,7 +116,7 @@ setInterval(() => {
 crearEscena($('escena'), {
   modelo: aEscena(datos),
   alElegir: (x) => {
-    if (x.tipo === 'piso') escena.ver(x.id === 'video' ? 'video' : x.id);
+    if (x.tipo === 'piso') escena.ver(x.id);
     else escena.agente(x.id, ag(x.id)?.dep);
     $('elegido').textContent = x.tipo === 'agente' ? `${ag(x.id)?.nombre} · ${ag(x.id)?.rol}` : '';
   },
