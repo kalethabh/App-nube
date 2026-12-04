@@ -1,0 +1,53 @@
+<title>Oficina v3 en la app</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root { --fondo:#080d10; --panel:rgba(14,16,18,.9); --borde:#2a2e31; --texto:#f2f3f0; --suave:#9aa19c; --lima:#9DF626; --rojo:#E57268; }
+:root, :root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark; } /* la torre es una escena nocturna: una sola paleta */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font: 14px/1.4 Geist, system-ui, sans-serif; overflow: hidden; }
+#escena { position: fixed; inset: 0; }
+#escena canvas { display:block; width:100%; height:100%; cursor:grab; touch-action:none; outline:none; }
+.barra { position: fixed; left: calc(16px + env(safe-area-inset-left,0px)); top: calc(16px + env(safe-area-inset-top,0px)); right: calc(16px + env(safe-area-inset-right,0px)); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; }
+.barra > * { pointer-events: auto; }
+.marca { background: var(--panel); border: 1px solid var(--borde); border-radius: 4px; padding: 8px 12px; }
+.marca small { display:block; font: 500 10px 'Geist Mono', monospace; letter-spacing:.08em; color: var(--lima); text-transform: uppercase; }
+.marca b { font: 700 17px 'Bricolage Grotesque', sans-serif; }
+#estado { font: 500 11px 'Geist Mono', monospace; color: var(--suave); margin-top: 4px; }
+button { font: 600 12.5px Geist, sans-serif; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 4px; padding: 8px 11px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--lima); }
+button:disabled { opacity: .4; cursor: default; }
+button.primario { background: var(--lima); color: #0b0d0c; border-color: var(--lima); }
+button.rojo { border-color: var(--rojo); color: #ffd9d4; }
+.pisos { position: fixed; left: calc(16px + env(safe-area-inset-left,0px)); bottom: calc(16px + env(safe-area-inset-bottom,0px)); display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 140px); }
+.zoom { position: fixed; right: calc(16px + env(safe-area-inset-right,0px)); bottom: calc(16px + env(safe-area-inset-bottom,0px)); display: flex; flex-direction: column; gap: 6px; }
+#encima { position: fixed; padding: 4px 8px; background: var(--panel); border: 1px solid var(--borde); border-radius: 4px; font-size: 12px; pointer-events: none; white-space: nowrap; }
+#elegido { font: 500 12px Geist, sans-serif; color: var(--lima); }
+@media (max-width: 640px) { .pisos button { padding: 6px 8px; font-size: 11.5px; } }
+</style>
+<div id="escena"></div>
+<div class="barra">
+  <div class="marca"><small>Kads Studio · Oficina v3</small><b>Así se ve en la app</b><div id="estado">Cargando…</div></div>
+  <button id="encargo" class="primario">Pedir un anuncio de video</button>
+  <button id="dale" class="primario" hidden>Dale</button>
+  <button id="aprobar" class="rojo" hidden>Aprobar la revisión de Tomás</button>
+  <button id="bien" title="Votar una imagen: bien">Voto 👍</button>
+  <button id="mal" title="Votar una imagen: no">Voto 👎</button>
+  <button id="dia">Día / noche</button>
+  <span id="elegido"></span>
+</div>
+<div class="pisos">
+  <button data-ver="torre">Torre</button>
+  <button data-ver="video">Video</button>
+  <button data-ver="imagen">Imagen</button>
+  <button data-ver="investigacion">Investigación</button>
+  <button data-ver="landing">Landing</button>
+  <button data-ver="whatsapp">WhatsApp</button>
+  <button data-ver="analisis">Análisis</button>
+  <button data-ver="coordinacion">Coordinación</button>
+  <button data-ver="lobby">Lobby</button>
+</div>
+<div class="zoom"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button></div>
+<div id="encima" hidden></div>
+<script>/*SCRIPT*/</script>

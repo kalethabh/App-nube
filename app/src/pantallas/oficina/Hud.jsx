@@ -195,7 +195,7 @@ export function Vistas({ vista, onVista, modo, onModo, motor = '3d', onMotor }) 
     <div className="of-vistas of-vidrio" role="group" aria-label="Vistas de la oficina">
       {/* (2026-12-03) la torre con arte o la oficina 3D de antes; las vistas de cámara son solo de la 3D */}
       {onMotor ? (
-        <button type="button" className="of-vista" onClick={() => onMotor(motor === 'torre' ? '3d' : 'torre')} title={motor === 'torre' ? 'Ver la oficina en 3D (la de antes)' : 'Ver la torre con arte'}>
+        <button type="button" className="of-vista" onClick={() => onMotor(motor === 'torre' ? '3d' : 'torre')} title={motor === 'torre' ? 'Ver la oficina de antes (una planta abierta)' : 'Ver la torre de Kads'}>
           {motor === 'torre' ? <Box size={15} aria-hidden="true" /> : <Building2 size={15} aria-hidden="true" />} <span>{motor === 'torre' ? 'Ver en 3D' : 'Ver la torre'}</span>
         </button>
       ) : null}
