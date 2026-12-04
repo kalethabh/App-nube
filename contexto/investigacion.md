@@ -16,7 +16,7 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 - **Pantalla del resultado** (dentro del entregable con la marca Kads): qué se leyó por fuente, dolor y deseo masivo grandes, ranking agrupado por tema con barras, nube de palabras, antes → después, emociones, «No lo dicen así», jerga por país y frases filtrables por red. «Exportar PDF» imprime con la marca (las frases de cada fila salen abiertas).
 - **Mandar a «Para el copy»** (`voz-para-copy.js`, `POST …/corrida/:cid/para-copy`): guarda `temp/_productos/<id>/investigacion/voz-cliente.json` con hallazgos VD/VS/VO/VF; `evidenciaDe`, `paraCopyDe` y `aMarkdown` de `lib/investigacion.js` lo suman al leer, así que imágenes, landings, embudo, ganchos y la Fábrica lo usan sin tocar `investigacion.json`.
 
-**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-voz-cliente.mjs` 67/67 (costo por fuente, tope, 428/409/400, falla de una sola fuente, sin saldo, sin clave, sello, ranking, Para el copy y su lectura en evidencia, para-copy y markdown), `vite build`, capturas de escritorio y móvil y el PDF. No probado con Apify real.
+**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-voz-cliente.mjs` 71/71 (costo por fuente, tope, 428/409/400, falla de una sola fuente, sin saldo, sin clave, sello, ranking, Para el copy y su lectura en evidencia, para-copy y markdown), `vite build`, capturas de escritorio y móvil y el PDF. No probado con Apify real.
 
 **Límites y pendientes:** las fechas de YouTube son relativas («hace 3 meses») y quedan aproximadas; los precios de los actores pueden cambiar (revisar `REVISADO` en `apify-fuentes.js`). Siguiente: la primera corrida real con el sí de Kaleth.
 

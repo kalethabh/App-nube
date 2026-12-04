@@ -74,7 +74,7 @@ function vozDe(salida, inventar) {
   let i = 0;
   const cita = (donde = 'foro') => {
     const l = mezcla[i++];
-    if (l) return { frase: l.texto, fuente: l.url, fecha: '2020-01-01', votos: 1, donde: l.red };
+    if (l) return { frase: l.texto, ...((/\b(I|my|the|and|this|it|is|just|after|work|feel|tried)\b/i.test(l.texto) && !/[áéíóúñ¿¡]/i.test(l.texto)) ? { idioma: 'en', traduccion: `(traducción de prueba) ${l.texto}` } : { idioma: 'es' }), fuente: l.url, fecha: '2020-01-01', votos: 1, donde: l.red };
     return { frase: `Frase de prueba ${i} de la gente en un ${donde}.`, fuente: `https://foro.ejemplo.co/hilo-${i}`, fecha: i % 7 === 3 ? '2021-03-01' : '2026-10-01', donde };
   };
   const item = (texto, tema, menciones, intensidad) => ({ texto, tema, menciones, intensidad, citas: [cita(), cita('reseña')] });

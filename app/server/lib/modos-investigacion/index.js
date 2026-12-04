@@ -331,7 +331,7 @@ function textoEntrada(modo, e) {
 }
 
 // una cita: la frase tal cual, su link exacto y su fecha (los votos y likes los pone la app con lo leído en Apify)
-const CITA = '{ "frase": "tal cual la dijo la gente", "traduccion": "si está en inglés", "fuente": "https://… (el link exacto)", "fecha": "AAAA-MM-DD", "donde": "r/…, Amazon, YouTube o TikTok" }';
+const CITA = '{ "frase": "tal cual la dijo la gente", "traduccion": "si está en inglés", "idioma": "es o en", "fuente": "https://… (el link exacto)", "fecha": "AAAA-MM-DD", "donde": "r/…, Amazon, YouTube o TikTok" }';
 const EXTRA = {
   'mecanismo-oferta': ',\n  "promesas": { "promesa": "", "se_puede": [""], "no_se_dice": [""] }',
   'nombre-empaque': ',\n  "nombres": [ { "nombre": "", "idea": "", "pronunciacion": "", "personalidad": "", "riesgo": "", "favorito": false, "busqueda": "" } ],\n  "titulos": { "<nombre favorito>": ["", "", ""] },\n  "empaque": { "formato": "", "unidades": "", "color_fondo": "#", "color_texto": "#", "credibilidad": "", "variante": "", "cantidad": "", "simbolo": "" }',

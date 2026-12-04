@@ -516,7 +516,7 @@ function MandarAlCopy({ cid, c, producto }) {
       <Boton variante="primario" icono={Send} cargando={ocupado} onClick={() => (c?.producto ? mandar(c.producto) : setEligiendo(true))}>
         {enviado ? 'Mandar otra vez (reemplaza lo anterior)' : 'Mandar a «Para el copy»'}
       </Boton>
-      {enviado ? <span className="vc-copy__hecho"><CircleCheck size={14} strokeWidth={2.4} aria-hidden="true" /> En «Para el copy» de {nombreDe(enviado.producto)}</span> : <span className="t-mini t-3">Imágenes, landings, embudo y ganchos de tu producto usarán estas palabras.</span>}
+      {enviado ? <span className="vc-copy__hecho"><CircleCheck size={14} strokeWidth={2.4} aria-hidden="true" /> En «Para el copy» de {nombreDe(enviado.producto)}</span> : <span className="t-mini t-3">Imágenes, landings, embudo y ganchos de tu producto usarán estas palabras{String(c?.entrada?.paises || '').split(',')[0].trim() ? `, para ${String(c.entrada.paises).split(',')[0].trim()}` : ''}.</span>}
       <Modal
         abierto={eligiendo}
         onCerrar={() => setEligiendo(false)}

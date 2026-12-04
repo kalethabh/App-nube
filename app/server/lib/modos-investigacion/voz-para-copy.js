@@ -28,7 +28,7 @@ const respaldo = (x) => {
   return c ? { fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...fraseDe(c), ...(c.hipotesis ? { estado: 'hipotesis' } : {}) } : { estado: 'hipotesis' };
 };
 /** La frase real (tal cual) y su traducción: el `texto` de un dolor o deseo es un resumen, la frase es lo que dijo la gente. */
-const fraseDe = (c) => (c?.frase ? { frase: txt(c.frase, 240), ...(txt(c.traduccion) ? { traduccion: txt(c.traduccion, 240), idioma: 'otro' } : { idioma: 'es' }) } : {});
+const fraseDe = (c) => (c?.frase ? { frase: txt(c.frase, 240), ...(txt(c.traduccion) ? { traduccion: txt(c.traduccion, 240) } : {}), idioma: txt(c.traduccion) || (txt(c.idioma) && !/^es/i.test(c.idioma)) ? 'otro' : 'es' } : {});
 /** Una expresión con cuántas personas la dicen y su fuente. */
 const expresion = (x, campo) => (txt(x?.[campo]) ? { texto: txt(x[campo], 160), menciones: Number(x?.menciones) || 0, ...(x?.ejemplo?.fuente ? { fuente: txt(x.ejemplo.fuente, 300), fecha: txt(x.ejemplo.fecha, 10) } : {}) } : null);
 const porMenciones = (l) => l.filter(Boolean).sort((a, b) => b.menciones - a.menciones);
@@ -38,7 +38,9 @@ const mismoPais = (a, b) => {
   const A = n(a);
   const B = n(b);
   if (!A || A === 'todos' || !B) return true;
-  return A === B || A.startsWith(B) || B.startsWith(A) || (A.length === 2 && B.slice(0, 2) === A) || (B.length === 2 && A.slice(0, 2) === B);
+  const CODIGOS = { co: 'colombia', mx: 'mexico', pe: 'peru', ar: 'argentina', cl: 'chile', ec: 'ecuador', es: 'espana', us: 'estados unidos', ve: 'venezuela', gt: 'guatemala', cr: 'costa rica', pa: 'panama', bo: 'bolivia', py: 'paraguay', uy: 'uruguay', do: 'republica dominicana', pr: 'puerto rico' };
+  const nombre = (x) => CODIGOS[x] || x;
+  return nombre(A) === nombre(B);
 };
 
 /** Los hallazgos de la voz, con ids propios (VD, VS, VO, VF) para no chocar con los de la investigación (D, S, O, F). */
@@ -63,8 +65,12 @@ export function hallazgosDeVoz(r) {
   // las frases: las textuales con link, primero las que no son hipótesis y las más votadas
   let n = 0;
   const todas = frasesDe(v);
-  for (const c of [...todas.filter((c) => !txt(c?.traduccion)), ...todas.filter((c) => txt(c?.traduccion))]) {
-    if (n >= MAX.frases || !c?.fuente || !c?.fecha) continue;
+  const otra = (c) => fraseDe(c).idioma === 'otro';
+  const dichas = new Set();
+  for (const c of [...todas.filter((c) => !otra(c)), ...todas.filter(otra)]) {
+    const clave = txt(c?.frase).toLowerCase();
+    if (n >= MAX.frases || !c?.fuente || !c?.fecha || dichas.has(clave)) continue;
+    dichas.add(clave);
     n++;
     out.push({ id: `VF${n}`, tipo: 'frase', texto: txt(c.frase), ...fraseDe(c), fuente: txt(c.fuente, 300), fecha: txt(c.fecha, 10), ...(c.hipotesis ? { estado: 'hipotesis' } : {}), ...(Number.isInteger(c.votos) ? { votos: c.votos } : {}), ...(c.red ? { red: c.red } : {}) });
   }
@@ -145,12 +151,17 @@ export function sumarVozAEvidencia(ev, vz) {
 /** El bloque «para el copy» con la voz sumada: sus dolores van después de los de la investigación. */
 export function sumarVozAParaCopy(pc, vz) {
   if (!vz) return pc;
-  const ev = separar(limpios(vz), 'voz-cliente');
   const crudo = new Map(arr(vz.hallazgos).map((h) => [h.id, h]));
+  // limpiarHallazgo deja solo lo común: le devolvemos lo que dijo la gente (frase, traducción, idioma) y cómo responder
+  const conVoz = (h) => {
+    const c = crudo.get(h.id) || {};
+    return { ...h, ...(c.frase && c.frase !== h.texto ? { dicen: c.frase } : {}), ...(c.traduccion ? { traduccion: c.traduccion } : {}), ...(c.idioma ? { idioma: c.idioma } : {}), ...(c.responder ? { responder: c.responder } : {}) };
+  };
+  const ev = separar(limpios(vz).map(conVoz), 'voz-cliente');
   const base = pc?.dolores?.length || 0;
   const dolores = ev.dolores.map((h, i) => {
     const c = crudo.get(h.id) || {};
-    return { ...h, prioridad: base + i + 1, menciones: mencionesTexto(Number(c.menciones) || 0), intensidad: Number.isInteger(c.intensidad) ? c.intensidad : null, por_que: c.tema ? `Tema: ${c.tema}` : '', ...(c.frase ? { dicen: c.frase, ...(c.traduccion ? { traduccion: c.traduccion } : {}) } : {}) };
+    return { ...h, prioridad: base + i + 1, menciones: mencionesTexto(Number(c.menciones) || 0), intensidad: Number.isInteger(c.intensidad) ? c.intensidad : null, por_que: c.tema ? `Tema: ${c.tema}` : '' };
   });
   const vozCliente = { fecha: vz.fecha, tema: vz.tema, pais: vz.pais || '', dolor_masivo: vz.dolor_masivo, deseo_masivo: vz.deseo_masivo, antes: vz.antes || [], despues: vz.despues || [], emociones: vz.emociones || [], ya_probo: vz.ya_probo || [], tiempos: vz.tiempos || [], momentos: vz.momentos || [] };
   // los tiempos que dice la gente («a la semana») sirven para el título beneficio + tiempo + deseo
