@@ -6,7 +6,7 @@
 //   Vigilancia           aprobar las marcas, la hora y activar la revisión diaria (con el costo antes), y sus alertas
 //   Voz del cliente      el dolor y el deseo masivo, lo que más se repite y las palabras de la gente, cada cita con su link
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUp, BellRing, CircleAlert, ExternalLink, ImagePlus, LoaderCircle, Pause, Play, Printer, RotateCcw, Search } from 'lucide-react';
+import { ArrowLeft, BellRing, CircleAlert, FileDown, ImagePlus, LoaderCircle, Pause, Play, Printer, RotateCcw, Search } from 'lucide-react';
 import { Boton, CampoTexto, Esqueleto, EstadoVacio, Interruptor, Logo, Modal, PuntoEstado, useAvisos } from '../../componentes/index.js';
 import { invalidar } from '../../datos/api.js';
 import { apiModos, useCorrida } from '../../datos/investigacion-modos.js';
@@ -14,6 +14,7 @@ import { enlace } from '../../datos/rutas.js';
 import { Bloque, Chip, Cobertura, Rico, Traspaso } from './Competencia.jsx';
 import './competencia.css';
 import './modos.css';
+import { VozResultado } from './VozCliente.jsx';
 
 const lista = (x) => (Array.isArray(x) ? x.filter((v) => v != null && String(v).trim() !== '') : []);
 const fecha = (iso) => {
@@ -63,121 +64,6 @@ function Promesas({ p }) {
           <ul className="tt-lista ent-no">{lista(p.no_se_dice).map((x, i) => <li key={i}><Rico>{x}</Rico></li>)}</ul>
         </div>
       </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------- Voz del cliente (2026-12-04)
-
-const LISTAS_VOZ = [
-  ['dolores', 'Dolores', 'Lo que le pasa a la gente y cómo le pesa en la vida.'],
-  ['deseos', 'Deseos', 'Lo que quiere sentir o lograr, dicho por ella.'],
-  ['objeciones', 'Objeciones', 'Por qué no compra o desconfía, y cómo responderle sin prometer de más.'],
-  ['ya_probo', 'Lo que ya probó', 'Y por qué no le sirvió.'],
-];
-const menciones = (n) => `${n} ${Number(n) === 1 ? 'mención' : 'menciones'}`;
-const dominio = (u) => {
-  try {
-    return new URL(u).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
-};
-
-/** Una frase de la gente, tal cual, con su link, su fecha y sus votos (la app los sella de lo leído en Reddit). */
-function Cita({ c }) {
-  if (!c?.frase) return null;
-  return (
-    <blockquote className="voz-cita">
-      <p className="voz-cita__frase">«{c.frase}»</p>
-      {c.traduccion ? <p className="voz-cita__traduccion">{c.traduccion}</p> : null}
-      <footer className="voz-cita__meta">
-        <span>{c.donde || dominio(c.fuente)}</span>
-        {c.fecha ? <span>{c.fecha}</span> : null}
-        {Number.isInteger(c.votos) ? <span className="voz-cita__votos"><ArrowUp size={12} strokeWidth={2.4} aria-hidden="true" />{c.votos} votos</span> : null}
-        {c.hipotesis ? <Chip tono="ambar">Hipótesis: más de 2 años</Chip> : null}
-        {c.fuente ? <a href={c.fuente} target="_blank" rel="noreferrer noopener">Ver fuente <ExternalLink size={11} strokeWidth={2} aria-hidden="true" /></a> : null}
-      </footer>
-    </blockquote>
-  );
-}
-
-function Masivo({ etiqueta, x }) {
-  if (!x?.texto) return null;
-  return (
-    <div className="voz-masivo">
-      <p className="voz-masivo__etiqueta">{etiqueta}</p>
-      <p className="voz-masivo__texto">{x.texto}</p>
-      {x.menciones ? <p className="voz-masivo__menciones">{menciones(x.menciones)}</p> : null}
-      {x.por_que ? <p className="voz-masivo__porque"><Rico>{x.por_que}</Rico></p> : null}
-      {(x.citas || []).slice(0, 2).map((c, i) => <Cita key={i} c={c} />)}
-    </div>
-  );
-}
-
-function ListaVoz({ titulo, ayuda, items }) {
-  const l = (items || []).filter((x) => x?.texto);
-  if (!l.length) return null;
-  const max = Math.max(1, ...l.map((x) => Number(x.menciones) || 0));
-  return (
-    <section className="voz-lista">
-      <h3 className="tt-h3">{titulo}</h3>
-      <p className="voz-ayuda">{ayuda}</p>
-      <ol className="voz-filas">
-        {l.map((x, i) => (
-          <li key={i} className="voz-fila">
-            <div className="voz-fila__cabeza">
-              <span className="voz-fila__n">{i + 1}</span>
-              <strong>{x.texto}</strong>
-              {x.intensidad ? <Chip tono={x.intensidad === 'alta' ? 'rojo' : x.intensidad === 'media' ? 'ambar' : 'neutro'}>Intensidad {x.intensidad}</Chip> : null}
-              <span className="voz-fila__menciones">{Number(x.menciones) || 0} <small>{Number(x.menciones) === 1 ? 'mención' : 'menciones'}</small></span>
-            </div>
-            <span className="voz-barra" aria-hidden="true"><span style={{ width: `${Math.round(((Number(x.menciones) || 0) / max) * 100)}%` }} /></span>
-            {x.responder ? <p className="voz-fila__nota"><b>Cómo responderla:</b> {x.responder}</p> : null}
-            {x.por_que_no_sirvio ? <p className="voz-fila__nota"><b>Por qué no le sirvió:</b> {x.por_que_no_sirvio}</p> : null}
-            <div className="voz-fila__citas">{(x.citas || []).slice(0, 3).map((c, k) => <Cita key={k} c={c} />)}</div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function VozCliente({ r }) {
-  const v = r?.voz;
-  if (!v) return null;
-  const rd = r.reddit;
-  const lenguaje = (v.lenguaje || []).filter((x) => x?.palabra);
-  return (
-    <section className="ent-panel voz">
-      <h2 className="ent-h2">La voz del cliente</h2>
-      <p className="voz-fuentes">
-        {v.citas?.total ? `${v.citas.total} frases reales con su link` : 'Frases reales con su link'}
-        {rd?.estado === 'ok' ? ` · ${v.citas?.reddit_apify || 0} de Reddit, de ${rd.hilos} hilos y ${rd.comentarios} comentarios leídos con Apify` : rd ? ` · sin Reddit de Apify (${rd.motivo || 'no se pudo leer'}): búsqueda web` : ' · búsqueda web'}
-      </p>
-      <div className="voz-masivos">
-        <Masivo etiqueta="Dolor masivo" x={v.dolor_masivo} />
-        <Masivo etiqueta="Deseo masivo" x={v.deseo_masivo} />
-      </div>
-      {lenguaje.length ? (
-        <section className="voz-lista">
-          <h3 className="tt-h3">Cómo lo dice la gente</h3>
-          <p className="voz-ayuda">Las palabras, la jerga y las comparaciones que repiten, en el idioma en que las dijeron.</p>
-          <ul className="voz-palabras">
-            {lenguaje.map((x, i) => (
-              <li key={i} className="voz-palabra">
-                <div className="voz-palabra__cabeza">
-                  <strong>{x.palabra}</strong>
-                  {x.menciones ? <span className="voz-fila__menciones">{x.menciones} <small>{Number(x.menciones) === 1 ? 'mención' : 'menciones'}</small></span> : null}
-                </div>
-                {x.significado ? <p className="voz-palabra__significado">{x.significado}</p> : null}
-                <Cita c={x.ejemplo} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {LISTAS_VOZ.map(([k, titulo, ayuda]) => <ListaVoz key={k} titulo={titulo} ayuda={ayuda} items={v[k]} />)}
     </section>
   );
 }
@@ -458,7 +344,7 @@ export function PaginaCorrida({ params }) {
   if (error || !c) return <div className="pagina"><EstadoVacio titulo="No encuentro este resultado" descripcion={error?.message || 'Vuelve a Investigación de mercado.'} /></div>;
 
   const m = c.modoInfo || {};
-  const volver = c.producto ? enlace.investigacion(c.producto) : enlace.modoInvestigacion(c.modo);
+  const volver = c.modo === 'voz-cliente' ? enlace.vozCliente() : c.producto ? enlace.investigacion(c.producto) : enlace.modoInvestigacion(c.modo);
   const reintentar = async () => {
     setOcupado(true);
     try {
@@ -476,7 +362,7 @@ export function PaginaCorrida({ params }) {
     <div className="pagina inv ent-pagina">
       <div className="ent-barra solo-pantalla">
         <a href={volver} className="ent-volver"><ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> Volver</a>
-        {r ? <Boton icono={Printer} tamano="chico" onClick={() => window.print()}>Imprimir o guardar en PDF</Boton> : null}
+        {r ? <Boton icono={c.modo === 'voz-cliente' ? FileDown : Printer} tamano="chico" onClick={() => window.print()}>{c.modo === 'voz-cliente' ? 'Exportar PDF' : 'Imprimir o guardar en PDF'}</Boton> : null}
       </div>
 
       <article className="tt ent">
@@ -492,7 +378,7 @@ export function PaginaCorrida({ params }) {
             {fecha(c.fin || c.inicio)}
             {paises ? ` · ${paises}` : ''}
             {m.trendtrack !== false && r?.creditos?.antes != null && r?.creditos?.despues != null && r.creditos.antes >= r.creditos.despues ? ` · ${r.creditos.antes - r.creditos.despues} créditos de TrendTrack` : ''}
-            {r?.reddit?.costoUsd != null ? ` · Reddit con Apify: hasta US$${Number(r.reddit.costoUsd).toFixed(2).replace('.', ',')}` : ''}
+            {r?.apify?.costoUsd != null ? ` · Apify: US$${Number(r.apify.costoUsd).toFixed(2).replace('.', ',')}` : r?.reddit?.costoUsd != null ? ` · Reddit con Apify: hasta US$${Number(r.reddit.costoUsd).toFixed(2).replace('.', ',')}` : ''}
           </p>
         </header>
 
@@ -526,7 +412,7 @@ export function PaginaCorrida({ params }) {
 
         {r && c.modo === 'mecanismo-oferta' ? <Promesas p={r.promesas} /> : null}
         {r && c.modo === 'nombre-empaque' ? <NombreEmpaque cid={cid} r={r} mockups={datos.mockups || []} /> : null}
-        {r && c.modo === 'voz-cliente' ? <VozCliente r={r} /> : null}
+        {r && c.modo === 'voz-cliente' ? <VozResultado cid={cid} r={r} c={c} producto={datos.producto} /> : null}
         {r && c.modo === 'vigilancia' ? <Vigilancia cid={cid} r={r} v={datos.vigilancia} alertas={datos.alertas} modoInfo={m} /> : null}
 
         {(r?.etapas || []).map((e, i) => (

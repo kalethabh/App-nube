@@ -7,7 +7,9 @@ const enc = encodeURIComponent;
 
 export const apiModos = {
   /** { modos: [{ modo, titulo, paso, corto, porProducto, creditos, tarda, disponible }], corridas: [...], motor } */
-  lista: (producto) => pedirNuevo(`${BASE}${producto ? `?producto=${enc(producto)}` : ''}`),
+  lista: (producto, modo) => pedirNuevo(`${BASE}${producto || modo ? `?${new URLSearchParams({ ...(producto ? { producto } : {}), ...(modo ? { modo } : {}) })}` : ''}`),
+  /** Guarda la voz del cliente como hallazgos del producto («Para el copy»). */
+  paraCopy: (cid, producto) => pedirNuevo(`${BASE}/corrida/${enc(cid)}/para-copy`, { metodo: 'POST', cuerpo: { producto } }),
   costo: (modo, opciones = {}) => pedirNuevo(`${BASE}/${enc(modo)}/costo?${new URLSearchParams(opciones)}`),
   /** Gasta créditos de TrendTrack: sin `confirmoCreditos` el servidor responde 428 con el costo. */
   lanzar: (modo, { producto = null, opciones = {}, confirmoCreditos = false } = {}) => pedirNuevo(`${BASE}/${enc(modo)}`, { metodo: 'POST', cuerpo: { producto, opciones, confirmoCreditos } }),
