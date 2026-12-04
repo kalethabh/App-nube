@@ -61,7 +61,7 @@ const servidor = http.createServer((req, res) => {
   }
   if (u.pathname === '/' && u.searchParams.get('ids')) {
     const o = {};
-    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', created_time: '2026-11-01T10:00:00+0000', adset: { id: `as${id}`, created_time: '2026-10-30T10:00:00+0000', updated_time: '2026-11-08T10:00:00+0000', daily_budget: '1500000', destination_type: 'WEBSITE', targeting: { geo_locations: { countries: ['CO'] } } }, campaign: { id: '11', created_time: '2026-10-20T10:00:00+0000', updated_time: '2026-10-20T10:00:00+0000', bid_strategy: 'LOWEST_COST_WITHOUT_CAP' }, creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
+    for (const id of u.searchParams.get('ids').split(',')) o[id] = { id, effective_status: id === '9003' ? 'PAUSED' : 'ACTIVE', created_time: '2026-11-01T10:00:00+0000', adset: { id: `as${id}`, created_time: '2026-10-30T10:00:00+0000', updated_time: '2026-11-08T10:00:00+0000', daily_budget: '1500000', destination_type: id === '9003' ? 'WHATSAPP' : 'WEBSITE', ...(id === '9003' ? { promoted_object: { page_id: '1', whatsapp_phone_number: '573118978582' } } : {}), targeting: { geo_locations: { countries: ['CO'] } } }, campaign: { id: '11', created_time: '2026-10-20T10:00:00+0000', updated_time: '2026-10-20T10:00:00+0000', bid_strategy: 'LOWEST_COST_WITHOUT_CAP' }, creative: { image_url: `http://127.0.0.1:${servidor.address().port}/img.png`, title: `Título ${id}`, body: 'Texto' } };
     return json(o);
   }
   json({ error: { code: 100, message: `no simulado: ${u.pathname}` } }, 400);
@@ -115,6 +115,7 @@ try {
   const f7 = await sep.frecuencias7('act_123', inf.anuncios);
   check('Fábrica: la frecuencia de 7 días, en una consulta de solo lectura (last_7d)', f7['9002'] === 2.9 && f7['9001'] === 1.3 && pedidos.some((p) => /last_7d/.test(p) && /fields=ad_id%2Cfrequency/.test(p)), f7);
   // (2026-12-04) el método de Juan Diego (el modo por defecto)
+  check('Método: el número de WhatsApp del conjunto llega (canal iComfly) y lo demás va sin número', inf.anuncios.find((x) => x.id === '9003')?.whatsapp === '573118978582' && g.whatsapp === null, { w: inf.anuncios.find((x) => x.id === '9003')?.whatsapp });
   check('Método: presupuesto del conjunto (COP sin centavos), ABO, país, destino y última edición', g.conjuntoPresupuesto === 1500000 && g.campanaEstructura === 'ABO' && g.pais === 'CO' && g.destino === 'WEBSITE' && g.conjuntoActualizado === '2026-11-08T10:00:00+0000' && g.puja === 'LOWEST_COST_WITHOUT_CAP', { p: g.conjuntoPresupuesto, e: g.campanaEstructura, pais: g.pais });
   check('Método: los pagos iniciados del día, sin contarlos dos veces', g.serie[0].pagosIniciados === 4 && g.serie[0].conversaciones === 0, g.serie[0]);
   const jd = await sep.informe({ cuenta: 'act_123', rango: '7d', roas: 2, cpa: 20 });

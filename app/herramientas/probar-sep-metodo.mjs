@@ -127,6 +127,15 @@ for (const [k, factor, valor] of [['D', 3, 30], ["D'", 4, 40]]) {
         metodo.canalDe('Prueba WA', propias) === 'WhatsApp' &&
         metodo.canalDe('Otra', propias) === 'tienda'
     );
+    check(
+      'I · el número de WhatsApp manda: +573229624139 → LucidBot y 573118978582 (o 3118978582) → iComfly, aunque el nombre diga otra cosa',
+      metodo.canalDe({ campana: 'Colágeno ICOMFLY', whatsapp: '573229624139' }, porDefecto) === 'LucidBot' &&
+        metodo.canalDe({ campana: 'Colágeno', whatsapp: '+57 311 897 8582' }, porDefecto) === 'iComfly' &&
+        metodo.canalDe({ campana: 'Colágeno', whatsapp: '3118978582' }, porDefecto) === 'iComfly' &&
+        metodo.canalDe({ campana: 'Colágeno LUCID', whatsapp: '573000000000' }, porDefecto) === 'LucidBot' &&
+        metodo.canalDe({ campana: 'Colágeno', whatsapp: '573000000000' }, porDefecto) === 'web' &&
+        aju.limpiar({ canales: { numeros: [{ numero: 'abc', canal: 'X' }] } }).canales.numeros.length === 0
+    );
   }
 }
 {

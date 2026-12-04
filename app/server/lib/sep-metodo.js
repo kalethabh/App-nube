@@ -303,8 +303,20 @@ export function revisarEstructura(campanas, aj) {
   return avisos;
 }
 
-/** El canal de un anuncio por el nombre de su campaña (SEP9; reglas de Ajustes: «LUCID» → LucidBot, «ICOMFLY» → iComfly, lo demás → web). */
+const digitos = (n) => String(n || '').replace(/\D/g, '');
+/**
+ * El canal de un anuncio (SEP9; reglas de Ajustes). Primero el número de WhatsApp al que lleva (`anuncio.whatsapp`):
+ * +573229624139 → LucidBot, +573118978582 → iComfly (se comparan solo los dígitos; sirve con o sin +57). Si no, el nombre
+ * de la campaña: «LUCID» → LucidBot, «ICOMFLY» → iComfly. Lo demás → web. Acepta el anuncio o solo el nombre de la campaña.
+ */
 export function canalDe(campana, aj) {
+  const tel = digitos(typeof campana === 'object' && campana ? campana.whatsapp : '');
+  if (tel) {
+    for (const r of aj.canales?.numeros || []) {
+      const n = digitos(r.numero);
+      if (n && (tel === n || (tel.length >= 7 && (n.endsWith(tel) || tel.endsWith(n))))) return r.canal;
+    }
+  }
   const nombre = String(typeof campana === 'object' && campana ? campana.campana || '' : campana || '').toUpperCase();
   for (const r of aj.canales?.reglas || []) if (r.contiene && nombre.includes(String(r.contiene).toUpperCase())) return r.canal;
   return aj.canales?.otro || 'web';
