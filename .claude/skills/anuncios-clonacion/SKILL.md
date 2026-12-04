@@ -147,6 +147,16 @@ Y dile explícitamente:
    estilo (en un estilo animado, el mismo encuadre hecho Pixar, crochet, etc.).
 3. **Los textos en pantalla y los subtítulos** van como en el original si el estilo
    los admite.
+4. **La voz conserva la velocidad y la entonación del original** (regla de Kaleth,
+   2026-12-04): cada línea cabe al mismo ritmo (`palabras_por_segundo` de cada toma en
+   `adn-base.json`) y con narrador va `"voz": { "ajustes": { "speed": … } }` en el
+   manifiesto (1,0 ≈ 2,6 palabras por segundo; más rápido sube, más pausado baja).
+5. **Una imagen de referencia por escena**: cada toma suma a `"referencias"` el
+   fotograma de su toma del original (`{ "id": "escena-NN", "tipo": "escena",
+   "archivo": "referencia/tomas/toma-NN.jpg" }`) y su prompt dice que de ahí se toma
+   solo el encuadre, la pose, la luz y el lugar (nunca la cara, el texto ni la marca).
+6. **El avatar tiene rasgos del país de venta** del producto (la ficha; si no dice,
+   Colombia), con la edad, el cuerpo, la ropa y el lugar del original.
 
 La skill del estilo escribe los prompts, el manifiesto y cierra con su resumen y sus
 opciones A, B y C, como siempre. En el resumen agrega una línea: **"Clonado de:
