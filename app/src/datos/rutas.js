@@ -101,6 +101,9 @@ export const rutas = {
   // (2026-12-03) los modos nuevos de la investigación: un radar y el entregable de cada corrida
   modoInvestigacion: (modo) => `/investigacion/modo/${s(modo)}`,
   corridaInvestigacion: (cid) => `/investigacion/corrida/${s(cid)}`,
+  // (2026-12-04) la voz del cliente, pestaña de la portada de Investigación
+  vozCliente: () => '/investigacion?pestana=voz',
+  radaresInvestigacion: () => '/investigacion?pestana=radares',
 };
 
 /** Lo mismo que `rutas`, pero listo para href ("#/anuncio/befen"). */

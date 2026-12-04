@@ -30,6 +30,8 @@ import { pedirSincronizacion } from './biblioteca.js';
 import { erroresEvidencia, evidenciaDe as evidenciaDeDoc, leerVigenciaDias, vigencia as calcularVigencia } from './investigacion-politica.js';
 import { erroresParaCopy, paraCopyDe as paraCopyDeDoc, paraCopyATexto } from './investigacion-para-copy.js';
 import * as reddit from './investigacion-reddit.js';
+// (2026-12-04) la voz del cliente que el usuario mandó a «Para el copy» desde la pestaña Voz del cliente
+import { vozDelProducto, sumarVozAEvidencia, sumarVozAParaCopy, vozATexto } from './modos-investigacion/voz-para-copy.js';
 import { erroresConVoz, sellarConVoz, leerVoz, hayClave as hayClaveApify, leerTope as leerTopeApify } from './apify-reddit.js';
 
 export const SKILL = 'investigacion-mercado';
@@ -238,14 +240,15 @@ export function estadoVigente(id) {
 /** La evidencia (dolores, deseos, objeciones y frases con fuente y fecha) de la investigación de un producto, o null. */
 export function evidenciaDe(id) {
   if (!idValido(id)) return null;
-  return evidenciaDeDoc(leerInvestigacion(id));
+  // (2026-12-04) con la voz del cliente mandada a «Para el copy» sumada (o solo ella, si no hay investigación)
+  return sumarVozAEvidencia(evidenciaDeDoc(leerInvestigacion(id)), vozDelProducto(id));
 }
 
 /** (AG-investigacion) El bloque «para el copy» resuelto (avatar, dolores priorizados, deseos, frases, tiempos, jerga,
  *  ángulos), o null. Lo lee AG-copy; ver lib/investigacion-para-copy.js. */
 export function paraCopyDe(id) {
   if (!idValido(id)) return null;
-  return paraCopyDeDoc(leerInvestigacion(id));
+  return sumarVozAParaCopy(paraCopyDeDoc(leerInvestigacion(id)), vozDelProducto(id));
 }
 
 export function estado(id) {
@@ -538,7 +541,16 @@ function documentoAMarkdown(inv, res) {
   return partes.filter(Boolean).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 90000) + '\n';
 }
 
+/** La investigación como markdown para las tareas de la IA, con la voz del cliente mandada a «Para el copy» al final
+ *  (2026-12-04). Sin investigación pero con voz, solo la voz. */
 export function aMarkdown(id) {
+  const base = aMarkdownInvestigacion(id);
+  const vz = idValido(id) ? vozDelProducto(id) : null;
+  if (!vz) return base;
+  return base ? `${base.trimEnd()}\n\n${vozATexto(vz)}\n` : `# Voz del cliente: ${leerProducto(id)?.nombre || id}\n\n${vozATexto(vz)}\n`;
+}
+
+function aMarkdownInvestigacion(id) {
   const inv = idValido(id) ? leerInvestigacion(id) : null;
   if (!inv) return null;
   const res = leerResaltados(id);

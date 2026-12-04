@@ -7,6 +7,19 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Voz del cliente v2: pestaña, cuatro fuentes con Apify, mapa de lenguaje y «Para el copy» (AG-investigacion, cuenta A, rama `ag/investigacion/voz-cliente-2`)
+
+- **Pestaña, no tarjeta**: la portada de Investigación tiene pestañas Productos · Voz del cliente · Radares (`#/investigacion?pestana=voz`, `rutas.vozCliente()`; `index.jsx`). `#/investigacion/modo/voz-cliente` redirige a la pestaña. El modo lleva `pestana: true` en `modos.js` y `ModosGenerales` ya no lo muestra.
+- **Formulario** (`app/src/pantallas/investigacion/VozCliente.jsx`, `voz.css`): producto o problema, producto al que mandarlo (opcional), país (Colombia), idioma Español/Inglés (con inglés pide cómo lo dice la gente en inglés), periodo 6/12/24 meses (12), fuentes Reddit/Amazon/YouTube/TikTok y tope (US$2). Muestra en vivo cuántos resultados y cuánto cuesta cada fuente (`GET …/voz-cliente/costo`); «Escuchar» pide el sí (428) en una ventana con el desglose.
+- **Fuentes** (`app/server/lib/apify-fuentes.js`): Reddit `fatihtahta~reddit-scraper-search-fast`, Amazon `jaybird~amazon-reviews-scraper` (inglés en amazon.com, español en amazon.es), YouTube `delicious_zebu~youtube-video-scraper-by-keyword` + `streamers~youtube-comments-scraper`, TikTok `clockworks~tiktok-scraper` + `clockworks~tiktok-comments-scraper`; precios verificados en sus fichas el 2026-12-04. Por defecto con es+en y las 4 fuentes: unos US$0,86. Lee en paralelo antes de la sesión, deja `fuentes/voz.json` y `voz.md`, filtra por periodo, quita al dueño del canal y los anuncios de TikTok. Si una fuente falla o no hay saldo, sigue con las demás y la IA busca en la web y llena `voz.no_revisado`.
+- **Resultado** (`voz-cliente.js`): masivos con `menciones` (personas distintas), `intensidad` 1–10 y 3 citas; dolores/deseos/objeciones/ya probó con `tema`; `lenguaje`, `antes_despues`, `emociones`, `jerga`, `no_usan`. `sellarVoz` pone red, fecha y votos/likes reales de lo leído, hipótesis si no hay fecha o pasa de 24 meses, y ordena por menciones × intensidad.
+- **Pantalla del resultado** (dentro del entregable con la marca Kads): qué se leyó por fuente, dolor y deseo masivo grandes, ranking agrupado por tema con barras, nube de palabras, antes → después, emociones, «No lo dicen así», jerga por país y frases filtrables por red. «Exportar PDF» imprime con la marca (las frases de cada fila salen abiertas).
+- **Mandar a «Para el copy»** (`voz-para-copy.js`, `POST …/corrida/:cid/para-copy`): guarda `temp/_productos/<id>/investigacion/voz-cliente.json` con hallazgos VD/VS/VO/VF; `evidenciaDe`, `paraCopyDe` y `aMarkdown` de `lib/investigacion.js` lo suman al leer, así que imágenes, landings, embudo, ganchos y la Fábrica lo usan sin tocar `investigacion.json`.
+
+**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-voz-cliente.mjs` 71/71 (costo por fuente, tope, 428/409/400, falla de una sola fuente, sin saldo, sin clave, sello, ranking, Para el copy y su lectura en evidencia, para-copy y markdown), `vite build`, capturas de escritorio y móvil y el PDF. No probado con Apify real.
+
+**Límites y pendientes:** las fechas de YouTube son relativas («hace 3 meses») y quedan aproximadas; los precios de los actores pueden cambiar (revisar `REVISADO` en `apify-fuentes.js`). Siguiente: la primera corrida real con el sí de Kaleth.
+
 ## 2026-12-04 · Voz del cliente: dolores, deseos y lenguaje de la gente (AG-investigacion, cuenta A, rama `ag/investigacion/voz-cliente`)
 
 **Qué quedó**
