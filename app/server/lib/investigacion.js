@@ -30,6 +30,9 @@ import { pedirSincronizacion } from './biblioteca.js';
 import { erroresEvidencia, evidenciaDe as evidenciaDeDoc, leerVigenciaDias, vigencia as calcularVigencia } from './investigacion-politica.js';
 import { erroresParaCopy, paraCopyDe as paraCopyDeDoc, paraCopyATexto } from './investigacion-para-copy.js';
 import * as reddit from './investigacion-reddit.js';
+import { FORMATO_VOZ } from './modos-investigacion/index.js';
+import { erroresVoz, sellarVoz } from './modos-investigacion/voz-cliente.js';
+import { datoDeVoz } from './apify-fuentes.js';
 // (2026-12-04) la voz del cliente que el usuario mandó a «Para el copy» desde la pestaña Voz del cliente
 import { vozDelProducto, sumarVozAEvidencia, sumarVozAParaCopy, vozATexto } from './modos-investigacion/voz-para-copy.js';
 import { erroresConVoz, sellarConVoz, leerVoz, hayClave as hayClaveApify, leerTope as leerTopeApify } from './apify-reddit.js';
@@ -330,6 +333,27 @@ function armarSesionAndromeda(id, { pais, retomar }) {
   };
 }
 
+// (2026-12-04) La voz del cliente es parte fija del informe: con lo leído con Apify, el bloque "voz" (como la pestaña
+// Voz del cliente) y citas con link leído en «Avatar principal» y «Puntos de dolor en las reseñas».
+const SECCIONES_CON_VOZ = [
+  [/avatar principal/i, 'Avatar principal'],
+  [/puntos de dolor/i, 'Puntos de dolor en las reseñas'],
+];
+const MIN_CITAS_SECCION = 2;
+/** La voz leída con Apify en esta corrida (Reddit + Amazon, YouTube, TikTok), o null si no se leyó nada. */
+const vozLeida = (id, r) => (r?.estado === 'ok' || r?.extras?.estado === 'ok' ? reddit.vozCombinada(id) : null);
+
+export function erroresVozInforme(inv, voz) {
+  if (!voz?.hilos?.length) return [];
+  const e = erroresVoz({ voz: inv?.voz }, voz);
+  for (const [re, nombre] of SECCIONES_CON_VOZ) {
+    const sec = (inv?.secciones || []).find((x) => re.test(String(x?.titulo || '')));
+    const n = (sec?.bloques || []).filter((b) => b?.tipo === 'cita' && datoDeVoz(voz, b.fuente)).length;
+    if (n < MIN_CITAS_SECCION) e.push(`En «${nombre}» van al menos ${MIN_CITAS_SECCION} bloques { "tipo": "cita", "texto": "la frase tal cual", "fuente": "el link exacto de voz.md", "fecha": "AAAA-MM-DD" } con frases de lo leído con Apify (hay ${n}).`);
+  }
+  return e;
+}
+
 function armarSesion(id, { pais, retomar, vozReddit = null }) {
   const p = leerProducto(id);
   const rel = relProducto(id);
@@ -345,10 +369,11 @@ function armarSesion(id, { pais, retomar, vozReddit = null }) {
     pais: pais || 'Colombia',
     fecha: new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(new Date()),
     archivo,
-    reddit: reddit.textoParaTarea(id, vozReddit),
+    reddit: reddit.textoParaTarea(id, vozReddit, { formatoVoz: FORMATO_VOZ }),
   });
   // (2026-12-04) con voz de Reddit leída con Apify, los hallazgos que citan Reddit tienen que citar un link leído
   const voz = vozReddit?.estado === 'ok' ? leerVoz(reddit.dirReddit(id)) : null;
+  const vozTodo = vozLeida(id, vozReddit);
   // como las demás sesiones (sin terminal, sin leer el .env ni el motor), pero CON internet: lo pide la skill
   const prohibidas = prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch');
   return {
@@ -368,25 +393,66 @@ function armarSesion(id, { pais, retomar, vozReddit = null }) {
       if (crudo && crudo.formato !== 'documento') return { ok: false, errores: ['"formato" tiene que ser "documento" (el formato de la tarea).'] };
       const v = validarInvestigacion(id);
       if (!v.ok) return { ok: false, errores: v.errores.slice(0, 15) };
-      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos), ...erroresEvidencia(v.datos), ...erroresParaCopy(v.datos), ...erroresConVoz(v.datos, voz)];
-      return e.length ? { ok: false, errores: e } : { ok: true };
+      const e = [...erroresAndromeda(v.datos), ...erroresAnuncios(v.datos), ...erroresEvidencia(v.datos), ...erroresParaCopy(v.datos), ...erroresConVoz(v.datos, voz), ...erroresVozInforme(crudo, vozTodo)];
+      return e.length ? { ok: false, errores: e.slice(0, 20) } : { ok: true };
+    },
+  };
+}
+
+/** (2026-12-04) La sesión corta que le suma a una investigación hecha sin Reddit la voz leída después con Apify. */
+function armarSesionVoz(id, { pais, retomar, vozReddit }) {
+  const rel = relProducto(id);
+  const archivo = `${rel}/investigacion/investigacion.json`;
+  const prompt = textoClaude('tarea-investigacion-voz', {
+    carpeta: rel,
+    pais: pais || leerInvestigacion(id)?.pais || 'Colombia',
+    fecha: new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(new Date()),
+    archivo,
+    reddit: reddit.textoParaTarea(id, vozReddit, { formatoVoz: FORMATO_VOZ }),
+  });
+  const voz = vozReddit?.estado === 'ok' ? leerVoz(reddit.dirReddit(id)) : null;
+  const vozTodo = vozLeida(id, vozReddit);
+  return {
+    tipo: 'ficha',
+    resume: retomar,
+    prompt: retomar ? `${prompt}\n\n(La app se cerró mientras trabajabas: mira lo que ya escribiste y termina.)` : prompt,
+    herramientas: ['Read', 'Glob', 'Grep', 'Edit'],
+    permitidas: [`Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'Glob', 'Grep', `Edit(./${archivo})`],
+    prohibidas: prohibidasComunes({ terminal: false }),
+    fraseInicio: `${nombreIA()} está sumando la voz del cliente a tu investigación`,
+    timeoutMs: 25 * 60000,
+    silencioMs: 8 * 60000,
+    maxTurnos: 80,
+    correcciones: 3,
+    verificar: async () => {
+      const v = validarInvestigacion(id);
+      if (!v.ok) return { ok: false, errores: v.errores.slice(0, 15) };
+      // (solo lo de la voz: una investigación de antes sin evidencia ni «para el copy» igual puede sumar Reddit)
+      const e = [...erroresConVoz(v.datos, voz), ...erroresVozInforme(leerJSON(rutaInv(id)), vozTodo)];
+      return e.length ? { ok: false, errores: e.slice(0, 20) } : { ok: true };
     },
   };
 }
 
 /** POST /api/investigacion/:id: lanza la investigación (no espera). Con `soloAndromeda`, solo le agrega a la que ya
  *  está hecha la sección «Conceptos para Meta (Andromeda)» (unos minutos, sin internet). */
-export function investigar(id, { pais = null, retomar = false, soloAndromeda = false, reddit: pedidoReddit = null } = {}) {
+export function investigar(id, { pais = null, retomar = false, soloAndromeda = false, soloVoz = false, reddit: pedidoReddit = null } = {}) {
   const p = leerProducto(id);
   if (!p) throw new ErrorApp(404, 'No encuentro ese producto.');
   if (!(p.fotos || []).length) throw new ErrorApp(400, 'Sube la foto del producto para investigarlo.');
   const previa = leerTarea(id);
   // (los conceptos para Meta salen de la investigación hecha, sin internet: también con ChatGPT)
   const soloConceptos = retomar ? previa?.modo === 'andromeda' : soloAndromeda;
+  // (2026-12-04) «Leer Reddit ahora»: solo la voz del cliente, sobre la investigación hecha (sin rehacerla)
+  const soloLaVoz = retomar ? previa?.modo === 'voz' : soloVoz && !soloConceptos;
   if (!soloConceptos && motorElegido() !== 'claude') throw new ErrorApp(409, 'La investigación de mercado busca en internet y por ahora solo funciona con Claude. Elige Claude en Ajustes › Conexiones.');
   if (enMarcha.has(id) || (previa?.estado === 'investigando' && previa?.uuid && sesionActiva(previa.uuid))) return { tarea: previa?.id || null, yaEstaba: true };
   const paisLimpio = String(pais || '').replace(/[^\p{L} .-]/gu, '').trim().slice(0, 60) || null;
-  const modo = soloConceptos ? 'andromeda' : null;
+  const modo = soloConceptos ? 'andromeda' : soloLaVoz ? 'voz' : null;
+  if (modo === 'voz') {
+    if (leerInvestigacion(id)?.formato !== 'documento') throw new ErrorApp(409, 'Primero investiga el producto: la voz del cliente se suma a una investigación hecha.');
+    if (!retomar && !pedidoReddit?.plan) throw new ErrorApp(400, 'Falta el plan de la búsqueda en Reddit.');
+  }
   if (modo === 'andromeda') {
     const actual = leerInvestigacion(id);
     if (actual?.formato !== 'documento') throw new ErrorApp(409, 'Esta investigación es del formato anterior: vuelve a investigar el producto y ya trae los conceptos para Meta.');
@@ -394,8 +460,8 @@ export function investigar(id, { pais = null, retomar = false, soloAndromeda = f
   }
   const uuid = retomar && previa?.uuid ? previa.uuid : crypto.randomUUID();
   // (2026-12-04) leer Reddit con Apify antes de la sesión: solo llega aquí con el sí del usuario al costo (investigacion-lanzar.js)
-  const vozPedida = !modo && pedidoReddit?.plan ? { plan: pedidoReddit.plan, topeUsd: pedidoReddit.topeUsd ?? null } : null;
-  const tarea = { id: uuid, uuid, estado: 'investigando', ...(modo ? { modo } : {}), ...(vozPedida ? { redditPedido: vozPedida } : retomar && previa?.reddit ? { reddit: previa.reddit } : !modo ? { reddit: { estado: pedidoReddit?.estado || 'no-pedido', motivo: pedidoReddit?.motivo || null } } : {}), pais: retomar ? previa?.pais || paisLimpio : modo === 'andromeda' ? previa?.pais || paisLimpio : paisLimpio, progreso: [], intentos: (previa?.intentos || 0) + 1, inicio: ahora(), error: null };
+  const vozPedida = modo !== 'andromeda' && pedidoReddit?.plan ? { plan: pedidoReddit.plan, topeUsd: pedidoReddit.topeUsd ?? null, extras: reddit.extrasLimpios(pedidoReddit.extras), pais: paisLimpio || previa?.pais || null } : null;
+  const tarea = { id: uuid, uuid, estado: 'investigando', ...(modo ? { modo } : {}), ...(vozPedida ? { redditPedido: vozPedida } : retomar && previa?.reddit ? { reddit: previa.reddit } : !modo ? { reddit: { estado: pedidoReddit?.estado || 'no-pedido', motivo: pedidoReddit?.motivo || null } } : {}), pais: retomar ? previa?.pais || paisLimpio : modo ? previa?.pais || paisLimpio : paisLimpio, progreso: [], intentos: (previa?.intentos || 0) + 1, inicio: ahora(), error: null };
   fs.mkdirSync(path.join(dir(id), 'registro'), { recursive: true });
   guardarTarea(id, tarea);
   const promesa = correr(id, tarea, { retomar })
@@ -418,17 +484,34 @@ async function correr(id, tarea, { retomar }) {
   // la anterior queda de respaldo hasta que la nueva salga bien (con Andromeda, se copia: la sesión edita la misma)
   const anterior = path.join(dir(id), 'investigacion-anterior.json');
   const andromeda = tarea.modo === 'andromeda';
-  if (!retomar && existe(rutaInv(id))) (andromeda ? fs.copyFileSync : fs.renameSync)(rutaInv(id), anterior);
+  const soloVoz = tarea.modo === 'voz';
+  if (!retomar && existe(rutaInv(id))) (andromeda || soloVoz ? fs.copyFileSync : fs.renameSync)(rutaInv(id), anterior);
   // (2026-12-04) la voz del cliente en Reddit con Apify (ya confirmada): si falla, sigue con la búsqueda web y lo dice
   if (tarea.redditPedido) {
     avanzar('Leyendo Reddit con Apify (la voz del cliente)…');
-    const r = await reddit.leerParaInvestigacion(id, tarea.redditPedido);
+    const pedido = tarea.redditPedido;
+    const r = await reddit.leerParaInvestigacion(id, pedido);
     tarea.reddit = { estado: r.estado, motivo: r.motivo || null, hilos: r.hilos || 0, comentarios: r.comentarios || 0, costoUsd: r.costoUsd ?? null };
-    delete tarea.redditPedido;
     avanzar(r.estado === 'ok' ? `Reddit leído: ${r.hilos} hilos y ${r.comentarios} comentarios` : `Sin Reddit de Apify (${r.motivo || r.estado}): sigo con la búsqueda web`);
+    // (2026-12-04) Amazon, YouTube y TikTok si se marcaron: con lo que queda del mismo tope por corrida
+    if (pedido.extras?.length) {
+      avanzar(`Leyendo ${pedido.extras.map((f) => ({ amazon: 'Amazon', youtube: 'YouTube', tiktok: 'TikTok' })[f]).join(', ')} con Apify…`);
+      const resto = Math.max(0.1, (Number(pedido.topeUsd) || leerTopeApify()) - (r.costoUsd || 0));
+      const x = await reddit.leerExtras(id, { plan: pedido.plan, extras: pedido.extras, pais: pedido.pais || tarea.pais, topeUsd: resto });
+      if (x) tarea.reddit.extras = { estado: x.estado, motivo: x.motivo || null, fuentes: x.fuentes || {}, costoUsd: x.costoUsd ?? null };
+    } else fs.rmSync(path.join(reddit.dirFuentes(id), 'voz.json'), { force: true });
+    delete tarea.redditPedido;
+    guardarTarea(id, tarea);
   }
-  const sesion = andromeda ? armarSesionAndromeda(id, { pais: tarea.pais, retomar }) : armarSesion(id, { pais: tarea.pais, retomar, vozReddit: tarea.reddit });
-  const r = await lanzarSesion({ ...sesion, uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', andromeda ? 'andromeda.log' : 'investigacion.log') });
+  // sin nada leído, «Leer Reddit ahora» no tiene qué sumar: la investigación queda como estaba
+  if (soloVoz && !vozLeida(id, tarea.reddit)) {
+    fs.rmSync(anterior, { force: true });
+    guardarTarea(id, { ...tarea, fin: ahora(), estado: 'lista', error: null, reddit: tarea.reddit });
+    anotarVozCliente(id, tarea.reddit);
+    return;
+  }
+  const sesion = andromeda ? armarSesionAndromeda(id, { pais: tarea.pais, retomar }) : soloVoz ? armarSesionVoz(id, { pais: tarea.pais, retomar, vozReddit: tarea.reddit }) : armarSesion(id, { pais: tarea.pais, retomar, vozReddit: tarea.reddit });
+  const r = await lanzarSesion({ ...sesion, uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', andromeda ? 'andromeda.log' : soloVoz ? 'voz.log' : 'investigacion.log') });
   const fin = { ...tarea, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs, motor: r.motor || null } };
   if (r.ok && leerInvestigacion(id) && (!andromeda || tieneAndromeda(leerInvestigacion(id)))) {
     fs.rmSync(anterior, { force: true });
@@ -437,7 +520,7 @@ async function correr(id, tarea, { retomar }) {
     return;
   }
   // (con Andromeda, si no salió, vuelve la investigación tal como estaba)
-  if (existe(rutaInv(id)) && (!leerInvestigacion(id) || (andromeda && existe(anterior)))) fs.renameSync(rutaInv(id), path.join(dir(id), 'investigacion-incompleta.json'));
+  if (existe(rutaInv(id)) && (!leerInvestigacion(id) || ((andromeda || soloVoz) && existe(anterior)))) fs.renameSync(rutaInv(id), path.join(dir(id), 'investigacion-incompleta.json'));
   if (!existe(rutaInv(id)) && existe(anterior)) fs.renameSync(anterior, rutaInv(id));
   guardarTarea(id, { ...fin, estado: 'error', error: errorPublico(r), limite: Boolean(r.limite), reinicio: r.reinicio || null });
 }
@@ -445,13 +528,19 @@ async function correr(id, tarea, { retomar }) {
 /** (2026-12-04) Deja en la investigación de qué salió la voz del cliente (la app lo escribe, no la IA) y, si fue de
  *  Reddit con Apify, la fecha y los votos reales en cada hallazgo que cita un link leído. */
 function anotarVozCliente(id, r) {
-  const inv = leerJSON(rutaInv(id));
+  let inv = leerJSON(rutaInv(id));
   if (!inv) return;
   const voz = r?.estado === 'ok' ? leerVoz(reddit.dirReddit(id)) : null;
   if (voz) sellarConVoz(inv, voz);
+  // (2026-12-04) el bloque "voz" con fechas y votos reales de lo leído (Reddit + lo que se marcó)
+  const todo = vozLeida(id, r);
+  if (todo && inv.voz) inv = sellarVoz(inv, todo);
+  // lo que pasó con cada fuente (para el aviso de arriba del informe: «Sin Reddit: falta la clave de Apify», «sin saldo»…)
+  const extras = r?.extras?.fuentes || {};
+  const fuentes = { reddit: { estado: r?.estado || 'no-pedido', motivo: r?.motivo || null, hilos: r?.hilos || 0, comentarios: r?.comentarios || 0 }, ...Object.fromEntries(Object.entries(extras).map(([f, x]) => [f, { estado: x.estado, motivo: x.motivo || null, hilos: x.hilos || 0, comentarios: x.comentarios || 0 }])) };
   inv.voz_cliente = voz
-    ? { ...(inv.voz_cliente || {}), fuente: 'reddit-apify', fecha: String(voz.fecha).slice(0, 10), desde: voz.desde, hilos: r.hilos, comentarios: r.comentarios, costoUsd: r.costoUsd ?? null }
-    : { fuente: 'busqueda-web', motivo: r?.motivo || (r?.estado === 'no-pedido' || !r ? 'No se pidió leer Reddit con Apify.' : r.estado) };
+    ? { ...(inv.voz_cliente || {}), fuente: 'reddit-apify', fecha: String(voz.fecha).slice(0, 10), desde: voz.desde, hilos: r.hilos, comentarios: r.comentarios, costoUsd: Math.round(((r.costoUsd || 0) + (r.extras?.costoUsd || 0)) * 100) / 100, fuentes }
+    : { fuente: 'busqueda-web', estado: r?.estado || 'no-pedido', motivo: r?.motivo || (r?.estado === 'no-pedido' || !r ? 'No se pidió leer Reddit con Apify.' : r.estado), fuentes, ...(todo ? { fecha: String(todo.fecha).slice(0, 10) } : {}) };
   escribirJSON(rutaInv(id), inv);
 }
 

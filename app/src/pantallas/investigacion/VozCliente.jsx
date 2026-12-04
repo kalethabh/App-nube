@@ -541,7 +541,8 @@ function MandarAlCopy({ cid, c, producto }) {
   );
 }
 
-export function VozResultado({ cid, r, c, producto }) {
+/** `sinCopy`: dentro de la investigación de un producto no va «Mandar a «Para el copy»» (sus hallazgos ya van solos). */
+export function VozResultado({ cid, r, c, producto, sinCopy = false }) {
   const v = r?.voz;
   // al imprimir, las frases de cada fila se ven abiertas
   useEffect(() => {
@@ -554,7 +555,7 @@ export function VozResultado({ cid, r, c, producto }) {
   const max = Math.max(1, ...listas.map(puntaje));
   return (
     <>
-      <MandarAlCopy cid={cid} c={c} producto={producto} />
+      {sinCopy ? null : <MandarAlCopy cid={cid} c={c} producto={producto} />}
       <Cobertura r={r} />
       <section className="vc-masivos" aria-label="Dolor y deseo masivo">
         <Masivo etiqueta="Dolor masivo" sub="el problema que más gente tiene" x={v.dolor_masivo} tono="dolor" />

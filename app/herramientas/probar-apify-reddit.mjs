@@ -178,7 +178,10 @@ try {
   check('Sin clave: la investigación sigue con la búsqueda web (y lo anota)', f.l.mercado === 1 && f.l.ultimo.reddit.estado === 'sin-clave' && x.reddit.omitida === 'sin-clave', x);
   f = falsos();
   x = lanzar(ID, {}, f.deps);
-  check('Sin pedir Reddit, todo como antes', f.l.mercado === 1 && f.l.ultimo.reddit.estado === 'no-pedido', f.l.ultimo);
+  check('(2026-12-04) Reddit entra solo: sin pedirlo y sin clave, sigue con la web y lo anota', f.l.mercado === 1 && f.l.ultimo.reddit.estado === 'sin-clave', f.l.ultimo);
+  f = falsos();
+  x = lanzar(ID, { conReddit: false }, f.deps);
+  check('Solo con conReddit: false (llamadas internas) se salta Reddit', f.l.mercado === 1 && f.l.ultimo.reddit.estado === 'no-pedido', f.l.ultimo);
 
   // ---- radares
   if (disponible('radar-laboratorio')) {

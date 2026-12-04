@@ -211,3 +211,5 @@
   .doc-guia__pagina { display: none; }
   .doc .inv-marca { background: none; border: 0; padding: 0; }
 }
+/* (2026-12-04) la frase de la gente con su link (en el PDF el link se lee entero) */
+.doc-cita__fuente { display: block; margin-top: 4px; font-size: 8pt; font-style: normal; font-weight: 400; opacity: 0.7; word-break: break-all; }

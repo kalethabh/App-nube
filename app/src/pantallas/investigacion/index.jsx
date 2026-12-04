@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ArrowRight, CircleAlert, CircleCheck, LoaderCircle, MessagesSquare, Package, Radar, Search, Telescope } from 'lucide-react';
 import { Boton, CabeceraPagina, CampoTexto, Esqueleto, EstadoVacio, Pestanas, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar } from '../../datos/api.js';
-import { CLAVE_INVESTIGACIONES, apiInvestigacion, useInvestigaciones } from '../../datos/investigacion.js';
+import { CLAVE_INVESTIGACIONES, useInvestigaciones } from '../../datos/investigacion.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import { enlace, ir, partirRuta, rutas, useHash } from '../../datos/rutas.js';
 import { ZonaImagenes, liberarVistas } from '../imagenes/ZonaImagenes.jsx';
@@ -47,10 +47,10 @@ export default function Investigaciones() {
       const r = await apiNuevo.crearProducto({ nombre: nombre.trim(), tipo: 'fisico' });
       if (!r?.id) throw new Error('La app no devolvió tu producto.');
       await apiNuevo.subirFoto(r.id, 1, foto[0].archivo);
-      await apiInvestigacion.investigar(r.id, pais.trim());
       liberarVistas(foto);
       invalidar(CLAVE_INVESTIGACIONES);
-      ir(rutas.investigacion(r.id));
+      // (2026-12-04) Reddit entra solo: el informe abre la confirmación con el costo total y espera tu sí
+      ir(`${rutas.investigacion(r.id)}?investigar=1${pais.trim() ? `&pais=${encodeURIComponent(pais.trim())}` : ''}`);
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar la investigación', texto: e?.message || 'Vuelve a intentarlo.' });
     } finally {
