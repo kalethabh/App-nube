@@ -22,6 +22,7 @@ on:
 permissions:
   contents: write
 
+# una corrida a la vez: la siguiente espera su turno (y arriba vuelve a mirar lo último publicado)
 concurrency:
   group: publicar-solo
   cancel-in-progress: false
@@ -49,6 +50,8 @@ jobs:
       - name: ¿Cambió la app desde la última versión?
         id: mirar
         run: |
+          # (2026-12-04) lo último publicado, por si otra corrida terminó mientras esta esperaba su turno
+          git pull --quiet --ff-only || true
           NUEVO=$(git ls-remote "$APP" refs/heads/main | cut -f1)
           [ -n "$NUEVO" ] || { echo "No pude leer el repositorio de la app."; exit 1; }
           VIEJO=$(jq -r '.commit // empty' ULTIMA.json 2>/dev/null || true)
@@ -114,10 +117,18 @@ jobs:
         if: steps.version.outputs.v != ''
         run: |
           V="${{ steps.version.outputs.v }}"
+          # (2026-12-04) si dos avisos llegan juntos, la segunda corrida no vuelve a publicar lo mismo
+          git fetch --quiet origin main
+          HECHO=$(git show origin/main:ULTIMA.json 2>/dev/null | jq -r '.commit // empty' || true)
+          if [ "$HECHO" = "${{ steps.mirar.outputs.nuevo }}" ]; then
+            echo "Otra corrida ya publicó este mismo cambio: no se repite."
+            echo "YA_PUBLICADA=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
           gh release create "v$V" "$RUNNER_TEMP/anuncios-con-ia-app.zip" --repo "$GITHUB_REPOSITORY" --title "Kads Studio $V" --notes-file "$RUNNER_TEMP/notas.md" --latest
 
       - name: Instaladores al día y hasta dónde se publicó
-        if: steps.version.outputs.v != ''
+        if: steps.version.outputs.v != '' && env.YA_PUBLICADA != '1'
         run: |
           for f in README.md instalar-mac.sh instalar-windows.ps1; do
             [ -s "$RUNNER_TEMP/app/instalar/$f" ] && cp "$RUNNER_TEMP/app/instalar/$f" "$f"
@@ -127,6 +138,8 @@ jobs:
           git config user.email "kads-studio@users.noreply.github.com"
           git add README.md instalar-mac.sh instalar-windows.ps1 ULTIMA.json
           git commit --quiet -m "Versión ${{ steps.version.outputs.v }} publicada" || exit 0
+          # si otra corrida subió algo mientras tanto, se pone encima en vez de fallar
+          git pull --quiet --rebase origin main
           git push --quiet
 
       - name: Recordar lo revisado aunque no se publique
