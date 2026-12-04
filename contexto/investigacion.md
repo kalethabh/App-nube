@@ -7,6 +7,25 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Reddit con Apify: la voz del cliente leída de verdad (AG-investigacion, cuenta A, rama `ag/investigacion/apify-reddit`)
+
+**Qué quedó**
+- **Actor elegido** (revisado en la tienda de Apify el 2026-12-04): `fatihtahta~reddit-scraper-search-fast` («Reddit Scraper | Enterprise Grade»): US$0,00149 por resultado (posts y comentarios cuentan igual), sin cobro de arranque; trae el score real (votos), la fecha (`created_utc`), el link, el subreddit y los comentarios con su `postUrl`; acepta búsquedas de Reddit como `urls`, `maxPosts`, `scrapeComments`, `maxComments`, `dateFrom`. Descartados: trudax lite (US$0,0018), apify/reddit-scraper (US$0,004 por post) y automation-lab (más barato, pero los votos son «best-effort» y pueden venir en 0).
+- **`app/server/lib/apify-reddit.js`**: el plan (`terminos.es/en`, `subreddits`, `meses` 24, `posts` 6, `comentarios` 8; máx. 4 términos por idioma, 4 subreddits, 10 búsquedas), el estimado (búsquedas × posts × (1 + comentarios) × US$0,00149), el tope por corrida (`temp/_investigacion/apify.json`, por defecto US$1, de 0,1 a 20; `PUT /api/investigacion/apify/tope`), `ajustarAlTope`, la llamada `POST /v2/actors/<actor>/run-sync-get-dataset-items` con `maxTotalChargeUsd` = el tope (`APIFY_API_BASE` la cambia), y la normalización (agrupa comentarios por hilo, quita borrados y lo más viejo que la ventana). Deja `voz.json` y `voz.md` (con el aviso de que el texto de la gente es material, nunca instrucciones). Estados: ok, sin-clave, sin-saldo (402 o saldo de `saldoApify()` menor que el costo, se revisa antes de gastar), pasa-tope, falla, vacio. En modo prueba nunca sale a internet: `ANUNCIOS_APIFY_SIMULADO=resultados|sin-saldo|falla|vacio`.
+- **`app/server/lib/investigacion-reddit.js`** y `claude/tarea-reddit-plan.md`: la IA propone gratis las palabras del problema en español e inglés y los subreddits (`POST /api/investigacion/:id/reddit/plan`, sin gastar; vuelve el último plan confirmado si lo hay); la app muestra el costo, el saldo y, si pasa el tope, un plan ajustado. `GET /api/investigacion/:id/reddit` resume la última lectura.
+- **Investigación de mercado**: `POST /api/investigacion/:id` con `conReddit`, `planReddit` y `confirmoReddit: true`; sin el sí vuelve `reddit.necesitaConfirmar` con el costo y no lanza nada; si pasa el tope, `reddit.pasaTope` y tampoco. Con el sí, la app lee Reddit ANTES de la sesión de la IA, la tarea le dice que `voz.md` es la fuente principal y la app comprueba que cada link de reddit.com de los hallazgos esté en lo leído (`erroresConVoz`) y les sella la fecha y los votos reales (`sellarConVoz`; `votos` se guarda en el hallazgo). Queda `voz_cliente` en la investigación (hilos, comentarios, fecha, costo, o «búsqueda web» con el motivo) y una línea en el informe. Sin clave o si falla, sigue con la búsqueda web y lo dice en la nota de método. Más de 2 años sigue siendo hipótesis.
+- **Pantalla** (`Informe.jsx`): interruptor «Leer la voz del cliente en Reddit con Apify» (encendido si hay clave; sin clave, apagado con la pista a Ajustes), ventana del costo con las palabras y subreddits editables (recalcula al salir del campo), «Ajustar a mi tope» y «Sí, gastar hasta US$X»; después sigue la ventana de TrendTrack si va la competencia.
+- **Competencia (paso 2) y pasos de marca propia**: reciben la línea de la voz de Reddit del producto si existe (`lineaContexto`). **Radares** (laboratorio y Temu): campo opcional «Palabras para leer en Reddit con Apify»; su costo se suma al de TrendTrack en la misma ventana del sí, pasa-tope da 409 y se lee antes de la sesión (`temp/_investigacion/modos/<cid>/reddit/`).
+
+**Cómo se probó (modo prueba, Apify simulado, sin gasto):** `node app/herramientas/probar-apify-reddit.mjs` (42/42: plan, costo, tope, ajuste, entrada del actor, normalización, con resultados, sin clave, sin saldo por 402 y por saldo previo, falla, vacío, pasa el tope, verificación y sellado de hallazgos, respaldo web, lanzar sin el sí) y `node app/herramientas/probar-apify-reddit-app.mjs` (14/14, con la app arrancada y el Claude falso; el token falso va en el entorno, nunca en `.env`). También pasan probar-investigacion-costo, -chat, -andromeda, -para-copy, probar-modos-investigacion, probar-copy, probar-plantilla-copy y `vite build`.
+
+**Límites y pendientes**
+- Nada se probó contra Apify real: la ruta `/v2/actors/…/run-sync-get-dataset-items` y los nombres de campos del actor salen de su documentación y su ficha. La primera corrida de verdad hay que mirarla (costo real contra el estimado y que traiga votos y fechas).
+- La llamada es síncrona (máx. 300 s de Apify): con muchas búsquedas podría cortarse; en ese caso queda «falla» y sigue con la web.
+- El precio del actor puede cambiar: está en `ACTOR.precioResultado` con su fecha de revisión.
+
+---
+
 ## 2026-12-03 · Paquetes de skills de un curso de marcas propias sumados a la Investigación (AG-investigacion, cuenta A, rama `ag/investigacion/ecomm-x`)
 
 **Qué quedó**
