@@ -856,8 +856,12 @@ export function createVideoStudio(parent, cfg = {}) {
   }
 
   // Suspended architectural fixtures use emission, never extra real-time lights.
-  for (const x of cfg.fixtures === false ? [] : [-5.20, -2.20, 0.80]) {
-    for (const z of [-2.25, 2.25]) {
+  // (Kads) con puestos propios, las lámparas cuelgan sobre cada puesto
+  const lamparas = cfg.fixtures === false ? []
+    : cfg.deskSpots ? cfg.deskSpots.map((d) => [d.x, d.z])
+    : [-5.20, -2.20, 0.80].flatMap((x) => [-2.25, 2.25].map((z) => [x, z]));
+  for (const [x, z] of lamparas) {
+    {
       box(structure, [1.58, 0.065, 0.085], [x, 3.13, z], m.metal);
       box(structure, [1.50, 0.009, 0.065], [x, 3.092, z], m.warmLight);
       rod(structure, [x - 0.52, 3.16, z], [x - 0.52, 3.43, z], 0.006, m.metal, 8);
