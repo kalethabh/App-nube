@@ -9,6 +9,7 @@
 //   aMarkdown(id)                      -> lo esencial para la estrategia de un lote (oportunidades y veredicto), o ''
 //
 // Gasta créditos de TrendTrack del usuario (una investigación completa: de 450 a 650). Solo con Claude.
+import { lineaContexto as lineaContextoReddit } from './investigacion-reddit.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -112,7 +113,8 @@ function armarSesion(id, t, { retomar }) {
     brandtracker: t.brandtracker
       ? 'si la marca no está en el brandtracker, PUEDES agregarla con add_to_brandtracker (el usuario ya dio permiso; gasta créditos).'
       : 'NO puedes agregar la marca al brandtracker. Si no está, sigue sin transcripciones y dilo en las advertencias.',
-    contexto: mio ? `- Quien investiga vende «${mio}» en ${t.pais}: es contexto para la etapa 6, no un filtro (no descartes hallazgos por encaje).` : '',
+    // (2026-12-04) si el producto ya tiene la voz del cliente de Reddit (Apify), va como contexto para la voz del cliente
+    contexto: [mio ? `- Quien investiga vende «${mio}» en ${t.pais}: es contexto para la etapa 6, no un filtro (no descartes hallazgos por encaje).` : '', lineaContextoReddit(id)].filter(Boolean).join('\n'),
     archivo,
   });
   const prohibidas = prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch');

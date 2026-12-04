@@ -106,12 +106,15 @@ export function limpiarHallazgo(h, indice = 0, ahora = Date.now()) {
   if (!tipo || !texto) return null;
   const r = respaldoDe(h, ahora);
   const prioridad = Number(h?.prioridad);
+  const votos = h?.votos == null || h.votos === '' ? NaN : Number(h.votos);
   return {
     id: txt(h?.id, 12) || `${PREFIJO[tipo]}${indice + 1}`,
     tipo,
     texto,
     ...r,
     ...(Number.isInteger(prioridad) && prioridad >= 1 && prioridad <= 50 ? { prioridad } : {}),
+    // (2026-12-04) los votos de Reddit cuando el hallazgo sale de un hilo leído con Apify (la app los sella)
+    ...(Number.isInteger(votos) && h?.fuente && /reddit\.com/i.test(String(h.fuente)) ? { votos } : {}),
   };
 }
 

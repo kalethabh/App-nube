@@ -4,6 +4,9 @@
 //   GET  /api/investigacion/:id                  -> { producto, tarea, investigacion, resaltados }
 //   POST /api/investigacion/:id  { pais?, soloAndromeda?, actualizar?, conCompetencia?, confirmoCreditos?, competencia?, brandtracker? }  lanza la investigación (10 a 30 minutos; no espera) -> { tarea, mercado, competencia }
 //                                                 (E8: reutiliza la vigente salvo `actualizar`; la competencia solo con conCompetencia Y confirmoCreditos)
+//        (2026-12-04) + { conReddit, planReddit, topeReddit?, confirmoReddit }: lee Reddit con Apify antes; sin el sí no lanza nada
+//   POST /api/investigacion/:id/reddit/plan { plan?, pais?, topeUsd? } -> { clave, plan, costo, origen }   GET .../reddit
+//   GET/PUT /api/investigacion/apify/tope { topeUsd }   el tope por corrida de Apify (US$1 por defecto)
 //   GET  /api/investigacion/:id/costo?pais=&brandtracker=1  -> { creditos, dias, mercado, competencia }   PUT .../vigencia { dias }   GET .../evidencia
 //                                                 (soloAndromeda: le agrega a la hecha los conceptos para Meta, unos minutos)
 //   PUT  /api/investigacion/:id/resaltados { resaltados: [{ id?, texto, seccion?, nota? }] } -> { resaltados }
@@ -24,6 +27,8 @@ import * as inv from '../lib/investigacion.js';
 import * as competencia from '../lib/competencia.js';
 import * as chatInv from '../lib/investigacion-chat.js';
 import { lanzar } from '../lib/investigacion-lanzar.js';
+import * as invReddit from '../lib/investigacion-reddit.js';
+import { guardarTope, leerTope, hayClave, ACTOR } from '../lib/apify-reddit.js';
 import { estimarCreditos, guardarVigenciaDias, leerVigenciaDias, vigencia } from '../lib/investigacion-politica.js';
 
 const crudo = express.raw({ type: () => true, limit: '40mb' });
@@ -47,6 +52,10 @@ export default function rutasInvestigacion(app) {
   inv.cerrarLasCortadas();
   competencia.cerrarLasCortadas();
 
+  // (2026-12-04) leer Reddit con Apify: el tope por corrida (US$1 por defecto) y si hay clave (nunca su valor)
+  app.get('/api/investigacion/apify/tope', (req, res) => res.set('Cache-Control', 'no-store').json({ topeUsd: leerTope(), clave: hayClave(), actor: { nombre: ACTOR.nombre, ficha: ACTOR.ficha, precioResultado: ACTOR.precioResultado } }));
+  app.put('/api/investigacion/apify/tope', soloDesdeLaApp, conErrores((req, res) => res.json({ topeUsd: guardarTope(req.body?.topeUsd) })));
+
   app.get('/api/investigacion', (req, res) => res.set('Cache-Control', 'no-store').json({ productos: inv.listar(), motor: motorElegido() }));
 
   app.get('/api/investigacion/:id', conErrores((req, res) => {
@@ -59,7 +68,7 @@ export default function rutasInvestigacion(app) {
   // competencia en TrendTrack solo corre con `conCompetencia: true` Y `confirmoCreditos: true` (el sí al estimado).
   app.post('/api/investigacion/:id', soloDesdeLaApp, conErrores((req, res) => {
     const r = lanzar(elId(req), req.body || {}, { mercado: inv, competencia });
-    res.status(r.mercado?.reutilizada ? 200 : 202).json(r);
+    res.status(r.mercado?.reutilizada || r.mercado?.esperando ? 200 : 202).json(r);
   }));
 
   // cuánto costaría la competencia, cuánto lleva hecho lo vigente y la evidencia para copy
@@ -73,6 +82,12 @@ export default function rutasInvestigacion(app) {
       competencia: vigencia({ ...competencia.estadoVigente(id), pedido: req.query.pais || competencia.estadoVigente(id).pais, dias }),
     });
   }));
+  // (2026-12-04) el plan de la búsqueda en Reddit y su costo, sin gastar (sin `plan`, la IA lo propone en ~1 minuto)
+  app.post('/api/investigacion/:id/reddit/plan', soloDesdeLaApp, conErrores(async (req, res) => {
+    const b = req.body || {};
+    res.set('Cache-Control', 'no-store').json(await invReddit.proponerPlan(elId(req), { plan: b.plan || null, pais: b.pais || null, topeUsd: b.topeUsd ?? null }));
+  }));
+  app.get('/api/investigacion/:id/reddit', conErrores((req, res) => res.set('Cache-Control', 'no-store').json({ ultima: invReddit.resumen(elId(req)), clave: hayClave(), topeUsd: leerTope() })));
   app.put('/api/investigacion/:id/vigencia', soloDesdeLaApp, conErrores((req, res) => res.json({ dias: guardarVigenciaDias(elId(req), req.body?.dias) })));
   app.get('/api/investigacion/:id/evidencia', conErrores((req, res) => {
     const e = inv.evidenciaDe(elId(req));
