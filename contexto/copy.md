@@ -19,10 +19,43 @@ Pedido del usuario: los títulos y textos de las landings, del embudo de WhatsAp
 - Prueba: `ANUNCIOS_MODO_PRUEBA=1 node app/herramientas/probar-copy.mjs` (8 pruebas). Producto de ejemplo en `app/herramientas/datos-prueba/copy-ejemplo.json` y la tabla antes/después en `copy-tabla.json`: los textos de hoy fallan el detector y los nuevos pasan.
 - Límites: el detector es por palabras (raíces de 5 letras), no entiende sentido; un título raro pero con palabras del producto puede pasar. Los «hoy» de landing son ejemplos típicos, no salida real de la IA (en modo prueba no se puede correr). La skill de investigación todavía pide que la opción 1 del título de dolor sea una pregunta (choca con la regla del usuario): avisado a AG-investigacion.
 
+## Método del usuario (2026-12-02, AG-copy cuenta B, rama `ag/copy/metodo-usuario`)
+
+- **Método escrito** en `.claude/skills/anuncios-imagen-ads/estructuras/metodo-copy-usuario.md` (manda sobre Mayaverra). Incluye las 5 reglas del usuario del 2026-12-02 y lo que falta que confirme (8 preguntas en el hilo AG-copy, con su opción por defecto).
+- **Destinos nuevos del contrato:** `imagen_landing` (imágenes de la landing: beneficio + tiempo + deseo central, sin oferta) y `resena` (reseñas con frases reales). `imagen` ahora es «pauta de Meta».
+- **Entrada nueva:** `angulo_campana` (imagen: todas las opciones van a ese ángulo; sin él vuelve la mezcla de 3+ ángulos) y `deseo_central` (o el del bloque). `investigacion` acepta tal cual el bloque «para el copy» de AG-investigacion (`paraCopyDe(productoId)`, PR #286): de ahí salen los hallazgos (dolores ya ordenados por prioridad) y `entrada.avatar`, `deseo_central`, `tiempos`, `jerga`, `evitar`. La forma vieja (`hallazgos[]`) sigue igual.
+- **Salida nueva (opcional):** `deseo_basico` por opción (uno de los 8 deseos básicos de su guía). El título de `landing` trae `**negrita**` dentro del texto: **la cuenta A tiene que mostrarla como negrita** (o quitar los `**` si una pantalla no la soporta). El largo se mide sin los `**`.
+- **Detector, reglas nuevas:** `dolor` (pauta sin D citado o que no se nota), `angulo` (fuera del ángulo de la campaña), `deseo_central` (imagen de landing), `negrita` (título de landing sin negrita, sin cerrar o todo en negrita), `resena` (sin un F respaldado de fuente pública o cambiado). Las raíces ignoran la «s» del plural (jean = jeans).
+- **Bloqueos nuevos (`faltan`):** pauta sin dolores en la investigación; imagen de landing sin deseo central ni deseos; reseña sin frases reales con fuente (Reddit, Amazon, TikTok, eBay…). Con reseñas, `cantidad` se baja al número de frases reales.
+- **Efecto en lo ya conectado (cuenta A, `lib/imagen-ads/copy-lote.js`):** los lotes de imagen ahora exigen que cada título cite un dolor; si la investigación del producto no tiene dolores, el cerebro responde «falta» en vez de inventar. Para usar el ángulo de la campaña, `entradaCopyDelLote` debe pasar `angulo_campana`.
+- **Tabla antes/después** (5 pauta, 5 landing, 5 WhatsApp, con dolor/deseo y regla de cada uno) en `app/herramientas/datos-prueba/copy-tabla.json`, con el producto de ejemplo (no real).
+- **Pruebas:** `ANUNCIOS_MODO_PRUEBA=1 node app/herramientas/probar-copy.mjs` → 14/14. `probar-contrato-intencion.mjs` → 81 bien, 1 mal («La app de prueba arranca»: falta un módulo en este equipo, falla igual en main).
+- **Respuestas del usuario (2026-12-02, 2.ª vuelta):** en el método (sección 5). El detector suma: «elimina», «quema grasa», «adiós a» y «nalga(s)» prohibidas; nunca antes y después en la instrucción visual; cifras (cm, tallas, %) solo si están en la investigación o el producto; en WhatsApp solo preguntas de cierre (ciudad, dirección, unidades) y solo en un paso de cierre (`seccion` con «cierre», «pedido» o «datos»); hero de landing con `promesa_anuncio` → regla `congruencia`. **Entrada nueva opcional `promesa_anuncio`** (para conectar en landings, cuenta A).
+- **Límites:** la guía `mis_archivos/guia-maestra-landing-joaquin-buelvas.html` no está en el repo todavía (los 8 deseos se escribieron con los nombres clásicos, por confirmar). El detector sigue siendo por palabras: «se nota el dolor» = comparte una raíz con el dolor citado.
+
+## El agente de copy de la plataforma (2026-12-02, corrección de rumbo del usuario)
+
+- **Qué es:** el copy no se hace para un producto. Es un agente que sirve para **todos**: entra la investigación de mercado (y la oferta o el precio si vienen) y salen los copies de landing y de WhatsApp con el método del usuario. Se quitó Aguaje de las reglas, los ejemplos y las pruebas.
+- **Código:** `app/server/lib/copy/paquete.js`:
+  - `PARTES`: hero, dolor, beneficios, uso y oferta de la landing con 2 opciones cada una; 3 imágenes de landing; hasta 3 reseñas; 5 mensajes de WhatsApp (bienvenida, dolor, beneficios, oferta y cierre);
+  - `escribirPaquete({ entrada, lote })`: corre la tarea `claude/tarea-copy-paquete.md` y en modo prueba la simula;
+  - `revisarPaquete`: pasa cada parte por el detector;
+  - `simularPaquete` y `faltanDatosDe`.
+  
+  La salida es `{ faltan_datos, partes: [{ destino, seccion, mecanismo, bloque_oferta, opciones, falta_dato? }] }` y queda en `temp/<lote>/app/copy-paquete/`.
+- **«Falta dato»** (`contrato.js`: `faltaDato`, `FALTA_DATO`, `conFaltaDato`): en landing, imagen de landing, reseñas y WhatsApp, lo que no trae la investigación no se inventa ni bloquea; se escribe «[falta dato: tiempo]» o «[falta dato: precio]». El bloque de oferta queda «Tratamiento completo x3 [falta dato: precio]». El detector marca como `inventado`:
+  - un tiempo escrito cuando falta el tiempo;
+  - un «$número» cuando falta el precio.
+  
+  La pauta de Meta (`imagen`) sí se sigue bloqueando sin precio, porque esa imagen sale publicada tal cual.
+- **Pruebas:** `probar-copy.mjs` → 15/15.
+- **Corrida de prueba con 2 investigaciones reales del repo** (VitalDrops y Aguaje Complex, sin IA de pago): salidas en la carpeta del proyecto, `copy/agente/`.
+
 ## Pendientes para conectar (cada dueño en su rama)
 
 1. `imagenes` (E-siguiente, contrato de intención): `lib/imagen-ads/titulos.js` debe pedir los títulos con `escribirCopy({ destino: 'imagen' })` y usar `instruccion_visual.texto` en el prompt de la imagen; `probar-titulos-imagen.mjs` usa hoy textos de muestra genéricos («Cuida tu rutina») que el detector rechaza.
-2. `ventas`: `lib/embudo/textos.js` (hoy copia literal los títulos de la investigación) y la tarea de landings deben pasar por `revisarOpcion` o pedirle al cerebro las secciones (`destino: 'landing'`, `seccion`).
+2. `ventas`: landings y embudo deben pedir su copy al agente de la plataforma, `escribirPaquete({ entrada, lote })` de `lib/copy/paquete.js`, con la investigación del producto (y `promesa_anuncio` / `angulo_campana` si existen), mostrar la `**negrita**` y las marcas «[falta dato: …]». Hoy ninguna pantalla lo usa: `lib/embudo/textos.js` copia literal los títulos de la investigación.
+   Límites conocidos (qa): el detector no rechaza un «usted» en WhatsApp ni paráfrasis de la lista «evitar»; un tiempo marcado como hipótesis cuenta como dato.
 3. `video-creativo`: los ganchos de `lib/ganchos.js` con `destino: 'gancho'`.
 4. `investigacion`: cambiar la opción 1 de dolor de la skill a afirmación.
 5. Al conectar: registrar «TAREA: copy» en el reconocedor del Codex falso (`app/herramientas/codex/unidad-falso.mjs`; ese chequeo ya fallaba antes por 4 tareas de investigación).
