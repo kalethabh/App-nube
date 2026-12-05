@@ -8,6 +8,83 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Landings «Reto · 29 bloques»: exactas como la skill, con Shopify y el negocio de Kaleth (2026-12-05, AG-ventas)
+
+Pedido de Kaleth (rehace y amplía el #345): «Quiero que el generador de landings haga la página EXACTAMENTE como la
+skill «tienda» del Reto de eCom Society… El diseño sale SIEMPRE de pdp-reto.css/js y galeria-reto.css/js sin editarlos;
+la app solo llena datos.json con la misma forma de datos-ejemplo.json… y corre armar.py y exportar_galeria.py», con los
+4 pasos aprobados (el 4.º, Shopify), COP, contraentrega, WhatsApp y lo de muestra solo en el prototipo.
+
+- **Base por defecto** en Crear desde cero: «Reto · 29 bloques» (`index.jsx`), y las otras siguen ahí.
+- **armar.py y exportar_galeria.py de verdad** (`plantilla-reto.js`): `armarReto` corre `python3 -E armar.py
+  datos-previsual.json carpeta` (en Windows `python`). Si no hay Python, usa el mismo armado en JS. La prueba compara el
+  resultado byte a byte con `armar.py`. `exportarGaleria` usa primero `exportar_galeria.py` (Google Chrome del
+  computador) y, si no está, el Chrome de Remotion. En modo prueba va directo al de Remotion, salvo con
+  `RETO_EXPORTAR_PY=1`. Ya no se usa `?v=`: las `fotos/` de las landings se sirven con `no-cache`.
+- **El negocio:**
+  - Moneda: COP por defecto, USD para Ecuador y GTQ para Guatemala (`MONEDAS_RETO`). Pone `idioma` y `pie.pais`.
+  - Paquetes: «1 unidad · 2 unidades · Tratamiento completo x3 $precio». El tercero es el destacado (`oferta_elegida = 2`,
+    su `etiqueta` y su `regalo`).
+  - Margen: costo de la unidad × unidades + envío una vez por pedido + comisión %, con un mínimo de 60 %. El costo de
+    la unidad sale prellenado de S.E.P › Ajustes › productos (por nombre, en `/api/landings/reto/info?productoId=`) y se
+    puede editar. El formulario muestra el margen de cada paquete y avisa si no da.
+  - `whatsapp` va solo con dígitos y la plantilla dibuja el botón.
+  - La IA escribe la contraentrega en la barra, la cinta, la entrega, las preguntas y el pie.
+- **Copy** (`copy-reto.js`, aparte de `lib/copy`, que es de AG-copy):
+  - `revisarCopyReto` revisa lo que se puede revisar de la skill copy: títulos en una línea (28 letras, se rechaza a
+    partir de 33), muletillas de IA, promesas de salud (cura, elimina, trata, previene…), «tu <condición>» por la regla
+    de Meta, marcas de la competencia de la ficha, †, asteriscos, «!!» y mayúsculas sostenidas. El aviso legal del pie
+    y `carrusel.p7` quedan exentos.
+  - `revisarTitulos`: 2 opciones con «recomendada» en `titulo`, `bloque_oscuro`, `beneficios`, `garantia` y
+    `comparacion`. En la pantalla se elige con `accion: 'elegir'`.
+  - En la tarea: la fórmula del dueño «beneficio principal + tiempo + deseo» y `paraCopyDe` (las frases textuales de la
+    investigación y de Reddit).
+- **Fotos:**
+  - Los pósteres `video-N.jpg` ahora se generan. `videosDeMuestra` los convierte en mp4 de 8 s sin voz con ffmpeg, sin
+    costo.
+  - El prompt pide gente del país de la moneda, de la edad del cliente.
+  - Renata (`reto-revision`) revisa cada foto contra la del producto. Las malas se rehacen una vez, sin costo. Si siguen
+    mal, quedan `estado: 'revisar'` en `imagenesEstado`, con el motivo.
+- **Lo de muestra:** `datos.json` queda limpio. La previsual se arma con `marcarMuestras`: «Reseña de muestra», «· de
+  muestra» y los videos «de muestra». A Shopify sube `sinMuestras(datos)`. «Quitar las de muestra» deja vacías las
+  reseñas, los videos, la línea de clientes y la pieza 4 del carrusel. Un «cambios» posterior las vuelve a quitar.
+- **Paso 4 Shopify** (`shopify-reto.js`, como el Paso 4 de la skill):
+  1. `productSet` en ACTIVO con `templateSuffix: 'reto'`, la opción «Paquete» y 3 variantes con precio, precio de antes
+     y `inventoryItem.tracked: false`, más la foto del producto (staged upload IMAGE).
+  2. `publishablePublish` en la tienda online.
+  3. Baja el tema publicado, corre `armar.py … <tema>` (`a_shopify`: sección, snippet, layout, `product.reto.json` y
+     fotos a assets) y lo sube como tema NUEVO `--unpublished`.
+  4. Link `https://<tienda>.myshopify.com/products/<handle>?preview_theme_id=<tema>`.
+
+  Publicar es `theme publish`, solo con `accion: 'publicar', confirmo: true` (y una casilla en la pantalla). Nunca usa
+  `--allow-live`. Pide una tienda con acceso completo.
+- **Al Embudo:** la página se dibuja con JavaScript, así que `mediosDeLanding` y `imagenesDelCarrusel` leen `datos.json`
+  (`mediosDeReto`, con la categoría por sección). Sin lo de muestra mientras siga marcado.
+- **Pruebas** (todas en `ANUNCIOS_MODO_PRUEBA=1`; correrlas una por una, porque en paralelo se pisan `temp/`):
+
+  | Prueba | Resultado |
+  |---|---|
+  | `probar-landings-reto.mjs` (con Shopify simulado: CLI y API falsos) | 61/61 |
+  | `probar-landings.mjs` | 109/109 |
+  | `probar-plantillas-landing.mjs` | 49/49 |
+  | `probar-embudo-landing.mjs` | FIN 0 |
+  | `probar-shopify.mjs` | 58/58 |
+  | build de Vite | sin errores |
+
+  Datos de prueba de Aguaje, escritos con la skill copy: `app/herramientas/datos-prueba/reto-aguaje/reto-copy.json`
+  (con `KADS_EQUIPO_DIR`). `claude-falso` ahora acepta ids con guion (`reto-copy`). Las capturas al lado de la skill
+  están en `/mnt/project-files/ventas/landing-exacta-reto/`.
+- **Límites:**
+  - No se probó con ChatGPT ni con Shopify reales. En modo prueba todas las fotos son la del producto.
+  - Si no hay Python, la previsual usa el port JS. El tema de Shopify sí necesita Python: si falta, lo dice.
+  - Datos de muestra sin confirmar: la garantía y los regalos del copy de prueba de Aguaje son de muestra.
+  - `mis_archivos/preferencias.md` pide no mostrar cápsulas sueltas de Aguaje Complex. Los nombres de foto del ejemplo
+    (`capsulas-mano.jpg`) se quedan, pero los prompts muestran el frasco cerrado.
+- **Observaciones de qa del #345 que siguen:** si un «cambios» falla en el paso 3, «Reintentar» rehace el copy sin el
+  pedido.
+
+---
+
 ## Landings con la plantilla del Reto de eCom Society, tal cual la skill (2026-12-05, AG-ventas)
 
 Pedido de Kaleth: «Para la creación de landing quiero hacerlo como lo hacen aquí en la skill con la estructura de

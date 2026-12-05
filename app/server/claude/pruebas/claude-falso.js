@@ -408,7 +408,7 @@ async function alMensaje(texto) {
     return resultado({ result: 'LISTO' });
   }
   // (2026-11-25f) el equipo que crea una landing desde la plantilla: cada uno escribe su JSON
-  const equipo = /TAREA: landing equipo · (\w+)/.exec(textoTarea);
+  const equipo = /TAREA: landing equipo · ([\w-]+)/.exec(textoTarea);
   if (equipo) {
     const archivo = /Escribe (temp\/_landings\/\S+?\.json)/.exec(textoTarea)?.[1];
     const prod = (/^Su producto: (.+)$/m.exec(textoTarea) || [])[1] || 'Producto';
@@ -445,9 +445,17 @@ async function alMensaje(texto) {
       const ej = /<<<EJEMPLO\n([\s\S]*?)\nEJEMPLO>>>/.exec(textoTarea)?.[1];
       const actual = /El datos\.json actual:\n([\s\S]*?)\nEl dueño pidió/.exec(textoTarea)?.[1];
       const datos = JSON.parse(String(ej || actual || '{}').replace(/ANDAR/g, prod.toUpperCase()));
-      if (actual) datos.titulo = `Prueba: título cambiado para ${prod}`;
-      const fotos = [...new Set(JSON.stringify(datos).match(/"fotos\/[^"]+"/g) || [])].map((x) => x.slice(1, -1)).filter((f) => !/galeria-|logo\.png|frasco\.png|-hd\.jpg$|video-/.test(f) || f === 'fotos/capsulas-macro-hd.jpg').map((archivo) => ({ archivo, prompt: `prueba ${archivo}` }));
-      d = { ...d, datos, fotos: actual ? [] : fotos, resumen: `Prueba: copy de ${prod} con la plantilla del Reto.` };
+      if (actual) datos.titulo = 'Título cambiado ya';
+      const fotos = [...new Set(JSON.stringify(datos).match(/"fotos\/[^"]+"/g) || [])].map((x) => x.slice(1, -1)).filter((f) => !/galeria-|logo\.png|frasco\.png|-hd\.jpg$|\.mp4$/.test(f) || f === 'fotos/capsulas-macro-hd.jpg').map((archivo) => ({ archivo, prompt: `prueba ${archivo}` }));
+      // (2026-12-05b) las 2 opciones de los titulares importantes (la skill copy); en datos va la recomendada
+      const rutas = (/titulares importantes \(([^)]+)\)/.exec(textoTarea)?.[1] || '').split(', ').filter(Boolean);
+      const leerR = (r) => r.split('.').reduce((o, k) => o?.[k], datos);
+      const titulos = rutas.filter((r) => typeof leerR(r) === 'string').map((ruta) => ({ ruta, opciones: [leerR(ruta), 'Prueba: otra opción'], recomendada: 0, porque: 'Prueba: arranca por el resultado.' }));
+      d = { ...d, datos, titulos, fotos: actual ? [] : fotos, resumen: `Prueba: copy de ${prod} con la plantilla del Reto.` };
+    }
+    if (/PLANTILLA RETO · REVISIÓN DE FOTOS/.test(textoTarea)) {
+      const mala = process.env.RETO_FOTO_MALA || '';
+      d = { ...d, fotos: mala ? [{ archivo: mala, ok: false, problema: 'Prueba: el frasco no se parece al de la foto del producto.' }] : [], resumen: mala ? 'Prueba: una foto con problemas.' : 'Prueba: todas las fotos están bien.' };
     }
     // (2026-11-25k) KADS_EQUIPO_DIR: respuestas escritas a mano (una por agente) para probar el proceso de verdad
     if (process.env.KADS_EQUIPO_DIR && fs.existsSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`))) d = JSON.parse(fs.readFileSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`), 'utf8'));

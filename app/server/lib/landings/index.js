@@ -826,7 +826,7 @@ export async function costoReto(id) {
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   return (await motorReto()).pasos.costoFotos(id);
 }
-export async function accionReto(id, { accion, pedido = '', confirmo = false } = {}) {
+export async function accionReto(id, { accion, pedido = '', confirmo = false, ruta = '', opcion = null, tiendaId = '' } = {}) {
   const l = leer(id);
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine este paso.');
@@ -834,6 +834,24 @@ export async function accionReto(id, { accion, pedido = '', confirmo = false } =
   const paso = l.reto?.paso || 1;
   const texto = String(pedido || '').trim().slice(0, 3000);
   if (accion === 'quitar-muestras') return pasos.quitarMuestras(id);
+  if (accion === 'elegir') {
+    if (paso !== 2 && paso !== 3) throw new ErrorApp(409, 'Los títulos se eligen en el copy.');
+    return pasos.elegirTitulo(id, String(ruta || ''), Number(opcion) === 1 ? 1 : 0);
+  }
+  // Paso 4 (la skill): Shopify en un tema NUEVO sin publicar; publicar solo con el sí del dueño
+  if (accion === 'shopify') {
+    if (paso !== 4) throw new ErrorApp(409, 'Primero aprueba el prototipo (paso 3).');
+    if (!String(tiendaId || '').trim()) throw new ErrorApp(400, 'Elige la tienda de Shopify.');
+    deFondo(id, async () => {
+      await pasos.shopify(id, String(tiendaId).trim());
+      guardar(id, { estado: 'lista' });
+    });
+    return leer(id);
+  }
+  if (accion === 'publicar') {
+    if (confirmo !== true) throw new ErrorApp(400, 'Confirma primero que quieres publicar el tema en tu tienda.');
+    return pasos.publicar(id);
+  }
   if (accion === 'reintentar') {
     if (l.estado !== 'error') throw new ErrorApp(409, 'Ese paso no tiene nada que reintentar.');
     deFondo(id, () => (paso === 1 ? pasos.estructura(id) : paso === 2 ? pasos.copy(id) : pasos.fotos(id)));

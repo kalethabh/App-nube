@@ -3,34 +3,48 @@
 // apruebas cada uno: 1 estructura (29 bloques y 3 paquetes con su margen) · 2 copy (con la previsual, fotos en gris) ·
 // 3 fotos (primero ves cuántas y su costo; nada se hace sin tu sí) y el prototipo con su previsual · 4 lista.
 // Servidor: lib/landings/plantilla-reto.js (rutas /api/landings/reto y /api/landings/:id/reto).
-import { useState } from 'react';
-import { CircleAlert, Check, ImagePlus, LoaderCircle, Monitor, RotateCcw, Smartphone } from 'lucide-react';
+// (2026-12-05b) «Reto · 29 bloques», la base por defecto: pesos colombianos (o USD Ecuador, GTQ Guatemala), los paquetes
+// 1 unidad · 2 unidades · «Tratamiento completo x3» destacado con el margen de tus costos, contraentrega y WhatsApp,
+// 2 opciones en los títulos importantes y el paso 4: Shopify en un tema sin publicar (publicar solo con tu sí).
+import { useEffect, useState } from 'react';
+import { CircleAlert, Check, ExternalLink, ImagePlus, LoaderCircle, Monitor, RotateCcw, ShoppingBag, Smartphone } from 'lucide-react';
 import { AreaTexto, Boton, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { ir } from '../../datos/rutas.js';
 
-const PASOS = ['Estructura', 'Copy', 'Fotos y prototipo', 'Lista'];
-const fmt = (moneda, v) => (v === null || v === undefined ? '—' : moneda === 'COP' ? `$${Math.round(v).toLocaleString('es-CO').replace(/,/g, '.')}` : `$${Number(v).toFixed(2)}`);
+const PASOS = ['Estructura', 'Copy', 'Fotos y prototipo', 'Shopify'];
+const MONEDAS = [['COP', 'Pesos (Colombia)'], ['USD', 'Dólares (Ecuador)'], ['GTQ', 'Quetzales (Guatemala)']];
+const fmt = (moneda, v) => (v === null || v === undefined ? '—' : moneda === 'COP' ? `$${Math.round(v).toLocaleString('es-CO').replace(/,/g, '.')}` : `${moneda === 'GTQ' ? 'Q' : '$'}${Number(v).toFixed(2)}`);
+const n = (v) => Number(String(v || '').replace(/[^\d.]/g, '')) || 0;
 
-/** El formulario de «Crear desde cero › Reto (eCom Society)». */
+/** El formulario de «Crear desde cero › Reto · 29 bloques». */
 export function FormularioReto({ productos }) {
   const { aviso } = useAvisos();
-  const { datos: info } = useDatos('landings:reto-info', () => pedirNuevo('/api/landings/reto/info'));
   const [productoId, setProductoId] = useState('');
-  const [moneda, setMoneda] = useState('USD');
+  const { datos: info } = useDatos(`landings:reto-info:${productoId}`, () => pedirNuevo(`/api/landings/reto/info${productoId ? `?productoId=${encodeURIComponent(productoId)}` : ''}`));
+  const [moneda, setMoneda] = useState('COP');
   const [p, setP] = useState({ uno: '', dos: '', tres: '', antes: '' });
-  const [c, setC] = useState({ uno: '', dos: '', tres: '' });
-  const [pasarela, setPasarela] = useState('4');
+  const [c, setC] = useState({ costoUnidad: '', envio: '', comision: '0' });
+  const [whatsapp, setWhatsapp] = useState('');
   const [fin, setFin] = useState('');
   const [prompt, setPrompt] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  // el costo de S.E.P › Ajustes › productos (si el producto está ahí), editable
+  useEffect(() => {
+    if (info?.costo?.costo && !c.costoUnidad) setC((x) => ({ ...x, costoUnidad: String(info.costo.costo) }));
+  }, [info?.costo?.costo]); // eslint-disable-line react-hooks/exhaustive-deps
   if (info && !info.disponible) return <p className="ld-ayuda"><CircleAlert size={13} aria-hidden="true" /> La plantilla del Reto no está en esta instalación.</p>;
   const num = (v) => v.replace(moneda === 'COP' ? /[^\d]/g : /[^\d.]/g, '');
+  const minimo = info?.margenMinimo || 60;
+  const margenes = [1, 2, 3].map((u, i) => {
+    const precio = n([p.uno, p.dos, p.tres][i]);
+    if (!precio || !n(c.costoUnidad)) return null;
+    return Math.round(((precio - (n(c.costoUnidad) * u + n(c.envio)) - (precio * n(c.comision)) / 100) / precio) * 1000) / 10;
+  });
   const crear = async () => {
     setOcupado(true);
     try {
-      const costos = ['uno', 'dos', 'tres'].every((k) => c[k]) ? c : null;
-      const creada = await pedirNuevo('/api/landings/reto', { metodo: 'POST', cuerpo: { productoId, precios: { moneda, ...p, costos, pasarela: Number(pasarela) || 0 }, fin, prompt: prompt.trim() } });
+      const creada = await pedirNuevo('/api/landings/reto', { metodo: 'POST', cuerpo: { productoId, precios: { moneda, ...p, ...c, comision: n(c.comision), whatsapp }, fin, prompt: prompt.trim() } });
       ir(`/landings?proyecto=${encodeURIComponent(creada.id)}`);
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar', texto: e.message });
@@ -38,19 +52,18 @@ export function FormularioReto({ productos }) {
       setOcupado(false);
     }
   };
-  const fila = (estado, set, campos, ejemplos) => (
-    <div className="ld-precios__campos">
-      {campos.map(([k, t]) => (
-        <label key={k}>
-          <small>{t}</small>
-          <input inputMode="decimal" placeholder={ejemplos[moneda][k]} value={estado[k]} onChange={(e) => set((x) => ({ ...x, [k]: num(e.target.value) }))} />
-        </label>
-      ))}
-    </div>
+  const campo = (estado, set, k, t, ej, extra = null) => (
+    <label key={k}>
+      <small>{t}</small>
+      <input inputMode="decimal" placeholder={ej} value={estado[k]} onChange={(e) => set((x) => ({ ...x, [k]: num(e.target.value) }))} />
+      {extra}
+    </label>
   );
+  const ej = { COP: ['89900', '149900', '199900', '99900', '25000', '12000'], USD: ['29.99', '49.99', '64.99', '34.99', '7', '4'], GTQ: ['229', '389', '499', '269', '55', '35'] }[moneda];
+  const margen = (i) => (margenes[i] === null ? null : <small className={margenes[i] >= minimo ? 'ld-reto__margen' : 'ld-reto__margen ld-reto__margen--bajo'}>{`Margen ${margenes[i]} %${margenes[i] >= minimo ? '' : ' · no da'}`}</small>);
   return (
     <>
-      <p className="ld-ayuda">La plantilla fija de la skill del Reto: 29 bloques y un carrusel de 7 piezas, siempre con el mismo diseño. Solo cambian tus textos, colores y fotos. Vas en 4 pasos y apruebas cada uno: la estructura, el copy (ya con la previsual), las fotos (te digo cuántas y su costo antes de hacerlas) y el prototipo.</p>
+      <p className="ld-ayuda">La página exacta de la skill del Reto: 29 bloques y un carrusel de 7 piezas, siempre con el mismo diseño. Solo cambian tus textos, colores y fotos. Vas en 4 pasos y apruebas cada uno: la estructura, el copy (ya con la previsual), las fotos y el prototipo (te digo cuántas fotos y su costo antes de hacerlas) y Shopify (en un tema sin publicar).</p>
       <label className="ld-grupo">
         <span className="ld-grupo__etiqueta">Producto</span>
         <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
@@ -61,19 +74,29 @@ export function FormularioReto({ productos }) {
       <div className="ld-precios">
         <span className="ld-grupo__etiqueta">Los 3 paquetes</span>
         <div className="ld-segmento" role="group" aria-label="Moneda">
-          <button type="button" className={moneda === 'USD' ? 'activo' : ''} aria-pressed={moneda === 'USD'} onClick={() => setMoneda('USD')}>Dólares (USD)</button>
-          <button type="button" className={moneda === 'COP' ? 'activo' : ''} aria-pressed={moneda === 'COP'} onClick={() => setMoneda('COP')}>Pesos (COP)</button>
+          {MONEDAS.map(([m, t]) => <button key={m} type="button" className={moneda === m ? 'activo' : ''} aria-pressed={moneda === m} onClick={() => setMoneda(m)}>{t}</button>)}
         </div>
-        {fila(p, setP, [['uno', 'Compra 1'], ['dos', 'Compra 1 y el 2.º al 50 %'], ['tres', 'Compra 2 y llévate 1'], ['antes', 'Precio normal de 1 (tachado)']], { USD: { uno: '34.99', dos: '52.49', tres: '69.98', antes: '39.99' }, COP: { uno: '89900', dos: '139900', tres: '179900', antes: '99900' } })}
-        <span className="ld-grupo__etiqueta">Lo que te cuesta cada paquete puesto en casa del cliente (para el margen)</span>
-        {fila(c, setC, [['uno', '1 unidad'], ['dos', '2 unidades'], ['tres', '3 unidades']], { USD: { uno: '9', dos: '16', tres: '22' }, COP: { uno: '28000', dos: '50000', tres: '68000' } })}
         <div className="ld-precios__campos">
-          <label><small>Pasarela de pago (%)</small><input inputMode="decimal" value={pasarela} onChange={(e) => setPasarela(e.target.value.replace(/[^\d.]/g, ''))} /></label>
+          {campo(p, setP, 'uno', '1 unidad', ej[0], margen(0))}
+          {campo(p, setP, 'dos', '2 unidades', ej[1], margen(1))}
+          {campo(p, setP, 'tres', 'Tratamiento completo x3 (el destacado)', ej[2], margen(2))}
+          {campo(p, setP, 'antes', 'Precio normal de 1 (tachado)', ej[3])}
+        </div>
+        <span className="ld-grupo__etiqueta">Tus costos (para el margen)</span>
+        <div className="ld-precios__campos">
+          {campo(c, setC, 'costoUnidad', 'Costo de 1 unidad', ej[4])}
+          {campo(c, setC, 'envio', 'Envío por pedido', ej[5])}
+          {campo(c, setC, 'comision', 'Comisión o devoluciones (%)', '0')}
+        </div>
+        {info?.costo?.costo ? <small className="ld-ayuda">{`El costo de 1 unidad sale de S.E.P › Ajustes › productos («${info.costo.nombre}»). Cámbialo aquí si hace falta.`}</small> : null}
+        <small className="ld-ayuda">{`El paquete de 2 cuesta 2 unidades y el de 3, tres; el envío va una vez por pedido. Cada paquete tiene que dejar al menos ${minimo} % de margen: si alguno no da, te aviso aquí y en el paso 1.`}</small>
+        <div className="ld-precios__campos">
+          <label><small>WhatsApp de la página (con el código del país)</small><input inputMode="tel" placeholder="573001234567" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value.replace(/[^\d+ ]/g, ''))} /></label>
           <label><small>Fin de la oferta (cuenta regresiva)</small><input type="date" value={fin} onChange={(e) => setFin(e.target.value)} /></label>
         </div>
-        <small className="ld-ayuda">{`Cada paquete tiene que dejar al menos ${info?.margenMinimo || 60} % de margen, como pide la skill: en el paso 1 te muestro la cuenta. Sin fecha, la oferta termina en 7 días.`}</small>
+        <small className="ld-ayuda">Pago contraentrega: la página lo dice y lleva el botón de WhatsApp además del de compra. Sin fecha, la oferta termina en 7 días.</small>
       </div>
-      <AreaTexto etiqueta="Qué quieres (opcional)" placeholder={'Por ejemplo: «le habla a hombres de 50 años», «regalo: pastillero».'} value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={4000} />
+      <AreaTexto etiqueta="Qué quieres (opcional)" placeholder={'Por ejemplo: «le habla a mujeres de 45 años», «regalo: guía de uso».'} value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={4000} />
       <div className="ld-opciones">
         <Boton variante="primario" cargando={ocupado} disabled={!productoId || !p.uno || !p.dos || !p.tres} onClick={crear}>Empezar: paso 1, la estructura</Boton>
       </div>
@@ -110,7 +133,7 @@ function ConfirmarFotos({ l, alHacer, ocupado }) {
       </dl>
       {costo.sinLogo ? <small className="ld-ayuda">Tu producto no tiene logo en Productos: incluyo uno con el nombre de la marca (o súbelo antes).</small> : null}
       {!costo.listo ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {costo.mensaje}</p> : null}
-      <small className="ld-ayuda">Los videos de clientes no se hacen aquí (cobrarían en kie.ai): ese bloque queda escondido.</small>
+      <small className="ld-ayuda">Los 3 videos de clientes de muestra salen gratis de sus fotos (un video corto sin voz). Después, Renata revisa cada foto contra la de tu producto y rehace una vez las que no sirvan.</small>
       <Boton variante="primario" tamano="chico" icono={ImagePlus} cargando={ocupado} disabled={!costo.listo || !costo.total} onClick={alHacer}>{`Sí, hacer las ${costo.total} fotos`}</Boton>
     </div>
   );
@@ -139,13 +162,14 @@ export function PasosReto({ l, onCambio }) {
       setOcupado(false);
     }
   };
-  const moneda = l.precios?.moneda || 'USD';
+  const moneda = l.precios?.moneda || 'COP';
+  const revisar = (l.imagenesEstado || []).filter((x) => x.estado === 'revisar');
   return (
     <section className="ld-reto" aria-label="Pasos de la landing del Reto">
       <ol className="ld-reto__pasos">
         {PASOS.map((t, i) => {
           const n = i + 1;
-          const estado = n < paso || (n === 4 && l.estado === 'lista') ? 'hecho' : n === paso ? 'ahora' : 'luego';
+          const estado = n < paso || (n === 4 && r.shopify?.estado === 'publicado') ? 'hecho' : n === paso ? 'ahora' : 'luego';
           return <li key={t} data-estado={estado}><span>{estado === 'hecho' ? <Check size={12} aria-hidden="true" /> : n}</span>{t}</li>;
         })}
       </ol>
@@ -180,9 +204,25 @@ export function PasosReto({ l, onCambio }) {
       ) : null}
 
       {paso >= 2 && r.copy ? <p className="ld-reto__resumen">{r.copy.resumen}</p> : null}
+      {paso >= 2 && paso <= 3 && r.copy?.titulos?.length ? (
+        <div className="ld-reto__titulos" role="group" aria-label="Los titulares importantes">
+          <span className="ld-grupo__etiqueta">Los titulares importantes: 2 opciones (la marcada es la recomendada)</span>
+          {r.copy.titulos.map((t) => (
+            <div key={t.ruta} className="ld-reto__titulo">
+              {t.opciones.map((o, i) => (
+                <button key={o} type="button" className={t.elegida === i ? 'activo' : ''} aria-pressed={t.elegida === i} disabled={ocupado || trabajando || !esperando} onClick={() => t.elegida !== i && accion({ accion: 'elegir', ruta: t.ruta, opcion: i }, 'Cambié el título')}>
+                  {o}{t.recomendada === i ? <small> · recomendada</small> : null}
+                </button>
+              ))}
+              {t.porque ? <small className="ld-ayuda">{t.porque}</small> : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {revisar.length ? <ul className="ld-reto__avisos">{revisar.map((x) => <li key={x.id}>{`${x.id}: ${x.error || 'revísala'}`}</li>)}</ul> : null}
       {r.muestras && paso >= 2 ? (
         <p className="ld-reto__muestra">
-          <CircleAlert size={14} aria-hidden="true" /> Las reseñas, el testimonio y el número de clientes son de muestra, como en la skill. Antes de prender anuncios cámbialos por reales o quítalos.
+          <CircleAlert size={14} aria-hidden="true" /> Las reseñas, los videos de clientes y el número de clientes son de muestra: en la previsual salen marcados y a Shopify no suben. Antes de prender anuncios cámbialos por reales o quítalos.
           <Boton variante="fantasma" tamano="chico" disabled={ocupado || trabajando} onClick={() => accion({ accion: 'quitar-muestras' }, 'Quité las de muestra')}>Quitar las de muestra</Boton>
         </p>
       ) : null}
@@ -191,15 +231,60 @@ export function PasosReto({ l, onCambio }) {
 
       {paso >= 2 && !trabajando && l.estado !== 'error' ? <Previsual id={l.id} version={l.actualizado} /> : null}
 
+      {paso === 4 ? <PasoShopify l={l} ocupado={ocupado || trabajando} accion={accion} /> : null}
+
       {esperando && !confirmar ? (
         <div className="ld-reto__aprobar">
           <AreaTexto etiqueta={paso === 1 ? '¿Cambias algo de la estructura?' : '¿Cambias algo del copy o de la página?'} placeholder={paso === 1 ? 'Por ejemplo: «los regalos: guía y envío gratis».' : 'Por ejemplo: «el título más corto», «otra pregunta sobre el envío».'} value={pedido} onChange={(e) => setPedido(e.target.value)} rows={2} maxLength={3000} />
           <div className="ld-reto__acciones">
             <Boton variante="secundario" tamano="chico" disabled={!pedido.trim()} cargando={ocupado} onClick={() => accion({ accion: 'cambios', pedido }, 'Haciendo tus cambios')}>Pedir estos cambios</Boton>
-            <Boton variante="primario" tamano="chico" icono={Check} cargando={ocupado} onClick={() => accion({ accion: 'aprobar' }, paso === 3 ? 'Landing lista' : `Paso ${paso} aprobado`)}>{paso === 1 ? 'Aprobar la estructura' : paso === 2 ? 'Aprobar el copy' : 'Aprobar el prototipo'}</Boton>
+            <Boton variante="primario" tamano="chico" icono={Check} cargando={ocupado} onClick={() => accion({ accion: 'aprobar' }, paso === 3 ? 'Prototipo aprobado' : `Paso ${paso} aprobado`)}>{paso === 1 ? 'Aprobar la estructura' : paso === 2 ? 'Aprobar el copy' : 'Aprobar el prototipo'}</Boton>
           </div>
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** Paso 4: Shopify. El producto con sus 3 paquetes y la página en un tema NUEVO sin publicar; publicar solo con tu sí. */
+function PasoShopify({ l, ocupado, accion }) {
+  const s = l.reto?.shopify || {};
+  const { datos } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
+  const tiendas = (datos?.tiendas || []).filter((t) => t.tipo === 'completo');
+  const [tiendaId, setTiendaId] = useState('');
+  const [seguro, setSeguro] = useState(false);
+  const elegida = tiendaId || s.tienda?.id || tiendas[0]?.id || '';
+  return (
+    <div className="ld-reto__shopify" role="group" aria-label="Shopify">
+      <strong><ShoppingBag size={14} aria-hidden="true" /> Paso 4 · tu página en Shopify</strong>
+      {s.estado === 'subiendo' ? <p className="ld-ayuda"><LoaderCircle size={13} className="girando" aria-hidden="true" /> Subiendo a Shopify…</p> : null}
+      {s.estado === 'error' ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {s.error}</p> : null}
+      {s.estado === 'sin-publicar' || s.estado === 'publicado' ? (
+        <>
+          <p className="ld-ayuda">{s.estado === 'publicado' ? `Publicado en «${s.tienda?.nombre}».` : `En «${s.tienda?.nombre}» quedó el tema «${s.tema?.nombre}» SIN publicar, y el producto con sus 3 paquetes. Revísalo en el celular: que se vea igual al prototipo, que las tarjetas cambien el precio y que el botón lleve al pago con el paquete elegido.`}</p>
+          <div className="ld-reto__acciones">
+            <a className="ld-enlace" href={s.vista} target="_blank" rel="noreferrer"><ExternalLink size={13} aria-hidden="true" /> Vista previa del producto</a>
+            {s.producto?.admin ? <a className="ld-enlace" href={s.producto.admin} target="_blank" rel="noreferrer"><ExternalLink size={13} aria-hidden="true" /> El producto en Shopify</a> : null}
+          </div>
+          {s.aviso ? <p className="ld-ayuda"><CircleAlert size={13} aria-hidden="true" /> {s.aviso}</p> : null}
+        </>
+      ) : null}
+      {s.estado !== 'publicado' ? (
+        tiendas.length ? (
+          <div className="ld-reto__acciones">
+            <select aria-label="Tienda" value={elegida} onChange={(e) => setTiendaId(e.target.value)} disabled={ocupado}>
+              {tiendas.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+            </select>
+            <Boton variante={s.estado === 'sin-publicar' ? 'secundario' : 'primario'} tamano="chico" icono={ShoppingBag} cargando={ocupado && s.estado === 'subiendo'} disabled={ocupado || !elegida} onClick={() => accion({ accion: 'shopify', tiendaId: elegida }, 'Subiendo a Shopify')}>{s.estado === 'sin-publicar' ? 'Subirla otra vez (otro tema sin publicar)' : 'Subir a Shopify sin publicar'}</Boton>
+          </div>
+        ) : <p className="ld-ayuda">Conecta una tienda con acceso completo en Shopify (menú Shopify) para crear el producto y el tema.</p>
+      ) : null}
+      {s.estado === 'sin-publicar' ? (
+        <div className="ld-reto__publicar">
+          <label><input type="checkbox" checked={seguro} onChange={(e) => setSeguro(e.target.checked)} /> Revisé la vista previa: este tema reemplaza al que tiene mi tienda hoy.</label>
+          <Boton variante="primario" tamano="chico" disabled={!seguro || ocupado} onClick={() => accion({ accion: 'publicar', confirmo: true }, 'Publicado')}>Publicar en mi tienda</Boton>
+        </div>
+      ) : null}
+    </div>
   );
 }

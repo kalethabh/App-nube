@@ -64,7 +64,24 @@ export default function rutasLandings(app) {
   // (2026-12-03, AG-ventas) la plantilla del método de copy de un producto: secciones, fórmula del título e imagen
   app.get('/api/landings/plantilla-copy', r(async (req) => ({ plantilla: await plantillaDeProducto(String(req.query.productoId || ''), { precio: String(req.query.precio || '') }) })));
   // (2026-12-05) la plantilla del Reto de eCom Society (la skill reto:tienda), paso a paso
-  app.get('/api/landings/reto/info', r(async () => { const m = await import('../lib/landings/plantilla-reto.js'); return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: m.MARGEN_MINIMO * 100 }; }));
+  app.get('/api/landings/reto/info', r(async (req) => {
+    const m = await import('../lib/landings/plantilla-reto.js');
+    // (2026-12-05b) el costo de tu producto en S.E.P › Ajustes › productos (por nombre), para el margen de los paquetes
+    let costo = null;
+    const pid = String(req.query?.productoId || '');
+    if (pid) {
+      try {
+        const { listarProductos } = await import('../lib/productos.js');
+        const { ajustes } = await import('../lib/sep-ajustes.js');
+        const nombre = (listarProductos().find((p) => p.id === pid)?.nombre || '').trim().toLowerCase();
+        const sep = (ajustes().productos || []).find((p) => p.nombre.trim().toLowerCase() === nombre) || null;
+        if (sep) costo = { costo: sep.costo, precio: sep.precio, nombre: sep.nombre };
+      } catch {
+        costo = null;
+      }
+    }
+    return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: m.MARGEN_MINIMO * 100, monedas: Object.keys(m.MONEDAS_RETO), costo };
+  }));
   app.post('/api/landings/reto', soloDesdeLaApp, json, r((req) => crearConReto(req.body || {})));
   app.get('/api/landings/:id/reto/costo', r((req) => costoReto(req.params.id)));
   app.post('/api/landings/:id/reto', soloDesdeLaApp, json, r((req) => accionReto(req.params.id, req.body || {})));
@@ -113,9 +130,10 @@ export default function rutasLandings(app) {
     }
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
-    if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
     const ext = path.extname(f).toLowerCase();
-    const h = { 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000' };
+    // (2026-12-05b) las fotos se rehacen con el mismo nombre (la plantilla del Reto): se revalidan, no se guardan un año
+    const h = { 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
     if (/\.(html|css|js|svg)$/.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
       res.set({ ...h, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
       return res.end(zlib.gzipSync(fs.readFileSync(f), { level: 9 }));

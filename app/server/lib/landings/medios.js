@@ -96,10 +96,48 @@ function ubicar(nodo) {
   return { seccion: null, categoria: 'otro', titulo: '', contenedor };
 }
 
+// (2026-12-05b) La plantilla del Reto dibuja la página con JavaScript (el index.html solo trae <div id="pdp">): sus fotos
+// y videos salen de datos.json, sección por sección. Lo de muestra (reseñas, caras y videos de clientes) no va al embudo.
+const SECCION_RETO = {
+  galeria: 'producto', img_paquete: 'oferta', ofertas: 'oferta', regalos: 'oferta', ingredientes: 'ingredientes', beneficios: 'beneficio',
+  razones: 'beneficio', comparacion: 'beneficio', bloque_oscuro: 'resultado', sientete: 'resultado', garantia: 'confianza',
+  desplegables: 'uso', repetir: 'producto', iconos: 'beneficio', resenas: 'testimonio', prueba: 'testimonio', lista_resenas: 'testimonio', videos: 'testimonio',
+};
+const MUESTRAS_RETO = new Set(['resenas', 'prueba', 'lista_resenas', 'videos']);
+/** ¿Es una landing de la plantilla del Reto? (datos.json + la llamada a PDPReto en el index.html) */
+export const esReto = (carpeta) => fs.existsSync(path.join(carpeta, 'datos.json')) && fs.existsSync(path.join(carpeta, 'index.html')) && fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8').includes('PDPReto.render');
+export function mediosDeReto(carpeta) {
+  let d;
+  let muestras = true;
+  try {
+    d = JSON.parse(fs.readFileSync(path.join(carpeta, 'datos.json'), 'utf8'));
+    muestras = JSON.parse(fs.readFileSync(path.join(carpeta, 'landing.json'), 'utf8'))?.reto?.muestras !== false;
+  } catch {
+    return [];
+  }
+  const lista = [];
+  const vistos = new Set();
+  for (const [k, v] of Object.entries(d || {})) {
+    if (k === 'carrusel' || k === 'marca' || k === 'pie' || (muestras && MUESTRAS_RETO.has(k))) continue;
+    const titulo = limpio([v?.titulo, v?.titulo_acento].filter((x) => typeof x === 'string').join(' '), 90);
+    const rutas = [...new Set(JSON.stringify(v).match(/"fotos\/[^"]+"/g)?.map((x) => x.slice(1, -1)) || [])];
+    for (const r of rutas) {
+      if (lista.length >= MAX_MEDIOS) break;
+      if (/-hd\./.test(r) || vistos.has(r)) continue;
+      const m = local(carpeta, r, false) || local(carpeta, r, true);
+      if (!m) continue;
+      vistos.add(r);
+      lista.push({ ...m, seccion: k, categoria: SECCION_RETO[k] || 'otro', contexto: titulo, carrusel: k === 'galeria' });
+    }
+  }
+  return lista;
+}
+
 /** Todas las fotos y videos de la landing terminada, en orden de lectura. */
 export function mediosDeLanding(carpeta) {
   const html = path.join(carpeta, 'index.html');
   if (!fs.existsSync(html)) return [];
+  if (esReto(carpeta)) return mediosDeReto(carpeta);
   const raiz = parse(fs.readFileSync(html, 'utf8'));
   const carrusel = new Set(imagenesDelCarrusel(carpeta).map((i) => i.archivo));
   const vistos = new Set();
