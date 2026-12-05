@@ -733,6 +733,19 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
     const partes = (l.partes || []).map((p) => (p.id === clave ? { ...p, ...cambios, ...(cambios.estado === 'trabajando' ? { desde: Date.now() } : cambios.estado === 'lista' || cambios.estado === 'error' ? { segundos: p.desde ? Math.round((Date.now() - p.desde) / 1000) : null } : {}) } : p));
     h.guardar(id, { partes });
   };
+  // (2026-12-05e) la frase de «Cómo va tu landing» de cada agente: la suya o, si no la dio, lo principal que escribió
+  function decisionDe(y, g) {
+    const propia = T(y?.decision, 300);
+    if (propia) return propia;
+    const d = y?.datos || {};
+    if (g.id === 'reto-g1' && T(d.titulo)) return `Título principal: «${T(d.titulo, 90)}»`;
+    const b = Array.isArray(d.beneficios?.items) ? d.beneficios.items : [];
+    if (g.id === 'reto-g2' && b.length) return `${b.length} beneficios, empezando por «${T(b[0]?.t, 70)}»`;
+    if (g.id === 'reto-g3' && Array.isArray(d.preguntas?.items)) return `${d.preguntas.items.length} preguntas frecuentes y las reseñas de muestra`;
+    if (g.id === 'reto-g4' && d.carrusel && typeof d.carrusel === 'object') return `Carrusel de ${Object.keys(d.carrusel).filter((k) => /^p\d+$/.test(k)).length} piezas${T(d.carrusel.p2?.titulo) ? `, con «${T(d.carrusel.p2.titulo, 60)}»` : ''}`;
+    return '';
+  }
+
   async function rapido(id) {
     const inicio = Date.now();
     const l = h.leer(id);
@@ -740,7 +753,7 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
     const ej = ejemploReto();
     const opciones = { precios: l.precios, fin: l.reto?.fin, nombreProducto: l.titulo };
     const pais = MONEDAS_RETO[l.precios.moneda]?.pais || 'Colombia';
-    h.guardar(id, { estado: 'trabajando', partes: [...GRUPOS_RETO.map((g) => ({ id: g.id, nombre: `Textos · ${g.nombre}`, estado: 'en-cola' })), { id: 'reto-fotos', nombre: 'Fotos (las ideas)', estado: 'en-cola' }, { id: 'imagenes', nombre: 'Fotos con tu producto', estado: 'en-cola' }, { id: 'reto-revisor', nombre: 'Revisión del tono y las reglas', estado: 'en-cola' }, { id: 'armado', nombre: 'Armar la página y el carrusel', estado: 'en-cola' }] });
+    h.guardar(id, { estado: 'trabajando', partes: [...(l.partes || []).filter((p) => p.id === 'lectura'), ...GRUPOS_RETO.map((g) => ({ id: g.id, nombre: `Textos · ${g.nombre}`, estado: 'en-cola' })), { id: 'reto-fotos', nombre: 'Fotos (las ideas)', estado: 'en-cola' }, { id: 'imagenes', nombre: 'Fotos con tu producto', estado: 'en-cola' }, { id: 'reto-revisor', nombre: 'Revisión del tono y las reglas', estado: 'en-cola' }, { id: 'armado', nombre: 'Armar la página y el carrusel', estado: 'en-cola' }] });
     marcarReto(id, { paso: 3, estado: 'trabajando', rapida: true });
     const base = `${await productoTxt(l)}\n${preciosTxt(l)}\n${l.prompt ? `Lo que pidió el dueño: ${l.prompt}\n` : ''}El negocio: vende en ${pais}, se paga contraentrega (al recibir) y atiende por WhatsApp. Los 3 paquetes son fijos: ${nombresOfertas(l.precios).join(' · ')} (el tercero es el destacado).`;
     const reglasCopy = `${reglas()}\nTÍTULOS: una sola línea de celular (unas ${LARGO_TITULO} letras como máximo), arrancando por el resultado. Los títulos de sección siguen la fórmula del dueño «beneficio principal + tiempo + deseo» cuando quepa en una línea. Usa las PALABRAS TEXTUALES de la investigación y de Reddit. Sin muletillas de IA, sin promesas de salud (cura, elimina, garantiza…), sin «tu <condición>» (Meta), sin nombrar otras marcas, sin cruces ni asteriscos. Reseñas, caritas y número de clientes: de muestra (nombres y ciudades de ${pais}); la app las marca. Las rutas de las fotos («fotos/…») quedan EXACTAMENTE como en el ejemplo.`;
@@ -755,7 +768,7 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
         errores: (y) => fotosDelEjemplo.filter((f) => !(y?.fotos || []).some((z) => z?.archivo === f && T(z.prompt))).map((f) => `fotos: falta el prompt de «${f}».`),
         prompt: `PLANTILLA RETO · RÁPIDA · FOTOS.\n${base}\nCada foto de la página y la sección donde va (del ejemplo de la skill):\n${fotosDelEjemplo.map((f) => `${f}\t${seccionDeFoto(ej, f)}`).join('\n')}\nEscribe el prompt en inglés de CADA una: quién sale (gente de ${pais} de la edad del cliente ideal), qué hace, dónde, con el producto real (la foto del producto va de referencia en todas). Fotos reales de celular, nada de textos dentro. Los pósteres video-N.jpg: un cliente mirando a la cámara de su celular como en un video selfie. capsulas-macro-hd.jpg: el producto o su contenido de cerca. otra-marca.jpg: un envase genérico sin marca.\nEscribe ${rel(carpeta, Q('reto-fotos').archivo)}: { "fotos": [ { "archivo": "fotos/…", "prompt": "…" } … ], "resumen": "…" }`,
       });
-      parte(id, 'reto-fotos', { estado: 'lista' });
+      parte(id, 'reto-fotos', { estado: 'lista', fotos: fotosDelEjemplo.length });
       const lista = fotosDelEjemplo.map((archivo) => ({ archivo, prompt: T(x.fotos.find((z) => z.archivo === archivo)?.prompt, 3000), hecha: false }));
       escribirJSON(path.join(carpeta, 'reto-fotos.json'), { fotos: lista });
       parte(id, 'imagenes', { estado: 'trabajando' });
@@ -780,9 +793,9 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
       const y = await agente({
         carpeta, motor: l.motor, quien: Q(g.id), avanzar: (t) => h.avanzar(id, t), maxTurnos: 10, timeoutMs: 20 * 60000,
         valida: (z) => errores(z).length === 0, errores,
-        prompt: `PLANTILLA RETO · RÁPIDA · GRUPO ${g.n} (${g.nombre}). Otros agentes escriben las demás partes a la vez: tú SOLO las tuyas.\n${base}\n${reglasCopy}\n${g.nota}\nTus campos de datos.json, con la MISMA forma y cantidades del ejemplo y todos los textos reemplazados por los de esta marca:\n<<<EJEMPLO\n${JSON.stringify(sub)}\nEJEMPLO>>>\nEscribe ${rel(carpeta, Q(g.id).archivo)}: { "datos": { …solo tus campos… }, "resumen": "…" }`,
+        prompt: `PLANTILLA RETO · RÁPIDA · GRUPO ${g.n} (${g.nombre}). Otros agentes escriben las demás partes a la vez: tú SOLO las tuyas.\n${base}\n${reglasCopy}\n${g.nota}\nTus campos de datos.json, con la MISMA forma y cantidades del ejemplo y todos los textos reemplazados por los de esta marca:\n<<<EJEMPLO\n${JSON.stringify(sub)}\nEJEMPLO>>>\nEscribe ${rel(carpeta, Q(g.id).archivo)}: { "datos": { …solo tus campos… }, "resumen": "…", "decision": "<una sola frase simple para el dueño, sin palabras técnicas: lo principal que decidiste y de dónde salió, ej. Título principal: Curvas que se notan en 8 semanas, con la frase de Reddit \"quiero que me quede bien el jean\">" }`,
       });
-      parte(id, g.id, { estado: 'lista' });
+      parte(id, g.id, { estado: 'lista', decision: decisionDe(y, g) });
       return Object.fromEntries(g.claves.map((k) => [k, y.datos[k]]));
     }));
     let datos;
@@ -802,10 +815,10 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
       const r = await agente({
         carpeta, motor: l.motor, quien: Q('reto-revisor'), avanzar: (t) => h.avanzar(id, t), maxTurnos: 10, timeoutMs: 20 * 60000,
         valida: (z) => errores(z).length === 0, errores,
-        prompt: `PLANTILLA RETO · RÁPIDA · REVISOR. Cuatro agentes escribieron cada uno una parte de la página a la vez. Tú la lees entera y la dejas como si la hubiera escrito una sola persona: el mismo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto y la marca, y TODAS las reglas de la skill copy. Cambia solo lo necesario; la forma y las cantidades no se tocan.\n${base}\n${reglasCopy}\n<<<DATOS\n${JSON.stringify(datos)}\nDATOS>>>\nEscribe ${rel(carpeta, Q('reto-revisor').archivo)}: { "datos": { …el JSON completo… }, "cambios": ["qué unificaste, corto"], "resumen": "…" }`,
+        prompt: `PLANTILLA RETO · RÁPIDA · REVISOR. Cuatro agentes escribieron cada uno una parte de la página a la vez. Tú la lees entera y la dejas como si la hubiera escrito una sola persona: el mismo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto y la marca, y TODAS las reglas de la skill copy. Cambia solo lo necesario; la forma y las cantidades no se tocan.\n${base}\n${reglasCopy}\n<<<DATOS\n${JSON.stringify(datos)}\nDATOS>>>\nEscribe ${rel(carpeta, Q('reto-revisor').archivo)}: { "datos": { …el JSON completo… }, "cambios": ["qué unificaste, corto"], "resumen": "…", "decision": "<una sola frase simple para el dueño con lo que unificaste o corregiste, ej. Dejé un solo tono cercano y quité \"elimina\" de beneficios por las reglas de Meta>" }`,
       });
       datos = normalizarDatos(r.datos, opciones);
-      parte(id, 'reto-revisor', { estado: 'lista' });
+      parte(id, 'reto-revisor', { estado: 'lista', decision: T(r.decision, 300) || (Array.isArray(r.cambios) && r.cambios.length ? `${r.cambios.length} ${r.cambios.length === 1 ? 'ajuste' : 'ajustes'}: ${T(r.cambios[0], 140)}` : '') });
       escribirJSON(path.join(carpeta, 'datos.json'), datos);
       marcarReto(id, { copy: { resumen: T(r.resumen, 800), titulos: [] }, muestras: true });
       await fotosEnGris(datos, carpeta);

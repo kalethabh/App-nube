@@ -466,6 +466,8 @@ async function alMensaje(texto) {
     }
     // (2026-11-25k) KADS_EQUIPO_DIR: respuestas escritas a mano (una por agente) para probar el proceso de verdad
     if (process.env.KADS_EQUIPO_DIR && fs.existsSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`))) d = JSON.parse(fs.readFileSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`), 'utf8'));
+    // (2026-12-05e) FALSO_DEMORA_EQUIPO=<ms>: cada agente tarda distinto (para ver «Cómo va tu landing» a mitad)
+    if (process.env.FALSO_DEMORA_EQUIPO) await dormir(Number(process.env.FALSO_DEMORA_EQUIPO) * (0.5 + Math.random()));
     if (archivo) fs.writeFileSync(path.join(RAIZ, archivo), JSON.stringify(d));
     return resultado({ result: 'LISTO' });
   }
@@ -473,7 +475,7 @@ async function alMensaje(texto) {
   // (2026-12-05d) la landing rápida: el revisor final (unifica el tono) no cambia nada en la prueba
   const revisorLanding = /TAREA: landing adaptada · revisor/.test(textoTarea) ? /Escribe (temp\/_landings\/\S+\/revision-textos\.json)/.exec(textoTarea) : null;
   if (revisorLanding) {
-    fs.writeFileSync(path.join(RAIZ, revisorLanding[1]), JSON.stringify({}));
+    fs.writeFileSync(path.join(RAIZ, revisorLanding[1]), JSON.stringify({ _decision: 'Prueba: un solo tono, nada que corregir.' }));
     return resultado({ result: 'LISTO' });
   }
   const landing = /TAREA: landing adaptada/.test(textoTarea) ? /Escribe (temp\/_landings\/\S+\/nuevos-textos\.json)/.exec(textoTarea) : null;
@@ -497,7 +499,7 @@ async function alMensaje(texto) {
     const grupoL = /TAREA: landing adaptada · grupo (\d)/.exec(textoTarea);
     if (grupoL) {
       const mios = new Set(((/^TUS ÍNDICES: (.*)$/m.exec(textoTarea) || [])[1] || '').split(',').map((x) => x.trim()));
-      fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos.json', `nuevos-textos-g${grupoL[1]}.json`)), JSON.stringify(Object.fromEntries(Object.entries(nuevos).filter(([k]) => mios.has(k)))));
+      fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos.json', `nuevos-textos-g${grupoL[1]}.json`)), JSON.stringify({ ...Object.fromEntries(Object.entries(nuevos).filter(([k]) => mios.has(k))), _decision: `Prueba: grupo ${grupoL[1]} con la frase de Reddit "quiero que me quede bien el jean"` }));
       return resultado({ result: 'LISTO' });
     }
     if (!/TAREA: landing adaptada · imágenes/.test(textoTarea)) fs.writeFileSync(path.join(RAIZ, landing[1]), JSON.stringify(nuevos));
@@ -580,6 +582,11 @@ async function alMensaje(texto) {
         acciones.push({ tipo: 'crear-anuncio', productoId: prod, estilo: 'agregar', cantidad: 1, duracion: null, respuestas: {}, idea: 'tal cual este video, misma estructura', video: videoAdj, conservar_gancho: false });
         respuesta = 'Listo, lo replico tal cual tu video: misma estructura y mismo look, con tu producto.';
       }
+    } else if (/c[oó]mo va (la|mi) landing/i.test(ultimo) && /^\s+Cómo va: /m.test(textoTarea)) {
+      // (2026-12-05e) «¿cómo va la landing?»: contesta con lo que trae «Cómo va» de la landing que se está armando
+      const como = /^\s+Cómo va: (.*)$/m.exec(textoTarea)[1];
+      const sig = textoTarea.slice(textoTarea.indexOf(como) + como.length).split('\n').slice(1).filter((x) => /^\s{2}[✓⟳·✗] /.test(x)).slice(0, 3).map((x) => x.trim());
+      respuesta = [como, ...sig].join('\n');
     } else if (/^dale/i.test(ultimo) && esperaSi) {
       acciones.push({ tipo: 'producir', id: esperaSi });
       respuesta = 'Va, arranco ya 💪';

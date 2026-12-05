@@ -236,7 +236,14 @@ async function contexto() {
   }
   let landings = '';
   try {
-    landings = (await import('./landings/index.js')).listar().landings.slice(0, 15).map((l) => `${l.id} | ${l.titulo} | ${l.modo === 'adaptar' ? 'para su producto' : 'tal cual'} | ${l.estado}`).join('\n');
+    // (2026-12-05e, AG-ventas) las de las dos pestañas llevan «Cómo va tu landing» (para responder «¿cómo va la landing?»)
+    const { comoVaTexto } = await import('./landings/como-va.js');
+    const todas = (await import('./landings/index.js')).listar().landings;
+    const reciente = (l) => l.estado === 'trabajando' || Date.now() - (Date.parse(l.actualizado || l.creado || '') || 0) < 6 * 3600000;
+    landings = todas.slice(0, 15).map((l) => {
+      const como = l.rapida && reciente(l) ? comoVaTexto(l, todas) : '';
+      return `${l.id} | ${l.titulo} | ${l.rapida ? (l.modo === 'reto' ? 'plantilla ganadora' : 'clonar tal cual') : l.modo === 'adaptar' ? 'para su producto' : 'tal cual'} | ${l.estado}${como ? `\n  Cómo va: ${como.replace(/\n/g, '\n  ')}` : ''}`;
+    }).join('\n');
   } catch {
     /* sin landings */
   }
@@ -295,7 +302,7 @@ Eres ${coord?.nombre || 'Valentina'}, la asistente y coordinadora de ${oficina?.
 Tus productos (id | nombre | ficha lista para video | foto para imágenes | investigación de mercado):
 ${productos.map((p) => `${p.id} | ${p.nombre} | ${p.fichaLista ? 'sí' : 'no'} | ${fotos.has(p.id) ? 'sí' : 'no'} | ${fotos.get(p.id)?.investigacion ? 'sí' : 'no'}`).join('\n') || '(todavía ninguno: que cree uno en Productos o en Nuevo anuncio, paso 1)'}
 
-${lecciones ? `${lecciones}\n\n` : ''}${landings ? `Sus landings (id | título | cómo | estado):\n${landings}\n` : ''}${tiendas ? `Sus tiendas de Shopify conectadas (id | nombre | dirección | acceso):\n${tiendas}\n` : 'Tiendas de Shopify: ninguna conectada (se conectan en el menú Shopify).\n'}
+${lecciones ? `${lecciones}\n\n` : ''}${landings ? `Sus landings (id | título | cómo | estado; las que se están armando traen «Cómo va»: si pregunta cómo va una landing, contéstale con eso en 2 o 3 líneas simples: qué ya está, qué está haciendo, cuánto lleva y cuánto falta):\n${landings}\n` : ''}${tiendas ? `Sus tiendas de Shopify conectadas (id | nombre | dirección | acceso):\n${tiendas}\n` : 'Tiendas de Shopify: ninguna conectada (se conectan en el menú Shopify).\n'}
 Los estilos de video (clave | nombre | lo que hay que preguntar antes):
 ${estilos.join('\n')}
 
