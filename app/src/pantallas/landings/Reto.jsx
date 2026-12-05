@@ -11,6 +11,7 @@ import { CircleAlert, Check, ExternalLink, ImagePlus, LoaderCircle, Monitor, Rot
 import { AreaTexto, Boton, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { ir } from '../../datos/rutas.js';
+import { PartesRapida } from './Rapida.jsx';
 
 const PASOS = ['Estructura', 'Copy', 'Fotos y prototipo', 'Shopify'];
 const MONEDAS = [['COP', 'Pesos (Colombia)'], ['USD', 'Dólares (Ecuador)'], ['GTQ', 'Quetzales (Guatemala)']];
@@ -175,6 +176,24 @@ export function PasosReto({ l, onCambio }) {
   };
   const moneda = l.precios?.moneda || 'COP';
   const revisar = (l.imagenesEstado || []).filter((x) => x.estado === 'revisar');
+  // (2026-12-05d) la «Plantilla ganadora» de una vez: el avance por partes y una sola revisión al final
+  if (l.rapida || r.rapida) {
+    return (
+      <section className="ld-reto" aria-label="La landing con la plantilla ganadora">
+        <PartesRapida l={l} />
+        {l.estado === 'error' ? <div className="ld-reto__acciones"><Boton variante="secundario" tamano="chico" icono={RotateCcw} cargando={ocupado} onClick={() => accion({ accion: 'reintentar' })}>Reintentar</Boton></div> : null}
+        {revisar.length ? <ul className="ld-reto__avisos">{revisar.map((x) => <li key={x.id}>{`${x.id}: ${x.error || 'revísala'}`}</li>)}</ul> : null}
+        {r.muestras && l.estado === 'lista' ? (
+          <p className="ld-reto__muestra">
+            <CircleAlert size={14} aria-hidden="true" /> Las reseñas, los videos de clientes y el número de clientes son de muestra: en el prototipo salen marcados y a Shopify no suben. Antes de prender anuncios cámbialos por reales o quítalos.
+            <Boton variante="fantasma" tamano="chico" disabled={ocupado || trabajando} onClick={() => accion({ accion: 'quitar-muestras' }, 'Quité las de muestra')}>Quitar las de muestra</Boton>
+          </p>
+        ) : null}
+        {l.estado === 'lista' || (l.estado !== 'error' && !trabajando && paso >= 4) ? <Previsual id={l.id} version={l.actualizado} /> : null}
+        {paso === 4 && !trabajando ? <PasoShopify l={l} ocupado={ocupado || trabajando} accion={accion} rapida /> : null}
+      </section>
+    );
+  }
   return (
     <section className="ld-reto" aria-label="Pasos de la landing del Reto">
       <ol className="ld-reto__pasos">
@@ -258,7 +277,7 @@ export function PasosReto({ l, onCambio }) {
 }
 
 /** Paso 4: Shopify. El producto con sus 3 paquetes y la página en un tema NUEVO sin publicar; publicar solo con tu sí. */
-function PasoShopify({ l, ocupado, accion }) {
+function PasoShopify({ l, ocupado, accion, rapida = false }) {
   const s = l.reto?.shopify || {};
   const { datos } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
   const tiendas = (datos?.tiendas || []).filter((t) => t.tipo === 'completo');
@@ -267,7 +286,7 @@ function PasoShopify({ l, ocupado, accion }) {
   const elegida = tiendaId || s.tienda?.id || tiendas[0]?.id || '';
   return (
     <div className="ld-reto__shopify" role="group" aria-label="Shopify">
-      <strong><ShoppingBag size={14} aria-hidden="true" /> Paso 4 · tu página en Shopify</strong>
+      <strong><ShoppingBag size={14} aria-hidden="true" /> {rapida ? 'Shopify, cuando tú digas' : 'Paso 4 · tu página en Shopify'}</strong>
       {s.estado === 'subiendo' ? <p className="ld-ayuda"><LoaderCircle size={13} className="girando" aria-hidden="true" /> Subiendo a Shopify…</p> : null}
       {s.estado === 'error' ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {s.error}</p> : null}
       {s.estado === 'sin-publicar' || s.estado === 'publicado' ? (
@@ -293,7 +312,7 @@ function PasoShopify({ l, ocupado, accion }) {
       {s.estado === 'sin-publicar' ? (
         <div className="ld-reto__publicar">
           <label><input type="checkbox" checked={seguro} onChange={(e) => setSeguro(e.target.checked)} /> Revisé la vista previa: este tema reemplaza al que tiene mi tienda hoy.</label>
-          <Boton variante="primario" tamano="chico" disabled={!seguro || ocupado} onClick={() => accion({ accion: 'publicar', confirmo: true }, 'Publicado')}>Publicar en mi tienda</Boton>
+          <Boton variante="primario" tamano="chico" disabled={!seguro || ocupado} onClick={() => accion({ accion: 'publicar', confirmo: true }, 'Publicado')}>{rapida ? 'Publícalo' : 'Publicar en mi tienda'}</Boton>
         </div>
       ) : null}
     </div>

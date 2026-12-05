@@ -1,0 +1,318 @@
+// Prueba de LAS DOS PESTAÑAS de Landings (2026-12-05d): «Clonar tal cual» y «Plantilla ganadora», de una vez, sin
+// internet ni gasto: la app en MODO PRUEBA con el Claude falso (y sin ChatGPT: en modo prueba las fotos son la del
+// producto), una tienda falsa para clonar y Shopify simulado.
+//   node app/herramientas/probar-landings-rapidas.mjs        (PUERTO=<n>, por defecto 4496)
+// Revisa: sin investigación no se crea; los 4 agentes de textos y las fotos trabajan A LA VEZ y el revisor al final;
+// el avance por partes y el tiempo medido; el WhatsApp de Ajustes y la fecha de la oferta; los precios; la clonada con
+// la estructura idéntica; Shopify solo cuando se pide (tema nuevo sin publicar, sin colecciones) y publicar con el sí.
+// Con RAPIDAS_UI=1 deja las landings para las capturas.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import cp from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const RAIZ = path.resolve(APP, '..');
+const PUERTO = Number(process.env.PUERTO) || 4496;
+const BASE = `http://127.0.0.1:${PUERTO}`;
+const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let fallas = 0;
+let pasan = 0;
+const check = (que, ok, detalle) => {
+  if (ok) pasan++;
+  else fallas++;
+  console.log(`${ok ? '  ok ' : '  MAL'}  ${que}${ok || detalle === undefined ? '' : `\n        ${JSON.stringify(detalle).slice(0, 900)}`}`);
+  return Boolean(ok);
+};
+async function pedir(ruta, o = {}) {
+  const cuerpo = o.json !== undefined ? JSON.stringify(o.json) : o.cuerpo;
+  const headers = { Accept: 'application/json', ...(o.json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(o.headers || {}) };
+  const r = await fetch(BASE + ruta, { method: o.metodo || (cuerpo !== undefined ? 'POST' : 'GET'), headers, body: cuerpo, signal: AbortSignal.timeout(60000) });
+  return { st: r.status, datos: await r.json().catch(() => null) };
+}
+async function esperar(seg, leer, listo) {
+  const hasta = Date.now() + seg * 1000;
+  let u = null;
+  while (Date.now() < hasta) {
+    u = await leer();
+    if (listo(u)) return u;
+    await dormir(400);
+  }
+  return u;
+}
+
+const TMP = fs.mkdtempSync(path.join(RAIZ, 'temp', '_probar-rapidas-'));
+const ff = (...a) => cp.execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
+ff('-f', 'lavfi', '-i', 'testsrc2=s=640x640', '-frames:v', '1', path.join(TMP, 'producto.png'));
+ff('-f', 'lavfi', '-i', 'testsrc=s=900x600', '-frames:v', '1', path.join(TMP, 'portada.png'));
+
+// ------------------------------------------------------------ la tienda falsa (la landing a clonar)
+const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>MARCAORIGINAL Colágeno</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font-family:sans-serif;color:#222}section{padding:24px}img{max-width:100%;display:block;border-radius:12px}.hero{background:#f6eee3}h1{font-size:30px;margin:0 0 14px}.oferta{color:#c00;font-weight:800}.timer{background:#7a2e1d;color:#fff;padding:8px 12px;border-radius:8px;display:inline-block}.combo{border:2px solid #e3d5c3;border-radius:10px;padding:14px;margin:8px 0;font-weight:700}.wa{display:block;margin:20px 24px;padding:16px;text-align:center;background:#25d366;color:#fff;border-radius:10px;text-decoration:none;font-weight:800}</style>
+<script>window.FIN_OFERTA = "2026-01-01T00:00:00";</script>
+</head><body>
+<section class="hero"><h1>MARCAORIGINAL: piel firme en 30 días</h1><img src="/img/portada.png" alt="MARCAORIGINAL frasco"><p class="oferta">Lleva 2 y ahorra 40%</p><p class="timer">La oferta termina en 02:14:33</p></section>
+<section class="beneficios"><h2>Por qué MARCAORIGINAL</h2><ul><li>MARCAORIGINAL con colágeno hidrolizado</li><li>Sin azúcar</li></ul></section>
+<section class="combos"><div class="combo">1 frasco $79.900</div><div class="combo">2 frascos $139.900</div><div class="combo">3 frascos $189.900</div></section>
+<section class="resenas"><h2>Lo que dicen de MARCAORIGINAL</h2><p>«Me encantó» · Ana, Cali</p><img src="/img/portada.png?v=2" alt="clienta feliz con su frasco"></section>
+<section class="preguntas"><h2>Preguntas</h2><p>¿Cómo se toma MARCAORIGINAL?</p></section>
+<a class="wa" href="https://wa.me/573000000000">Escríbenos por WhatsApp</a>
+</body></html>`;
+const tiendaFalsa = http.createServer((req, res) => {
+  const ruta = req.url.split('?')[0];
+  if (ruta === '/products/colageno') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(PAGINA);
+  }
+  if (ruta === '/img/portada.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png' });
+    return res.end(fs.readFileSync(path.join(TMP, 'portada.png')));
+  }
+  res.writeHead(404);
+  res.end();
+});
+await new Promise((ok) => tiendaFalsa.listen(0, '127.0.0.1', ok));
+const URL_LANDING = `http://127.0.0.1:${tiendaFalsa.address().port}/products/colageno`;
+
+// ------------------------------------------------------------ Shopify simulado
+const FALSO = path.join(TMP, 'shopify');
+const TOKEN = 'shpat_bueno1234567890abcdefABCDEF12';
+const consultas = [];
+let baseAdmin = '';
+const adminFalso = http.createServer(async (req, res) => {
+  const partes = [];
+  for await (const p of req) partes.push(p);
+  const responder = (data, st = 200) => {
+    res.writeHead(st, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  };
+  if (req.url === '/subida') {
+    res.writeHead(201);
+    return res.end();
+  }
+  if (req.headers['x-shopify-access-token'] !== TOKEN) return responder({ errors: 'Invalid' }, 401);
+  const { query, variables } = JSON.parse(Buffer.concat(partes).toString() || '{}');
+  consultas.push({ query, variables });
+  if (/shop \{ name myshopifyDomain/.test(query)) return responder({ data: { shop: { name: 'Tienda Aguaje', myshopifyDomain: 'aguaje.myshopify.com', primaryDomain: { url: 'https://aguaje.co' }, currencyCode: 'COP', billingAddress: { countryCodeV2: 'CO' } } } });
+  if (/productSet/.test(query)) return responder({ data: { productSet: { product: { id: 'gid://shopify/Product/902', handle: variables.i.handle }, userErrors: [] } } });
+  if (/publications\(first/.test(query)) return responder({ data: { publications: { nodes: [{ id: 'gid://shopify/Publication/1', name: 'Online Store' }] } } });
+  if (/publishablePublish/.test(query)) return responder({ data: { publishablePublish: { userErrors: [] } } });
+  if (/stagedUploadsCreate/.test(query)) return responder({ data: { stagedUploadsCreate: { stagedTargets: [{ url: `${baseAdmin}/subida`, resourceUrl: 'https://shopify-staged/foto', parameters: [{ name: 'key', value: 'k' }] }], userErrors: [] } } });
+  responder({ errors: [{ message: 'consulta no simulada' }] });
+});
+await new Promise((ok) => adminFalso.listen(0, '127.0.0.1', ok));
+baseAdmin = `http://127.0.0.1:${adminFalso.address().port}`;
+
+// ------------------------------------------------------------ la app
+const env = { ...process.env };
+for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_OAUTH|KIE_|ELEVENLABS_|OPENAI_|CODEX_|LANDINGS_|SHOPIFY_|KADS_EQUIPO_DIR|RETO_)/i.test(k)) delete env[k];
+Object.assign(env, { SHOPIFY_CLI_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'shopify-cli-falso.js'), SHOPIFY_FALSO_DIR: FALSO, SHOPIFY_ADMIN_BASE: baseAdmin, SHOPIFY_TIENDAS_ARCHIVO: path.join(TMP, 'tiendas.json'), VENTAS_DATOS_DIR: path.join(TMP, 'ventas'), PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
+if (process.env.RAPIDAS_AGUAJE) env.KADS_EQUIPO_DIR = path.join(APP, 'herramientas', 'datos-prueba', 'reto-aguaje');
+const log = fs.createWriteStream(path.join(TMP, 'app.log'));
+const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+app.stdout.pipe(log);
+app.stderr.pipe(log);
+const t0 = Date.now();
+const creados = { producto: null, landings: [] };
+const leerL = async (id) => (await pedir(`/api/landings/${id}`)).datos;
+const quieta = (d) => d && !d.trabajando && ['esperando', 'lista', 'error'].includes(d.estado);
+const carpeta = (id) => path.join(RAIZ, 'temp', '_landings', id);
+// las partes que corrieron a la vez: cada una empezó antes de que terminara la otra
+const fin = (p) => (p?.desde || 0) + (p?.segundos || 0) * 1000 + 999;
+const aLaVez = (a, b) => a?.desde && b?.desde && a.desde < fin(b) && b.desde < fin(a);
+
+async function principal() {
+  let arriba = false;
+  for (let i = 0; i < 120 && !arriba; i++) {
+    try {
+      arriba = (await pedir('/api/estilos')).st === 200;
+    } catch {
+      /* arrancando */
+    }
+    if (!arriba) await dormir(400);
+  }
+  if (!check('La app de prueba arranca', arriba)) return;
+  let r = await pedir('/api/productos', { json: { nombre: 'Aguaje', tipo: 'fisico', descripcion: 'Cápsulas de aguaje (fruto amazónico) para mujeres de 30 a 50 años. Dos cápsulas al día.' } });
+  const prod = r.datos?.id;
+  creados.producto = prod;
+  await pedir(`/api/productos/${prod}/fotos/1`, { metodo: 'PUT', cuerpo: fs.readFileSync(path.join(TMP, 'producto.png')), headers: { 'Content-Type': 'image/png' } });
+  const precios = { uno: 89900, dos: 149900, tres: 199900 };
+
+  // 1 · sin investigación no se crea (no se inventa)
+  r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+  check('El formulario sabe que el producto no tiene investigación', r.datos?.investigacion === false, r.datos);
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios } });
+  check('Sin investigación de mercado no arranca y lo dice', r.st === 400 && /investigación/i.test(r.datos?.error || ''), r);
+  const pd = path.join(RAIZ, 'temp', '_productos', prod);
+  fs.mkdirSync(path.join(pd, 'investigacion'), { recursive: true });
+  fs.writeFileSync(path.join(pd, 'investigacion', 'investigacion.json'), JSON.stringify({ producto: 'Aguaje', pais: 'Colombia', fecha: '2026-12-01', veredicto: { viable: 'si', texto: 'Prueba' }, alertas: ['Investigación de prueba'], deseo_central: { frase: 'Curvas sin quirófano' }, beneficio_principal: 'Figura más curvilínea', puntos_dolor: [{ dolor: 'Me veo plana', intensidad: 5 }], avatar: { nombre: 'Marcela, 38' }, titulos: [{ titulo: 'Tus curvas, sin quirófano', apoyo: 'x' }], fuentes: [] }));
+  r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+  check('Con la investigación, el formulario lo sabe', r.datos?.investigacion === true, r.datos);
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios: { uno: 10 } } });
+  check('Sin los 3 precios no arranca', r.st === 400, r);
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'clon', productoId: prod, precios, url: 'no-es-url' } });
+  check('Clonar pide la dirección de la landing', r.st === 400, r);
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios }, headers: { Origin: 'https://otro-sitio.com' } });
+  check('Desde otro sitio no se puede crear', r.st === 403, r);
+  await pedir('/api/landings/ajustes', { json: { cambios: { whatsapp: { COP: '573115550000' } } } });
+
+  // 2 · Plantilla ganadora, de una vez
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios, fin: '2026-12-24' } });
+  const idR = r.datos?.id;
+  if (idR) creados.landings.push(idR);
+  check('Plantilla ganadora arranca sin preguntas', r.st === 200 && r.datos?.rapida === true && r.datos?.modo === 'reto', r.datos);
+  let l = await esperar(240, () => leerL(idR), quieta);
+  const P = Object.fromEntries((l?.partes || []).map((p) => [p.id, p]));
+  check('Termina «lista» sin pedir aprobaciones en el camino', l?.estado === 'lista' && l.reto?.paso === 4, { estado: l?.estado, error: l?.error, reto: l?.reto });
+  check('Avance por partes: 4 grupos de textos, las ideas y las fotos, el revisor y el armado, todas listas', ['reto-g1', 'reto-g2', 'reto-g3', 'reto-g4', 'reto-fotos', 'imagenes', 'reto-revisor', 'armado'].every((k) => P[k]?.estado === 'lista'), l?.partes);
+  check('Los 4 agentes de textos y el de las fotos trabajaron a la vez', aLaVez(P['reto-g1'], P['reto-g4']) && aLaVez(P['reto-g2'], P['reto-g3']) && aLaVez(P['reto-g1'], P['reto-fotos']), l?.partes);
+  check('El revisor empezó cuando terminaron los 4 grupos', ['reto-g1', 'reto-g2', 'reto-g3', 'reto-g4'].every((k) => P['reto-revisor']?.desde >= P[k]?.desde), l?.partes);
+  check('Las fotos empezaron antes de que terminara el revisor (en paralelo con los textos)', P.imagenes?.desde && P.imagenes.desde < fin(P['reto-revisor']), l?.partes);
+  check('Mide el tiempo real y lo dice', Number.isInteger(l?.tiempo?.segundos) && (l.progreso || []).some((x) => /^Lista en \d+ min \d+ s/.test(x)), l?.tiempo);
+  const m = await import('../server/lib/landings/plantilla-reto.js');
+  const d = JSON.parse(fs.readFileSync(path.join(carpeta(idR), 'datos.json'), 'utf8'));
+  check('datos.json con la misma forma de la skill', m.diferenciasDeForma(d).length === 0, m.diferenciasDeForma(d).slice(0, 5));
+  check('Precios en pesos con «Tratamiento completo x3» destacado, WhatsApp de Ajustes y la fecha de la oferta', d.ofertas[2].nombre === 'Tratamiento completo x3 $199.900' && d.oferta_elegida === 2 && d.whatsapp === '573115550000' && d.barra.fin === '2026-12-24T23:59:59', [d.ofertas.map((o) => o.nombre), d.whatsapp, d.barra.fin]);
+  check('Todas las fotos hechas con el producto de referencia y el carrusel exportado', (l.imagenesEstado || []).length > 5 && l.imagenesEstado.every((x) => x.estado === 'lista') && fs.existsSync(path.join(carpeta(idR), 'fotos', 'galeria-7.png')), l.imagenesEstado);
+  check('Lo de muestra sale marcado en el prototipo', /Reseña de muestra/.test(fs.readFileSync(path.join(carpeta(idR), 'index.html'), 'utf8')));
+  check('Nada sube a Shopify sin que lo pidas', !l.reto?.shopify && !consultas.length);
+
+  // 3 · Clonar tal cual para el producto, de una vez
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'clon', productoId: prod, precios, url: URL_LANDING, fin: '2026-12-24', whatsapp: '573209998888' } });
+  const idC = r.datos?.id;
+  if (idC) creados.landings.push(idC);
+  check('Clonar tal cual arranca sin preguntas', r.st === 200 && r.datos?.modo === 'clon-producto' && r.datos?.rapida, r.datos);
+  l = await esperar(240, () => leerL(idC), quieta);
+  const C = Object.fromEntries((l?.partes || []).map((p) => [p.id, p]));
+  check('La clonada termina «lista» con el nombre de tu producto', l?.estado === 'lista' && l.titulo === 'Aguaje', { estado: l?.estado, error: l?.error, progreso: l?.progreso?.slice(-5) });
+  check('Avance por partes: la copia, los grupos de textos, las imágenes y el revisor', ['copia', 'g1', 'ideas', 'imagenes', 'revisor'].every((k) => C[k]?.estado === 'lista') && Object.keys(C).filter((k) => /^g\d$/.test(k)).length >= 2, l?.partes);
+  check('Los textos y las imágenes trabajaron a la vez', aLaVez(C.g1, C.ideas) && (!C.g2 || aLaVez(C.g1, C.g2)), l?.partes);
+  check('Mide el tiempo real', Number.isInteger(l?.tiempo?.segundos), l?.tiempo);
+  const html = fs.readFileSync(path.join(carpeta(idC), 'index.html'), 'utf8');
+  check('Misma estructura que la original (comprobada) y los textos con el producto', l.fidelidad?.identica && /Aguaje: piel firme/.test(html) && !/<h1>MARCAORIGINAL/.test(html), { fidelidad: l.fidelidad, h1: html.match(/<h1[^>]*>[^<]*/)?.[0] });
+  check('El WhatsApp del dueño y la cuenta regresiva corre hasta su fecha', /wa\.me\/573209998888/.test(html) && !/573000000000/.test(html) && /<script id="kc-cuenta">[^<]*"2026-12-24T23:59:59"/.test(html) && /02:14:33/.test(html), html.match(/wa\.me\/\d+|kc-cuenta">[^;]*/g));
+  check('Las imágenes con el producto de referencia', (l.imagenesEstado || []).length >= 1 && l.imagenesEstado.every((x) => x.estado === 'lista'), l.imagenesEstado);
+  check('El revisor recibió los textos de los grupos', fs.existsSync(path.join(carpeta(idC), 'revision-textos.json')) && fs.existsSync(path.join(carpeta(idC), 'nuevos-textos.json')));
+
+  r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'reintentar' } });
+  check('«Reintentar» solo sirve para una clonada con error', r.st === 409, r);
+  // 4 · Shopify solo cuando se pide; publicar solo con el sí
+  r = await pedir('/api/shopify/tiendas', { json: { dominio: 'aguaje', token: TOKEN } });
+  const tienda = r.datos;
+  check('(Shopify simulado) la tienda se conecta', r.st === 200 && tienda?.tipo === 'completo', r.datos);
+  r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'shopify', tiendaId: tienda?.id } });
+  l = await esperar(120, () => leerL(idC), (x) => x && !x.trabajando && x.shopify?.estado && x.shopify.estado !== 'subiendo');
+  const sh = l?.shopify || {};
+  const set = consultas.filter((c) => /productSet/.test(c.query)).pop()?.variables?.i;
+  const dirT = (f) => path.join(FALSO, 'aguaje.myshopify.com', 'temas', String(sh.tema?.id), f);
+  const temasF = JSON.parse(fs.readFileSync(path.join(FALSO, 'aguaje.myshopify.com', 'temas.json'), 'utf8'));
+  const sufijo = set?.templateSuffix || '';
+  check('La clonada a Shopify: producto activo con 3 paquetes y su propia plantilla, sin colecciones ni menú', sh.estado === 'sin-publicar' && set?.status === 'ACTIVE' && /^kads-/.test(sufijo) && set.variants?.length === 3 && set.variants[2].optionValues[0].name === 'Tratamiento completo x3 $199.900' && !set.collections && !consultas.some((c) => /collectionAddProducts|menuUpdate|menuCreate/.test(c.query)), { sh, set });
+  const plantilla = fs.existsSync(dirT(`templates/product.${sufijo}.liquid`)) ? fs.readFileSync(dirT(`templates/product.${sufijo}.liquid`), 'utf8') : '';
+  check('En un tema NUEVO sin publicar, con la página como plantilla y sus imágenes en assets', temasF.find((t) => String(t.id) === String(sh.tema?.id))?.role === 'unpublished' && /\{% layout none %\}/.test(plantilla) && /\| asset_url/.test(plantilla) && fs.readdirSync(dirT('assets')).some((f) => f.startsWith(`${sufijo}-`)) && /preview_theme_id=/.test(sh.vista || ''), { sh, plantilla: plantilla.slice(0, 300) });
+  check('El tema publicado queda igual', temasF.find((t) => t.id === 1001)?.role === 'live' && !fs.readFileSync(path.join(FALSO, 'aguaje.myshopify.com', 'llamadas.log'), 'utf8').includes('--allow-live'));
+  r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'publicar' } });
+  check('«Publícalo» sin confirmar no publica', r.st === 400, r);
+  r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'publicar', confirmo: true } });
+  const temasP = JSON.parse(fs.readFileSync(path.join(FALSO, 'aguaje.myshopify.com', 'temas.json'), 'utf8'));
+  check('Con tu sí, se publica', r.st === 200 && r.datos?.shopify?.estado === 'publicado' && temasP.find((t) => String(t.id) === String(sh.tema?.id))?.role === 'live', r.datos?.shopify);
+  // la plantilla ganadora también, por su propio camino (paso 4)
+  r = await pedir(`/api/landings/${idR}/reto`, { json: { accion: 'shopify', tiendaId: tienda?.id } });
+  l = await esperar(120, () => leerL(idR), (x) => x && !x.trabajando && x.reto?.shopify?.estado && x.reto.shopify.estado !== 'subiendo');
+  check('La plantilla ganadora sube a Shopify sin publicar cuando lo pides', l?.reto?.shopify?.estado === 'sin-publicar', l?.reto?.shopify);
+  if (process.env.RAPIDAS_CAPTURAS) await capturas(process.env.RAPIDAS_CAPTURAS, { idR, idC });
+}
+
+// RAPIDAS_CAPTURAS=<carpeta>: las pantallas para que el dueño las vea antes de fusionar
+async function capturas(dir, { idR, idC }) {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  let pw;
+  try {
+    pw = req('playwright');
+  } catch {
+    pw = req('/opt/node22/lib/node_modules/playwright');
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  const nav = await pw.chromium.launch();
+  try {
+    const pc = await nav.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await pc.goto(`${BASE}/landings`, { waitUntil: 'networkidle' });
+    await dormir(1500);
+    const ahoraNo = pc.getByRole('button', { name: 'Ahora no' });
+    if (await ahoraNo.isVisible().catch(() => false)) await ahoraNo.click();
+    await dormir(500);
+    if (!(await pc.getByRole('tab', { name: /Plantilla ganadora/ }).isVisible().catch(() => false))) {
+      await pc.getByRole('link', { name: 'Landings' }).first().click();
+      await dormir(1500);
+    }
+    const crearL = pc.getByRole('button', { name: /Crear landing/ }).or(pc.getByRole('link', { name: /Crear landing/ })).first();
+    if (await crearL.isVisible().catch(() => false)) await crearL.click();
+    await dormir(1200);
+    await pc.getByRole('tab', { name: /Plantilla ganadora/ }).click();
+    await pc.locator('select').first().selectOption({ label: 'Aguaje' });
+    const nums = pc.locator('.ld-precios input');
+    for (const [i, v] of ['89900', '149900', '199900'].entries()) await nums.nth(i).fill(v);
+    await pc.locator('input[type="date"]').first().fill('2026-12-24');
+    await dormir(600);
+    await pc.locator('.ld-nueva').screenshot({ path: path.join(dir, '1-formulario-plantilla-ganadora.png') });
+    await pc.getByRole('tab', { name: /Clonar tal cual/ }).click();
+    await pc.getByPlaceholder(/tienda\.com/).fill('https://tienda-ejemplo.com/products/colageno');
+    await dormir(300);
+    await pc.locator('.ld-nueva').screenshot({ path: path.join(dir, '2-formulario-clonar-tal-cual.png') });
+    for (const [id, n] of [[idR, '3-avance-plantilla-ganadora'], [idC, '4-avance-clonada']]) {
+      await pc.goto(`${BASE}/#/landings?proyecto=${id}`, { waitUntil: 'networkidle' });
+      await dormir(1200);
+      await pc.screenshot({ path: path.join(dir, `${n}.png`), fullPage: true });
+    }
+    await pc.close();
+    for (const [id, n] of [[idR, 'plantilla-ganadora'], [idC, 'clonada']]) {
+      const cel = await nav.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await cel.goto(`${BASE}/landing/${id}/index.html`, { waitUntil: 'networkidle' });
+      await dormir(1200);
+      await cel.screenshot({ path: path.join(dir, `5-celular-${n}-arriba.png`) });
+      await cel.screenshot({ path: path.join(dir, `6-celular-${n}-completa.png`), fullPage: true, scale: 'css' });
+      await cel.close();
+      const esc = await nav.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1 });
+      await esc.goto(`${BASE}/landing/${id}/index.html`, { waitUntil: 'networkidle' });
+      await dormir(800);
+      await esc.screenshot({ path: path.join(dir, `7-escritorio-${n}.png`) });
+      await esc.close();
+    }
+    console.log(`  Capturas en ${dir}`);
+  } finally {
+    await nav.close();
+  }
+}
+
+try {
+  await principal();
+} catch (e) {
+  check('La prueba no se cae', false, String(e?.stack || e));
+} finally {
+  adminFalso.close();
+  tiendaFalsa.close();
+  try {
+    process.kill(-app.pid, 'SIGTERM');
+    await dormir(1500);
+    process.kill(-app.pid, 'SIGKILL');
+  } catch {
+    /* ya cerró */
+  }
+  if (!process.env.RAPIDAS_UI) {
+    for (const id of creados.landings) fs.rmSync(carpeta(id), { recursive: true, force: true });
+    if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
+    try {
+      fs.rmdirSync(path.join(RAIZ, 'temp', '_landings'));
+    } catch {
+      /* no estaba vacía */
+    }
+  } else console.log(`\n  Para las capturas: producto ${creados.producto} · landings ${creados.landings.join(', ')}`);
+  fs.rmSync(path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`), { recursive: true, force: true });
+  if (fallas) console.log(`\n  Registro de la app: ${path.join(TMP, 'app.log')}`);
+  else fs.rmSync(TMP, { recursive: true, force: true });
+  console.log(`\n  ${pasan} bien, ${fallas} mal · ${Math.round((Date.now() - t0) / 1000)} s\n`);
+  process.exit(fallas ? 1 : 0);
+}

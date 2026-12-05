@@ -103,7 +103,7 @@ export function productoDelPrompt(prompt, productos = listarProductos()) {
   return hallados[0]?.id || null;
 }
 
-export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null } = {}) {
+export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null, rapida = null } = {}) {
   let u;
   try {
     u = new URL(String(url || '').trim());
@@ -137,7 +137,7 @@ export function crear({ url, prompt = '', modo = null, motor = null, productoId 
   const base = (u.pathname.split('/').filter(Boolean).pop() || u.hostname).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null });
+  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, ...(rapida && modo === 'clon-producto' ? { rapida, partes: [{ id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] } : {}) });
   trabajar(id);
   return leer(id);
 }
@@ -254,7 +254,7 @@ export function crearDesdeCero({ productoId, prompt = '', precios = null, motor 
   return leer(id);
 }
 
-function tieneInvestigacion(productoId) {
+export function tieneInvestigacion(productoId) {
   return fs.existsSync(path.join(TEMP, '_productos', productoId, 'investigacion', 'investigacion.json'));
 }
 
@@ -356,8 +356,11 @@ async function trabajar(id) {
   const carpeta = carpetaDe(id);
   try {
     const l = leer(id);
+    const inicio = Date.now();
+    if (l.rapida) parteLanding(id, 'copia', { estado: 'trabajando' });
     const informe = await clonarLanding({ url: l.url, carpeta, fiel: !l.liviana, ffmpeg: await ffmpegDisponible(), alAvanzar: (t) => avanzar(id, t) });
     guardar(id, { titulo: informe.titulo, informe });
+    if (l.rapida) parteLanding(id, 'copia', { estado: 'lista' });
     if (l.analizar !== false) await analizarSinFrenar(id); // (analiza la original: antes de adaptarla)
     if (l.modo === 'adaptar') await adaptar(id);
     if (l.modo === 'clon-producto') {
@@ -366,7 +369,8 @@ async function trabajar(id) {
       avanzar(id, 'Guardo la copia como plantilla y estudio cómo están escritos sus textos…');
       const p = await mp.plantillaDesdeLanding({ landingId: id, nombre: `${informe.titulo || l.titulo} (clonada)`, analizar: false, aunArmandose: true, motor: l.motor });
       mp.analizarPlantilla(p.id, { motor: l.motor });
-      const pl = await mp.esperarPlantilla(p.id);
+      // (2026-12-05d) la rápida no espera ese estudio (los 4 agentes leen la página directo): queda para las siguientes
+      const pl = await mp.esperarPlantilla(p.id, l.rapida ? 0 : undefined);
       if (pl.analisis) guardar(id, { analisis: pl.analisis });
       await copiarPlantilla(id, pl);
       guardar(id, { modo: 'plantilla', clonadaDe: l.url });
@@ -377,6 +381,17 @@ async function trabajar(id) {
       guardar(id, { fidelidad });
       avanzar(id, fidelidad.identica ? `Estructura idéntica a la original (${fidelidad.elementos} elementos).` : `Ojo: ${fidelidad.distintos} elementos distintos a la original.`);
     }
+    if (l.rapida) {
+      // (2026-12-05d) el WhatsApp y la fecha de la oferta del dueño en todos lados; lista sin esperar la medición
+      ponerWhatsappYFecha(carpeta, l.rapida);
+      const segundos = Math.round((Date.now() - inicio) / 1000);
+      const nombreProd = listarProductos().find((x) => x.id === l.productoId)?.nombre;
+      guardar(id, { estado: 'lista', tiempo: { inicio: new Date(inicio).toISOString(), segundos }, ...(nombreProd ? { titulo: nombreProd } : {}) });
+      avanzar(id, `Lista en ${Math.floor(segundos / 60)} min ${segundos % 60} s. Revisa el prototipo en celular y escritorio.`);
+      await carruselAlEmbudo(id);
+      medir(id).catch(() => {});
+      return;
+    }
     guardar(id, { estado: 'midiendo' });
     await medir(id);
     guardar(id, { estado: 'lista' });
@@ -385,7 +400,8 @@ async function trabajar(id) {
     const completa=leer(id);if(!(completa.creada?.faltantes?.length || completa.adaptada?.faltantes?.length))notificarLandingLista(completa);
   } catch (e) {
     console.error('[landings]', id, e);
-    guardar(id, { estado: 'error', error: e?.publico || e?.message || 'No se pudo clonar.' });
+    const lp = leer(id);
+    guardar(id, { estado: 'error', error: e?.publico || e?.message || 'No se pudo clonar.', ...(lp.partes ? { partes: lp.partes.map((p) => (p.estado === 'trabajando' || p.estado === 'en-cola' ? { ...p, estado: 'error' } : p)) } : {}) });
   } finally {
     enCurso.delete(id);
   }
@@ -672,7 +688,44 @@ ${publico}
 ${REALISMO}
 Profesionales: una escena ilustrativa sin nombre, sin aval ni producto recomendado. Testimonios/opiniones: conserva solo textos respaldados para este producto; la nueva foto es una escena ilustrativa, nunca la identidad del autor. No inventes opiniones, nombres, chats ni resultados. Fondos coherentes y tranquilos; cada imagen cumple la intención de su título, no es relleno. Logos, íconos y sellos válidos no se regeneran.
 Tu respuesta final: solo LISTO.`;
-  const r = await lanzarSesion({
+  // las imágenes nuevas (ChatGPT, con la foto del producto); en una landing rápida, a la vez que los textos
+  const generarImagenes = async (limite = 3) => {
+    const cubrir=Boolean(prod) || /imagen|foto|person|profesional|testimon|opini/i.test(pedido);
+    const pedidas = planAdaptacion(leerJSON(path.join(carpeta,'nuevas-imagenes.json')),cubrir?inventario:inventario.map(i=>({...i,tipo:'producto'}))).map(p=>({...p,tipo:cubrir?p.tipo:inventario[p.id].tipo}));
+    let hechas = 0;
+    const foto = l.productoId ? rutaFoto(l.productoId, 1) : null;
+    const estados=pedidas.map(p=>({id:`adaptada-${p.id}`,estado:'en-cola',tipo:p.tipo}));
+    const actualizar=(id,c)=>{Object.assign(estados.find(s=>s.id===`adaptada-${id}`),c);guardar(idLanding,{imagenesEstado:estados.map(s=>({...s}))});};
+    const idLanding=id;
+    guardar(id,{imagenesEstado:estados});
+    fs.mkdirSync(path.join(carpeta,'assets'),{recursive:true}); // (2026-12-01) una plantilla de solo HTML no trae carpeta de imágenes
+    // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
+    const listo=modoPrueba()?null:await (await import('./imagen.js')).motorLandingListo();
+    await procesarImagenes(pedidas,async(p)=>{
+      const img=imgs[p.id],js=inventario[p.id]?.js,destino=path.join(carpeta,'assets',`ia-${p.id}-${crypto.randomBytes(3).toString('hex')}.png`);
+      actualizar(p.id,{estado:'generando'});
+      try {
+        const prompt=p.tipo==='consulta'?consulta.prompt:`${String(p.prompt).slice(0,3500)}\n\n${p.tipo==='persona' || p.tipo==='resena'?direccionPersona({publico,escena:inventario[p.id].seccion,indice:p.id}):`${publico}\n${REALISMO}`}\n\n${ANTI_EFECTOS}`;
+        if(modoPrueba()){if(!foto)throw new Error('Falta foto de producto para el simulador.');fs.copyFileSync(foto,destino);}
+        else {if(!listo?.listo)throw new Error(listo?.mensaje || 'Conecta ChatGPT en Ajustes para generar las imágenes.');await (await import('./imagen.js')).generarImagenLanding({prompt,referencias:p.tipo==='consulta'?[]:foto?[foto]:[],aspecto:['1:1','2:3','3:2','4:5','9:16','16:9'].includes(p.aspecto)?p.aspecto:'1:1',rutaDestino:destino});}
+        if(js)for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:`assets/${path.basename(destino)}`});
+        else sustituirImagen(raiz,img,`assets/${path.basename(destino)}`,{nota:p.tipo==='consulta'?consulta.nota:p.tipo==='resena'?NOTA_RESENA_IA:''});
+        hechas++;actualizar(p.id,{estado:'lista'});avanzar(id,`Imagen ${hechas} de ${pedidas.length} lista.`);
+      }catch(e){
+        actualizar(p.id,{estado:'error',error:String(e.message).slice(0,180)});
+        if(['persona','consulta','resena'].includes(p.tipo)){if(js){for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:IMAGEN_PENDIENTE});}else sustituirImagen(raiz,img,IMAGEN_PENDIENTE);}
+        avanzar(id,`Falta la imagen ${p.id+1}: ${String(e.message).slice(0,120)}.`);
+      }
+    },limite);
+    escribirJSON(path.join(carpeta,'imagenes-estado.json'),estados);
+    return { hechas, pedidas, estados };
+  };
+  let r = null;
+  let imagenesEnCurso = null;
+  if (l.rapida) {
+    ({ r, imagenesEnCurso } = await sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, preciosJs, generarImagenes }));
+  } else {
+  r = await lanzarSesion({
     tipo: 'guion',
     motor: l.motor,
     uuid: crypto.randomUUID(),
@@ -686,6 +739,7 @@ Tu respuesta final: solo LISTO.`;
     maxTurnos: 10,
     verificar: async () => (leerJSON(path.join(carpeta, 'nuevos-textos.json')) && Array.isArray(leerJSON(path.join(carpeta,'nuevas-imagenes.json'))) ? { ok: true } : { ok: false, errores: [`Escribe ${rel('nuevos-textos.json')}.`] }),
   });
+  }
   const nuevos = leerJSON(path.join(carpeta, 'nuevos-textos.json'));
   if (!nuevos) throw Object.assign(new Error('ia'), { publico: r?.sinMotor ? 'Esa IA no está lista: conéctala en Ajustes › Conexiones.' : r?.limite ? 'Se acabó el uso de tu plan de IA por ahora. Vuelve a intentar cuando se renueve.' : 'La IA no devolvió los textos. Vuelve a intentar.' });
   let cambiados = 0;
@@ -717,34 +771,7 @@ Tu respuesta final: solo LISTO.`;
     }
   }
   avanzar(id, `Cambió ${cambiados} textos${preciosCambiados ? ` y ${preciosCambiados} precios` : ''}.`);
-  // las imágenes nuevas (ChatGPT, con la foto del producto)
-  const cubrir=Boolean(prod) || /imagen|foto|person|profesional|testimon|opini/i.test(pedido);
-  const pedidas = planAdaptacion(leerJSON(path.join(carpeta,'nuevas-imagenes.json')),cubrir?inventario:inventario.map(i=>({...i,tipo:'producto'}))).map(p=>({...p,tipo:cubrir?p.tipo:inventario[p.id].tipo}));
-  let hechas = 0;
-  const foto = l.productoId ? rutaFoto(l.productoId, 1) : null;
-  const estados=pedidas.map(p=>({id:`adaptada-${p.id}`,estado:'en-cola',tipo:p.tipo}));
-  const actualizar=(id,c)=>{Object.assign(estados.find(s=>s.id===`adaptada-${id}`),c);guardar(idLanding,{imagenesEstado:estados.map(s=>({...s}))});};
-  const idLanding=id;
-  guardar(id,{imagenesEstado:estados});
-  fs.mkdirSync(path.join(carpeta,'assets'),{recursive:true}); // (2026-12-01) una plantilla de solo HTML no trae carpeta de imágenes
-  // (2026-11-29d) ChatGPT o tu cuenta de Gemini (Google Flow), según Ajustes (landings/imagen.js)
-  const listo=modoPrueba()?null:await (await import('./imagen.js')).motorLandingListo();
-  await procesarImagenes(pedidas,async(p)=>{
-    const img=imgs[p.id],js=inventario[p.id]?.js,destino=path.join(carpeta,'assets',`ia-${p.id}-${crypto.randomBytes(3).toString('hex')}.png`);
-    actualizar(p.id,{estado:'generando'});
-    try {
-      const prompt=p.tipo==='consulta'?consulta.prompt:`${String(p.prompt).slice(0,3500)}\n\n${p.tipo==='persona' || p.tipo==='resena'?direccionPersona({publico,escena:inventario[p.id].seccion,indice:p.id}):`${publico}\n${REALISMO}`}\n\n${ANTI_EFECTOS}`;
-      if(modoPrueba()){if(!foto)throw new Error('Falta foto de producto para el simulador.');fs.copyFileSync(foto,destino);}
-      else {if(!listo?.listo)throw new Error(listo?.mensaje || 'Conecta ChatGPT en Ajustes para generar las imágenes.');await (await import('./imagen.js')).generarImagenLanding({prompt,referencias:p.tipo==='consulta'?[]:foto?[foto]:[],aspecto:['1:1','2:3','3:2','4:5','9:16','16:9'].includes(p.aspecto)?p.aspecto:'1:1',rutaDestino:destino});}
-      if(js)for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:`assets/${path.basename(destino)}`});
-      else sustituirImagen(raiz,img,`assets/${path.basename(destino)}`,{nota:p.tipo==='consulta'?consulta.nota:p.tipo==='resena'?NOTA_RESENA_IA:''});
-      hechas++;actualizar(p.id,{estado:'lista'});avanzar(id,`Imagen ${hechas} de ${pedidas.length} lista.`);
-    }catch(e){
-      actualizar(p.id,{estado:'error',error:String(e.message).slice(0,180)});
-      if(['persona','consulta','resena'].includes(p.tipo)){if(js){for(const x of js.literales)cambiosJs[x.archivo].push({inicio:x.inicio,fin:x.fin,comilla:x.comilla,valor:IMAGEN_PENDIENTE});}else sustituirImagen(raiz,img,IMAGEN_PENDIENTE);}
-      avanzar(id,`Falta la imagen ${p.id+1}: ${String(e.message).slice(0,120)}.`);
-    }
-  });
+  const { hechas, pedidas, estados } = imagenesEnCurso ? await imagenesEnCurso : await generarImagenes();
   escribirJSON(path.join(carpeta,'imagenes-estado.json'),estados);
   // (2026-12-01) los archivos de datos: solo si siguen siendo JavaScript válido
   const datos = { archivos: [], invalidos: [], precios: preciosCambiados };
@@ -770,6 +797,146 @@ Tu respuesta final: solo LISTO.`;
     fs.writeFileSync(path.join(carpeta, 'index.html'), `<!doctype html>\n${raiz.querySelector('html')?.outerHTML || raiz.toString()}`);
   }
   guardar(id, { adaptada: { textos: cambiados, imagenes: hechas, pedidas: pedidas.length, faltantes:estados.filter(s=>s.estado!=='lista').map(s=>s.id), ...(datosJs.length ? { datos } : {}) } });
+}
+
+/** El WhatsApp del dueño en los enlaces de WhatsApp y la fecha de fin de la oferta en las cuentas regresivas (HTML y sus .js). */
+export function ponerWhatsappYFecha(carpeta, { whatsapp = '', fin = '' } = {}) {
+  const archivos = ['index.html', ...fs.readdirSync(carpeta).filter((f) => /\.js$/.test(f))].map((f) => path.join(carpeta, f)).filter((f) => fs.existsSync(f));
+  let cambios = 0;
+  for (const f of archivos) {
+    const antes = fs.readFileSync(f, 'utf8');
+    let t = antes;
+    if (whatsapp) t = t.replace(/(wa\.me\/|api\.whatsapp\.com\/send\/?\?phone=|whatsapp:\/\/send\/?\?phone=)\+?\d{7,15}/gi, (m, p) => `${p}${whatsapp}`);
+    if (fin) t = t.replace(/(["'`])20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d(:[0-5]\d)?(\.\d+)?(Z|[+-]\d\d:?\d\d)?\1/g, (m, q) => `${q}${fin}${q}`);
+    // la copia es una foto quieta de la página (sin sus scripts): su cuenta regresiva quedó congelada en el texto
+    // («02:14:33», «1 día 03:20:10»). Un script chiquito la pone a contar hasta la fecha de la oferta del dueño.
+    if (fin && /index\.html$/.test(f)) {
+      t = t.replace(/<script id="kc-cuenta">[\s\S]*?<\/script>/, '');
+      t = t.replace(/<\/body>/i, `${scriptCuenta(fin)}</body>`);
+    }
+    if (t !== antes) {
+      fs.writeFileSync(f, t);
+      cambios++;
+    }
+  }
+  return cambios;
+}
+
+function scriptCuenta(fin) {
+  return `<script id="kc-cuenta">(()=>{const fin=new Date(${JSON.stringify(fin)}).getTime();if(!fin)return;const re=/(\\d{1,2})(\\s*:\\s*)(\\d{2})(\\s*:\\s*)(\\d{2})/;const nodos=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(re.test(n.nodeValue)&&!/script|style/i.test(n.parentNode.nodeName))nodos.push([n,n.nodeValue])}const dos=x=>String(x).padStart(2,'0');const tic=()=>{let s=Math.max(0,Math.floor((fin-Date.now())/1000));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;for(const[n,o]of nodos)n.nodeValue=o.replace(re,(t,a,b,c,d)=>dos(h)+b+dos(m)+d+dos(ss))};tic();setInterval(tic,1000)})()</script>`;
+}
+
+// (2026-12-05d) «Clonar tal cual» de una vez: 4 agentes reescriben a la vez su parte de los textos (en el orden de la
+// página), otro pide las imágenes y, apenas las pide, se hacen todas a la vez; al final un revisor unifica el tono y
+// revisa las reglas de la skill copy del Reto. Escribe el mismo nuevos-textos.json de siempre.
+export const GRUPOS_CLON = ['arriba: portada y oferta', 'beneficios y razones', 'prueba social y preguntas', 'el final: carrusel, pie y lo demás'];
+export function parteLanding(id, clave, cambios) {
+  const l = leer(id);
+  const partes = (l.partes || []).map((p) => (p.id === clave ? { ...p, ...cambios, ...(cambios.estado === 'trabajando' ? { desde: Date.now() } : cambios.estado === 'lista' || cambios.estado === 'error' ? { segundos: p.desde ? Math.round((Date.now() - p.desde) / 1000) : null } : {}) } : p));
+  guardar(id, { partes });
+}
+function reglasCopyReto() {
+  try {
+    const f = path.join(RAIZ, '.claude', 'skills', '_externo', 'ecom-society', 'copy', 'SKILL.md');
+    return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/^---[\s\S]*?---\n/, '').slice(0, 8000) : '';
+  } catch {
+    return '';
+  }
+}
+async function sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, preciosJs, generarImagenes }) {
+  const { lanzarSesion, prohibidasComunes } = await import('../motor-ia.js');
+  const { revisarCopyReto } = await import('./copy-reto.js');
+  const ids = [...textos.map((_, k) => String(k)), ...textosJs.map((_, k) => `d${k}`)];
+  const tam = Math.ceil(ids.length / 4) || 1;
+  const grupos = GRUPOS_CLON.map((nombre, g) => ({ n: g + 1, nombre, ids: [...ids.slice(g * tam, (g + 1) * tam), ...(g === 0 ? preciosJs.map((_, k) => `p${k}`) : [])] })).filter((g) => g.ids.length);
+  const reglas = reglasCopyReto();
+  const fin = l.rapida?.fin ? `La oferta termina el ${l.rapida.fin.slice(0, 10)}: si un texto nombra la fecha de la oferta, usa esa.` : '';
+  const whatsapp = l.rapida?.whatsapp ? `El WhatsApp del dueño es +${l.rapida.whatsapp}: si un texto muestra un número de WhatsApp, pon ese.` : '';
+  const extra = `\nREGLAS DE LA SKILL COPY (mandan sobre el estilo): resultado antes que característica; títulos de UNA línea de celular (unas 28 letras); las PALABRAS TEXTUALES de la investigación y de Reddit; sin muletillas de IA; reglas de salud (sin cura, elimina, garantiza…) y de Meta (sin «tu <condición>»); sin nombrar otras marcas (tampoco la de la landing original).\n<<<SKILL_COPY\n${reglas}\nSKILL_COPY>>>\n${fin}\n${whatsapp}`;
+  const sesion = async ({ tarea, archivo, texto, valida }) => lanzarSesion({
+    tipo: 'guion',
+    motor: l.motor,
+    uuid: crypto.randomUUID(),
+    prompt: prompt.replace('TAREA: landing adaptada.', `TAREA: landing adaptada · ${tarea}.`) + texto,
+    herramientas: ['Write'],
+    permitidas: [`Write(./${rel(archivo)})`, `Edit(./${rel(archivo)})`],
+    prohibidas: prohibidasComunes({ terminal: false }),
+    registro: path.join(carpeta, `registro-${archivo.replace(/\.json$/, '')}.log`),
+    timeoutMs: 15 * 60000,
+    maxTurnos: 8,
+    verificar: async () => (valida(leerJSON(path.join(carpeta, archivo))) ? { ok: true } : { ok: false, errores: [`Escribe ${rel(archivo)}.`] }),
+  });
+  const partes = [...grupos.map((g) => ({ id: `g${g.n}`, nombre: `Textos · ${g.nombre}`, estado: 'en-cola' })), { id: 'ideas', nombre: 'Imágenes (las ideas)', estado: 'en-cola' }, { id: 'imagenes', nombre: 'Imágenes con tu producto', estado: 'en-cola' }, { id: 'revisor', nombre: 'Revisión del tono y las reglas', estado: 'en-cola' }];
+  guardar(id, { partes: [...(leer(id).partes || []).filter((p) => !partes.some((x) => x.id === p.id)), ...partes] });
+  // las imágenes: el agente que las pide y, apenas termina, todas a la vez (mientras los textos siguen)
+  fs.rmSync(path.join(carpeta, 'nuevas-imagenes.json'), { force: true });
+  parteLanding(id, 'ideas', { estado: 'trabajando' });
+  const imagenesEnCurso = sesion({ tarea: 'imágenes', archivo: 'nuevas-imagenes.json', valida: Array.isArray, texto: `\n\nTRABAJO EN EQUIPO (esto manda sobre lo de arriba): otros agentes reescriben los textos a la vez. Tú haces SOLO el paso 2: escribe ${rel('nuevas-imagenes.json')}. No escribas ${rel('nuevos-textos.json')}. Gente de Colombia de la edad del cliente ideal, estilo foto real de celular, con el producto real en todas (su foto va de referencia).` })
+    .then(async () => {
+      parteLanding(id, 'ideas', { estado: Array.isArray(leerJSON(path.join(carpeta, 'nuevas-imagenes.json'))) ? 'lista' : 'error' });
+      if (!Array.isArray(leerJSON(path.join(carpeta, 'nuevas-imagenes.json')))) escribirJSON(path.join(carpeta, 'nuevas-imagenes.json'), []);
+      parteLanding(id, 'imagenes', { estado: 'trabajando' });
+      const x = await generarImagenes(8);
+      parteLanding(id, 'imagenes', { estado: 'lista' });
+      return x;
+    })
+    .catch((e) => {
+      parteLanding(id, 'imagenes', { estado: 'error' });
+      throw e;
+    });
+  // si falla mientras los textos siguen, no tumba la app: el error llega igual a quien la espere (adaptar)
+  imagenesEnCurso.catch(() => {});
+  // los textos: un agente por grupo, todos a la vez
+  const res = await Promise.all(grupos.map(async (g) => {
+    const archivo = `nuevos-textos-g${g.n}.json`;
+    fs.rmSync(path.join(carpeta, archivo), { force: true });
+    parteLanding(id, `g${g.n}`, { estado: 'trabajando' });
+    const valida = (x) => x && typeof x === 'object' && !Array.isArray(x);
+    let r = null;
+    let x = null;
+    // un grupo sin textos dejaría los de la tienda original (su marca, sus precios): se reintenta una vez y, si
+    // tampoco, la landing queda en error en vez de «lista» con textos ajenos
+    for (let intento = 0; intento < 2 && !valida(x); intento++) {
+      r = await sesion({ tarea: `grupo ${g.n}`, archivo, valida, texto: `\n\nTRABAJO EN EQUIPO (esto manda sobre lo de arriba): otros 3 agentes reescriben a la vez las otras partes de la página y otro hace las imágenes. Tú escribes SOLO los textos de tu grupo «${g.nombre}».\nTUS ÍNDICES: ${g.ids.join(', ')}\nEscribe ${rel(archivo)} con { "<índice>": "<texto nuevo>" } solo de tus índices. No escribas ${rel('nuevos-textos.json')} ni ${rel('nuevas-imagenes.json')}.${extra}` });
+      x = leerJSON(path.join(carpeta, archivo));
+    }
+    parteLanding(id, `g${g.n}`, { estado: valida(x) ? 'lista' : 'error' });
+    if (!valida(x)) throw Object.assign(new Error(`grupo ${g.n} sin textos`), { publico: `Los textos de «${g.nombre}» no salieron (dos intentos), y la página quedaría con los textos de la tienda original. Dale «Reintentar».` });
+    const mios = new Set(g.ids);
+    return { r, x: Object.fromEntries(Object.entries(x || {}).filter(([k]) => mios.has(k))) };
+  }));
+  const nuevos = Object.assign({}, ...res.map((y) => y.x));
+  // el revisor: lee la página entera ya reescrita y la deja con un solo tono y las reglas de la skill
+  parteLanding(id, 'revisor', { estado: 'trabajando' });
+  const original = new Map([...textos.map((t, k) => [String(k), t.texto]), ...textosJs.map((t, k) => [`d${k}`, t.valor])]);
+  const lista = Object.entries(nuevos).filter(([k, v]) => typeof v === 'string').map(([k, v]) => `${k}\t${String(original.get(k) || '').slice(0, 200)}\t${v.slice(0, 400)}`).join('\n');
+  const prod = listarProductos().find((p) => p.id === l.productoId);
+  const archivoRev = 'revision-textos.json';
+  fs.rmSync(path.join(carpeta, archivoRev), { force: true });
+  const errores = (rev) => revisarCopyReto(Object.fromEntries(Object.entries({ ...nuevos, ...(rev || {}) }).filter(([, v]) => typeof v === 'string').map(([k, v]) => [`t${k}`, v])), { marcas: [] });
+  await lanzarSesion({
+    tipo: 'guion',
+    motor: l.motor,
+    uuid: crypto.randomUUID(),
+    prompt: `TAREA: landing adaptada · revisor. Te ejecuta la app Kads Studio, sin chat ni terminal: solo escribes un archivo con Write.\n\nCuatro agentes reescribieron a la vez, cada uno, una parte de la landing de ${prod?.nombre || 'este producto'} (una copia exacta de otra landing). Tú la lees entera y la dejas como si la hubiera escrito una sola persona: un solo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto en todas partes, y TODAS las reglas de la skill copy. Cambia solo lo necesario y conserva el largo de cada texto (el diseño depende de eso).${extra}\nLos textos (índice<TAB>original<TAB>nuevo):\n${lista}\n\nEscribe ${rel(archivoRev)} con { "<índice>": "<texto corregido>" } solo de los que corriges ({} si ninguno). Tu respuesta final: solo LISTO.`,
+    herramientas: ['Write'],
+    permitidas: [`Write(./${rel(archivoRev)})`, `Edit(./${rel(archivoRev)})`],
+    prohibidas: prohibidasComunes({ terminal: false }),
+    registro: path.join(carpeta, 'registro-revisor.log'),
+    timeoutMs: 15 * 60000,
+    maxTurnos: 8,
+    verificar: async () => {
+      const rev = leerJSON(path.join(carpeta, archivoRev));
+      if (!rev || typeof rev !== 'object') return { ok: false, errores: [`Escribe ${rel(archivoRev)}.`] };
+      const e = errores(rev);
+      return e.length ? { ok: false, errores: e.slice(0, 15).map((x) => x.replace(/^t(\w+)/, 'índice $1')) } : { ok: true };
+    },
+  });
+  const rev = leerJSON(path.join(carpeta, archivoRev)) || {};
+  for (const [k, v] of Object.entries(rev)) if (typeof v === 'string' && v.trim() && k in nuevos) nuevos[k] = v.trim();
+  parteLanding(id, 'revisor', { estado: 'lista' });
+  escribirJSON(path.join(carpeta, 'nuevos-textos.json'), nuevos);
+  return { r: res[0]?.r || null, imagenesEnCurso };
 }
 
 // ---------------------------------------------------------------- (2026-12-05) la plantilla del Reto de eCom Society
@@ -867,6 +1034,13 @@ export async function accionReto(id, { accion, pedido = '', confirmo = false, ru
   }
   if (accion === 'reintentar') {
     if (l.estado !== 'error') throw new ErrorApp(409, 'Ese paso no tiene nada que reintentar.');
+    if (l.rapida) {
+      deFondo(id, async () => {
+        await pasos.rapido(id);
+        await carruselAlEmbudo(id);
+      });
+      return leer(id);
+    }
     deFondo(id, () => (paso === 1 ? pasos.estructura(id) : paso === 2 ? pasos.copy(id) : pasos.fotos(id)));
     return leer(id);
   }
@@ -902,3 +1076,133 @@ export async function accionReto(id, { accion, pedido = '', confirmo = false, ru
 }
 
 export const _paraPruebas = { textosDe, DIR };
+
+// ---------------------------------------------------------------- (2026-12-05d) LAS DOS PESTAÑAS, de una vez
+// Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla ganadora), los mismos campos (producto, precios de 1, 2 y 3,
+// WhatsApp, fin de la oferta; clonar además la URL), sin preguntas en el camino, todo en paralelo y una sola revisión al
+// final. Sin investigación de mercado no se crea (no se inventa). Mide el tiempo real.
+//   crearRapida({ tipo: 'clon'|'reto', productoId, precios: { uno, dos, tres }, whatsapp?, fin?, url?, motor? })
+export async function crearRapida({ tipo, productoId, precios = null, whatsapp = '', fin = '', url = '', motor = null } = {}) {
+  if (!['clon', 'reto'].includes(tipo)) throw new ErrorApp(400, 'Elige «Clonar tal cual» o «Plantilla ganadora».');
+  const prod = listarProductos().find((p) => p.id === productoId);
+  if (!prod) throw new ErrorApp(400, 'Elige el producto.');
+  if (!tieneInvestigacion(productoId)) throw new ErrorApp(400, `«${prod.nombre}» no tiene investigación de mercado: hazla primero en Investigación. Sin ella los textos serían inventados.`);
+  if (!rutaFoto(productoId, 1)) throw new ErrorApp(400, 'Ese producto no tiene foto: súbela en Productos (es la referencia de todas las imágenes).');
+  const { ajustesVentas, devolucionesDe } = await import('./ajustes-ventas.js');
+  const av = ajustesVentas();
+  const m = await import('./plantilla-reto.js');
+  const dv = devolucionesDe(prod.nombre, av);
+  const p = m.limpiarPreciosReto({ moneda: 'COP', uno: precios?.uno, dos: precios?.dos, tres: precios?.tres, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, margenMinimo: av.margenMinimo, whatsapp: String(whatsapp || '').replace(/\D/g, '') || av.whatsapp.COP || '' });
+  if (!p) throw new ErrorApp(400, 'Pon los precios de 1, 2 y 3 unidades.');
+  const finIso = m.finDeOferta(fin);
+  if (!motor) {
+    try {
+      motor = motorElegido() || 'claude';
+    } catch {
+      motor = 'claude';
+    }
+  }
+  if (tipo === 'clon') {
+    const l = crear({ url, modo: 'clon-producto', productoId, motor, precios: { uno: p.uno, dos: p.dos, tres: p.tres }, rapida: { whatsapp: p.whatsapp, fin: finIso, precios: p } });
+    return l;
+  }
+  const { pasos } = await motorReto();
+  const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
+  const id = `${base}-${m.idCorto()}`;
+  fs.mkdirSync(carpetaDe(id), { recursive: true });
+  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', rapida: true, motor, prompt: '', precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 3, estado: 'trabajando', fin: finIso, rapida: true } });
+  deFondo(id, async () => {
+    await pasos.rapido(id);
+    await carruselAlEmbudo(id);
+  });
+  return leer(id);
+}
+
+/** (2026-12-05d) La clonada en un tema de Shopify: su HTML como plantilla de producto (product.<sufijo>) y sus archivos en assets/. */
+export function armarClonEnTema(carpeta, tema, sufijo) {
+  const dentro = (f) => f.startsWith(carpeta + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile();
+  const copias = new Map();
+  const assetDe = (ruta) => {
+    const limpia = String(ruta).split(/[?#]/)[0].replace(/^\.?\//, '');
+    const f = path.join(carpeta, limpia);
+    if (!limpia || !dentro(f)) return null;
+    const nombre = `${sufijo}-${limpia.replace(/[\\/]/g, '-')}`;
+    copias.set(f, nombre);
+    return nombre;
+  };
+  const esc = (t) => t.replace(/\{\{|\{%/g, (m) => `{{ '${m}' }}`);
+  let html = esc(fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8'));
+  html = html.replace(/\b(src|href|poster)=(["'])(?!https?:|\/\/|data:|#|mailto:|tel:)([^"']+)\2/g, (m, at, q, ruta) => {
+    const n = assetDe(ruta);
+    return n ? `${at}=${q}{{ '${n}' | asset_url }}${q}` : m;
+  });
+  html = html.replace(/url\((["']?)(?!https?:|\/\/|data:)([^"')]+)\1\)/g, (m, q, ruta) => {
+    const n = assetDe(ruta);
+    return n ? `url(${q}{{ '${n}' | asset_url }}${q})` : m;
+  });
+  fs.mkdirSync(path.join(tema, 'assets'), { recursive: true });
+  fs.mkdirSync(path.join(tema, 'templates'), { recursive: true });
+  for (const [f, nombre] of copias) {
+    // sus .js (los archivos de datos de la página) nombran imágenes «assets/…»: van como .js.liquid con su asset_url
+    if (/\.js$/.test(f)) {
+      const codigo = fs.readFileSync(f, 'utf8');
+      if (/["'`](?:\.\/)?assets\/[^"'`]+["'`]/.test(codigo)) {
+        const conUrl = esc(codigo).replace(/(["'`])(?:\.\/)?(assets\/[^"'`]+)\1/g, (m, q, r) => {
+          const n = assetDe(r);
+          return n ? `${q}{{ '${n}' | asset_url }}${q}` : m;
+        });
+        fs.writeFileSync(path.join(tema, 'assets', `${nombre}.liquid`), conUrl);
+        continue;
+      }
+    }
+    fs.copyFileSync(f, path.join(tema, 'assets', nombre));
+  }
+  // los archivos que nombraron los .js (después de leerlos)
+  for (const [f, nombre] of copias) if (!fs.existsSync(path.join(tema, 'assets', nombre)) && !fs.existsSync(path.join(tema, 'assets', `${nombre}.liquid`))) fs.copyFileSync(f, path.join(tema, 'assets', nombre));
+  fs.writeFileSync(path.join(tema, 'templates', `product.${sufijo}.liquid`), `{% layout none %}\n${html}`);
+  return { plantilla: `templates/product.${sufijo}.liquid`, archivos: copias.size };
+}
+
+/** (2026-12-05d) Shopify de la clonada: { accion: 'shopify', tiendaId } (tema nuevo sin publicar) · { accion: 'publicar', confirmo: true }. */
+export async function accionRapida(id, { accion, tiendaId = '', confirmo = false } = {}) {
+  const l = leer(id);
+  if (!l.rapida || l.modo === 'reto') throw new ErrorApp(400, 'Esa landing no es una clonada de las dos pestañas.');
+  if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine.');
+  if (accion === 'reintentar') {
+    if (l.estado !== 'error') throw new ErrorApp(409, 'Solo se reintenta una landing que quedó con error.');
+    guardar(id, { estado: 'trabajando', error: null, partes: [{ id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] });
+    trabajar(id);
+    return leer(id);
+  }
+  if (accion === 'shopify') {
+    if (l.estado !== 'lista') throw new ErrorApp(409, 'Primero que termine la landing.');
+    if (!tiendaId) throw new ErrorApp(400, 'Elige la tienda.');
+    guardar(id, { shopify: { ...(l.shopify || {}), estado: 'subiendo', error: null } });
+    enCurso.add(id);
+    (async () => {
+      try {
+        const m = await import('./plantilla-reto.js');
+        const { subirRetoAShopify } = await import('./shopify-reto.js');
+        const prod = listarProductos().find((p) => p.id === l.productoId) || {};
+        const sufijo = `kads-${id.replace(/[^a-z0-9-]/g, '').slice(-24)}`;
+        const r = await subirRetoAShopify({ tiendaId, carpeta: carpetaDe(id), datos: { nombre_producto: prod.nombre || l.titulo, frase: '' }, titulo: prod.nombre || l.titulo, paquetes: m.paquetesReto(l.rapida.precios), moneda: 'COP', fotoProducto: rutaFoto(l.productoId, 1), armar: async (_d, carpeta, { tema }) => armarClonEnTema(carpeta, tema, sufijo), avanzar: (t) => avanzar(id, t), sufijo, nombreTema: 'Clonada' });
+        guardar(id, { shopify: { estado: 'sin-publicar', ...r } });
+        avanzar(id, 'En Shopify sin publicar: revisa la vista previa.');
+      } catch (e) {
+        guardar(id, { shopify: { ...(leer(id).shopify || {}), estado: 'error', error: e?.publico || e?.message || 'No se pudo subir.' } });
+      } finally {
+        enCurso.delete(id);
+      }
+    })();
+    return leer(id);
+  }
+  if (accion === 'publicar') {
+    if (confirmo !== true) throw new ErrorApp(400, 'Confirma que revisaste la vista previa.');
+    if (l.shopify?.estado !== 'sin-publicar') throw new ErrorApp(409, 'Primero súbela a Shopify sin publicar.');
+    const { publicarRetoEnShopify } = await import('./shopify-reto.js');
+    await publicarRetoEnShopify({ tiendaId: l.shopify.tienda.id, temaId: l.shopify.tema.id });
+    guardar(id, { shopify: { ...l.shopify, estado: 'publicado', publicado: new Date().toISOString() } });
+    return leer(id);
+  }
+  throw new ErrorApp(400, 'Acción desconocida.');
+}

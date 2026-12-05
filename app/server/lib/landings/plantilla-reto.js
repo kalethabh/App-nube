@@ -42,8 +42,27 @@ export const EQUIPO_RETO = [
   { id: 'reto-copy', nombre: 'Valeria', rol: 'Copywriter (los textos y las fotos)', archivo: 'reto-copy.json' },
   { id: 'reto-cambios', nombre: 'Valeria', rol: 'Copywriter (tus cambios)', archivo: 'reto-cambios.json' },
   { id: 'reto-revision', nombre: 'Renata', rol: 'Revisora (cada foto contra la del producto)', archivo: 'reto-revision.json' },
+  // (2026-12-05d) «Plantilla ganadora» de una vez: un agente por grupo de secciones (a la vez), las fotos y un revisor
+  { id: 'reto-g1', nombre: 'Valeria', rol: 'Copywriter (portada y oferta)', archivo: 'reto-g1.json' },
+  { id: 'reto-g2', nombre: 'Tomás', rol: 'Copywriter (beneficios y razones)', archivo: 'reto-g2.json' },
+  { id: 'reto-g3', nombre: 'Lucía', rol: 'Copywriter (prueba social y preguntas)', archivo: 'reto-g3.json' },
+  { id: 'reto-g4', nombre: 'Andrés', rol: 'Copywriter (el carrusel)', archivo: 'reto-g4.json' },
+  { id: 'reto-fotos', nombre: 'Mateo', rol: 'Director de fotos (una idea por foto)', archivo: 'reto-fotos-ideas.json' },
+  { id: 'reto-revisor', nombre: 'Renata', rol: 'Revisora (un solo tono y las reglas de la skill copy)', archivo: 'reto-revisor.json' },
 ];
 const Q = (id) => EQUIPO_RETO.find((q) => q.id === id);
+/** Los 4 grupos de secciones de datos.json (cada uno lo escribe un agente distinto, a la vez). */
+export const GRUPOS_RETO = [
+  { n: 1, id: 'reto-g1', nombre: 'portada y oferta', claves: ['nombre_producto', 'marca', 'barra', 'cinta', 'prueba', 'categoria', 'titulo', 'frase', 'iconos', 'ofertas', 'texto_por_unidad', 'texto_ahorro', 'regalos_titulo', 'regalos', 'entrega', 'suscripcion', 'botones', 'desplegables'], nota: 'Tú decides la marca: colores del empaque del producto (principal, acento, fresco, tinta, fondo, blanco; en #hex) y fuentes de Google Fonts (titulos y textos). Íconos disponibles: gota, persona, corazon, check, rayo, escudo, capsula, fruta, hoja, montana, sol, vaso, frasco, mas, chat, estrella, camion.' },
+  { n: 2, id: 'reto-g2', nombre: 'beneficios y razones', claves: ['bloque_oscuro', 'ingredientes', 'sientete', 'beneficios', 'razones', 'comparacion', 'garantia', 'repetir'], nota: '' },
+  { n: 3, id: 'reto-g3', nombre: 'prueba social y preguntas', claves: ['resenas', 'videos', 'preguntas', 'lista_resenas', 'pie'], nota: 'Las preguntas frecuentes responden las objeciones de la investigación (también el pago contraentrega y el WhatsApp).' },
+  { n: 4, id: 'reto-g4', nombre: 'carrusel', claves: ['carrusel'], nota: 'Las 7 piezas del carrusel de la galería. En la información nutrimental, solo lo que diga la ficha; sin dosis si no hay.' },
+];
+/** La sección donde va una foto en el ejemplo (para que el director de fotos sepa qué escena es). */
+export function seccionDeFoto(ej, archivo) {
+  for (const [k, v] of Object.entries(ej)) if (JSON.stringify(v).includes(`"${archivo}"`)) return k;
+  return '';
+}
 
 // Los 29 bloques, tal cual los lista la skill (Paso 1).
 export const BLOQUES_RETO = [
@@ -704,7 +723,173 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
     return h.leer(id);
   }
 
-  return { estructura, copy, fotos, costoFotos, quitarMuestras, elegirTitulo, shopify, publicar };
+
+  // ---------------------------------------------------------------- (2026-12-05d) «Plantilla ganadora»: todo de una vez
+  // Kaleth: sin preguntas en el camino; textos con agentes independientes EN PARALELO (uno por grupo de secciones) y un
+  // revisor al final; las fotos a la vez que los textos; avance por partes; una sola revisión al final (el prototipo).
+  /** Marca una parte del trabajo (lo que la pantalla muestra en orden) y su tiempo. */
+  const parte = (id, clave, cambios) => {
+    const l = h.leer(id);
+    const partes = (l.partes || []).map((p) => (p.id === clave ? { ...p, ...cambios, ...(cambios.estado === 'trabajando' ? { desde: Date.now() } : cambios.estado === 'lista' || cambios.estado === 'error' ? { segundos: p.desde ? Math.round((Date.now() - p.desde) / 1000) : null } : {}) } : p));
+    h.guardar(id, { partes });
+  };
+  async function rapido(id) {
+    const inicio = Date.now();
+    const l = h.leer(id);
+    const carpeta = carpetaDe(l);
+    const ej = ejemploReto();
+    const opciones = { precios: l.precios, fin: l.reto?.fin, nombreProducto: l.titulo };
+    const pais = MONEDAS_RETO[l.precios.moneda]?.pais || 'Colombia';
+    h.guardar(id, { estado: 'trabajando', partes: [...GRUPOS_RETO.map((g) => ({ id: g.id, nombre: `Textos · ${g.nombre}`, estado: 'en-cola' })), { id: 'reto-fotos', nombre: 'Fotos (las ideas)', estado: 'en-cola' }, { id: 'imagenes', nombre: 'Fotos con tu producto', estado: 'en-cola' }, { id: 'reto-revisor', nombre: 'Revisión del tono y las reglas', estado: 'en-cola' }, { id: 'armado', nombre: 'Armar la página y el carrusel', estado: 'en-cola' }] });
+    marcarReto(id, { paso: 3, estado: 'trabajando', rapida: true });
+    const base = `${await productoTxt(l)}\n${preciosTxt(l)}\n${l.prompt ? `Lo que pidió el dueño: ${l.prompt}\n` : ''}El negocio: vende en ${pais}, se paga contraentrega (al recibir) y atiende por WhatsApp. Los 3 paquetes son fijos: ${nombresOfertas(l.precios).join(' · ')} (el tercero es el destacado).`;
+    const reglasCopy = `${reglas()}\nTÍTULOS: una sola línea de celular (unas ${LARGO_TITULO} letras como máximo), arrancando por el resultado. Los títulos de sección siguen la fórmula del dueño «beneficio principal + tiempo + deseo» cuando quepa en una línea. Usa las PALABRAS TEXTUALES de la investigación y de Reddit. Sin muletillas de IA, sin promesas de salud (cura, elimina, garantiza…), sin «tu <condición>» (Meta), sin nombrar otras marcas, sin cruces ni asteriscos. Reseñas, caritas y número de clientes: de muestra (nombres y ciudades de ${pais}); la app las marca. Las rutas de las fotos («fotos/…») quedan EXACTAMENTE como en el ejemplo.`;
+    await prepararFijas(l, carpeta);
+    // 1 · las ideas de las fotos (en paralelo con los textos) y, apenas estén, las fotos con ChatGPT, todas a la vez
+    const fotosDelEjemplo = fotosParaGenerar(normalizarDatos(structuredClone(ej), opciones));
+    const imagenes = (async () => {
+      parte(id, 'reto-fotos', { estado: 'trabajando' });
+      const x = await agente({
+        carpeta, motor: l.motor, quien: Q('reto-fotos'), avanzar: (t) => h.avanzar(id, t), maxTurnos: 6,
+        valida: (y) => y && Array.isArray(y.fotos) && fotosDelEjemplo.every((f) => y.fotos.some((z) => z?.archivo === f && T(z.prompt))) && T(y.resumen),
+        errores: (y) => fotosDelEjemplo.filter((f) => !(y?.fotos || []).some((z) => z?.archivo === f && T(z.prompt))).map((f) => `fotos: falta el prompt de «${f}».`),
+        prompt: `PLANTILLA RETO · RÁPIDA · FOTOS.\n${base}\nCada foto de la página y la sección donde va (del ejemplo de la skill):\n${fotosDelEjemplo.map((f) => `${f}\t${seccionDeFoto(ej, f)}`).join('\n')}\nEscribe el prompt en inglés de CADA una: quién sale (gente de ${pais} de la edad del cliente ideal), qué hace, dónde, con el producto real (la foto del producto va de referencia en todas). Fotos reales de celular, nada de textos dentro. Los pósteres video-N.jpg: un cliente mirando a la cámara de su celular como en un video selfie. capsulas-macro-hd.jpg: el producto o su contenido de cerca. otra-marca.jpg: un envase genérico sin marca.\nEscribe ${rel(carpeta, Q('reto-fotos').archivo)}: { "fotos": [ { "archivo": "fotos/…", "prompt": "…" } … ], "resumen": "…" }`,
+      });
+      parte(id, 'reto-fotos', { estado: 'lista' });
+      const lista = fotosDelEjemplo.map((archivo) => ({ archivo, prompt: T(x.fotos.find((z) => z.archivo === archivo)?.prompt, 3000), hecha: false }));
+      escribirJSON(path.join(carpeta, 'reto-fotos.json'), { fotos: lista });
+      parte(id, 'imagenes', { estado: 'trabajando' });
+      await hacerFotos(id, l, carpeta, lista, { limite: 8 });
+      parte(id, 'imagenes', { estado: 'lista' });
+      return lista;
+    })();
+    imagenes.catch(() => {}); // si falla antes que los textos no tumba la app; el error llega al await de abajo
+    // 2 · los textos: un agente por grupo de secciones, todos a la vez
+    const grupos = Promise.all(GRUPOS_RETO.map(async (g) => {
+      parte(id, g.id, { estado: 'trabajando' });
+      const sub = Object.fromEntries(g.claves.map((k) => [k, ej[k]]));
+      const errores = (y) => {
+        if (!y?.datos || typeof y.datos !== 'object') return ['Escribe { "datos": {…solo tus campos…}, "resumen": "…" }.'];
+        const d = normalizarDatos({ ...structuredClone(ej), ...Object.fromEntries(g.claves.map((k) => [k, y.datos[k]])) }, opciones);
+        const parcial = Object.fromEntries(g.claves.map((k) => [k, d[k]]));
+        const e = diferenciasDeForma(parcial, sub);
+        if (!e.length) e.push(...revisarCopyReto(parcial, { marcas: marcasCompetencia(l) }));
+        if (!T(y.resumen)) e.push('Falta "resumen".');
+        return e;
+      };
+      const y = await agente({
+        carpeta, motor: l.motor, quien: Q(g.id), avanzar: (t) => h.avanzar(id, t), maxTurnos: 10, timeoutMs: 20 * 60000,
+        valida: (z) => errores(z).length === 0, errores,
+        prompt: `PLANTILLA RETO · RÁPIDA · GRUPO ${g.n} (${g.nombre}). Otros agentes escriben las demás partes a la vez: tú SOLO las tuyas.\n${base}\n${reglasCopy}\n${g.nota}\nTus campos de datos.json, con la MISMA forma y cantidades del ejemplo y todos los textos reemplazados por los de esta marca:\n<<<EJEMPLO\n${JSON.stringify(sub)}\nEJEMPLO>>>\nEscribe ${rel(carpeta, Q(g.id).archivo)}: { "datos": { …solo tus campos… }, "resumen": "…" }`,
+      });
+      parte(id, g.id, { estado: 'lista' });
+      return Object.fromEntries(g.claves.map((k) => [k, y.datos[k]]));
+    }));
+    let datos;
+    try {
+      const partesTexto = await grupos;
+      datos = normalizarDatos({ ...structuredClone(ej), ...Object.assign({}, ...partesTexto) }, opciones);
+      // 3 · el revisor: un solo tono y las reglas de la skill copy en toda la página
+      parte(id, 'reto-revisor', { estado: 'trabajando' });
+      const errores = (y) => {
+        if (!y?.datos) return ['Escribe { "datos": {…el JSON completo…}, "resumen": "…" }.'];
+        const d = normalizarDatos(y.datos, opciones);
+        const e = diferenciasDeForma(d, ej);
+        if (!e.length) e.push(...revisarCopyReto(d, { marcas: marcasCompetencia(l) }));
+        if (!T(y.resumen)) e.push('Falta "resumen".');
+        return e;
+      };
+      const r = await agente({
+        carpeta, motor: l.motor, quien: Q('reto-revisor'), avanzar: (t) => h.avanzar(id, t), maxTurnos: 10, timeoutMs: 20 * 60000,
+        valida: (z) => errores(z).length === 0, errores,
+        prompt: `PLANTILLA RETO · RÁPIDA · REVISOR. Cuatro agentes escribieron cada uno una parte de la página a la vez. Tú la lees entera y la dejas como si la hubiera escrito una sola persona: el mismo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto y la marca, y TODAS las reglas de la skill copy. Cambia solo lo necesario; la forma y las cantidades no se tocan.\n${base}\n${reglasCopy}\n<<<DATOS\n${JSON.stringify(datos)}\nDATOS>>>\nEscribe ${rel(carpeta, Q('reto-revisor').archivo)}: { "datos": { …el JSON completo… }, "cambios": ["qué unificaste, corto"], "resumen": "…" }`,
+      });
+      datos = normalizarDatos(r.datos, opciones);
+      parte(id, 'reto-revisor', { estado: 'lista' });
+      escribirJSON(path.join(carpeta, 'datos.json'), datos);
+      marcarReto(id, { copy: { resumen: T(r.resumen, 800), titulos: [] }, muestras: true });
+      await fotosEnGris(datos, carpeta);
+      await armarPrevisual(id, datos, carpeta);
+      h.avanzar(id, 'Los textos ya se ven en la previsual; terminan las fotos.');
+    } catch (e) {
+      await imagenes.catch(() => {});
+      throw e;
+    }
+    const lista = await imagenes;
+    // 4 · armar: los videos de muestra, la página y el carrusel
+    parte(id, 'armado', { estado: 'trabajando' });
+    for (const [hd, b] of [['principal-hd.jpg', 'principal.jpg'], ['garantia-retrato-hd.jpg', 'garantia-retrato.jpg']]) {
+      const f = path.join(carpeta, 'fotos', b);
+      if (fs.existsSync(f)) fs.copyFileSync(f, path.join(carpeta, 'fotos', hd));
+    }
+    await videosDeMuestra(datos, carpeta);
+    await fotosEnGris(datos, carpeta);
+    await armarPrevisual(id, datos, carpeta);
+    try {
+      await exportarGaleria(carpeta, h.url(id, 'galeria.html'));
+    } catch (e) {
+      h.avanzar(id, `El carrusel no se pudo exportar (${String(e?.message || e).slice(0, 100)}).`);
+    }
+    await armarPrevisual(id, datos, carpeta);
+    parte(id, 'armado', { estado: 'lista' });
+    const segundos = Math.round((Date.now() - inicio) / 1000);
+    marcarReto(id, { paso: 4, estado: 'esperando', fotos: { total: lista.length, faltan: lista.filter((f) => !f.hecha).length } });
+    h.guardar(id, { estado: 'lista', tiempo: { inicio: new Date(inicio).toISOString(), segundos } });
+    h.avanzar(id, `Lista en ${Math.floor(segundos / 60)} min ${segundos % 60} s. Revisa el prototipo en celular y escritorio.`);
+  }
+
+  /** Las fotos de la lista con ChatGPT (o Gemini), varias a la vez, y la revisión de Renata (rehace una vez las malas). */
+  async function hacerFotos(id, l, carpeta, lista, { limite = 3 } = {}) {
+    const foto = rutaFoto(l.productoId, 1);
+    let listo = { listo: modoPrueba(), nombre: 'ChatGPT' };
+    if (!modoPrueba()) listo = await (await import('./imagen.js')).motorLandingListo();
+    if (!listo.listo) throw Object.assign(new Error('motor'), { publico: listo.mensaje || 'Conecta ChatGPT en Ajustes › Conexiones para hacer las fotos.' });
+    const archivoFotos = path.join(carpeta, 'reto-fotos.json');
+    const estados = lista.map((f) => ({ id: f.archivo.replace(/^fotos\//, ''), estado: f.hecha ? 'lista' : 'en-cola' }));
+    const actualizar = (archivo, c) => {
+      Object.assign(estados.find((s) => s.id === archivo.replace(/^fotos\//, '')) || {}, c);
+      h.guardar(id, { imagenesEstado: estados.map((s) => ({ ...s })) });
+    };
+    h.guardar(id, { imagenesEstado: estados });
+    const hacer = async (f) => {
+      if (f.hecha) return;
+      actualizar(f.archivo, { estado: 'generando' });
+      const destino = path.join(carpeta, f.archivo);
+      const crudo = path.join(carpeta, '_crudo', `${path.basename(f.archivo, path.extname(f.archivo))}.png`);
+      try {
+        fs.mkdirSync(path.dirname(crudo), { recursive: true });
+        if (modoPrueba()) {
+          if (!foto) throw new Error('El producto no tiene foto.');
+          fs.copyFileSync(foto, crudo);
+        } else {
+          const { generarImagenLanding } = await import('./imagen.js');
+          await generarImagenLanding({ prompt: `${f.prompt}\n\n${REALISMO_RETO}\nThe product must look exactly like the reference photo (same container, shape, colors and label).`, referencias: foto ? [foto] : [], aspecto: /^fotos\/ugc-/.test(f.archivo) ? '2:3' : '1:1', rutaDestino: crudo });
+        }
+        await ffmpeg(['-i', crudo, ...(f.archivo.endsWith('.jpg') ? ['-q:v', '3'] : []), destino]);
+        f.hecha = true;
+        escribirJSON(archivoFotos, { fotos: lista });
+        actualizar(f.archivo, { estado: 'lista' });
+      } catch (e) {
+        actualizar(f.archivo, { estado: 'error', error: String(e?.message || e).slice(0, 160) });
+      } finally {
+        fs.rmSync(crudo, { force: true });
+      }
+    };
+    const { procesarImagenes } = await import('./personas.js');
+    await procesarImagenes(lista, hacer, limite);
+    const malas = await revisarFotos(l, carpeta, lista, foto);
+    if (malas.length) {
+      h.avanzar(id, `Renata vio ${malas.length} foto${malas.length === 1 ? '' : 's'} con problemas: las rehago una vez.`);
+      const rehacer = lista.filter((f) => malas.some((m) => m.archivo === f.archivo));
+      for (const f of rehacer) f.hecha = false;
+      await procesarImagenes(rehacer, hacer, limite);
+      const siguen = await revisarFotos(l, carpeta, rehacer, foto);
+      for (const m of siguen) actualizar(m.archivo, { estado: 'revisar', error: m.problema });
+    }
+    fs.rmSync(path.join(carpeta, '_crudo'), { recursive: true, force: true });
+  }
+
+  return { estructura, copy, fotos, costoFotos, quitarMuestras, elegirTitulo, shopify, publicar, rapido };
 }
 
 /** La fecha de fin de la oferta: la que pone el dueño (AAAA-MM-DD) o en 7 días. */

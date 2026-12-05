@@ -212,3 +212,16 @@
 .ld-reto__shopify .ld-reto__acciones { justify-content: flex-start; align-items: center; }
 .ld-reto__shopify .ld-enlace { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--acento); }
 .ld-reto__publicar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; color: var(--texto-2); }
+
+/* (2026-12-05d) las dos pestañas: el avance por partes y el tiempo real */
+.ld-partes { display: grid; gap: var(--e-2, 8px); }
+.ld-partes__tiempo { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.ld-partes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ld-partes li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border: 1px solid var(--borde, rgba(255,255,255,.12)); border-radius: 4px; }
+.ld-partes li > span { display: inline-flex; align-items: center; gap: 8px; }
+.ld-partes li small { opacity: .75; }
+.ld-partes li[data-estado='lista'] svg { color: var(--exito, #5fbf7f); }
+.ld-partes li[data-estado='error'] svg { color: var(--peligro, #e5484d); }
+.ld-partes__punto { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; display: inline-block; }
+/* (2026-12-05d) las dos pestañas de Landings: ícono y nombre en una línea */
+.ld-segmento.ld-pestanas button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
