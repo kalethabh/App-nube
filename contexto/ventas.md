@@ -47,6 +47,11 @@ skill». La skill es `reto:tienda` de github.com/ecommaster777/reto-ecom-society
 - **Límites:** no se probó con Claude ni ChatGPT reales (en modo prueba todas las fotos son la del producto). Falta el
   paso 4 de la skill (subir a Shopify con su sección `pdp-reto.liquid`, la plantilla `product.reto` y las 3
   variantes): hoy se descarga o se usa «Subir a Shopify» de siempre. Siguiente paso: ese paso 4.
+- **Observaciones de qa (no bloquean, pendientes):** (1) si falla un «cambios» en el paso 3, «Reintentar» rehace el copy
+  sin el pedido y vuelve al paso 2; (2) tras «Quitar las de muestra», un «cambios» posterior obliga a la IA a volver a
+  poner reseñas (la forma lo exige); (3) arreglado: el error al quitar muestras sin copy ya sale en español.
+- **PR:** #345, espera visto bueno de Kaleth con capturas (cambio visible de flujo). Regresión: probar-landings 109/109,
+  probar-plantillas-landing 49/49, probar-embudo-landing 23/23.
 
 ## Landings listas para el método de copy (2026-12-03, AG-ventas)
 
