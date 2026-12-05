@@ -234,8 +234,15 @@
       "reciclar": false
     }
   },
-  "ultimaRevision": null,
+  "ultimaRevision": {
+    "situacion": "S1",
+    "situacionTexto": "Producto nuevo o sin ventas",
+    "fatigados": [],
+    "ganadores": [],
+    "sinReemplazo": [],
+    "fecha": "2026-12-05T18:22:19.919Z"
+  },
   "producidas": {},
   "productoId": "vitalabh-aguaje-fcf3",
-  "actualizado": "2026-12-04T18:03:24.403Z"
+  "actualizado": "2026-12-05T18:22:19.919Z"
 }
