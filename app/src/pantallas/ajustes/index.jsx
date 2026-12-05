@@ -5,7 +5,7 @@
 // Preferencias (idioma, mercado y subtítulos por defecto) se quitó: el idioma y el mercado salen de la ficha de cada
 // producto y los subtítulos se cambian en el editor (Diego, 2026-10-26: "si no se va a usar, hay que quitarlo").
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Cloud, Send, Cpu, Info, ShieldCheck, SunMoon, PlugZap, SlidersHorizontal, Wallet } from 'lucide-react';
+import { Bot, Cloud, Send, Cpu, Info, ShieldCheck, SunMoon, PlugZap, SlidersHorizontal, Store, Wallet } from 'lucide-react';
 import { CabeceraPagina, PuntoEstado, useAvisos } from '../../componentes/index.js';
 import { useEstado } from '../../datos/api.js';
 import { ir, rutas } from '../../datos/rutas.js';
@@ -16,6 +16,7 @@ import { Modelos, resumenModelos } from './Modelos.jsx';
 import { TuPC } from './TuPC.jsx';
 import { AcercaDe } from './AcercaDe.jsx';
 import { Inversion } from './Inversion.jsx';
+import { Ventas } from './Ventas.jsx';
 import { Apariencia } from './Apariencia.jsx';
 import { Guardado } from './Guardado.jsx';
 import { Conector } from './Conector.jsx';
@@ -32,6 +33,7 @@ const SECCIONES = [
   { id: 'modelos', texto: 'Modelos', icono: SlidersHorizontal, grupo: 'Para crear' },
   { id: 'guardado', texto: 'Guardado', icono: Cloud, grupo: 'Para crear' },
   { id: 'inversion', texto: 'Inversión', icono: Wallet, grupo: 'Para crear' },
+  { id: 'ventas', texto: 'Ventas', icono: Store, grupo: 'Para crear' },
   { id: 'tu-pc', texto: 'Tu PC', icono: Cpu, grupo: 'Tu app' },
   { id: 'cuentas', texto: 'Cuentas y accesos', icono: ShieldCheck, grupo: 'Tu app' },
   { id: 'apariencia', texto: 'Apariencia', icono: SunMoon, grupo: 'Tu app' },
@@ -247,6 +249,7 @@ export default function Ajustes({ consulta }) {
           {activa === 'tu-pc' ? <TuPC ajustes={ajustes} recargar={recargar} alCambiarALaVez={(v) => guardarPreferencia({ aLaVez: v })} /> : null}
           {activa === 'guardado' ? <Guardado /> : null}
           {activa === 'inversion' ? <Inversion /> : null}
+          {activa === 'ventas' ? <Ventas /> : null}
           {activa === 'telegram' ? <Telegram estado={estado} recargar={recargarEstado} /> : null}
           {activa === 'conector' ? <Conector /> : null}
           {activa === 'cuentas' ? <Cuentas /> : null}
