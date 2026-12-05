@@ -1,0 +1,150 @@
+{
+ "datos": {
+  "nombre_producto": "Aguaje Cápsulas del Amazonas",
+  "marca": {
+   "nombre": "Aguaje",
+   "logo": "fotos/logo.png",
+   "producto_sin_fondo": "fotos/frasco.png",
+   "colores": {
+    "principal": "#7A2E1C",
+    "acento": "#E07A1F",
+    "fresco": "#7C9A3E",
+    "tinta": "#221713",
+    "fondo": "#F6EEE3",
+    "blanco": "#FFFCF7"
+   },
+   "fuentes": {
+    "titulos": "Fraunces",
+    "textos": "Nunito Sans"
+   }
+  },
+  "barra": {
+   "titulo": "PAGAS AL RECIBIR",
+   "sub": "Tratamiento completo x3 con envío gratis y pago contraentrega",
+   "fin": "2026-11-30T23:59:59"
+  },
+  "cinta": [
+   "Pagas al recibir",
+   "Aguaje del Amazonas",
+   "2 cápsulas al día",
+   "1 frasco = 1 mes",
+   "Envío gratis en el x3",
+   "Pídelo por WhatsApp"
+  ],
+  "prueba": {
+   "texto": "Más de 2.300 clientas en Colombia",
+   "caras": [
+    "fotos/ugc-1.jpg",
+    "fotos/ugc-2.jpg",
+    "fotos/ugc-3.jpg",
+    "fotos/ugc-4.jpg"
+   ]
+  },
+  "categoria": "Cápsulas de aguaje del Amazonas",
+  "titulo": "Tus curvas, sin quirófano",
+  "frase": "Dos cápsulas de aguaje al día para acompañar tu comida y tu rutina, y volver a sentirte segura en jeans, sin agujas ni cirugías.",
+  "iconos": [
+   "Acompaña tus curvas",
+   "Sin agujas ni cirugía",
+   "Fruto del Amazonas",
+   "Fácil de tomar",
+   "Pagas al recibir",
+   "1 frasco = 1 mes"
+  ],
+  "ofertas": [
+   {
+    "nombre": "1 unidad",
+    "por_unidad": "$34.99 por frasco",
+    "precio": "$34.99",
+    "antes": "$39.99",
+    "ahorro": "LANZAMIENTO · Ahorra $5.00",
+    "unidades": 1,
+    "variante": 0
+   },
+   {
+    "nombre": "2 unidades",
+    "por_unidad": "$26.25 por frasco",
+    "precio": "$52.49",
+    "antes": "$69.98",
+    "ahorro": "LANZAMIENTO · Ahorra $17.49",
+    "unidades": 2,
+    "etiqueta": "",
+    "regalo": "✓ <b>Envío gratis</b> a toda Colombia",
+    "variante": 1
+   },
+   {
+    "nombre": "Tratamiento completo x3",
+    "por_unidad": "$23.33 por frasco",
+    "precio": "$69.98",
+    "antes": "$104.97",
+    "ahorro": "LANZAMIENTO · Ahorra $34.99",
+    "unidades": 3,
+    "etiqueta": "El más elegido",
+    "etiqueta_color": "fresco",
+    "regalo": "✓ <b>Envío gratis</b> y guía de rutina en casa de regalo",
+    "variante": 2
+   }
+  ],
+  "texto_por_unidad": "por frasco",
+  "texto_ahorro": "Ahorras",
+  "regalos_titulo": "REGALOS DESBLOQUEADOS",
+  "regalos": [
+   {
+    "img": "fotos/hero-regalo.jpg",
+    "antes": "$15.000",
+    "nombre": "Envío gratis",
+    "nivel": 1
+   },
+   {
+    "img": "fotos/principal.jpg",
+    "antes": "$29.900",
+    "nombre": "Guía de rutina en casa",
+    "nivel": 2
+   },
+   {
+    "img": "fotos/hero-regalo.jpg",
+    "antes": "$19.900",
+    "nombre": "Seguimiento por WhatsApp",
+    "nivel": 2
+   }
+  ],
+  "entrega": {
+   "min": 2,
+   "max": 5,
+   "texto": "Pide hoy, pagas al recibir y te llega entre el"
+  },
+  "suscripcion": "Pagas en efectivo cuando te llega &nbsp;|&nbsp; Sin tarjeta y sin suscripción",
+  "botones": {
+   "agregar": "Lo quiero, pago al recibir",
+   "pruebalo": "Pídelo sin riesgo",
+   "fijo": "Lo quiero"
+  },
+  "desplegables": [
+   {
+    "t": "Descripción",
+    "p": "Aguaje es una cápsula con el fruto del aguaje, la palma del Amazonas que en Colombia también llaman moriche o canangucha. Trae 60 cápsulas, un mes completo."
+   },
+   {
+    "t": "¿Por qué Aguaje?",
+    "p": "Porque no quieres agujas ni quirófano, y las sentadillas solas no te estaban dando lo que buscabas. Aguaje es un hábito de 2 cápsulas para acompañar tu comida y tu rutina todos los días."
+   },
+   {
+    "t": "Pago contraentrega",
+    "p": "Pagas en efectivo cuando el pedido llega a tu casa, sin tarjeta. Si tienes dudas antes de pedir, nos escribes por WhatsApp y te respondemos."
+   },
+   {
+    "t": "Beneficios",
+    "p": "Acompaña tu rutina de curvas con un fruto amazónico rico en vitamina A y vitamina E, sin agujas y sin cirugía."
+   },
+   {
+    "t": "Cómo tomarlo",
+    "p": "2 cápsulas al día con el almuerzo, todos los días. Funciona como hábito, por eso lo ideal es el tratamiento completo de 3 meses junto con buena comida y tu rutina de pierna."
+   },
+   {
+    "t": "¿Tienen garantía?",
+    "p": "Sí, 30 días. Si no te convence, nos escribes por WhatsApp y te devolvemos tu plata."
+   }
+  ]
+ },
+ "resumen": "Aguaje (datos de prueba): portada y oferta."
+}

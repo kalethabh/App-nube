@@ -1,0 +1,142 @@
+{
+ "datos": {
+  "bloque_oscuro": {
+   "titulo": "Dos cápsulas, tres meses",
+   "numero": "2 cápsulas",
+   "texto": "Con el almuerzo, todos los días, y tu rutina hace el resto."
+  },
+  "ingredientes": {
+   "titulo": "Un fruto del Amazonas,",
+   "titulo_acento": "un hábito simple",
+   "sub": "Lo que hace cada parte por ti.",
+   "items": [
+    {
+     "img": "fotos/cerezas.jpg",
+     "t": "Aguaje",
+     "p": "El fruto de la palma de moriche, que en la Amazonía se come fresco, en jugo y en helado, ahora en una cápsula."
+    },
+    {
+     "img": "fotos/semillas.jpg",
+     "t": "Vitamina A y E del fruto",
+     "p": "El naranja de la pulpa viene de su vitamina A, y su aceite trae vitamina E, que acompañan el cuidado de tu piel."
+    },
+    {
+     "img": "fotos/capsulas-mano.jpg",
+     "t": "Cápsula fácil de tomar",
+     "p": "Sin sabor, pasa con un trago de agua y no tienes que licuar ni preparar nada."
+    }
+   ]
+  },
+  "sientete": {
+   "titulo": "Siéntete segura cada día",
+   "sub": "Lo que hace Aguaje por ti, día a día.",
+   "iconos": [
+    {
+     "icono": "corazon",
+     "t": "Más segura con tu ropa"
+    },
+    {
+     "icono": "fruta",
+     "t": "Fruto del Amazonas"
+    },
+    {
+     "icono": "check",
+     "t": "Sin agujas ni cirugía"
+    }
+   ]
+  },
+  "beneficios": {
+   "titulo": "Luce tus jeans en 3 meses",
+   "sub": "Dos cápsulas al día, más tu comida y tu rutina.",
+   "items": [
+    {
+     "img": "fotos/paseo-perro.jpg",
+     "t": "Sal en jeans sin taparte",
+     "p": "Sin amarrarte la chaqueta a la cintura."
+    },
+    {
+     "img": "fotos/cena-familia.jpg",
+     "t": "Estrena ese vestido ajustado",
+     "p": "Para el almuerzo familiar del domingo."
+    },
+    {
+     "img": "fotos/abuelo-futbol.jpg",
+     "t": "Juega con tus hijos en leggings",
+     "p": "Cómoda y contenta con tu figura."
+    },
+    {
+     "img": "fotos/tomando-capsula.jpg",
+     "t": "Fácil de tomar",
+     "p": "Dos cápsulas con el almuerzo."
+    }
+   ]
+  },
+  "razones": {
+   "titulo_acento": "5 razones",
+   "titulo": "por las que eligen Aguaje",
+   "sub": "Una rutina simple, un fruto que ya conoces y pago al recibir.",
+   "etiqueta": "Razón",
+   "items": [
+    {
+     "img": "fotos/hero-regalo.jpg",
+     "t": "Sin agujas ni quirófano",
+     "p": "Un apoyo natural que tomas en tu casa, sin pasar por una clínica."
+    },
+    {
+     "img": "fotos/capsulas-mano.jpg",
+     "t": "Una rutina que sí se cumple",
+     "p": "Dos cápsulas al día, nada que medir ni licuar."
+    },
+    {
+     "img": "fotos/buro.jpg",
+     "t": "Pagas cuando te llega",
+     "p": "En efectivo, en la puerta de tu casa."
+    },
+    {
+     "img": "fotos/hombre-cocina.jpg",
+     "t": "Para tres meses, no para una semana",
+     "p": "Las curvas se trabajan con constancia, por eso el x3 es el más elegido."
+    },
+    {
+     "img": "fotos/garantia-retrato.jpg",
+     "t": "30 días para probarlo",
+     "p": "Si no te convence, te devolvemos tu plata."
+    }
+   ]
+  },
+  "comparacion": {
+   "titulo": "Aguaje vs. otras marcas",
+   "sub": "La diferencia está en lo que lleva y en cómo te respaldamos.",
+   "nuestro_img": "fotos/principal.jpg",
+   "otro_img": "fotos/otra-marca.jpg",
+   "otro_nombre": "Otras",
+   "filas": [
+    "Aguaje en cada cápsula",
+    "Cápsula sin sabor",
+    "Pagas al recibir",
+    "Garantía de 30 días",
+    "Atención por WhatsApp",
+    "Envío gratis en el x3"
+   ]
+  },
+  "garantia": {
+   "dias": 30,
+   "unidad": "DÍAS",
+   "kicker": "PRUÉBALO TRANQUILA",
+   "titulo": "Pruébalo 30 días tranquila",
+   "texto": "Si en tus primeros 30 días no te convence, nos escribes por WhatsApp y te devolvemos tu plata, sin preguntas.",
+   "img": "fotos/garantia-retrato.jpg"
+  },
+  "repetir": {
+   "titulo_acento": "Compártelo con tu hermana.",
+   "titulo": "Lleva más, ahorra más.",
+   "sub": "Tómenlo juntas y se acompañan en la rutina.",
+   "imgs": [
+    "fotos/principal.jpg",
+    "fotos/hero-regalo.jpg",
+    "fotos/principal.jpg"
+   ]
+  }
+ },
+ "resumen": "Aguaje (datos de prueba): beneficios y razones."
+}

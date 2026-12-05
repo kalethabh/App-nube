@@ -15,6 +15,7 @@
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
 //   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
 //   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
+//   POST   /api/landings/rapida { tipo: 'clon'|'reto', productoId, precios, whatsapp?, fin?, url? } -> las dos pestañas, de una vez
 //   GET/POST /api/landings/ajustes { cambios } -> Ajustes › Ventas (recaudo, devoluciones, margen mínimo, WhatsApp por país)
 //   GET    /api/landings/reto/info · POST /api/landings/reto · GET /api/landings/:id/reto/costo · POST /api/landings/:id/reto { accion }
 //          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
@@ -28,7 +29,7 @@ import { soloDesdeLaApp } from '../lib/productos.js';
 import { listar, leer, crear, crearDesdePlantilla, borrar, medirDeNuevo, analizarDeNuevo, carpetaDe, subirFotoResena } from '../lib/landings/index.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
 import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, subirArchivo, MAX_HTML, MAX_ARCHIVO, INTERNOS } from '../lib/landings/mis-plantillas.js';
-import { crearConPlantilla, crearDesdeCero, crearConReto, accionReto, costoReto } from '../lib/landings/index.js';
+import { crearConPlantilla, crearDesdeCero, crearConReto, accionReto, costoReto, crearRapida, tieneInvestigacion, accionRapida } from '../lib/landings/index.js';
 import { plantillaBase, PLANTILLA_BASE } from '../lib/landings/mis-plantillas.js';
 import { plantillaDeProducto } from '../lib/landings/plantilla-copy.js';
 
@@ -94,7 +95,7 @@ export default function rutasLandings(app) {
       }
     }
     const dv = devolucionesDe(nombreProd, av);
-    return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: av.margenMinimo, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, whatsapp: av.whatsapp, monedas: Object.keys(m.MONEDAS_RETO), costo };
+    return { investigacion: pid ? tieneInvestigacion(pid) : null, disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: av.margenMinimo, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, whatsapp: av.whatsapp, monedas: Object.keys(m.MONEDAS_RETO), costo };
   }));
   // (2026-12-05c) Ajustes › Ventas
   app.get('/api/landings/ajustes', r(async () => {
@@ -106,6 +107,9 @@ export default function rutasLandings(app) {
     return { ajustes: a.guardarAjustesVentas(req.body?.cambios || {}), porDefecto: a.POR_DEFECTO };
   }));
   app.post('/api/landings/reto', soloDesdeLaApp, json, r((req) => crearConReto(req.body || {})));
+  // (2026-12-05d) las dos pestañas: Clonar tal cual · Plantilla ganadora, de una vez
+  app.post('/api/landings/rapida', soloDesdeLaApp, json, r((req) => crearRapida(req.body || {})));
+  app.post('/api/landings/:id/rapida', soloDesdeLaApp, json, r((req) => accionRapida(req.params.id, req.body || {})));
   app.get('/api/landings/:id/reto/costo', r((req) => costoReto(req.params.id)));
   app.post('/api/landings/:id/reto', soloDesdeLaApp, json, r((req) => accionReto(req.params.id, req.body || {})));
   app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));

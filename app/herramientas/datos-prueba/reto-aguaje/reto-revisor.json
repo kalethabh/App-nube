@@ -1,0 +1,604 @@
+{
+ "datos": {
+  "idioma": "es-CO",
+  "nombre_producto": "Aguaje Cápsulas del Amazonas",
+  "marca": {
+   "nombre": "Aguaje",
+   "logo": "fotos/logo.png",
+   "producto_sin_fondo": "fotos/frasco.png",
+   "colores": {
+    "principal": "#7A2E1C",
+    "acento": "#E07A1F",
+    "fresco": "#7C9A3E",
+    "tinta": "#221713",
+    "fondo": "#F6EEE3",
+    "blanco": "#FFFCF7"
+   },
+   "fuentes": {
+    "titulos": "Fraunces",
+    "textos": "Nunito Sans"
+   }
+  },
+  "barra": {
+   "titulo": "PAGAS AL RECIBIR",
+   "sub": "Tratamiento completo x3 con envío gratis y pago contraentrega",
+   "fin": "2026-11-30T23:59:59"
+  },
+  "cinta": [
+   "Pagas al recibir",
+   "Aguaje del Amazonas",
+   "2 cápsulas al día",
+   "1 frasco = 1 mes",
+   "Envío gratis en el x3",
+   "Pídelo por WhatsApp"
+  ],
+  "galeria": [
+   "fotos/galeria-1.jpg",
+   "fotos/galeria-2.jpg",
+   "fotos/galeria-3.jpg",
+   "fotos/galeria-4.jpg",
+   "fotos/galeria-5.jpg",
+   "fotos/galeria-6.jpg",
+   "fotos/galeria-7.jpg"
+  ],
+  "img_paquete": "fotos/principal.jpg",
+  "prueba": {
+   "texto": "Más de 2.300 clientas en Colombia",
+   "caras": [
+    "fotos/ugc-1.jpg",
+    "fotos/ugc-2.jpg",
+    "fotos/ugc-3.jpg",
+    "fotos/ugc-4.jpg"
+   ]
+  },
+  "categoria": "Cápsulas de aguaje del Amazonas",
+  "titulo": "Tus curvas, sin quirófano",
+  "frase": "Dos cápsulas de aguaje al día para acompañar tu comida y tu rutina, y volver a sentirte segura en jeans, sin agujas ni cirugías.",
+  "iconos": [
+   "Acompaña tus curvas",
+   "Sin agujas ni cirugía",
+   "Fruto del Amazonas",
+   "Fácil de tomar",
+   "Pagas al recibir",
+   "1 frasco = 1 mes"
+  ],
+  "ofertas": [
+   {
+    "nombre": "1 unidad",
+    "por_unidad": "$34.99 por frasco",
+    "precio": "$34.99",
+    "antes": "$39.99",
+    "ahorro": "LANZAMIENTO · Ahorra $5.00",
+    "unidades": 1,
+    "variante": 0
+   },
+   {
+    "nombre": "2 unidades",
+    "por_unidad": "$26.25 por frasco",
+    "precio": "$52.49",
+    "antes": "$69.98",
+    "ahorro": "LANZAMIENTO · Ahorra $17.49",
+    "unidades": 2,
+    "etiqueta": "",
+    "regalo": "✓ <b>Envío gratis</b> a toda Colombia",
+    "variante": 1
+   },
+   {
+    "nombre": "Tratamiento completo x3",
+    "por_unidad": "$23.33 por frasco",
+    "precio": "$69.98",
+    "antes": "$104.97",
+    "ahorro": "LANZAMIENTO · Ahorra $34.99",
+    "unidades": 3,
+    "etiqueta": "El más elegido",
+    "etiqueta_color": "fresco",
+    "regalo": "✓ <b>Envío gratis</b> y guía de rutina en casa de regalo",
+    "variante": 2
+   }
+  ],
+  "texto_por_unidad": "por frasco",
+  "texto_ahorro": "Ahorras",
+  "oferta_elegida": 2,
+  "regalos_titulo": "REGALOS DESBLOQUEADOS",
+  "regalos": [
+   {
+    "img": "fotos/hero-regalo.jpg",
+    "antes": "$15.000",
+    "nombre": "Envío gratis",
+    "nivel": 1
+   },
+   {
+    "img": "fotos/principal.jpg",
+    "antes": "$29.900",
+    "nombre": "Guía de rutina en casa",
+    "nivel": 2
+   },
+   {
+    "img": "fotos/hero-regalo.jpg",
+    "antes": "$19.900",
+    "nombre": "Seguimiento por WhatsApp",
+    "nivel": 2
+   }
+  ],
+  "entrega": {
+   "min": 2,
+   "max": 5,
+   "texto": "Pide hoy, pagas al recibir y te llega entre el"
+  },
+  "suscripcion": "Pagas en efectivo cuando te llega &nbsp;|&nbsp; Sin tarjeta y sin suscripción",
+  "botones": {
+   "agregar": "Lo quiero, pago al recibir",
+   "pruebalo": "Pídelo sin riesgo",
+   "fijo": "Lo quiero"
+  },
+  "desplegables": [
+   {
+    "t": "Descripción",
+    "p": "Aguaje es una cápsula con el fruto del aguaje, la palma del Amazonas que en Colombia también llaman moriche o canangucha. Trae 60 cápsulas, un mes completo."
+   },
+   {
+    "t": "¿Por qué Aguaje?",
+    "p": "Porque no quieres agujas ni quirófano, y las sentadillas solas no te estaban dando lo que buscabas. Aguaje es un hábito de 2 cápsulas para acompañar tu comida y tu rutina todos los días."
+   },
+   {
+    "t": "Pago contraentrega",
+    "p": "Pagas en efectivo cuando el pedido llega a tu casa, sin tarjeta. Si tienes dudas antes de pedir, nos escribes por WhatsApp y te respondemos."
+   },
+   {
+    "t": "Beneficios",
+    "p": "Acompaña tu rutina de curvas con un fruto amazónico rico en vitamina A y vitamina E, sin agujas y sin cirugía."
+   },
+   {
+    "t": "Cómo tomarlo",
+    "p": "2 cápsulas al día con el almuerzo, todos los días. Funciona como hábito, por eso lo ideal es el tratamiento completo de 3 meses junto con buena comida y tu rutina de pierna."
+   },
+   {
+    "t": "¿Tienen garantía?",
+    "p": "Sí, 30 días. Si no te convence, nos escribes por WhatsApp y te devolvemos tu plata."
+   }
+  ],
+  "bloque_oscuro": {
+   "titulo": "Dos cápsulas, tres meses",
+   "numero": "2 cápsulas",
+   "texto": "Con el almuerzo, todos los días, y tu rutina hace el resto."
+  },
+  "ingredientes": {
+   "titulo": "Un fruto del Amazonas,",
+   "titulo_acento": "un hábito simple",
+   "sub": "Lo que hace cada parte por ti.",
+   "items": [
+    {
+     "img": "fotos/cerezas.jpg",
+     "t": "Aguaje",
+     "p": "El fruto de la palma de moriche, que en la Amazonía se come fresco, en jugo y en helado, ahora en una cápsula."
+    },
+    {
+     "img": "fotos/semillas.jpg",
+     "t": "Vitamina A y E del fruto",
+     "p": "El naranja de la pulpa viene de su vitamina A, y su aceite trae vitamina E, que acompañan el cuidado de tu piel."
+    },
+    {
+     "img": "fotos/capsulas-mano.jpg",
+     "t": "Cápsula fácil de tomar",
+     "p": "Sin sabor, pasa con un trago de agua y no tienes que licuar ni preparar nada."
+    }
+   ]
+  },
+  "resenas": {
+   "titulo": "Lo que cuentan ellas",
+   "sub": "Lo cuentan quienes ya toman Aguaje. Los resultados varían.",
+   "verificada": "Compra verificada",
+   "fotos": [
+    "fotos/ugc-1.jpg",
+    "fotos/ugc-2.jpg",
+    "fotos/ugc-3.jpg",
+    "fotos/ugc-4.jpg",
+    "fotos/hombre-cocina.jpg"
+   ],
+   "items": [
+    {
+     "titulo": "Me volví a poner mis jeans",
+     "texto": "Después de los dos niños los jeans me quedaban sueltos atrás. Lo tomo con el almuerzo y hago mi rutina en la casa, voy en el segundo frasco y me siento mucho más segura.",
+     "nombre": "Diana P.",
+     "ciudad": "Medellín"
+    },
+    {
+     "titulo": "Por fin algo sin agujas",
+     "texto": "Me daba pavor operarme o que me inyectaran algo raro. Lo pedí contraentrega para probar y ya voy por el tratamiento de tres meses.",
+     "nombre": "Yuliana R.",
+     "ciudad": "Cali"
+    },
+    {
+     "titulo": "Mi hermana me lo recomendó",
+     "texto": "Ella lo tomó primero y se le veían lindos los vestidos. A mí me llegó en tres días y pagué al recibir, súper fácil.",
+     "nombre": "Katherine M.",
+     "ciudad": "Barranquilla"
+    }
+   ]
+  },
+  "sientete": {
+   "titulo": "Siéntete segura cada día",
+   "sub": "Lo que hace Aguaje por ti, día a día.",
+   "iconos": [
+    {
+     "icono": "corazon",
+     "t": "Más segura con tu ropa"
+    },
+    {
+     "icono": "fruta",
+     "t": "Fruto del Amazonas"
+    },
+    {
+     "icono": "check",
+     "t": "Sin agujas ni cirugía"
+    }
+   ]
+  },
+  "beneficios": {
+   "titulo": "Luce tus jeans en 3 meses",
+   "sub": "Dos cápsulas al día, más tu comida y tu rutina.",
+   "items": [
+    {
+     "img": "fotos/paseo-perro.jpg",
+     "t": "Sal en jeans sin taparte",
+     "p": "Sin amarrarte la chaqueta a la cintura."
+    },
+    {
+     "img": "fotos/cena-familia.jpg",
+     "t": "Estrena ese vestido ajustado",
+     "p": "Para el almuerzo familiar del domingo."
+    },
+    {
+     "img": "fotos/abuelo-futbol.jpg",
+     "t": "Juega con tus hijos en leggings",
+     "p": "Cómoda y contenta con tu figura."
+    },
+    {
+     "img": "fotos/tomando-capsula.jpg",
+     "t": "Fácil de tomar",
+     "p": "Dos cápsulas con el almuerzo."
+    }
+   ]
+  },
+  "razones": {
+   "titulo_acento": "5 razones",
+   "titulo": "por las que eligen Aguaje",
+   "sub": "Una rutina simple, un fruto que ya conoces y pago al recibir.",
+   "etiqueta": "Razón",
+   "items": [
+    {
+     "img": "fotos/hero-regalo.jpg",
+     "t": "Sin agujas ni quirófano",
+     "p": "Un apoyo natural que tomas en tu casa, sin pasar por una clínica."
+    },
+    {
+     "img": "fotos/capsulas-mano.jpg",
+     "t": "Una rutina que sí se cumple",
+     "p": "Dos cápsulas al día, nada que medir ni licuar."
+    },
+    {
+     "img": "fotos/buro.jpg",
+     "t": "Pagas cuando te llega",
+     "p": "En efectivo, en la puerta de tu casa."
+    },
+    {
+     "img": "fotos/hombre-cocina.jpg",
+     "t": "Para tres meses, no para una semana",
+     "p": "Las curvas se trabajan con constancia, por eso el x3 es el más elegido."
+    },
+    {
+     "img": "fotos/garantia-retrato.jpg",
+     "t": "30 días para probarlo",
+     "p": "Si no te convence, te devolvemos tu plata."
+    }
+   ]
+  },
+  "comparacion": {
+   "titulo": "Aguaje vs. otras marcas",
+   "sub": "La diferencia está en lo que lleva y en cómo te respaldamos.",
+   "nuestro_img": "fotos/principal.jpg",
+   "otro_img": "fotos/otra-marca.jpg",
+   "otro_nombre": "Otras",
+   "filas": [
+    "Aguaje en cada cápsula",
+    "Cápsula sin sabor",
+    "Pagas al recibir",
+    "Garantía de 30 días",
+    "Atención por WhatsApp",
+    "Envío gratis en el x3"
+   ]
+  },
+  "garantia": {
+   "dias": 30,
+   "unidad": "DÍAS",
+   "kicker": "PRUÉBALO TRANQUILA",
+   "titulo": "Pruébalo 30 días tranquila",
+   "texto": "Si en tus primeros 30 días no te convence, nos escribes por WhatsApp y te devolvemos tu plata, sin preguntas.",
+   "img": "fotos/garantia-retrato.jpg"
+  },
+  "videos": {
+   "titulo": "Mujeres reales.",
+   "titulo_acento": "Historias reales.",
+   "sub": "Escúchalo de ellas.",
+   "items": [
+    {
+     "video": "fotos/video-1.mp4",
+     "poster": "fotos/video-1.jpg",
+     "frase": "Ya me pongo mis jeans"
+    },
+    {
+     "video": "fotos/video-2.mp4",
+     "poster": "fotos/video-2.jpg",
+     "frase": "Lo pedí contraentrega"
+    },
+    {
+     "video": "fotos/video-3.mp4",
+     "poster": "fotos/video-3.jpg",
+     "frase": "Voy en mi tercer frasco"
+    }
+   ]
+  },
+  "repetir": {
+   "titulo_acento": "Compártelo con tu hermana.",
+   "titulo": "Lleva más, ahorra más.",
+   "sub": "Tómenlo juntas y se acompañan en la rutina.",
+   "imgs": [
+    "fotos/principal.jpg",
+    "fotos/hero-regalo.jpg",
+    "fotos/principal.jpg"
+   ]
+  },
+  "preguntas": {
+   "titulo": "Preguntas frecuentes",
+   "sub": "Lo que más nos preguntan antes de pedir.",
+   "items": [
+    {
+     "q": "¿En cuánto tiempo voy a notar el cambio?",
+     "a": "Funciona como hábito, tomándolo todos los días junto con tu comida y tu rutina. Por eso el tratamiento completo de 3 meses es el más elegido, y si en 30 días no te convence te devolvemos tu plata."
+    },
+    {
+     "q": "¿Lo puedo tomar si tomo medicamentos?",
+     "a": "Si tomas anticonceptivos, algo para la tiroides o cualquier medicamento, pregúntale a tu médico antes de empezar. Aguaje es un suplemento dietario, no un medicamento."
+    },
+    {
+     "q": "¿Qué lleva? ¿Es natural?",
+     "a": "Fruto de aguaje en polvo dentro de una cápsula sin sabor. Nada que tengas que preparar ni mezclar."
+    },
+    {
+     "q": "¿Lo puedo tomar en embarazo o lactancia?",
+     "a": "No. Si estás embarazada, das pecho o tienes alguna condición médica, consulta a tu médico antes de tomarlo."
+    },
+    {
+     "q": "¿Puedo pagar al recibir?",
+     "a": "Sí. Pagas en efectivo cuando el pedido llega a tu casa, sin tarjeta. Si prefieres, también nos escribes por WhatsApp y te lo tomamos por ahí."
+    },
+    {
+     "q": "¿Cuándo me llega?",
+     "a": "De 2 a 5 días hábiles en las principales ciudades, y te mandamos el número de guía por WhatsApp para que lo sigas."
+    },
+    {
+     "q": "¿Y si no me gusta?",
+     "a": "Tienes 30 días para probarlo. Si no te convence, nos escribes por WhatsApp y te devolvemos tu plata."
+    }
+   ]
+  },
+  "lista_resenas": {
+   "linea": "Más de 2.300 clientas confían en Aguaje",
+   "titulo": "Reseñas de clientas",
+   "sub": "Los resultados varían de persona a persona.",
+   "mas": "Ver más reseñas",
+   "items": [
+    {
+     "texto": "Me llegó a Bucaramanga en tres días y pagué al recibir. Ya voy por el segundo pedido.",
+     "nombre": "Lorena S.",
+     "etiquetas": [
+      "Pago al recibir",
+      "Recompra"
+     ]
+    },
+    {
+     "texto": "Me gusta que no sabe a nada, lo tomo con el almuerzo y no se me olvida.",
+     "nombre": "Paola A.",
+     "etiquetas": [
+      "Uso diario",
+      "Fácil de tomar"
+     ]
+    },
+    {
+     "texto": "Por WhatsApp me resolvieron todas las dudas antes de pedir, muy amables.",
+     "nombre": "Marcela V.",
+     "etiquetas": [
+      "Atención"
+     ]
+    }
+   ]
+  },
+  "pie": {
+   "titulo": "Entérate primero",
+   "texto": "Ofertas, novedades y consejos para tu rutina.",
+   "placeholder": "Tu correo",
+   "boton": "Enviar",
+   "links": [
+    "Preguntas frecuentes",
+    "Contacto",
+    "Rastrea tu pedido",
+    "Envíos",
+    "Devoluciones",
+    "Privacidad",
+    "Términos",
+    "Pago contraentrega"
+   ],
+   "legal": [
+    "¿Dudas? Escríbenos por WhatsApp de lunes a sábado.",
+    "Aguaje es un suplemento dietario. Este producto no es un medicamento, no suple una alimentación equilibrada y no está destinado a diagnosticar, tratar, curar ni prevenir ninguna enfermedad. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa. Registro sanitario INVIMA: consúltalo en la etiqueta del frasco.",
+    "Los resultados varían. Las reseñas reflejan experiencias individuales y no son una garantía.",
+    "No se recomienda en embarazo ni lactancia. Consulta a tu médico antes de tomar cualquier suplemento, sobre todo si tomas medicamentos o tienes una condición médica."
+   ],
+   "pais": "Colombia (COP $) ⌄"
+  },
+  "whatsapp": "",
+  "carrusel": {
+   "p1": {
+    "foto": "fotos/principal-hd.jpg",
+    "sello": "PAGAS AL<br>RECIBIR",
+    "recuadros": [
+     {
+      "icono": "corazon",
+      "t": "Acompaña tus curvas"
+     },
+     {
+      "icono": "fruta",
+      "t": "Fruto del Amazonas"
+     },
+     {
+      "icono": "check",
+      "t": "Sin agujas ni cirugía"
+     }
+    ]
+   },
+   "p2": {
+    "titulo": "Siéntete segura cada día",
+    "sub": "Menos tiempo tapándote con la blusa y más días luciendo tu ropa. Esto es lo que hace distinto a Aguaje.",
+    "iconos": [
+     {
+      "icono": "persona",
+      "t": "Luce tus jeans"
+     },
+     {
+      "icono": "fruta",
+      "t": "Vitamina A y E del fruto"
+     },
+     {
+      "icono": "rayo",
+      "t": "Un hábito que sí cumples"
+     }
+    ]
+   },
+   "p3": {
+    "titulo": "Por qué confiar en Aguaje",
+    "fondo": "fotos/cerezas.jpg",
+    "sellos": [
+     {
+      "icono": "fruta",
+      "t": "Un fruto que ya conoces"
+     },
+     {
+      "icono": "capsula",
+      "t": "Cápsula sin sabor"
+     },
+     {
+      "icono": "check",
+      "t": "Fórmula simple"
+     },
+     {
+      "icono": "escudo",
+      "t": "Garantía de 30 días"
+     }
+    ],
+    "puntos": [
+     "Sin sabor",
+     "Fácil de tragar",
+     "1 frasco = 1 mes",
+     "Pagas al recibir",
+     "Atención por WhatsApp",
+     "Para todos los días"
+    ]
+   },
+   "p4": {
+    "cita": "El único suplemento que",
+    "cita_acento": "sí me hizo sentir segura",
+    "texto": "Volví a ponerme mis jeans y el vestido que tenía guardado hace dos años.",
+    "nombre": "Diana P., Medellín",
+    "foto": "fotos/garantia-retrato-hd.jpg"
+   },
+   "p5": {
+    "foto": "fotos/capsulas-macro-hd.jpg",
+    "detalles": [
+     {
+      "icono": "fruta",
+      "t": "Aguaje del Amazonas"
+     },
+     {
+      "icono": "hoja",
+      "t": "Fruto en polvo"
+     },
+     {
+      "icono": "capsula",
+      "t": "Cápsula sin sabor"
+     },
+     {
+      "icono": "mas",
+      "t": "Vitamina A y E"
+     },
+     {
+      "icono": "check",
+      "t": "Fácil de tomar"
+     },
+     {
+      "icono": "frasco",
+      "t": "60 cápsulas, 1 mes"
+     }
+    ]
+   },
+   "p6": {
+    "titulo": "Aguaje vs. otras marcas",
+    "otro_img": "fotos/otra-marca.jpg",
+    "filas": [
+     {
+      "icono": "fruta",
+      "t": "Aguaje en cada cápsula"
+     },
+     {
+      "icono": "capsula",
+      "t": "Cápsula sin sabor"
+     },
+     {
+      "icono": "camion",
+      "t": "Pagas al recibir"
+     },
+     {
+      "icono": "escudo",
+      "t": "Garantía de 30 días"
+     },
+     {
+      "icono": "chat",
+      "t": "Atención por WhatsApp"
+     }
+    ]
+   },
+   "p7": {
+    "titulo": "Información nutricional",
+    "porcion_t": "Porción:",
+    "porcion": "2 cápsulas",
+    "porciones_t": "Porciones por envase:",
+    "porciones": "30",
+    "cabecera": "CONTENIDO POR PORCIÓN",
+    "ingredientes": [
+     {
+      "n": "Aguaje",
+      "detalle": "(Mauritia flexuosa), fruto en polvo"
+     }
+    ],
+    "nota": "* Valor diario no establecido. Otros ingredientes: cápsula. Consérvese en un lugar fresco y seco, fuera del alcance de los niños.",
+    "pasos": [
+     {
+      "icono": "capsula",
+      "t": "Toma 2 cápsulas"
+     },
+     {
+      "icono": "vaso",
+      "t": "Con un vaso de agua"
+     },
+     {
+      "icono": "sol",
+      "t": "Una vez al día, con el almuerzo"
+     }
+    ]
+   }
+  }
+ },
+ "cambios": [
+  "Un solo tono (datos de prueba)."
+ ],
+ "resumen": "Aguaje (datos de prueba): revisión del tono y las reglas."
+}

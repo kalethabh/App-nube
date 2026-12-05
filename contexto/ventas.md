@@ -8,6 +8,42 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Landings con dos pestañas, de una vez y en paralelo (2026-12-05d, AG-ventas)
+
+Pedido de Kaleth (cambio de alcance después del #346): solo dos pestañas, «Clonar tal cual» y «Plantilla ganadora»,
+con Producto, precios 1/2/«Tratamiento completo x3», WhatsApp (precargado de Ajustes › Ventas), fecha de fin de la
+oferta y, al clonar, la URL. Sin más preguntas; textos con agentes en paralelo por grupos y un revisor al final con la
+skill copy del Reto; imágenes con su ChatGPT (sin costo) a la vez; avance por partes; meta 10 minutos; una sola
+revisión al final; Shopify solo cuando él diga y publicar solo con «publícalo».
+
+- **Pantalla** (`Rapida.jsx`, `index.jsx`): `FormularioRapido` con las dos pestañas. Lo viejo (Crear desde cero, Con mi
+  plantilla, selector de bases SCION/Reto/AMUNA/CEN) queda oculto con `const ANTIGUAS = false`; el código y las landings
+  hechas siguen. Aviso de margen bajo (costo S.E.P) que no frena. Sin investigación: error y no arranca (400).
+- **Plantilla ganadora rápida** (`plantilla-reto.js` › `rapido`, `GRUPOS_RETO`): 4 agentes a la vez (g1 portada y
+  oferta, g2 beneficios y razones, g3 prueba social y preguntas, g4 carrusel) + el agente de las ideas de fotos;
+  apenas tiene las ideas, `hacerFotos` (8 a la vez, revisión de Renata y una rehecha) corre mientras siguen los textos.
+  Después el revisor (Renata) unifica con toda la forma y `revisarCopyReto`. Termina en paso 4 «lista» con `tiempo`.
+- **Clonar tal cual rápido** (`index.js` › `crearRapida`, `sesionesRapidas`): copia exacta, 4 sesiones de textos por
+  índices en el orden de la página, una de imágenes (que arranca `generarImagenes(8)` apenas escribe su lista) y el
+  revisor. Un grupo sin textos se reintenta una vez y si no, error (nunca «lista» con textos de la otra tienda).
+  `ponerWhatsappYFecha` cambia los wa.me / api.whatsapp y fechas ISO, e inyecta `#kc-cuenta`: la copia es estática,
+  así que ese script pone a correr hasta la fecha del dueño cualquier «hh:mm:ss» del texto (horas totales).
+  «Reintentar» en `POST /api/landings/:id/rapida {accion:'reintentar'}` (solo con error).
+- **Shopify de la clonada** (`armarClonEnTema`, `accionRapida`): tema nuevo sin publicar, plantilla
+  `product.kads-<id>.liquid` con `{% layout none %}` y sus archivos a assets; producto activo con 3 paquetes, sin
+  colecciones ni menú. «Publícalo» exige `confirmo: true`. La ganadora usa su paso 4 de siempre.
+- **Velocidad**: el cupo global de imágenes sube a `max(3, limite)`; Lighthouse corre después de «lista» y no cuenta.
+
+Pruebas (modo prueba, una a la vez): `probar-landings-rapidas.mjs` 36/36 (nueva, no escribe .env; `RAPIDAS_AGUAJE=1`
+usa los datos de Aguaje y `RAPIDAS_CAPTURAS=<dir>` saca las capturas), `probar-landings` 109/109, `probar-landings-reto`
+68/68, `probar-plantillas-landing` 49/49, `probar-embudo-landing` 23/23, `probar-shopify` 58/58, build de Vite.
+Capturas en `/mnt/project-files/ventas/landings-dos-pestanas/`.
+
+Límites: el tiempo medido aquí es del simulador (segundos); el real (agentes de verdad + ChatGPT) hay que medirlo en
+la Mac. El simulador de la clonada solo cambia el nombre de la marca (no los precios ni el resto del texto). Shopify de
+la clonada no se probó con una tienda real. La falla de un grupo de textos y «Reintentar» de la clonada no tienen
+prueba de punta a punta (se revisó leyendo el código).
+
 ## Landings «Reto · 29 bloques»: exactas como la skill, con Shopify y el negocio de Kaleth (2026-12-05, AG-ventas)
 
 Pedido de Kaleth (rehace y amplía el #345): «Quiero que el generador de landings haga la página EXACTAMENTE como la

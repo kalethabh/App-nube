@@ -16,6 +16,11 @@ import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import ConMiPlantilla from './MisPlantillas.jsx';
 import { FormularioReto, PasosReto } from './Reto.jsx';
+import { FormularioRapido, PartesRapida, PrevisualDoble, ShopifyClon } from './Rapida.jsx';
+
+// (2026-12-05d) Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla ganadora). «Crear desde cero», «Con mi
+// plantilla» y el selector de bases (SCION, Reto, AMUNA, CEN) quedan ocultos, no borrados: ANTIGUAS = true los vuelve a mostrar.
+const ANTIGUAS = false;
 import './landings.css';
 
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -207,7 +212,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
             </a>
           ) : null}
           <span className="ld-item__meta">
-            {l.modo === 'reto' ? `Reto · 29 bloques · ${l.reto?.shopify?.estado === 'publicado' ? 'publicada en Shopify' : l.reto?.shopify?.estado === 'sin-publicar' ? 'en Shopify sin publicar' : `paso ${Math.min(l.reto?.paso || 1, 4)} de 4`}` : l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
+            {l.rapida ? `${l.modo === 'reto' ? 'Plantilla ganadora' : 'Clonada tal cual para tu producto'}${l.tiempo ? ` · lista en ${Math.floor(l.tiempo.segundos / 60)} min ${l.tiempo.segundos % 60} s` : ''}` : l.modo === 'reto' ? `Reto · 29 bloques · ${l.reto?.shopify?.estado === 'publicado' ? 'publicada en Shopify' : l.reto?.shopify?.estado === 'sin-publicar' ? 'en Shopify sin publicar' : `paso ${Math.min(l.reto?.paso || 1, 4)} de 4`}` : l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${l.estado}`}>
@@ -222,6 +227,12 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
         <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {l.error}</p>
       ) : null}
       {l.modo === 'reto' ? <PasosReto l={l} onCambio={onCambio} /> : null}
+      {l.rapida && l.modo !== 'reto' ? <PartesRapida l={l} /> : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'error' ? (
+        <div><Boton variante="secundario" tamano="chico" icono={RefreshCw} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/rapida`, { metodo: 'POST', cuerpo: { accion: 'reintentar' } }), 'Reintentando')}>Reintentar</Boton></div>
+      ) : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <PrevisualDoble id={l.id} version={l.actualizado} /> : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <ShopifyClon l={l} onCambio={onCambio} /> : null}
       {l.puntajes || p ? (
         <div className="ld-datos">
           {l.url ? <Medidor titulo="La original" p={l.puntajes?.original} /> : null}
@@ -442,6 +453,7 @@ export default function Landings({ consulta }) {
     <div className="pagina ld pila" style={{ '--hueco': 'var(--e-5)' }}>
       <CabeceraPagina titulo={proyecto ? landings[0]?.titulo || "Tu landing" : "Landings"} descripcion={proyecto ? "Cada sección con su captura, su mensaje y cómo mejorarla. La landing completa está abajo." : "Pega la dirección de una landing: la app la clona y te dice qué tan rápido carga."} />
       {!proyecto ? <section className="ld-nueva">
+        {!ANTIGUAS ? <FormularioRapido productos={productos} /> : <>
         <div className="ld-segmento" role="group" aria-label="Clonar o crear">
           <button type="button" className={forma === 'clonar' ? 'activo' : ''} aria-pressed={forma === 'clonar'} onClick={() => setForma('clonar')}>Clonar tal cual</button>
           <button type="button" className={forma === 'crear' ? 'activo' : ''} aria-pressed={forma === 'crear'} onClick={() => setForma('crear')}>Crear desde cero</button>
@@ -627,6 +639,7 @@ export default function Landings({ consulta }) {
             ? 'La copia exacta la hace el código; después la IA aplica lo que escribiste (si nombras uno de tus productos, usa su ficha y su investigación, y hace con ChatGPT las imágenes donde se ve el producto, con tu foto). Nada se inventa.'
             : 'La copia exacta la hace el código (sin IA): textos, imágenes, colores y estructura, y todo funciona como en la original (desplegables, pestañas, selectores, variantes). Quita la analítica, los píxeles y los popups de las apps, y deja las imágenes en WebP.'}
         </p>
+        </>}
         </>}
       </section>
       : null}

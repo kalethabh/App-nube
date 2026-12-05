@@ -38,13 +38,14 @@ export function conFotosResenas(reales,imagenes) {
 }
 let imagenesActivas=0;
 const esperandoImagen=[];
-async function conTurnoImagen(hacer) {
- if(imagenesActivas>=3)await new Promise(r=>esperandoImagen.push(r));else imagenesActivas++;
+// (2026-12-05d) las landings rápidas piden todas sus fotos a la vez (hasta `cupo`); las demás siguen de 3 en 3
+async function conTurnoImagen(hacer,cupo=3) {
+ if(imagenesActivas>=cupo)await new Promise(r=>esperandoImagen.push(r));else imagenesActivas++;
  try{return await hacer();}finally{const siguiente=esperandoImagen.shift();if(siguiente)siguiente();else imagenesActivas--;}
 }
 export async function procesarImagenes(items,hacer,limite=3) {
  const cola=[...items];
- await Promise.all(Array.from({length:Math.min(limite,cola.length)},async()=>{while(cola.length){const item=cola.shift();await conTurnoImagen(()=>hacer(item));}}));
+ await Promise.all(Array.from({length:Math.min(limite,cola.length)},async()=>{while(cola.length){const item=cola.shift();await conTurnoImagen(()=>hacer(item),Math.max(3,limite));}}));
 }
 export function tipoImagen({alt='',src='',seccion=''}={}) {
  if(/\.(svg|ico)(\?|$)|(?:icon|logo|estrella|star|check|badge)[-_.\/]/i.test(src))return 'recurso';
