@@ -115,6 +115,9 @@ const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, std
 app.stdout.pipe(log);
 app.stderr.pipe(log);
 const t0 = Date.now();
+// la clonada se guarda sola en «tus plantillas» (temp/_landings/_plantillas): la prueba borra solo las que dejó ella
+const PLANTILLAS = path.join(RAIZ, 'temp', '_landings', '_plantillas');
+const plantillasAntes = new Set(fs.existsSync(PLANTILLAS) ? fs.readdirSync(PLANTILLAS) : []);
 const creados = { producto: null, landings: [] };
 const leerL = async (id) => (await pedir(`/api/landings/${id}`)).datos;
 const quieta = (d) => d && !d.trabajando && ['esperando', 'lista', 'error'].includes(d.estado);
@@ -303,12 +306,15 @@ try {
   }
   if (!process.env.RAPIDAS_UI) {
     for (const id of creados.landings) fs.rmSync(carpeta(id), { recursive: true, force: true });
-    if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
-    try {
-      fs.rmdirSync(path.join(RAIZ, 'temp', '_landings'));
-    } catch {
-      /* no estaba vacía */
+    if (fs.existsSync(PLANTILLAS)) for (const p of fs.readdirSync(PLANTILLAS)) if (!plantillasAntes.has(p)) fs.rmSync(path.join(PLANTILLAS, p), { recursive: true, force: true });
+    for (const d of [PLANTILLAS, path.join(RAIZ, 'temp', '_landings')]) {
+      try {
+        fs.rmdirSync(d);
+      } catch {
+        /* no estaba vacía */
+      }
     }
+    if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
   } else console.log(`\n  Para las capturas: producto ${creados.producto} · landings ${creados.landings.join(', ')}`);
   fs.rmSync(path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`), { recursive: true, force: true });
   if (fallas) console.log(`\n  Registro de la app: ${path.join(TMP, 'app.log')}`);
