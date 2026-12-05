@@ -27,7 +27,7 @@ import { publicoVisual, direccionPersona, consultaDe, tipoImagen, planAdaptacion
 import { capturarSecciones,vincularCapturas } from './capturas.js';
 import { notificarLandingLista } from '../notificaciones.js';
 import { parse } from 'node-html-parser';
-import { TEMP, RAIZ } from '../rutas.js';
+import { TEMP, RAIZ, PUERTO } from '../rutas.js';
 import { leerJSON } from '../archivos.js';
 import { escribirJSON, ErrorApp, leerFicha, listarProductos, rutaFoto } from '../productos.js';
 import { modoPrueba } from '../procesos.js';
@@ -770,6 +770,104 @@ Tu respuesta final: solo LISTO.`;
     fs.writeFileSync(path.join(carpeta, 'index.html'), `<!doctype html>\n${raiz.querySelector('html')?.outerHTML || raiz.toString()}`);
   }
   guardar(id, { adaptada: { textos: cambiados, imagenes: hechas, pedidas: pedidas.length, faltantes:estados.filter(s=>s.estado!=='lista').map(s=>s.id), ...(datosJs.length ? { datos } : {}) } });
+}
+
+// ---------------------------------------------------------------- (2026-12-05) la plantilla del Reto de eCom Society
+// La skill `reto:tienda` tal cual (plantilla-reto.js): 4 pasos y el dueño aprueba cada uno.
+//   crearConReto({ productoId, precios: { moneda, uno, dos, tres, antes?, costos?, pasarela? }, fin?, prompt?, motor? })
+//   accionReto(id, { accion: 'aprobar'|'cambios'|'fotos'|'quitar-muestras', pedido?, confirmo? })
+//   costoReto(id) -> lo que se va a generar y su costo (antes del sí)
+let reto = null;
+async function motorReto() {
+  if (reto) return reto;
+  const m = await import('./plantilla-reto.js');
+  reto = { m, pasos: m.pasosReto({ leer, guardar, avanzar, archivo: archivoDe, url: (id, f) => `http://127.0.0.1:${PUERTO}/landing/${encodeURIComponent(id)}/${f}` }) };
+  return reto;
+}
+function deFondo(id, fn) {
+  enCurso.add(id);
+  return (async () => {
+    try {
+      await fn();
+    } catch (e) {
+      console.error('[landings] reto', id, e);
+      const l = leerJSON(archivoDe(id)) || {};
+      guardar(id, { estado: 'error', error: e?.publico || e?.message || 'No salió este paso.', reto: { ...(l.reto || {}), estado: 'error' } });
+    } finally {
+      enCurso.delete(id);
+    }
+  })();
+}
+export async function crearConReto({ productoId, precios = null, fin = '', prompt = '', motor = null } = {}) {
+  const { m, pasos } = await motorReto();
+  if (!m.retoDisponible()) throw new ErrorApp(409, 'La plantilla del Reto no está en esta instalación.');
+  const prod = listarProductos().find((p) => p.id === productoId);
+  if (!prod) throw new ErrorApp(400, 'Elige el producto para el que creas la landing.');
+  if (!rutaFoto(productoId, 1)) throw new ErrorApp(400, 'Ese producto no tiene foto: súbela en Productos (es la referencia de todas las fotos).');
+  const p = m.limpiarPreciosReto(precios);
+  if (!p) throw new ErrorApp(400, 'Pon los precios de los 3 paquetes (1, 2 y 3 unidades).');
+  if (!motor) {
+    try {
+      motor = motorElegido() || 'claude';
+    } catch {
+      motor = 'claude';
+    }
+  }
+  if (!['claude', 'codex'].includes(motor)) throw new ErrorApp(400, 'Elige Claude Code o Codex.');
+  const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
+  const id = `${base}-${m.idCorto()}`;
+  fs.mkdirSync(carpetaDe(id), { recursive: true });
+  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', motor, prompt: String(prompt || '').trim().slice(0, 4000), precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 1, estado: 'trabajando', fin: m.finDeOferta(fin) } });
+  deFondo(id, () => pasos.estructura(id));
+  return leer(id);
+}
+export async function costoReto(id) {
+  const l = leer(id);
+  if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
+  return (await motorReto()).pasos.costoFotos(id);
+}
+export async function accionReto(id, { accion, pedido = '', confirmo = false } = {}) {
+  const l = leer(id);
+  if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
+  if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine este paso.');
+  const { pasos } = await motorReto();
+  const paso = l.reto?.paso || 1;
+  const texto = String(pedido || '').trim().slice(0, 3000);
+  if (accion === 'quitar-muestras') return pasos.quitarMuestras(id);
+  if (accion === 'reintentar') {
+    if (l.estado !== 'error') throw new ErrorApp(409, 'Ese paso no tiene nada que reintentar.');
+    deFondo(id, () => (paso === 1 ? pasos.estructura(id) : paso === 2 ? pasos.copy(id) : pasos.fotos(id)));
+    return leer(id);
+  }
+  if (l.estado !== 'esperando') throw new ErrorApp(409, 'Este paso todavía no está listo para aprobar.');
+  if (accion === 'cambios') {
+    if (!texto) throw new ErrorApp(400, 'Escribe qué quieres cambiar.');
+    deFondo(id, () => (paso === 1 ? pasos.estructura(id, texto) : pasos.copy(id, texto)));
+    return leer(id);
+  }
+  if (accion === 'aprobar') {
+    const aprobado = { ...(l.reto?.aprobado || {}), [paso]: new Date().toISOString() };
+    if (paso === 1) {
+      guardar(id, { reto: { ...l.reto, aprobado } });
+      deFondo(id, () => pasos.copy(id));
+    } else if (paso === 2) {
+      guardar(id, { reto: { ...l.reto, aprobado, paso: 3, estado: 'confirmar' } });
+    } else if (paso === 3) {
+      if (l.reto?.estado === 'confirmar' || (l.reto?.fotos?.faltan || 0) > 0) throw new ErrorApp(409, 'Primero haz las fotos que faltan.');
+      guardar(id, { estado: 'lista', reto: { ...l.reto, aprobado, paso: 4, estado: 'lista' } });
+      avanzar(id, 'Lista: aprobaste el prototipo.');
+      await carruselAlEmbudo(id);
+      notificarLandingLista(leer(id));
+    }
+    return leer(id);
+  }
+  if (accion === 'fotos') {
+    if (paso !== 3 && !(paso === 2 && l.reto?.aprobado?.[2])) throw new ErrorApp(409, 'Las fotos van después de aprobar el copy.');
+    if (confirmo !== true) throw new ErrorApp(400, 'Confirma primero cuántas fotos se hacen y su costo.');
+    deFondo(id, () => pasos.fotos(id));
+    return leer(id);
+  }
+  throw new ErrorApp(400, 'No sé qué hacer con eso.');
 }
 
 export const _paraPruebas = { textosDe, DIR };

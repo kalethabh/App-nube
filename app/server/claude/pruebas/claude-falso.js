@@ -439,6 +439,16 @@ async function alMensaje(texto) {
       if (quien === 'revision') d = { ...d, cambios: { 'titulo.lede': `Prueba: ${prod}, a tu ritmo y sin tantas vueltas. Elige el combo que más te convenga y paga al recibir.` }, pendientes: [] };
     }
     if (quien === 'visual') d = { ...d, cambios: {}, quitar: [], problemas: [] };
+    // (2026-12-05) la plantilla del Reto (eCom Society): 29 bloques; el copy = el ejemplo con la marca cambiada y un prompt por foto
+    if (/PLANTILLA RETO · PASO 1/.test(textoTarea)) d = { ...d, bloques: Array.from({ length: 29 }, (_, i) => ({ n: i + 1, que_va: `Prueba: bloque ${i + 1} para ${prod}` })), regalos: ['Envío gratis', 'Una unidad gratis', 'Guía de uso'], avisos: ['Revisa la regla sanitaria de tu país.'], resumen: `Prueba: estructura para ${prod}${/pidió estos cambios/.test(textoTarea) ? ' (con tus cambios)' : ''}.` };
+    if (/PLANTILLA RETO · PASO 2/.test(textoTarea)) {
+      const ej = /<<<EJEMPLO\n([\s\S]*?)\nEJEMPLO>>>/.exec(textoTarea)?.[1];
+      const actual = /El datos\.json actual:\n([\s\S]*?)\nEl dueño pidió/.exec(textoTarea)?.[1];
+      const datos = JSON.parse(String(ej || actual || '{}').replace(/ANDAR/g, prod.toUpperCase()));
+      if (actual) datos.titulo = `Prueba: título cambiado para ${prod}`;
+      const fotos = [...new Set(JSON.stringify(datos).match(/"fotos\/[^"]+"/g) || [])].map((x) => x.slice(1, -1)).filter((f) => !/galeria-|logo\.png|frasco\.png|-hd\.jpg$|video-/.test(f) || f === 'fotos/capsulas-macro-hd.jpg').map((archivo) => ({ archivo, prompt: `prueba ${archivo}` }));
+      d = { ...d, datos, fotos: actual ? [] : fotos, resumen: `Prueba: copy de ${prod} con la plantilla del Reto.` };
+    }
     // (2026-11-25k) KADS_EQUIPO_DIR: respuestas escritas a mano (una por agente) para probar el proceso de verdad
     if (process.env.KADS_EQUIPO_DIR && fs.existsSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`))) d = JSON.parse(fs.readFileSync(path.join(process.env.KADS_EQUIPO_DIR, `${quien}.json`), 'utf8'));
     if (archivo) fs.writeFileSync(path.join(RAIZ, archivo), JSON.stringify(d));
