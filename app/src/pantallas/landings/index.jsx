@@ -15,6 +15,7 @@ import { resenasPegadas } from '../../datos/resenas-pegadas.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import ConMiPlantilla from './MisPlantillas.jsx';
+import { FormularioReto, PasosReto } from './Reto.jsx';
 import './landings.css';
 
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -206,12 +207,12 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
             </a>
           ) : null}
           <span className="ld-item__meta">
-            {l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
+            {l.modo === 'reto' ? `Plantilla del Reto (eCom Society) · ${l.estado === 'lista' ? 'aprobada' : `paso ${Math.min(l.reto?.paso || 1, 3)} de 3`}` : l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${l.estado}`}>
           {ocupado ? <LoaderCircle size={13} className="girando" aria-hidden="true" /> : null}
-          {{ trabajando: ['crear', 'plantilla'].includes(l.modo) ? 'Creando…' : l.modo === 'clon-producto' ? 'Clonando para tu producto…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
+          {{ trabajando: ['crear', 'plantilla', 'reto'].includes(l.modo) ? 'Creando…' : l.modo === 'clon-producto' ? 'Clonando para tu producto…' : 'Clonando…', midiendo: 'Midiendo…', analizando: 'Analizando…', esperando: 'Espera tu aprobación', lista: (l.creada?.faltantes?.length || l.adaptada?.faltantes?.length)?(l.imagenesEstado || []).some(i=>i.estado==='revisar')?'Revisa las imágenes':'Faltan imágenes':'Lista', error: 'No salió' }[l.estado] || l.estado}
         </span>
       </header>
       {ocupado ? (
@@ -220,6 +221,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
       {l.estado === 'error' ? (
         <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {l.error}</p>
       ) : null}
+      {l.modo === 'reto' ? <PasosReto l={l} onCambio={onCambio} /> : null}
       {l.puntajes || p ? (
         <div className="ld-datos">
           {l.url ? <Medidor titulo="La original" p={l.puntajes?.original} /> : null}
@@ -453,9 +455,10 @@ export default function Landings({ consulta }) {
                 <button type="button" className={plantilla === 'scion' ? 'activo' : ''} aria-pressed={plantilla === 'scion'} onClick={() => setPlantilla('scion')}>SCION (tu base)</button>
                 <button type="button" className={plantilla === 'amuna' ? 'activo' : ''} aria-pressed={plantilla === 'amuna'} onClick={() => setPlantilla('amuna')}>AMUNA</button>
                 <button type="button" className={plantilla === 'cen' ? 'activo' : ''} aria-pressed={plantilla === 'cen'} onClick={() => setPlantilla('cen')}>CEN</button>
+                <button type="button" className={plantilla === 'reto' ? 'activo' : ''} aria-pressed={plantilla === 'reto'} onClick={() => setPlantilla('reto')}>Reto (eCom Society)</button>
               </div>
             </div>
-            {plantilla === 'scion' ? (
+            {plantilla === 'reto' ? <FormularioReto productos={productos} /> : plantilla === 'scion' ? (
               <>
                 <label className="ld-grupo">
                   <span className="ld-grupo__etiqueta">Investigación de mercado</span>

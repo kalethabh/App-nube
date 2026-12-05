@@ -8,6 +8,51 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Landings con la plantilla del Reto de eCom Society, tal cual la skill (2026-12-05, AG-ventas)
+
+Pedido de Kaleth: «Para la creación de landing quiero hacerlo como lo hacen aquí en la skill con la estructura de
+landing, quiero poder seguir viendo la previsual y generar las imágenes con gpt. Quiero hacerlo tal cuál como lo hace la
+skill». La skill es `reto:tienda` de github.com/ecommaster777/reto-ecom-society (dijo «De aquí» con ese enlace).
+
+- **La skill, sin cambios:** `.claude/skills/_externo/ecom-society/` (`tienda/` con su `plantilla/` y `copy/`, commit
+  `affd608`, con README). Es material de terceros: `_externo` ya está en `FUERA` del paquete público. Sin esa carpeta,
+  la opción sale «no disponible».
+- **Servidor** `app/server/lib/landings/plantilla-reto.js`: la página NO se diseña, se llena `datos.json` con la forma
+  exacta de `datos-ejemplo.json` (`diferenciasDeForma`: mismos campos y cantidades, íconos válidos, rutas `fotos/…`, sin
+  variables ni guiones largos). `armarReto` = `armar.py` en JS (mismo HTML, CSS y JS de la skill tal cual; en la
+  previsual cada foto lleva `?v=` para no quedarse con el gris en caché, el `datos.json` queda limpio).
+  `exportarGaleria` = `exportar_galeria.py` (Chrome de Remotion, 7 piezas a 2160 px). `normalizarDatos`: precios,
+  antes y ahorro de los 3 paquetes, fin de la oferta, galería `galeria-N.png`, logo, frasco y `videos.items = []` los
+  pone el código. `paquetesReto`: margen = (precio − costo − pasarela) / precio, marca los de menos de 60 %. USD o COP.
+- **Los 4 pasos con aprobación** (`index.js`: `crearConReto`, `accionReto`, `costoReto`; landing `modo: 'reto'`,
+  `estado: 'esperando'` entre pasos, `reto: { paso, estado, estructura, paquetes, copy, fotos, muestras, aprobado }`):
+  1 estructura (IA `reto-estructura.json`: 29 bloques) · 2 copy (IA `reto-copy.json`: datos + prompt de cada foto; ya
+  arma la previsual con fotos en gris) · aprobar el copy NO genera: queda `reto.estado = 'confirmar'` · 3 fotos con
+  `{ accion: 'fotos', confirmo: true }` (ChatGPT o Gemini según Ajustes, con la foto del producto de referencia, 3 a la
+  vez; logo de Productos o uno hecho con la IA; frasco = la foto recortada con rembg), luego arma, exporta el carrusel y
+  vuelve a armar · aprobar el prototipo → `lista`, carrusel al embudo y aviso. «Pedir cambios» en cada paso
+  (`reto-cambios.json`, solo lo pedido; en el paso 3 no rehace fotos salvo las nuevas y re-exporta el carrusel).
+  «Quitar las de muestra» vacía reseñas, videos, lista de reseñas, número de clientes y la pieza 4 del carrusel.
+- **Rutas:** `GET /api/landings/reto/info`, `POST /api/landings/reto`, `GET /api/landings/:id/reto/costo`,
+  `POST /api/landings/:id/reto { accion: aprobar|cambios|fotos|quitar-muestras|reintentar }`.
+- **Pantalla** `app/src/pantallas/landings/Reto.jsx`: «Crear desde cero › Reto (eCom Society)» (producto, moneda, 3
+  precios y el normal, costo de cada paquete, pasarela, fin de la oferta) y, en la tarjeta, los pasos, la tabla de
+  paquetes con su margen, los 29 bloques, la previsual (celular o escritorio), la tarjeta de costo «Sí, hacer las N
+  fotos» y el aviso de reseñas de muestra.
+- **Decisiones simples que tomé** (anotadas en el PR): reseñas de muestra como dice la skill pero marcadas y con botón
+  para quitarlas; los videos de clientes no se hacen (cobrarían en kie.ai) y su bloque queda escondido; las copias «hd»
+  son la misma foto (sin upscale).
+- **Pruebas:** `ANUNCIOS_MODO_PRUEBA=1 node app/herramientas/probar-landings-reto.mjs` 36/36 (nueva); build de Vite.
+  Capturas oscuro/claro y celular en `/mnt/project-files/ventas/landing-como-skill/` (390 px sin desborde ni errores).
+- **Límites:** no se probó con Claude ni ChatGPT reales (en modo prueba todas las fotos son la del producto). Falta el
+  paso 4 de la skill (subir a Shopify con su sección `pdp-reto.liquid`, la plantilla `product.reto` y las 3
+  variantes): hoy se descarga o se usa «Subir a Shopify» de siempre. Siguiente paso: ese paso 4.
+- **Observaciones de qa (no bloquean, pendientes):** (1) si falla un «cambios» en el paso 3, «Reintentar» rehace el copy
+  sin el pedido y vuelve al paso 2; (2) tras «Quitar las de muestra», un «cambios» posterior obliga a la IA a volver a
+  poner reseñas (la forma lo exige); (3) arreglado: el error al quitar muestras sin copy ya sale en español.
+- **PR:** #345, espera visto bueno de Kaleth con capturas (cambio visible de flujo). Regresión: probar-landings 109/109,
+  probar-plantillas-landing 49/49, probar-embudo-landing 23/23.
+
 ## Landings listas para el método de copy (2026-12-03, AG-ventas)
 
 Pedido del usuario: «deja preparadas las landings para el método de copy que está haciendo la cuenta B. Plantilla con

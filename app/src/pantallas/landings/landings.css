@@ -162,3 +162,38 @@
 .ld-plan__imagen > span { display: inline-block; margin-right: 6px; padding: 0 4px; border: 1px solid var(--borde-2); border-radius: var(--r-xs); font-size: 11px; font-weight: 700; color: var(--texto-3); }
 .ld-plan__falta { padding: 0 4px; border-radius: var(--r-xs); background: transparent; border: 1px dashed var(--aviso); color: var(--aviso); font-size: 0.9em; }
 .ld-plan > .ld-ayuda { padding: 8px 12px 12px; border-top: 1px solid var(--borde-1); }
+
+/* (2026-12-05, AG-ventas) la plantilla del Reto (eCom Society): 4 pasos con tu aprobación */
+.ld-reto { display: flex; flex-direction: column; gap: 12px; }
+.ld-reto__pasos { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--texto-3); }
+.ld-reto__pasos li { display: flex; align-items: center; gap: 6px; }
+.ld-reto__pasos li > span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-2, 2px); border: 1px solid var(--borde-2); font-family: var(--fuente-mono); font-size: 11px; }
+.ld-reto__pasos li[data-estado='ahora'] { color: var(--texto-1); font-weight: 700; }
+.ld-reto__pasos li[data-estado='ahora'] > span { border-color: var(--acento); color: var(--acento); }
+.ld-reto__pasos li[data-estado='hecho'] > span { background: var(--acento); border-color: var(--acento); color: var(--superficie-1); }
+.ld-reto__bloque { display: flex; flex-direction: column; gap: 10px; }
+.ld-reto__resumen { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.ld-reto__paquetes { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ld-reto__paquetes th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--texto-3); padding: 6px 8px; border-bottom: 1px solid var(--borde-1); }
+.ld-reto__paquetes td { padding: 8px; border-bottom: 1px solid var(--borde-1); color: var(--texto-1); }
+.ld-reto__paquetes tr[data-ok='true'] td:last-child { color: var(--ok); font-weight: 700; }
+.ld-reto__paquetes tr[data-ok='false'] td:last-child { color: var(--aviso); font-weight: 700; }
+.ld-reto__bloques { margin: 0; padding: 0; list-style: none; counter-reset: bloque; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 18px; }
+.ld-reto__bloques li { counter-increment: bloque; display: flex; flex-direction: column; gap: 2px; padding: 8px 0 8px 28px; border-top: 1px solid var(--borde-1); position: relative; min-width: 0; font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+.ld-reto__bloques li::before { content: counter(bloque, decimal-leading-zero); position: absolute; left: 0; top: 9px; font-family: var(--fuente-mono); font-size: 11px; color: var(--texto-3); }
+.ld-reto__bloques strong { font-size: 12.5px; color: var(--texto-1); }
+.ld-reto__avisos { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--aviso); }
+.ld-reto__muestra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 8px 10px; border: 1px dashed var(--aviso); border-radius: var(--r-4); font-size: 12.5px; color: var(--texto-2); }
+.ld-reto__muestra > svg { color: var(--aviso); flex: none; }
+.ld-reto__costo { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border: 1px solid var(--acento); border-radius: var(--r-4); background: var(--superficie-2); }
+.ld-reto__costo > strong { font-size: 15px; color: var(--texto-1); }
+.ld-reto__costo dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 16px; margin: 0; width: 100%; }
+.ld-reto__costo dt { font-size: 11px; font-weight: 700; letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--texto-3); }
+.ld-reto__costo dd { margin: 2px 0 0; font-size: 13px; color: var(--texto-1); line-height: 1.4; }
+.ld-reto__previsual { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ld-reto__previsual .ld-segmento button { display: inline-flex; align-items: center; gap: 5px; }
+.ld-reto__escritorio { width: 100%; height: 760px; border: 1px solid var(--borde-2); border-radius: var(--r-4); overflow: hidden; background: #fff; }
+.ld-reto__escritorio iframe { width: 100%; height: 100%; border: 0; }
+.ld-reto__aprobar { display: flex; flex-direction: column; gap: 8px; }
+.ld-reto__acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+@media (max-width: 640px) { .ld-reto__paquetes th:nth-child(3), .ld-reto__paquetes td:nth-child(3) { display: none; } .ld-reto__escritorio { height: 560px; } }
