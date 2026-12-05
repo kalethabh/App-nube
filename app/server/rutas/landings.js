@@ -15,6 +15,7 @@
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
 //   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
 //   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
+//   GET/POST /api/landings/ajustes { cambios } -> Ajustes › Ventas (recaudo, devoluciones, margen mínimo, WhatsApp por país)
 //   GET    /api/landings/reto/info · POST /api/landings/reto · GET /api/landings/:id/reto/costo · POST /api/landings/:id/reto { accion }
 //          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
 //   GET    /api/landings/plantilla-copy?productoId=&precio= -> { plantilla } (método de copy: secciones, título e imagen; null sin investigación)
@@ -80,7 +81,29 @@ export default function rutasLandings(app) {
         costo = null;
       }
     }
-    return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: m.MARGEN_MINIMO * 100, monedas: Object.keys(m.MONEDAS_RETO), costo };
+    // (2026-12-05c) Ajustes › Ventas: recaudo, devoluciones (o la entrega real del producto), mínimo y WhatsApp por país
+    const { ajustesVentas, devolucionesDe } = await import('../lib/landings/ajustes-ventas.js');
+    const av = ajustesVentas();
+    let nombreProd = '';
+    if (pid) {
+      try {
+        const { listarProductos } = await import('../lib/productos.js');
+        nombreProd = listarProductos().find((p) => p.id === pid)?.nombre || '';
+      } catch {
+        nombreProd = '';
+      }
+    }
+    const dv = devolucionesDe(nombreProd, av);
+    return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: av.margenMinimo, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, whatsapp: av.whatsapp, monedas: Object.keys(m.MONEDAS_RETO), costo };
+  }));
+  // (2026-12-05c) Ajustes › Ventas
+  app.get('/api/landings/ajustes', r(async () => {
+    const a = await import('../lib/landings/ajustes-ventas.js');
+    return { ajustes: a.ajustesVentas(), porDefecto: a.POR_DEFECTO };
+  }));
+  app.post('/api/landings/ajustes', soloDesdeLaApp, json, r(async (req) => {
+    const a = await import('../lib/landings/ajustes-ventas.js');
+    return { ajustes: a.guardarAjustesVentas(req.body?.cambios || {}), porDefecto: a.POR_DEFECTO };
   }));
   app.post('/api/landings/reto', soloDesdeLaApp, json, r((req) => crearConReto(req.body || {})));
   app.get('/api/landings/:id/reto/costo', r((req) => costoReto(req.params.id)));

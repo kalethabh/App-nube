@@ -67,6 +67,9 @@ const pq = m.paquetesReto(cop);
 check('Por defecto pesos colombianos; WhatsApp solo con dígitos', cop.moneda === 'COP' && cop.whatsapp === '573001234567', cop);
 check('Los 3 paquetes: 1 unidad · 2 unidades · «Tratamiento completo x3 $precio» (el destacado)', pq.map((x) => x.nombre).join('|') === '1 unidad|2 unidades|Tratamiento completo x3 $199.900' && pq[2].destacado, pq);
 check('El margen con tus costos: la unidad por las unidades y el envío una vez', pq[0].costo === 37000 && pq[1].costo === 62000 && pq[2].costo === 87000 && pq[0].margen === 58.8 && pq[1].margen === 65.5 && pq[0].ok === false && pq[1].ok === true && pq[2].ok === false, pq);
+// (2026-12-05c) Kaleth: el margen «sobre lo que de verdad se cobra», restando el recaudo contraentrega y las devoluciones
+const real = m.paquetesReto(m.limpiarPreciosReto({ uno: '89.900', dos: '179.900', tres: '199.900', costoUnidad: '25.000', envio: '12.000', recaudo: 3, devoluciones: 20, margenMinimo: 50 }));
+check('El margen sobre lo cobrado: resta el recaudo y las devoluciones; el producto devuelto vuelve y el envío se paga siempre', real[0].margen === 52.5 && real[0].ok === true && real[0].minimo === 50, real);
 check('Ecuador en dólares y Guatemala en quetzales', m.formato('USD', 29.9) === '$29.90' && m.formato('GTQ', 229) === 'Q229.00' && m.limpiarPreciosReto({ moneda: 'GTQ', uno: 1, dos: 2, tres: 3 }).moneda === 'GTQ', m.formato('GTQ', 229));
 const n = m.normalizarDatos(ej, { precios: cop, fin: '2026-12-20T23:59:59' });
 check('Los precios, la fecha, la galería, la moneda, el WhatsApp y el destacado los pone la app', n.ofertas[1].precio === '$179.900' && n.ofertas[1].antes === '$199.800' && /Ahorra \$19\.900$/.test(n.ofertas[1].ahorro) && n.barra.fin === '2026-12-20T23:59:59' && n.galeria.every((g, i) => g === `fotos/galeria-${i + 1}.png`) && n.oferta_elegida === 2 && n.ofertas[2].etiqueta && !n.ofertas[1].etiqueta && n.idioma === 'es-CO' && /Colombia \(COP/.test(n.pie.pais) && n.whatsapp === '573001234567', [n.ofertas, n.idioma, n.pie.pais]);
@@ -117,7 +120,7 @@ const envPropio = !fs.existsSync(ENV);
 if (envPropio) fs.writeFileSync(ENV, '# Lo escribió probar-landings-reto.mjs: claves falsas.\nKIE_API_KEY=simulada\nELEVENLABS_API_KEY=simulada\n');
 const env = { ...process.env };
 for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_OAUTH|KIE_|ELEVENLABS_|OPENAI_|CODEX_|LANDINGS_|SHOPIFY_)/i.test(k)) delete env[k];
-Object.assign(env, { SHOPIFY_CLI_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'shopify-cli-falso.js'), SHOPIFY_FALSO_DIR: FALSO, SHOPIFY_ADMIN_BASE: baseAdmin, SHOPIFY_TIENDAS_ARCHIVO: path.join(TMP, 'tiendas.json'), RETO_FOTO_MALA: 'fotos/ugc-1.jpg', PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
+Object.assign(env, { SHOPIFY_CLI_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'shopify-cli-falso.js'), SHOPIFY_FALSO_DIR: FALSO, SHOPIFY_ADMIN_BASE: baseAdmin, SHOPIFY_TIENDAS_ARCHIVO: path.join(TMP, 'tiendas.json'), VENTAS_DATOS_DIR: path.join(TMP, 'ventas'), RETO_FOTO_MALA: 'fotos/ugc-1.jpg', PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
 const log = fs.createWriteStream(path.join(TMP, 'app.log'));
 const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 app.stdout.pipe(log);
@@ -140,6 +143,13 @@ async function principal() {
   if (!check('La app de prueba arranca', arriba)) return;
   let r = await pedir('/api/landings/reto/info');
   check('La pantalla sabe que la plantilla está, sus 29 bloques y las 3 monedas', r.datos?.disponible === true && r.datos?.bloques?.length === 29 && r.datos?.monedas?.join() === 'COP,USD,GTQ', r.datos);
+  // (2026-12-05c) Ajustes › Ventas: recaudo, devoluciones, mínimo, WhatsApp por país y la entrega real por producto
+  r = await pedir('/api/landings/ajustes');
+  check('Ajustes › Ventas trae los valores iniciales (3 % recaudo, 20 % devoluciones, 60 % mínimo)', r.datos?.ajustes?.recaudo === 3 && r.datos.ajustes.devoluciones === 20 && r.datos.ajustes.margenMinimo === 60, r.datos);
+  r = await pedir('/api/landings/ajustes', { json: { cambios: { recaudo: 2.5, whatsapp: { COP: '+57 311 555 0000', USD: '593 99 123 4567' }, entregaReal: { aguaje: 85 } } } });
+  check('Se guardan el recaudo, el WhatsApp de cada país y la entrega real del producto', r.datos?.ajustes?.recaudo === 2.5 && r.datos.ajustes.whatsapp.COP === '573115550000' && r.datos.ajustes.whatsapp.USD === '593991234567' && r.datos.ajustes.entregaReal.aguaje === 85 && r.datos.ajustes.devoluciones === 20, r.datos);
+  r = await pedir('/api/landings/ajustes', { json: { cambios: { margenMinimo: 55 } }, headers: { Origin: 'https://otro-sitio.com' } });
+  check('Los ajustes de venta no se cambian desde otro sitio', r.st === 403, r);
   r = await pedir('/api/productos', { json: { nombre: 'Aguaje', tipo: 'fisico', descripcion: 'Cápsulas de aguaje (fruto amazónico) para mujeres de 30 a 50 años. Dos cápsulas al día.' } });
   const prod = r.datos?.id;
   creados.producto = prod;
@@ -147,6 +157,11 @@ async function principal() {
   r = await pedir('/api/landings/reto', { json: { productoId: prod, precios } });
   check('Sin la foto del producto no arranca (es la referencia de todas las fotos)', r.st === 400 && /foto/.test(r.datos?.error || ''), r);
   await pedir(`/api/productos/${prod}/fotos/1`, { metodo: 'PUT', cuerpo: fs.readFileSync(path.join(TMP, 'producto.png')), headers: { 'Content-Type': 'image/png' } });
+  r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+  check('El formulario toma las devoluciones de la entrega real del producto (85 % → 15 %) y el WhatsApp por país', r.datos?.devoluciones === 15 && r.datos?.fuenteDevoluciones === 'real' && r.datos?.recaudo === 2.5 && r.datos?.whatsapp?.COP === '573115550000', r.datos);
+  r = await pedir('/api/landings/reto', { json: { productoId: prod, precios: { moneda: 'USD', uno: 29.9, dos: 49.9, tres: 64.9, costoUnidad: 6, envio: 4 } } });
+  if (r.datos?.id) creados.landings.push(r.datos.id);
+  check('Sin WhatsApp en el formulario, la landing toma el del país (Ecuador) y el recaudo y las devoluciones de Ajustes', r.st === 200 && r.datos?.precios?.whatsapp === '593991234567' && r.datos.precios.recaudo === 2.5 && r.datos.precios.devoluciones === 15 && r.datos.precios.fuenteDevoluciones === 'real', r.datos?.precios);
   r = await pedir('/api/landings/reto', { json: { productoId: prod, precios: { uno: 10 } } });
   check('Sin los precios de los 3 paquetes no arranca', r.st === 400, r);
   r = await pedir('/api/landings/reto', { json: { productoId: prod, precios }, headers: { Origin: 'https://otro-sitio.com' } });
@@ -246,6 +261,7 @@ async function principal() {
   const dirT = (f) => path.join(FALSO, 'aguaje.myshopify.com', 'temas', String(sh.tema?.id), f);
   const set = consultas.find((c) => /productSet/.test(c.query))?.variables?.i;
   check('Paso 4 · el producto ACTIVO con la opción «Paquete», 3 variantes con sus precios, sin inventario y la plantilla «reto»', set?.status === 'ACTIVE' && set.templateSuffix === 'reto' && set.variants?.length === 3 && set.variants[2].price === '199900' && set.variants[2].optionValues[0].name === 'Tratamiento completo x3 $199.900' && set.variants.every((v) => v.inventoryItem?.tracked === false) && set.files?.length === 1, set);
+  check('Paso 4 · no se agrega a colecciones ni al menú (Kaleth: hasta que diga «publícalo»)', set && !set.collections && !consultas.some((c) => /collectionAddProducts|collectionCreate|menuUpdate|menuCreate/.test(c.query)), consultas.map((c) => c.query.slice(0, 60)));
   check('Paso 4 · publicado en la tienda online (si no, el link da 404)', consultas.some((c) => /publishablePublish/.test(c.query)));
   check('Paso 4 · un tema NUEVO sin publicar con la plantilla de la skill (armar.py)', sh.estado === 'sin-publicar' && nuevoT?.role === 'unpublished' && fs.existsSync(dirT('templates/product.reto.json')) && fs.existsSync(dirT('sections/pdp-reto.liquid')) && fs.existsSync(dirT('snippets/pdp-reto-datos.liquid')) && fs.existsSync(dirT('assets/pdp-reto.js')) && fs.existsSync(dirT('assets/principal.jpg')), { sh, temasF });
   check('Paso 4 · el tema publicado queda igual y nada se subió con --allow-live', temasF.find((t) => t.id === 1001)?.role === 'live' && !fs.existsSync(path.join(FALSO, 'aguaje.myshopify.com', 'temas', '1001', 'templates', 'product.reto.json')) && !fs.readFileSync(path.join(FALSO, 'aguaje.myshopify.com', 'llamadas.log'), 'utf8').includes('--allow-live'));

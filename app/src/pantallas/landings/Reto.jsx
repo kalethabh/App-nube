@@ -24,7 +24,7 @@ export function FormularioReto({ productos }) {
   const { datos: info } = useDatos(`landings:reto-info:${productoId}`, () => pedirNuevo(`/api/landings/reto/info${productoId ? `?productoId=${encodeURIComponent(productoId)}` : ''}`));
   const [moneda, setMoneda] = useState('COP');
   const [p, setP] = useState({ uno: '', dos: '', tres: '', antes: '' });
-  const [c, setC] = useState({ costoUnidad: '', envio: '', comision: '0' });
+  const [c, setC] = useState({ costoUnidad: '', envio: '', recaudo: '', devoluciones: '' });
   const [whatsapp, setWhatsapp] = useState('');
   const [fin, setFin] = useState('');
   const [prompt, setPrompt] = useState('');
@@ -33,18 +33,28 @@ export function FormularioReto({ productos }) {
   useEffect(() => {
     if (info?.costo?.costo && !c.costoUnidad) setC((x) => ({ ...x, costoUnidad: String(info.costo.costo) }));
   }, [info?.costo?.costo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // (2026-12-05c) recaudo y devoluciones (o la entrega real del producto) de Ajustes › Ventas, editables aquí
+  useEffect(() => {
+    if (!info) return;
+    setC((x) => ({ ...x, recaudo: x.recaudo === '' ? String(info.recaudo ?? 3) : x.recaudo, devoluciones: String(info.devoluciones ?? 20) }));
+  }, [info?.recaudo, info?.devoluciones]); // eslint-disable-line react-hooks/exhaustive-deps
+  const whatsappPais = info?.whatsapp?.[moneda] || '';
   if (info && !info.disponible) return <p className="ld-ayuda"><CircleAlert size={13} aria-hidden="true" /> La plantilla del Reto no está en esta instalación.</p>;
   const num = (v) => v.replace(moneda === 'COP' ? /[^\d]/g : /[^\d.]/g, '');
   const minimo = info?.margenMinimo || 60;
   const margenes = [1, 2, 3].map((u, i) => {
     const precio = n([p.uno, p.dos, p.tres][i]);
     if (!precio || !n(c.costoUnidad)) return null;
-    return Math.round(((precio - (n(c.costoUnidad) * u + n(c.envio)) - (precio * n(c.comision)) / 100) / precio) * 1000) / 10;
+    // sobre lo que de verdad se cobra: el producto devuelto vuelve; el envío se paga en todos los pedidos
+    const entrega = 1 - n(c.devoluciones) / 100;
+    const cobrado = precio * entrega;
+    if (cobrado <= 0) return null;
+    return Math.round(((cobrado - (cobrado * n(c.recaudo)) / 100 - n(c.costoUnidad) * u * entrega - n(c.envio)) / cobrado) * 1000) / 10;
   });
   const crear = async () => {
     setOcupado(true);
     try {
-      const creada = await pedirNuevo('/api/landings/reto', { metodo: 'POST', cuerpo: { productoId, precios: { moneda, ...p, ...c, comision: n(c.comision), whatsapp }, fin, prompt: prompt.trim() } });
+      const creada = await pedirNuevo('/api/landings/reto', { metodo: 'POST', cuerpo: { productoId, precios: { moneda, ...p, ...c, recaudo: n(c.recaudo), devoluciones: n(c.devoluciones), whatsapp: whatsapp || whatsappPais }, fin, prompt: prompt.trim() } });
       ir(`/landings?proyecto=${encodeURIComponent(creada.id)}`);
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar', texto: e.message });
@@ -86,12 +96,13 @@ export function FormularioReto({ productos }) {
         <div className="ld-precios__campos">
           {campo(c, setC, 'costoUnidad', 'Costo de 1 unidad', ej[4])}
           {campo(c, setC, 'envio', 'Envío por pedido', ej[5])}
-          {campo(c, setC, 'comision', 'Comisión o devoluciones (%)', '0')}
+          {campo(c, setC, 'recaudo', 'Comisión de recaudo contraentrega (%)', '3')}
+          {campo(c, setC, 'devoluciones', info?.fuenteDevoluciones === 'real' ? 'Devoluciones (%) · de tu entrega real' : 'Devoluciones (%)', '20')}
         </div>
         {info?.costo?.costo ? <small className="ld-ayuda">{`El costo de 1 unidad sale de S.E.P › Ajustes › productos («${info.costo.nombre}»). Cámbialo aquí si hace falta.`}</small> : null}
-        <small className="ld-ayuda">{`El paquete de 2 cuesta 2 unidades y el de 3, tres; el envío va una vez por pedido. Cada paquete tiene que dejar al menos ${minimo} % de margen: si alguno no da, te aviso aquí y en el paso 1.`}</small>
+        <small className="ld-ayuda">{`El margen se calcula sobre lo que de verdad cobras: se restan los pedidos devueltos y la comisión de recaudo. El producto devuelto vuelve a tu bodega; el envío se paga en todos los pedidos. Cada paquete tiene que dejar al menos ${minimo} % de margen: si alguno no da, te aviso aquí y en el paso 1. Los valores de siempre se cambian en Ajustes › Ventas.`}</small>
         <div className="ld-precios__campos">
-          <label><small>WhatsApp de la página (con el código del país)</small><input inputMode="tel" placeholder="573001234567" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value.replace(/[^\d+ ]/g, ''))} /></label>
+          <label><small>{whatsappPais ? 'WhatsApp de la página (vacío = el de Ajustes › Ventas)' : 'WhatsApp de la página (con el código del país)'}</small><input inputMode="tel" placeholder={whatsappPais || '573001234567'} value={whatsapp} onChange={(e) => setWhatsapp(e.target.value.replace(/[^\d+ ]/g, ''))} /></label>
           <label><small>Fin de la oferta (cuenta regresiva)</small><input type="date" value={fin} onChange={(e) => setFin(e.target.value)} /></label>
         </div>
         <small className="ld-ayuda">Pago contraentrega: la página lo dice y lleva el botón de WhatsApp además del de compra. Sin fecha, la oferta termina en 7 días.</small>

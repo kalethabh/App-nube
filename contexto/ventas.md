@@ -25,9 +25,18 @@ la app solo llena datos.json con la misma forma de datos-ejemplo.json… y corre
   - Moneda: COP por defecto, USD para Ecuador y GTQ para Guatemala (`MONEDAS_RETO`). Pone `idioma` y `pie.pais`.
   - Paquetes: «1 unidad · 2 unidades · Tratamiento completo x3 $precio». El tercero es el destacado (`oferta_elegida = 2`,
     su `etiqueta` y su `regalo`).
-  - Margen: costo de la unidad × unidades + envío una vez por pedido + comisión %, con un mínimo de 60 %. El costo de
-    la unidad sale prellenado de S.E.P › Ajustes › productos (por nombre, en `/api/landings/reto/info?productoId=`) y se
-    puede editar. El formulario muestra el margen de cada paquete y avisa si no da.
+  - Margen (2026-12-05c, respuestas de Kaleth): **sobre lo que de verdad se cobra**. `margenPaquete`: cobrado = precio ×
+    (1 − devoluciones); margen = (cobrado − recaudo % de lo cobrado − costo unidad × unidades × entrega − envío) /
+    cobrado. El producto devuelto vuelve a la bodega; el envío se paga en todos los pedidos. El costo de la unidad sale
+    prellenado de S.E.P › Ajustes › productos (por nombre) y se puede editar. El formulario muestra el margen de cada
+    paquete y avisa si no da.
+  - **Ajustes › Ventas** (`lib/landings/ajustes-ventas.js`, `mis_archivos/ventas/ajustes.json`, `VENTAS_DATOS_DIR` en
+    pruebas; `GET/POST /api/landings/ajustes`; pantalla `pantallas/ajustes/Ventas.jsx`): recaudo contraentrega (3 %
+    inicial), devoluciones (20 % inicial), margen mínimo (60 %), WhatsApp por país (COP/USD/GTQ) y la tasa de entrega
+    real por producto (por nombre). Si un producto tiene tasa real, reemplaza al % fijo. La app NO está conectada a
+    iComfly: la tasa se escribe a mano (la que muestra iComfly). `crearConReto` completa con estos valores lo que el
+    formulario no trae; el WhatsApp del formulario gana sobre el del país.
+  - Shopify: producto activo, sin colecciones ni menú hasta que Kaleth diga «publícalo» (la prueba lo revisa).
   - `whatsapp` va solo con dígitos y la plantilla dibuja el botón.
   - La IA escribe la contraentrega en la barra, la cinta, la entrega, las preguntas y el pie.
 - **Copy** (`copy-reto.js`, aparte de `lib/copy`, que es de AG-copy):

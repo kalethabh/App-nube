@@ -804,7 +804,20 @@ export async function crearConReto({ productoId, precios = null, fin = '', promp
   const prod = listarProductos().find((p) => p.id === productoId);
   if (!prod) throw new ErrorApp(400, 'Elige el producto para el que creas la landing.');
   if (!rutaFoto(productoId, 1)) throw new ErrorApp(400, 'Ese producto no tiene foto: súbela en Productos (es la referencia de todas las fotos).');
-  const p = m.limpiarPreciosReto(precios);
+  // (2026-12-05c) lo que no venga en el formulario sale de Ajustes › Ventas: el recaudo, las devoluciones (o la tasa de
+  // entrega real del producto), el margen mínimo y el WhatsApp del país de la moneda
+  const { ajustesVentas, devolucionesDe } = await import('./ajustes-ventas.js');
+  const av = ajustesVentas();
+  const vacio = (v) => v === undefined || v === null || v === '';
+  const pr = { ...(precios || {}) };
+  const moneda = ['COP', 'USD', 'GTQ'].includes(pr.moneda) ? pr.moneda : 'COP';
+  if (vacio(pr.recaudo) && vacio(pr.comision)) pr.recaudo = av.recaudo;
+  const dv = devolucionesDe(prod.nombre, av);
+  if (vacio(pr.devoluciones)) pr.devoluciones = dv.devoluciones;
+  if (Number(pr.devoluciones) === dv.devoluciones) pr.fuenteDevoluciones = dv.fuente;
+  pr.margenMinimo = av.margenMinimo;
+  if (vacio(String(pr.whatsapp || '').replace(/\D/g, ''))) pr.whatsapp = av.whatsapp[moneda] || '';
+  const p = m.limpiarPreciosReto(pr);
   if (!p) throw new ErrorApp(400, 'Pon los precios de los 3 paquetes (1, 2 y 3 unidades).');
   if (!motor) {
     try {

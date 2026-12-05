@@ -71,7 +71,7 @@ const numero = (x) => {
 /** Monedas: Colombia (COP), Ecuador (USD) y Guatemala (GTQ). Pesos colombianos por defecto. */
 export const MONEDAS_RETO = { COP: { pais: 'Colombia', idioma: 'es-CO' }, USD: { pais: 'Ecuador', idioma: 'es-EC' }, GTQ: { pais: 'Guatemala', idioma: 'es-GT' } };
 /**
- * { moneda, uno, dos, tres, antes?, costoUnidad?, envio?, costos?: {uno,dos,tres}, comision?, whatsapp? } -> limpio | null
+ * { moneda, uno, dos, tres, antes?, costoUnidad?, envio?, costos?: {uno,dos,tres}, recaudo? (o comision), devoluciones?, margenMinimo?, whatsapp? } -> limpio | null
  * El costo de cada paquete: el de una unidad por las unidades, más el envío una vez por pedido (o los 3 costos escritos).
  */
 export function limpiarPreciosReto(x) {
@@ -88,8 +88,16 @@ export function limpiarPreciosReto(x) {
     p.envio = envio;
   }
   p.costos = c && c.uno && c.dos && c.tres ? c : null;
-  const com = Number(x.comision ?? x.pasarela);
-  p.comision = Number.isFinite(com) && com >= 0 && com < 50 ? com : 0;
+  // (2026-12-05c) Kaleth: el margen «sobre lo que de verdad se cobra»: la comisión de recaudo contraentrega y las
+  // devoluciones (o la tasa de entrega real del producto) salen de Ajustes › Ventas; `comision` es el nombre viejo.
+  const pc = (v, max) => {
+    const n = Number(v);
+    return v !== '' && v !== null && v !== undefined && Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+  };
+  p.recaudo = pc(x.recaudo ?? x.comision ?? x.pasarela, 50) ?? 0;
+  p.devoluciones = pc(x.devoluciones, 90) ?? 0;
+  p.margenMinimo = pc(x.margenMinimo, 95) ?? MARGEN_MINIMO * 100;
+  if (x.fuenteDevoluciones === 'real') p.fuenteDevoluciones = 'real';
   p.whatsapp = String(x.whatsapp || '').replace(/\D/g, '').slice(0, 15);
   if (p.whatsapp.length < 8) p.whatsapp = '';
   return p;
@@ -101,13 +109,30 @@ export const formato = (moneda, v) => {
 };
 /** Los nombres de los 3 paquetes (el tercero, el destacado, lleva su precio). */
 export const nombresOfertas = (p) => ['1 unidad', '2 unidades', `Tratamiento completo x3 ${formato(p?.moneda || 'COP', p?.tres || 0)}`];
-/** Los 3 paquetes con su margen: (precio - costo - comisión) / precio. ok = 60 % o más. */
+/**
+ * El margen de un paquete sobre lo que de verdad se cobra (contraentrega), por cada pedido despachado:
+ *   cobrado = precio × entrega (entrega = 1 − devoluciones)
+ *   margen  = (cobrado − recaudo % de lo cobrado − costo del producto × entrega − envío) / cobrado
+ * El producto devuelto vuelve a la bodega (se paga solo el de los entregados); el envío se paga en todos los pedidos.
+ */
+export function margenPaquete(p, k, unidades) {
+  const precio = p[k];
+  if (!p.costos || !precio) return null;
+  const envio = p.costoUnidad ? p.envio || 0 : 0;
+  const producto = p.costoUnidad ? p.costoUnidad * unidades : p.costos[k];
+  const entrega = 1 - (p.devoluciones ?? 0) / 100;
+  const cobrado = precio * entrega;
+  if (cobrado <= 0) return null;
+  return (cobrado - (cobrado * (p.recaudo ?? p.comision ?? 0)) / 100 - producto * entrega - envio) / cobrado;
+}
+/** Los 3 paquetes con su margen (margenPaquete). ok = el mínimo de Ajustes › Ventas (60 % por defecto) o más. */
 export function paquetesReto(p) {
   const nombres = nombresOfertas(p);
+  const minimo = (p.margenMinimo ?? MARGEN_MINIMO * 100) / 100;
   return [['uno', 1], ['dos', 2], ['tres', 3]].map(([k, unidades], i) => {
     const precio = p[k];
-    const margen = p.costos ? (precio - p.costos[k] - (precio * (p.comision || 0)) / 100) / precio : null;
-    return { nombre: nombres[i], unidades, destacado: i === 2, precio, antes: p.antes ? p.antes * unidades : unidades > 1 ? p.uno * unidades : null, costo: p.costos?.[k] ?? null, margen: margen === null ? null : Math.round(margen * 1000) / 10, ok: margen === null ? null : margen >= MARGEN_MINIMO };
+    const margen = margenPaquete(p, k, unidades);
+    return { nombre: nombres[i], unidades, destacado: i === 2, precio, antes: p.antes ? p.antes * unidades : unidades > 1 ? p.uno * unidades : null, costo: p.costos?.[k] ?? null, margen: margen === null ? null : Math.round(margen * 1000) / 10, ok: margen === null ? null : margen >= minimo - 1e-9, minimo: Math.round(minimo * 1000) / 10 };
   });
 }
 
