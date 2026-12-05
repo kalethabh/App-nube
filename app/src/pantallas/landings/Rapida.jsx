@@ -3,7 +3,7 @@
 // (el de Ajustes › Ventas, editable) y la fecha de fin de la oferta; clonar pide además la URL. Sin preguntas en el
 // camino: textos con agentes en paralelo y un revisor, fotos a la vez, avance por partes y el tiempo real al final.
 // Servidor: POST /api/landings/rapida (lib/landings/index.js crearRapida).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, CircleAlert, Clock, Copy, ExternalLink, LoaderCircle, Monitor, ShoppingBag, Smartphone, Trophy } from 'lucide-react';
 import { Boton, CampoTexto, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
@@ -97,21 +97,43 @@ export function FormularioRapido({ productos }) {
 }
 
 /** El avance por partes y el tiempo real. */
+/** (2026-12-05e) «Cómo va tu landing»: una línea por paso en palabras simples, el tiempo que lleva y lo que falta, y al
+ *  terminar un resumen de 3 líneas. Lo arma el servidor (como-va.js) y lo lee también la coordinadora de la Oficina. */
 export function PartesRapida({ l }) {
-  const partes = l.partes || [];
-  if (!partes.length && !l.tiempo) return null;
+  const c = l.comoVa;
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    if (!c || c.terminada) return undefined;
+    const t = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [c?.terminada]);
+  if (!c) return null;
+  const lleva = c.terminada ? c.segundos : Math.max(c.segundos, Math.round((ahora - Date.parse(c.inicio)) / 1000));
+  const falta = Math.max(0, c.estimado - lleva);
   return (
-    <div className="ld-partes" role="group" aria-label="Avance por partes">
-      {l.tiempo ? <p className="ld-partes__tiempo"><Clock size={14} aria-hidden="true" /> {`Lista en ${duracion(l.tiempo.segundos)}`}</p> : null}
-      <ul>
-        {partes.map((x) => (
+    <section className="ld-comova" aria-label="Cómo va tu landing">
+      <header className="ld-comova__cabeza">
+        <h3>{c.terminada ? (l.estado === 'error' ? 'Tu landing se detuvo' : 'Tu landing está lista') : 'Cómo va tu landing'}</h3>
+        <p className="ld-comova__tiempo" aria-live="off">
+          <Clock size={14} aria-hidden="true" />
+          {c.terminada ? <span>{`Tardó ${duracion(lleva)}`}</span> : <><span>{`Lleva ${duracion(lleva)}`}</span><span className="ld-comova__falta">{falta >= 60 ? `faltan unos ${Math.round(falta / 60)} min` : falta > 0 ? 'falta menos de 1 min' : 'ya casi'}</span></>}
+        </p>
+      </header>
+      {c.terminada && c.resumen ? (
+        <ul className="ld-comova__resumen" aria-live="polite">
+          {c.resumen.map((t, k) => <li key={k}>{t}</li>)}
+        </ul>
+      ) : null}
+      <ol className="ld-comova__pasos" aria-live="polite">
+        {c.lineas.map((x) => (
           <li key={x.id} data-estado={x.estado}>
-            <span>{x.estado === 'trabajando' ? <LoaderCircle size={13} className="girando" aria-hidden="true" /> : x.estado === 'lista' ? <Check size={13} aria-hidden="true" /> : x.estado === 'error' ? <CircleAlert size={13} aria-hidden="true" /> : <span className="ld-partes__punto" aria-hidden="true" />}{x.nombre}</span>
-            <small>{x.estado === 'lista' ? (x.segundos != null ? duracion(x.segundos) : 'Lista') : x.estado === 'trabajando' ? 'Trabajando…' : x.estado === 'error' ? 'No salió' : 'En cola'}</small>
+            <span className="ld-comova__icono" aria-hidden="true">{x.estado === 'trabajando' ? <LoaderCircle size={14} className="girando" /> : x.estado === 'lista' ? <Check size={14} /> : x.estado === 'error' ? <CircleAlert size={14} /> : <span className="ld-comova__punto" />}</span>
+            <span className="ld-comova__texto">{x.texto}</span>
+            <span className="sr-only">{{ lista: '(listo)', trabajando: '(en curso)', error: '(no salió)', espera: '(en espera)' }[x.estado]}</span>
           </li>
         ))}
-      </ul>
-    </div>
+      </ol>
+    </section>
   );
 }
 
