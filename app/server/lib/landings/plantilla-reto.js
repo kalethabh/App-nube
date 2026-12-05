@@ -462,7 +462,7 @@ ${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}
     const l = h.leer(id);
     const carpeta = carpetaDe(l);
     const d = leerJSON(path.join(carpeta, 'datos.json'));
-    if (!d) throw Object.assign(new Error('sin datos'), { status: 409, publico: 'Esta landing todavía no tiene su copy.' });
+    if (!d) throw Object.assign(new Error('Esta landing todavía no tiene su copy.'), { status: 409, publico: 'Esta landing todavía no tiene su copy.' });
     if (d.resenas) {
       d.resenas.items = [];
       d.resenas.verificada = '';
