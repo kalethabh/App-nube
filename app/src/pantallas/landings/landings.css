@@ -197,3 +197,18 @@
 .ld-reto__aprobar { display: flex; flex-direction: column; gap: 8px; }
 .ld-reto__acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 @media (max-width: 640px) { .ld-reto__paquetes th:nth-child(3), .ld-reto__paquetes td:nth-child(3) { display: none; } .ld-reto__escritorio { height: 560px; } }
+/* (2026-12-05b) Reto · 29 bloques: margen en el formulario, las 2 opciones de los títulos y el paso 4 (Shopify) */
+.ld-reto__margen { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--ok); }
+.ld-reto__margen--bajo { color: var(--aviso); }
+.ld-reto__titulos { display: flex; flex-direction: column; gap: 8px; }
+.ld-reto__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ld-reto__titulo > button { padding: 6px 10px; border: 1px solid var(--borde-2); border-radius: var(--r-2, 2px); background: var(--superficie-1); color: var(--texto-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ld-reto__titulo > button.activo { border-color: var(--acento); color: var(--texto-1); font-weight: 700; }
+.ld-reto__titulo > button small { font-weight: 400; color: var(--texto-3); }
+.ld-reto__titulo > button:disabled { cursor: default; opacity: 0.75; }
+.ld-reto__titulo > .ld-ayuda { flex-basis: 100%; }
+.ld-reto__shopify { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border: 1px solid var(--borde-2); border-radius: var(--r-4); background: var(--superficie-2); }
+.ld-reto__shopify > strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-1); }
+.ld-reto__shopify .ld-reto__acciones { justify-content: flex-start; align-items: center; }
+.ld-reto__shopify .ld-enlace { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--acento); }
+.ld-reto__publicar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; color: var(--texto-2); }

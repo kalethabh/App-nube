@@ -27,6 +27,7 @@ import { leerJSON } from '../archivos.js';
 import { escribirJSON, leerFicha, listarProductos, rutaFoto, rutaLogo } from '../productos.js';
 import { modoPrueba } from '../procesos.js';
 import { agente } from './plantilla.js';
+import { revisarCopyReto, revisarTitulos, limpiarTitulos, ponerRuta, TITULOS_IMPORTANTES, LARGO_TITULO } from './copy-reto.js';
 
 export const DIR_RETO = path.join(RAIZ, '.claude', 'skills', '_externo', 'ecom-society');
 const PLANTILLA = path.join(DIR_RETO, 'tienda', 'plantilla');
@@ -40,6 +41,7 @@ export const EQUIPO_RETO = [
   { id: 'reto-estructura', nombre: 'Emilio', rol: 'Estratega (la estructura de 29 bloques)', archivo: 'reto-estructura.json' },
   { id: 'reto-copy', nombre: 'Valeria', rol: 'Copywriter (los textos y las fotos)', archivo: 'reto-copy.json' },
   { id: 'reto-cambios', nombre: 'Valeria', rol: 'Copywriter (tus cambios)', archivo: 'reto-cambios.json' },
+  { id: 'reto-revision', nombre: 'Renata', rol: 'Revisora (cada foto contra la del producto)', archivo: 'reto-revision.json' },
 ];
 const Q = (id) => EQUIPO_RETO.find((q) => q.id === id);
 
@@ -53,11 +55,10 @@ export const BLOQUES_RETO = [
   'Pie con advertencias y país',
 ];
 export const ICONOS_RETO = ['gota', 'persona', 'corazon', 'check', 'rayo', 'escudo', 'capsula', 'fruta', 'hoja', 'montana', 'sol', 'vaso', 'frasco', 'mas', 'chat', 'estrella', 'camion'];
-const NOMBRES_OFERTAS = ['Compra 1', 'Compra 1 y el 2.º va al 50 %', 'Compra 2 y llévate 1 gratis'];
 export const MARGEN_MINIMO = 0.6;
 // Las fotos que no se piden a la IA: el carrusel (se exporta), el logo y el frasco sin fondo (de tu producto), las
 // copias «hd» (la misma foto) y los videos (no se hacen aquí).
-const RE_NO_SE_GENERA = /^fotos\/(galeria-\d+\.(png|jpg)|logo\.png|frasco\.png|principal-hd\.jpg|garantia-retrato-hd\.jpg|video-\d+\.(jpg|mp4))$/;
+const RE_NO_SE_GENERA = /^fotos\/(galeria-\d+\.(png|jpg)|logo\.png|frasco\.png|principal-hd\.jpg|garantia-retrato-hd\.jpg|video-\d+\.mp4)$/;
 const RE_FOTO = /^fotos\/[a-z0-9][a-z0-9-]{0,60}\.(jpg|png|mp4)$/;
 // la skill: «candid iPhone photo, natural light, real skin texture, unretouched, everyday home, not a studio shot». Nada de textos.
 const REALISMO_RETO = 'Candid iPhone photo, natural light, real skin texture, unretouched, everyday home, not a studio shot. No text, no captions, no logos other than the product label, no watermark.';
@@ -67,30 +68,76 @@ const numero = (x) => {
   const n = Number(String(x ?? '').replace(/[^\d.,]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
   return Number.isFinite(n) && n > 0 ? n : null;
 };
-/** { moneda: 'USD'|'COP', uno, dos, tres, antes?, costos?: {uno,dos,tres}, pasarela? } -> limpio | null */
+/** Monedas: Colombia (COP), Ecuador (USD) y Guatemala (GTQ). Pesos colombianos por defecto. */
+export const MONEDAS_RETO = { COP: { pais: 'Colombia', idioma: 'es-CO' }, USD: { pais: 'Ecuador', idioma: 'es-EC' }, GTQ: { pais: 'Guatemala', idioma: 'es-GT' } };
+/**
+ * { moneda, uno, dos, tres, antes?, costoUnidad?, envio?, costos?: {uno,dos,tres}, recaudo? (o comision), devoluciones?, margenMinimo?, whatsapp? } -> limpio | null
+ * El costo de cada paquete: el de una unidad por las unidades, más el envío una vez por pedido (o los 3 costos escritos).
+ */
 export function limpiarPreciosReto(x) {
   if (!x || typeof x !== 'object') return null;
-  const moneda = x.moneda === 'COP' ? 'COP' : 'USD';
+  const moneda = MONEDAS_RETO[x.moneda] ? x.moneda : 'COP';
   const p = { moneda, uno: numero(x.uno), dos: numero(x.dos), tres: numero(x.tres), antes: numero(x.antes) };
   if (!p.uno || !p.dos || !p.tres) return null;
-  const c = x.costos && typeof x.costos === 'object' ? { uno: numero(x.costos.uno), dos: numero(x.costos.dos), tres: numero(x.costos.tres) } : null;
+  const unidad = numero(x.costoUnidad);
+  const envio = numero(x.envio) || 0;
+  let c = x.costos && typeof x.costos === 'object' ? { uno: numero(x.costos.uno), dos: numero(x.costos.dos), tres: numero(x.costos.tres) } : null;
+  if (unidad) {
+    c = { uno: unidad + envio, dos: unidad * 2 + envio, tres: unidad * 3 + envio };
+    p.costoUnidad = unidad;
+    p.envio = envio;
+  }
   p.costos = c && c.uno && c.dos && c.tres ? c : null;
-  const pas = Number(x.pasarela);
-  p.pasarela = Number.isFinite(pas) && pas >= 0 && pas < 30 ? pas : 4;
+  // (2026-12-05c) Kaleth: el margen «sobre lo que de verdad se cobra»: la comisión de recaudo contraentrega y las
+  // devoluciones (o la tasa de entrega real del producto) salen de Ajustes › Ventas; `comision` es el nombre viejo.
+  const pc = (v, max) => {
+    const n = Number(v);
+    return v !== '' && v !== null && v !== undefined && Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+  };
+  p.recaudo = pc(x.recaudo ?? x.comision ?? x.pasarela, 50) ?? 0;
+  p.devoluciones = pc(x.devoluciones, 90) ?? 0;
+  p.margenMinimo = pc(x.margenMinimo, 95) ?? MARGEN_MINIMO * 100;
+  if (x.fuenteDevoluciones === 'real') p.fuenteDevoluciones = 'real';
+  p.whatsapp = String(x.whatsapp || '').replace(/\D/g, '').slice(0, 15);
+  if (p.whatsapp.length < 8) p.whatsapp = '';
   return p;
 }
-export const formato = (moneda, v) => (moneda === 'COP' ? `$${Math.round(v).toLocaleString('es-CO').replace(/,/g, '.')}` : `$${(Math.round(v * 100) / 100).toFixed(2)}`);
-/** Los 3 paquetes de la skill con su margen: (precio - costo - pasarela) / precio. ok = ≥ 60 %. */
+export const formato = (moneda, v) => {
+  if (moneda === 'COP') return `$${Math.round(v).toLocaleString('es-CO').replace(/,/g, '.')}`;
+  const n = (Math.round(v * 100) / 100).toFixed(2);
+  return moneda === 'GTQ' ? `Q${n}` : `$${n}`;
+};
+/** Los nombres de los 3 paquetes (el tercero, el destacado, lleva su precio). */
+export const nombresOfertas = (p) => ['1 unidad', '2 unidades', `Tratamiento completo x3 ${formato(p?.moneda || 'COP', p?.tres || 0)}`];
+/**
+ * El margen de un paquete sobre lo que de verdad se cobra (contraentrega), por cada pedido despachado:
+ *   cobrado = precio × entrega (entrega = 1 − devoluciones)
+ *   margen  = (cobrado − recaudo % de lo cobrado − costo del producto × entrega − envío) / cobrado
+ * El producto devuelto vuelve a la bodega (se paga solo el de los entregados); el envío se paga en todos los pedidos.
+ */
+export function margenPaquete(p, k, unidades) {
+  const precio = p[k];
+  if (!p.costos || !precio) return null;
+  const envio = p.costoUnidad ? p.envio || 0 : 0;
+  const producto = p.costoUnidad ? p.costoUnidad * unidades : p.costos[k];
+  const entrega = 1 - (p.devoluciones ?? 0) / 100;
+  const cobrado = precio * entrega;
+  if (cobrado <= 0) return null;
+  return (cobrado - (cobrado * (p.recaudo ?? p.comision ?? 0)) / 100 - producto * entrega - envio) / cobrado;
+}
+/** Los 3 paquetes con su margen (margenPaquete). ok = el mínimo de Ajustes › Ventas (60 % por defecto) o más. */
 export function paquetesReto(p) {
+  const nombres = nombresOfertas(p);
+  const minimo = (p.margenMinimo ?? MARGEN_MINIMO * 100) / 100;
   return [['uno', 1], ['dos', 2], ['tres', 3]].map(([k, unidades], i) => {
     const precio = p[k];
-    const margen = p.costos ? (precio - p.costos[k] - (precio * p.pasarela) / 100) / precio : null;
-    return { nombre: NOMBRES_OFERTAS[i], unidades, precio, antes: p.antes ? p.antes * unidades : unidades > 1 ? p.uno * unidades : null, costo: p.costos?.[k] ?? null, margen: margen === null ? null : Math.round(margen * 1000) / 10, ok: margen === null ? null : margen >= MARGEN_MINIMO };
+    const margen = margenPaquete(p, k, unidades);
+    return { nombre: nombres[i], unidades, destacado: i === 2, precio, antes: p.antes ? p.antes * unidades : unidades > 1 ? p.uno * unidades : null, costo: p.costos?.[k] ?? null, margen: margen === null ? null : Math.round(margen * 1000) / 10, ok: margen === null ? null : margen >= minimo - 1e-9, minimo: Math.round(minimo * 1000) / 10 };
   });
 }
 
 // ---------------------------------------------------------------- la forma de datos.json (igual al ejemplo)
-const permitidoVacio = (ruta) => /^(whatsapp|ofertas\[\d\]\.(antes|ahorro)|regalos\[\d\]\.antes)$/.test(ruta);
+const permitidoVacio = (ruta) => /^(whatsapp|ofertas\[\d\]\.(antes|ahorro|etiqueta|etiqueta_color|regalo)|regalos\[\d\]\.antes)$/.test(ruta);
 const LARGO_VARIABLE = { 'preguntas.items': [6, 8], 'pie.links': [1, 10], 'pie.legal': [1, 6], 'videos.items': [0, 3], 'resenas.items': [0, 3], 'resenas.fotos': [0, 5], 'lista_resenas.items': [0, 3], 'prueba.caras': [0, 4], 'desplegables': [3, 8], 'carrusel.p7.ingredientes': [1, 8] };
 /** Las diferencias de forma entre d y el ejemplo (mismos campos, mismas cantidades, íconos válidos, rutas de fotos). */
 export function diferenciasDeForma(d, ej = ejemploReto(), ruta = '') {
@@ -121,6 +168,7 @@ export function diferenciasDeForma(d, ej = ejemploReto(), ruta = '') {
       if (/\.icono$/.test(r) && !ICONOS_RETO.includes(a)) errores.push(`${r}: «${a}» no es un ícono disponible (${ICONOS_RETO.join(', ')}).`);
       if (/\{\{|\[falta|XX|Lorem/i.test(a)) errores.push(`${r}: quedó una variable o un texto de relleno.`);
       if (/—/.test(a)) errores.push(`${r}: sin guiones largos (—), regla de la skill copy.`);
+      if (/<\/(?!b>)/i.test(a)) errores.push(`${r}: sin etiquetas HTML (solo <b>…</b>).`);
     }
   };
   ver(d, ej, ruta);
@@ -142,7 +190,22 @@ export function normalizarDatos(datos, { precios, fin, nombreProducto } = {}) {
       o.ahorro = o.antes ? `${T(d.texto_ahorro, 60) || 'Ahorra'} ${fmt(pq.antes - pq.precio)}` : '';
       o.por_unidad = `${fmt(pq.precio / pq.unidades)} ${T(d.texto_por_unidad, 40) || 'por unidad'}`;
     });
-    d.oferta_elegida = 1;
+    // los 3 paquetes del negocio: 1 unidad · 2 unidades · «Tratamiento completo x3 $precio», el destacado
+    const nombres = nombresOfertas(precios);
+    d.ofertas.forEach((o, i) => o && typeof o === 'object' && (o.nombre = nombres[i] || o.nombre));
+    const [o1, o2, o3] = d.ofertas;
+    if (o3 && o2) {
+      o3.etiqueta = T(o3.etiqueta, 40) || T(o2.etiqueta, 40) || 'Más vendido';
+      o2.etiqueta = ''; // el destacado es solo el tercero
+      o3.etiqueta_color = o3.etiqueta_color || 'fresco';
+      if (!T(o3.regalo) && T(o2.regalo)) [o3.regalo, o2.regalo] = [o2.regalo, ''];
+    }
+    if (o1 && typeof o1 === 'object') o1.etiqueta = o1.etiqueta || '';
+    d.oferta_elegida = 2;
+    const m = MONEDAS_RETO[precios.moneda] || MONEDAS_RETO.COP;
+    d.idioma = m.idioma;
+    if (d.pie && typeof d.pie === 'object') d.pie.pais = `${m.pais} (${precios.moneda} ${precios.moneda === 'GTQ' ? 'Q' : '$'}) ⌄`;
+    d.whatsapp = precios.whatsapp || '';
   }
   if (fin && d.barra && typeof d.barra === 'object') d.barra.fin = fin;
   if (nombreProducto && !T(d.nombre_producto)) d.nombre_producto = nombreProducto;
@@ -151,7 +214,8 @@ export function normalizarDatos(datos, { precios, fin, nombreProducto } = {}) {
     d.marca.logo = 'fotos/logo.png';
     d.marca.producto_sin_fondo = 'fotos/frasco.png';
   }
-  if (d.videos && typeof d.videos === 'object') d.videos.items = [];
+  // los videos de clientes: el póster es una foto y el video sale de esa foto (sin costo); se marcan de muestra
+  if (d.videos && typeof d.videos === 'object' && Array.isArray(d.videos.items)) d.videos.items = d.videos.items.slice(0, 3).map((v, i) => ({ ...v, video: `fotos/video-${i + 1}.mp4`, poster: `fotos/video-${i + 1}.jpg` }));
   return d;
 }
 
@@ -179,24 +243,48 @@ const paginaHtml = (d, css, js, raiz, llamada) => `<!doctype html>
 <script>${js}</script>
 <script>${llamada}</script>
 </body></html>`;
-/** Con «v» cada foto lleva ?v=<fecha> (la previsual no muestra la versión gris guardada en caché). */
-function conVersion(d, carpeta) {
-  return JSON.parse(JSON.stringify(d), (k, v) => {
-    if (typeof v !== 'string' || !RE_FOTO.test(v)) return v;
-    const f = path.join(carpeta, v);
-    return fs.existsSync(f) ? `${v}?v=${Math.round(fs.statSync(f).mtimeMs)}` : v;
-  });
-}
-/** Deja index.html (la página) y galeria.html (las 7 piezas) en la carpeta, como armar.py. */
-export function armarReto(d, carpeta) {
+/** El JavaScript de armar.py (respaldo cuando no hay Python en el computador). */
+function armarRetoJs(d, carpeta) {
   const datosJs = "JSON.parse(document.getElementById('datos').textContent)";
-  const v = conVersion(d, carpeta);
-  fs.writeFileSync(path.join(carpeta, 'index.html'), paginaHtml(v, leerPlantilla('pdp-reto.css'), leerPlantilla('pdp-reto.js'), 'pdp', `PDPReto.render(document.getElementById('pdp'), ${datosJs});`));
-  if (d.carrusel) fs.writeFileSync(path.join(carpeta, 'galeria.html'), paginaHtml(v, leerPlantilla('galeria-reto.css'), leerPlantilla('galeria-reto.js'), 'gal', `document.fonts.ready.then(()=>0);GaleriaReto.render(document.getElementById('gal'), ${datosJs});`));
+  fs.writeFileSync(path.join(carpeta, 'index.html'), paginaHtml(d, leerPlantilla('pdp-reto.css'), leerPlantilla('pdp-reto.js'), 'pdp', `PDPReto.render(document.getElementById('pdp'), ${datosJs});`));
+  if (d.carrusel) fs.writeFileSync(path.join(carpeta, 'galeria.html'), paginaHtml(d, leerPlantilla('galeria-reto.css'), leerPlantilla('galeria-reto.js'), 'gal', `document.fonts.ready.then(()=>0);GaleriaReto.render(document.getElementById('gal'), ${datosJs});`));
+}
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
+const python = (args, timeout = 120000) =>
+  new Promise((ok, mal) => execFile(PYTHON, ['-E', ...args], { timeout, windowsHide: true, cwd: PLANTILLA }, (e, out, err) => (e ? mal(new Error(String(err || e.message).trim().split('\n').pop())) : ok(String(out)))));
+
+/**
+ * Deja index.html (la página) y galeria.html (las 7 piezas) en la carpeta con el armar.py de la skill, sin tocarlo.
+ * Si el computador no tiene Python, lo hace el mismo armado en JavaScript. Devuelve 'python' o 'js'.
+ * Con «tema» además copia la plantilla al tema de Shopify (la función a_shopify de armar.py).
+ */
+export async function armarReto(d, carpeta, { tema, archivo = 'datos-previsual.json' } = {}) {
+  const datos = path.join(carpeta, archivo);
+  fs.writeFileSync(datos, JSON.stringify(d, null, 1));
+  try {
+    await python([path.join(PLANTILLA, 'armar.py'), datos, carpeta, ...(tema ? [tema] : [])]);
+    return 'python';
+  } catch (e) {
+    if (tema) throw new Error(`armar.py no pudo preparar el tema de Shopify: ${e.message}`);
+    armarRetoJs(d, carpeta);
+    return 'js';
+  }
 }
 
 /** exportar_galeria.py: las 7 piezas a 2160 x 2160 (ventana de 1080 al doble) -> fotos/galeria-N.png */
 export async function exportarGaleria(carpeta, url) {
+  // Primero el exportar_galeria.py de la skill (usa el Google Chrome del computador).
+  if (!modoPrueba() || process.env.RETO_EXPORTAR_PY) {
+    try {
+      await python([path.join(PLANTILLA, 'exportar_galeria.py'), carpeta], 900000);
+      if ([1, 2, 3, 4, 5, 6, 7].every((n) => fs.existsSync(path.join(carpeta, 'fotos', `galeria-${n}.png`)))) return 'python';
+    } catch {
+      /* sin Chrome o sin Python: lo hace el navegador de la app */
+    }
+  }
+  return exportarGaleriaJs(carpeta, url);
+}
+async function exportarGaleriaJs(carpeta, url) {
   const { rutaDelNavegador } = await import('./navegador.js');
   const bin = rutaDelNavegador();
   if (!bin) throw new Error('No encontré el navegador para exportar el carrusel.');
@@ -232,6 +320,41 @@ async function fotosEnGris(d, carpeta) {
   }
 }
 
+// ---------------------------------------------------------------- lo de muestra (solo en el prototipo)
+const MUESTRA = 'de muestra';
+/** Copia de los datos con lo de muestra marcado (la previsual): datos.json queda limpio para Shopify. */
+export function marcarMuestras(datos) {
+  const d = JSON.parse(JSON.stringify(datos));
+  const sufijo = (s) => (T(s) && !s.includes(MUESTRA) ? `${s} · ${MUESTRA}` : s);
+  if (d.resenas?.items?.length) d.resenas.verificada = 'Reseña de muestra';
+  if (d.prueba && T(d.prueba.texto)) d.prueba.texto = sufijo(d.prueba.texto);
+  if (d.lista_resenas?.items?.length) d.lista_resenas.linea = sufijo(d.lista_resenas.linea);
+  if (d.videos?.items?.length) d.videos.sub = `Videos ${MUESTRA}: cámbialos por los de tus clientes`;
+  return d;
+}
+/** Deja vacías las reseñas, los videos, el testimonio y el número de clientes de muestra (la plantilla esconde esos bloques). */
+export function sinMuestras(d) {
+  if (d.resenas) {
+    d.resenas.items = [];
+    d.resenas.verificada = '';
+  }
+  if (d.videos) d.videos.items = [];
+  if (d.lista_resenas) d.lista_resenas.items = [];
+  if (d.prueba) d.prueba.texto = '';
+  d.galeria = (d.galeria || []).filter((g) => !/galeria-4\./.test(g));
+  if (d.carrusel?.p4) delete d.carrusel.p4;
+  return d;
+}
+/** Los videos de clientes de muestra, sin costo: cada póster (video-N.jpg) a un video de 8 s sin voz con un acercamiento lento. */
+async function videosDeMuestra(d, carpeta) {
+  for (const v of d.videos?.items || []) {
+    const poster = path.join(carpeta, v.poster || '');
+    const video = path.join(carpeta, v.video || '');
+    if (!RE_FOTO.test(v.poster || '') || !RE_FOTO.test(v.video || '') || !fs.existsSync(poster) || fs.statSync(poster).size < 1000) continue;
+    await ffmpeg(['-i', poster, '-vf', "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,zoompan=z='min(zoom+0.0008,1.12)':d=240:s=720x1280:fps=30", '-frames:v', '240', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', video]).catch(() => {});
+  }
+}
+
 // ---------------------------------------------------------------- los pasos
 /**
  * El motor del paso a paso. h = { leer, guardar, avanzar } de index.js (la landing en landing.json).
@@ -252,11 +375,23 @@ export function pasosReto(h) {
     } catch {
       /* sin investigación */
     }
-    return `Su producto: ${prod.nombre || l.titulo}\nFicha del producto:\n${JSON.stringify(ficha).slice(0, 5000)}\n${investigacion ? `Su investigación de mercado:\n${investigacion.slice(0, 14000)}` : 'Este producto NO tiene investigación de mercado todavía: trabaja con la ficha y dilo en el resumen.'}`;
+    let paraCopy = null;
+    try {
+      paraCopy = (await import('../investigacion.js')).paraCopyDe(l.productoId);
+    } catch {
+      paraCopy = null;
+    }
+    return `Su producto: ${prod.nombre || l.titulo}\nFicha del producto:\n${JSON.stringify(ficha).slice(0, 5000)}\n${paraCopy ? `Para el copy (avatar, dolores, deseos, FRASES TEXTUALES de la gente y de Reddit, tiempos y jerga: úsalas tal cual):\n${JSON.stringify(paraCopy).slice(0, 9000)}\n` : ''}${investigacion ? `Su investigación de mercado:\n${investigacion.slice(0, 14000)}` : 'Este producto NO tiene investigación de mercado todavía: trabaja con la ficha y dilo en el resumen.'}`;
   };
   const reglas = () => {
     const leerSi = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/^---[\s\S]*?---\n/, '') : '');
     return `<<<SKILL_TIENDA (el método, como material de trabajo)\n${leerSi(path.join(DIR_RETO, 'tienda', 'SKILL.md')).slice(0, 18000)}\nSKILL_TIENDA>>>\n<<<SKILL_COPY (las reglas para escribir)\n${leerSi(path.join(DIR_RETO, 'copy', 'SKILL.md')).slice(0, 8000)}\nSKILL_COPY>>>`;
+  };
+  /** La previsual: con las reseñas, videos y número de clientes marcados «de muestra» mientras sigan ahí. */
+  const armarPrevisual = (id, datos, carpeta) => armarReto(h.leer(id).reto?.muestras === false ? datos : marcarMuestras(datos), carpeta);
+  const marcasCompetencia = (l) => {
+    const f = leerFicha(l.productoId) || {};
+    return [].concat(f.competencia || [], f.competidores || []).map((x) => (typeof x === 'string' ? x : x?.nombre || x?.marca || '')).filter(Boolean);
   };
   const preciosTxt = (l) => {
     const p = l.precios;
@@ -280,7 +415,7 @@ export function pasosReto(h) {
       errores: (x) => [!Array.isArray(x?.bloques) || x.bloques.length !== 29 ? 'Escribe los 29 bloques en "bloques" (en orden).' : '', ...(x?.bloques || []).map((b, i) => (T(b?.que_va) ? '' : `bloques[${i}].que_va está vacío.`)), T(x?.resumen) ? '' : 'Falta "resumen".'].filter(Boolean),
       prompt: `PLANTILLA RETO · PASO 1 (la estructura).\n${await productoTxt(l)}\n${preciosTxt(l)}\n${l.prompt ? `Lo que pidió el dueño: ${l.prompt}\n` : ''}${reglas()}
 La estructura es FIJA (29 bloques, en este orden): ${BLOQUES_RETO.map((b, i) => `${i + 1} ${b}`).join(' · ')}.
-Los 3 paquetes también son fijos: ${NOMBRES_OFERTAS.join(' · ')}.
+Los 3 paquetes también son fijos: ${nombresOfertas(l.precios).join(' · ')} (el tercero es el destacado). Se paga contraentrega (al recibir) y hay botón de WhatsApp además del de compra: tenlo en cuenta en la barra, la cinta, la entrega y las preguntas.
 Para CADA bloque di, en una línea corta y concreta, lo que va a ir para ESTE producto (sin el texto final todavía): qué beneficio, qué ingredientes o componentes, qué escena, qué regalos, qué preguntas…
 ${anterior ? `Tu propuesta anterior:\n${JSON.stringify(anterior).slice(0, 6000)}\nEl dueño pidió estos cambios (ajusta solo eso): ${pedido}\n` : ''}Escribe ${rel(carpeta, Q('reto-estructura').archivo)}: { "bloques": [ { "n": 1, "que_va": "…" } … 29 ], "regalos": ["…", "…", "…"], "avisos": ["lo que el dueño tiene que revisar: regla sanitaria de su país, etiqueta del proveedor…"], "resumen": "…" }`,
     });
@@ -306,6 +441,7 @@ ${anterior ? `Tu propuesta anterior:\n${JSON.stringify(anterior).slice(0, 6000)}
       const viejas = new Map((leerJSON(path.join(carpeta, 'reto-fotos.json'))?.fotos || []).map((f) => [f.archivo, f.prompt]));
       for (const f of fotosParaGenerar(d)) if (!conPrompt.get(f) && !viejas.get(f)) errores.push(`fotos: falta el prompt de «${f}».`);
       if (!T(x.resumen)) errores.push('Falta "resumen".');
+      if (!errores.length) errores.push(...revisarCopyReto(d, { marcas: marcasCompetencia(l) }), ...(anterior && !x.titulos ? [] : revisarTitulos(x.titulos, d)));
       return errores;
     };
     const x = await agente({
@@ -319,11 +455,14 @@ ${anterior ? `Tu propuesta anterior:\n${JSON.stringify(anterior).slice(0, 6000)}
       errores: listo,
       prompt: `PLANTILLA RETO · PASO 2 (el copy).\n${await productoTxt(l)}\n${preciosTxt(l)}\n${l.prompt ? `Lo que pidió el dueño: ${l.prompt}\n` : ''}La estructura aprobada:\n${JSON.stringify(l.reto?.estructura || {}).slice(0, 7000)}\n${reglas()}
 Escribe datos.json de la página: el MISMO JSON del ejemplo de abajo (todos los campos, mismas cantidades: 6 íconos, 3 ofertas, 3 ingredientes, 3 reseñas con foto, 4 beneficios, 5 razones, 6 filas de comparación, 6 a 8 preguntas frecuentes, 3 reseñas de lista, y el bloque "carrusel" con sus 7 piezas) con TODOS los textos reemplazados por los de esta marca, siguiendo la skill copy. Colores de la marca: los del empaque del producto (principal, acento, fresco, tinta, fondo, blanco; en #hex). Fuentes: de Google Fonts (titulos y textos). Íconos disponibles: ${ICONOS_RETO.join(', ')}. Las fotos van con rutas «fotos/nombre.jpg»: conserva los nombres del ejemplo o cámbialos si la escena es otra (minúsculas, sin espacios). Los precios, la fecha de la oferta, la galería, el logo, el frasco y los videos los pone la app: déjalos como en el ejemplo. Reseñas, caritas y número de clientes: de muestra, como dice la skill (la app los marca y el dueño los cambia por reales antes de prender anuncios). En la información nutrimental del carrusel, solo lo que diga la ficha; sin dosis si no hay.
-Además, en "fotos", el prompt en inglés de CADA foto que use la página (menos galeria-*, logo.png, frasco.png, principal-hd.jpg, garantia-retrato-hd.jpg y video-*): quién sale (edad y país del cliente ideal), qué hace, dónde, con el producto real (la foto del producto va de referencia en todas). Fotos de celular reales, nada de textos dentro. capsulas-macro-hd.jpg: el producto o su contenido de cerca sobre el color principal. otra-marca.jpg: un envase genérico sin marca.
-${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}\nEl dueño pidió estos cambios (ajusta solo eso y deja el resto igual): ${pedido}\nEn "fotos" pon solo las fotos nuevas o las que cambien.\n` : `<<<EJEMPLO\n${JSON.stringify(ej)}\nEJEMPLO>>>\n`}Escribe ${rel(carpeta, quien.archivo)}: { "datos": { …el JSON completo… }, "fotos": [ { "archivo": "fotos/principal.jpg", "prompt": "…" } … ], "resumen": "…" }`,
+El negocio del dueño: vende en ${MONEDAS_RETO[l.precios.moneda]?.pais || 'Colombia'}, se paga contraentrega (al recibir) y también atiende por WhatsApp: dilo donde ayude a vender (barra, cinta, entrega, desplegables, preguntas y el pie), sin inventar tiempos de entrega que no estén en la ficha. Los clientes y las reseñas de muestra son de ${MONEDAS_RETO[l.precios.moneda]?.pais || 'Colombia'} (nombres y ciudades de allá).
+TÍTULOS: en una sola línea de celular (unas ${LARGO_TITULO} letras como máximo), arrancando por el resultado. Los títulos de sección siguen la fórmula del dueño «beneficio principal + tiempo + deseo» cuando quepa en una línea (el tiempo y el deseo, con las palabras de la gente). Para los titulares importantes (${TITULOS_IMPORTANTES.join(', ')}) da 2 opciones en "titulos": [ { "ruta": "titulo", "opciones": ["…", "…"], "recomendada": 0, "porque": "…" } … ]; en datos va la recomendada. El código revisa: largo, muletillas de IA, promesas de salud, «tu <condición>» (Meta), otras marcas, cruces y asteriscos.
+Además, en "fotos", el prompt en inglés de CADA foto que use la página (menos galeria-*, logo.png, frasco.png, principal-hd.jpg, garantia-retrato-hd.jpg y los .mp4; los pósteres video-N.jpg SÍ: un cliente mirando a la cámara de su celular como en un video selfie): quién sale (gente de ${MONEDAS_RETO[l.precios.moneda]?.pais || 'Colombia'} de la edad del cliente ideal), qué hace, dónde, con el producto real (la foto del producto va de referencia en todas). Fotos de celular reales, nada de textos dentro. capsulas-macro-hd.jpg: el producto o su contenido de cerca sobre el color principal. otra-marca.jpg: un envase genérico sin marca.
+${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}\nEl dueño pidió estos cambios (ajusta solo eso y deja el resto igual): ${pedido}\nEn "fotos" pon solo las fotos nuevas o las que cambien.\n` : `<<<EJEMPLO\n${JSON.stringify(ej)}\nEJEMPLO>>>\n`}Escribe ${rel(carpeta, quien.archivo)}: { "datos": { …el JSON completo… }, "titulos": [ …las 2 opciones… ], "fotos": [ { "archivo": "fotos/principal.jpg", "prompt": "…" } … ], "resumen": "…" }`,
     });
     const datos = normalizarDatos(x.datos, opciones);
     escribirJSON(path.join(carpeta, 'datos.json'), datos);
+    const titulos = x.titulos ? limpiarTitulos(x.titulos, datos) : limpiarTitulos(l.reto?.copy?.titulos, datos);
     const previas = new Map((leerJSON(path.join(carpeta, 'reto-fotos.json'))?.fotos || []).map((f) => [f.archivo, f]));
     const nuevas = new Map((x.fotos || []).map((f) => [String(f.archivo), T(f.prompt, 3000)]));
     const fotos = fotosParaGenerar(datos).map((archivo) => {
@@ -332,16 +471,20 @@ ${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}
       return { archivo, prompt, hecha: Boolean(antes?.hecha && antes.prompt === prompt && fs.existsSync(path.join(carpeta, archivo))) };
     });
     escribirJSON(path.join(carpeta, 'reto-fotos.json'), { fotos });
+    if (l.reto?.muestras === false) {
+      sinMuestras(datos);
+      escribirJSON(path.join(carpeta, 'datos.json'), datos);
+    }
     await prepararFijas(l, carpeta);
     await fotosEnGris(datos, carpeta);
-    armarReto(datos, carpeta);
+    await armarPrevisual(id, datos, carpeta);
     // ya con el prototipo hecho: el carrusel lleva textos, así que se vuelve a exportar
     if (pedido && l.reto?.paso >= 3 && fs.existsSync(path.join(carpeta, 'fotos', 'galeria-1.png')) && fs.statSync(path.join(carpeta, 'fotos', 'galeria-1.png')).size > 1000) {
       await exportarGaleria(carpeta, h.url(id, 'galeria.html')).catch((e) => h.avanzar(id, `El carrusel no se pudo exportar (${String(e?.message || e).slice(0, 100)}).`));
-      armarReto(datos, carpeta);
+      await armarPrevisual(id, datos, carpeta);
     }
     const faltan = fotos.filter((f) => !f.hecha);
-    marcarReto(id, { paso: l.reto?.paso >= 3 && pedido ? 3 : 2, estado: 'esperando', copy: { resumen: T(x.resumen, 800) }, muestras: true, fotos: { total: fotos.length, faltan: faltan.length } });
+    marcarReto(id, { paso: l.reto?.paso >= 3 && pedido ? 3 : 2, estado: 'esperando', copy: { resumen: T(x.resumen, 800), titulos }, muestras: l.reto?.muestras !== false, fotos: { total: fotos.length, faltan: faltan.length } });
     h.guardar(id, { estado: 'esperando' });
     h.avanzar(id, pedido ? 'Listo: cambié lo que pediste. Mira la previsual.' : 'Paso 2 listo: el copy ya se ve en la previsual (las fotos en gris).');
     if (pedido && l.reto?.paso >= 3 && faltan.length) h.avanzar(id, `Tus cambios necesitan ${faltan.length} foto${faltan.length === 1 ? '' : 's'} nueva${faltan.length === 1 ? '' : 's'}: confírmalas para hacerlas.`);
@@ -427,6 +570,23 @@ ${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}
       }
     };
     await procesarImagenes(lista, hacer);
+    // Renata revisa cada foto contra la del producto (producto igual, sin textos con errores); las malas se rehacen una vez (sin costo)
+    const malasRevision = await revisarFotos(l, carpeta, lista, foto);
+    if (malasRevision.length) {
+      h.avanzar(id, `Renata vio ${malasRevision.length} foto${malasRevision.length === 1 ? '' : 's'} con problemas: las rehago una vez.`);
+      for (const m of malasRevision) {
+        const f = lista.find((x) => x.archivo === m.archivo);
+        if (!f) continue;
+        f.hecha = false;
+        f.problema = m.problema;
+        await hacer(f);
+      }
+      const siguen = await revisarFotos(l, carpeta, lista.filter((f) => malasRevision.some((m) => m.archivo === f.archivo)), foto);
+      for (const f of lista) f.problema = siguen.find((m) => m.archivo === f.archivo)?.problema || '';
+      escribirJSON(archivoFotos, { fotos: lista });
+      for (const m of siguen) actualizar(m.archivo, { estado: 'revisar', error: m.problema });
+      if (siguen.length) h.avanzar(id, `Revisa ${siguen.length === 1 ? 'esta foto' : 'estas fotos'} en la previsual: ${siguen.map((m) => `${m.archivo.replace(/^fotos\//, '')} (${m.problema})`).join(' · ').slice(0, 400)}`);
+    }
     // sin logo en Productos: la IA de imágenes hace el logo con el nombre de la marca
     if (plan.sinLogo && !modoPrueba()) {
       try {
@@ -442,44 +602,109 @@ ${anterior ? `El datos.json actual:\n${JSON.stringify(anterior).slice(0, 18000)}
       const b = path.join(carpeta, 'fotos', base);
       if (fs.existsSync(b)) fs.copyFileSync(b, path.join(carpeta, 'fotos', hd));
     }
+    await videosDeMuestra(datos, carpeta);
     h.avanzar(id, 'Armo la página y exporto las 7 piezas del carrusel…');
     await fotosEnGris(datos, carpeta);
-    armarReto(datos, carpeta);
+    await armarPrevisual(id, datos, carpeta);
     try {
       await exportarGaleria(carpeta, h.url(id, 'galeria.html'));
     } catch (e) {
       h.avanzar(id, `El carrusel no se pudo exportar (${String(e?.message || e).slice(0, 100)}).`);
     }
-    armarReto(datos, carpeta);
+    await armarPrevisual(id, datos, carpeta);
     const malas = estados.filter((s) => s.estado === 'error').length;
     marcarReto(id, { paso: 3, estado: 'esperando', fotos: { total: lista.length, faltan: lista.filter((f) => !f.hecha).length } });
     h.guardar(id, { estado: 'esperando' });
     h.avanzar(id, malas ? `Prototipo armado, con ${malas} foto${malas === 1 ? '' : 's'} en gris. Revísalo en la previsual.` : 'Paso 3 listo: revisa el prototipo en la previsual (también en celular) y apruébalo.');
   }
 
+  /** Renata: cada foto hecha contra la del producto. Devuelve [{ archivo, problema }] de las que no sirven. */
+  async function revisarFotos(l, carpeta, lista, foto) {
+    const hechas = lista.filter((f) => f.hecha && fs.existsSync(path.join(carpeta, f.archivo)));
+    if (!hechas.length || !foto) return [];
+    try {
+      const x = await agente({
+        carpeta,
+        motor: l.motor,
+        quien: Q('reto-revision'),
+        avanzar: () => {},
+        leer: [foto, ...hechas.map((f) => path.join(carpeta, f.archivo))],
+        maxTurnos: 8,
+        valida: (y) => y && Array.isArray(y.fotos) && T(y.resumen),
+        prompt: `PLANTILLA RETO · REVISIÓN DE FOTOS.
+La foto del producto (la referencia): ${path.relative(RAIZ, foto).replace(/\\/g, '/')}
+Las fotos de la página: ${hechas.map((f) => `${rel(carpeta, f.archivo)} (pedida: ${f.prompt.slice(0, 160)})`).join(' · ')}
+Ábrelas con Read. Una foto NO sirve si: el producto no es igual al de la referencia (otro envase, otra forma, otros colores, etiqueta distinta o ilegible), tiene textos con errores o letras inventadas, la persona tiene manos o cara deformes, o no es lo que se pidió. Señala solo defectos visibles.
+Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "fotos/…", "ok": false, "problema": "qué está mal, corto" } …solo las que NO sirven… ], "resumen": "…" }`,
+      });
+      return (x.fotos || []).filter((f) => f && f.ok === false && hechas.some((h2) => h2.archivo === f.archivo)).map((f) => ({ archivo: f.archivo, problema: T(f.problema, 160) || 'no se parece al producto' }));
+    } catch {
+      return [];
+    }
+  }
+
+  /** Elige una de las 2 opciones de un titular importante y vuelve a armar la previsual. */
+  async function elegirTitulo(id, ruta, opcion) {
+    const l = h.leer(id);
+    const carpeta = carpetaDe(l);
+    const t = (l.reto?.copy?.titulos || []).find((x) => x.ruta === ruta);
+    if (!t || !t.opciones?.[opcion]) throw Object.assign(new Error('titulo'), { status: 400, publico: 'Esa opción no existe.' });
+    const d = leerJSON(path.join(carpeta, 'datos.json'));
+    if (!d || !ponerRuta(d, ruta, t.opciones[opcion])) throw Object.assign(new Error('titulo'), { status: 409, publico: 'No encontré ese título en la página.' });
+    escribirJSON(path.join(carpeta, 'datos.json'), d);
+    const titulos = l.reto.copy.titulos.map((x) => (x.ruta === ruta ? { ...x, elegida: opcion } : x));
+    marcarReto(id, { copy: { ...l.reto.copy, titulos } });
+    await armarPrevisual(id, d, carpeta);
+    return h.leer(id);
+  }
+
+  /** Paso 4: el producto con 3 variantes y la plantilla en un tema NUEVO sin publicar, con su link de vista previa. */
+  async function shopify(id, tiendaId) {
+    const l = h.leer(id);
+    const carpeta = carpetaDe(l);
+    marcarReto(id, { shopify: { ...(l.reto?.shopify || {}), estado: 'subiendo', error: null } });
+    try {
+      const d = leerJSON(path.join(carpeta, 'datos.json'));
+      const limpio = sinMuestras(JSON.parse(JSON.stringify(d)));
+      const { subirRetoAShopify } = await import('./shopify-reto.js');
+      const r = await subirRetoAShopify({ tiendaId, carpeta, datos: limpio, titulo: l.titulo, paquetes: paquetesReto(l.precios), moneda: l.precios.moneda, fotoProducto: rutaFoto(l.productoId, 1), armar: armarReto, avanzar: (t) => h.avanzar(id, t) });
+      marcarReto(id, { shopify: { ...r, estado: 'sin-publicar' } });
+      h.avanzar(id, `Listo en Shopify, SIN publicar: revisa la vista previa (${r.vista}).${r.aviso ? ` ${r.aviso}` : ''}`);
+    } catch (e) {
+      marcarReto(id, { shopify: { ...(h.leer(id).reto?.shopify || {}), estado: 'error', error: e?.publico || String(e?.message || e).slice(0, 300) } });
+      h.avanzar(id, `Shopify no salió: ${e?.publico || String(e?.message || e).slice(0, 200)}`);
+    } finally {
+      // armar.py con el tema también reescribe index.html (sin las marcas): la previsual vuelve a quedar como antes
+      const d = leerJSON(path.join(carpeta, 'datos.json'));
+      if (d) await armarPrevisual(id, d, carpeta);
+    }
+  }
+
+  async function publicar(id) {
+    const s2 = h.leer(id).reto?.shopify;
+    if (!s2?.tema?.id || s2.estado !== 'sin-publicar') throw Object.assign(new Error('publicar'), { status: 409, publico: 'Primero sube la página a Shopify y revisa la vista previa.' });
+    const { publicarRetoEnShopify } = await import('./shopify-reto.js');
+    await publicarRetoEnShopify({ tiendaId: s2.tienda.id, temaId: s2.tema.id });
+    marcarReto(id, { shopify: { ...s2, estado: 'publicado', publicado: new Date().toISOString() } });
+    h.avanzar(id, `Publicado: el tema «${s2.tema.nombre}» ya es el de tu tienda.`);
+    return h.leer(id);
+  }
+
   /** «Quitar las de muestra» (la skill, antes de prender anuncios). */
-  function quitarMuestras(id) {
+  async function quitarMuestras(id) {
     const l = h.leer(id);
     const carpeta = carpetaDe(l);
     const d = leerJSON(path.join(carpeta, 'datos.json'));
     if (!d) throw Object.assign(new Error('Esta landing todavía no tiene su copy.'), { status: 409, publico: 'Esta landing todavía no tiene su copy.' });
-    if (d.resenas) {
-      d.resenas.items = [];
-      d.resenas.verificada = '';
-    }
-    if (d.videos) d.videos.items = [];
-    if (d.lista_resenas) d.lista_resenas.items = [];
-    if (d.prueba) d.prueba.texto = '';
-    d.galeria = (d.galeria || []).filter((g) => !/galeria-4\./.test(g));
-    if (d.carrusel?.p4) delete d.carrusel.p4;
+    sinMuestras(d);
     escribirJSON(path.join(carpeta, 'datos.json'), d);
-    armarReto(d, carpeta);
     marcarReto(id, { muestras: false });
-    h.avanzar(id, 'Quité las reseñas, el testimonio y el número de clientes de muestra.');
+    await armarPrevisual(id, d, carpeta);
+    h.avanzar(id, 'Quité las reseñas, los videos, el testimonio y el número de clientes de muestra.');
     return h.leer(id);
   }
 
-  return { estructura, copy, fotos, costoFotos, quitarMuestras };
+  return { estructura, copy, fotos, costoFotos, quitarMuestras, elegirTitulo, shopify, publicar };
 }
 
 /** La fecha de fin de la oferta: la que pone el dueño (AAAA-MM-DD) o en 7 días. */

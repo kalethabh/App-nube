@@ -73,6 +73,15 @@ const dentroDeGaleria = (n) => {
 export function imagenesDelCarrusel(carpeta) {
   const html = path.join(carpeta, 'index.html');
   if (!fs.existsSync(html)) return [];
+  // (2026-12-05b) la plantilla del Reto: las 7 piezas exportadas del carrusel (datos.json › galeria)
+  if (fs.existsSync(path.join(carpeta, 'datos.json')) && fs.readFileSync(html, 'utf8').includes('PDPReto.render')) {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(carpeta, 'datos.json'), 'utf8'));
+      return (Array.isArray(d.galeria) ? d.galeria : []).map((g) => local(carpeta, g)).filter(Boolean).slice(0, MAX);
+    } catch {
+      return [];
+    }
+  }
   const raiz = parse(fs.readFileSync(html, 'utf8'));
   // 1. las plantillas propias marcan su galería
   const galeria = raiz.querySelector('[data-seccion="galeria"]');

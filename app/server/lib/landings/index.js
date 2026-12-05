@@ -804,7 +804,20 @@ export async function crearConReto({ productoId, precios = null, fin = '', promp
   const prod = listarProductos().find((p) => p.id === productoId);
   if (!prod) throw new ErrorApp(400, 'Elige el producto para el que creas la landing.');
   if (!rutaFoto(productoId, 1)) throw new ErrorApp(400, 'Ese producto no tiene foto: súbela en Productos (es la referencia de todas las fotos).');
-  const p = m.limpiarPreciosReto(precios);
+  // (2026-12-05c) lo que no venga en el formulario sale de Ajustes › Ventas: el recaudo, las devoluciones (o la tasa de
+  // entrega real del producto), el margen mínimo y el WhatsApp del país de la moneda
+  const { ajustesVentas, devolucionesDe } = await import('./ajustes-ventas.js');
+  const av = ajustesVentas();
+  const vacio = (v) => v === undefined || v === null || v === '';
+  const pr = { ...(precios || {}) };
+  const moneda = ['COP', 'USD', 'GTQ'].includes(pr.moneda) ? pr.moneda : 'COP';
+  if (vacio(pr.recaudo) && vacio(pr.comision)) pr.recaudo = av.recaudo;
+  const dv = devolucionesDe(prod.nombre, av);
+  if (vacio(pr.devoluciones)) pr.devoluciones = dv.devoluciones;
+  if (Number(pr.devoluciones) === dv.devoluciones) pr.fuenteDevoluciones = dv.fuente;
+  pr.margenMinimo = av.margenMinimo;
+  if (vacio(String(pr.whatsapp || '').replace(/\D/g, ''))) pr.whatsapp = av.whatsapp[moneda] || '';
+  const p = m.limpiarPreciosReto(pr);
   if (!p) throw new ErrorApp(400, 'Pon los precios de los 3 paquetes (1, 2 y 3 unidades).');
   if (!motor) {
     try {
@@ -826,7 +839,7 @@ export async function costoReto(id) {
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   return (await motorReto()).pasos.costoFotos(id);
 }
-export async function accionReto(id, { accion, pedido = '', confirmo = false } = {}) {
+export async function accionReto(id, { accion, pedido = '', confirmo = false, ruta = '', opcion = null, tiendaId = '' } = {}) {
   const l = leer(id);
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine este paso.');
@@ -834,6 +847,24 @@ export async function accionReto(id, { accion, pedido = '', confirmo = false } =
   const paso = l.reto?.paso || 1;
   const texto = String(pedido || '').trim().slice(0, 3000);
   if (accion === 'quitar-muestras') return pasos.quitarMuestras(id);
+  if (accion === 'elegir') {
+    if (paso !== 2 && paso !== 3) throw new ErrorApp(409, 'Los títulos se eligen en el copy.');
+    return pasos.elegirTitulo(id, String(ruta || ''), Number(opcion) === 1 ? 1 : 0);
+  }
+  // Paso 4 (la skill): Shopify en un tema NUEVO sin publicar; publicar solo con el sí del dueño
+  if (accion === 'shopify') {
+    if (paso !== 4) throw new ErrorApp(409, 'Primero aprueba el prototipo (paso 3).');
+    if (!String(tiendaId || '').trim()) throw new ErrorApp(400, 'Elige la tienda de Shopify.');
+    deFondo(id, async () => {
+      await pasos.shopify(id, String(tiendaId).trim());
+      guardar(id, { estado: 'lista' });
+    });
+    return leer(id);
+  }
+  if (accion === 'publicar') {
+    if (confirmo !== true) throw new ErrorApp(400, 'Confirma primero que quieres publicar el tema en tu tienda.');
+    return pasos.publicar(id);
+  }
   if (accion === 'reintentar') {
     if (l.estado !== 'error') throw new ErrorApp(409, 'Ese paso no tiene nada que reintentar.');
     deFondo(id, () => (paso === 1 ? pasos.estructura(id) : paso === 2 ? pasos.copy(id) : pasos.fotos(id)));

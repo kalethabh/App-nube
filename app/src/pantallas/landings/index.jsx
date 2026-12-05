@@ -207,7 +207,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
             </a>
           ) : null}
           <span className="ld-item__meta">
-            {l.modo === 'reto' ? `Plantilla del Reto (eCom Society) · ${l.estado === 'lista' ? 'aprobada' : `paso ${Math.min(l.reto?.paso || 1, 3)} de 3`}` : l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
+            {l.modo === 'reto' ? `Reto · 29 bloques · ${l.reto?.shopify?.estado === 'publicado' ? 'publicada en Shopify' : l.reto?.shopify?.estado === 'sin-publicar' ? 'en Shopify sin publicar' : `paso ${Math.min(l.reto?.paso || 1, 4)} de 4`}` : l.modo === 'plantilla' ? `${l.clonadaDe ? 'Clonada tal cual para tu producto' : l.desdeCero ? 'Creada desde cero con tu base SCION' : `Creada con tu plantilla «${l.plantillaPropia?.nombre || ''}»`}${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'crear' ? `Creada desde la plantilla con el equipo${l.prompt ? ` · «${l.prompt.length > 60 ? `${l.prompt.slice(0, 60)}…` : l.prompt}»` : ''}` : l.modo === 'adaptar' ? (l.prompt ? `Con tu pedido: «${l.prompt.length > 70 ? `${l.prompt.slice(0, 70)}…` : l.prompt}»` : `Adaptada a tu producto · textos con ${l.motor === 'codex' ? 'Codex' : 'Claude Code'}, imágenes con ChatGPT`) : 'Clon tal cual'} · {fechaRelativa(l.creado)}
           </span>
         </div>
         <span className={`ld-estado ld-estado--${l.estado}`}>
@@ -339,7 +339,7 @@ export default function Landings({ consulta }) {
   const [precios, setPrecios] = useState({ uno: '', dos: '', tres: '', antes: '' });
   const [registro, setRegistro] = useState('');
   const [resenas, setResenas] = useState([]); // (2026-11-27d) solo reseñas reales de sus clientas
-  const [plantilla, setPlantilla] = useState('scion'); // (2026-12-01h) por defecto la base gris de SCION // (2026-11-27f) la estructura de la landing de AMUNA o la de CEN
+  const [plantilla, setPlantilla] = useState('reto'); // (2026-12-05b) por defecto «Reto · 29 bloques» (antes: la base gris de SCION) // (2026-11-27f) la estructura de la landing de AMUNA o la de CEN
   const [subiendo, setSubiendo] = useState(null);
   const [pegadas, setPegadas] = useState('');
   const [capturas, setCapturas] = useState([]);
@@ -452,10 +452,10 @@ export default function Landings({ consulta }) {
             <div className="ld-grupo">
               <span className="ld-grupo__etiqueta">Base</span>
               <div className="ld-segmento" role="group" aria-label="Base">
+                <button type="button" className={plantilla === 'reto' ? 'activo' : ''} aria-pressed={plantilla === 'reto'} onClick={() => setPlantilla('reto')}>Reto · 29 bloques</button>
                 <button type="button" className={plantilla === 'scion' ? 'activo' : ''} aria-pressed={plantilla === 'scion'} onClick={() => setPlantilla('scion')}>SCION (tu base)</button>
                 <button type="button" className={plantilla === 'amuna' ? 'activo' : ''} aria-pressed={plantilla === 'amuna'} onClick={() => setPlantilla('amuna')}>AMUNA</button>
                 <button type="button" className={plantilla === 'cen' ? 'activo' : ''} aria-pressed={plantilla === 'cen'} onClick={() => setPlantilla('cen')}>CEN</button>
-                <button type="button" className={plantilla === 'reto' ? 'activo' : ''} aria-pressed={plantilla === 'reto'} onClick={() => setPlantilla('reto')}>Reto (eCom Society)</button>
               </div>
             </div>
             {plantilla === 'reto' ? <FormularioReto productos={productos} /> : plantilla === 'scion' ? (
