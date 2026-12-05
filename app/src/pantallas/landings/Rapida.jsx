@@ -1,0 +1,188 @@
+// (2026-12-05d, AG-ventas) LANDINGS · LAS DOS PESTAÑAS. Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla
+// ganadora). Las dos piden lo mismo: producto, precios de 1, 2 y 3 unidades («Tratamiento completo x3»), WhatsApp
+// (el de Ajustes › Ventas, editable) y la fecha de fin de la oferta; clonar pide además la URL. Sin preguntas en el
+// camino: textos con agentes en paralelo y un revisor, fotos a la vez, avance por partes y el tiempo real al final.
+// Servidor: POST /api/landings/rapida (lib/landings/index.js crearRapida).
+import { useState } from 'react';
+import { Check, CircleAlert, Clock, Copy, ExternalLink, LoaderCircle, Monitor, ShoppingBag, Smartphone, Trophy } from 'lucide-react';
+import { Boton, CampoTexto, useAvisos } from '../../componentes/index.js';
+import { pedirNuevo, useDatos } from '../../datos/api.js';
+import { ir } from '../../datos/rutas.js';
+
+const n = (v) => Number(String(v || '').replace(/[^\d]/g, '')) || 0;
+const cop = (v) => `$${Math.round(v).toLocaleString('es-CO').replace(/,/g, '.')}`;
+export const duracion = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`);
+
+/** El formulario de las dos pestañas. */
+export function FormularioRapido({ productos }) {
+  const { aviso } = useAvisos();
+  const [tipo, setTipo] = useState('reto');
+  const [productoId, setProductoId] = useState('');
+  const [url, setUrl] = useState('');
+  const [p, setP] = useState({ uno: '', dos: '', tres: '' });
+  const [whatsapp, setWhatsapp] = useState(null);
+  const [fin, setFin] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const { datos: info } = useDatos(`landings:reto-info:${productoId}`, () => pedirNuevo(`/api/landings/reto/info${productoId ? `?productoId=${encodeURIComponent(productoId)}` : ''}`));
+  const wa = whatsapp ?? info?.whatsapp?.COP ?? '';
+  // si en S.E.P › Ajustes está el costo del producto: solo un aviso cuando un paquete queda con poco margen (no frena)
+  const costo = info?.costo?.costo || 0;
+  const minimo = info?.margenMinimo || 60;
+  const bajos = costo
+    ? [['1 unidad', p.uno, 1], ['2 unidades', p.dos, 2], ['Tratamiento completo x3', p.tres, 3]].filter(([, precio]) => n(precio)).map(([nombre, precio, u]) => {
+        const entrega = 1 - (info?.devoluciones ?? 20) / 100;
+        const cobrado = n(precio) * entrega;
+        return { nombre, margen: Math.round(((cobrado - (cobrado * (info?.recaudo ?? 3)) / 100 - costo * u * entrega) / cobrado) * 1000) / 10 };
+      }).filter((x) => x.margen < minimo)
+    : [];
+  const sinInvestigacion = productoId && info && info.investigacion === false;
+  const listo = productoId && n(p.uno) && n(p.dos) && n(p.tres) && !sinInvestigacion && (tipo === 'reto' || /^https?:\/\/\S+\.\S+/.test(url.trim()));
+  const crear = async () => {
+    setOcupado(true);
+    try {
+      const creada = await pedirNuevo('/api/landings/rapida', { metodo: 'POST', cuerpo: { tipo, productoId, url: url.trim(), precios: { uno: n(p.uno), dos: n(p.dos), tres: n(p.tres) }, whatsapp: wa, fin } });
+      ir(`/landings?proyecto=${encodeURIComponent(creada.id)}`);
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No pude empezar', texto: e.message });
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const precio = (k, t) => (
+    <label key={k}>
+      <small>{t}</small>
+      <input inputMode="numeric" placeholder={{ uno: '89900', dos: '149900', tres: '199900' }[k]} value={p[k]} onChange={(e) => setP((x) => ({ ...x, [k]: e.target.value.replace(/[^\d]/g, '') }))} />
+    </label>
+  );
+  return (
+    <>
+      <div className="ld-segmento ld-pestanas" role="tablist" aria-label="Cómo hacer la landing">
+        <button type="button" role="tab" className={tipo === 'clon' ? 'activo' : ''} aria-selected={tipo === 'clon'} onClick={() => setTipo('clon')}><Copy size={13} aria-hidden="true" /> Clonar tal cual</button>
+        <button type="button" role="tab" className={tipo === 'reto' ? 'activo' : ''} aria-selected={tipo === 'reto'} onClick={() => setTipo('reto')}><Trophy size={13} aria-hidden="true" /> Plantilla ganadora</button>
+      </div>
+      <p className="ld-ayuda">
+        {tipo === 'clon'
+          ? 'Copia la landing de la dirección con el mismo diseño, estructura y orden, y cambia todos sus textos, precios, WhatsApp, fecha de la oferta e imágenes por los de tu producto.'
+          : 'La página ganadora del Reto tal cual: 29 bloques y un carrusel de 7 piezas, siempre con el mismo diseño, con los textos, colores y fotos de tu producto.'}
+      </p>
+      {tipo === 'clon' ? <CampoTexto etiqueta="Dirección de la landing a clonar" placeholder="https://tienda.com/products/…" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={2000} /> : null}
+      <label className="ld-grupo">
+        <span className="ld-grupo__etiqueta">Producto</span>
+        <select value={productoId} onChange={(e) => setProductoId(e.target.value)}>
+          <option value="">Elige el producto…</option>
+          {productos.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+        </select>
+      </label>
+      {sinInvestigacion ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> Este producto no tiene investigación de mercado. Hazla primero en Investigación: sin ella los textos serían inventados.</p> : null}
+      <div className="ld-precios">
+        <span className="ld-grupo__etiqueta">Precios en pesos</span>
+        <div className="ld-precios__campos">
+          {precio('uno', '1 unidad')}
+          {precio('dos', '2 unidades')}
+          {precio('tres', 'Tratamiento completo x3')}
+        </div>
+        {bajos.length ? <small className="ld-ayuda ld-reto__margen--bajo"><CircleAlert size={12} aria-hidden="true" /> {`Poco margen (menos de ${minimo} %): ${bajos.map((b) => `${b.nombre} ${b.margen} %`).join(' · ')}. Puedes seguir igual.`}</small> : null}
+        <div className="ld-precios__campos">
+          <label><small>WhatsApp de la página</small><input inputMode="tel" placeholder="573001234567" value={wa} onChange={(e) => setWhatsapp(e.target.value.replace(/[^\d+ ]/g, ''))} /></label>
+          <label><small>Fin de la oferta (cuenta regresiva)</small><input type="date" value={fin} onChange={(e) => setFin(e.target.value)} /></label>
+        </div>
+        <small className="ld-ayuda">{info?.whatsapp?.COP ? 'El WhatsApp sale de Ajustes › Ventas: cámbialo aquí solo para esta landing.' : 'Guarda tu WhatsApp en Ajustes › Ventas para que salga solo.'} Sin fecha, la oferta termina en 7 días.</small>
+      </div>
+      <div className="ld-opciones">
+        <Boton variante="primario" icono={tipo === 'clon' ? Copy : Trophy} cargando={ocupado} disabled={!listo} onClick={crear}>{tipo === 'clon' ? 'Clonar para mi producto' : 'Crear con la plantilla ganadora'}</Boton>
+      </div>
+      <small className="ld-ayuda">Textos con varios agentes a la vez y un revisor al final, con las reglas de la skill copy del Reto. Las imágenes las hace tu ChatGPT (sin costo), todas a la vez, con tu producto de referencia. Al final revisas el prototipo en celular y escritorio; Shopify, solo cuando tú digas.</small>
+    </>
+  );
+}
+
+/** El avance por partes y el tiempo real. */
+export function PartesRapida({ l }) {
+  const partes = l.partes || [];
+  if (!partes.length && !l.tiempo) return null;
+  return (
+    <div className="ld-partes" role="group" aria-label="Avance por partes">
+      {l.tiempo ? <p className="ld-partes__tiempo"><Clock size={14} aria-hidden="true" /> {`Lista en ${duracion(l.tiempo.segundos)}`}</p> : null}
+      <ul>
+        {partes.map((x) => (
+          <li key={x.id} data-estado={x.estado}>
+            <span>{x.estado === 'trabajando' ? <LoaderCircle size={13} className="girando" aria-hidden="true" /> : x.estado === 'lista' ? <Check size={13} aria-hidden="true" /> : x.estado === 'error' ? <CircleAlert size={13} aria-hidden="true" /> : <span className="ld-partes__punto" aria-hidden="true" />}{x.nombre}</span>
+            <small>{x.estado === 'lista' ? (x.segundos != null ? duracion(x.segundos) : 'Lista') : x.estado === 'trabajando' ? 'Trabajando…' : x.estado === 'error' ? 'No salió' : 'En cola'}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** El prototipo en celular y en escritorio. */
+export function PrevisualDoble({ id, version }) {
+  const [vista, setVista] = useState('celular');
+  return (
+    <div className="ld-reto__previsual">
+      <div className="ld-segmento" role="group" aria-label="Vista">
+        <button type="button" className={vista === 'celular' ? 'activo' : ''} aria-pressed={vista === 'celular'} onClick={() => setVista('celular')}><Smartphone size={13} aria-hidden="true" /> Celular</button>
+        <button type="button" className={vista === 'escritorio' ? 'activo' : ''} aria-pressed={vista === 'escritorio'} onClick={() => setVista('escritorio')}><Monitor size={13} aria-hidden="true" /> Escritorio</button>
+      </div>
+      <div className={vista === 'celular' ? 'ld-celular' : 'ld-reto__escritorio'}>
+        <iframe key={version} title="Prototipo de tu landing" src={`/landing/${id}/index.html?v=${encodeURIComponent(version || '')}`} />
+      </div>
+    </div>
+  );
+}
+
+/** Shopify de una landing clonada: producto con 3 paquetes y la página en un tema nuevo sin publicar; publicar con «publícalo». */
+export function ShopifyClon({ l, onCambio }) {
+  const { aviso } = useAvisos();
+  const s = l.shopify || {};
+  const { datos } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
+  const tiendas = (datos?.tiendas || []).filter((t) => t.tipo === 'completo');
+  const [tiendaId, setTiendaId] = useState('');
+  const [seguro, setSeguro] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const elegida = tiendaId || s.tienda?.id || tiendas[0]?.id || '';
+  const accion = async (cuerpo, ok) => {
+    setOcupado(true);
+    try {
+      await pedirNuevo(`/api/landings/${l.id}/rapida`, { metodo: 'POST', cuerpo });
+      aviso({ tipo: 'exito', titulo: ok });
+      await onCambio?.();
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No se pudo', texto: e.message });
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return (
+    <div className="ld-reto__shopify" role="group" aria-label="Shopify">
+      <strong><ShoppingBag size={14} aria-hidden="true" /> Shopify, cuando tú digas</strong>
+      {s.estado === 'subiendo' ? <p className="ld-ayuda"><LoaderCircle size={13} className="girando" aria-hidden="true" /> Subiendo a Shopify…</p> : null}
+      {s.estado === 'error' ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {s.error}</p> : null}
+      {s.estado === 'sin-publicar' || s.estado === 'publicado' ? (
+        <>
+          <p className="ld-ayuda">{s.estado === 'publicado' ? `Publicado en «${s.tienda?.nombre}».` : `En «${s.tienda?.nombre}» quedó el tema «${s.tema?.nombre}» SIN publicar, y el producto con sus 3 paquetes (sin colecciones ni menú).`}</p>
+          <div className="ld-reto__acciones">
+            <a className="ld-enlace" href={s.vista} target="_blank" rel="noreferrer"><ExternalLink size={13} aria-hidden="true" /> Vista previa</a>
+            {s.producto?.admin ? <a className="ld-enlace" href={s.producto.admin} target="_blank" rel="noreferrer"><ExternalLink size={13} aria-hidden="true" /> El producto en Shopify</a> : null}
+          </div>
+        </>
+      ) : null}
+      {s.estado !== 'publicado' ? (
+        tiendas.length ? (
+          <div className="ld-reto__acciones">
+            <select aria-label="Tienda" value={elegida} onChange={(e) => setTiendaId(e.target.value)} disabled={ocupado}>
+              {tiendas.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
+            </select>
+            <Boton variante={s.estado === 'sin-publicar' ? 'secundario' : 'primario'} tamano="chico" icono={ShoppingBag} cargando={ocupado} disabled={ocupado || !elegida || s.estado === 'subiendo'} onClick={() => accion({ accion: 'shopify', tiendaId: elegida }, 'Subiendo a Shopify')}>{s.estado === 'sin-publicar' ? 'Subirla otra vez (otro tema sin publicar)' : 'Subir a Shopify sin publicar'}</Boton>
+          </div>
+        ) : <p className="ld-ayuda">Conecta una tienda con acceso completo en Shopify (menú Shopify) para crear el producto y el tema.</p>
+      ) : null}
+      {s.estado === 'sin-publicar' ? (
+        <div className="ld-reto__publicar">
+          <label><input type="checkbox" checked={seguro} onChange={(e) => setSeguro(e.target.checked)} /> Revisé la vista previa: este tema reemplaza al que tiene mi tienda hoy.</label>
+          <Boton variante="primario" tamano="chico" disabled={!seguro || ocupado} onClick={() => accion({ accion: 'publicar', confirmo: true }, 'Publicado')}>Publícalo</Boton>
+        </div>
+      ) : null}
+    </div>
+  );
+}

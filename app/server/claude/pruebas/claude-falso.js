@@ -453,6 +453,13 @@ async function alMensaje(texto) {
       const titulos = rutas.filter((r) => typeof leerR(r) === 'string').map((ruta) => ({ ruta, opciones: [leerR(ruta), 'Prueba: otra opción'], recomendada: 0, porque: 'Prueba: arranca por el resultado.' }));
       d = { ...d, datos, titulos, fotos: actual ? [] : fotos, resumen: `Prueba: copy de ${prod} con la plantilla del Reto.` };
     }
+    // (2026-12-05d) la «Plantilla ganadora» de una vez: cada grupo devuelve sus campos del ejemplo; las fotos y el revisor
+    if (/PLANTILLA RETO · RÁPIDA · GRUPO/.test(textoTarea)) {
+      const ej = /<<<EJEMPLO\n([\s\S]*?)\nEJEMPLO>>>/.exec(textoTarea)?.[1];
+      d = { ...d, datos: JSON.parse(String(ej || '{}').replace(/ANDAR/g, prod.toUpperCase())), resumen: `Prueba: un grupo del copy de ${prod}.` };
+    }
+    if (/PLANTILLA RETO · RÁPIDA · FOTOS/.test(textoTarea)) d = { ...d, fotos: [...textoTarea.matchAll(/^(fotos\/[^\t\n]+)\t/gm)].map(([, archivo]) => ({ archivo, prompt: `prueba ${archivo}` })) };
+    if (/PLANTILLA RETO · RÁPIDA · REVISOR/.test(textoTarea)) d = { ...d, datos: JSON.parse(/<<<DATOS\n([\s\S]*?)\nDATOS>>>/.exec(textoTarea)?.[1] || '{}'), cambios: [], resumen: 'Prueba: un solo tono.' };
     if (/PLANTILLA RETO · REVISIÓN DE FOTOS/.test(textoTarea)) {
       const mala = process.env.RETO_FOTO_MALA || '';
       d = { ...d, fotos: mala ? [{ archivo: mala, ok: false, problema: 'Prueba: el frasco no se parece al de la foto del producto.' }] : [], resumen: mala ? 'Prueba: una foto con problemas.' : 'Prueba: todas las fotos están bien.' };
@@ -463,6 +470,12 @@ async function alMensaje(texto) {
     return resultado({ result: 'LISTO' });
   }
   // (2026-11-20q) la landing adaptada: cambia los textos que nombran la marca de la original y pide la imagen 0
+  // (2026-12-05d) la landing rápida: el revisor final (unifica el tono) no cambia nada en la prueba
+  const revisorLanding = /TAREA: landing adaptada · revisor/.test(textoTarea) ? /Escribe (temp\/_landings\/\S+\/revision-textos\.json)/.exec(textoTarea) : null;
+  if (revisorLanding) {
+    fs.writeFileSync(path.join(RAIZ, revisorLanding[1]), JSON.stringify({}));
+    return resultado({ result: 'LISTO' });
+  }
   const landing = /TAREA: landing adaptada/.test(textoTarea) ? /Escribe (temp\/_landings\/\S+\/nuevos-textos\.json)/.exec(textoTarea) : null;
   if (landing) {
     const prod = (/^Su producto: (.+)$/m.exec(textoTarea) || [])[1] || 'Producto';
@@ -472,7 +485,7 @@ async function alMensaje(texto) {
     // (2026-12-01) solo la lista de textos: la de imágenes también va con índice y tabulador
     for (const [, k, t] of textoTarea.split(/\nLas imágenes de la landing/)[0].matchAll(/^(\d+)\t(.*)$/gm)) {
       // (2026-12-01) con una plantilla propia: deja a la vista que le llegó lo aprendido (y de las otras plantillas)
-      if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = `${t.replace(/MARCAORIGINAL/g, prod)}${/CÓMO ESTÁ ESCRITA LA PLANTILLA[\s\S]*fórmula: resultado \+ plazo/.test(textoTarea) ? ' FORMULA-APRENDIDA' : ''}${/TUS OTRAS PLANTILLAS/.test(textoTarea) ? ' ESTRATEGIAS-OTRAS' : ''}${/Precios del dueño[^\n]*\$89\.900/.test(textoTarea) ? ' PRECIOS-OK' : ''}`;
+      if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = process.env.KADS_EQUIPO_DIR ? t.replace(/MARCAORIGINAL/g, prod) : `${t.replace(/MARCAORIGINAL/g, prod)}${/CÓMO ESTÁ ESCRITA LA PLANTILLA[\s\S]*fórmula: resultado \+ plazo/.test(textoTarea) ? ' FORMULA-APRENDIDA' : ''}${/TUS OTRAS PLANTILLAS/.test(textoTarea) ? ' ESTRATEGIAS-OTRAS' : ''}${/Precios del dueño[^\n]*\$89\.900/.test(textoTarea) ? ' PRECIOS-OK' : ''}`;
       // (2026-11-24j) un pedido sin producto: lo deja escrito en el texto de la oferta (así la prueba ve que llegó)
       if (!conProducto && pedido && /Lleva 2/.test(t)) nuevos[k] = `PEDIDO: ${pedido}`;
     }
@@ -480,7 +493,14 @@ async function alMensaje(texto) {
     for (const [, k, t] of textoTarea.matchAll(/^(d\d+)\t\[[^\]]*\] (.*)$/gm)) if (conProducto && /MARCAORIGINAL/.test(t)) nuevos[k] = t.replace(/MARCAORIGINAL/g, prod);
     if (/Precios del dueño[^\n]*\$89\.900/.test(textoTarea)) for (const [, k] of textoTarea.matchAll(/^(p\d+)\t\[price\]/gim)) nuevos[k] = 89900;
     const deDatos = [...textoTarea.matchAll(/^(\d+)\t\(archivo de datos\)\t[^\t]*\tproducto\t/gm)].map((m) => Number(m[1]));
-    fs.writeFileSync(path.join(RAIZ, landing[1]), JSON.stringify(nuevos));
+    // (2026-12-05d) la landing rápida: cada grupo escribe solo sus índices; otro agente, solo las imágenes
+    const grupoL = /TAREA: landing adaptada · grupo (\d)/.exec(textoTarea);
+    if (grupoL) {
+      const mios = new Set(((/^TUS ÍNDICES: (.*)$/m.exec(textoTarea) || [])[1] || '').split(',').map((x) => x.trim()));
+      fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos.json', `nuevos-textos-g${grupoL[1]}.json`)), JSON.stringify(Object.fromEntries(Object.entries(nuevos).filter(([k]) => mios.has(k)))));
+      return resultado({ result: 'LISTO' });
+    }
+    if (!/TAREA: landing adaptada · imágenes/.test(textoTarea)) fs.writeFileSync(path.join(RAIZ, landing[1]), JSON.stringify(nuevos));
     fs.writeFileSync(path.join(RAIZ, landing[1].replace('nuevos-textos', 'nuevas-imagenes')), JSON.stringify(conProducto ? [{ id: 0, prompt: 'the product on a white table', aspecto: '1:1' }, ...deDatos.map((id) => ({ id, prompt: 'the product in a carousel slide', aspecto: '1:1' }))] : []));
     return resultado({ result: 'LISTO' });
   }

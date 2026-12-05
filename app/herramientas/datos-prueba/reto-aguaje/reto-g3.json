@@ -1,0 +1,147 @@
+{
+ "datos": {
+  "resenas": {
+   "titulo": "Lo que cuentan ellas",
+   "sub": "Lo cuentan quienes ya toman Aguaje. Los resultados varían.",
+   "verificada": "Compra verificada",
+   "fotos": [
+    "fotos/ugc-1.jpg",
+    "fotos/ugc-2.jpg",
+    "fotos/ugc-3.jpg",
+    "fotos/ugc-4.jpg",
+    "fotos/hombre-cocina.jpg"
+   ],
+   "items": [
+    {
+     "titulo": "Me volví a poner mis jeans",
+     "texto": "Después de los dos niños los jeans me quedaban sueltos atrás. Lo tomo con el almuerzo y hago mi rutina en la casa, voy en el segundo frasco y me siento mucho más segura.",
+     "nombre": "Diana P.",
+     "ciudad": "Medellín"
+    },
+    {
+     "titulo": "Por fin algo sin agujas",
+     "texto": "Me daba pavor operarme o que me inyectaran algo raro. Lo pedí contraentrega para probar y ya voy por el tratamiento de tres meses.",
+     "nombre": "Yuliana R.",
+     "ciudad": "Cali"
+    },
+    {
+     "titulo": "Mi hermana me lo recomendó",
+     "texto": "Ella lo tomó primero y se le veían lindos los vestidos. A mí me llegó en tres días y pagué al recibir, súper fácil.",
+     "nombre": "Katherine M.",
+     "ciudad": "Barranquilla"
+    }
+   ]
+  },
+  "videos": {
+   "titulo": "Mujeres reales.",
+   "titulo_acento": "Historias reales.",
+   "sub": "Escúchalo de ellas.",
+   "items": [
+    {
+     "video": "fotos/video-1.mp4",
+     "poster": "fotos/video-1.jpg",
+     "frase": "Ya me pongo mis jeans"
+    },
+    {
+     "video": "fotos/video-2.mp4",
+     "poster": "fotos/video-2.jpg",
+     "frase": "Lo pedí contraentrega"
+    },
+    {
+     "video": "fotos/video-3.mp4",
+     "poster": "fotos/video-3.jpg",
+     "frase": "Voy en mi tercer frasco"
+    }
+   ]
+  },
+  "preguntas": {
+   "titulo": "Preguntas frecuentes",
+   "sub": "Lo que más nos preguntan antes de pedir.",
+   "items": [
+    {
+     "q": "¿En cuánto tiempo voy a notar el cambio?",
+     "a": "Funciona como hábito, tomándolo todos los días junto con tu comida y tu rutina. Por eso el tratamiento completo de 3 meses es el más elegido, y si en 30 días no te convence te devolvemos tu plata."
+    },
+    {
+     "q": "¿Lo puedo tomar si tomo medicamentos?",
+     "a": "Si tomas anticonceptivos, algo para la tiroides o cualquier medicamento, pregúntale a tu médico antes de empezar. Aguaje es un suplemento dietario, no un medicamento."
+    },
+    {
+     "q": "¿Qué lleva? ¿Es natural?",
+     "a": "Fruto de aguaje en polvo dentro de una cápsula sin sabor. Nada que tengas que preparar ni mezclar."
+    },
+    {
+     "q": "¿Lo puedo tomar en embarazo o lactancia?",
+     "a": "No. Si estás embarazada, das pecho o tienes alguna condición médica, consulta a tu médico antes de tomarlo."
+    },
+    {
+     "q": "¿Puedo pagar al recibir?",
+     "a": "Sí. Pagas en efectivo cuando el pedido llega a tu casa, sin tarjeta. Si prefieres, también nos escribes por WhatsApp y te lo tomamos por ahí."
+    },
+    {
+     "q": "¿Cuándo me llega?",
+     "a": "De 2 a 5 días hábiles en las principales ciudades, y te mandamos el número de guía por WhatsApp para que lo sigas."
+    },
+    {
+     "q": "¿Y si no me gusta?",
+     "a": "Tienes 30 días para probarlo. Si no te convence, nos escribes por WhatsApp y te devolvemos tu plata."
+    }
+   ]
+  },
+  "lista_resenas": {
+   "linea": "Más de 2.300 clientas confían en Aguaje",
+   "titulo": "Reseñas de clientas",
+   "sub": "Los resultados varían de persona a persona.",
+   "mas": "Ver más reseñas",
+   "items": [
+    {
+     "texto": "Me llegó a Bucaramanga en tres días y pagué al recibir. Ya voy por el segundo pedido.",
+     "nombre": "Lorena S.",
+     "etiquetas": [
+      "Pago al recibir",
+      "Recompra"
+     ]
+    },
+    {
+     "texto": "Me gusta que no sabe a nada, lo tomo con el almuerzo y no se me olvida.",
+     "nombre": "Paola A.",
+     "etiquetas": [
+      "Uso diario",
+      "Fácil de tomar"
+     ]
+    },
+    {
+     "texto": "Por WhatsApp me resolvieron todas las dudas antes de pedir, muy amables.",
+     "nombre": "Marcela V.",
+     "etiquetas": [
+      "Atención"
+     ]
+    }
+   ]
+  },
+  "pie": {
+   "titulo": "Entérate primero",
+   "texto": "Ofertas, novedades y consejos para tu rutina.",
+   "placeholder": "Tu correo",
+   "boton": "Enviar",
+   "links": [
+    "Preguntas frecuentes",
+    "Contacto",
+    "Rastrea tu pedido",
+    "Envíos",
+    "Devoluciones",
+    "Privacidad",
+    "Términos",
+    "Pago contraentrega"
+   ],
+   "legal": [
+    "¿Dudas? Escríbenos por WhatsApp de lunes a sábado.",
+    "Aguaje es un suplemento dietario. Este producto no es un medicamento, no suple una alimentación equilibrada y no está destinado a diagnosticar, tratar, curar ni prevenir ninguna enfermedad. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa. Registro sanitario INVIMA: consúltalo en la etiqueta del frasco.",
+    "Los resultados varían. Las reseñas reflejan experiencias individuales y no son una garantía.",
+    "No se recomienda en embarazo ni lactancia. Consulta a tu médico antes de tomar cualquier suplemento, sobre todo si tomas medicamentos o tienes una condición médica."
+   ],
+   "pais": "Colombia (COP $) ⌄"
+  }
+ },
+ "resumen": "Aguaje (datos de prueba): prueba social y preguntas."
+}

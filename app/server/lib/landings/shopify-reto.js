@@ -34,10 +34,11 @@ async function subirImagen(tienda, ruta) {
 }
 
 /**
- * { tiendaId, carpeta, datos (sin lo de muestra), titulo, paquetes, moneda, fotoProducto, armar, avanzar }
+ * { tiendaId, carpeta, datos (sin lo de muestra), titulo, paquetes, moneda, fotoProducto, armar, avanzar, sufijo?, nombreTema? }
+ * (2026-12-05d) `sufijo`: la plantilla del producto (product.<sufijo>); la clonada usa la suya («kads-<id>»).
  * -> { tienda: {id,nombre,dominio}, tema: {id,nombre,vista,editor}, producto: {id,handle,admin}, vista, aviso }
  */
-export async function subirRetoAShopify({ tiendaId, carpeta, datos, titulo, paquetes, moneda, fotoProducto, armar, avanzar = () => {} }) {
+export async function subirRetoAShopify({ tiendaId, carpeta, datos, titulo, paquetes, moneda, fotoProducto, armar, avanzar = () => {}, sufijo = 'reto', nombreTema = 'Reto' }) {
   const tienda = tiendaConClave(tiendaId);
   if (tienda.tipo !== 'completo') throw Object.assign(new Error('tienda'), { publico: `«${tienda.nombre}» está conectada solo para temas: para crear el producto conéctala con acceso completo en Shopify.` });
   await api.asegurarCli();
@@ -56,7 +57,7 @@ export async function subirRetoAShopify({ tiendaId, carpeta, datos, titulo, paqu
     handle: handleDe(titulo || datos?.nombre_producto),
     descriptionHtml: `<p>${String(datos?.frase || '').replace(/[<>]/g, '')}</p>`,
     status: 'ACTIVE',
-    templateSuffix: 'reto',
+    templateSuffix: sufijo,
     productOptions: [{ name: 'Paquete', values: paquetes.map((p) => ({ name: p.nombre })) }],
     variants: paquetes.map((p) => ({
       price: precioShopify(moneda, p.precio),
@@ -88,7 +89,7 @@ export async function subirRetoAShopify({ tiendaId, carpeta, datos, titulo, paqu
     await api.bajarTema(tienda, vivo.id, dir);
     await armar(datos, carpeta, { tema: dir, archivo: 'datos-shopify.json' });
     avanzar('Subiendo la página como un tema NUEVO sin publicar…');
-    const tema = await api.subirTema(tienda, dir, { nombre: `Reto · ${String(titulo || '').slice(0, 30)}` });
+    const tema = await api.subirTema(tienda, dir, { nombre: `${nombreTema} · ${String(titulo || '').slice(0, 30)}` });
     if (!tema.id || String(tema.id) === String(vivo.id)) throw new Error('El tema no quedó aparte del publicado.');
     const numero = String(prod?.id || '').split('/').pop();
     const vista = `https://${tienda.dominio}/products/${prod?.handle}?preview_theme_id=${tema.id}`;
