@@ -15,6 +15,8 @@
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
 //   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
 //   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
+//   GET    /api/landings/reto/info · POST /api/landings/reto · GET /api/landings/:id/reto/costo · POST /api/landings/:id/reto { accion }
+//          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
 //   GET    /api/landings/plantilla-copy?productoId=&precio= -> { plantilla } (método de copy: secciones, título e imagen; null sin investigación)
 //   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
 import fs from 'node:fs';
@@ -25,7 +27,7 @@ import { soloDesdeLaApp } from '../lib/productos.js';
 import { listar, leer, crear, crearDesdePlantilla, borrar, medirDeNuevo, analizarDeNuevo, carpetaDe, subirFotoResena } from '../lib/landings/index.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
 import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlantilla, borrarPlantilla, carpetaPlantilla, subirArchivo, MAX_HTML, MAX_ARCHIVO, INTERNOS } from '../lib/landings/mis-plantillas.js';
-import { crearConPlantilla, crearDesdeCero } from '../lib/landings/index.js';
+import { crearConPlantilla, crearDesdeCero, crearConReto, accionReto, costoReto } from '../lib/landings/index.js';
 import { plantillaBase, PLANTILLA_BASE } from '../lib/landings/mis-plantillas.js';
 import { plantillaDeProducto } from '../lib/landings/plantilla-copy.js';
 
@@ -61,6 +63,11 @@ export default function rutasLandings(app) {
   app.get('/api/landings/plantilla-base', r(() => { const p = plantillaBase(); return { ...PLANTILLA_BASE, plantilla: p ? { id: p.id, nombre: p.nombre, aprendida: Boolean(p.analisis), trabajando: p.trabajando } : null }; }));
   // (2026-12-03, AG-ventas) la plantilla del método de copy de un producto: secciones, fórmula del título e imagen
   app.get('/api/landings/plantilla-copy', r(async (req) => ({ plantilla: await plantillaDeProducto(String(req.query.productoId || ''), { precio: String(req.query.precio || '') }) })));
+  // (2026-12-05) la plantilla del Reto de eCom Society (la skill reto:tienda), paso a paso
+  app.get('/api/landings/reto/info', r(async () => { const m = await import('../lib/landings/plantilla-reto.js'); return { disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: m.MARGEN_MINIMO * 100 }; }));
+  app.post('/api/landings/reto', soloDesdeLaApp, json, r((req) => crearConReto(req.body || {})));
+  app.get('/api/landings/:id/reto/costo', r((req) => costoReto(req.params.id)));
+  app.post('/api/landings/:id/reto', soloDesdeLaApp, json, r((req) => accionReto(req.params.id, req.body || {})));
   app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));
   // (2026-11-25f) crear desde la plantilla con el equipo de agentes: { productoId, prompt?, motor? }
   app.post('/api/landings/crear', soloDesdeLaApp, jsonCrear, r((req) => crearDesdePlantilla(req.body || {})));
