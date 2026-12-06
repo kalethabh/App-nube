@@ -253,4 +253,4 @@
 .ld-fin { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
 .ld-fin label { display: grid; gap: 4px; }
 .ld-fin small { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-chico); color: var(--texto-2); }
-.ld-fin input { font: inherit; min-height: 36px; padding: 4px 12px; border-radius: var(--r-control); border: 1px solid var(--borde-2); background: transparent; color: inherit; color-scheme: light dark; }
+.ld-fin input { font: inherit; min-height: 36px; padding: 4px 12px; border-radius: var(--r-control); border: 1px solid var(--borde-2); background: transparent; color: inherit; }
