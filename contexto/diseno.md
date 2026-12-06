@@ -7,6 +7,23 @@ Entradas traídas de `CONTEXTO-PROYECTO.md` el 2026-12-01 sin cambiarles una pal
 
 ---
 
+## 2026-12-04 · Marca «Gala», fase 5: Ajustes, Investigación y la página para entrar
+
+La fase 4 (#343) quedó aprobada y fusionada. Esta fase toca el CSS de Ajustes (con la bienvenida), Saldo, Shopify, Perfil, Usuarios e Investigación (pantalla, modos, voz del cliente, chat y competencia), más la página para entrar que arma el servidor.
+
+- **Colores sueltos de Corte:** los verdes, rojos, ámbar y lima escritos a mano (`rgba(52,211,154,…)`, `#ef4444`, `#16a34a`, `rgba(157,246,38,…)`…) pasan a `--ok`, `--error`, `--aviso` y `--acento` (con `color-mix` donde llevan transparencia). Se quitaron los resplandores verdes de Tu PC y de la bienvenida, el brillo dorado bajo el logo de «Acerca de» y la sombra rosa que quedaba de la Ciudad creativa en Perfil y Usuarios (tema claro).
+- **Saldo:** la tarjeta de kie.ai es oro plano (`--acento-fondo`) sin degradado ni brillo; sus textos usan `--texto-sobre-acento`. Las cifras grandes van en Bodoni 500 con números de igual ancho.
+- **Bodoni:** en todas las reglas con `--fuente-titulo` de estos archivos el peso pasa a `--peso-titulo` y el espaciado a -0.01em. Las cifras del mercado de Investigación (`.inv-numero__valor`) pasan a Bodoni. Los pesos 800 pasan a semi.
+- **Apariencia (Ajustes):** las muestras de oscuro, claro y automático usan los colores de Gala.
+- **Entregable de Investigación (`modos.css`):** el verde hondo de Corte (`#376e0b`) y la línea lima de la hoja impresa pasan al oro hondo `#8a6a35`; el pie impreso usa Jost. La paleta propia del informe (`documento.css`, `competencia.css`: rojo, ámbar, verde y el resaltador amarillo) se deja igual, porque es la hoja del documento.
+- **Página para entrar** (`app/server/lib/acceso.js`, `pagina()`): grafito, marfil y oro viejo; Bodoni Moda 500 en el título, Jost en todo lo demás, esquinas rectas y una línea de oro arriba de la tarjeta. `lib/fuentes-entrar.js` sirve ahora Jost y Bodoni Moda (solo latín) y `probar-fuentes-entrar.mjs` revisa esas dos letras.
+
+Pruebas en modo prueba: `npm run build` pasó, `node app/herramientas/probar-diseno.cjs` pasó (Todo bien) y `node app/herramientas/probar-fuentes-entrar.mjs` pasó (20 bien, 0 mal). Capturas de antes y después en `diseno/capturas/marca-gala/fase-5/` y comparaciones en la carpeta del proyecto `diseno/marca-gala/fase-5/`.
+
+Límites: probado solo en modo prueba en la nube, no en la Mac. El entregable de Investigación con la marca del producto sigue pendiente de revisar con Kaleth la primera vez que corra de verdad.
+
+Siguiente: fase 6, la Oficina (paleta de la escena 3D), con su propio visto bueno.
+
 ## 2026-12-04 · Marca «Gala», fase 4: Tu contenido
 
 La fase 3b (#340) quedó aprobada y fusionada. Esta fase toca solo el CSS de Producción, Entrega, En marcha (`tablero`), la generación, Carpetas y Mis anuncios.

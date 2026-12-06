@@ -194,8 +194,7 @@
   min-height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(160px 140px at 50% 42%, rgba(var(--acento-rgb), 0.22), transparent 70%),
-    radial-gradient(220px 160px at 30% 100%, rgba(var(--marca-3-rgb), 0.14), transparent 70%),
+    radial-gradient(160px 140px at 50% 42%, var(--acento-suave), transparent 70%),
     var(--fondo-0);
   border-right: 1px solid var(--borde-1);
 }
@@ -672,8 +671,8 @@
   gap: 6px;
   font-family: var(--fuente-titulo);
   font-size: var(--t-h4);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   color: var(--texto-1);
 }
 .saldo__unidad {
@@ -736,7 +735,6 @@
   padding: var(--e-7) var(--e-8);
   border-right: 1px solid var(--borde-1);
   background:
-    radial-gradient(200px 160px at 30% 50%, rgba(52, 211, 154, 0.12), transparent 70%),
     linear-gradient(180deg, rgba(var(--tinte-rgb), 0.02), transparent),
     var(--fondo-0);
   overflow: hidden;
@@ -744,17 +742,16 @@
 .pc-recomendacion__cifra {
   font-family: var(--fuente-titulo);
   font-size: 96px;
-  font-weight: 720;
+  font-weight: var(--peso-titulo);
   line-height: 0.92;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.01em;
   color: var(--texto-1);
-  text-shadow: 0 10px 40px rgba(52, 211, 154, 0.25);
   animation: subir var(--dur-escena) var(--curva-salida) both;
 }
 .pc-recomendacion__unidad {
   font-family: var(--fuente-titulo);
   font-size: var(--t-h4);
-  font-weight: 650;
+  font-weight: var(--peso-titulo);
   letter-spacing: -0.015em;
   color: var(--texto-2);
 }
@@ -1097,8 +1094,7 @@
   gap: var(--e-6);
   padding: var(--e-8);
   background:
-    radial-gradient(320px 180px at 0% 50%, rgba(var(--marca-1-rgb), 0.12), transparent 70%),
-    radial-gradient(280px 180px at 100% 0%, rgba(var(--marca-3-rgb), 0.08), transparent 70%);
+    linear-gradient(90deg, var(--acento-suave), transparent 60%);
 }
 .acerca__logo {
   flex: none;
@@ -1109,8 +1105,7 @@
   border-radius: var(--r-4);
   background: var(--fondo-0);
   box-shadow:
-    inset 0 0 0 1px var(--borde-2),
-    0 16px 44px -14px rgba(var(--marca-2-rgb), 0.75);
+    inset 0 0 0 1px var(--borde-2);
 }
 .acerca__textos {
   display: flex;
@@ -1853,8 +1848,8 @@
   gap: 6px;
   font-family: var(--fuente-titulo);
   font-size: var(--t-h4);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   color: var(--texto-1);
 }
 .saldo__unidad {
@@ -1935,19 +1930,19 @@
 .apariencia__detalle { font-size: var(--t-mini); color: var(--texto-3); }
 /* la muestra: colores fijos de cada tema (no del tema actual) */
 .apariencia__muestra { position: relative; display: block; height: 92px; border-radius: var(--r-m); padding: 12px; overflow: hidden; border: 1px solid var(--borde-1); }
-.apariencia__op--oscuro .apariencia__muestra { background: #0e0e0e; }
-.apariencia__op--claro .apariencia__muestra { background: #f4f5f1; }
-.apariencia__op--auto .apariencia__muestra { background: linear-gradient(115deg, #f4f5f1 0 50%, #0e0e0e 50% 100%); }
+.apariencia__op--oscuro .apariencia__muestra { background: #121214; }
+.apariencia__op--claro .apariencia__muestra { background: #fffdf8; }
+.apariencia__op--auto .apariencia__muestra { background: linear-gradient(115deg, #fffdf8 0 50%, #121214 50% 100%); }
 .apariencia__barra { display: block; width: 46%; height: 9px; border-radius: var(--r-pill); margin-bottom: 10px; }
 .apariencia__linea { display: block; width: 80%; height: 6px; border-radius: var(--r-pill); margin-bottom: 7px; }
 .apariencia__linea--corta { width: 55%; }
 .apariencia__boton { position: absolute; right: 12px; bottom: 12px; width: 38px; height: 14px; border-radius: var(--r-2); background: var(--acento-fondo); }
-.apariencia__op--oscuro .apariencia__barra { background: #f5f5f5; }
-.apariencia__op--oscuro .apariencia__linea { background: #3a3a3a; }
-.apariencia__op--claro .apariencia__barra { background: #141612; }
-.apariencia__op--claro .apariencia__linea { background: #d5d8cf; }
-.apariencia__op--auto .apariencia__barra { background: linear-gradient(115deg, #141612 0 50%, #f5f5f5 50%); }
-.apariencia__op--auto .apariencia__linea { background: linear-gradient(115deg, #d5d8cf 0 60%, #3a3a3a 60%); }
+.apariencia__op--oscuro .apariencia__barra { background: #f3eee3; }
+.apariencia__op--oscuro .apariencia__linea { background: #3a3833; }
+.apariencia__op--claro .apariencia__barra { background: #16161a; }
+.apariencia__op--claro .apariencia__linea { background: #ddd5c5; }
+.apariencia__op--auto .apariencia__barra { background: linear-gradient(115deg, #16161a 0 50%, #f3eee3 50%); }
+.apariencia__op--auto .apariencia__linea { background: linear-gradient(115deg, #ddd5c5 0 60%, #3a3833 60%); }
 
 /* =============================================================================
    Rediseño compacto (2026-11-16): una sección a la vez, menos relleno y tarjetas más bajas.
@@ -2193,12 +2188,12 @@
 .cuentas__paso { display: flex; gap: 14px; padding: 16px; border-radius: var(--r-l, 8px); border: 1px solid var(--borde-2); background: var(--superficie-1); }
 .cuentas__paso--listo { border-color: var(--ok-borde); }
 .cuentas__paso--pendiente { opacity: 0.78; }
-.cuentas__n { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-weight: 800; font-size: 13px; background: var(--superficie-3); color: var(--texto-1); }
+.cuentas__n { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; font-weight: var(--peso-semi); font-size: 13px; background: var(--superficie-3); color: var(--texto-1); }
 .cuentas__paso--listo .cuentas__n { background: var(--ok); color: var(--superficie-1); }
 .cuentas__paso--falta .cuentas__n { background: var(--acento-suave-2); color: var(--acento); box-shadow: inset 0 0 0 1.5px var(--acento); }
 .cuentas__cuerpo { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
 .cuentas__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cuentas__titulo h3 { margin: 0; font-family: var(--fuente-ui); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+.cuentas__titulo h3 { margin: 0; font-family: var(--fuente-ui); font-size: 16px; font-weight: var(--peso-semi); letter-spacing: -0.02em; }
 .cuentas__texto, .cuentas__ayuda { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
 .cuentas__ayuda { font-size: 12.5px; color: var(--texto-3); }
 .cuentas__mini { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
