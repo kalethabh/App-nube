@@ -59,6 +59,8 @@ const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><titl
 <section class="resenas"><h2>Lo que dicen de MARCAORIGINAL</h2><p>«Me encantó» · Ana, Cali</p><img src="/img/portada.png?v=2" alt="clienta feliz con su frasco"></section>
 <section class="preguntas"><h2>Preguntas</h2><p>¿Cómo se toma MARCAORIGINAL?</p></section>
 <a class="wa" href="https://wa.me/573000000000">Escríbenos por WhatsApp</a>
+<div class="redes"><a class="fb" href="https://facebook.com/marca"><svg width="10" height="10"></svg></a><a class="wa-ico" href="https://wa.me/573000000000"><svg width="10" height="10"></svg></a></div>
+<div class="flotante"><a href="https://api.whatsapp.com/send?phone=573000000000"><svg width="10" height="10"></svg></a></div>
 </body></html>`;
 const tiendaFalsa = http.createServer((req, res) => {
   const ruta = req.url.split('?')[0];
@@ -260,7 +262,7 @@ async function principal() {
   }
   const html = fs.readFileSync(path.join(carpeta(idC), 'index.html'), 'utf8');
   check('Misma estructura que la original (comprobada) y los textos con el producto', l.fidelidad?.identica && /Aguaje: piel firme/.test(html) && !/<h1>MARCAORIGINAL/.test(html), { fidelidad: l.fidelidad, h1: html.match(/<h1[^>]*>[^<]*/)?.[0] });
-  check('Sin WhatsApp guardado: sin botón de WhatsApp (ni el número de la otra tienda) y lo avisa', !/wa\.me|Escríbenos por WhatsApp/.test(html) && !/573000000000/.test(html) && l.whatsappInfo?.pais === 'Guatemala' && l.whatsappInfo.numero === '', [html.match(/wa\.me\/\d+/g), l.whatsappInfo]);
+  check('Sin WhatsApp guardado: sin botón de WhatsApp (ni el número de la otra tienda), sin llevarse las redes de al lado, y lo avisa', !/wa\.me|api\.whatsapp|Escríbenos por WhatsApp|class="flotante"/.test(html) && !/573000000000/.test(html) && /<div class="redes"><a class="fb" href="https:\/\/facebook\.com\/marca">/.test(html) && l.whatsappInfo?.pais === 'Guatemala' && l.whatsappInfo.numero === '', [html.match(/wa\.me\/\d+/g), l.whatsappInfo]);
   check('La cuenta regresiva corre 7 días desde hoy', html.includes(`"${m.finDeOferta('')}"`) && /<script id="kc-cuenta">/.test(html) && /02:14:33/.test(html), html.match(/kc-cuenta">[^;]*/g));
   {
     const otra = new Date(Date.now() + 15 * 86400000);

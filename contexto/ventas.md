@@ -8,6 +8,41 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Formulario de Landings sin WhatsApp ni fin de la oferta (2026-12-06, AG-ventas)
+
+**Pedido de Kaleth.** En las dos pestañas (Clonar tal cual y Plantilla ganadora) el formulario queda solo con producto
+y precios de 1, 2 y 3 unidades (más la URL al clonar). WhatsApp siempre de Ajustes › Ventas según el país del producto;
+sin número, la landing sale sin botón y se avisa (no frena). Fin de la oferta: 7 días, editable después en la landing.
+
+**Qué quedó.**
+- `ajustes-ventas.js` › `whatsappDeProducto(ficha)`: país de la ficha (`pais` o `mercado`): Ecuador → número USD,
+  Guatemala → GTQ, si no Colombia → COP. Nunca usa el número de otro país. La app no enlaza producto con tienda de
+  Shopify, por eso el país sale de la ficha.
+- `crearRapida` ignora `whatsapp` y `fin` del cuerpo; guarda `whatsappInfo: { pais, numero }` en la landing.
+  `GET /api/landings/reto/info` devuelve `whatsappProducto` para el aviso del formulario.
+- Clonada sin número: `ponerWhatsappYFecha(..., { quitarWhatsapp: true })` → `sinWhatsapp` quita cada `<a>` a
+  wa.me / api.whatsapp / web.whatsapp / whatsapp:// y su envoltorio solo si quedó vacío (máx. 2 niveles; las redes
+  de al lado se quedan); en los .js la dirección pasa a `#`. La ganadora ya no pinta el botón con `whatsapp` vacío.
+- Fin: `finDeOferta('')` (7 días). Acción `fin` (fecha AAAA-MM-DD de hoy a un año, `finElegido`): clonada en
+  `POST /api/landings/:id/rapida`, rehace las fechas y el contador `#kc-cuenta`; ganadora en `POST /api/landings/:id/reto`
+  (`pasos.cambiarFin`), cambia `barra.fin` en datos.json y rearma el prototipo. Si ya estaba en Shopify lo avisa:
+  hay que volver a subirla para que lleve la fecha nueva.
+- UI (`Rapida.jsx`): `AvisoWhatsapp` (en el formulario y en la landing hecha, con enlace a `#/ajustes?seccion=ventas`) y
+  `CambiarFin`; `.ld-fin` y `.ld-enlace` general en `landings.css` (revisado por AG-diseno). El resumen de «Cómo va»
+  ya no dice «WhatsApp» si no hubo número y lo pone en «Faltó».
+
+**Pruebas (modo prueba).** `probar-landings-rapidas.mjs` 52/52 (casos nuevos: país del producto, sin número sin botón y
+sin llevarse las redes de al lado, cambiar fecha en las dos, fechas inválidas), `probar-landings` 109/109,
+`probar-landings-reto` 68/68, `probar-plantillas-landing` 49/49, `probar-embudo-landing` 23/23, build de Vite.
+
+**Capturas.** `/mnt/project-files/ventas/formulario-landing/` (formulario de las dos pestañas y landing hecha, claro y oscuro).
+
+**Límites.** La moneda de la landing sigue en COP (los precios del formulario son en pesos) aunque el WhatsApp sea de
+Ecuador o Guatemala. El formulario viejo de pasos del Reto (oculto con `ANTIGUAS=false`) conserva sus campos. No se
+probó quitar WhatsApp en una tienda real con botón flotante de una app de Shopify.
+
+---
+
 ## Panel «Cómo va tu landing» (2026-12-05e, AG-ventas)
 
 **Qué quedó.** Mientras se arma una landing rápida (Clonar tal cual o Plantilla ganadora), la pantalla muestra el panel «Cómo va tu landing»: una línea por paso en lenguaje simple (✓ lista, ⟳ trabajando, · en espera, ✗ error), arriba el tiempo que lleva y el estimado que falta (reloj en vivo), y al terminar un resumen de 3 líneas (qué hizo, qué faltó, cuánto tardó).

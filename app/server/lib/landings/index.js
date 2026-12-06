@@ -838,8 +838,8 @@ function sinWhatsapp(t, html) {
   for (const a of enlaces) {
     let padre = a.parentNode;
     a.remove();
-    // el envoltorio flotante del botón (un div con solo ese enlace) también sale, hasta 2 niveles
-    for (let n = 0; n < 2 && padre && padre.tagName && !/^(body|html|main|section|header|footer|nav|ul|ol)$/i.test(padre.tagName) && !padre.text.trim() && !padre.querySelector('img,video,picture,input,button,form,iframe'); ) {
+    // el envoltorio flotante del botón también sale, hasta 2 niveles, solo si quedó VACÍO (sin otros enlaces ni nada)
+    for (let n = 0; n < 2 && padre && padre.tagName && !/^(body|html|main|section|header|footer|nav|ul|ol)$/i.test(padre.tagName) && !padre.text.trim() && !(padre.childNodes || []).some((c) => c.nodeType === 1); ) {
       const arriba = padre.parentNode;
       padre.remove();
       padre = arriba;
