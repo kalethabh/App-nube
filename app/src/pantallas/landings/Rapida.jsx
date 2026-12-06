@@ -1,10 +1,12 @@
 // (2026-12-05d, AG-ventas) LANDINGS · LAS DOS PESTAÑAS. Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla
-// ganadora). Las dos piden lo mismo: producto, precios de 1, 2 y 3 unidades («Tratamiento completo x3»), WhatsApp
-// (el de Ajustes › Ventas, editable) y la fecha de fin de la oferta; clonar pide además la URL. Sin preguntas en el
-// camino: textos con agentes en paralelo y un revisor, fotos a la vez, avance por partes y el tiempo real al final.
+// ganadora). Las dos piden lo mismo: producto y precios de 1, 2 y 3 unidades («Tratamiento completo x3»); clonar pide
+// además la URL. (2026-12-06) Ya no piden WhatsApp ni fin de la oferta: el WhatsApp sale de Ajustes › Ventas según el
+// país del producto (sin número, la landing sale sin botón y se avisa) y la oferta dura 7 días, que se cambian después
+// en la landing hecha (CambiarFin). Sin preguntas en el camino: textos con agentes en paralelo y un revisor, fotos a la
+// vez, avance por partes y el tiempo real al final.
 // Servidor: POST /api/landings/rapida (lib/landings/index.js crearRapida).
 import { useEffect, useState } from 'react';
-import { Check, CircleAlert, Clock, Copy, ExternalLink, LoaderCircle, Monitor, ShoppingBag, Smartphone, Trophy } from 'lucide-react';
+import { CalendarClock, Check, CircleAlert, Clock, Copy, ExternalLink, LoaderCircle, MessageCircle, Monitor, ShoppingBag, Smartphone, Trophy } from 'lucide-react';
 import { Boton, CampoTexto, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { ir } from '../../datos/rutas.js';
@@ -20,11 +22,8 @@ export function FormularioRapido({ productos }) {
   const [productoId, setProductoId] = useState('');
   const [url, setUrl] = useState('');
   const [p, setP] = useState({ uno: '', dos: '', tres: '' });
-  const [whatsapp, setWhatsapp] = useState(null);
-  const [fin, setFin] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const { datos: info } = useDatos(`landings:reto-info:${productoId}`, () => pedirNuevo(`/api/landings/reto/info${productoId ? `?productoId=${encodeURIComponent(productoId)}` : ''}`));
-  const wa = whatsapp ?? info?.whatsapp?.COP ?? '';
   // si en S.E.P › Ajustes está el costo del producto: solo un aviso cuando un paquete queda con poco margen (no frena)
   const costo = info?.costo?.costo || 0;
   const minimo = info?.margenMinimo || 60;
@@ -40,7 +39,7 @@ export function FormularioRapido({ productos }) {
   const crear = async () => {
     setOcupado(true);
     try {
-      const creada = await pedirNuevo('/api/landings/rapida', { metodo: 'POST', cuerpo: { tipo, productoId, url: url.trim(), precios: { uno: n(p.uno), dos: n(p.dos), tres: n(p.tres) }, whatsapp: wa, fin } });
+      const creada = await pedirNuevo('/api/landings/rapida', { metodo: 'POST', cuerpo: { tipo, productoId, url: url.trim(), precios: { uno: n(p.uno), dos: n(p.dos), tres: n(p.tres) } } });
       ir(`/landings?proyecto=${encodeURIComponent(creada.id)}`);
     } catch (e) {
       aviso({ tipo: 'error', titulo: 'No pude empezar', texto: e.message });
@@ -62,7 +61,7 @@ export function FormularioRapido({ productos }) {
       </div>
       <p className="ld-ayuda">
         {tipo === 'clon'
-          ? 'Copia la landing de la dirección con el mismo diseño, estructura y orden, y cambia todos sus textos, precios, WhatsApp, fecha de la oferta e imágenes por los de tu producto.'
+          ? 'Copia la landing de la dirección con el mismo diseño, estructura y orden, y cambia todos sus textos, precios e imágenes por los de tu producto, con tu WhatsApp de Ajustes › Ventas.'
           : 'La página ganadora del Reto tal cual: 29 bloques y un carrusel de 7 piezas, siempre con el mismo diseño, con los textos, colores y fotos de tu producto.'}
       </p>
       {tipo === 'clon' ? <CampoTexto etiqueta="Dirección de la landing a clonar" placeholder="https://tienda.com/products/…" value={url} onChange={(e) => setUrl(e.target.value)} maxLength={2000} /> : null}
@@ -82,17 +81,60 @@ export function FormularioRapido({ productos }) {
           {precio('tres', 'Tratamiento completo x3')}
         </div>
         {bajos.length ? <small className="ld-ayuda ld-reto__margen--bajo"><CircleAlert size={12} aria-hidden="true" /> {`Poco margen (menos de ${minimo} %): ${bajos.map((b) => `${b.nombre} ${b.margen} %`).join(' · ')}. Puedes seguir igual.`}</small> : null}
-        <div className="ld-precios__campos">
-          <label><small>WhatsApp de la página</small><input inputMode="tel" placeholder="573001234567" value={wa} onChange={(e) => setWhatsapp(e.target.value.replace(/[^\d+ ]/g, ''))} /></label>
-          <label><small>Fin de la oferta (cuenta regresiva)</small><input type="date" value={fin} onChange={(e) => setFin(e.target.value)} /></label>
-        </div>
-        <small className="ld-ayuda">{info?.whatsapp?.COP ? 'El WhatsApp sale de Ajustes › Ventas: cámbialo aquí solo para esta landing.' : 'Guarda tu WhatsApp en Ajustes › Ventas para que salga solo.'} Sin fecha, la oferta termina en 7 días.</small>
       </div>
+      {productoId && info?.whatsappProducto ? <AvisoWhatsapp pais={info.whatsappProducto.pais} numero={info.whatsappProducto.whatsapp} antes /> : null}
+      <small className="ld-ayuda"><CalendarClock size={12} aria-hidden="true" /> La oferta dura 7 días desde hoy. Cuando la landing esté lista puedes cambiar la fecha.</small>
       <div className="ld-opciones">
         <Boton variante="primario" icono={tipo === 'clon' ? Copy : Trophy} cargando={ocupado} disabled={!listo} onClick={crear}>{tipo === 'clon' ? 'Clonar para mi producto' : 'Crear con la plantilla ganadora'}</Boton>
       </div>
       <small className="ld-ayuda">Textos con varios agentes a la vez y un revisor al final, con las reglas de la skill copy del Reto. Las imágenes las hace tu ChatGPT (sin costo), todas a la vez, con tu producto de referencia. Al final revisas el prototipo en celular y escritorio; Shopify, solo cuando tú digas.</small>
     </>
+  );
+}
+
+/** (2026-12-06) De dónde sale el WhatsApp: el de Ajustes › Ventas del país del producto. Sin número no frena: la landing
+ *  sale sin botón de WhatsApp y este aviso lleva a Ajustes › Ventas. */
+export function AvisoWhatsapp({ pais, numero, antes = false }) {
+  if (numero) return <small className="ld-ayuda"><MessageCircle size={12} aria-hidden="true" /> {`WhatsApp de ${pais}: +${numero} (de Ajustes › Ventas).`} <a className="ld-enlace" href="#/ajustes?seccion=ventas">Cambiarlo</a></small>;
+  return (
+    <p className="ld-reto__muestra" role="note">
+      <CircleAlert size={14} aria-hidden="true" />
+      <span>{antes ? `No tienes WhatsApp de ${pais} en Ajustes › Ventas: la landing saldrá sin botón de WhatsApp. Puedes crearla igual.` : `Esta landing salió sin botón de WhatsApp: no tenías número de ${pais} en Ajustes › Ventas.`}</span>
+      <a className="ld-enlace" href="#/ajustes?seccion=ventas">Ir a Ajustes › Ventas</a>
+    </p>
+  );
+}
+
+/** (2026-12-06) Cambiar la fecha de fin de la oferta de una landing ya hecha (al crearla son 7 días). */
+export function CambiarFin({ l, onCambio }) {
+  const { aviso } = useAvisos();
+  const actual = String((l.modo === 'reto' ? l.reto?.fin : l.rapida?.fin) || '').slice(0, 10);
+  const [fecha, setFecha] = useState(actual);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => setFecha(actual), [actual]);
+  const hoy = new Date();
+  const minimo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const enShopify = ['sin-publicar', 'publicado'].includes(l.modo === 'reto' ? l.reto?.shopify?.estado : l.shopify?.estado);
+  const guardarFecha = async () => {
+    setOcupado(true);
+    try {
+      await pedirNuevo(`/api/landings/${l.id}/${l.modo === 'reto' ? 'reto' : 'rapida'}`, { metodo: 'POST', cuerpo: { accion: 'fin', fin: fecha } });
+      aviso({ tipo: 'exito', titulo: 'Fecha de la oferta cambiada', texto: enShopify ? 'En Shopify sigue la anterior hasta que la subas otra vez.' : undefined });
+      await onCambio?.();
+    } catch (e) {
+      aviso({ tipo: 'error', titulo: 'No se pudo', texto: e.message });
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return (
+    <div className="ld-fin" role="group" aria-label="Fin de la oferta">
+      <label>
+        <small><CalendarClock size={12} aria-hidden="true" /> La oferta termina el</small>
+        <input type="date" min={minimo} value={fecha} onChange={(e) => setFecha(e.target.value)} disabled={ocupado} />
+      </label>
+      <Boton variante="secundario" tamano="chico" cargando={ocupado} disabled={ocupado || !fecha || fecha === actual || fecha < minimo} onClick={guardarFecha}>Cambiar fecha</Boton>
+    </div>
   );
 }
 

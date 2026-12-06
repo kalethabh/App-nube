@@ -16,7 +16,7 @@ import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import ConMiPlantilla from './MisPlantillas.jsx';
 import { FormularioReto, PasosReto } from './Reto.jsx';
-import { FormularioRapido, PartesRapida, PrevisualDoble, ShopifyClon } from './Rapida.jsx';
+import { AvisoWhatsapp, CambiarFin, FormularioRapido, PartesRapida, PrevisualDoble, ShopifyClon } from './Rapida.jsx';
 
 // (2026-12-05d) Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla ganadora). «Crear desde cero», «Con mi
 // plantilla» y el selector de bases (SCION, Reto, AMUNA, CEN) quedan ocultos, no borrados: ANTIGUAS = true los vuelve a mostrar.
@@ -231,6 +231,8 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
       {l.rapida && l.modo !== 'reto' && l.estado === 'error' ? (
         <div><Boton variante="secundario" tamano="chico" icono={RefreshCw} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/rapida`, { metodo: 'POST', cuerpo: { accion: 'reintentar' } }), 'Reintentando')}>Reintentar</Boton></div>
       ) : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' && l.whatsappInfo && !l.whatsappInfo.numero ? <AvisoWhatsapp pais={l.whatsappInfo.pais} /> : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <CambiarFin l={l} onCambio={onCambio} /> : null}
       {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <PrevisualDoble id={l.id} version={l.actualizado} /> : null}
       {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <ShopifyClon l={l} onCambio={onCambio} /> : null}
       {l.puntajes || p ? (

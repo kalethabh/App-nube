@@ -94,8 +94,10 @@ function resumen(l, lineas, segundos) {
   }
   const hizo = l.modo === 'reto'
     ? `Hice la landing de ${prod} con la plantilla ganadora: 29 bloques con textos de 4 agentes y su revisor, ${i.listas} fotos con tu producto y el carrusel de 7.`
-    : `Cloné ${host || 'la landing'} para ${prod}: ${copia?.secciones ? `${copia.secciones} secciones` : 'la misma estructura'} con tus textos, precios, WhatsApp y fecha, y ${i.listas} ${i.listas === 1 ? 'imagen nueva' : 'imágenes nuevas'}.`;
+    : `Cloné ${host || 'la landing'} para ${prod}: ${copia?.secciones ? `${copia.secciones} secciones` : 'la misma estructura'} con tus textos, precios${l.rapida?.whatsapp ? ', WhatsApp' : ''} y fecha, y ${i.listas} ${i.listas === 1 ? 'imagen nueva' : 'imágenes nuevas'}.`;
   const faltas = [];
+  // (2026-12-06) sin WhatsApp en Ajustes › Ventas la landing sale sin botón: se dice en «qué faltó»
+  if (l.whatsappInfo && !l.whatsappInfo.numero) faltas.push(`el WhatsApp de ${l.whatsappInfo.pais} (la landing salió sin botón de WhatsApp)`);
   if (i.fallas) faltas.push(`${i.fallas} ${i.fallas === 1 ? 'imagen no salió' : 'imágenes no salieron'}`);
   const conError = lineas.filter((x) => x.estado === 'error' && x.id !== 'imagenes').map((x) => x.texto.replace(/^No pude /, '').replace(/^No /, ''));
   if (conError.length) faltas.push(...conError.slice(0, 2));
