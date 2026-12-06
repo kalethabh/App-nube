@@ -34,6 +34,7 @@ import { modoPrueba } from '../procesos.js';
 import { clonarLanding, medidas } from './clonar.js';
 import { puntaje } from './medir.js';
 import { motorElegido } from '../motor-ia.js';
+import { comoVa } from './como-va.js';
 import { limpiarPrecios, limpiarResenas, conInter, ANTI_EFECTOS, cop } from './plantilla.js';
 
 const DIR = path.join(TEMP, '_landings');
@@ -84,6 +85,8 @@ export function listar() {
     .filter(Boolean)
     .map((l) => ({ ...l, trabajando: enCurso.has(l.id) }))
     .sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+  // (2026-12-05e) «Cómo va tu landing» de las de las dos pestañas
+  for (const l of landings) if (l.rapida) l.comoVa = comoVa(l, landings);
   return { landings };
 }
 
@@ -103,7 +106,7 @@ export function productoDelPrompt(prompt, productos = listarProductos()) {
   return hallados[0]?.id || null;
 }
 
-export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null, rapida = null } = {}) {
+export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null, rapida = null, lectura = null } = {}) {
   let u;
   try {
     u = new URL(String(url || '').trim());
@@ -137,7 +140,7 @@ export function crear({ url, prompt = '', modo = null, motor = null, productoId 
   const base = (u.pathname.split('/').filter(Boolean).pop() || u.hostname).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, ...(rapida && modo === 'clon-producto' ? { rapida, partes: [{ id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] } : {}) });
+  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, ...(rapida && modo === 'clon-producto' ? { rapida, partes: [...(lectura ? [lectura] : []), { id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] } : {}) });
   trabajar(id);
   return leer(id);
 }
@@ -360,7 +363,7 @@ async function trabajar(id) {
     if (l.rapida) parteLanding(id, 'copia', { estado: 'trabajando' });
     const informe = await clonarLanding({ url: l.url, carpeta, fiel: !l.liviana, ffmpeg: await ffmpegDisponible(), alAvanzar: (t) => avanzar(id, t) });
     guardar(id, { titulo: informe.titulo, informe });
-    if (l.rapida) parteLanding(id, 'copia', { estado: 'lista' });
+    if (l.rapida) parteLanding(id, 'copia', { estado: 'lista', secciones: contarSecciones(carpeta) });
     if (l.analizar !== false) await analizarSinFrenar(id); // (analiza la original: antes de adaptarla)
     if (l.modo === 'adaptar') await adaptar(id);
     if (l.modo === 'clon-producto') {
@@ -873,7 +876,8 @@ async function sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, 
   parteLanding(id, 'ideas', { estado: 'trabajando' });
   const imagenesEnCurso = sesion({ tarea: 'imágenes', archivo: 'nuevas-imagenes.json', valida: Array.isArray, texto: `\n\nTRABAJO EN EQUIPO (esto manda sobre lo de arriba): otros agentes reescriben los textos a la vez. Tú haces SOLO el paso 2: escribe ${rel('nuevas-imagenes.json')}. No escribas ${rel('nuevos-textos.json')}. Gente de Colombia de la edad del cliente ideal, estilo foto real de celular, con el producto real en todas (su foto va de referencia).` })
     .then(async () => {
-      parteLanding(id, 'ideas', { estado: Array.isArray(leerJSON(path.join(carpeta, 'nuevas-imagenes.json'))) ? 'lista' : 'error' });
+      const ideas = leerJSON(path.join(carpeta, 'nuevas-imagenes.json'));
+      parteLanding(id, 'ideas', { estado: Array.isArray(ideas) ? 'lista' : 'error', fotos: Array.isArray(ideas) ? ideas.length : 0 });
       if (!Array.isArray(leerJSON(path.join(carpeta, 'nuevas-imagenes.json')))) escribirJSON(path.join(carpeta, 'nuevas-imagenes.json'), []);
       parteLanding(id, 'imagenes', { estado: 'trabajando' });
       const x = await generarImagenes(8);
@@ -897,10 +901,11 @@ async function sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, 
     // un grupo sin textos dejaría los de la tienda original (su marca, sus precios): se reintenta una vez y, si
     // tampoco, la landing queda en error en vez de «lista» con textos ajenos
     for (let intento = 0; intento < 2 && !valida(x); intento++) {
-      r = await sesion({ tarea: `grupo ${g.n}`, archivo, valida, texto: `\n\nTRABAJO EN EQUIPO (esto manda sobre lo de arriba): otros 3 agentes reescriben a la vez las otras partes de la página y otro hace las imágenes. Tú escribes SOLO los textos de tu grupo «${g.nombre}».\nTUS ÍNDICES: ${g.ids.join(', ')}\nEscribe ${rel(archivo)} con { "<índice>": "<texto nuevo>" } solo de tus índices. No escribas ${rel('nuevos-textos.json')} ni ${rel('nuevas-imagenes.json')}.${extra}` });
+      r = await sesion({ tarea: `grupo ${g.n}`, archivo, valida, texto: `\n\nTRABAJO EN EQUIPO (esto manda sobre lo de arriba): otros 3 agentes reescriben a la vez las otras partes de la página y otro hace las imágenes. Tú escribes SOLO los textos de tu grupo «${g.nombre}».\nTUS ÍNDICES: ${g.ids.join(', ')}\nEscribe ${rel(archivo)} con { "<índice>": "<texto nuevo>" } solo de tus índices. Además escribe en ese archivo "_decision": una sola frase simple para el dueño, sin palabras técnicas, con lo principal que decidiste y de dónde salió (ej. «Título principal: Curvas que se notan en 8 semanas, con la frase de Reddit "quiero que me quede bien el jean"»). No escribas ${rel('nuevos-textos.json')} ni ${rel('nuevas-imagenes.json')}.${extra}` });
       x = leerJSON(path.join(carpeta, archivo));
     }
-    parteLanding(id, `g${g.n}`, { estado: valida(x) ? 'lista' : 'error' });
+    const primero = g.ids.map((k) => x?.[k]).find((t) => typeof t === 'string' && t.trim());
+    parteLanding(id, `g${g.n}`, { estado: valida(x) ? 'lista' : 'error', decision: typeof x?._decision === 'string' && x._decision.trim() ? x._decision.trim().slice(0, 300) : primero ? `ahora empieza con «${primero.trim().slice(0, 90)}»` : '' });
     if (!valida(x)) throw Object.assign(new Error(`grupo ${g.n} sin textos`), { publico: `Los textos de «${g.nombre}» no salieron (dos intentos), y la página quedaría con los textos de la tienda original. Dale «Reintentar».` });
     const mios = new Set(g.ids);
     return { r, x: Object.fromEntries(Object.entries(x || {}).filter(([k]) => mios.has(k))) };
@@ -913,12 +918,12 @@ async function sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, 
   const prod = listarProductos().find((p) => p.id === l.productoId);
   const archivoRev = 'revision-textos.json';
   fs.rmSync(path.join(carpeta, archivoRev), { force: true });
-  const errores = (rev) => revisarCopyReto(Object.fromEntries(Object.entries({ ...nuevos, ...(rev || {}) }).filter(([, v]) => typeof v === 'string').map(([k, v]) => [`t${k}`, v])), { marcas: [] });
+  const errores = (rev) => revisarCopyReto(Object.fromEntries(Object.entries({ ...nuevos, ...(rev || {}) }).filter(([k, v]) => typeof v === 'string' && !k.startsWith('_')).map(([k, v]) => [`t${k}`, v])), { marcas: [] });
   await lanzarSesion({
     tipo: 'guion',
     motor: l.motor,
     uuid: crypto.randomUUID(),
-    prompt: `TAREA: landing adaptada · revisor. Te ejecuta la app Kads Studio, sin chat ni terminal: solo escribes un archivo con Write.\n\nCuatro agentes reescribieron a la vez, cada uno, una parte de la landing de ${prod?.nombre || 'este producto'} (una copia exacta de otra landing). Tú la lees entera y la dejas como si la hubiera escrito una sola persona: un solo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto en todas partes, y TODAS las reglas de la skill copy. Cambia solo lo necesario y conserva el largo de cada texto (el diseño depende de eso).${extra}\nLos textos (índice<TAB>original<TAB>nuevo):\n${lista}\n\nEscribe ${rel(archivoRev)} con { "<índice>": "<texto corregido>" } solo de los que corriges ({} si ninguno). Tu respuesta final: solo LISTO.`,
+    prompt: `TAREA: landing adaptada · revisor. Te ejecuta la app Kads Studio, sin chat ni terminal: solo escribes un archivo con Write.\n\nCuatro agentes reescribieron a la vez, cada uno, una parte de la landing de ${prod?.nombre || 'este producto'} (una copia exacta de otra landing). Tú la lees entera y la dejas como si la hubiera escrito una sola persona: un solo tono, sin repetir ideas ni frases entre secciones, el mismo nombre del producto en todas partes, y TODAS las reglas de la skill copy. Cambia solo lo necesario y conserva el largo de cada texto (el diseño depende de eso).${extra}\nLos textos (índice<TAB>original<TAB>nuevo):\n${lista}\n\nEscribe ${rel(archivoRev)} con { "<índice>": "<texto corregido>" } solo de los que corriges ({} si ninguno), y "_decision": una sola frase simple para el dueño con lo que unificaste o corregiste (ej. «Dejé un solo tono cercano y quité "elimina" de la sección de beneficios por las reglas de Meta»). Tu respuesta final: solo LISTO.`,
     herramientas: ['Write'],
     permitidas: [`Write(./${rel(archivoRev)})`, `Edit(./${rel(archivoRev)})`],
     prohibidas: prohibidasComunes({ terminal: false }),
@@ -934,7 +939,8 @@ async function sesionesRapidas({ id, l, carpeta, prompt, rel, textos, textosJs, 
   });
   const rev = leerJSON(path.join(carpeta, archivoRev)) || {};
   for (const [k, v] of Object.entries(rev)) if (typeof v === 'string' && v.trim() && k in nuevos) nuevos[k] = v.trim();
-  parteLanding(id, 'revisor', { estado: 'lista' });
+  const corregidos = Object.entries(rev).filter(([k, v]) => typeof v === 'string' && v.trim() && k in nuevos).length;
+  parteLanding(id, 'revisor', { estado: 'lista', decision: typeof rev._decision === 'string' && rev._decision.trim() ? rev._decision.trim().slice(0, 300) : corregidos ? `corrigió ${corregidos} ${corregidos === 1 ? 'texto' : 'textos'} para dejar un solo tono y cumplir las reglas de Meta` : 'el tono ya era uno solo y las reglas de Meta se cumplen' });
   escribirJSON(path.join(carpeta, 'nuevos-textos.json'), nuevos);
   return { r: res[0]?.r || null, imagenesEnCurso };
 }
@@ -1095,6 +1101,7 @@ export async function crearRapida({ tipo, productoId, precios = null, whatsapp =
   const p = m.limpiarPreciosReto({ moneda: 'COP', uno: precios?.uno, dos: precios?.dos, tres: precios?.tres, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, margenMinimo: av.margenMinimo, whatsapp: String(whatsapp || '').replace(/\D/g, '') || av.whatsapp.COP || '' });
   if (!p) throw new ErrorApp(400, 'Pon los precios de 1, 2 y 3 unidades.');
   const finIso = m.finDeOferta(fin);
+  const lectura = await lecturaDe(prod);
   if (!motor) {
     try {
       motor = motorElegido() || 'claude';
@@ -1103,19 +1110,48 @@ export async function crearRapida({ tipo, productoId, precios = null, whatsapp =
     }
   }
   if (tipo === 'clon') {
-    const l = crear({ url, modo: 'clon-producto', productoId, motor, precios: { uno: p.uno, dos: p.dos, tres: p.tres }, rapida: { whatsapp: p.whatsapp, fin: finIso, precios: p } });
+    const l = crear({ url, modo: 'clon-producto', productoId, motor, precios: { uno: p.uno, dos: p.dos, tres: p.tres }, rapida: { whatsapp: p.whatsapp, fin: finIso, precios: p }, lectura });
     return l;
   }
   const { pasos } = await motorReto();
   const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${m.idCorto()}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', rapida: true, motor, prompt: '', precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 3, estado: 'trabajando', fin: finIso, rapida: true } });
+  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', rapida: true, motor, prompt: '', precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 3, estado: 'trabajando', fin: finIso, rapida: true }, partes: [lectura] });
   deFondo(id, async () => {
     await pasos.rapido(id);
     await carruselAlEmbudo(id);
   });
   return leer(id);
+}
+
+// (2026-12-05e) cuántas secciones tiene la copia: los bloques del cuerpo, bajando por los envoltorios de uno solo
+function contarSecciones(carpeta) {
+  try {
+    const raiz = parse(fs.readFileSync(path.join(carpeta, 'index.html'), 'utf8'));
+    const visibles = (n) => (n.childNodes || []).filter((c) => c.nodeType === 1 && !/^(script|style|noscript|link|meta|template|pre)$/i.test(c.tagName || ''));
+    let n = raiz.querySelector('body') || raiz;
+    for (let i = 0; i < 6 && visibles(n).length === 1; i++) n = visibles(n)[0];
+    const secciones = raiz.querySelectorAll('section').length;
+    return Math.max(secciones, visibles(n).length) || null;
+  } catch {
+    return null;
+  }
+}
+
+// (2026-12-05e) el primer paso de «Cómo va tu landing»: lo que leyeron los agentes (la investigación y sus frases)
+async function lecturaDe(prod) {
+  let frases = 0;
+  let reddit = 0;
+  try {
+    const pc = (await import('../investigacion.js')).paraCopyDe(prod.id);
+    const lista = Array.isArray(pc?.frases) ? pc.frases : [];
+    frases = lista.length;
+    reddit = lista.filter((f) => /reddit/i.test(JSON.stringify(f))).length;
+  } catch {
+    /* sin «para el copy»: solo la investigación */
+  }
+  return { id: 'lectura', nombre: 'La investigación', estado: 'lista', producto: prod.nombre, investigacion: true, frases: reddit || frases, reddit: reddit > 0, desde: Date.now(), segundos: 0 };
 }
 
 /** (2026-12-05d) La clonada en un tema de Shopify: su HTML como plantilla de producto (product.<sufijo>) y sus archivos en assets/. */
@@ -1170,7 +1206,7 @@ export async function accionRapida(id, { accion, tiendaId = '', confirmo = false
   if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine.');
   if (accion === 'reintentar') {
     if (l.estado !== 'error') throw new ErrorApp(409, 'Solo se reintenta una landing que quedó con error.');
-    guardar(id, { estado: 'trabajando', error: null, partes: [{ id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] });
+    guardar(id, { estado: 'trabajando', error: null, partes: [...(l.partes || []).filter((p) => p.id === 'lectura'), { id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] });
     trabajar(id);
     return leer(id);
   }

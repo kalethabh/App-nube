@@ -8,6 +8,25 @@ Shopify por negocios (carpetas y tiendas por país, 2026-11-24l) está en `conte
 
 ---
 
+## Panel «Cómo va tu landing» (2026-12-05e, AG-ventas)
+
+**Qué quedó.** Mientras se arma una landing rápida (Clonar tal cual o Plantilla ganadora), la pantalla muestra el panel «Cómo va tu landing»: una línea por paso en lenguaje simple (✓ lista, ⟳ trabajando, · en espera, ✗ error), arriba el tiempo que lleva y el estimado que falta (reloj en vivo), y al terminar un resumen de 3 líneas (qué hizo, qué faltó, cuánto tardó).
+- `app/server/lib/landings/como-va.js` (nuevo) arma las líneas, el estimado (promedio de las últimas landings del mismo tipo; si no hay, la meta de 10 min) y el resumen; `listar()` lo entrega en `comoVa` para cada landing rápida.
+- Paso nuevo `lectura` al empezar («Leí la investigación de X y N frases de Reddit»); `copia` guarda cuántas secciones tiene la página copiada.
+- Cada agente (4 grupos y revisor, en las dos pestañas) devuelve una frase de qué decidió (`_decision` en el clon, filtrada de los textos; `decision` en el Reto), con respaldo si no la da. Las frases entre comillas rectas se muestran con comillas tipográficas.
+- La Oficina: el contexto de la coordinadora incluye «Cómo va:» de las landings en marcha o de las últimas 6 h, para responder «¿cómo va la landing?».
+- Diseño revisado por AG-diseno (tokens Gala, textos que bajan de línea en vez de cortarse, aria-live en la lista y el resumen, no en el reloj).
+
+**Pruebas (modo prueba).** `probar-landings-rapidas.mjs` 44/44 (con capturas: `RAPIDAS_AGUAJE=1 RAPIDAS_CAPTURAS=<carpeta>`; `FALSO_DEMORA_EQUIPO` alarga a los agentes del Reto para la captura a mitad), `probar-landings` 109/109, `probar-landings-reto` 68/68. qa: listo.
+
+**Límites.** Las frases de decisión de agentes reales y los tiempos reales no se han visto en la Mac (en la prueba los da el Claude simulado). El estimado mejora con cada landing hecha.
+
+**Capturas.** `/mnt/project-files/ventas/como-va-landing/` (a mitad y al terminar, de las dos pestañas).
+
+**Pendiente.** Ver el panel con una landing real en la Mac de Kaleth.
+
+---
+
 ## Landings con dos pestañas, de una vez y en paralelo (2026-12-05d, AG-ventas)
 
 Pedido de Kaleth (cambio de alcance después del #346): solo dos pestañas, «Clonar tal cual» y «Plantilla ganadora»,

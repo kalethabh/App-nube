@@ -108,15 +108,39 @@ baseAdmin = `http://127.0.0.1:${adminFalso.address().port}`;
 // ------------------------------------------------------------ la app
 const env = { ...process.env };
 for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_OAUTH|KIE_|ELEVENLABS_|OPENAI_|CODEX_|LANDINGS_|SHOPIFY_|KADS_EQUIPO_DIR|RETO_)/i.test(k)) delete env[k];
-Object.assign(env, { SHOPIFY_CLI_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'shopify-cli-falso.js'), SHOPIFY_FALSO_DIR: FALSO, SHOPIFY_ADMIN_BASE: baseAdmin, SHOPIFY_TIENDAS_ARCHIVO: path.join(TMP, 'tiendas.json'), VENTAS_DATOS_DIR: path.join(TMP, 'ventas'), PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
+Object.assign(env, { SHOPIFY_CLI_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'shopify-cli-falso.js'), SHOPIFY_FALSO_DIR: FALSO, SHOPIFY_ADMIN_BASE: baseAdmin, SHOPIFY_TIENDAS_ARCHIVO: path.join(TMP, 'tiendas.json'), VENTAS_DATOS_DIR: path.join(TMP, 'ventas'), PUERTO: String(PUERTO), ANUNCIOS_MODO_PRUEBA: '1', ANUNCIOS_PRUEBA_LIMPIO: '1', ANUNCIOS_SIN_GUARDADO: '1', ANUNCIOS_CLAUDE_BIN: path.join(APP, 'server', 'claude', 'pruebas', 'claude-falso.js'), FALSO_PAUSA: process.env.FALSO_PAUSA || '120', ...(process.env.RAPIDAS_CAPTURAS ? { FALSO_DEMORA_EQUIPO: '6000' } : {}), AIA_MOTOR: 'claude', OFICINA_SIN_SEGUIMIENTO: '1', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' });
 if (process.env.RAPIDAS_AGUAJE) env.KADS_EQUIPO_DIR = path.join(APP, 'herramientas', 'datos-prueba', 'reto-aguaje');
 const log = fs.createWriteStream(path.join(TMP, 'app.log'));
 const app = cp.spawn(process.execPath, ['server/index.js'], { cwd: APP, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 app.stdout.pipe(log);
 app.stderr.pipe(log);
 const t0 = Date.now();
+// la prueba le pregunta a la coordinadora: su chat (y lo que escribe) vuelve a quedar como estaba
+const OFICINA = path.join(RAIZ, 'temp', '_oficina');
+const respaldoOficina = new Map(['chat.json', 'aprendido.json', 'aprobaciones.json', path.join('registro', 'chat.log')].map((f) => [f, fs.existsSync(path.join(OFICINA, f)) ? fs.readFileSync(path.join(OFICINA, f)) : null]));
+const oficinaAntes = new Set(fs.existsSync(OFICINA) ? fs.readdirSync(OFICINA) : []);
+// la clonada se guarda sola en «tus plantillas» (temp/_landings/_plantillas): la prueba borra solo las que dejó ella
+const PLANTILLAS = path.join(RAIZ, 'temp', '_landings', '_plantillas');
+const plantillasAntes = new Set(fs.existsSync(PLANTILLAS) ? fs.readdirSync(PLANTILLAS) : []);
 const creados = { producto: null, landings: [] };
 const leerL = async (id) => (await pedir(`/api/landings/${id}`)).datos;
+// (2026-12-05e) «Cómo va tu landing» viene en la lista (la que lee la pantalla cada 3 s): anota todo lo que se vio
+const vistos = new Map();
+const comoVaDe = async (id) => {
+  const l = ((await pedir('/api/landings')).datos?.landings || []).find((x) => x.id === id);
+  const c = l?.comoVa || null;
+  if (c) {
+    const v = vistos.get(id) || { lineas: new Set(), mitad: null };
+    for (const x of c.lineas) v.lineas.add(`${x.estado}|${x.texto}`);
+    if (!c.terminada && !v.mitad && c.lineas.some((x) => x.estado === 'trabajando') && c.lineas.some((x) => x.estado === 'lista' && x.id !== 'lectura')) v.mitad = c;
+    vistos.set(id, v);
+  }
+  return { l, c };
+};
+const seguir = (id, seg) => esperar(seg, async () => {
+  await comoVaDe(id);
+  return leerL(id);
+}, quieta);
 const quieta = (d) => d && !d.trabajando && ['esperando', 'lista', 'error'].includes(d.estado);
 const carpeta = (id) => path.join(RAIZ, 'temp', '_landings', id);
 // las partes que corrieron a la vez: cada una empezó antes de que terminara la otra
@@ -148,6 +172,9 @@ async function principal() {
   const pd = path.join(RAIZ, 'temp', '_productos', prod);
   fs.mkdirSync(path.join(pd, 'investigacion'), { recursive: true });
   fs.writeFileSync(path.join(pd, 'investigacion', 'investigacion.json'), JSON.stringify({ producto: 'Aguaje', pais: 'Colombia', fecha: '2026-12-01', veredicto: { viable: 'si', texto: 'Prueba' }, alertas: ['Investigación de prueba'], deseo_central: { frase: 'Curvas sin quirófano' }, beneficio_principal: 'Figura más curvilínea', puntos_dolor: [{ dolor: 'Me veo plana', intensidad: 5 }], avatar: { nombre: 'Marcela, 38' }, titulos: [{ titulo: 'Tus curvas, sin quirófano', apoyo: 'x' }], fuentes: [] }));
+  // 12 frases textuales de Reddit (la voz del cliente): «Leí la investigación de Aguaje y 12 frases de Reddit»
+  const FRASES = ['quiero que me quede bien el jean', 'no quiero operarme para tener curvas', 'me veo plana de atrás', 'ya probé de todo y nada', 'me da pena ponerme vestido', 'quiero verme bien en la playa', 'sin agujas por favor', 'algo natural que sí funcione', 'mi esposo ni lo nota', 'el gimnasio no me alcanza', 'quiero sentirme segura', 'que no me engorde la barriga'];
+  fs.writeFileSync(path.join(pd, 'investigacion', 'voz-cliente.json'), JSON.stringify({ tema: 'aguaje', pais: 'Colombia', fecha: '2026-12-01T00:00:00Z', hallazgos: FRASES.map((texto, k) => ({ id: `F${k + 1}`, tipo: 'frase', texto, fuente: 'https://www.reddit.com/r/Colombia/comments/prueba', fecha: '2026-11-20' })), jerga: [], evitar: [] }));
   r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
   check('Con la investigación, el formulario lo sabe', r.datos?.investigacion === true, r.datos);
   r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios: { uno: 10 } } });
@@ -163,13 +190,23 @@ async function principal() {
   const idR = r.datos?.id;
   if (idR) creados.landings.push(idR);
   check('Plantilla ganadora arranca sin preguntas', r.st === 200 && r.datos?.rapida === true && r.datos?.modo === 'reto', r.datos);
-  let l = await esperar(240, () => leerL(idR), quieta);
+  let l = await seguir(idR, 240);
   const P = Object.fromEntries((l?.partes || []).map((p) => [p.id, p]));
   check('Termina «lista» sin pedir aprobaciones en el camino', l?.estado === 'lista' && l.reto?.paso === 4, { estado: l?.estado, error: l?.error, reto: l?.reto });
   check('Avance por partes: 4 grupos de textos, las ideas y las fotos, el revisor y el armado, todas listas', ['reto-g1', 'reto-g2', 'reto-g3', 'reto-g4', 'reto-fotos', 'imagenes', 'reto-revisor', 'armado'].every((k) => P[k]?.estado === 'lista'), l?.partes);
   check('Los 4 agentes de textos y el de las fotos trabajaron a la vez', aLaVez(P['reto-g1'], P['reto-g4']) && aLaVez(P['reto-g2'], P['reto-g3']) && aLaVez(P['reto-g1'], P['reto-fotos']), l?.partes);
   check('El revisor empezó cuando terminaron los 4 grupos', ['reto-g1', 'reto-g2', 'reto-g3', 'reto-g4'].every((k) => P['reto-revisor']?.desde >= P[k]?.desde), l?.partes);
   check('Las fotos empezaron antes de que terminara el revisor (en paralelo con los textos)', P.imagenes?.desde && P.imagenes.desde < fin(P['reto-revisor']), l?.partes);
+  {
+    const { c } = await comoVaDe(idR);
+    const v = vistos.get(idR) || { lineas: new Set() };
+    const vio = [...v.lineas].join('\n');
+    check('Cómo va: primero lo que leyó (la investigación y 12 frases de Reddit)', c?.lineas?.[0]?.texto === 'Leí la investigación de Aguaje y 12 frases de Reddit', c?.lineas?.[0]);
+    check('Cómo va: en tiempo real, «Agente N escribiendo …» y las imágenes con su cuenta (k de N)', /trabajando\|Agente \d escribiendo /.test(vio) && /Generando \d+ imágenes con GPT \(\d+ de \d+\)|imágenes listas con GPT/.test(vio), vio.slice(0, 900));
+    check('Cómo va: lo que decidió cada agente, en una frase', c?.lineas?.find((x) => x.id === 'reto-g1')?.texto.startsWith('Agente 1: Título principal') && c.lineas.filter((x) => /^Agente \d: /.test(x.texto)).length === 4 && /^Revisor: /.test(c.lineas.find((x) => x.id === 'reto-revisor')?.texto || ''), c?.lineas);
+    check('Cómo va: el tiempo que lleva, el estimado y, al terminar, un resumen de 3 líneas', c?.terminada && c.segundos === l.tiempo?.segundos && c.estimado > 0 && c.resumen?.length === 3 && /^Hice la landing de Aguaje con la plantilla ganadora/.test(c.resumen[0]) && /^Tardó /.test(c.resumen[2]), c);
+    check('Cómo va: una línea por paso, sin texto técnico', c?.lineas?.every((x) => !/\n/.test(x.texto) && x.texto.length <= 170 && !/json|datos\.json|\.js\b|índice|undefined|null/i.test(x.texto)), c?.lineas);
+  }
   check('Mide el tiempo real y lo dice', Number.isInteger(l?.tiempo?.segundos) && (l.progreso || []).some((x) => /^Lista en \d+ min \d+ s/.test(x)), l?.tiempo);
   const m = await import('../server/lib/landings/plantilla-reto.js');
   const d = JSON.parse(fs.readFileSync(path.join(carpeta(idR), 'datos.json'), 'utf8'));
@@ -184,12 +221,17 @@ async function principal() {
   const idC = r.datos?.id;
   if (idC) creados.landings.push(idC);
   check('Clonar tal cual arranca sin preguntas', r.st === 200 && r.datos?.modo === 'clon-producto' && r.datos?.rapida, r.datos);
-  l = await esperar(240, () => leerL(idC), quieta);
+  l = await seguir(idC, 240);
   const C = Object.fromEntries((l?.partes || []).map((p) => [p.id, p]));
   check('La clonada termina «lista» con el nombre de tu producto', l?.estado === 'lista' && l.titulo === 'Aguaje', { estado: l?.estado, error: l?.error, progreso: l?.progreso?.slice(-5) });
   check('Avance por partes: la copia, los grupos de textos, las imágenes y el revisor', ['copia', 'g1', 'ideas', 'imagenes', 'revisor'].every((k) => C[k]?.estado === 'lista') && Object.keys(C).filter((k) => /^g\d$/.test(k)).length >= 2, l?.partes);
   check('Los textos y las imágenes trabajaron a la vez', aLaVez(C.g1, C.ideas) && (!C.g2 || aLaVez(C.g1, C.g2)), l?.partes);
   check('Mide el tiempo real', Number.isInteger(l?.tiempo?.segundos), l?.tiempo);
+  {
+    const { c } = await comoVaDe(idC);
+    check('Cómo va (clonada): leyó, copió la estructura con sus secciones, los agentes y el revisor dicen qué hicieron', c?.lineas?.[0]?.id === 'lectura' && /^Copié la estructura de la landing \(\d+ secciones\)$/.test(c.lineas.find((x) => x.id === 'copia')?.texto || '') && /^Agente 1: Prueba: grupo 1 con la frase de Reddit/.test(c.lineas.find((x) => x.id === 'g1')?.texto || '') && /^Revisor: Prueba: un solo tono/.test(c.lineas.find((x) => x.id === 'revisor')?.texto || ''), c?.lineas);
+    check('Cómo va (clonada): resumen de 3 líneas', c?.resumen?.length === 3 && /^Cloné 127\.0\.0\.1 para Aguaje: \d+ secciones/.test(c.resumen[0]) && /^Tardó /.test(c.resumen[2]), c?.resumen);
+  }
   const html = fs.readFileSync(path.join(carpeta(idC), 'index.html'), 'utf8');
   check('Misma estructura que la original (comprobada) y los textos con el producto', l.fidelidad?.identica && /Aguaje: piel firme/.test(html) && !/<h1>MARCAORIGINAL/.test(html), { fidelidad: l.fidelidad, h1: html.match(/<h1[^>]*>[^<]*/)?.[0] });
   check('El WhatsApp del dueño y la cuenta regresiva corre hasta su fecha', /wa\.me\/573209998888/.test(html) && !/573000000000/.test(html) && /<script id="kc-cuenta">[^<]*"2026-12-24T23:59:59"/.test(html) && /02:14:33/.test(html), html.match(/wa\.me\/\d+|kc-cuenta">[^;]*/g));
@@ -198,6 +240,14 @@ async function principal() {
 
   r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'reintentar' } });
   check('«Reintentar» solo sirve para una clonada con error', r.st === 409, r);
+  // 3b · la coordinadora de la Oficina sabe cómo va (lee lo mismo que el panel)
+  {
+    const antes = ((await pedir('/api/oficina/chat')).datos?.mensajes || []).length;
+    r = await pedir('/api/oficina/chat', { json: { texto: '¿Cómo va la landing?' } });
+    const m = await esperar(60, async () => (await pedir('/api/oficina/chat')).datos?.mensajes || [], (ms) => ms.length > antes + 1 && ms[ms.length - 1]?.de !== 'tu');
+    const resp = m?.[m.length - 1]?.texto || '';
+    check('La coordinadora responde «¿cómo va la landing?» con lo mismo del panel', r.st === 200 && /^Cloné 127\.0\.0\.1 para Aguaje/.test(resp) && /Tardó /.test(resp), resp.slice(0, 400));
+  }
   // 4 · Shopify solo cuando se pide; publicar solo con el sí
   r = await pedir('/api/shopify/tiendas', { json: { dominio: 'aguaje', token: TOKEN } });
   const tienda = r.datos;
@@ -267,6 +317,19 @@ async function capturas(dir, { idR, idC }) {
       await dormir(1200);
       await pc.screenshot({ path: path.join(dir, `${n}.png`), fullPage: true });
     }
+    await pc.locator('.ld-comova').first().screenshot({ path: path.join(dir, '9-como-va-clonada-al-terminar.png') });
+    // «Cómo va tu landing» a mitad de una plantilla ganadora nueva y al terminar
+    const r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: creados.producto, precios: { uno: 89900, dos: 149900, tres: 199900 }, fin: '2026-12-24' } });
+    const id = r.datos?.id;
+    if (id) creados.landings.push(id);
+    await pc.goto(`${BASE}/#/landings?proyecto=${id}`, { waitUntil: 'networkidle' });
+    const mitad = (c) => c && !c.terminada && c.segundos >= 4 && c.lineas.some((x) => x.estado === 'lista' && /^Agente/.test(x.texto)) && c.lineas.some((x) => x.estado === 'trabajando' && /^Agente/.test(x.texto));
+    await esperar(240, async () => (await comoVaDe(id)).c, (c) => mitad(c) || c?.terminada);
+    await dormir(1500);
+    await pc.locator('.ld-comova').first().screenshot({ path: path.join(dir, '8-como-va-a-mitad.png') });
+    await esperar(240, async () => (await comoVaDe(id)).c, (c) => c?.terminada);
+    await dormir(3500);
+    await pc.locator('.ld-comova').first().screenshot({ path: path.join(dir, '9-como-va-plantilla-ganadora-al-terminar.png') });
     await pc.close();
     for (const [id, n] of [[idR, 'plantilla-ganadora'], [idC, 'clonada']]) {
       const cel = await nav.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -303,13 +366,21 @@ try {
   }
   if (!process.env.RAPIDAS_UI) {
     for (const id of creados.landings) fs.rmSync(carpeta(id), { recursive: true, force: true });
-    if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
-    try {
-      fs.rmdirSync(path.join(RAIZ, 'temp', '_landings'));
-    } catch {
-      /* no estaba vacía */
+    if (fs.existsSync(PLANTILLAS)) for (const p of fs.readdirSync(PLANTILLAS)) if (!plantillasAntes.has(p)) fs.rmSync(path.join(PLANTILLAS, p), { recursive: true, force: true });
+    for (const d of [PLANTILLAS, path.join(RAIZ, 'temp', '_landings')]) {
+      try {
+        fs.rmdirSync(d);
+      } catch {
+        /* no estaba vacía */
+      }
     }
+    if (creados.producto) fs.rmSync(path.join(RAIZ, 'temp', '_productos', creados.producto), { recursive: true, force: true });
   } else console.log(`\n  Para las capturas: producto ${creados.producto} · landings ${creados.landings.join(', ')}`);
+  for (const [f, b] of respaldoOficina) {
+    if (b) fs.writeFileSync(path.join(OFICINA, f), b);
+    else fs.rmSync(path.join(OFICINA, f), { force: true });
+  }
+  if (fs.existsSync(OFICINA)) for (const f of fs.readdirSync(OFICINA)) if (!oficinaAntes.has(f) && /^respuesta-[a-f0-9]+\.json$/.test(f)) fs.rmSync(path.join(OFICINA, f), { force: true });
   fs.rmSync(path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`), { recursive: true, force: true });
   if (fallas) console.log(`\n  Registro de la app: ${path.join(TMP, 'app.log')}`);
   else fs.rmSync(TMP, { recursive: true, force: true });
