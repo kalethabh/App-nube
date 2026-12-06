@@ -59,6 +59,8 @@ const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><titl
 <section class="resenas"><h2>Lo que dicen de MARCAORIGINAL</h2><p>«Me encantó» · Ana, Cali</p><img src="/img/portada.png?v=2" alt="clienta feliz con su frasco"></section>
 <section class="preguntas"><h2>Preguntas</h2><p>¿Cómo se toma MARCAORIGINAL?</p></section>
 <a class="wa" href="https://wa.me/573000000000">Escríbenos por WhatsApp</a>
+<div class="redes"><a class="fb" href="https://facebook.com/marca"><svg width="10" height="10"></svg></a><a class="wa-ico" href="https://wa.me/573000000000"><svg width="10" height="10"></svg></a></div>
+<div class="flotante"><a href="https://api.whatsapp.com/send?phone=573000000000"><svg width="10" height="10"></svg></a></div>
 </body></html>`;
 const tiendaFalsa = http.createServer((req, res) => {
   const ruta = req.url.split('?')[0];
@@ -186,7 +188,10 @@ async function principal() {
   await pedir('/api/landings/ajustes', { json: { cambios: { whatsapp: { COP: '573115550000' } } } });
 
   // 2 · Plantilla ganadora, de una vez
-  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios, fin: '2026-12-24' } });
+  // (2026-12-06) el formulario ya no pide WhatsApp ni fin: el WhatsApp es el de Ajustes › Ventas del país del producto
+  r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+  check('El formulario muestra el WhatsApp de Ajustes › Ventas del país del producto (sin país: Colombia)', r.datos?.whatsappProducto?.pais === 'Colombia' && r.datos.whatsappProducto.whatsapp === '573115550000', r.datos?.whatsappProducto);
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'reto', productoId: prod, precios, fin: '2026-12-24', whatsapp: '579999999999' } });
   const idR = r.datos?.id;
   if (idR) creados.landings.push(idR);
   check('Plantilla ganadora arranca sin preguntas', r.st === 200 && r.datos?.rapida === true && r.datos?.modo === 'reto', r.datos);
@@ -211,13 +216,36 @@ async function principal() {
   const m = await import('../server/lib/landings/plantilla-reto.js');
   const d = JSON.parse(fs.readFileSync(path.join(carpeta(idR), 'datos.json'), 'utf8'));
   check('datos.json con la misma forma de la skill', m.diferenciasDeForma(d).length === 0, m.diferenciasDeForma(d).slice(0, 5));
-  check('Precios en pesos con «Tratamiento completo x3» destacado, WhatsApp de Ajustes y la fecha de la oferta', d.ofertas[2].nombre === 'Tratamiento completo x3 $199.900' && d.oferta_elegida === 2 && d.whatsapp === '573115550000' && d.barra.fin === '2026-12-24T23:59:59', [d.ofertas.map((o) => o.nombre), d.whatsapp, d.barra.fin]);
+  const fin7 = m.finDeOferta('');
+  check('Precios en pesos con «Tratamiento completo x3» destacado, WhatsApp de Ajustes (no el que mande el formulario) y la oferta a 7 días', d.ofertas[2].nombre === 'Tratamiento completo x3 $199.900' && d.oferta_elegida === 2 && d.whatsapp === '573115550000' && d.barra.fin === fin7 && l.whatsappInfo?.numero === '573115550000', [d.ofertas.map((o) => o.nombre), d.whatsapp, d.barra.fin, l.whatsappInfo]);
+  {
+    // (2026-12-06) la fecha se cambia después, en la landing hecha
+    const otra = new Date(Date.now() + 20 * 86400000);
+    const dia = `${otra.getFullYear()}-${String(otra.getMonth() + 1).padStart(2, '0')}-${String(otra.getDate()).padStart(2, '0')}`;
+    r = await pedir(`/api/landings/${idR}/reto`, { json: { accion: 'fin', fin: '2020-01-01' } });
+    check('Una fecha pasada no se acepta', r.st === 400, r);
+    r = await pedir(`/api/landings/${idR}/reto`, { json: { accion: 'fin', fin: dia } });
+    const d2 = JSON.parse(fs.readFileSync(path.join(carpeta(idR), 'datos.json'), 'utf8'));
+    check('Plantilla ganadora: la fecha de la oferta se cambia desde la landing hecha (datos, prototipo y estado)', r.st === 200 && d2.barra.fin === `${dia}T23:59:59` && r.datos?.reto?.fin === `${dia}T23:59:59` && fs.readFileSync(path.join(carpeta(idR), 'index.html'), 'utf8').includes(`${dia}T23:59:59`), [r.st, r.datos?.error, d2.barra.fin]);
+  }
   check('Todas las fotos hechas con el producto de referencia y el carrusel exportado', (l.imagenesEstado || []).length > 5 && l.imagenesEstado.every((x) => x.estado === 'lista') && fs.existsSync(path.join(carpeta(idR), 'fotos', 'galeria-7.png')), l.imagenesEstado);
   check('Lo de muestra sale marcado en el prototipo', /Reseña de muestra/.test(fs.readFileSync(path.join(carpeta(idR), 'index.html'), 'utf8')));
   check('Nada sube a Shopify sin que lo pidas', !l.reto?.shopify && !consultas.length);
 
   // 3 · Clonar tal cual para el producto, de una vez
-  r = await pedir('/api/landings/rapida', { json: { tipo: 'clon', productoId: prod, precios, url: URL_LANDING, fin: '2026-12-24', whatsapp: '573209998888' } });
+  // (2026-12-06) el producto vende en Guatemala y no hay WhatsApp de Guatemala: sale sin botón (y no frena)
+  {
+    const fichaF = path.join(pd, 'ficha.json');
+    const ficha = fs.existsSync(fichaF) ? JSON.parse(fs.readFileSync(fichaF, 'utf8')) : { nombre: 'Aguaje' };
+    fs.writeFileSync(fichaF, JSON.stringify({ ...ficha, pais: 'Ecuador' }));
+    await pedir('/api/landings/ajustes', { json: { cambios: { whatsapp: { USD: '593991234567' } } } });
+    r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+    check('Producto de Ecuador: toma el WhatsApp de Ecuador', r.datos?.whatsappProducto?.pais === 'Ecuador' && r.datos.whatsappProducto.whatsapp === '593991234567', r.datos?.whatsappProducto);
+    fs.writeFileSync(fichaF, JSON.stringify({ ...ficha, pais: 'Guatemala' }));
+    r = await pedir(`/api/landings/reto/info?productoId=${prod}`);
+    check('Producto de Guatemala sin número: el formulario lo sabe (nunca usa el de otro país)', r.datos?.whatsappProducto?.pais === 'Guatemala' && r.datos.whatsappProducto.whatsapp === '', r.datos?.whatsappProducto);
+  }
+  r = await pedir('/api/landings/rapida', { json: { tipo: 'clon', productoId: prod, precios, url: URL_LANDING } });
   const idC = r.datos?.id;
   if (idC) creados.landings.push(idC);
   check('Clonar tal cual arranca sin preguntas', r.st === 200 && r.datos?.modo === 'clon-producto' && r.datos?.rapida, r.datos);
@@ -234,7 +262,17 @@ async function principal() {
   }
   const html = fs.readFileSync(path.join(carpeta(idC), 'index.html'), 'utf8');
   check('Misma estructura que la original (comprobada) y los textos con el producto', l.fidelidad?.identica && /Aguaje: piel firme/.test(html) && !/<h1>MARCAORIGINAL/.test(html), { fidelidad: l.fidelidad, h1: html.match(/<h1[^>]*>[^<]*/)?.[0] });
-  check('El WhatsApp del dueño y la cuenta regresiva corre hasta su fecha', /wa\.me\/573209998888/.test(html) && !/573000000000/.test(html) && /<script id="kc-cuenta">[^<]*"2026-12-24T23:59:59"/.test(html) && /02:14:33/.test(html), html.match(/wa\.me\/\d+|kc-cuenta">[^;]*/g));
+  check('Sin WhatsApp guardado: sin botón de WhatsApp (ni el número de la otra tienda), sin llevarse las redes de al lado, y lo avisa', !/wa\.me|api\.whatsapp|Escríbenos por WhatsApp|class="flotante"/.test(html) && !/573000000000/.test(html) && /<div class="redes"><a class="fb" href="https:\/\/facebook\.com\/marca">/.test(html) && l.whatsappInfo?.pais === 'Guatemala' && l.whatsappInfo.numero === '', [html.match(/wa\.me\/\d+/g), l.whatsappInfo]);
+  check('La cuenta regresiva corre 7 días desde hoy', html.includes(`"${m.finDeOferta('')}"`) && /<script id="kc-cuenta">/.test(html) && /02:14:33/.test(html), html.match(/kc-cuenta">[^;]*/g));
+  {
+    const otra = new Date(Date.now() + 15 * 86400000);
+    const dia = `${otra.getFullYear()}-${String(otra.getMonth() + 1).padStart(2, '0')}-${String(otra.getDate()).padStart(2, '0')}`;
+    r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'fin', fin: 'mañana' } });
+    check('Clonada: una fecha sin forma no se acepta', r.st === 400, r);
+    r = await pedir(`/api/landings/${idC}/rapida`, { json: { accion: 'fin', fin: dia } });
+    const h2 = fs.readFileSync(path.join(carpeta(idC), 'index.html'), 'utf8');
+    check('Clonada: la fecha de la oferta se cambia desde la landing hecha (un solo contador, con la fecha nueva)', r.st === 200 && r.datos?.rapida?.fin === `${dia}T23:59:59` && h2.includes(`"${dia}T23:59:59"`) && !h2.includes(`"${m.finDeOferta('')}"`) && (h2.match(/id="kc-cuenta"/g) || []).length === 1, [r.st, r.datos?.error, h2.match(/kc-cuenta">[^;]*/g)]);
+  }
   check('Las imágenes con el producto de referencia', (l.imagenesEstado || []).length >= 1 && l.imagenesEstado.every((x) => x.estado === 'lista'), l.imagenesEstado);
   check('El revisor recibió los textos de los grupos', fs.existsSync(path.join(carpeta(idC), 'revision-textos.json')) && fs.existsSync(path.join(carpeta(idC), 'nuevos-textos.json')));
 
@@ -305,13 +343,36 @@ async function capturas(dir, { idR, idC }) {
     await pc.locator('select').first().selectOption({ label: 'Aguaje' });
     const nums = pc.locator('.ld-precios input');
     for (const [i, v] of ['89900', '149900', '199900'].entries()) await nums.nth(i).fill(v);
-    await pc.locator('input[type="date"]').first().fill('2026-12-24');
     await dormir(600);
     await pc.locator('.ld-nueva').screenshot({ path: path.join(dir, '1-formulario-plantilla-ganadora.png') });
     await pc.getByRole('tab', { name: /Clonar tal cual/ }).click();
     await pc.getByPlaceholder(/tienda\.com/).fill('https://tienda-ejemplo.com/products/colageno');
     await dormir(300);
     await pc.locator('.ld-nueva').screenshot({ path: path.join(dir, '2-formulario-clonar-tal-cual.png') });
+    // (2026-12-06) el formulario nuevo (sin WhatsApp ni fin de la oferta) y la landing hecha con su fecha editable, en claro y oscuro
+    for (const tema of ['claro', 'oscuro']) {
+      await pc.evaluate((t) => { localStorage.setItem('kads:tema', t); document.documentElement.dataset.tema = t; }, tema);
+      await pc.goto(`${BASE}/#/landings`, { waitUntil: 'networkidle' });
+      await dormir(1200);
+      const crearOtra = pc.getByRole('button', { name: /Crear landing/ }).or(pc.getByRole('link', { name: /Crear landing/ })).first();
+      if (await crearOtra.isVisible().catch(() => false)) await crearOtra.click();
+      await dormir(800);
+      for (const [pest, nombre] of [[/Plantilla ganadora/, 'plantilla-ganadora'], [/Clonar tal cual/, 'clonar']]) {
+        await pc.getByRole('tab', { name: pest }).click();
+        if (nombre === 'clonar') await pc.getByPlaceholder(/tienda\.com/).fill('https://tienda-ejemplo.com/products/colageno');
+        await pc.locator('select').first().selectOption({ label: 'Aguaje' });
+        const ns = pc.locator('.ld-precios input');
+        for (const [i, v] of ['89900', '149900', '199900'].entries()) await ns.nth(i).fill(v);
+        await dormir(900);
+        await pc.locator('.ld-nueva').screenshot({ path: path.join(dir, `formulario-${nombre}-${tema}.png`) });
+      }
+      await pc.goto(`${BASE}/#/landings?proyecto=${idC}`, { waitUntil: 'networkidle' });
+      await dormir(1500);
+      await pc.locator('.ld-fin').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await dormir(400);
+      await pc.screenshot({ path: path.join(dir, `landing-hecha-clonada-${tema}.png`) });
+    }
+    await pc.evaluate(() => { localStorage.setItem('kads:tema', 'oscuro'); });
     for (const [id, n] of [[idR, '3-avance-plantilla-ganadora'], [idC, '4-avance-clonada']]) {
       await pc.goto(`${BASE}/#/landings?proyecto=${id}`, { waitUntil: 'networkidle' });
       await dormir(1200);

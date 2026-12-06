@@ -724,6 +724,23 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
   }
 
 
+  /** (2026-12-06) Cambia la fecha de fin de la oferta de una landing ya hecha (la cuenta regresiva de la barra). */
+  async function cambiarFin(id, fin) {
+    const l = h.leer(id);
+    const carpeta = carpetaDe(l);
+    const d = leerJSON(path.join(carpeta, 'datos.json'));
+    if (!d || l.estado === 'trabajando') throw Object.assign(new Error('Primero que termine la landing.'), { status: 409, publico: 'Primero que termine la landing.' });
+    const finIso = finElegido(fin);
+    if (!finIso) throw Object.assign(new Error('Fecha inválida.'), { status: 400, publico: 'Elige una fecha de hoy en adelante (máximo un año).' });
+    if (d.barra && typeof d.barra === 'object') d.barra.fin = finIso;
+    escribirJSON(path.join(carpeta, 'datos.json'), d);
+    marcarReto(id, { fin: finIso });
+    await armarPrevisual(id, d, carpeta);
+    const enShopify = ['sin-publicar', 'publicado'].includes(h.leer(id).reto?.shopify?.estado);
+    h.avanzar(id, `La oferta ahora termina el ${finIso.slice(0, 10)}.${enShopify ? ' En Shopify sigue la fecha anterior hasta que la subas otra vez.' : ''}`);
+    return h.leer(id);
+  }
+
   // ---------------------------------------------------------------- (2026-12-05d) «Plantilla ganadora»: todo de una vez
   // Kaleth: sin preguntas en el camino; textos con agentes independientes EN PARALELO (uno por grupo de secciones) y un
   // revisor al final; las fotos a la vez que los textos; avance por partes; una sola revisión al final (el prototipo).
@@ -902,7 +919,7 @@ Escribe ${rel(carpeta, Q('reto-revision').archivo)}: { "fotos": [ { "archivo": "
     fs.rmSync(path.join(carpeta, '_crudo'), { recursive: true, force: true });
   }
 
-  return { estructura, copy, fotos, costoFotos, quitarMuestras, elegirTitulo, shopify, publicar, rapido };
+  return { estructura, copy, fotos, costoFotos, quitarMuestras, cambiarFin, elegirTitulo, shopify, publicar, rapido };
 }
 
 /** La fecha de fin de la oferta: la que pone el dueño (AAAA-MM-DD) o en 7 días. */
@@ -911,5 +928,14 @@ export function finDeOferta(x) {
   if (m && !Number.isNaN(Date.parse(`${m[0]}T23:59:59`))) return `${m[0]}T23:59:59`;
   const d = new Date(Date.now() + 7 * 86400000);
   return `${d.toISOString().slice(0, 10)}T23:59:59`;
+}
+/** (2026-12-06) La fecha que el dueño elige después, en la landing hecha: 'AAAA-MM-DD' de hoy a un año -> ISO, o null. */
+export function finElegido(x) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x || '').trim());
+  if (!m) return null;
+  const fin = new Date(`${m[0]}T23:59:59`);
+  if (Number.isNaN(fin.getTime()) || fin.getFullYear() !== Number(m[1]) || fin.getMonth() + 1 !== Number(m[2]) || fin.getDate() !== Number(m[3])) return null;
+  if (fin.getTime() < Date.now() || fin.getTime() > Date.now() + 366 * 86400000) return null;
+  return `${m[0]}T23:59:59`;
 }
 export const idCorto = () => crypto.randomBytes(3).toString('hex');

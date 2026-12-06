@@ -106,7 +106,7 @@ export function productoDelPrompt(prompt, productos = listarProductos()) {
   return hallados[0]?.id || null;
 }
 
-export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null, rapida = null, lectura = null } = {}) {
+export function crear({ url, prompt = '', modo = null, motor = null, productoId = null, analizar = true, liviana = false, precios = null, rapida = null, lectura = null, whatsappInfo = null } = {}) {
   let u;
   try {
     u = new URL(String(url || '').trim());
@@ -140,7 +140,7 @@ export function crear({ url, prompt = '', modo = null, motor = null, productoId 
   const base = (u.pathname.split('/').filter(Boolean).pop() || u.hostname).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${crypto.randomBytes(3).toString('hex')}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, ...(rapida && modo === 'clon-producto' ? { rapida, partes: [...(lectura ? [lectura] : []), { id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] } : {}) });
+  guardar(id, { id, url: u.href, modo, motor, prompt: pedido, liviana: liviana === true, productoId: ['adaptar', 'clon-producto'].includes(modo) ? productoId : null, analizar: modo === 'clon-producto' ? false : analizar !== false, precios: listos, titulo: u.hostname, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, ...(rapida && modo === 'clon-producto' ? { rapida, ...(whatsappInfo ? { whatsappInfo } : {}), partes: [...(lectura ? [lectura] : []), { id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] } : {}) });
   trabajar(id);
   return leer(id);
 }
@@ -386,7 +386,8 @@ async function trabajar(id) {
     }
     if (l.rapida) {
       // (2026-12-05d) el WhatsApp y la fecha de la oferta del dueño en todos lados; lista sin esperar la medición
-      ponerWhatsappYFecha(carpeta, l.rapida);
+      // (2026-12-06) sin WhatsApp en Ajustes › Ventas: se quitan los botones de WhatsApp de la tienda original
+      ponerWhatsappYFecha(carpeta, { ...l.rapida, quitarWhatsapp: !l.rapida.whatsapp });
       const segundos = Math.round((Date.now() - inicio) / 1000);
       const nombreProd = listarProductos().find((x) => x.id === l.productoId)?.nombre;
       guardar(id, { estado: 'lista', tiempo: { inicio: new Date(inicio).toISOString(), segundos }, ...(nombreProd ? { titulo: nombreProd } : {}) });
@@ -803,12 +804,14 @@ Tu respuesta final: solo LISTO.`;
 }
 
 /** El WhatsApp del dueño en los enlaces de WhatsApp y la fecha de fin de la oferta en las cuentas regresivas (HTML y sus .js). */
-export function ponerWhatsappYFecha(carpeta, { whatsapp = '', fin = '' } = {}) {
+export function ponerWhatsappYFecha(carpeta, { whatsapp = '', fin = '', quitarWhatsapp = false } = {}) {
   const archivos = ['index.html', ...fs.readdirSync(carpeta).filter((f) => /\.js$/.test(f))].map((f) => path.join(carpeta, f)).filter((f) => fs.existsSync(f));
   let cambios = 0;
   for (const f of archivos) {
     const antes = fs.readFileSync(f, 'utf8');
     let t = antes;
+    // (2026-12-06) sin número del dueño: fuera los enlaces y botones de WhatsApp (nunca queda el número de la otra tienda)
+    if (!whatsapp && quitarWhatsapp) t = sinWhatsapp(t, /index\.html$/.test(f));
     if (whatsapp) t = t.replace(/(wa\.me\/|api\.whatsapp\.com\/send\/?\?phone=|whatsapp:\/\/send\/?\?phone=)\+?\d{7,15}/gi, (m, p) => `${p}${whatsapp}`);
     if (fin) t = t.replace(/(["'`])20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d(:[0-5]\d)?(\.\d+)?(Z|[+-]\d\d:?\d\d)?\1/g, (m, q) => `${q}${fin}${q}`);
     // la copia es una foto quieta de la página (sin sus scripts): su cuenta regresiva quedó congelada en el texto
@@ -823,6 +826,28 @@ export function ponerWhatsappYFecha(carpeta, { whatsapp = '', fin = '' } = {}) {
     }
   }
   return cambios;
+}
+
+const ENLACE_WA = /(?:https?:)?\/\/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|chat\.whatsapp\.com)\/[^"'`\s<>)]*|whatsapp:\/\/[^"'`\s<>)]*/gi;
+/** Quita los botones y enlaces de WhatsApp: en el HTML, el <a> entero (y el envoltorio que quede vacío); en los .js, la dirección. */
+function sinWhatsapp(t, html) {
+  if (!html) return t.replace(ENLACE_WA, '#');
+  const raiz = parse(t, { comment: true, blockTextElements: { script: true, noscript: true, style: true, pre: true, textarea: true } });
+  const enlaces = raiz.querySelectorAll('a').filter((a) => { ENLACE_WA.lastIndex = 0; return ENLACE_WA.test(a.getAttribute('href') || ''); });
+  if (!enlaces.length) return t.replace(ENLACE_WA, '#');
+  for (const a of enlaces) {
+    let padre = a.parentNode;
+    a.remove();
+    // el envoltorio flotante del botón también sale, hasta 2 niveles, solo si quedó VACÍO (sin otros enlaces ni nada)
+    for (let n = 0; n < 2 && padre && padre.tagName && !/^(body|html|main|section|header|footer|nav|ul|ol)$/i.test(padre.tagName) && !padre.text.trim() && !(padre.childNodes || []).some((c) => c.nodeType === 1); ) {
+      const arriba = padre.parentNode;
+      padre.remove();
+      padre = arriba;
+      n++;
+    }
+  }
+  const salida = raiz.toString();
+  return (/^\s*<!doctype/i.test(t) && !/^\s*<!doctype/i.test(salida) ? `<!doctype html>\n${salida}` : salida).replace(ENLACE_WA, '#');
 }
 
 function scriptCuenta(fin) {
@@ -1012,7 +1037,7 @@ export async function costoReto(id) {
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   return (await motorReto()).pasos.costoFotos(id);
 }
-export async function accionReto(id, { accion, pedido = '', confirmo = false, ruta = '', opcion = null, tiendaId = '' } = {}) {
+export async function accionReto(id, { accion, pedido = '', confirmo = false, ruta = '', opcion = null, tiendaId = '', fin = '' } = {}) {
   const l = leer(id);
   if (l.modo !== 'reto') throw new ErrorApp(400, 'Esa landing no es de la plantilla del Reto.');
   if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine este paso.');
@@ -1020,6 +1045,8 @@ export async function accionReto(id, { accion, pedido = '', confirmo = false, ru
   const paso = l.reto?.paso || 1;
   const texto = String(pedido || '').trim().slice(0, 3000);
   if (accion === 'quitar-muestras') return pasos.quitarMuestras(id);
+  // (2026-12-06) cambiar la fecha de fin de la oferta de la landing ya hecha
+  if (accion === 'fin') return pasos.cambiarFin(id, fin);
   if (accion === 'elegir') {
     if (paso !== 2 && paso !== 3) throw new ErrorApp(409, 'Los títulos se eligen en el copy.');
     return pasos.elegirTitulo(id, String(ruta || ''), Number(opcion) === 1 ? 1 : 0);
@@ -1087,20 +1114,25 @@ export const _paraPruebas = { textosDe, DIR };
 // Kaleth: «PESTAÑAS: solo dos» (Clonar tal cual · Plantilla ganadora), los mismos campos (producto, precios de 1, 2 y 3,
 // WhatsApp, fin de la oferta; clonar además la URL), sin preguntas en el camino, todo en paralelo y una sola revisión al
 // final. Sin investigación de mercado no se crea (no se inventa). Mide el tiempo real.
-//   crearRapida({ tipo: 'clon'|'reto', productoId, precios: { uno, dos, tres }, whatsapp?, fin?, url?, motor? })
-export async function crearRapida({ tipo, productoId, precios = null, whatsapp = '', fin = '', url = '', motor = null } = {}) {
+// (2026-12-06) Kaleth: el formulario ya no pide WhatsApp ni fin de la oferta. El WhatsApp sale SIEMPRE de Ajustes › Ventas
+// según el país del producto (sin número guardado: la landing sale sin botón de WhatsApp y la pantalla avisa); la oferta
+// termina a los 7 días y se cambia después desde la landing hecha (accionRapida / accionReto { accion: 'fin' }).
+//   crearRapida({ tipo: 'clon'|'reto', productoId, precios: { uno, dos, tres }, url?, motor? })
+export async function crearRapida({ tipo, productoId, precios = null, url = '', motor = null } = {}) {
   if (!['clon', 'reto'].includes(tipo)) throw new ErrorApp(400, 'Elige «Clonar tal cual» o «Plantilla ganadora».');
   const prod = listarProductos().find((p) => p.id === productoId);
   if (!prod) throw new ErrorApp(400, 'Elige el producto.');
   if (!tieneInvestigacion(productoId)) throw new ErrorApp(400, `«${prod.nombre}» no tiene investigación de mercado: hazla primero en Investigación. Sin ella los textos serían inventados.`);
   if (!rutaFoto(productoId, 1)) throw new ErrorApp(400, 'Ese producto no tiene foto: súbela en Productos (es la referencia de todas las imágenes).');
-  const { ajustesVentas, devolucionesDe } = await import('./ajustes-ventas.js');
+  const { ajustesVentas, devolucionesDe, whatsappDeProducto } = await import('./ajustes-ventas.js');
   const av = ajustesVentas();
   const m = await import('./plantilla-reto.js');
   const dv = devolucionesDe(prod.nombre, av);
-  const p = m.limpiarPreciosReto({ moneda: 'COP', uno: precios?.uno, dos: precios?.dos, tres: precios?.tres, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, margenMinimo: av.margenMinimo, whatsapp: String(whatsapp || '').replace(/\D/g, '') || av.whatsapp.COP || '' });
+  const wa = whatsappDeProducto({ ...prod, ...(leerFicha(productoId) || {}) }, av);
+  const p = m.limpiarPreciosReto({ moneda: 'COP', uno: precios?.uno, dos: precios?.dos, tres: precios?.tres, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, margenMinimo: av.margenMinimo, whatsapp: wa.whatsapp });
   if (!p) throw new ErrorApp(400, 'Pon los precios de 1, 2 y 3 unidades.');
-  const finIso = m.finDeOferta(fin);
+  const finIso = m.finDeOferta('');
+  const whatsappInfo = { pais: wa.pais, numero: p.whatsapp || '' };
   const lectura = await lecturaDe(prod);
   if (!motor) {
     try {
@@ -1110,14 +1142,14 @@ export async function crearRapida({ tipo, productoId, precios = null, whatsapp =
     }
   }
   if (tipo === 'clon') {
-    const l = crear({ url, modo: 'clon-producto', productoId, motor, precios: { uno: p.uno, dos: p.dos, tres: p.tres }, rapida: { whatsapp: p.whatsapp, fin: finIso, precios: p }, lectura });
+    const l = crear({ url, modo: 'clon-producto', productoId, motor, precios: { uno: p.uno, dos: p.dos, tres: p.tres }, rapida: { whatsapp: p.whatsapp, fin: finIso, precios: p }, whatsappInfo, lectura });
     return l;
   }
   const { pasos } = await motorReto();
   const base = String(prod.nombre || productoId).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'landing';
   const id = `${base}-${m.idCorto()}`;
   fs.mkdirSync(carpetaDe(id), { recursive: true });
-  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', rapida: true, motor, prompt: '', precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 3, estado: 'trabajando', fin: finIso, rapida: true }, partes: [lectura] });
+  guardar(id, { id, url: null, modo: 'reto', plantilla: 'reto', rapida: true, motor, prompt: '', precios: p, productoId, analizar: false, titulo: prod.nombre, creado: new Date().toISOString(), estado: 'trabajando', progreso: [], error: null, informe: null, puntajes: null, reto: { paso: 3, estado: 'trabajando', fin: finIso, rapida: true }, whatsappInfo, partes: [lectura] });
   deFondo(id, async () => {
     await pasos.rapido(id);
     await carruselAlEmbudo(id);
@@ -1200,10 +1232,21 @@ export function armarClonEnTema(carpeta, tema, sufijo) {
 }
 
 /** (2026-12-05d) Shopify de la clonada: { accion: 'shopify', tiendaId } (tema nuevo sin publicar) · { accion: 'publicar', confirmo: true }. */
-export async function accionRapida(id, { accion, tiendaId = '', confirmo = false } = {}) {
+export async function accionRapida(id, { accion, tiendaId = '', confirmo = false, fin = '' } = {}) {
   const l = leer(id);
   if (!l.rapida || l.modo === 'reto') throw new ErrorApp(400, 'Esa landing no es una clonada de las dos pestañas.');
   if (enCurso.has(id)) throw new ErrorApp(409, 'Esa landing está trabajando: espera a que termine.');
+  // (2026-12-06) la fecha de fin de la oferta se cambia aquí, con la landing ya hecha (al crearla son 7 días)
+  if (accion === 'fin') {
+    if (l.estado !== 'lista') throw new ErrorApp(409, 'Primero que termine la landing.');
+    const { finElegido } = await import('./plantilla-reto.js');
+    const finIso = finElegido(fin);
+    if (!finIso) throw new ErrorApp(400, 'Elige una fecha de hoy en adelante (máximo un año).');
+    ponerWhatsappYFecha(carpetaDe(id), { fin: finIso });
+    guardar(id, { rapida: { ...l.rapida, fin: finIso } });
+    avanzar(id, `La oferta ahora termina el ${finIso.slice(0, 10)}.${l.shopify?.estado === 'sin-publicar' || l.shopify?.estado === 'publicado' ? ' En Shopify sigue la fecha anterior hasta que la subas otra vez.' : ''}`);
+    return leer(id);
+  }
   if (accion === 'reintentar') {
     if (l.estado !== 'error') throw new ErrorApp(409, 'Solo se reintenta una landing que quedó con error.');
     guardar(id, { estado: 'trabajando', error: null, partes: [...(l.partes || []).filter((p) => p.id === 'lectura'), { id: 'copia', nombre: 'Copia exacta de la landing', estado: 'en-cola' }] });

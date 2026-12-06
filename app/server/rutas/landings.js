@@ -15,7 +15,7 @@
 //   POST   /api/landings/crear-con-plantilla { plantillaId, productoId, prompt?, precios? } -> la landing
 //   POST   /api/landings/crear-desde-cero { productoId, prompt?, precios? } -> la landing (base: la plantilla SCION)
 //   GET    /api/landings/plantilla-base -> { url, nombre, plantilla } (la plantilla, si ya se preparó)
-//   POST   /api/landings/rapida { tipo: 'clon'|'reto', productoId, precios, whatsapp?, fin?, url? } -> las dos pestañas, de una vez
+//   POST   /api/landings/rapida { tipo: 'clon'|'reto', productoId, precios, url? } -> las dos pestañas, de una vez (WhatsApp de Ajustes › Ventas, oferta a 7 días)
 //   GET/POST /api/landings/ajustes { cambios } -> Ajustes › Ventas (recaudo, devoluciones, margen mínimo, WhatsApp por país)
 //   GET    /api/landings/reto/info · POST /api/landings/reto · GET /api/landings/:id/reto/costo · POST /api/landings/:id/reto { accion }
 //          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
@@ -83,8 +83,18 @@ export default function rutasLandings(app) {
       }
     }
     // (2026-12-05c) Ajustes › Ventas: recaudo, devoluciones (o la entrega real del producto), mínimo y WhatsApp por país
-    const { ajustesVentas, devolucionesDe } = await import('../lib/landings/ajustes-ventas.js');
+    const { ajustesVentas, devolucionesDe, whatsappDeProducto } = await import('../lib/landings/ajustes-ventas.js');
     const av = ajustesVentas();
+    // (2026-12-06) el WhatsApp que llevará la landing: el de Ajustes › Ventas del país del producto ('' = sin botón)
+    let whatsappProducto = null;
+    if (pid) {
+      try {
+        const { leerFicha } = await import('../lib/productos.js');
+        whatsappProducto = whatsappDeProducto(leerFicha(pid) || {}, av);
+      } catch {
+        whatsappProducto = whatsappDeProducto({}, av);
+      }
+    }
     let nombreProd = '';
     if (pid) {
       try {
@@ -95,7 +105,7 @@ export default function rutasLandings(app) {
       }
     }
     const dv = devolucionesDe(nombreProd, av);
-    return { investigacion: pid ? tieneInvestigacion(pid) : null, disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: av.margenMinimo, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, whatsapp: av.whatsapp, monedas: Object.keys(m.MONEDAS_RETO), costo };
+    return { investigacion: pid ? tieneInvestigacion(pid) : null, disponible: m.retoDisponible(), bloques: m.BLOQUES_RETO, margenMinimo: av.margenMinimo, recaudo: av.recaudo, devoluciones: dv.devoluciones, fuenteDevoluciones: dv.fuente, whatsapp: av.whatsapp, whatsappProducto, monedas: Object.keys(m.MONEDAS_RETO), costo };
   }));
   // (2026-12-05c) Ajustes › Ventas
   app.get('/api/landings/ajustes', r(async () => {

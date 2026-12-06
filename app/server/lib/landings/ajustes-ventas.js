@@ -69,3 +69,18 @@ export function devolucionesDe(nombre, a = ajustesVentas()) {
 }
 
 export const _paraPruebas = { limpiar, ARCHIVO };
+
+// (2026-12-06, AG-ventas) Kaleth: «WhatsApp: tómalo siempre de Ajustes › Ventas según la tienda/país del producto. Si no
+// hay ninguno guardado, la landing sale sin botón de WhatsApp». El país sale de la ficha del producto (campo «país» o
+// «mercado»); sin país, Colombia (los precios del formulario van en pesos). Nunca se usa el número de otro país.
+const PAISES = [
+  { moneda: 'USD', pais: 'Ecuador', re: /ecuador|\bec\b/i },
+  { moneda: 'GTQ', pais: 'Guatemala', re: /guatemala|\bgt\b/i },
+  { moneda: 'COP', pais: 'Colombia', re: /colombia|\bco\b/i },
+];
+/** { moneda, pais, whatsapp } del producto: el número de Ajustes › Ventas de su país ('' si no hay ninguno guardado). */
+export function whatsappDeProducto(producto = {}, a = ajustesVentas()) {
+  const texto = `${producto?.pais || ''} ${producto?.mercado || ''}`;
+  const p = PAISES.find((x) => x.re.test(texto)) || PAISES[2];
+  return { moneda: p.moneda, pais: p.pais, whatsapp: a.whatsapp[p.moneda] || '' };
+}

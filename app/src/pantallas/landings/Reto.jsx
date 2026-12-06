@@ -11,7 +11,7 @@ import { CircleAlert, Check, ExternalLink, ImagePlus, LoaderCircle, Monitor, Rot
 import { AreaTexto, Boton, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
 import { ir } from '../../datos/rutas.js';
-import { PartesRapida } from './Rapida.jsx';
+import { AvisoWhatsapp, CambiarFin, PartesRapida } from './Rapida.jsx';
 
 const PASOS = ['Estructura', 'Copy', 'Fotos y prototipo', 'Shopify'];
 const MONEDAS = [['COP', 'Pesos (Colombia)'], ['USD', 'Dólares (Ecuador)'], ['GTQ', 'Quetzales (Guatemala)']];
@@ -189,6 +189,8 @@ export function PasosReto({ l, onCambio }) {
             <Boton variante="fantasma" tamano="chico" disabled={ocupado || trabajando} onClick={() => accion({ accion: 'quitar-muestras' }, 'Quité las de muestra')}>Quitar las de muestra</Boton>
           </p>
         ) : null}
+        {l.estado === 'lista' && l.whatsappInfo && !l.whatsappInfo.numero ? <AvisoWhatsapp pais={l.whatsappInfo.pais} /> : null}
+        {l.estado === 'lista' && !trabajando ? <CambiarFin l={l} onCambio={onCambio} /> : null}
         {l.estado === 'lista' || (l.estado !== 'error' && !trabajando && paso >= 4) ? <Previsual id={l.id} version={l.actualizado} /> : null}
         {paso === 4 && !trabajando ? <PasoShopify l={l} ocupado={ocupado || trabajando} accion={accion} rapida /> : null}
       </section>
