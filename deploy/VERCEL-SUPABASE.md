@@ -55,8 +55,8 @@ corresponde a la copia de desarrollo del chat: no sustituye un respaldo de otra 
 
 - Sobres de solicitudes, cookies y respuestas cifrados con AES-256-GCM. El acceso de la app sigue validando
   cuentas, permisos y CSRF; las subidas grandes validan además la sección antes de generar un enlace de subida.
-- Desde el 2026-12-14 el respaldo nunca incluye `.env`, `.git` ni credenciales (sesiones de Claude, Codex o GitHub):
-  las claves van en variables privadas de Vercel y las sesiones de IA se reautorizan tras cada actualización.
+- Desde el 2026-12-14 el respaldo nunca incluye `.env`, `.git` ni credenciales (GitHub, llaves): las claves van en
+  variables privadas de Vercel. Solo las sesiones de Claude Code y Codex del motor se respaldan, cifradas.
 - Datos persistentes cifrados por bloques de 8 MiB y manifiestos inmutables. El puntero del estado se confirma
   después de subir los bloques. La poda conserva la versión actual, las 30 más recientes y una por día de la última semana.
 - Copia periódica cada 5 segundos y confirmación del estado antes de entregar respuestas de escritura.

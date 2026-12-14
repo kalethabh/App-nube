@@ -41,7 +41,7 @@ test('estado cifrado: cambios, borrado, bloques y restauración independiente',a
  await assert.rejects(crearEstado({raiz:path.join(tmp,'c'),key,almacen:{get:async n=>malo.get(n)}}).restaurar(primero));
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });
-test('el respaldo nunca sube .env, .git ni credenciales, y no las restaura aunque vengan en una versión vieja',async()=>{
+test('el respaldo nunca sube .env, .git ni credenciales (salvo las sesiones de IA, cifradas), ni las restaura de una versión vieja',async()=>{
  const tmp=await temporal();try{
  const raiz=path.join(tmp,'a'),hogar=path.join(tmp,'h'),objetos=new Map();let actual;
  for(const d of ['temp/anuncio','mis_archivos/biblioteca/.git','.git','.claude/agent-memory/qa','.claude/skills/x'])await fs.mkdir(path.join(raiz,d),{recursive:true});
@@ -51,21 +51,22 @@ test('el respaldo nunca sube .env, .git ni credenciales, y no las restaura aunqu
  await escribir(raiz,'mis_archivos/biblioteca/.git/config','token');await escribir(raiz,'mis_archivos/tienda.pem','pem');
  await escribir(raiz,'temp/anuncio/guion.json','{}');await escribir(raiz,'.claude/agent-memory/qa/MEMORY.md','memoria');await escribir(raiz,'.claude/skills/x/SKILL.md','skill vieja');
  await escribir(hogar,'.claude/.credentials.json','sesion');await escribir(hogar,'.claude/settings.json','{}');await escribir(hogar,'.codex/auth.json','sesion');
- await escribir(hogar,'.config/gh/hosts.yml','token');await escribir(hogar,'.git-credentials','token');
+ await escribir(hogar,'.config/gh/hosts.yml','token');await escribir(hogar,'.git-credentials','token');await escribir(raiz,'mis_archivos/auth.json','token');
  const almacen={put:async(n,b)=>objetos.set(n,Buffer.from(b)),get:async n=>objetos.get(n)};
  await crearEstado({raiz,hogar,key,almacen,publicar:async o=>{actual=o;}}).guardar();
  const rutas=JSON.parse(descifrar(objetos.get(actual),key,'manifiesto')).entradas.map(e=>e.ruta).sort();
- assert.deepEqual(rutas,['hogar/.claude/settings.json','raiz/.claude/agent-memory/qa/MEMORY.md','raiz/temp/anuncio/guion.json']);
+ assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/settings.json','hogar/.codex/auth.json','raiz/.claude/agent-memory/qa/MEMORY.md','raiz/temp/anuncio/guion.json']);
  for(const t of ['ficticia','token','sesion','skill vieja'])assert(![...objetos.values()].some(b=>b.includes(Buffer.from(t))));
  // Una versión hecha con las reglas anteriores (con .env, .git, gh y skills) se restaura sin traer nada de eso.
  const bloque=async t=>{const b=Buffer.from(t),hash=crypto.createHash('sha256').update(b).digest('hex');objetos.set(`bloques/${hash}`,cifrar(b,key,hash));return {obj:`bloques/${hash}`,hash,bytes:b.length};};
  const entrada=async(ruta,t)=>({ruta,bytes:Buffer.byteLength(t),modo:0o600,partes:[await bloque(t)]});
- const vieja={formato:1,pendientes:[],entradas:[await entrada('raiz/.env','K=1'),await entrada('raiz/.git/config','g'),await entrada('raiz/.claude/skills/x/SKILL.md','vieja'),await entrada('hogar/.config/gh/hosts.yml','t'),await entrada('hogar/.codex/auth.json','s'),await entrada('raiz/output/final.mp4','video')]};
+ const vieja={formato:1,pendientes:[],entradas:[await entrada('raiz/.env','K=1'),await entrada('raiz/.git/config','g'),await entrada('raiz/.claude/skills/x/SKILL.md','vieja'),await entrada('hogar/.config/gh/hosts.yml','t'),await entrada('hogar/.codex/auth.json','s'),await entrada('raiz/mis_archivos/auth.json','x'),await entrada('raiz/output/final.mp4','video')]};
  objetos.set('versiones/1-vieja.kads',cifrar(Buffer.from(JSON.stringify(vieja)),key,'manifiesto'));
  const dest=path.join(tmp,'b'),dh=path.join(tmp,'bh');await crearEstado({raiz:dest,hogar:dh,key,almacen}).restaurar('versiones/1-vieja.kads');
  assert.equal(await fs.readFile(path.join(dest,'output/final.mp4'),'utf8'),'video');
- for(const f of [path.join(dest,'.env'),path.join(dest,'.git'),path.join(dest,'.claude'),path.join(dh,'.config'),path.join(dh,'.codex')])await assert.rejects(fs.access(f));
- assert(esSecreto('raiz/mis_archivos/x/.env.produccion') && esSecreto('hogar/.claude/.credentials.json') && !esSecreto('raiz/temp/anuncio/environment.json'));
+ for(const f of [path.join(dest,'.env'),path.join(dest,'.git'),path.join(dest,'.claude'),path.join(dh,'.config'),path.join(dest,'mis_archivos/auth.json')])await assert.rejects(fs.access(f));
+ assert.equal(await fs.readFile(path.join(dh,'.codex/auth.json'),'utf8'),'s');assert.equal((await fs.stat(path.join(dh,'.codex/auth.json'))).mode&0o777,0o600);
+ assert(esSecreto('raiz/mis_archivos/x/.env.produccion') && esSecreto('raiz/temp/.credentials.json') && esSecreto('hogar/.codex/otra/auth.json') && !esSecreto('hogar/.claude/.credentials.json') && !esSecreto('raiz/temp/anuncio/environment.json'));
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });
 test('después de un redeploy no se vuelve a subir lo ya respaldado y la poda no llena Storage',async()=>{

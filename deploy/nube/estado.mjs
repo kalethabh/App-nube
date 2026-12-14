@@ -3,15 +3,17 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {cifrar,descifrar} from './comun.mjs';
 const BLOQUE=8*1024*1024;
-// Datos del usuario que sobreviven a cada redeploy. Nunca .env, .git ni credenciales (2026-12-14):
-// las claves viven en las variables privadas de Vercel y las sesiones de IA se vuelven a autorizar.
+// Datos del usuario que sobreviven a cada redeploy. Nunca .env, .git ni credenciales (2026-12-14): las claves viven
+// en las variables privadas de Vercel. Única excepción, pedida por el usuario: las sesiones de Claude Code y Codex
+// del motor (SESIONES_IA), que viajan cifradas como todo lo demás para no reautorizarlas en cada actualización.
 // De .claude solo la memoria de los agentes: las skills y los agentes vienen siempre de la imagen nueva.
 export const PERSISTENTES=['temp','output','mis_archivos','.claude/agent-memory','app/config.json','app/.extension-chrome.json','app/.guardado.json','app/.guardado-config.json'];
 const HOGAR=['.claude','.claude.json','.codex','.local/share/AnunciosConIA','.gitconfig'];
 const OMITIR=new Set(['node_modules','__pycache__','.cache','.venv','.venv-sketch']);
 // Nombres que nunca se suben ni se restauran, estén donde estén (también dentro de mis_archivos o temp).
 const SECRETO=[/^\.env($|\.)/i,/^\.git$/,/^\.git-credentials$/,/^\.credentials\.json$/,/^\.netrc$/,/^auth\.json$/,/^hosts\.yml$/,/\.(pem|p12|pfx)$/i,/^id_(rsa|ed25519|ecdsa)/];
-export const esSecreto=rel=>rel.split('/').some(n=>SECRETO.some(r=>r.test(n)));
+export const SESIONES_IA=['hogar/.claude/.credentials.json','hogar/.codex/auth.json'];
+export const esSecreto=rel=>!SESIONES_IA.includes(rel) && rel.split('/').some(n=>SECRETO.some(r=>r.test(n)));
 // Rutas que versiones anteriores sí respaldaban: al restaurar se ignoran en vez de bloquear el arranque.
 const ANTES={raiz:['.claude','.git','.env'],hogar:['.config/gh','.git-credentials']};
 const dentro=(rel,lista)=>lista.some(n=>rel===n || rel.startsWith(n+'/'));

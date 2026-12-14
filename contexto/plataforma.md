@@ -8,7 +8,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 **Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Despliegue por etapas, abriendo secciones con permisos a medida que cada una quede probada. Reemplaza la decisión del 2026-12-02 de dejar Kads solo local. Todavía no está desplegado.
 
-**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales, sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Costo: motor 8 GiB ≈ 156-182 USD/mes en total; 4 GiB ≈ 94-120. Medido: video 5,0 GB de pico; con límite de 4 GB el render se cayó (OOM de Chrome) y quedó colgado; landing 0,8 GB. Se mantiene 8 GiB hasta que `motor-produccion` corrija eso.
+**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Costo: motor 8 GiB ≈ 156-182 USD/mes en total; 4 GiB ≈ 94-120. Medido: video 5,0 GB de pico; con límite de 4 GB el render se cayó (OOM de Chrome) y quedó colgado; landing 0,8 GB. Se mantiene 8 GiB hasta que `motor-produccion` corrija eso.
 
 **Probado en la Mac del usuario:** solo la app local en `~/Anuncios con IA` (puerto 4455, versión 2026-11-28a vista el 2026-11-27). Nada de lo de abajo se ha visto con cuentas reales del usuario.
 
@@ -38,7 +38,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Decisiones vigentes
 
-- **En la nube no se respaldan `.env`, `.git` ni credenciales (2026-12-14, pedido del usuario):** las claves de proveedores van como variables Sensitive de Vercel; el tamaño del motor (8 GiB) solo cambia con su aprobación.
+- **En la nube no se respaldan `.env`, `.git` ni credenciales (2026-12-14, pedido del usuario):** las claves de proveedores van como variables Sensitive de Vercel; única excepción, también suya: las sesiones de Claude Code y Codex del motor, cifradas; el tamaño del motor (8 GiB) solo cambia con su aprobación.
 - **Kads Studio va a la nube con Vercel + Supabase (2026-12-12/13; Supabase Pro pagado el 2026-12-14).** Despliegue por etapas, probando lo que ya funcione. La investigación de Vercel del historial (sandbox, Blob, Queues, Daemon: nivel recomendado unos 45-55 USD/mes) sirve de base. REEMPLAZA la decisión del 2026-12-02 de dejar Kads solo local, sin Vercel, Supabase ni Google, y la pausa «no tocar Supabase» del 2026-11-29.
 - **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
 - **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
@@ -53,7 +53,6 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 ## Pendientes
 
 1. Desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
-2. Decidir con el usuario si las sesiones de Claude Code/Codex del motor se respaldan cifradas o se reautorizan tras cada actualización (hoy: no se respaldan, por su instrucción). Quien: usuario.
 2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
 3. Cliente de APIMart que reemplace `produccion/kie-client.js` y revisión de `produccion/catalogo-modelos.json`. Quien: `motor-produccion`.
 4. Conectar el AI Gateway de Vercel para los modelos de texto. Quien: `plataforma` con `arquitecto`.

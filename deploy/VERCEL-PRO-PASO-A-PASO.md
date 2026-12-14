@@ -202,8 +202,8 @@ su prueba en la nube sale bien. Las pruebas con IA de pago se hacen solo con el 
 | 5. Resto | Investigación con Apify, S.E.P, Oficina, Sketch, Clonar video | Dependen de cuentas externas o de procesos largos | Una a la vez, con su costo aprobado |
 
 Antes de la etapa 2 hay que conectar la IA de texto del motor (Claude Code o Codex) desde Ajustes. Con Codex se usa el
-inicio con código (un enlace y un código que se abren en tu celular). **Ojo:** como en la nube no se respalda ninguna
-credencial, esa conexión se vuelve a hacer después de cada actualización de Kads.
+inicio con código (un enlace y un código que se abren en tu celular). Esa sesión se respalda cifrada con tu
+`KADS_CIFRADO`, así que no hay que volver a conectarla en cada actualización.
 
 Al terminar cada etapa, el agente `plataforma` anota el resultado en `contexto/plataforma.md` y en el historial.
 
@@ -265,9 +265,10 @@ Si dice «El motor de Vercel está encendido», el paso C.2 no se aplicó todav�
   `deploy/nube/puerta.mjs`), sin pasar por la cola. Comprobar en el paso 8 que `/kads-icono.svg` responde.
 - Vercel pasa las variables del despliegue como build args del Dockerfile. El Dockerfile no declara ningún `ARG`; no
   agregarlos para claves.
-- Respaldo (`deploy/nube/estado.mjs`): nunca sube ni restaura `.env*`, `.git`, `.git-credentials`, sesiones de Claude
-  (`.credentials.json`), Codex (`auth.json`) ni GitHub CLI (`hosts.yml`), ni llaves `.pem`/`.p12`/`.pfx`/`id_*`; de `.claude/` del
-  repositorio solo la memoria de los agentes (las skills vienen de la imagen nueva). Lo restaurado no se vuelve a subir
+- Respaldo (`deploy/nube/estado.mjs`): nunca sube ni restaura `.env*`, `.git`, `.git-credentials`, GitHub CLI
+  (`hosts.yml`) ni llaves `.pem`/`.p12`/`.pfx`/`id_*`; de `.claude/` del
+  repositorio solo la memoria de los agentes (las skills vienen de la imagen nueva). Única excepción, decidida por el usuario el 14-12-2026: las sesiones de IA del
+  motor, solo `hogar/.claude/.credentials.json` y `hogar/.codex/auth.json` (`SESIONES_IA`), cifradas como todo lo demás. Lo restaurado no se vuelve a subir
   tras un redeploy. La poda (`limpiar`) corre a los 10 min de arrancar y cada 6 h: conserva la versión actual, las 30 más
   recientes y la última de cada uno de los últimos 7 días, y borra los bloques que ya no usa ninguna de ellas.
 - Fuentes: [configuración de Daemons](https://vercel.com/docs/daemons/config-reference),
