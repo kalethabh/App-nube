@@ -1,5 +1,8 @@
 # Historial del contexto
 
-Aquí van, tal cual, las entradas de los archivos `contexto/<seccion>.md` con más de un mes, en un archivo por mes (`AAAA-MM.md`), cuando su sección pase de 400 líneas. En su lugar, la sección deja un resumen de 3 líneas.
+Aquí va el detalle con fechas de cada sección: qué se hizo, con qué PR, cómo se probó y sus límites. Las fichas `contexto/<seccion>.md` solo guardan el estado actual.
 
-Al dividir `CONTEXTO-PROYECTO.md` el 2026-12-01 ninguna entrada tenía más de un mes (la más vieja es del 2026-11-10), así que todavía no hay archivos de mes.
+- `historial/<seccion>/hasta-2026-12-14.md`: el archivo completo de la sección tal como estaba el 2026-12-14, antes de pasar a fichas de estado.
+- `historial/<seccion>/AAAA-MM.md`: desde ahí, un archivo por mes al que solo se le agregan entradas.
+
+Estos archivos no se leen enteros: se buscan con Grep (por número de PR, nombre de archivo o fecha) cuando hace falta el detalle. `diseno` y `oficina` todavía son bitácora (`copy` ya cabe en 10 KB) en `contexto/` porque tenían ramas abiertas el 2026-12-14; se convierten cuando esas ramas se cierren.

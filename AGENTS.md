@@ -17,10 +17,17 @@ como parte de generar un anuncio.
 
 Instrucción expresa del usuario del 2026-11-11: **«Sube siempre el contexto para continuar en cualquier lado».**
 
-- Al terminar cada cambio de desarrollo, corrección o decisión relevante, registra el cambio en `contexto/<seccion>.md`
+- Al terminar cada cambio de desarrollo, corrección o decisión relevante, registra el cambio en dos lugares
   (la sección del agente dueño). `contexto/indice.md`, `CAMBIOS.md` y `VERSION` los actualiza solo AG-contexto al cerrar el día.
-- Incluye qué quedó terminado, los enlaces a commits o PRs que ya existan, la validación realizada, sus límites,
-  los pendientes reales y el siguiente paso. Distingue lo implementado de lo probado en simulación o en la Mac.
+  1. **La ficha `contexto/<seccion>.md` se reescribe, no crece.** Es el estado actual de la sección: cambia en su
+     lugar las líneas de «Estado actual», «Decisiones vigentes» y «Pendientes»; borra lo que ya no vale. Nunca
+     agregues una entrada con fecha al final. Máximo 10 KB, porque cada agente la carga entera antes de trabajar.
+  2. **El detalle va a `contexto/historial/<seccion>/AAAA-MM.md`** (el mes en curso): una entrada con fecha, qué
+     quedó terminado, los commits o PRs, la validación, sus límites y el siguiente paso. Ese archivo solo se agrega
+     y nunca se lee entero: se busca con Grep cuando hace falta el detalle.
+- Distingue siempre lo implementado de lo probado en simulación o en la Mac.
+- Antes de cerrar, `node app/herramientas/revisar-contexto.mjs` debe decir «Contexto dentro de los límites».
+  Si una ficha se pasa, resúmela; el límite existe para que el contexto no se coma la ventana de cada sesión.
 - Guarda y sube el contexto a GitHub junto con los cambios, siguiendo el flujo de ramas y PRs del proyecto.
   No hace falta volver a pedir autorización para mantener y subir este contexto.
 - Antes de decir que está subido, comprueba que el archivo actualizado está en `main`. Si la publicación queda

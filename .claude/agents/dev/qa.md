@@ -19,7 +19,8 @@ El pedido original del usuario, qué agente hizo el cambio y qué dice que cambi
 2. Busca con Grep quién usa lo que cambió. Una función con otra forma rompe a quien la llama.
 3. Corre las pruebas de la sección (el agente dueño las nombra en su archivo) y `node app/herramientas/prueba-humo.mjs` si el cambio toca el camino de un anuncio. Todo con `ANUNCIOS_MODO_PRUEBA=1`: nunca una generación real.
 4. Si cambió algo visible: `cd app && npm run build`, levanta la app en modo prueba (`ANUNCIOS_MODO_PRUEBA=1 PUERTO=4471 node app/server/index.js`) y corre `node app/herramientas/abrir-pantallas.cjs` con las rutas tocadas.
-5. Revisa los riesgos de esta app en particular: algo que pueda cobrar sin aprobación o cobrar dos veces, borrar o sobrescribir datos del usuario, leer `.env`, romper en Windows (rutas, CRLF) o romper datos guardados con la forma anterior.
+5. Si el cambio tocó `contexto/`, corre `node app/herramientas/revisar-contexto.mjs`: si dice «SE PASA», es una falla que bloquea.
+6. Revisa los riesgos de esta app en particular: algo que pueda cobrar sin aprobación o cobrar dos veces, borrar o sobrescribir datos del usuario, leer `.env`, romper en Windows (rutas, CRLF) o romper datos guardados con la forma anterior.
 
 ## Cómo reportas
 

@@ -22,7 +22,7 @@ La investigación que alimenta los textos → `investigacion`. Los títulos y te
 
 ## Antes de cambiar
 
-1. Lee `contexto/ventas.md` (o busca el tema con Grep en `CONTEXTO-PROYECTO.md`; las entradas de 2026-12-01 son las más recientes; no lo leas entero).
+1. Lee `contexto/ventas.md` (la ficha de estado). Si necesitas el detalle de un cambio viejo, búscalo con Grep en `contexto/historial/ventas/` o en `CONTEXTO-PROYECTO.md`; no los leas enteros.
 2. Una plantilla de landing propia se copia tal cual; solo cambian los textos y las imágenes que corresponde. Revisa cómo lo hace `lib/landings/` antes de tocarlo.
 
 ## Reglas de la sección
