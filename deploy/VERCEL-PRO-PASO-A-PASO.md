@@ -40,13 +40,21 @@ Las generaciones de IA (APIMart o kie.ai, ElevenLabs) se pagan aparte, como hoy,
 
 Qué tamaño usar: lee la medición del punto 9 antes de decidir. **El tamaño solo se cambia con tu aprobación.**
 
+**Modo pruebas (decisión del 14-12-2026):** mientras Kads no se cobre a clientes, se usa solo lo ya pagado (los 20 USD
+incluidos en Vercel Pro y el Supabase Pro). Por eso `vercel.json` deja el motor **apagado** (`"iad1":0`): no gasta nada
+hasta que lo enciendes para probar. Con 8 GB, los 20 USD alcanzan para unas **118 horas de motor encendido al mes**
+(por ejemplo, 4 horas al día), menos lo poco que usa la función de la web. Cuando Kads ya cobre, se pasa `"iad1":1`
+para dejarlo siempre encendido y se sube el tope.
+
 ---
 
 ## 1. Poner el tope de gasto en Vercel
 
 1. Entra a vercel.com con tu cuenta Pro → arriba a la izquierda, tu equipo → **Settings** → **Billing**.
 2. Busca **Spend Management** (manejo del gasto) y actívalo.
-3. Pon como tope el total de Vercel de la tabla para el tamaño aprobado, más un margen: **160 USD** con 8 GB o **100 USD** con 4 GB.
+3. **Modo pruebas:** pon el presupuesto de uso adicional (on-demand) en **0 USD**, para que no se cobre nada aparte de
+   los 20 USD incluidos. Cuando Kads ya se cobre, súbelo al total de Vercel de la tabla más un margen: **160 USD** con
+   8 GB o **100 USD** con 4 GB.
 4. Deja los avisos por correo al 50 %, 75 % y 100 %.
 5. Activa **pausar los proyectos al llegar al 100 %**. Si se pausa, Kads se apaga hasta que subas el tope; lo
    respaldado se conserva (se pierden, como mucho, los últimos 5 segundos).
@@ -130,7 +138,8 @@ y después pégala en Vercel. Nunca la cambies: si se pierde o se cambia, los re
 7. Después, en **Settings → Build and Deployment → Node.js Version**, elige **24.x** (la misma de la Mac y del motor).
 
 ✅ Si salió bien: el despliegue termina en **Ready** (puede tardar 10 a 20 minutos la primera vez, porque arma el motor).
-En **Daemons** aparece **motor** con 1 instancia **Running** en `iad1`. En **Logs**, filtrando por el daemon «motor»,
+En **Daemons** aparece **motor** con **0 instancias** (apagado, modo pruebas). Para probar, enciéndelo como dice el
+punto 10: queda con 1 instancia **Running** en `iad1`. En **Logs**, filtrando por el daemon «motor»,
 aparece `[nube] Motor preparado; proveedores y modelos de la app conservados.`
 
 Si el motor se reinicia una y otra vez, mira en Logs la línea `[nube] …` y pregunta: casi siempre es una variable
@@ -143,7 +152,8 @@ mal copiada o un SQL sin correr.
 3. **Settings → Environment Variables** → agrega `KADS_DEPLOY_HOOK` (Production, Sensitive) con esa dirección.
 4. **Deployments** → el último → **⋯** → **Redeploy**.
 
-✅ Si salió bien: el nuevo despliegue queda **Ready** y el motor vuelve a **Running**.
+✅ Si salió bien: el nuevo despliegue queda **Ready**. El motor queda como estaba: apagado (0) si no lo habías
+encendido, o encendido (1) si lo encendiste con Scale, porque ese ajuste manual se conserva entre despliegues.
 
 ## 8. Activar Google y entrar
 
@@ -180,11 +190,16 @@ con el límite de 4 GB. Si pasa, se propone el cambio.
 Para cambiar el tamaño (solo con tu aprobación): se cambia `"8Gi"` por `"4Gi"` en `vercel.json` (lo hace un agente en
 una rama, con su PR) y se baja el tope del paso 1. Si después un video se cae por memoria, se vuelve a `"8Gi"`.
 
-## 10. Si necesitas apagarlo
+## 10. Encender y apagar el motor (modo pruebas)
 
-Proyecto en Vercel → **Daemons** → **motor** → **Scale** → **0** en `iad1`. Así deja de cobrar la memoria del motor;
-la web muestra «El motor está iniciando» hasta que lo vuelvas a poner en **1**. Antes de apagarlo, espera a que no haya
-generaciones en curso. Para quitar un ajuste manual de escala: **Scale → Clear scaling overrides**.
+- **Encender para probar:** Proyecto en Vercel → **Daemons** → **motor** → **Scale** → **1** en `iad1`. En 1 o 2 minutos
+  la app responde. Desde ese momento gasta unos 0,17 USD por hora de los 20 incluidos.
+- **Apagar al terminar:** **Scale** → **Clear scaling overrides** (vuelve al 0 de `vercel.json`). Antes, espera a que no
+  haya generaciones en curso: el respaldo guarda todo cada 5 segundos y se conserva.
+- Con el motor apagado la web abre, pero muestra «Preparando Kads… Esta página se actualizará automáticamente» y no
+  pasa de ahí hasta que lo enciendas. Cierra esa pestaña si no vas a encenderlo: abierta, consulta cada 3 segundos y
+  gasta un poco de los 20 USD.
+- Para ver cuánto queda de los 20 USD: Vercel → tu equipo → **Usage**.
 
 ---
 
@@ -232,7 +247,8 @@ información sobre `temp` y sobre `output`.
 ### C. Subir
 
 1. Actualiza Kads en la Mac (botón Actualizar) para tener la herramienta de importación, y vuelve a cerrarla.
-2. En Vercel → **Daemons** → **motor** → **Scale** → **0**. Espera 2 minutos.
+2. Comprueba que el motor esté apagado: Vercel → **Daemons** → **motor** con 0 instancias. Si lo tenías encendido,
+   **Scale** → **Clear scaling overrides** y espera 2 minutos.
 3. En Terminal:
    ```sh
    cd "$HOME/Anuncios con IA"
@@ -245,9 +261,9 @@ información sobre `temp` y sobre `output`.
 4. Te pide tres datos, que no se ven al escribirlos ni quedan guardados: la **Project URL** de Supabase Kads, la clave
    **secret / service_role** y tu **KADS_CIFRADO** (desde tu gestor). Pega cada uno y pulsa Enter.
 5. Espera. Al final dice `Listo: N archivos (X GB) quedaron en la nube`.
-6. En Vercel → Daemons → motor → **Scale** → **Clear scaling overrides** (vuelve a 1).
+6. Enciende el motor para revisar: Vercel → Daemons → motor → **Scale** → **1**.
 
-✅ Si salió bien: tras unos minutos el motor está **Running**, entras a Kads en la nube y ves tus productos, tu
+✅ Si salió bien: tras 1 o 2 minutos el motor está **Running**, entras a Kads en la nube y ves tus productos, tu
 investigación y tu biblioteca. Si ya habías usado Kads en la nube, la herramienta se niega a pisar esos datos; solo con
 `--reemplazar` al final del comando los cambia por los de la Mac.
 

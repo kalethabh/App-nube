@@ -25,7 +25,7 @@ una función de Vercel entrega la web y comunica las solicitudes al motor median
 ## Configuración
 
 Importar este repositorio en Vercel, directorio raíz del repositorio y Framework «Other». El build instala los
-paquetes de la interfaz y Remotion; el Daemon construye `deploy/nube/Dockerfile`. Una sola instancia del motor.
+paquetes de la interfaz y Remotion; el Daemon construye `deploy/nube/Dockerfile`. Una sola instancia del motor como máximo; en modo pruebas `vercel.json` la deja en 0 (apagada) y se enciende con Scale 1.
 No ejecutar a la vez un motor de Contabo conectado a la misma cola.
 
 `vercel.json` fija `NODEJS_HELPERS=0` durante el build: la puerta necesita recibir el cuerpo HTTP original,
