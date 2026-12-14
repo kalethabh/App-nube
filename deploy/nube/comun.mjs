@@ -54,6 +54,7 @@ export function supabase({url=process.env.KADS_SUPABASE_URL,secret=process.env.K
   async putStream(bucket,key,stream,bytes,tipo='application/octet-stream'){
    const r=await fetcher(`${base.origin}/storage/v1/object/${objeto(bucket,key)}`,{method:'POST',headers:{apikey:secret,Authorization:`Bearer ${secret}`,'Content-Type':tipo,'Content-Length':String(bytes),'x-upsert':'true'},body:stream,duplex:'half',signal:AbortSignal.timeout(780000)});if(!r.ok)throw new Error('No se pudo guardar el archivo privado.');
   },
+  async listar(bucket,carpeta){const out=[];for(let offset=0;;offset+=1000){const d=await pedir(`/storage/v1/object/list/${encodeURIComponent(bucket)}`,{method:'POST',body:{prefix:carpeta,limit:1000,offset,sortBy:{column:'name',order:'asc'}}});for(const x of d || [])if(x.id)out.push(`${carpeta}/${x.name}`);if(!d || d.length<1000)return out;}},
   borrar:(bucket,keys)=>keys.length?pedir(`/storage/v1/object/${encodeURIComponent(bucket)}`,{method:'DELETE',body:{prefixes:keys}}):null,
   async firmar(bucket,key,segundos=300){const d=await pedir(`/storage/v1/object/sign/${objeto(bucket,key)}`,{method:'POST',body:{expiresIn:segundos}});return new URL(`/storage/v1${d.signedURL}`,base.origin).href;},
   async subirFirmado(bucket,key){const d=await pedir(`/storage/v1/object/upload/sign/${objeto(bucket,key)}`,{method:'POST',body:{}});return new URL(`/storage/v1${d.url}`,base.origin).href;}

@@ -6,7 +6,10 @@ await fs.mkdir(raiz,{recursive:true});await fs.mkdir(hogar,{recursive:true,mode:
 // Los programas y el código vienen de la imagen; los datos del volumen/restauración nunca se pisan.
 for(const n of await fs.readdir('/opt/kads')) {
  if(['temp','output','mis_archivos','.env'].includes(n))continue;
- if(n==='.claude') {try{await fs.access(path.join(raiz,n));continue;}catch{}}
+ // Skills y agentes siempre de la imagen nueva; la memoria de los agentes (dato del usuario) no se pisa.
+ if(n==='.claude') {await fs.cp('/opt/kads/.claude',path.join(raiz,n),{recursive:true,force:true,filter:f=>f!=='/opt/kads/.claude/agent-memory' && !f.startsWith('/opt/kads/.claude/agent-memory/')});
+  try{await fs.access(path.join(raiz,n,'agent-memory'));}catch{await fs.cp('/opt/kads/.claude/agent-memory',path.join(raiz,n,'agent-memory'),{recursive:true}).catch(()=>{});}
+  continue;}
  if(n==='app') {
   await fs.mkdir(path.join(raiz,n),{recursive:true});
   for(const f of await fs.readdir('/opt/kads/app'))if(f!=='config.json' && (!f.startsWith('.') || f==='.npmrc'))await fs.cp(`/opt/kads/app/${f}`,path.join(raiz,'app',f),{recursive:true,force:true});

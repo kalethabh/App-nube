@@ -1,12 +1,14 @@
 # Plataforma
 
-Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso, Actualizar, instaladores, despliegue en la nube y extensión · Última revisión: 2026-12-14
+Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso, Actualizar, instaladores, despliegue en la nube y extensión · Última revisión: 2026-12-14 (deploy Vercel Pro)
 
 > Ficha de estado: se reescribe cuando algo cambia; no se le agregan entradas al final. Máximo 10 KB. El detalle con fechas, PRs y pruebas va en `contexto/historial/plataforma/`.
 
 ## Estado actual
 
-**Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel + Supabase. El 2026-12-14 el usuario pagó Supabase Pro (25 USD/mes) y quiere desplegar por etapas lo que ya funcione, para irlo probando. Esto reemplaza la decisión del 2026-12-02 de dejar Kads solo local en la Mac. Todavía no está desplegado.
+**Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Despliegue por etapas, abriendo secciones con permisos a medida que cada una quede probada. Reemplaza la decisión del 2026-12-02 de dejar Kads solo local. Todavía no está desplegado.
+
+**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Costo: motor 8 GiB ≈ 156-182 USD/mes en total; 4 GiB ≈ 94-120. Medido: video 5,0 GB de pico; con límite de 4 GB el render se cayó (OOM de Chrome) y quedó colgado; landing 0,8 GB. Se mantiene 8 GiB hasta que `motor-produccion` corrija eso.
 
 **Probado en la Mac del usuario:** solo la app local en `~/Anuncios con IA` (puerto 4455, versión 2026-11-28a vista el 2026-11-27). Nada de lo de abajo se ha visto con cuentas reales del usuario.
 
@@ -14,8 +16,9 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Cuentas locales con código al correo (v2026-11-30b): `probar-cuentas-locales` 46/46, `probar-acceso` 57/57.
 - Ingreso con Google y permisos por sección con Supabase falso y PostgreSQL aislado (PR #256, v2026-11-29c): acceso 57/57, cuentas 50/50.
 - Adaptación Vercel + Supabase del motor (PR #248, v2026-11-28c): once pruebas de nube y humo 148/148 hasta MP4 1080x1920, con proveedores simulados.
+- Despliegue Pro (2026-12-14): `probar-nube` 16/16 (+1 omitida sin PGlite), `probar-nube-cliente` OK, humo rápido 86/86, humo completo 220/220 hasta el MP4. `probar-nube-motor` solo corre en Docker: lo corre el CI del PR.
 - Conector MCP para Claude con huella (PR 2026-12-02): `probar-conector.mjs` 36/36.
-- Tarjeta Apify en Ajustes: `probar-apify-clave.mjs` 24/24. Tarjeta de conexiones faltantes en Inicio: 7/7. Recarga en bucle arreglada: `probar-interfaz-firma.mjs` 13/13. Letras de la página de entrada: `probar-fuentes-entrar.mjs` 20/20.
+- Apify 24/24, conexiones faltantes 7/7, recarga en bucle 13/13, letras de entrar 20/20.
 - Humo rápido en modo prueba: 86/86.
 
 **Sin probar:** Gmail real para los códigos; Google real; Supabase real de Kads (no existe aún el proyecto ni el SQL aplicado); Vercel real (memoria, costo, procesos largos); instaladores en un Mac o Windows nuevos; el arreglo de recarga en el otro Mac (no se vio esa Mac); Apify con token real; el conector con claude.ai real.
@@ -30,11 +33,12 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Ajustes: `app/src/pantallas/ajustes/` (Conexiones, Modelos, Cuentas, Conector, tarjeta Apify en `Conexiones.jsx`); claves en `app/server/lib/claves.js` (van al `.env` con permisos 0600, nunca vuelven al navegador); `saldoApify()` sirve a Investigación.
 - Cuentas y acceso: `lib/acceso.js` (modo `supabase` o `local`), `lib/cuentas-locales.js`, `lib/correo.js` (Gmail SMTP), `lib/solicitudes.js`, `lib/acceso-google.js`, `lib/cuentas-config.js`, `lib/cuentas-sql.js`, `lib/permisos.js` y `app/compartido/permisos.js` (permisos por sección, no por proyecto). Pantallas `pantallas/usuarios/` y `pantallas/perfil/`; `marco/MenuCuenta.jsx`.
 - Conector para Claude: `lib/conector.js` (MCP en `/mcp/<clave>`; `producir_anuncio` y `generar_imagenes` exigen costo y huella).
-- Nube ya construida: `vercel.json`, `api/puerta.mjs`, `deploy/nube/`, `deploy/supabase-motor.sql`, `deploy/supabase-kads.sql`, `deploy/supabase-permisos-google.sql`, `Dockerfile`, guía `deploy/VERCEL-SUPABASE.md`. Otros planes guardados en `deploy/`: `PLAN-DEPLOY-COMPLETO.md`, `GOOGLE-Y-PERMISOS.md`, `contabo/`, `instalar.sh`, `vercel/`.
+- Nube: guía `deploy/VERCEL-PRO-PASO-A-PASO.md`; respaldo y poda en `deploy/nube/estado.mjs` (nunca `.env`, `.git` ni credenciales); importación desde la Mac `node deploy/nube/respaldo.mjs importar-nube <carpeta>`; estáticos en `servirEstatico` de `deploy/nube/puerta.mjs`. Ya construida antes: `vercel.json`, `api/puerta.mjs`, `deploy/nube/`, `deploy/supabase-motor.sql`, `deploy/supabase-kads.sql`, `deploy/supabase-permisos-google.sql`, `Dockerfile`, guía `deploy/VERCEL-SUPABASE.md`. Otros planes guardados en `deploy/`: `PLAN-DEPLOY-COMPLETO.md`, `GOOGLE-Y-PERMISOS.md`, `contabo/`, `instalar.sh`, `vercel/`.
 - Pruebas en la nube de desarrollo: `app/inicio/preparar-nube.sh` y `PRUEBAS-EN-LA-NUBE.md`.
 
 ## Decisiones vigentes
 
+- **En la nube no se respaldan `.env`, `.git` ni credenciales (2026-12-14, pedido del usuario):** las claves de proveedores van como variables Sensitive de Vercel; única excepción, también suya: las sesiones de Claude Code y Codex del motor, cifradas; el tamaño del motor (8 GiB) solo cambia con su aprobación.
 - **Kads Studio va a la nube con Vercel + Supabase (2026-12-12/13; Supabase Pro pagado el 2026-12-14).** Despliegue por etapas, probando lo que ya funcione. La investigación de Vercel del historial (sandbox, Blob, Queues, Daemon: nivel recomendado unos 45-55 USD/mes) sirve de base. REEMPLAZA la decisión del 2026-12-02 de dejar Kads solo local, sin Vercel, Supabase ni Google, y la pausa «no tocar Supabase» del 2026-11-29.
 - **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
 - **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
@@ -48,8 +52,8 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-1. Confirmar con el usuario si la app usa un proyecto de Supabase nuevo o uno existente (el de Effi no se toca). Quien: usuario + `plataforma`.
-2. Elegir la primera etapa para desplegar en Vercel + Supabase y aplicar `deploy/supabase-motor.sql` y el SQL de cuentas solo en el Supabase de Kads. Quien: `plataforma`.
+1. Desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
+2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
 3. Cliente de APIMart que reemplace `produccion/kie-client.js` y revisión de `produccion/catalogo-modelos.json`. Quien: `motor-produccion`.
 4. Conectar el AI Gateway de Vercel para los modelos de texto. Quien: `plataforma` con `arquitecto`.
 5. Crear el secreto `KADS_STUDIO_TOKEN` (fine-grained, solo kads-studio, Actions lectura y escritura) para la publicación automática. Quien: usuario.
@@ -57,7 +61,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 7. Probar en la nube generación real de imagen, video, Sketch, Embudo, landings, archivo y restauración, con presupuesto aprobado. Quien: `plataforma` + dueños.
 8. Pegar la línea de `PRUEBAS-EN-LA-NUBE.md` en el «Setup script» del entorno de los chats AG. Quien: usuario.
 9. Pedir foto del título de la ventana si el otro Mac sigue pidiendo recargar. Quien: usuario.
-10. Pendientes viejos de la Mac: probar subtítulos en «Mejor calidad», un sketch completo y que la lista blanca de IP de kie.ai esté apagada (dejará de aplicar al pasar a APIMart). Quien: usuario.
+10. Mac: probar subtítulos en «Mejor calidad» y un sketch completo. Quien: usuario.
 
 ## Cómo probar
 

@@ -1,5 +1,8 @@
 # Kads en Vercel + Supabase, con salida a Contabo
 
+> Para desplegar paso a paso (costos, tope de gasto, variables, etapas y migración de la Mac) usa
+> `deploy/VERCEL-PRO-PASO-A-PASO.md`. Este archivo explica la arquitectura.
+
 El motor conserva las rutas, los generadores, los prompts y los modelos existentes. No se convierte video,
 Chrome o Claude/Codex en Edge Functions. Un Daemon Linux ejecuta el servidor completo y los procesos nativos;
 una función de Vercel entrega la web y comunica las solicitudes al motor mediante Supabase.
@@ -52,8 +55,10 @@ corresponde a la copia de desarrollo del chat: no sustituye un respaldo de otra 
 
 - Sobres de solicitudes, cookies y respuestas cifrados con AES-256-GCM. El acceso de la app sigue validando
   cuentas, permisos y CSRF; las subidas grandes validan además la sección antes de generar un enlace de subida.
+- Desde el 2026-12-14 el respaldo nunca incluye `.env`, `.git` ni credenciales (GitHub, llaves): las claves van en
+  variables privadas de Vercel. Solo las sesiones de Claude Code y Codex del motor se respaldan, cifradas.
 - Datos persistentes cifrados por bloques de 8 MiB y manifiestos inmutables. El puntero del estado se confirma
-  después de subir los bloques. Se conserva el historial; revisar su crecimiento y el espacio contratado.
+  después de subir los bloques. La poda conserva la versión actual, las 30 más recientes y una por día de la última semana.
 - Copia periódica cada 5 segundos y confirmación del estado antes de entregar respuestas de escritura.
   Los archivos que cambian durante la lectura quedan pendientes o conservan su última versión estable, para no
   bloquear otras secciones mientras se renderiza. Un archivo pendiente se vuelve a copiar en la siguiente pasada.

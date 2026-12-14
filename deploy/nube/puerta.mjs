@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
@@ -9,7 +11,25 @@ function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.ha
 export function sesion(req){const m=String(req.headers.cookie || '').match(/(?:^|;\s*)kads_sesion=([^;]*)/);try{return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function json(res,st,d){res.statusCode=st;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');res.end(JSON.stringify(d));}
 async function cuerpo(req,max=1024*1024){const a=[];let n=0;for await(const b of req){n+=b.length;if(n>max)throw Object.assign(new Error('Usa la subida directa para archivos grandes.'),{status:413});a.push(b);}return Buffer.concat(a);}
-export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now}={}) {
+// La interfaz ya construida (app/dist), por si Vercel no la publica como estática: los archivos bajo el «root»
+// de un Daemon no se publican, y el del motor es la raíz del repositorio. Sin pasar por la cola ni por el motor.
+const TIPOS={'.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.json':'application/json','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.mp3':'audio/mpeg','.mp4':'video/mp4','.webm':'video/webm','.txt':'text/plain; charset=utf-8','.wasm':'application/wasm'};
+export function servirEstatico(req,res,carpeta) {
+ if(!carpeta || !['GET','HEAD'].includes(req.method || 'GET'))return false;
+ let rel;try{rel=decodeURIComponent(String(req.url || '/').split('?')[0]);}catch{return false;}
+ if(rel==='/' || rel==='/index.html' || rel.startsWith('/api/') || rel.includes('\\') || rel.includes('\0') || rel.split('/').some(x=>x==='..' || x.startsWith('.')))return false;
+ const tipo=TIPOS[path.extname(rel).toLowerCase()];if(!tipo)return false;
+ const base=path.resolve(carpeta),f=path.resolve(base,'.'+rel);if(!f.startsWith(base+path.sep))return false;
+ let st;try{st=fs.statSync(f);}catch{return false;}
+ if(!st.isFile())return false;
+ res.statusCode=200;res.setHeader('Content-Type',tipo);res.setHeader('Content-Length',String(st.size));
+ res.setHeader('Cache-Control',rel.startsWith('/assets/')?'public, max-age=31536000, immutable':'public, max-age=300');
+ res.setHeader('X-Content-Type-Options','nosniff');
+ if(req.method==='HEAD'){res.end();return true;}
+ fs.createReadStream(f).on('error',()=>res.destroy()).pipe(res);return true;
+}
+const ESTATICOS=process.env.KADS_ESTATICOS || path.join(process.cwd(),'app','dist');
+export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now,estaticos=ESTATICOS}={}) {
  const cache=new Map();
  async function identidad(req){
   const token=sesion(req);if(!token)return null;
@@ -29,6 +49,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    ruta=rutaSegura(req.url || '/');
    // El dominio de producción es fijo; un Host o cabecera de proxy no puede alterar el callback de Google.
    if(req.headers.host && req.headers.host!==new URL(origen).host)return json(res,421,{error:'Usa la dirección de producción de Kads.'});
+   if(servirEstatico(req,res,estaticos))return;
    const metodo=req.method || 'GET',escritura=!['GET','HEAD','OPTIONS'].includes(metodo);
    if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(ruta))return json(res,403,{error:'Solo desde Kads.'});
    if(ruta.split('?')[0]==='/api/nube/subida') {
