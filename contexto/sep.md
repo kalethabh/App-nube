@@ -41,7 +41,7 @@ Dueño: `sep` (cuenta B por estrategia; el trabajo de 2026-12-04 lo hizo AG-sep 
 4. Kaleth llena precio, costo, campañas y avatares de cada producto en Ajustes; sin eso el escalado horizontal y el ROI no salen (Kaleth).
 5. Verificar contra Meta real la lista de monedas sin centavos y que el conjunto traiga `whatsapp_phone_number`; si no, el canal sale del nombre de la campaña (`sep`).
 6. Quitar o actualizar el comentario de `pantallas/sep/index.jsx` que aún dice «subir presupuesto y duplicar» (`sep`).
-7. Las entradas del S.E.P hasta 2026-12-02 anteriores a esta ficha siguen en `contexto/ventas.md` (busca «S.E.P»).
+7. Las entradas del S.E.P hasta 2026-12-02 anteriores a esta ficha siguen en `contexto/historial/ventas/hasta-2026-12-14.md` (busca «S.E.P»).
 
 ## Cómo probar
 

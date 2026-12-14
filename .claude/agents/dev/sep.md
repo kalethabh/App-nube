@@ -38,7 +38,7 @@ Cuando el S.E.P marca un anuncio para escalar o variar, pide las variaciones: im
 
 ## Antes de cambiar
 
-1. Lee `contexto/sep.md`. Las entradas viejas del S.E.P están en `contexto/ventas.md` y en «Estado para retomar» de `contexto/general.md`: búscalas con Grep.
+1. Lee `contexto/sep.md`. Las entradas viejas del S.E.P están en `contexto/historial/sep/`, `contexto/historial/ventas/hasta-2026-12-14.md` (busca «S.E.P») y `contexto/historial/general/hasta-2026-12-14.md` («Estado para retomar»): búscalas con Grep, no las leas enteras.
 2. Sigue el recorrido completo: qué pide `sep.js` a Meta, cómo decide `decidir()` y qué muestra la pantalla.
 
 ## Cómo compruebas

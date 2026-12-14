@@ -4,7 +4,7 @@
 // Uso: node app/herramientas/revisar-contexto.mjs            (falla si algo se pasa)
 //      node app/herramientas/revisar-contexto.mjs --avisar   (solo muestra la tabla, nunca falla)
 //
-// Límites (bytes): fichas de sección 12 KB, indice.md 9 KB, CLAUDE.md y AGENTS.md 12 KB.
+// Límites (bytes): fichas de sección 10 KB, indice.md 9 KB, CLAUDE.md y AGENTS.md 12 KB.
 // contexto/historial/ no tiene límite: es el archivo de consulta y se busca con Grep.
 // Las secciones en PENDIENTES_DE_CONVERTIR solo avisan hasta que se conviertan a ficha.
 import fs from 'node:fs';
@@ -18,9 +18,9 @@ const LIMITES = {
   'CLAUDE.md': 12 * KB,
   'AGENTS.md': 12 * KB,
 };
-const LIMITE_SECCION = 12 * KB;
+const LIMITE_SECCION = 10 * KB;
 // Secciones que todavía son bitácora porque tenían ramas abiertas el 2026-12-14. Quítalas de aquí al convertirlas.
-const PENDIENTES_DE_CONVERTIR = new Set(['contexto/copy.md', 'contexto/diseno.md', 'contexto/oficina.md']);
+const PENDIENTES_DE_CONVERTIR = new Set(['contexto/diseno.md', 'contexto/oficina.md']);
 
 const soloAvisar = process.argv.includes('--avisar');
 const archivos = { ...LIMITES };
