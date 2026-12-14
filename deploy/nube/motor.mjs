@@ -60,7 +60,7 @@ export async function iniciarMotor() {
  async function renovar(){if(cerca!==null && Date.now()>vence)throw new Error('Turno vencido.');const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(f===null || cerca!==null && Number(f)!==Number(cerca))throw new Error('Otro motor tiene el turno.');cerca=f;vence=Date.now()+70000;}
  while(cerca===null){try{await renovar();}catch{await esperar(5000);}}
  const latido=setInterval(()=>renovar().catch(()=>{if(Date.now()>vence){matar();process.exit(1);}}),15000);
- const estado=crearEstado({raiz,hogar,key,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},
+ const estado=crearEstado({raiz,hogar,key,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n),listar:c=>sb.listar('kads-motor',c),borrar:ns=>sb.borrar('kads-motor',ns)},
   publicar:async objeto=>{if(!await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:objeto}))throw new Error('No se pudo confirmar el respaldo.');},
   leerActual:async()=> (await sb.tabla('kads_motor_estado','id=eq.1&select=objeto'))?.[0]?.objeto});
  try{await estado.restaurar();}catch{clearInterval(latido);throw new Error('No se pudo restaurar el estado. El motor no arrancó para proteger tus datos.');}
@@ -76,6 +76,9 @@ export async function iniciarMotor() {
  for(let i=0;i<180;i++){try{await fetch(urlLocal+'/entrar',{redirect:'manual',signal:AbortSignal.timeout(1000)});break;}catch{if(i===179)throw new Error('El motor no arrancó.');await esperar(1000);}}
  let guardando=false;
  const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch{console.error('[nube] Respaldo pendiente; se reintentará.');}finally{guardando=false;}},5000);
+ // Versiones viejas y bloques sin uso: a los 10 minutos de arrancar y luego cada 6 horas, para no llenar Storage.
+ const podar=async()=>{try{const r=await estado.limpiar();if(r)console.log(`[nube] Respaldo podado: ${r.versionesBorradas} versiones y ${r.bloquesBorrados} bloques sin uso.`);}catch{console.error('[nube] Poda del respaldo pendiente; se reintentará.');}};
+ const poda1=setTimeout(podar,600000),poda=setInterval(podar,21600000);
  const limpieza=setInterval(async()=>{try{
   const antes=encodeURIComponent(new Date(Date.now()-86400000).toISOString());
   const viejos=await sb.tabla('kads_motor_pedidos',`vence=lt.${antes}&select=id&limit=100`);
@@ -102,7 +105,7 @@ export async function iniciarMotor() {
    if(r?.ok && !(await r.json()).ocupado && escrituras.size===0)break;
    await esperar(1000);
   }
-  clearInterval(respaldo);clearInterval(limpieza);await estado.guardar();matar();await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});clearInterval(latido);process.exit(0);
+  clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);await estado.guardar();matar();await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});clearInterval(latido);process.exit(0);
  }
  process.once('SIGTERM',()=>salir().catch(()=>{matar();process.exit(1);}));process.once('SIGINT',()=>salir().catch(()=>{matar();process.exit(1);}));
  console.log('[nube] Motor preparado; proveedores y modelos de la app conservados.');

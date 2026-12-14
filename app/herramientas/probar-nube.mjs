@@ -9,9 +9,9 @@ import {Readable} from 'node:stream';
 import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
 import {llave,cifrar,descifrar,sellar,abrir,rutaSegura,supabase,pedirLocal} from '../../deploy/nube/comun.mjs';
-import {crearEstado,almacenLocal} from '../../deploy/nube/estado.mjs';
-import {respaldoLocal,restaurarLocal} from '../../deploy/nube/respaldo.mjs';
-import {crearPuerta} from '../../deploy/nube/puerta.mjs';
+import {crearEstado,almacenLocal,versionesAConservar,esSecreto} from '../../deploy/nube/estado.mjs';
+import {respaldoLocal,restaurarLocal,importarNube} from '../../deploy/nube/respaldo.mjs';
+import {crearPuerta,servirEstatico} from '../../deploy/nube/puerta.mjs';
 import {ejecutarPedido} from '../../deploy/nube/motor.mjs';
 const key=crypto.randomBytes(32),temporal=()=>fs.mkdtemp(path.join(os.tmpdir(),'kads-nube-test-'));
 const levantar=async(fn)=>{const s=http.createServer(fn);await new Promise(r=>s.listen(0,'127.0.0.1',r));return {s,url:`http://127.0.0.1:${s.address().port}`,cerrar:()=>new Promise(r=>s.close(r))};};
@@ -40,6 +40,114 @@ test('estado cifrado: cambios, borrado, bloques y restauración independiente',a
  const malo=new Map(storage),bloque=[...malo.keys()].find(n=>n.startsWith('bloques/'));const roto=Buffer.from(malo.get(bloque));roto[18]^=1;malo.set(bloque,roto);
  await assert.rejects(crearEstado({raiz:path.join(tmp,'c'),key,almacen:{get:async n=>malo.get(n)}}).restaurar(primero));
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('el respaldo nunca sube .env, .git ni credenciales, y no las restaura aunque vengan en una versión vieja',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a'),hogar=path.join(tmp,'h'),objetos=new Map();let actual;
+ for(const d of ['temp/anuncio','mis_archivos/biblioteca/.git','.git','.claude/agent-memory/qa','.claude/skills/x'])await fs.mkdir(path.join(raiz,d),{recursive:true});
+ for(const d of ['.claude','.codex','.config/gh'])await fs.mkdir(path.join(hogar,d),{recursive:true});
+ const escribir=(base,f,t)=>fs.writeFile(path.join(base,f),t);
+ await escribir(raiz,'.env','KIE=ficticia');await escribir(raiz,'temp/anuncio/.env.local','X=1');await escribir(raiz,'.git/config','token');
+ await escribir(raiz,'mis_archivos/biblioteca/.git/config','token');await escribir(raiz,'mis_archivos/tienda.pem','pem');
+ await escribir(raiz,'temp/anuncio/guion.json','{}');await escribir(raiz,'.claude/agent-memory/qa/MEMORY.md','memoria');await escribir(raiz,'.claude/skills/x/SKILL.md','skill vieja');
+ await escribir(hogar,'.claude/.credentials.json','sesion');await escribir(hogar,'.claude/settings.json','{}');await escribir(hogar,'.codex/auth.json','sesion');
+ await escribir(hogar,'.config/gh/hosts.yml','token');await escribir(hogar,'.git-credentials','token');
+ const almacen={put:async(n,b)=>objetos.set(n,Buffer.from(b)),get:async n=>objetos.get(n)};
+ await crearEstado({raiz,hogar,key,almacen,publicar:async o=>{actual=o;}}).guardar();
+ const rutas=JSON.parse(descifrar(objetos.get(actual),key,'manifiesto')).entradas.map(e=>e.ruta).sort();
+ assert.deepEqual(rutas,['hogar/.claude/settings.json','raiz/.claude/agent-memory/qa/MEMORY.md','raiz/temp/anuncio/guion.json']);
+ for(const t of ['ficticia','token','sesion','skill vieja'])assert(![...objetos.values()].some(b=>b.includes(Buffer.from(t))));
+ // Una versión hecha con las reglas anteriores (con .env, .git, gh y skills) se restaura sin traer nada de eso.
+ const bloque=async t=>{const b=Buffer.from(t),hash=crypto.createHash('sha256').update(b).digest('hex');objetos.set(`bloques/${hash}`,cifrar(b,key,hash));return {obj:`bloques/${hash}`,hash,bytes:b.length};};
+ const entrada=async(ruta,t)=>({ruta,bytes:Buffer.byteLength(t),modo:0o600,partes:[await bloque(t)]});
+ const vieja={formato:1,pendientes:[],entradas:[await entrada('raiz/.env','K=1'),await entrada('raiz/.git/config','g'),await entrada('raiz/.claude/skills/x/SKILL.md','vieja'),await entrada('hogar/.config/gh/hosts.yml','t'),await entrada('hogar/.codex/auth.json','s'),await entrada('raiz/output/final.mp4','video')]};
+ objetos.set('versiones/1-vieja.kads',cifrar(Buffer.from(JSON.stringify(vieja)),key,'manifiesto'));
+ const dest=path.join(tmp,'b'),dh=path.join(tmp,'bh');await crearEstado({raiz:dest,hogar:dh,key,almacen}).restaurar('versiones/1-vieja.kads');
+ assert.equal(await fs.readFile(path.join(dest,'output/final.mp4'),'utf8'),'video');
+ for(const f of [path.join(dest,'.env'),path.join(dest,'.git'),path.join(dest,'.claude'),path.join(dh,'.config'),path.join(dh,'.codex')])await assert.rejects(fs.access(f));
+ assert(esSecreto('raiz/mis_archivos/x/.env.produccion') && esSecreto('hogar/.claude/.credentials.json') && !esSecreto('raiz/temp/anuncio/environment.json'));
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('después de un redeploy no se vuelve a subir lo ya respaldado y la poda no llena Storage',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a'),dest=path.join(tmp,'b'),objetos=new Map();let actual,subidas=0;
+ await fs.mkdir(path.join(raiz,'output'),{recursive:true});await fs.mkdir(path.join(raiz,'temp/a'),{recursive:true});
+ const video=crypto.randomBytes(9*1024**2);await fs.writeFile(path.join(raiz,'output/v1.mp4'),video);await fs.writeFile(path.join(raiz,'temp/a/copia.mp4'),video);
+ const almacen={put:async(n,b)=>{subidas++;objetos.set(n,Buffer.from(b));},get:async n=>objetos.get(n),
+  listar:async c=>[...objetos.keys()].filter(n=>n.startsWith(c+'/')),borrar:async ns=>{for(const n of ns)objetos.delete(n);}};
+ const opciones={key,almacen,publicar:async o=>{actual=o;},leerActual:async()=>actual,conservar:{recientes:5,dias:1}};
+ await crearEstado({raiz,...opciones}).guardar();
+ // El mismo video en dos carpetas: 2 bloques de contenido + 1 versión.
+ assert.equal([...objetos.keys()].filter(n=>n.startsWith('bloques/')).length,2);
+ const nuevo=crearEstado({raiz:dest,...opciones});await nuevo.restaurar();subidas=0;
+ assert.equal(await nuevo.guardar(),null);assert.equal(subidas,0);
+ // Muchas versiones intermedias (un archivo que cambia) dejan bloques que ya nadie usa: la poda los borra.
+ for(let i=0;i<40;i++){await fs.writeFile(path.join(dest,'temp/a/progreso.json'),JSON.stringify({i,relleno:crypto.randomBytes(64).toString('hex')}));await nuevo.guardar();await new Promise(r=>setTimeout(r,2));}
+ await fs.rm(path.join(dest,'output/v1.mp4'));await fs.rm(path.join(dest,'temp/a/copia.mp4'));await nuevo.guardar();
+ const antes=[...objetos.keys()].filter(n=>n.startsWith('versiones/')).length;
+ const r=await nuevo.limpiar();
+ const versiones=[...objetos.keys()].filter(n=>n.startsWith('versiones/'));
+ assert(antes>40 && versiones.length<=6 && versiones.includes(actual) && r.versionesBorradas===antes-versiones.length);
+ // Siguen todos los bloques de las versiones conservadas: cada una se restaura completa.
+ for(const v of versiones){const d=await temporal();try{await crearEstado({raiz:d,key,almacen}).restaurar(v);}finally{await fs.rm(d,{recursive:true,force:true});}}
+ // Los progresos viejos solo los usaban versiones podadas: sus bloques se fueron con ellas.
+assert(r.bloquesBorrados>=35);
+ const d=path.join(tmp,'c');await crearEstado({raiz:d,key,almacen}).restaurar(actual);assert.equal(JSON.parse(await fs.readFile(path.join(d,'temp/a/progreso.json'),'utf8')).i,39);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('la puerta entrega la interfaz construida aunque Vercel no la publique, sin salirse de app/dist',async()=>{
+ const tmp=await temporal();try{
+ await fs.mkdir(path.join(tmp,'dist/assets'),{recursive:true});await fs.writeFile(path.join(tmp,'dist/assets/app-1.js'),'console.log(1)');
+ await fs.writeFile(path.join(tmp,'dist/index.html'),'<html>');await fs.writeFile(path.join(tmp,'dist/kads-nube.js'),'//');await fs.writeFile(path.join(tmp,'secreto.txt'),'no');
+ await fs.mkdir(path.join(tmp,'dist/.oculto'));await fs.writeFile(path.join(tmp,'dist/.oculto/x.js'),'no');
+ const pedir=(url,method='GET')=>{const res=new (class extends Readable{_read(){}})();const out={headers:{},body:[]};
+  const r={statusCode:0,setHeader:(k,v)=>{out.headers[k.toLowerCase()]=v;},end:b=>{if(b)out.body.push(Buffer.from(b));},write:b=>out.body.push(Buffer.from(b)),on(){return this;},once(){return this;},emit(){},destroy(){}};
+  return {ok:servirEstatico({url,method},r,path.join(tmp,'dist')),r,out};};
+ const a=pedir('/assets/app-1.js');assert(a.ok && a.out.headers['content-type'].startsWith('text/javascript') && a.out.headers['cache-control'].includes('immutable'));
+ assert(pedir('/kads-nube.js','HEAD').ok);
+ for(const u of ['/','/index.html','/api/estado','/../secreto.txt','/%2e%2e/secreto.txt','/.oculto/x.js','/assets/no-existe.js','/entrar'])assert.equal(pedir(u).ok,false,u);
+ assert.equal(pedir('/assets/app-1.js','POST').ok,false);assert.equal(servirEstatico({url:'/assets/app-1.js',method:'GET'},{},null),false);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('importar los datos de la Mac a la nube: motor apagado, sin secretos y sin pisar datos sin permiso',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'mac'),objetos=new Map();let lider={dueno:null,cerca:0,vence:0},estado=null;
+ await fs.mkdir(path.join(raiz,'temp/_productos/p1'),{recursive:true});await fs.mkdir(path.join(raiz,'mis_archivos'),{recursive:true});
+ await fs.writeFile(path.join(raiz,'temp/_productos/p1/producto.json'),'{"nombre":"ficticio"}');await fs.writeFile(path.join(raiz,'mis_archivos/preferencias.md'),'prefs');await fs.writeFile(path.join(raiz,'.env'),'KIE_API_KEY=ficticia');
+ const sb={tabla:async()=>estado?[{objeto:estado}]:[],put:async(bucket,n,b)=>{assert.equal(bucket,'kads-motor');objetos.set(n,Buffer.from(b));},get:async(bucket,n)=>objetos.get(n),
+  rpc:async(fn,a)=>{const ahora=Date.now();
+   if(fn==='kads_motor_arrendar'){if(lider.dueno!==a.p_dueno && lider.vence>ahora)return null;if(lider.dueno!==a.p_dueno)lider.cerca++;lider={...lider,dueno:a.p_dueno,vence:ahora+90000};return lider.cerca;}
+   if(fn==='kads_motor_guardar'){if(lider.dueno!==a.p_dueno || lider.cerca!==a.p_cerca)return false;estado=a.p_objeto;return true;}
+   if(fn==='kads_motor_soltar'){if(lider.dueno===a.p_dueno)lider.vence=0;return true;}}};
+ lider={dueno:'motor',cerca:1,vence:Date.now()+60000};
+ await assert.rejects(importarNube({raiz,sb,key}),/motor de Vercel está encendido/);lider.vence=0;
+ const r=await importarNube({raiz,sb,key});assert.equal(r.archivos,2);assert(lider.vence===0 && estado===r.objeto);
+ assert(![...objetos.values()].some(b=>b.includes(Buffer.from('ficticia'))));
+ await assert.rejects(importarNube({raiz,sb,key}),/ya tiene datos/);
+ const dest=path.join(tmp,'nube');await crearEstado({raiz:dest,key,almacen:{get:async n=>objetos.get(n)}}).restaurar(estado);
+ assert.equal(await fs.readFile(path.join(dest,'mis_archivos/preferencias.md'),'utf8'),'prefs');await assert.rejects(fs.access(path.join(dest,'.env')));
+ await fs.writeFile(path.join(raiz,'mis_archivos/preferencias.md'),'prefs 2');const r2=await importarNube({raiz,sb,key,reemplazar:true});assert.notEqual(r2.objeto,r.objeto);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('la poda no borra bloques que la próxima copia reutilizaría tras una copia fallida',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a'),objetos=new Map();let actual,fallar=false;await fs.mkdir(path.join(raiz,'temp'),{recursive:true});
+ await fs.writeFile(path.join(raiz,'temp/uno.json'),'1');
+ const almacen={put:async(n,b)=>{if(fallar && n.startsWith('versiones/'))throw new Error('red');objetos.set(n,Buffer.from(b));},get:async n=>objetos.get(n),
+  listar:async c=>[...objetos.keys()].filter(n=>n.startsWith(c+'/')),borrar:async ns=>{for(const n of ns)objetos.delete(n);}};
+ const e=crearEstado({raiz,key,almacen,publicar:async o=>{actual=o;},leerActual:async()=>actual});await e.guardar();
+ await fs.writeFile(path.join(raiz,'temp/dos.json'),'2');fallar=true;await assert.rejects(e.guardar());fallar=false;
+ const r=await e.limpiar();assert.equal(r.bloquesBorrados,0);
+ await e.guardar();const d=path.join(tmp,'b');await crearEstado({raiz:d,key,almacen}).restaurar(actual);
+ assert.equal(await fs.readFile(path.join(d,'temp/dos.json'),'utf8'),'2');
+ assert(!(await import('../../deploy/nube/estado.mjs')).esSecreto('raiz/mis_archivos/presentacion.key'));
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('qué versiones del respaldo se conservan',()=>{
+ const dia=86400000,ahora=Date.UTC(2026,11,14),n=(ms,i)=>`versiones/${ms}-${i}.kads`;
+ const nombres=[];for(let i=0;i<20;i++)nombres.push(n(ahora-i*dia,i));for(let i=0;i<50;i++)nombres.push(n(ahora-i*1000,'h'+i));nombres.push('versiones/raro.kads');
+ const q=versionesAConservar(nombres,{actual:n(ahora-19*dia,19),recientes:30,dias:7,ahora});
+ assert(q.has(n(ahora-19*dia,19)) && q.has('versiones/raro.kads') && q.has(n(ahora-6*dia,6)) && !q.has(n(ahora-8*dia,8)) && !q.has(n(ahora-49000,'h49')));
 });
 test('restaurar rechaza rutas fuera de Kads y padres con enlaces',async()=>{
  const tmp=await temporal();try{
