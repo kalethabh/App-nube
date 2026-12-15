@@ -49,3 +49,5 @@
 2026-12-15 | D-049 | El tope de Vercel para Kads es 18 USD menos lo que gasten los otros proyectos de la cuenta, porque los 20 incluidos son de todos; con menos de 10 disponibles no se enciende y se avisa. Corrige D-048 | revisión del plan, fase 5
 2026-12-15 | D-050 | Plan de construcción: 4 pasos en el orden pedido. Revisión única del plan: 0 BLOCKER; se corrigieron los 7 MAJOR y 5 MINOR, sin otra vuelta, según la regla de la fase 5 | fase 5
 2026-12-15 | D-051 | Los paquetes para copias instaladas se arman y firman en el repositorio privado; el público nunca tiene la clave | revisión del plan, fase 5
+2026-12-15 | D-052 | El usuario autoriza construir la ola 1 y confirma el uso de Vercel y Supabase en modo pruebas con lo ya pagado; pagar más se decide cuando la herramienta esté lista y se cobre | mensajes del usuario, fase 6
+2026-12-15 | D-053 | T02 no toca acceso.js, reservado por ag/diseno/marca-gala-fase-5; la ruta se normaliza antes, en un archivo común | choque detectado con quien-trabaja.mjs, fase 6

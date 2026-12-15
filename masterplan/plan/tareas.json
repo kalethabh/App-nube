@@ -40,13 +40,13 @@
       "PRE-001"
     ],
     "archivos": [
-      "app/server/lib/acceso.js",
+      "app/compartido/ruta-normal.js",
       "app/server/lib/permisos.js",
       "app/server/index.js",
       "deploy/nube/puerta.mjs",
       "app/herramientas/probar-rutas-variantes.mjs"
     ],
-    "hacer": "Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación) y usar el mismo resultado en la app y en la puerta. Probar cada sección protegida.",
+    "hacer": "Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación), en un archivo común que usan la app y la puerta. Probar cada sección protegida. No tocar acceso.js: lo tiene reservado la rama ag/diseno/marca-gala-fase-5.",
     "criterios": [
       "CUANDO una cuenta sin la sección pide su ruta con 5 variantes EL SISTEMA DEBE responder 403 en todas",
       "CUANDO el dueño pide esas mismas variantes EL SISTEMA DEBE responder igual que a la ruta normal",
@@ -57,7 +57,7 @@
       "node app/herramientas/probar-permisos.mjs",
       "node app/herramientas/probar-acceso.mjs"
     ],
-    "checkpoint": "git add app/server/lib/acceso.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m \"[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta\" && git tag mp-T02",
+    "checkpoint": "git add app/compartido/ruta-normal.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m \"[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta\" && git tag mp-T02",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
