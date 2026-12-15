@@ -23,6 +23,7 @@ import { sesionActiva, prohibidasComunes, textoClaude, leerYValidar, validarEsqu
 import { lanzarSesion } from './colas.js';
 import { nombreIA } from './motor-ia.js';
 import { prohibidasDeProducto } from './ia/reglas.js';
+import { descargar } from './descarga-segura.js';
 
 export const PRODUCTOS = path.join(TEMP, '_productos');
 export const TIPOS = ['fisico', 'digital', 'servicio'];
@@ -312,54 +313,16 @@ const TOPE_MS = 20000; // por pedido
 const TOPE_TEXTO = 40000; // caracteres de pagina.txt (lo de la tienda va primero; el resto del texto se corta)
 const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
-// Solo paginas de internet: nada de la propia PC ni de la red de la casa.
-// (ANUNCIOS_PAGINA_LOCAL=1 deja pasar 127.0.0.1: SOLO para probar la bajada con una tienda falsa local.)
-function esPublica(u) {
-  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (!/^https?:$/.test(u.protocol)) return false;
-  if (process.env.ANUNCIOS_PAGINA_LOCAL === '1' && h === '127.0.0.1') return true;
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return false;
-  if (/^(127\.|10\.|0\.|169\.254\.|192\.168\.)/.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
-  if (h === '::1' || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h) || h === '::') return false;
-  return true;
-}
-
+// Solo paginas de internet: nada de la propia PC ni de la red de la casa. Lo revisa descarga-segura.js (el mismo cliente
+// de las landings): resuelve el nombre, rechaza lo interno y repite la revision en cada redireccion.
+// (Ya no hay variable de entorno para dejar pasar 127.0.0.1: solo el modo prueba lo permite, ver descarga-segura.js.)
 async function pedir(url, { tope, aceptar }) {
-  const u = new URL(url);
-  if (!esPublica(u)) throw new Error('esa dirección no es una página de internet');
-  const control = new AbortController();
-  const reloj = setTimeout(() => control.abort(), TOPE_MS);
   try {
-    const r = await fetch(u, { signal: control.signal, redirect: 'follow', headers: { 'User-Agent': NAVEGADOR, Accept: aceptar, 'Accept-Language': 'es-419,es;q=0.9,en;q=0.8,pt;q=0.6' } });
-    if (!esPublica(new URL(r.url || url))) throw new Error('la página redirige a una dirección que no es de internet');
-    const partes = [];
-    let total = 0;
-    let cortado = false;
-    if (r.body) {
-      const lector = r.body.getReader();
-      for (;;) {
-        const { done, value } = await lector.read();
-        if (done) break;
-        total += value.length;
-        if (total > tope) {
-          partes.push(Buffer.from(value.subarray(0, Math.max(0, value.length - (total - tope)))));
-          cortado = true;
-          try {
-            await lector.cancel();
-          } catch {
-            /* ya cortado */
-          }
-          break;
-        }
-        partes.push(Buffer.from(value));
-      }
-    }
-    return { status: r.status, ok: r.ok, headers: r.headers, url: r.url || url, cuerpo: Buffer.concat(partes), cortado };
+    const r = await descargar(url, { tope, cortar: true, tiempoMs: TOPE_MS, headers: { 'User-Agent': NAVEGADOR, Accept: aceptar, 'Accept-Language': 'es-419,es;q=0.9,en;q=0.8,pt;q=0.6' } });
+    return { status: r.status, ok: r.ok, headers: r.headers, url: r.url || url, cuerpo: r.cuerpo, cortado: r.cortado };
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('la página tardó demasiado en responder');
+    if (e?.codigo === 'DESCARGA_LENTA') throw new Error('la página tardó demasiado en responder');
     throw e;
-  } finally {
-    clearTimeout(reloj);
   }
 }
 

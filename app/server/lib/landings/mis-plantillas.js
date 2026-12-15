@@ -36,6 +36,7 @@ import { analizarPagina, leer as leerLanding, carpetaDe as carpetaLanding, _para
 import { vincularCapturas } from './capturas.js';
 import { textosHumanos, preciosDe, imagenesDe, tipoDeArchivo } from './textos-js.js';
 import { AGENTE } from './navegador.js';
+import { descargar } from '../descarga-segura.js';
 
 const DIR = path.join(TEMP, '_landings', '_plantillas');
 const RE_ID = /^[a-z0-9-]{3,80}$/;
@@ -242,11 +243,10 @@ export function guardarPlantilla({ nombre, html, analizar = true, motor = null, 
 }
 
 const bajar = async (url) => {
-  const r = await fetch(url, { headers: { 'User-Agent': AGENTE }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+  // (PRE-002) por el cliente seguro: nada de la red interna, ni por redirección
+  const r = await descargar(url, { headers: { 'User-Agent': AGENTE }, tope: MAX_ARCHIVO, tiempoMs: 30000 });
   if (!r.ok) throw new Error(`${r.status}`);
-  const b = Buffer.from(await r.arrayBuffer());
-  if (b.length > MAX_ARCHIVO) throw new Error('grande');
-  return b;
+  return r.cuerpo;
 };
 
 /**
