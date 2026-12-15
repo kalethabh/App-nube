@@ -31,7 +31,7 @@ import { migrarMotor, motorElegido } from './lib/motor-ia.js';
 import { vigilarInterfaz } from './lib/interfaz.js';
 import { porteroImportar } from './lib/desde-chrome.js';
 import { porteroAcceso } from './lib/acceso.js';
-import {porteroAcciones} from './lib/permisos.js';
+import {porteroAcciones,negacionDeEntradaLibre} from './lib/permisos.js';
 import { normalizarRuta } from '../compartido/ruta-normal.js';
 import { middlewareCabeceras } from '../compartido/cabeceras.js';
 import { programarPortadas } from './lib/portadas-estilos.js';
@@ -111,6 +111,14 @@ app.get('/__kads_motor',async(req,res)=>{
  if(process.env.KADS_NUBE!=='1' || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress) || b.length!==64 || a.length!==b.length || !crypto.timingSafeEqual(a,b))return res.status(404).end();
  const {motivoParaNoReiniciar}=await import('./lib/version.js');const {estadoDeLaFila}=await import('./lib/conductor.js');const f=estadoDeLaFila();
  res.set('Cache-Control','no-store').json({ocupado:Boolean(motivoParaNoReiniciar() || f.activos.length || f.fila.length || f.esperandoAClaude?.length || f.procesos?.corriendo?.length)});
+});
+// (NUBE-012, segundo candado) Estas dos entradas llevan su propia llave y no pasan por el ingreso con cuenta: en la nube, antes de la etapa 5,
+// el conector (/mcp/…) no existe y la importación desde Chrome está cerrada. La puerta ya lo hace; aquí se repite por si algo llega sin ella.
+// En la Mac, en un servidor propio y en las copias instaladas (sin KADS_NUBE) no hace nada.
+app.use((req, res, next) => {
+  const cierre = negacionDeEntradaLibre(req.path);
+  if (!cierre) return next();
+  res.status(cierre.status).json({ error: cierre.error, ...(cierre.codigo ? { codigo: cierre.codigo } : {}) });
 });
 // La ÚNICA excepción: el botón de Chrome (extension-chrome/) guarda anuncios con POST /api/inspiracion/importar desde
 // su propio origen (chrome-extension://…), con el código de emparejamiento, tope de tamaño y de pedidos por minuto

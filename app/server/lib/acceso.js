@@ -20,8 +20,8 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import {RAIZ} from './rutas.js';
-import { SECCIONES, IDS_SECCIONES,normalizarSecciones } from '../../compartido/permisos.js';
-import { puedeSolicitud,permisosSinPreparar,SQL_PERMISOS,CODIGO_PERMISOS_SIN_PREPARAR,MENSAJE_PERMISOS_SIN_PREPARAR } from './permisos.js';
+import { SECCIONES, IDS_SECCIONES,normalizarSecciones,entornoNube } from '../../compartido/permisos.js';
+import { puedeSolicitud,negacionNube,permisosSinPreparar,SQL_PERMISOS,CODIGO_PERMISOS_SIN_PREPARAR,MENSAJE_PERMISOS_SIN_PREPARAR } from './permisos.js';
 import { registrarGoogle,volverSeguro,origenAcceso } from './acceso-google.js';
 import { leerDelEnv } from './claves.js';
 import { DOMINIO, PUERTA } from './servidor.js';
@@ -309,6 +309,13 @@ export async function porteroAcceso(req, res, next) {
     if (esApi(req) || req.path.startsWith('/landing/')) return res.status(403).json({ error: MENSAJE_PERMISOS_SIN_PREPARAR, codigo: CODIGO_PERMISOS_SIN_PREPARAR });
     return res.status(403).type('html').send(pagina('Falta preparar la base', `<p>${esc(MENSAJE_PERMISOS_SIN_PREPARAR)}</p><form method="post" action="/api/acceso/salir"><button class="sec">Salir</button></form>`));
   }
+  // NUBE-012 y NUBE-014: en la nube, lo de una etapa posterior se niega a todos (también al dueño) y la IA de textos es solo del dueño.
+  // En la Mac, en un servidor propio y en las copias instaladas no hace nada (sin KADS_NUBE ni VERCEL).
+  const deNube = negacionNube(s, req.path, req.method);
+  if (deNube) {
+    if (esApi(req) || req.path.startsWith('/landing/')) return res.status(deNube.status).json({ error: deNube.error, codigo: deNube.codigo });
+    return res.status(deNube.status).type('html').send(pagina('Acceso restringido', `<p>${esc(deNube.error)}</p><a href="/">Volver a mis secciones</a>`));
+  }
   if (s.rol !== 'owner') {
     const escribe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
     if ((escribe && SOLO_DUENO_ESCRIBIR.some((r) => r.test(req.path))) || req.path.startsWith('/api/acceso/usuarios') || req.path === '/usuarios') {
@@ -504,7 +511,7 @@ export function rutasAcceso(appBase, json) {
   });
   app.get('/api/acceso/yo', (req, res) => {
     const s = req.cuenta;
-    res.set('Cache-Control', 'no-store').json({ activo: true, modo: MODO, correo: s?.usuario?.correo || null, nombre: s?.nombre || null, rol: s?.rol || null,secciones:s?.secciones || [],permisosPreparados:s?.permisosPreparados });
+    res.set('Cache-Control', 'no-store').json({ activo: true, modo: MODO, correo: s?.usuario?.correo || null, nombre: s?.nombre || null, rol: s?.rol || null,secciones:s?.secciones || [],permisosPreparados:s?.permisosPreparados,...(entornoNube().nube?{etapa:entornoNube().etapa}:{}) });
   });
   appBase.get('/api/acceso/permisos.sql',(req,res)=>res.type('application/sql').attachment('kads-permisos.sql').send(['supabase-kads.sql','supabase-permisos-google.sql'].map(f=>fs.readFileSync(path.join(RAIZ,'deploy',f),'utf8')).join('\n\n')));
   app.get('/api/acceso/configuracion',async(req,res)=>{if(MODO==='local')return res.json({modo:'local',googleHabilitado:false});const r=await sb('/auth/v1/settings').catch(()=>({}));res.json({callback:`${origenAcceso(req)}/api/acceso/google/callback`,googleHabilitado:r.datos?.external?.google===true});});

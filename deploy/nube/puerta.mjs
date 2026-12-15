@@ -5,7 +5,7 @@ import path from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
-import {puedeSolicitud,MENSAJE_PERMISOS_SIN_PREPARAR,CODIGO_PERMISOS_SIN_PREPARAR} from '../../app/server/lib/permisos.js';
+import {puedeSolicitud,negacionNube,negacionDeEntradaLibre,MENSAJE_PERMISOS_SIN_PREPARAR,CODIGO_PERMISOS_SIN_PREPARAR} from '../../app/server/lib/permisos.js';
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
 import {aplicarCabeceras,politicaDeHtml,esHttps,origenDeSubidas} from '../../app/compartido/cabeceras.js';
@@ -38,7 +38,9 @@ export function servirEstatico(req,res,carpeta) {
  fs.createReadStream(f).on('error',()=>res.destroy()).pipe(res);return true;
 }
 const ESTATICOS=process.env.KADS_ESTATICOS || path.join(process.cwd(),'app','dist');
-export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now,estaticos=ESTATICOS}={}) {
+export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now,estaticos=ESTATICOS,env=process.env,nube}={}) {
+ // `nube:true` la trata como nube sin mirar el entorno: lo pasa api/puerta.mjs, la única llamada real (no depende de VERCEL=1). Sin él, se decide por
+ // el entorno (KADS_NUBE=1 o VERCEL=1), como siempre; así las pruebas de otras cosas no cierran secciones por accidente.
  const cache=new Map(),pase=clavePase(key),sinFuncion=new WeakSet();
  async function identidad(req){
   const token=sesion(req);if(!token)return null;
@@ -83,6 +85,11 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    const gate=normal.ruta+(ruta.includes('?')?ruta.slice(ruta.indexOf('?')):'');
    // El dominio de producción es fijo; un Host o cabecera de proxy no puede alterar el callback de Google.
    if(req.headers.host && req.headers.host!==new URL(origen).host)return json(res,421,{error:'Usa la dirección de producción de Kads.'});
+   // (NUBE-012) Antes de la etapa 5 el conector de Claude no existe (404, aunque la clave sea buena) y el botón de Chrome de Inspiración tampoco
+   // abre: ninguno de los dos pasa por el ingreso, así que se cierran aquí, antes de encolar nada. KADS_ETAPA se lee en cada pedido.
+   const envPuerta=nube===true?{...env,KADS_NUBE:'1'}:env;
+   const entrada=negacionDeEntradaLibre(gate,envPuerta);
+   if(entrada)return json(res,entrada.status,{error:entrada.error,...(entrada.codigo?{codigo:entrada.codigo}:{})});
    if(servirEstatico({method:req.method,url:ruta},res,estaticos))return;
    const metodo=req.method || 'GET',escritura=!['GET','HEAD','OPTIONS'].includes(metodo);
    if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(gate))return json(res,403,{error:'Solo desde Kads.'});
@@ -93,7 +100,9 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     if(!destinoNormal.ok)return json(res,400,{error:destinoNormal.motivo});
     const destino=rutaSegura(destinoNormal.url);
     if(!destinoNormal.ruta.startsWith('/api/') || destinoNormal.ruta.startsWith('/api/nube/') || !['POST','PUT','PATCH'].includes(d.metodo))return json(res,400,{error:'Subida inválida.'});
-    if(!puedeSolicitud({...u.acceso,activo:true},destino.split('?')[0],d.metodo))return json(res,403,{error:'No tienes permiso para subir archivos en esa sección.'});
+    const cuentaSubida={...u.acceso,activo:true},rutaSubida=destino.split('?')[0],deNube=negacionNube(cuentaSubida,rutaSubida,d.metodo,envPuerta);
+    if(deNube)return json(res,deNube.status,{error:deNube.error,codigo:deNube.codigo}); // NUBE-012 / NUBE-014: etapa cerrada o IA de textos solo del dueño
+    if(!puedeSolicitud(cuentaSubida,rutaSubida,d.metodo,envPuerta))return json(res,403,{error:'No tienes permiso para subir archivos en esa sección.'});
     if(!Number.isSafeInteger(d.bytes) || d.bytes<1 || d.bytes>2*1024**3)return json(res,413,{error:'El archivo supera 2 GB.'});
     const id=crypto.randomUUID(),obj=`entradas/${id}`;
     await sb.rpc('kads_motor_nueva_subida',{p_id:id,p_usuario:u.id,p_ruta:destino,p_metodo:d.metodo,p_objeto:obj});
