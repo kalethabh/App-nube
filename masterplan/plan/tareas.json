@@ -729,6 +729,45 @@
     "modulo": "nube"
   },
   {
+    "id": "T52",
+    "titulo": "Nada corre solo en la nube antes de su etapa",
+    "ola": 6,
+    "depende": [
+      "T14",
+      "T16"
+    ],
+    "agente": "motor-produccion",
+    "kit": "masterplan:kit-trabajos",
+    "specs": [
+      "NUBE-005",
+      "NUBE-011",
+      "NUBE-012"
+    ],
+    "archivos": [
+      "app/server/lib/tareas-automaticas.js",
+      "app/server/index.js",
+      "app/server/rutas/*.js",
+      "app/server/lib/*.js",
+      "app/herramientas/probar-automaticas-nube.mjs"
+    ],
+    "hacer": "En la nube, cada tarea que arranca sola (retomar videos, guiones y fichas, vigilancia de investigación, Telegram, portadas, Fábrica y las que aparezcan) mira antes si su sección está abierta. Un trabajo que vino a medias de la Mac no sigue solo: queda en pausa y el dueño decide, porque la Mac podría seguirlo también. Una función común en tareas-automaticas.js. En la Mac no cambia nada.",
+    "criterios": [
+      "CUANDO el motor arranca en la nube en etapa 1 con un video a medias EL SISTEMA DEBE no pedir nada a ningún proveedor ni a la IA",
+      "CUANDO se abre la etapa de una sección EL SISTEMA DEBE volver a correr solo sus tareas",
+      "CUANDO un trabajo en marcha se importó de la Mac EL SISTEMA DEBE dejarlo en pausa hasta que el dueño lo continúe",
+      "CUANDO se agrega una tarea automática nueva sin declarar su sección EL SISTEMA DEBE fallar la prueba",
+      "CUANDO corre en la Mac EL SISTEMA DEBE retomar todo como hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-automaticas-nube.mjs",
+      "npm run probar -- rapido"
+    ],
+    "checkpoint": "git add app/server app/herramientas/probar-automaticas-nube.mjs && git commit -m \"[AG-motor-produccion] T52: Nada corre solo en la nube antes de su etapa\" && git tag mp-T52",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T21",
     "titulo": "La nube se actualiza solo cuando se pide",
     "ola": 7,
@@ -851,7 +890,8 @@
       "T21",
       "T22",
       "T23",
-      "T51"
+      "T51",
+      "T52"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",

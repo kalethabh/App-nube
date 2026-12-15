@@ -33,7 +33,7 @@ Versión elegida: recomendada.
 | Módulo | Para qué | Tareas | Olas |
 |---|---|---|---|
 | seguridad | Cerrar los pendientes de la auditoría antes de la nube | 7/8 | 1, 2, 3, 5, 12 |
-| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 7/26 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
+| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 7/27 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
 | experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
 | general | — | 1/1 | 1 |
@@ -43,7 +43,7 @@ Versión elegida: recomendada.
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~11.7 h (lleva 2 h 26) |
+| construir | 6 | en curso | ~11.7 h (lleva 2 h 28) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
@@ -77,11 +77,12 @@ Tiempo restante estimado: ~12.4 h de trabajo con Claude (sin contar esperas de l
 - [ ] T16 · Secciones apagadas hasta que llegue su etapa · nube · en-curso
 - [x] T17 · Descargas seguras en imágenes y tiendas · seguridad
 
-### Ola 6 · 0/4
+### Ola 6 · 0/5
 - [ ] T18 · Saber si el motor está apagado, preparándose o falló · nube
 - [ ] T19 · El menú muestra solo lo abierto · nube
 - [ ] T20 · Ver y resolver imágenes «Por revisar» · nube
 - [ ] T51 · Las pantallas abiertas no piden lo que está cerrado · nube
+- [ ] T52 · Nada corre solo en la nube antes de su etapa · nube
 
 ### Ola 7 · 0/3
 - [ ] T21 · La nube se actualiza solo cuando se pide · nube

@@ -62,3 +62,5 @@
 2026-12-15 | D-062 | Vercel: el usuario cree que los otros proyectos gastan poco, sin cifra. El tope de Kads empieza en 15 USD y se ajusta al ver la página Usage juntos en la etapa 1 | respuesta del usuario, fase 6
 2026-12-15 | D-063 | Excepción temporal a PRE-009: las capturas de landings en la Mac usan el lanzador de Remotion, igual que hoy y con más límites; en la nube quedan apagadas si la landing trae programas | auditoría de T13, se informa al usuario
 2026-12-15 | D-064 | Se agrega T51 en la ola 6: las pantallas abiertas no piden datos de secciones cerradas. Cambiar producto abre en la etapa 4 y la Fábrica en la 5 | reporte de T16
+2026-12-15 | D-065 | En la nube, los botones que usan IA de textos dentro de secciones del equipo también son solo del dueño; el equipo conserva ver y editar | auditoría de T16, aplica D-042
+2026-12-15 | D-066 | Se agrega T52 antes de encender: nada corre solo en la nube antes de su etapa, y lo que venga a medias de la Mac queda en pausa | auditoría de T16
