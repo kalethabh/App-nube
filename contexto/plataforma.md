@@ -53,7 +53,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-0. **Plano de la nube aprobado (2026-12-15), sin construir:** 45 tareas. Sigue la ola 1 (seguridad). Leer `masterplan/relevos/05-planear.md`.
+0. **Plano de la nube (50 tareas):** ola 1 en la rama `ag/plataforma/nube-ola-1`, sin integrar. Orden nuevo: encender, imagen, landing, video, resto; lo demás oculto en la nube. Espera el «sí» del usuario. Leer `masterplan/PLAN.md`.
 1. **No desplegar aún:** el motor exige `.env` y en la nube no existe, así que no genera nada (NUBE-001). Después, desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
 2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
 5. Tras fusionar la revisión de seguridad: si usabas el conector de Claude, prenderlo otra vez y pegar la dirección nueva. Quien: usuario.

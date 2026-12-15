@@ -45,7 +45,7 @@ Verifica: `npm audit --audit-level=high` sale 0 en `app/` y `remotion/`, o cada 
 CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Arma y firma el flujo del repositorio privado; el público nunca tiene la clave; `npm run publicar` deja de subir paquetes sin firma.
 Verifica: prueba con paquete bueno, paquete alterado y firma ausente; solo el primero se instala y los otros dejan la versión anterior funcionando.
 
-### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de abrir Landings en la nube)
+### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de la etapa 3, Landings)
 CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida en Mac y Windows, y en la nube; si la máquina de la nube no permite esa protección, dejar cerradas allí las funciones que abren páginas ajenas.
 Verifica: prueba que lee los argumentos de arranque por sistema; no aparece `--no-sandbox` al abrir páginas ajenas. En la nube sin protección, clonar responde que la función está cerrada.
 

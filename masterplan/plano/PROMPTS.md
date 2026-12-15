@@ -14,7 +14,7 @@ Antes de escribir código:
 2. Copia la configuración del proyecto sin pisar nada: node masterplan/plano/copiar.mjs
 3. Corre la sección "Preparar todo" tal como está escrita, en orden.
 
-Cuando termines, detente y dime: qué tipo de proyecto es, cuántas tareas tiene el Orden de construcción (deben ser 45) y si la preparación salió limpia. No empieces la primera tarea hasta que te lo confirme.
+Cuando termines, detente y dime: qué tipo de proyecto es, cuántas tareas tiene el Orden de construcción (deben ser 50) y si la preparación salió limpia. No empieces la primera tarea hasta que te lo confirme.
 ```
 
 ## 2. Constructor literal

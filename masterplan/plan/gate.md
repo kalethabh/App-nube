@@ -1,7 +1,7 @@
 # Comprobación final
 
 ## Gate rápido (al integrar cada ola)
-Hasta la ola 12 solo existe `npm run probar`; lint y typecheck nacen en la ola 13.
+Hasta la ola 13 solo existe `npm run probar`; lint y typecheck nacen en la ola 14.
 
 ```sh
 npm run lint
@@ -37,5 +37,5 @@ En GitHub, `probar-nube.yml` en verde: arma el motor en Docker y llega al MP4 si
 - [ ] Los cuatro SQL, las variables y `KADS_CIFRADO` guardada en el gestor
 - [ ] Google y el correo de administrador reservado
 - [ ] Copia de la Mac en un disco
-- [ ] Clave privada de la firma creada y guardada (antes de la ola 14)
+- [ ] Clave privada de la firma creada y guardada (antes de la ola 15)
 - [ ] «Sí» a cada fusión en `main`: publica a las copias instaladas

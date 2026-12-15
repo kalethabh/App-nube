@@ -24,6 +24,8 @@ La contesta la puerta sin pasar por el motor, así que responde aunque esté apa
 | Cualquiera que descargue una dirección | 400 `DIRECCION_NO_PERMITIDA` | PRE-002 |
 | `POST /api/acceso/entrar` y `/registro` | 429 `DEMASIADOS_INTENTOS` con `Retry-After` | PRE-003 |
 | Sección protegida sin migración | 403 `PERMISOS_SIN_PREPARAR` | PRE-005 |
+| Sección que no ha llegado a su etapa, en la nube | 403 `SECCION_SIN_ABRIR`, también al dueño; el conector responde 404 | NUBE-012 |
+| `GET /api/acceso/yo` | En la nube agrega `etapa` | NUBE-012 |
 | Sección con IA de textos, en la nube y sin ser dueño | 403 `SOLO_DUENO_EN_NUBE` | NUBE-014 |
 | `POST /api/actualizar/publica` y `/api/github/actualizar` | En la nube, con trabajos en curso: 202 `{ esperando: n }` y publica al terminar | NUBE-009 |
 

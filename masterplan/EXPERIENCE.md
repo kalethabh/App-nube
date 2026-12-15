@@ -13,10 +13,11 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | 1 | Entra con Google | `/entrar` | Llega a Inicio con su nombre |
 | 2 | Encuentra sus productos y anuncios de la Mac | `#/productos`, `#/anuncios` | La misma cantidad que en la Mac |
 | 3 | Hace un anuncio de imagen | `#/imagenes` | Ve el costo, acepta y lo descarga |
-| 4 | Hace un video | `#/nuevo`, `#/produccion` | Revisa guion y costo, y sigue el avance |
-| 5 | Descarga el video | `#/entrega` | El MP4 abre en el celular |
-| 6 | Abre una sección a su equipo | `#/usuarios` | La otra persona la ve al recargar |
-| 7 | Actualiza Kads | Ventana de Actualizar | Versión nueva y todo sigue en su lugar |
+| 4 | Hace una landing | `#/landings` | La ve completa y la descarga |
+| 5 | Hace un video | `#/nuevo`, `#/produccion` | Revisa guion y costo, y sigue el avance |
+| 6 | Descarga el video | `#/entrega` | El MP4 abre en el celular |
+| 7 | Abre una sección a su equipo | `#/usuarios` | La otra persona la ve al recargar |
+| 8 | Actualiza Kads | Ventana de Actualizar | Versión nueva y todo sigue en su lugar |
 
 ## Pantallas que cambian
 
@@ -30,8 +31,10 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Producción y Progreso | «Por revisar» cuando un corte dejó dudas | NUBE-005 |
 | Landings | Función cerrada, si la nube no puede proteger el navegador | PRE-009 |
 | Mis anuncios, Usuarios y la cuenta | Error con «Reintentar» | UI-002 |
-| Usuarios | «Solo tú» en las secciones con IA de textos y aviso del SQL que falta | NUBE-014, PRE-005 |
+| Usuarios | «Solo tú» en las secciones con IA de textos, «Etapa {n}» en las cerradas y aviso del SQL que falta | NUBE-014, PRE-005 |
 | Ventana de Actualizar | «Faltan {n} trabajos. Kads se actualiza sola al terminar.» y «Cancelar» | NUBE-009 |
+| Menú e Inicio | En la nube, solo lo de las etapas abiertas | NUBE-012 |
+| Imágenes del lote | «Por revisar» con sus dos opciones | NUBE-005 |
 | Todas | Foco, contraste, título y pestañas | UI-001, 003, 004, 007 |
 
 ## Textos
@@ -46,6 +49,7 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Motor sin uso | «Kads lleva 2 horas encendida sin uso. Apágala en Vercel para guardar tus horas del mes.» |
 | Copia atrasada | «Hace {n} días que no guardas una copia en tu disco.» |
 | Sección sin marcar | «No tienes acceso a esta sección. Pídeselo a quien administra.» |
+| Sección que no ha llegado a su etapa | «Esta sección todavía no está abierta en la nube. Puedes usarla en la Mac.» |
 | Función cerrada en la nube | «Esta función todavía no está abierta en la nube. Puedes usarla en la Mac.» |
 | IA de textos, equipo | «En la nube, esta sección solo la usa quien administra.» |
 | Falta un SQL | «Falta preparar la base de datos: corre {archivo} en Supabase.» |
@@ -68,4 +72,4 @@ Solo para lo que cambia; las demás pantallas quedan como están.
 Vacío y error nunca se confunden.
 
 ## Celular y accesibilidad
-Los siete pasos funcionan en 375 px de ancho y se completan con teclado. Se revisan con axe y Playwright en los dos temas.
+Los ocho pasos funcionan en 375 px de ancho y se completan con teclado. Se revisan con axe y Playwright en los dos temas.

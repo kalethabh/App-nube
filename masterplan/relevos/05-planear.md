@@ -25,7 +25,9 @@
 Diseño aprobado por el usuario con costo adicional 0 (D-045, D-046). Plan revisado y `validar` sin hallazgos.
 
 ## Contexto que el script no sabe
-- **Nadie ha autorizado construir todavía.** El usuario aprobó el diseño. El encargo de esa sesión era solo documentos.
+- **Orden nuevo (D-054):** imagen, landing y después video. La lista vigente es `masterplan/PLAN.md`; la de arriba es anterior.
+- La ola 1 está en la rama `ag/plataforma/nube-ola-1` (carpeta `App-nube-ola-1`), construida casi toda y sin integrar. Las olas
+  siguientes esperan el «sí» del usuario.
 - Ninguna tarea puede contratar, agrandar ni activar algo que cobre: se detiene, va a `backlog.md` y se avisa.
 - No encender la nube antes de la ola 8: sin T08 no genera nada.
 - Los 20 USD de Vercel son de toda la cuenta; hay que mirar cuánto gastan los otros proyectos.

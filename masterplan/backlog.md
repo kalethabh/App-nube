@@ -17,6 +17,6 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 
 | Qué | Por qué espera |
 |---|---|
-| Bajar el motor a 4 GB | **Duplicaría las horas incluidas, a unas 180 o 200 al mes.** El video no pasó con 4 GB; primero hay que arreglar el armado y repetir la prueba. Conviene verlo al terminar la etapa 3 |
+| Bajar el motor a 4 GB | **Duplicaría las horas incluidas, a unas 180 o 200 al mes.** El video no pasó con 4 GB; primero hay que arreglar el armado y repetir la prueba. Imagen y landing sí caben (una landing usó 0,8 GB). Conviene verlo al terminar la etapa 4 |
 | Encender y apagar el motor desde Kads | Vercel tiene una API, pero exige guardar una llave con mucho poder sobre la cuenta |
 | Biblioteca sincronizada con IA-VID-AUTOMATIC desde la nube | Necesita guardar una llave de GitHub en el motor |

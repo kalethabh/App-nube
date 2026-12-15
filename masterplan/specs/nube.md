@@ -57,9 +57,19 @@ Verifica: restaurar esa copia en una carpeta vacía sin internet; los archivos c
 CUANDO el dueño importa su carpeta, EL SISTEMA DEBE subir productos, biblioteca, anuncios y terminados, comparar cantidad y tamaño, y no pisar datos que ya estén en la nube.
 Verifica: importación real con recuento igual en los dos lados; repetirla sin `--reemplazar` se rechaza.
 
-### NUBE-012 · Cada sección se abre cuando el dueño la marca
-MIENTRAS el dueño no marque una sección en Usuarios, EL SISTEMA DEBE negarla a los demás; el dueño la marca solo después de anotar la prueba de su etapa.
-Verifica: las 5 etapas de `deploy/VERCEL-PRO-PASO-A-PASO.md` con su resultado anotado; una cuenta de empleado recibe 403 en una sección sin marcar.
+### NUBE-012 · Cada sección aparece cuando llega su etapa
+MIENTRAS no llegue su etapa, EL SISTEMA DEBE ocultar la sección en la nube y negarla a todos, también al dueño. La etapa abierta se pone en Vercel con `KADS_ETAPA`; sin valor, solo la 1. Después, el dueño marca a quién se la abre.
+Verifica: por cada etapa, el menú y la API muestran solo lo abierto; un enlace a una sección cerrada responde 403 y su texto. En la Mac se ve todo, como hoy.
+
+| Etapa | Secciones que se abren |
+|---|---|
+| 1. Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para el dueño |
+| 2. Anuncio de imagen | Anuncios de imagen |
+| 3. Landing | Landings, sin publicar en Shopify |
+| 4. Video | Nuevo anuncio, Anuncios, Producción, Entrega, Editor, Progreso |
+| 5. Las demás | Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch, Clonar video y el conector de Claude |
+
+El embudo va en la 5: usa las fotos de una landing, pero es otra sección, con su propio generador de imágenes de pago.
 
 ### NUBE-013 · Avisar si el motor quedó encendido sin uso
 CUANDO el motor lleva 2 horas sin generaciones ni cambios, EL SISTEMA DEBE avisar al dueño en pantalla y por su Gmail, si está configurado, que sigue gastando horas incluidas; una vez por rato sin uso.
@@ -71,7 +81,7 @@ Verifica: un empleado con Nuevo anuncio marcado recibe 403 en la nube y entra en
 
 ### NUBE-015 · Saber cuánto pesa lo que se descarga al encender
 CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo.
-Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 3 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
+Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
 
 ### NUBE-016 · Nunca gastar más de lo ya pagado
 CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, el tope de gasto queda encendido y Kads usa un solo proyecto Micro.

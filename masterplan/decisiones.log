@@ -51,3 +51,7 @@
 2026-12-15 | D-051 | Los paquetes para copias instaladas se arman y firman en el repositorio privado; el público nunca tiene la clave | revisión del plan, fase 5
 2026-12-15 | D-052 | El usuario autoriza construir la ola 1 y confirma el uso de Vercel y Supabase en modo pruebas con lo ya pagado; pagar más se decide cuando la herramienta esté lista y se cobre | mensajes del usuario, fase 6
 2026-12-15 | D-053 | T02 no toca acceso.js, reservado por ag/diseno/marca-gala-fase-5; la ruta se normaliza antes, en un archivo común | choque detectado con quien-trabaja.mjs, fase 6
+2026-12-15 | D-054 | Orden de etapas en la nube: 1) encender y entrar, 2) anuncio de imagen, 3) landing, 4) video, 5) las demás. Lo que no ha llegado a su etapa queda oculto y apagado en la nube. Lo que solo sirve al video se construye después de la landing. D-045 sigue vigente | mensaje del usuario, fase 6
+2026-12-15 | D-055 | El embudo va en la etapa 5: no está pegado a la landing, es otra sección con su propio generador de pago. Publicar en Shopify también | lectura del código, fase 6
+2026-12-15 | D-056 | La etapa se elige con KADS_ETAPA en Vercel, para abrir secciones sin publicar a las copias instaladas; el conector de Claude queda apagado en la nube hasta la etapa 5 | propuesta de Claude, fase 6
+2026-12-15 | D-057 | No se construye nada nuevo hasta el sí del usuario a este orden; la ola 1, ya autorizada, solo termina lo que estaba en marcha | mensaje del usuario, fase 6

@@ -1,6 +1,6 @@
 # Plan de trabajo · Kads Studio
 
-Generado por `masterplan.mjs plan` · 2026-12-15 · fase 5 (planear) · rigor alto · perfil react-vite-supabase-vercel
+Generado por `masterplan.mjs plan` · 2026-12-15 · fase 6 (construir) · rigor alto · perfil react-vite-supabase-vercel
 
 ## Objetivo
 Dejar Kads Studio funcionando 100 % en la nube (Vercel + Supabase) para el usuario y su equipo, con la seguridad pendiente cerrada, y después mejorar sus bases técnicas y su experiencia. Métrica de éxito: Las 5 etapas pasan su prueba real y durante 30 días los anuncios se hacen solo en la nube, sin perder uno ni pagar dos veces.
@@ -11,10 +11,11 @@ Versión elegida: recomendada.
 1. Entra a Kads en la nube con Google
 2. Encuentra allí los productos y anuncios que tenía en la Mac
 3. Hace un anuncio de imagen: ve el costo, acepta y lo descarga
-4. Hace un video: revisa el guion y el costo, y sigue el avance
-5. Descarga el MP4 terminado
-6. Abre una sección a alguien de su equipo
-7. Actualiza Kads y todo sigue en su lugar
+4. Hace una landing para un producto y la descarga
+5. Hace un video: revisa el guion y el costo, y sigue el avance
+6. Descarga el MP4 terminado
+7. Abre una sección a alguien de su equipo
+8. Actualiza Kads y todo sigue en su lugar
 
 ## Fuera de alcance
 - Cobros, planes, tarjetas y suscripciones: fase futura, cuando el usuario lo pida
@@ -31,29 +32,29 @@ Versión elegida: recomendada.
 ## Módulos
 | Módulo | Para qué | Tareas | Olas |
 |---|---|---|---|
-| seguridad | Cerrar los pendientes de la auditoría antes de la nube | 0/6 | 1, 2, 3 |
-| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 0/22 | 4, 5, 6, 7, 8, 9, 10, 11, 12 |
-| bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 13, 14, 15 |
-| experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 16, 17 |
+| seguridad | Cerrar los pendientes de la auditoría antes de la nube | 0/8 | 1, 2, 3, 5, 12 |
+| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 0/25 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
+| bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
+| experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
 | general | — | 0/1 | 1 |
 
 ## Hoja de ruta
 | Tramo | Fases | Estado | Tiempo |
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
-| disenar-y-aprobar | 3, 4, 5 | en curso | ~40 min (lleva 1 h 47) |
-| construir | 6 | pendiente | ~14.2 h |
+| disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
+| construir | 6 | en curso | ~15 h (lleva 44 min) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
-Tiempo restante estimado: ~15.6 h de trabajo con Claude (sin contar esperas de la persona).
+Tiempo restante estimado: ~15.8 h de trabajo con Claude (sin contar esperas de la persona).
 
 ## Olas
 ### Ola 1 · hito esqueleto · 0/4
-- [ ] T01 · Una sola orden para las pruebas que ya existen
-- [ ] T02 · Permisos iguales con cualquier forma de la ruta · seguridad
-- [ ] T03 · Descargas de páginas ajenas sin llegar a la red interna · seguridad
-- [ ] T04 · La investigación solo lee su propio producto · seguridad
+- [ ] T01 · Una sola orden para las pruebas que ya existen · en-curso
+- [ ] T02 · Permisos iguales con cualquier forma de la ruta · seguridad · en-curso
+- [ ] T03 · Descargas de páginas ajenas sin llegar a la red interna · seguridad · en-curso
+- [ ] T04 · La investigación solo lee su propio producto · seguridad · en-curso
 
 ### Ola 2 · 0/2
 - [ ] T05 · Sin la migración de permisos, se cierra · seguridad
@@ -62,74 +63,81 @@ Tiempo restante estimado: ~15.6 h de trabajo con Claude (sin contar esperas de l
 ### Ola 3 · 0/1
 - [ ] T07 · Límite de intentos por persona · seguridad
 
-### Ola 4 · 0/6
+### Ola 4 · 0/5
 - [ ] T08 · Generar en la nube sin archivo .env · nube
 - [ ] T09 · Ajustes dice la verdad en la nube · nube
 - [ ] T10 · La IA de textos recibe solo lo que necesita · nube
 - [ ] T11 · Respaldo que baja una vez y sube primero lo liviano · nube
 - [ ] T12 · SQL nuevo para el estado del motor · nube
-- [ ] T13 · Páginas ajenas en un navegador protegido · nube
 
-### Ola 5 · 0/4
-- [ ] T14 · Marca antes de cada pedido de pago · nube
-- [ ] T15 · Un video a la vez, sin quedarse colgado · nube
-- [ ] T16 · Copia en disco, comprobada · nube
-- [ ] T17 · IA de textos solo para el dueño en la nube · nube
+### Ola 5 · 0/5
+- [ ] T13 · Páginas ajenas en un navegador protegido · nube
+- [ ] T14 · Marca antes de cada imagen de pago · nube
+- [ ] T15 · Copia en disco, comprobada · nube
+- [ ] T16 · Secciones apagadas hasta que llegue su etapa · nube
+- [ ] T17 · Descargas seguras en imágenes, tiendas y ganadores · seguridad
 
 ### Ola 6 · 0/3
 - [ ] T18 · Saber si el motor está apagado, preparándose o falló · nube
-- [ ] T19 · Marca de pago también para la música · nube
-- [ ] T20 · Ver y resolver lo que quedó «Por revisar» · nube
+- [ ] T19 · El menú muestra solo lo abierto · nube
+- [ ] T20 · Ver y resolver imágenes «Por revisar» · nube
 
-### Ola 7 · 0/4
+### Ola 7 · 0/3
 - [ ] T21 · La nube se actualiza solo cuando se pide · nube
 - [ ] T22 · Avisos de la nube en Inicio y Guardado · nube
-- [ ] T23 · Aviso de motor encendido sin uso · nube
-- [ ] T24 · Guía al día con el límite de gasto · nube
+- [ ] T23 · Guía al día con el límite de gasto · nube
 
 ### Ola 8 · hito visible · 0/1
-- [ ] T25 · Etapa 1: encender y entrar a Kads en la nube · nube
+- [ ] T24 · Etapa 1: encender y entrar a Kads en la nube · nube
 
 ### Ola 9 · 0/1
-- [ ] T26 · Etapa 2: una imagen real en la nube · nube
+- [ ] T25 · Etapa 2: un anuncio de imagen real en la nube · nube
 
 ### Ola 10 · 0/1
-- [ ] T27 · Etapa 3: un video real en la nube · nube
+- [ ] T26 · Etapa 3: una landing real en la nube · nube
 
-### Ola 11 · 0/1
-- [ ] T28 · Etapa 4: una landing y un embudo en la nube · nube
+### Ola 11 · 0/5
+- [ ] T27 · Un video a la vez, sin quedarse colgado · nube
+- [ ] T28 · Marca de pago también para la voz · nube
+- [ ] T29 · Marca de pago también para la música · nube
+- [ ] T30 · Ver y resolver tomas de video «Por revisar» · nube
+- [ ] T31 · Aviso de motor encendido sin uso · nube
 
-### Ola 12 · 0/1
-- [ ] T29 · Etapa 5: las demás secciones, una por una · nube
+### Ola 12 · 0/2
+- [ ] T32 · Etapa 4: un video real en la nube · nube
+- [ ] T33 · Descargas seguras en el conector y S.E.P · seguridad
 
-### Ola 13 · 0/6
-- [ ] T30 · Revisión automática y reglas de código · bases
-- [ ] T31 · Errores sueltos registrados y reinicio solo · bases
-- [ ] T32 · Manifiestos que no quedan a medias · bases
-- [ ] T33 · Ajustes que no se borran si el archivo se daña · bases
-- [ ] T34 · Cambios de base de datos numerados · bases
-- [ ] T35 · Aviso de anuncios sin copia · bases
+### Ola 13 · 0/1
+- [ ] T34 · Etapa 5: las demás secciones, una por una · nube
 
-### Ola 14 · 0/2
-- [ ] T36 · Remotion y dependencias sin avisos graves · bases
-- [ ] T37 · La app comprueba la firma de cada versión · bases
+### Ola 14 · 0/6
+- [ ] T35 · Revisión automática y reglas de código · bases
+- [ ] T36 · Errores sueltos registrados y reinicio solo · bases
+- [ ] T37 · Manifiestos que no quedan a medias · bases
+- [ ] T38 · Ajustes que no se borran si el archivo se daña · bases
+- [ ] T39 · Cambios de base de datos numerados · bases
+- [ ] T40 · Aviso de anuncios sin copia · bases
 
 ### Ola 15 · 0/2
-- [ ] T38 · Publicar solo paquetes firmados y sin lo interno · bases
-- [ ] T39 · Instaladores que comprueban la firma · bases
+- [ ] T41 · Remotion y dependencias sin avisos graves · bases
+- [ ] T42 · La app comprueba la firma de cada versión · bases
 
-### Ola 16 · 0/4
-- [ ] T40 · Un error no se disfraza de vacío · experiencia
-- [ ] T41 · Foco visible y textos legibles · experiencia
-- [ ] T42 · La entrada con la marca vigente · experiencia
-- [ ] T43 · Pestañas e iconos accesibles · experiencia
+### Ola 16 · 0/2
+- [ ] T43 · Publicar solo paquetes firmados y sin lo interno · bases
+- [ ] T44 · Instaladores que comprueban la firma · bases
 
-### Ola 17 · 0/2
-- [ ] T44 · Carga inicial más ligera · experiencia
-- [ ] T45 · Saltar al contenido y prueba de accesibilidad · experiencia
+### Ola 17 · 0/4
+- [ ] T45 · Un error no se disfraza de vacío · experiencia
+- [ ] T46 · Foco visible y textos legibles · experiencia
+- [ ] T47 · La entrada con la marca vigente · experiencia
+- [ ] T48 · Pestañas e iconos accesibles · experiencia
+
+### Ola 18 · 0/2
+- [ ] T49 · Carga inicial más ligera · experiencia
+- [ ] T50 · Saltar al contenido y prueba de accesibilidad · experiencia
 
 ## Siguiente paso
-Ola 1 en paralelo: `/masterplan:seguir ola`. T01 (Una sola orden para las pruebas que ya existen), T02 (Permisos iguales con cualquier forma de la ruta), T03 (Descargas de páginas ajenas sin llegar a la red interna), T04 (La investigación solo lee su propio producto). Meta lista para pegar: `masterplan.mjs goal`.
+Cerrar la puerta de la fase 6 (construir): `/masterplan:seguir`.
 
 ## Cómo se verifica
 Gate rápido: `npm run probar`. Cada tarea deja su evidencia en `masterplan/evidencia/<id>.txt`.

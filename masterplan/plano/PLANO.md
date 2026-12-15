@@ -9,7 +9,7 @@ Construye en una sesión nueva, en la carpeta del proyecto. Quien diseñó no co
 1. Lee este archivo completo, de la sección 1 a la última.
 2. Copia la configuración del proyecto sin pisar nada: `node masterplan/plano/copiar.mjs`.
 3. Corre la preparación de la sección "Preparar todo" en orden.
-4. Construye las 45 tareas del "Orden de construcción", una a la vez.
+4. Construye las 50 tareas del "Orden de construcción", una a la vez.
 
 Los comandos de Verificar y Checkpoint corren en bash, zsh, Git Bash o PowerShell. Para probar que un comando falla con un código exacto se usa `node masterplan/bin/masterplan.mjs salida <código> -- <comando>`, que queda instalado al copiar la configuración.
 
@@ -32,10 +32,11 @@ Al terminar cada tarea reporta en dos líneas: Desviaciones (cuántas veces te s
 1. Entra a Kads en la nube con Google
 2. Encuentra allí los productos y anuncios que tenía en la Mac
 3. Hace un anuncio de imagen: ve el costo, acepta y lo descarga
-4. Hace un video: revisa el guion y el costo, y sigue el avance
-5. Descarga el MP4 terminado
-6. Abre una sección a alguien de su equipo
-7. Actualiza Kads y todo sigue en su lugar
+4. Hace una landing para un producto y la descarga
+5. Hace un video: revisa el guion y el costo, y sigue el avance
+6. Descarga el MP4 terminado
+7. Abre una sección a alguien de su equipo
+8. Actualiza Kads y todo sigue en su lugar
 
 **Lo que esta versión NO hace** (no lo construyas aunque parezca fácil):
 - Cobros, planes, tarjetas y suscripciones: fase futura, cuando el usuario lo pida
@@ -177,13 +178,14 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | La cuenta sube sola | NUBE-016: los dos topes se ponen antes de encender | 2 |
 | Las horas incluidas se acaban a mitad de mes | NUBE-013, avisos de Vercel, y la Mac mientras tanto; lo respaldado se conserva | 2 |
 | Kads sumaría un segundo proyecto pagado en Supabase | Revisar la organización antes de crearlo | 2 |
-| El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 3 | 2 |
-| Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en la etapa 3 | 2 |
+| El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 4 | 2 |
+| Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en las etapas 1 y 4 | 2 |
 | Un video largo demora la actualización | NUBE-009 publica sola al terminar | 2 |
 | Licencia de Remotion: es gratis [hasta 3 personas](https://www.remotion.dev/docs/license); con 4 cobra (2026-12-15) | Máximo 3 personas hacen videos | 2 |
 | Cambia o falla el motor en beta de Vercel | Volver a la Mac con la copia de NUBE-010 | 2 |
 | Una página ajena ataca la máquina que tiene claves | PRE-002, PRE-006, PRE-009; si no hay protección, Landings sigue cerrada en la nube | 1 y 2 |
 | Un cambio dañado llega a las copias instaladas | BASE-001 y PRE-008; antes de eso, humo y `qa` en cada cambio | 3 |
+| Horas gastadas con el motor olvidado antes de la etapa 4 | El tope lo apaga; el aviso llega con el video (NUBE-013) | 2 |
 | Se trabaja a la vez en la Mac y en la nube | ADR-006; importar no pisa datos | 2 |
 
 #### Orden de construcción
@@ -191,11 +193,17 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | Paso | Qué incluye | Termina cuando |
 |---|---|---|
 | 1. Seguridad pendiente | PRE-001 a PRE-006 | Sus pruebas pasan y `qa` dice «listo» |
-| 2. Kads en la nube | NUBE-001 a 010 y 013 a 015 en código; el usuario crea las cuentas y pega las claves; NUBE-016 antes de encender; NUBE-011, NUBE-012 por etapas; PRE-009 antes de la etapa 4 | Las 5 etapas tienen su prueba real anotada |
+| 2. Kads en la nube | NUBE-001 a 010 y 013 a 015 en código; el usuario crea las cuentas y pega las claves; NUBE-016 antes de encender; NUBE-011, NUBE-012 por etapas; PRE-009 antes de la etapa 3 | Las 5 etapas tienen su prueba real anotada |
 | 3. Ola 2, bases | BASE-001 a 008, PRE-007, PRE-008 | Un cambio con falla a propósito no se puede publicar |
 | 4. Ola 3, experiencia | UI-001 a 007 | Teclado, contraste y errores pasan su prueba |
 
 Cada paso se fusiona con el «sí» del usuario, porque fusionar publica a las copias instaladas.
+
+**Etapas de la nube (D-054):** 1) encender y entrar · 2) anuncio de imagen · 3) landing · 4) video · 5) las demás secciones. Lo que no ha llegado a su etapa está oculto y cerrado en la nube (NUBE-012). Lo que solo sirve al video se construye después de la landing.
+
+**Qué guarda Supabase:** cuentas y permisos en tablas, la fila de pedidos, y todo el contenido (productos, imágenes, landings) como respaldo cifrado. No hay una tabla por producto o por landing: la app sigue trabajando con sus archivos, como en la Mac.
+
+**Imágenes de las landings:** salen de la cuenta de ChatGPT del dueño, que se conecta en la etapa 1. Gastan su plan, no kie.ai.
 
 **Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización de Supabase sin otro proyecto activo y con tope de gasto · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 2 GB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
 
@@ -337,7 +345,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | anónimo | Ver la entrada y pedir acceso |
 | `pendiente`, `rechazado` | Nada más que ver su estado |
 | `empleado`, `socio` | Solo las secciones que el dueño les marque; en la nube, nunca las de IA de textos (NUBE-014) |
-| `owner` | Todo: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
+| `owner` | Todo lo que su etapa tenga abierto: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
 | sistema | Puerta y motor, con la llave de servicio |
 
 Los roles se cambian solo por la función `kads_cambiar_acceso`, que comprueba en la base que pide el dueño.
@@ -371,7 +379,7 @@ En Vercel, entorno Production, marcados como Sensitive, salvo la firma. Ninguno 
 | `GMAIL_CORREO`, `GMAIL_CLAVE_APP` (opcionales) | App en el motor, para NUBE-013 |
 | Sesión de Claude y Codex | App en el motor; se respaldan cifradas, por decisión del usuario |
 
-No son secretas: `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
+No son secretas: `KADS_ETAPA`, `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
 Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no se cambia sin volver a cifrar el respaldo. En las pruebas automáticas todas son falsas.
 
 #### Límites de uso
@@ -420,6 +428,8 @@ La contesta la puerta sin pasar por el motor, así que responde aunque esté apa
 | Cualquiera que descargue una dirección | 400 `DIRECCION_NO_PERMITIDA` | PRE-002 |
 | `POST /api/acceso/entrar` y `/registro` | 429 `DEMASIADOS_INTENTOS` con `Retry-After` | PRE-003 |
 | Sección protegida sin migración | 403 `PERMISOS_SIN_PREPARAR` | PRE-005 |
+| Sección que no ha llegado a su etapa, en la nube | 403 `SECCION_SIN_ABRIR`, también al dueño; el conector responde 404 | NUBE-012 |
+| `GET /api/acceso/yo` | En la nube agrega `etapa` | NUBE-012 |
 | Sección con IA de textos, en la nube y sin ser dueño | 403 `SOLO_DUENO_EN_NUBE` | NUBE-014 |
 | `POST /api/actualizar/publica` y `/api/github/actualizar` | En la nube, con trabajos en curso: 202 `{ esperando: n }` y publica al terminar | NUBE-009 |
 
@@ -553,10 +563,11 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | 1 | Entra con Google | `/entrar` | Llega a Inicio con su nombre |
 | 2 | Encuentra sus productos y anuncios de la Mac | `#/productos`, `#/anuncios` | La misma cantidad que en la Mac |
 | 3 | Hace un anuncio de imagen | `#/imagenes` | Ve el costo, acepta y lo descarga |
-| 4 | Hace un video | `#/nuevo`, `#/produccion` | Revisa guion y costo, y sigue el avance |
-| 5 | Descarga el video | `#/entrega` | El MP4 abre en el celular |
-| 6 | Abre una sección a su equipo | `#/usuarios` | La otra persona la ve al recargar |
-| 7 | Actualiza Kads | Ventana de Actualizar | Versión nueva y todo sigue en su lugar |
+| 4 | Hace una landing | `#/landings` | La ve completa y la descarga |
+| 5 | Hace un video | `#/nuevo`, `#/produccion` | Revisa guion y costo, y sigue el avance |
+| 6 | Descarga el video | `#/entrega` | El MP4 abre en el celular |
+| 7 | Abre una sección a su equipo | `#/usuarios` | La otra persona la ve al recargar |
+| 8 | Actualiza Kads | Ventana de Actualizar | Versión nueva y todo sigue en su lugar |
 
 #### Pantallas que cambian
 
@@ -570,8 +581,10 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Producción y Progreso | «Por revisar» cuando un corte dejó dudas | NUBE-005 |
 | Landings | Función cerrada, si la nube no puede proteger el navegador | PRE-009 |
 | Mis anuncios, Usuarios y la cuenta | Error con «Reintentar» | UI-002 |
-| Usuarios | «Solo tú» en las secciones con IA de textos y aviso del SQL que falta | NUBE-014, PRE-005 |
+| Usuarios | «Solo tú» en las secciones con IA de textos, «Etapa {n}» en las cerradas y aviso del SQL que falta | NUBE-014, PRE-005 |
 | Ventana de Actualizar | «Faltan {n} trabajos. Kads se actualiza sola al terminar.» y «Cancelar» | NUBE-009 |
+| Menú e Inicio | En la nube, solo lo de las etapas abiertas | NUBE-012 |
+| Imágenes del lote | «Por revisar» con sus dos opciones | NUBE-005 |
 | Todas | Foco, contraste, título y pestañas | UI-001, 003, 004, 007 |
 
 #### Textos
@@ -586,6 +599,7 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Motor sin uso | «Kads lleva 2 horas encendida sin uso. Apágala en Vercel para guardar tus horas del mes.» |
 | Copia atrasada | «Hace {n} días que no guardas una copia en tu disco.» |
 | Sección sin marcar | «No tienes acceso a esta sección. Pídeselo a quien administra.» |
+| Sección que no ha llegado a su etapa | «Esta sección todavía no está abierta en la nube. Puedes usarla en la Mac.» |
 | Función cerrada en la nube | «Esta función todavía no está abierta en la nube. Puedes usarla en la Mac.» |
 | IA de textos, equipo | «En la nube, esta sección solo la usa quien administra.» |
 | Falta un SQL | «Falta preparar la base de datos: corre {archivo} en Supabase.» |
@@ -608,7 +622,7 @@ Solo para lo que cambia; las demás pantallas quedan como están.
 Vacío y error nunca se confunden.
 
 #### Celular y accesibilidad
-Los siete pasos funcionan en 375 px de ancho y se completan con teclado. Se revisan con axe y Playwright en los dos temas.
+Los ocho pasos funcionan en 375 px de ancho y se completan con teclado. Se revisan con axe y Playwright en los dos temas.
 
 ## 10. Requisitos
 
@@ -756,9 +770,19 @@ Verifica: restaurar esa copia en una carpeta vacía sin internet; los archivos c
 CUANDO el dueño importa su carpeta, EL SISTEMA DEBE subir productos, biblioteca, anuncios y terminados, comparar cantidad y tamaño, y no pisar datos que ya estén en la nube.
 Verifica: importación real con recuento igual en los dos lados; repetirla sin `--reemplazar` se rechaza.
 
-##### NUBE-012 · Cada sección se abre cuando el dueño la marca
-MIENTRAS el dueño no marque una sección en Usuarios, EL SISTEMA DEBE negarla a los demás; el dueño la marca solo después de anotar la prueba de su etapa.
-Verifica: las 5 etapas de `deploy/VERCEL-PRO-PASO-A-PASO.md` con su resultado anotado; una cuenta de empleado recibe 403 en una sección sin marcar.
+##### NUBE-012 · Cada sección aparece cuando llega su etapa
+MIENTRAS no llegue su etapa, EL SISTEMA DEBE ocultar la sección en la nube y negarla a todos, también al dueño. La etapa abierta se pone en Vercel con `KADS_ETAPA`; sin valor, solo la 1. Después, el dueño marca a quién se la abre.
+Verifica: por cada etapa, el menú y la API muestran solo lo abierto; un enlace a una sección cerrada responde 403 y su texto. En la Mac se ve todo, como hoy.
+
+| Etapa | Secciones que se abren |
+|---|---|
+| 1. Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para el dueño |
+| 2. Anuncio de imagen | Anuncios de imagen |
+| 3. Landing | Landings, sin publicar en Shopify |
+| 4. Video | Nuevo anuncio, Anuncios, Producción, Entrega, Editor, Progreso |
+| 5. Las demás | Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch, Clonar video y el conector de Claude |
+
+El embudo va en la 5: usa las fotos de una landing, pero es otra sección, con su propio generador de imágenes de pago.
 
 ##### NUBE-013 · Avisar si el motor quedó encendido sin uso
 CUANDO el motor lleva 2 horas sin generaciones ni cambios, EL SISTEMA DEBE avisar al dueño en pantalla y por su Gmail, si está configurado, que sigue gastando horas incluidas; una vez por rato sin uso.
@@ -770,7 +794,7 @@ Verifica: un empleado con Nuevo anuncio marcado recibe 403 en la nube y entra en
 
 ##### NUBE-015 · Saber cuánto pesa lo que se descarga al encender
 CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo.
-Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 3 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
+Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
 
 ##### NUBE-016 · Nunca gastar más de lo ya pagado
 CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, el tope de gasto queda encendido y Kads usa un solo proyecto Micro.
@@ -824,7 +848,7 @@ Verifica: `npm audit --audit-level=high` sale 0 en `app/` y `remotion/`, o cada 
 CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Arma y firma el flujo del repositorio privado; el público nunca tiene la clave; `npm run publicar` deja de subir paquetes sin firma.
 Verifica: prueba con paquete bueno, paquete alterado y firma ausente; solo el primero se instala y los otros dejan la versión anterior funcionando.
 
-##### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de abrir Landings en la nube)
+##### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de la etapa 3, Landings)
 CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida en Mac y Windows, y en la nube; si la máquina de la nube no permite esa protección, dejar cerradas allí las funciones que abren páginas ajenas.
 Verifica: prueba que lee los argumentos de arranque por sistema; no aparece `--no-sandbox` al abrir páginas ajenas. En la nube sin protección, clonar responde que la función está cerrada.
 
@@ -843,12 +867,12 @@ El `.gitignore` va antes de cualquier commit con código; si una tarea lo crea, 
 
 ## 12. Orden de construcción
 
-45 tareas en 17 olas. Las de una misma ola no dependen entre sí; aun así, si construyes solo, hazlas en este orden.
+50 tareas en 18 olas. Las de una misma ola no dependen entre sí; aun así, si construyes solo, hazlas en este orden.
 
 ### T01 · Una sola orden para las pruebas que ya existen
 Ola 1 · requisitos BASE-001
 
-**Hacer.** Corredor en modo prueba, sin gastar, por grupos (rapido, seguridad, nube, completo). Cada prueba dice su grupo en la primera línea; una nueva entra sola y, sin grupo, va a completo. Anotar como conocidas las que ya fallan hoy en main, con su motivo, sin arreglarlas. Copiar la herramienta de Masterplan al repo. El lint y la revisión obligatoria llegan en la ola 13.
+**Hacer.** Corredor en modo prueba, sin gastar, por grupos (rapido, seguridad, nube, completo). Cada prueba dice su grupo en la primera línea; una nueva entra sola y, sin grupo, va a completo. Anotar como conocidas las que ya fallan hoy en main, con su motivo, sin arreglarlas. Copiar la herramienta de Masterplan al repo. El lint y la revisión obligatoria llegan en la ola 14.
 Archivos: `package.json`, `app/herramientas/probar-todo.mjs`, `masterplan/bin/masterplan.mjs`
 
 **Hecho cuando.**
@@ -871,8 +895,8 @@ Punto de retorno si la siguiente tarea sale mal: el commit inicial.
 ### T02 · Permisos iguales con cualquier forma de la ruta
 Ola 1 · módulo seguridad · requisitos PRE-001
 
-**Hacer.** Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación) y usar el mismo resultado en la app y en la puerta. Probar cada sección protegida.
-Archivos: `app/server/lib/acceso.js`, `app/server/lib/permisos.js`, `app/server/index.js`, `deploy/nube/puerta.mjs`, `app/herramientas/probar-rutas-variantes.mjs`
+**Hacer.** Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación), en un archivo común que usan la app y la puerta. Probar cada sección protegida. No tocar acceso.js.
+Archivos: `app/compartido/ruta-normal.js`, `app/server/lib/permisos.js`, `app/server/index.js`, `deploy/nube/puerta.mjs`, `app/herramientas/probar-rutas-variantes.mjs`
 
 **Hecho cuando.**
 - CUANDO una cuenta sin la sección pide su ruta con 5 variantes EL SISTEMA DEBE responder 403 en todas
@@ -888,14 +912,14 @@ node app/herramientas/probar-acceso.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/acceso.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m "[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta" && git tag mp-T02
+git add app/compartido/ruta-normal.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m "[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta" && git tag mp-T02
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T01`.
 
 ### T03 · Descargas de páginas ajenas sin llegar a la red interna
 Ola 1 · módulo seguridad · requisitos PRE-002
 
-**Hacer.** Un solo cliente de descarga: resuelve el nombre, rechaza direcciones privadas, locales y de metadatos, conecta a la dirección ya revisada y repite la revisión en cada redirección. Reemplaza el filtro de productos.js. Revisar también ganadores.js e imagen-ads. Si otro archivo descarga direcciones escritas por personas, crear una tarea que bloquee T25.
+**Hacer.** Un solo cliente de descarga: resuelve el nombre, rechaza direcciones privadas, locales y de metadatos, conecta a la dirección ya revisada y repite la revisión en cada redirección. Reemplaza el filtro de productos.js. Revisar también ganadores.js e imagen-ads. Si otro archivo descarga direcciones escritas por personas, crear una tarea que bloquee la etapa que lo usa.
 Archivos: `app/server/lib/descarga-segura.js`, `app/server/lib/landings/clonar.js`, `app/server/lib/landings/mis-plantillas.js`, `app/server/lib/productos.js`, `app/herramientas/probar-descarga-segura.mjs`
 
 **Hecho cuando.**
@@ -1041,7 +1065,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T07`.
 ### T09 · Ajustes dice la verdad en la nube
 Ola 4 · depende de T07 · módulo nube · requisitos NUBE-002
 
-**Hacer.** En la nube, Conexiones muestra qué claves hay y que se cambian en Vercel, sin campo para escribirlas. Crear ErrorDeCarga (DESIGN.md) y usarla en las dos pantallas. Las fechas de Guardado se conectan en T22.
+**Hacer.** En la nube, Conexiones muestra qué claves hay y que se cambian en Vercel, sin campo para escribirlas. Crear ErrorDeCarga (DESIGN.md) y usarla en las dos pantallas. Las fechas de Guardado se conectan en la tarea de avisos.
 Archivos: `app/server/rutas/claves.js`, `app/src/componentes/ErrorDeCarga.jsx`, `app/src/pantallas/ajustes/Conexiones.jsx`, `app/src/pantallas/ajustes/Guardado.jsx`, `app/herramientas/probar-ajustes-nube.mjs`
 
 **Hecho cuando.**
@@ -1131,7 +1155,7 @@ git add deploy/supabase-motor-2.sql app/herramientas/probar-permisos-sql.mjs && 
 Punto de retorno si la siguiente tarea sale mal: `mp-T11`.
 
 ### T13 · Páginas ajenas en un navegador protegido
-Ola 4 · depende de T03, T07 · módulo nube · requisitos PRE-009
+Ola 5 · depende de T03, T07 · módulo nube · requisitos PRE-009
 
 **Hacer.** Quitar --no-sandbox al abrir páginas ajenas. En la nube, comprobar una vez al arrancar si Chrome abre con su protección; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. El armado de videos propios no cambia.
 Archivos: `app/server/lib/landings/navegador.js`, `app/server/lib/landings/medir.js`, `app/server/lib/landings/capturas.js`, `app/server/rutas/landings.js`, `app/herramientas/probar-navegador-protegido.mjs`
@@ -1154,14 +1178,14 @@ git add app/server/lib/landings/navegador.js app/server/lib/landings/medir.js ap
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T12`.
 
-### T14 · Marca antes de cada pedido de pago
+### T14 · Marca antes de cada imagen de pago
 Ola 5 · depende de T08, T11 · módulo nube · requisitos NUBE-005
 
-**Hacer.** Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. La música va en otra tarea.
-Archivos: `produccion/marca-pedido.js`, `produccion/kie-client.js`, `produccion/elevenlabs-client.js`, `deploy/nube/motor.mjs`, `app/herramientas/probar-marca-pedido.mjs`
+**Hacer.** Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video.
+Archivos: `produccion/marca-pedido.js`, `produccion/kie-client.js`, `deploy/nube/motor.mjs`, `app/herramientas/probar-marca-pedido.mjs`
 
 **Hecho cuando.**
-- CUANDO el motor se cierra con un clip en camino EL SISTEMA DEBE retomarlo al volver con un solo cobro simulado
+- CUANDO el motor se cierra con una imagen en camino EL SISTEMA DEBE retomarla al volver con un solo cobro simulado
 - CUANDO el corte ocurre entre la marca y el número EL SISTEMA DEBE dejarlo «Por revisar» y no pedirlo otra vez
 - CUANDO la marca no queda respaldada en 30 segundos EL SISTEMA DEBE no hacer el pedido y decirlo
 - CUANDO corre en la Mac EL SISTEMA DEBE pedir con la misma rapidez de hoy
@@ -1175,34 +1199,11 @@ npm run probar -- rapido
 
 **Checkpoint.**
 ```bash
-git add produccion/marca-pedido.js produccion/kie-client.js produccion/elevenlabs-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m "[AG-motor-produccion] T14: Marca antes de cada pedido de pago" && git tag mp-T14
+git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m "[AG-motor-produccion] T14: Marca antes de cada imagen de pago" && git tag mp-T14
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T13`.
 
-### T15 · Un video a la vez, sin quedarse colgado
-Ola 5 · depende de T08 · módulo nube · requisitos NUBE-006
-
-**Hacer.** En la nube, la fila de trabajos pesados tiene un lugar. Si el navegador del armado se cierra, terminarlo, reintentar una vez y después mostrar el error.
-Archivos: `app/server/lib/colas.js`, `produccion/ensamblar.js`, `app/herramientas/probar-armado-nube.mjs`
-
-**Hecho cuando.**
-- CUANDO se piden dos videos en la nube EL SISTEMA DEBE armar el segundo al terminar el primero
-- CUANDO el navegador del armado se cierra EL SISTEMA DEBE terminar en menos de 5 minutos en MP4 o en error visible
-- CUANDO corre en la Mac EL SISTEMA DEBE conservar los lugares de hoy
-
-**Verificar** (cada comando debe salir 0):
-```bash
-node app/herramientas/probar-armado-nube.mjs
-node app/herramientas/probar-exportar-tramos.mjs
-```
-
-**Checkpoint.**
-```bash
-git add app/server/lib/colas.js produccion/ensamblar.js app/herramientas/probar-armado-nube.mjs && git commit -m "[AG-motor-produccion] T15: Un video a la vez, sin quedarse colgado" && git tag mp-T15
-```
-Punto de retorno si la siguiente tarea sale mal: `mp-T14`.
-
-### T16 · Copia en disco, comprobada
+### T15 · Copia en disco, comprobada
 Ola 5 · depende de T11, T12 · módulo nube · requisitos NUBE-010
 
 **Hacer.** Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet.
@@ -1221,31 +1222,58 @@ node --test app/herramientas/probar-nube.mjs
 
 **Checkpoint.**
 ```bash
-git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m "[AG-datos-guardado] T16: Copia en disco, comprobada" && git tag mp-T16
+git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m "[AG-datos-guardado] T15: Copia en disco, comprobada" && git tag mp-T15
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T15`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T14`.
 
-### T17 · IA de textos solo para el dueño en la nube
-Ola 5 · depende de T05 · módulo nube · requisitos NUBE-012, NUBE-014
+### T16 · Secciones apagadas hasta que llegue su etapa
+Ola 5 · depende de T05, T07 · módulo nube · requisitos NUBE-012, NUBE-014
 
-**Hacer.** Lista única de secciones con IA de textos en app/compartido/permisos.js. En la nube se niegan a quien no sea dueño, aunque estén marcadas, también en acciones entre secciones. La nube se reconoce con KADS_NUBE=1 en el motor y con VERCEL=1 en la puerta, dentro de ese mismo archivo.
-Archivos: `app/server/lib/permisos.js`, `app/compartido/permisos.js`, `app/src/pantallas/usuarios/index.jsx`, `app/herramientas/probar-solo-dueno.mjs`
+**Hacer.** En la nube, KADS_ETAPA (1 a 5, sin valor = 1) decide qué secciones existen, con el mapa de specs/nube.md en app/compartido/permisos.js. Lo cerrado se niega a todos, también al dueño; un dato que comparten varias secciones se lee si una está abierta. Las de IA de textos son solo del dueño. /api/acceso/yo informa la etapa. En acceso.js no tocar la página de entrar.
+Archivos: `app/server/lib/permisos.js`, `app/compartido/permisos.js`, `app/server/lib/acceso.js`, `deploy/nube/puerta.mjs`, `app/herramientas/probar-etapas.mjs`
 
 **Hecho cuando.**
-- CUANDO un empleado con Nuevo anuncio marcado entra en la nube EL SISTEMA DEBE responder 403 SOLO_DUENO_EN_NUBE
-- CUANDO ese empleado entra en la Mac EL SISTEMA DEBE dejarlo pasar
-- CUANDO un empleado pide una sección sin marcar EL SISTEMA DEBE responder 403
-- CUANDO el dueño abre Usuarios en la nube EL SISTEMA DEBE ver esas secciones como «Solo tú»
+- CUANDO el dueño pide una sección de una etapa posterior en la nube EL SISTEMA DEBE responder 403 SECCION_SIN_ABRIR
+- CUANDO un empleado con imágenes marcada entra en la nube EL SISTEMA DEBE responder 403 SOLO_DUENO_EN_NUBE
+- CUANDO KADS_ETAPA falta o no es válida EL SISTEMA DEBE abrir solo la etapa 1
+- CUANDO alguien llama al conector de Claude antes de la etapa 5 EL SISTEMA DEBE responder 404, aunque la clave sea buena
+- CUANDO corre en la Mac EL SISTEMA DEBE no cambiar nada
 
 **Verificar** (cada comando debe salir 0):
 ```bash
-node app/herramientas/probar-solo-dueno.mjs
+node app/herramientas/probar-etapas.mjs
 node app/herramientas/probar-permisos.mjs
+node app/herramientas/probar-rutas-variantes.mjs
+node app/herramientas/probar-acceso.mjs
 ```
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/permisos.js app/compartido/permisos.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-solo-dueno.mjs && git commit -m "[AG-plataforma] T17: IA de textos solo para el dueño en la nube" && git tag mp-T17
+git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m "[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa" && git tag mp-T16
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T15`.
+
+### T17 · Descargas seguras en imágenes, tiendas y ganadores
+Ola 5 · depende de T03 · módulo seguridad · requisitos PRE-002
+
+**Hacer.** Pasar por descarga-segura.js las descargas que encontró T03 en estos archivos: products.json de una tienda, estructuras y medios de ganadores. Conservar sus listas de sitios permitidos.
+Archivos: `app/server/lib/shopify/trabajos.js`, `app/server/lib/imagen-ads/estructuras.js`, `app/server/lib/ganadores.js`, `app/herramientas/probar-descargas-restantes.mjs`
+
+**Hecho cuando.**
+- CUANDO la dirección o su redirección es interna EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA
+- CUANDO la dirección es pública EL SISTEMA DEBE traer lo mismo que hoy
+- CUANDO la descarga falla por otra causa EL SISTEMA DEBE mostrar el mensaje de hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-descargas-restantes.mjs
+node app/herramientas/probar-shopify.mjs
+node app/herramientas/probar-imagen-ads.mjs
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m "[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores" && git tag mp-T17
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T16`.
 
@@ -1276,50 +1304,52 @@ git add deploy/nube/puerta.mjs deploy/nube/motor.mjs deploy/nube/pagina-estado.m
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T17`.
 
-### T19 · Marca de pago también para la música
-Ola 6 · depende de T14 · módulo nube · requisitos NUBE-005
+### T19 · El menú muestra solo lo abierto
+Ola 6 · depende de T16 · módulo nube · requisitos NUBE-012, NUBE-014
 
-**Hacer.** Usar marca-pedido.js en los dos pedidos de Suno (generar y extender), que hoy pasan por suno-retomable.js. Mismo comportamiento que imagen y video.
-Archivos: `produccion/suno-retomable.js`, `produccion/generar-musica.js`, `produccion/generar-cancion.js`, `app/herramientas/probar-marca-musica.mjs`
+**Hacer.** En la nube, ocultar del menú y de Inicio las secciones cerradas; si alguien llega por un enlace, mostrar el texto de EXPERIENCE.md. Usuarios marca «Solo tú» y «Etapa N». En la Mac todo sigue igual.
+Archivos: `app/src/marco/MenuLateral.jsx`, `app/src/App.jsx`, `app/src/datos/cuenta.js`, `app/src/pantallas/usuarios/index.jsx`, `app/herramientas/probar-menu-etapas.mjs`
 
 **Hecho cuando.**
-- CUANDO el motor se cierra con una canción en camino EL SISTEMA DEBE retomarla con un solo cobro simulado
-- CUANDO hay marca sin número EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez
-- CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy
+- CUANDO la nube está en etapa 2 EL SISTEMA DEBE mostrar en el menú las secciones de las etapas 1 y 2, y ninguna otra
+- CUANDO se abre el enlace de una sección cerrada EL SISTEMA DEBE decir que todavía no está abierta, sin pantalla en blanco
+- CUANDO la etapa no se puede leer EL SISTEMA DEBE mostrar solo la etapa 1
+- CUANDO corre en la Mac EL SISTEMA DEBE mostrar el menú completo
 
 **Verificar** (cada comando debe salir 0):
 ```bash
-node app/herramientas/probar-marca-musica.mjs
-node app/herramientas/probar-marca-pedido.mjs
-```
-
-**Checkpoint.**
-```bash
-git add produccion/suno-retomable.js produccion/generar-musica.js produccion/generar-cancion.js app/herramientas/probar-marca-musica.mjs && git commit -m "[AG-motor-produccion] T19: Marca de pago también para la música" && git tag mp-T19
-```
-Punto de retorno si la siguiente tarea sale mal: `mp-T18`.
-
-### T20 · Ver y resolver lo que quedó «Por revisar»
-Ola 6 · depende de T14 · módulo nube · requisitos NUBE-005
-
-**Hacer.** Mostrar la pieza y el texto de EXPERIENCE.md en Producción y Progreso. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.
-Archivos: `app/server/lib/conductor.js`, `app/server/rutas/produccion.js`, `app/src/pantallas/produccion/PanelPieza.jsx`, `app/src/pantallas/tablero/TeNecesitan.jsx`, `app/herramientas/probar-por-revisar.mjs`
-
-**Hecho cuando.**
-- CUANDO una pieza queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar» en las dos pantallas
-- CUANDO se elige pedirla otra vez EL SISTEMA DEBE mostrar el costo y esperar el sí
-- CUANDO nadie decide EL SISTEMA DEBE dejar detenida solo esa pieza, sin cobrar
-- CUANDO la búsqueda en el proveedor falla EL SISTEMA DEBE decirlo y mantener «Por revisar»
-
-**Verificar** (cada comando debe salir 0):
-```bash
-node app/herramientas/probar-por-revisar.mjs
+node app/herramientas/probar-menu-etapas.mjs
 npm run build --prefix app
 ```
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/conductor.js app/server/rutas/produccion.js app/src/pantallas/produccion/PanelPieza.jsx app/src/pantallas/tablero/TeNecesitan.jsx app/herramientas/probar-por-revisar.mjs && git commit -m "[AG-motor-produccion] T20: Ver y resolver lo que quedó «Por revisar»" && git tag mp-T20
+git add app/src/marco/MenuLateral.jsx app/src/App.jsx app/src/datos/cuenta.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-menu-etapas.mjs && git commit -m "[AG-diseno] T19: El menú muestra solo lo abierto" && git tag mp-T19
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T18`.
+
+### T20 · Ver y resolver imágenes «Por revisar»
+Ola 6 · depende de T14 · módulo nube · requisitos NUBE-005
+
+**Hacer.** En el lote, mostrar la pieza con marca sin número y el texto de EXPERIENCE.md. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.
+Archivos: `app/server/rutas/imagen-ads.js`, `app/src/pantallas/imagenes-lote/Variacion.jsx`, `app/src/pantallas/imagenes-lote/Avance.jsx`, `app/herramientas/probar-imagen-por-revisar.mjs`
+
+**Hecho cuando.**
+- CUANDO una imagen queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar»
+- CUANDO se elige pedirla otra vez EL SISTEMA DEBE mostrar el costo y esperar el sí
+- CUANDO nadie decide EL SISTEMA DEBE terminar las demás y no cobrar esa
+- CUANDO la búsqueda en el proveedor falla EL SISTEMA DEBE decirlo y mantener «Por revisar»
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-imagen-por-revisar.mjs
+node app/herramientas/probar-imagen-ads.mjs
+npm run build --prefix app
+```
+
+**Checkpoint.**
+```bash
+git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs && git commit -m "[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»" && git tag mp-T20
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T19`.
 
@@ -1351,7 +1381,7 @@ git add vercel.json deploy/nube/puerta.mjs deploy/nube/motor.mjs app/src/marco/A
 Punto de retorno si la siguiente tarea sale mal: `mp-T20`.
 
 ### T22 · Avisos de la nube en Inicio y Guardado
-Ola 7 · depende de T09, T16, T18 · módulo nube · requisitos NUBE-002, NUBE-010, NUBE-015
+Ola 7 · depende de T09, T15, T18 · módulo nube · requisitos NUBE-002, NUBE-010, NUBE-015
 
 **Hacer.** Leer /api/nube/estado solo en la nube. Avisos al dueño: más de 7 días sin copia y más de 4 GB activos. Guardado muestra el último respaldo y la última copia.
 Archivos: `app/src/datos/nube.js`, `app/src/pantallas/inicio/AvisosNube.jsx`, `app/src/pantallas/inicio/index.jsx`, `app/src/pantallas/ajustes/Guardado.jsx`, `app/herramientas/probar-avisos-nube.mjs`
@@ -1374,30 +1404,7 @@ git add app/src/datos/nube.js app/src/pantallas/inicio/AvisosNube.jsx app/src/pa
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T21`.
 
-### T23 · Aviso de motor encendido sin uso
-Ola 7 · depende de T18 · módulo nube · requisitos NUBE-013
-
-**Hacer.** En la nube, contar 2 horas sin generaciones ni cambios; las consultas automáticas no cuentan como uso. Avisar en pantalla y por el Gmail ya integrado, si está configurado. Si notificaciones.js no existe, usar el lugar real de los avisos y reportarlo.
-Archivos: `app/server/lib/aviso-sin-uso.js`, `app/server/index.js`, `app/server/lib/notificaciones.js`, `app/herramientas/probar-aviso-sin-uso.mjs`
-
-**Hecho cuando.**
-- CUANDO pasan 2 horas sin uso EL SISTEMA DEBE avisar una sola vez
-- CUANDO se vuelve a usar y pasan otras 2 horas EL SISTEMA DEBE avisar de nuevo
-- CUANDO no hay Gmail o el correo falla EL SISTEMA DEBE avisar solo en pantalla sin detener nada
-
-**Verificar** (cada comando debe salir 0):
-```bash
-node app/herramientas/probar-aviso-sin-uso.mjs
-npm run probar -- rapido
-```
-
-**Checkpoint.**
-```bash
-git add app/server/lib/aviso-sin-uso.js app/server/index.js app/server/lib/notificaciones.js app/herramientas/probar-aviso-sin-uso.mjs && git commit -m "[AG-plataforma] T23: Aviso de motor encendido sin uso" && git tag mp-T23
-```
-Punto de retorno si la siguiente tarea sale mal: `mp-T22`.
-
-### T24 · Guía al día con el límite de gasto
+### T23 · Guía al día con el límite de gasto
 Ola 7 · depende de T18 · módulo nube · requisitos NUBE-011, NUBE-016
 
 **Hacer.** Corregir la guía: topes primero, descontando lo que gasten los otros proyectos de Vercel; organización de Supabase sin otro proyecto activo, máquina Basic, cuatro SQL, 90 a 100 horas, copia semanal, reanudar el proyecto cada mes si se pausó. Quitar lo de dejarlo siempre encendido. La prueba vigila vercel.json.
@@ -1415,18 +1422,18 @@ node app/herramientas/probar-presupuesto.mjs
 
 **Checkpoint.**
 ```bash
-git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m "[AG-plataforma] T24: Guía al día con el límite de gasto" && git tag mp-T24
+git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m "[AG-plataforma] T23: Guía al día con el límite de gasto" && git tag mp-T23
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T23`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T22`.
 
-### T25 · Etapa 1: encender y entrar a Kads en la nube
-Ola 8 · depende de T03, T10, T13, T15, T17, T19, T20, T21, T22, T23, T24 · módulo nube · requisitos NUBE-009, NUBE-010, NUBE-011, NUBE-012, NUBE-016
+### T24 · Etapa 1: encender y entrar a Kads en la nube
+Ola 8 · depende de T10, T13, T15, T16, T17, T19, T20, T21, T22, T23 · módulo nube · requisitos NUBE-009, NUBE-010, NUBE-011, NUBE-012, NUBE-016
 
-**Hacer.** Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, actualizar, volver a la versión anterior, copiar a disco y restaurar. Anotar tiempos, GB y USD.
+**Hacer.** Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
-- CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y anuncios
+- CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas
 - CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado
 - CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos
 - CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada
@@ -1438,19 +1445,19 @@ grep -qE "^\| 1 \| pasa \|" masterplan/etapas.md
 
 **Checkpoint.**
 ```bash
-git add masterplan/etapas.md && git commit -m "[AG-plataforma] T25: Etapa 1: encender y entrar a Kads en la nube" && git tag mp-T25
+git add masterplan/etapas.md && git commit -m "[AG-plataforma] T24: Etapa 1: encender y entrar a Kads en la nube" && git tag mp-T24
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T24`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T23`.
 
-### T26 · Etapa 2: una imagen real en la nube
-Ola 9 · depende de T25 · módulo nube · requisitos NUBE-001, NUBE-012
+### T25 · Etapa 2: un anuncio de imagen real en la nube
+Ola 9 · depende de T24 · módulo nube · requisitos NUBE-001, NUBE-005, NUBE-012
 
-**Hacer.** El dueño conecta su IA de textos y genera una imagen de un producto real con saldo existente de kie.ai, tras ver el costo y decir «sí». Anotar costo, tiempo y uso de Vercel.
+**Hacer.** Poner KADS_ETAPA=2. El dueño crea un anuncio de imagen de un producto real con saldo existente, tras ver el costo y decir «sí». Regenerar una variación y descargar. Anotar costo, tiempo y uso de Vercel.
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
 - CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez
-- CUANDO un empleado pide esa sección EL SISTEMA DEBE responder 403
+- CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta
 - CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor
 
 **Verificar** (cada comando debe salir 0):
@@ -1460,14 +1467,152 @@ grep -qE "^\| 2 \| pasa \|" masterplan/etapas.md
 
 **Checkpoint.**
 ```bash
-git add masterplan/etapas.md && git commit -m "[AG-plataforma] T26: Etapa 2: una imagen real en la nube" && git tag mp-T26
+git add masterplan/etapas.md && git commit -m "[AG-plataforma] T25: Etapa 2: un anuncio de imagen real en la nube" && git tag mp-T25
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T24`.
+
+### T26 · Etapa 3: una landing real en la nube
+Ola 10 · depende de T25 · módulo nube · requisitos NUBE-012, PRE-009
+
+**Hacer.** Poner KADS_ETAPA=3. Hacer una landing desde una investigación importada, con imágenes de la cuenta de ChatGPT del dueño; verla y descargarla. Publicar en Shopify espera a la etapa 5. Comprobar si Chrome protegido abre: si no, clonar páginas ajenas queda cerrado.
+Archivos: `masterplan/etapas.md`
+
+**Hecho cuando.**
+- CUANDO la landing termina EL SISTEMA DEBE mostrarla y dejarla descargar
+- CUANDO Chrome protegido no abre EL SISTEMA DEBE cerrar solo clonar y medir páginas ajenas, y decirlo
+- CUANDO ChatGPT no está conectado o llegó a su límite EL SISTEMA DEBE decirlo y conservar lo hecho
+
+**Verificar** (cada comando debe salir 0):
+```bash
+grep -qE "^\| 3 \| pasa \|" masterplan/etapas.md
+```
+
+**Checkpoint.**
+```bash
+git add masterplan/etapas.md && git commit -m "[AG-plataforma] T26: Etapa 3: una landing real en la nube" && git tag mp-T26
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T25`.
 
-### T27 · Etapa 3: un video real en la nube
-Ola 10 · depende de T26 · módulo nube · requisitos NUBE-005, NUBE-006, NUBE-015
+### T27 · Un video a la vez, sin quedarse colgado
+Ola 11 · depende de T26 · módulo nube · requisitos NUBE-006
 
-**Hacer.** Un video corto de estilo animado con saldo existente y «sí» previo. Mirar la memoria, abrir el MP4 en el celular y medir el encendido. Con los datos, decir al usuario cuántos videos caben en las horas del mes.
+**Hacer.** En la nube, la fila de trabajos pesados tiene un lugar. Si el navegador del armado se cierra, terminarlo, reintentar una vez y después mostrar el error.
+Archivos: `app/server/lib/colas.js`, `produccion/ensamblar.js`, `app/herramientas/probar-armado-nube.mjs`
+
+**Hecho cuando.**
+- CUANDO se piden dos videos en la nube EL SISTEMA DEBE armar el segundo al terminar el primero
+- CUANDO el navegador del armado se cierra EL SISTEMA DEBE terminar en menos de 5 minutos en MP4 o en error visible
+- CUANDO corre en la Mac EL SISTEMA DEBE conservar los lugares de hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-armado-nube.mjs
+node app/herramientas/probar-exportar-tramos.mjs
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/colas.js produccion/ensamblar.js app/herramientas/probar-armado-nube.mjs && git commit -m "[AG-motor-produccion] T27: Un video a la vez, sin quedarse colgado" && git tag mp-T27
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T26`.
+
+### T28 · Marca de pago también para la voz
+Ola 11 · depende de T14, T26 · módulo nube · requisitos NUBE-005
+
+**Hacer.** Usar marca-pedido.js en los pedidos de voz de ElevenLabs. Si ya existe el audio, no pedir nada, como hoy.
+Archivos: `produccion/elevenlabs-client.js`, `produccion/generar-audio.js`, `app/herramientas/probar-marca-voz.mjs`
+
+**Hecho cuando.**
+- CUANDO el motor se cierra mientras se pide la voz EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez sola
+- CUANDO el audio ya existe EL SISTEMA DEBE usarlo sin pedir
+- CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-marca-voz.mjs
+node app/herramientas/probar-voz-auto.mjs
+```
+
+**Checkpoint.**
+```bash
+git add produccion/elevenlabs-client.js produccion/generar-audio.js app/herramientas/probar-marca-voz.mjs && git commit -m "[AG-motor-produccion] T28: Marca de pago también para la voz" && git tag mp-T28
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T27`.
+
+### T29 · Marca de pago también para la música
+Ola 11 · depende de T14, T26 · módulo nube · requisitos NUBE-005
+
+**Hacer.** Usar marca-pedido.js en los dos pedidos de Suno (generar y extender), que hoy pasan por suno-retomable.js. Mismo comportamiento que imagen y video.
+Archivos: `produccion/suno-retomable.js`, `produccion/generar-musica.js`, `produccion/generar-cancion.js`, `app/herramientas/probar-marca-musica.mjs`
+
+**Hecho cuando.**
+- CUANDO el motor se cierra con una canción en camino EL SISTEMA DEBE retomarla con un solo cobro simulado
+- CUANDO hay marca sin número EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez
+- CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-marca-musica.mjs
+node app/herramientas/probar-marca-pedido.mjs
+```
+
+**Checkpoint.**
+```bash
+git add produccion/suno-retomable.js produccion/generar-musica.js produccion/generar-cancion.js app/herramientas/probar-marca-musica.mjs && git commit -m "[AG-motor-produccion] T29: Marca de pago también para la música" && git tag mp-T29
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T28`.
+
+### T30 · Ver y resolver tomas de video «Por revisar»
+Ola 11 · depende de T14, T26 · módulo nube · requisitos NUBE-005
+
+**Hacer.** Mostrar la pieza y el texto de EXPERIENCE.md en Producción y Progreso. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.
+Archivos: `app/server/lib/conductor.js`, `app/server/rutas/produccion.js`, `app/src/pantallas/produccion/PanelPieza.jsx`, `app/src/pantallas/tablero/TeNecesitan.jsx`, `app/herramientas/probar-por-revisar.mjs`
+
+**Hecho cuando.**
+- CUANDO una pieza queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar» en las dos pantallas
+- CUANDO se elige pedirla otra vez EL SISTEMA DEBE mostrar el costo y esperar el sí
+- CUANDO nadie decide EL SISTEMA DEBE dejar detenida solo esa pieza, sin cobrar
+- CUANDO la búsqueda en el proveedor falla EL SISTEMA DEBE decirlo y mantener «Por revisar»
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-por-revisar.mjs
+npm run build --prefix app
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/conductor.js app/server/rutas/produccion.js app/src/pantallas/produccion/PanelPieza.jsx app/src/pantallas/tablero/TeNecesitan.jsx app/herramientas/probar-por-revisar.mjs && git commit -m "[AG-motor-produccion] T30: Ver y resolver tomas de video «Por revisar»" && git tag mp-T30
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T29`.
+
+### T31 · Aviso de motor encendido sin uso
+Ola 11 · depende de T18, T26 · módulo nube · requisitos NUBE-013
+
+**Hacer.** En la nube, contar 2 horas sin generaciones ni cambios; las consultas automáticas no cuentan como uso. Avisar en pantalla y por el Gmail ya integrado, si está configurado. Si notificaciones.js no existe, usar el lugar real de los avisos y reportarlo.
+Archivos: `app/server/lib/aviso-sin-uso.js`, `app/server/index.js`, `app/server/lib/notificaciones.js`, `app/herramientas/probar-aviso-sin-uso.mjs`
+
+**Hecho cuando.**
+- CUANDO pasan 2 horas sin uso EL SISTEMA DEBE avisar una sola vez
+- CUANDO se vuelve a usar y pasan otras 2 horas EL SISTEMA DEBE avisar de nuevo
+- CUANDO no hay Gmail o el correo falla EL SISTEMA DEBE avisar solo en pantalla sin detener nada
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-aviso-sin-uso.mjs
+npm run probar -- rapido
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/aviso-sin-uso.js app/server/index.js app/server/lib/notificaciones.js app/herramientas/probar-aviso-sin-uso.mjs && git commit -m "[AG-plataforma] T31: Aviso de motor encendido sin uso" && git tag mp-T31
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T30`.
+
+### T32 · Etapa 4: un video real en la nube
+Ola 12 · depende de T27, T28, T29, T30, T31 · módulo nube · requisitos NUBE-005, NUBE-006, NUBE-015
+
+**Hacer.** Poner KADS_ETAPA=4. Un video corto de estilo animado con saldo existente y «sí» previo. Mirar la memoria, abrir el MP4 en el celular y medir el encendido. Con los datos, decir cuántos videos caben en las horas del mes.
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
@@ -1477,41 +1622,43 @@ Archivos: `masterplan/etapas.md`
 
 **Verificar** (cada comando debe salir 0):
 ```bash
-grep -qE "^\| 3 \| pasa \|" masterplan/etapas.md
-```
-
-**Checkpoint.**
-```bash
-git add masterplan/etapas.md && git commit -m "[AG-plataforma] T27: Etapa 3: un video real en la nube" && git tag mp-T27
-```
-Punto de retorno si la siguiente tarea sale mal: `mp-T26`.
-
-### T28 · Etapa 4: una landing y un embudo en la nube
-Ola 11 · depende de T27 · módulo nube · requisitos NUBE-012, PRE-009
-
-**Hacer.** Comprobar si la máquina de Vercel admite Chrome protegido. Si sí, una landing desde una investigación hecha, sin publicarla en Shopify, y un embudo, con «sí» al costo. Si no, anotar qué queda cerrado.
-Archivos: `masterplan/etapas.md`
-
-**Hecho cuando.**
-- CUANDO Chrome protegido no abre EL SISTEMA DEBE dejar cerradas las funciones que abren páginas ajenas y el resto disponible
-- CUANDO la landing termina EL SISTEMA DEBE mostrarla sin publicarla
-- CUANDO el costo no se acepta EL SISTEMA DEBE no generar
-
-**Verificar** (cada comando debe salir 0):
-```bash
 grep -qE "^\| 4 \| pasa \|" masterplan/etapas.md
 ```
 
 **Checkpoint.**
 ```bash
-git add masterplan/etapas.md && git commit -m "[AG-plataforma] T28: Etapa 4: una landing y un embudo en la nube" && git tag mp-T28
+git add masterplan/etapas.md && git commit -m "[AG-plataforma] T32: Etapa 4: un video real en la nube" && git tag mp-T32
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T27`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T31`.
 
-### T29 · Etapa 5: las demás secciones, una por una
-Ola 12 · depende de T28 · módulo nube · requisitos NUBE-012
+### T33 · Descargas seguras en el conector y S.E.P
+Ola 12 · depende de T26 · módulo seguridad · requisitos PRE-002
 
-**Hacer.** Investigación, S.E.P, Oficina, Sketch y Clonar video, una a la vez, solo con cuentas y saldos que el usuario ya tenga. Lo que pida pagar algo nuevo se anota en backlog.md y no se abre. La etapa pasa cuando cada sección quedó probada o cerrada con su motivo.
+**Hacer.** Pasar por descarga-segura.js la imagen de referencia del conector y las miniaturas de S.E.P. La página siguiente de Meta solo se pide si el sitio es el de Meta, para no mandar la clave a otro lado.
+Archivos: `app/server/lib/conector.js`, `app/server/lib/sep.js`, `app/herramientas/probar-descargas-conector.mjs`
+
+**Hecho cuando.**
+- CUANDO el conector recibe una dirección interna EL SISTEMA DEBE rechazarla
+- CUANDO la página siguiente apunta a otro sitio EL SISTEMA DEBE no pedirla ni enviar la clave
+- CUANDO todo es público EL SISTEMA DEBE funcionar como hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-descargas-conector.mjs
+node app/herramientas/probar-conector.mjs
+node app/herramientas/probar-sep.mjs
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/conector.js app/server/lib/sep.js app/herramientas/probar-descargas-conector.mjs && git commit -m "[AG-plataforma] T33: Descargas seguras en el conector y S.E.P" && git tag mp-T33
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T32`.
+
+### T34 · Etapa 5: las demás secciones, una por una
+Ola 13 · depende de T32, T33 · módulo nube · requisitos NUBE-012
+
+**Hacer.** Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch y Clonar video, una a la vez, solo con cuentas y saldos que el usuario ya tenga. Lo que pida pagar algo nuevo va a backlog.md y no se abre. La etapa pasa cuando cada sección quedó probada o cerrada con su motivo.
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
@@ -1526,12 +1673,12 @@ grep -qE "^\| 5 \| pasa \|" masterplan/etapas.md
 
 **Checkpoint.**
 ```bash
-git add masterplan/etapas.md && git commit -m "[AG-plataforma] T29: Etapa 5: las demás secciones, una por una" && git tag mp-T29
+git add masterplan/etapas.md && git commit -m "[AG-plataforma] T34: Etapa 5: las demás secciones, una por una" && git tag mp-T34
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T28`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T33`.
 
-### T30 · Revisión automática y reglas de código
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-001, BASE-005
+### T35 · Revisión automática y reglas de código
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-001, BASE-005
 
 **Hacer.** En cada cambio hacia main: lint, typecheck, grupo rápido y armado. El código es JavaScript: typecheck es node --check sobre todos los archivos. Corre solo en Linux para no gastar minutos. Excepciones de hoy congeladas. Publicar exige revisión en verde. Las importaciones prohibidas están en BASE-005.
 Archivos: `.github/workflows/pruebas.yml`, `eslint.config.js`, `lint-excepciones.json`, `package*.json`, `app/herramientas/publicar-version.mjs`
@@ -1551,12 +1698,12 @@ npm run probar -- rapido
 
 **Checkpoint.**
 ```bash
-git add .github/workflows/pruebas.yml eslint.config.js lint-excepciones.json package*.json app/herramientas/publicar-version.mjs && git commit -m "[AG-plataforma] T30: Revisión automática y reglas de código" && git tag mp-T30
+git add .github/workflows/pruebas.yml eslint.config.js lint-excepciones.json package*.json app/herramientas/publicar-version.mjs && git commit -m "[AG-plataforma] T35: Revisión automática y reglas de código" && git tag mp-T35
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T29`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T34`.
 
-### T31 · Errores sueltos registrados y reinicio solo
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-002
+### T36 · Errores sueltos registrados y reinicio solo
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-002
 
 **Hacer.** Atrapar lo que nadie atrapó, guardarlo en un archivo con límite de tamaño y sin claves ni textos, esperar la escritura en curso y salir con el código que hace reiniciar.
 Archivos: `app/server/lib/registro-errores.js`, `app/server/index.js`, `app/inicio/arrancar.mjs`, `app/herramientas/probar-errores-sueltos.mjs`
@@ -1573,14 +1720,14 @@ node app/herramientas/probar-errores-sueltos.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/registro-errores.js app/server/index.js app/inicio/arrancar.mjs app/herramientas/probar-errores-sueltos.mjs && git commit -m "[AG-plataforma] T31: Errores sueltos registrados y reinicio solo" && git tag mp-T31
+git add app/server/lib/registro-errores.js app/server/index.js app/inicio/arrancar.mjs app/herramientas/probar-errores-sueltos.mjs && git commit -m "[AG-plataforma] T36: Errores sueltos registrados y reinicio solo" && git tag mp-T36
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T30`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T35`.
 
-### T32 · Manifiestos que no quedan a medias
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-004
+### T37 · Manifiestos que no quedan a medias
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-004
 
-**Hacer.** Escritor compartido del motor: archivo temporal y reemplazo en un paso, con reintento en Windows. Usarlo en manifiestos y planes de estos archivos. Los demás archivos que escriban manifiestos directo van a una tarea nueva de la ola 14.
+**Hacer.** Escritor compartido del motor: archivo temporal y reemplazo en un paso, con reintento en Windows. Usarlo en manifiestos y planes de estos archivos. Los demás archivos que escriban manifiestos directo van a una tarea nueva de la ola 15.
 Archivos: `produccion/escribir-seguro.js`, `produccion/rehacer-toma.js`, `produccion/video-propio.js`, `produccion/generar-videos.js`, `app/herramientas/probar-escritura-segura.mjs`
 
 **Hecho cuando.**
@@ -1596,12 +1743,12 @@ npm run probar -- rapido
 
 **Checkpoint.**
 ```bash
-git add produccion/escribir-seguro.js produccion/rehacer-toma.js produccion/video-propio.js produccion/generar-videos.js app/herramientas/probar-escritura-segura.mjs && git commit -m "[AG-motor-produccion] T32: Manifiestos que no quedan a medias" && git tag mp-T32
+git add produccion/escribir-seguro.js produccion/rehacer-toma.js produccion/video-propio.js produccion/generar-videos.js app/herramientas/probar-escritura-segura.mjs && git commit -m "[AG-motor-produccion] T37: Manifiestos que no quedan a medias" && git tag mp-T37
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T31`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T36`.
 
-### T33 · Ajustes que no se borran si el archivo se daña
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-004
+### T38 · Ajustes que no se borran si el archivo se daña
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-004
 
 **Hacer.** Si config.json es ilegible, guardar una copia con fecha antes de escribir y avisar. Cambiar producto usa el escritor seguro que la app ya tiene.
 Archivos: `app/server/lib/config.js`, `app/server/lib/cambiar.js`, `app/herramientas/probar-config-danada.mjs`
@@ -1618,12 +1765,12 @@ node app/herramientas/probar-config-danada.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/config.js app/server/lib/cambiar.js app/herramientas/probar-config-danada.mjs && git commit -m "[AG-datos-guardado] T33: Ajustes que no se borran si el archivo se daña" && git tag mp-T33
+git add app/server/lib/config.js app/server/lib/cambiar.js app/herramientas/probar-config-danada.mjs && git commit -m "[AG-datos-guardado] T38: Ajustes que no se borran si el archivo se daña" && git tag mp-T38
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T32`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T37`.
 
-### T34 · Cambios de base de datos numerados
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-006
+### T39 · Cambios de base de datos numerados
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-006
 
 **Hacer.** Unir los cuatro SQL en una migración inicial con el mismo efecto. Se aplican a mano en el proyecto Kads, sin ramas de Supabase, que cobran aparte. La prueba comprueba el nombre del proyecto antes de aplicar.
 Archivos: `supabase/migrations/20261215000000_inicial.sql`, `supabase/config.toml`, `app/herramientas/probar-migraciones.mjs`, `.github/workflows/probar-nube.yml`
@@ -1640,12 +1787,12 @@ npm install --prefix /tmp/kads-sql @electric-sql/pglite@0.6.1 --no-audit --no-fu
 
 **Checkpoint.**
 ```bash
-git add supabase/migrations/20261215000000_inicial.sql supabase/config.toml app/herramientas/probar-migraciones.mjs .github/workflows/probar-nube.yml && git commit -m "[AG-plataforma] T34: Cambios de base de datos numerados" && git tag mp-T34
+git add supabase/migrations/20261215000000_inicial.sql supabase/config.toml app/herramientas/probar-migraciones.mjs .github/workflows/probar-nube.yml && git commit -m "[AG-plataforma] T39: Cambios de base de datos numerados" && git tag mp-T39
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T33`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T38`.
 
-### T35 · Aviso de anuncios sin copia
-Ola 13 · depende de T29 · módulo bases · requisitos BASE-003
+### T40 · Aviso de anuncios sin copia
+Ola 14 · depende de T34 · módulo bases · requisitos BASE-003
 
 **Hacer.** En la Mac y las copias instaladas, contar anuncios terminados sin respaldo y mostrar un aviso con botón para elegir dónde guardarlos. En la nube no aparece: allí vale el de la copia.
 Archivos: `app/server/lib/guardado.js`, `app/server/rutas/guardado.js`, `app/src/pantallas/inicio/AvisoSinCopia.jsx`, `app/src/pantallas/inicio/index.jsx`, `app/herramientas/probar-aviso-sin-copia.mjs`
@@ -1663,12 +1810,12 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/guardado.js app/server/rutas/guardado.js app/src/pantallas/inicio/AvisoSinCopia.jsx app/src/pantallas/inicio/index.jsx app/herramientas/probar-aviso-sin-copia.mjs && git commit -m "[AG-datos-guardado] T35: Aviso de anuncios sin copia" && git tag mp-T35
+git add app/server/lib/guardado.js app/server/rutas/guardado.js app/src/pantallas/inicio/AvisoSinCopia.jsx app/src/pantallas/inicio/index.jsx app/herramientas/probar-aviso-sin-copia.mjs && git commit -m "[AG-datos-guardado] T40: Aviso de anuncios sin copia" && git tag mp-T40
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T34`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T39`.
 
-### T36 · Remotion y dependencias sin avisos graves
-Ola 14 · depende de T30 · módulo bases · requisitos BASE-007, PRE-007
+### T41 · Remotion y dependencias sin avisos graves
+Ola 15 · depende de T35 · módulo bases · requisitos BASE-007, PRE-007
 
 **Hacer.** Una sola versión exacta de Remotion y node-html-parser al día, según proyecto.json. Leer los cambios antes de subir. Exportar en Mac y en Windows. La prueba corre npm audit y descuenta solo las excepciones escritas en seguridad.md con motivo.
 Archivos: `remotion/package*.json`, `app/package*.json`, `app/herramientas/probar-versiones.mjs`, `masterplan/seguridad.md`
@@ -1687,12 +1834,12 @@ HUMO_FORZAR=1 node app/herramientas/prueba-humo.mjs
 
 **Checkpoint.**
 ```bash
-git add remotion/package*.json app/package*.json app/herramientas/probar-versiones.mjs masterplan/seguridad.md && git commit -m "[AG-motor-produccion] T36: Remotion y dependencias sin avisos graves" && git tag mp-T36
+git add remotion/package*.json app/package*.json app/herramientas/probar-versiones.mjs masterplan/seguridad.md && git commit -m "[AG-motor-produccion] T41: Remotion y dependencias sin avisos graves" && git tag mp-T41
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T35`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T40`.
 
-### T37 · La app comprueba la firma de cada versión
-Ola 14 · depende de T30 · módulo bases · requisitos PRE-008
+### T42 · La app comprueba la firma de cada versión
+Ola 15 · depende de T35 · módulo bases · requisitos PRE-008
 
 **Hacer.** Comprobar con Ed25519 de Node, sin librerías; la clave pública va en la app. La primera versión firmada la instala la app vieja sin comprobar; desde ahí se exige. La privada la crea y guarda el usuario.
 Archivos: `app/server/lib/firma.js`, `app/server/lib/actualizar-publico.js`, `app/herramientas/probar-firma.mjs`
@@ -1709,12 +1856,12 @@ node app/herramientas/probar-firma.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/firma.js app/server/lib/actualizar-publico.js app/herramientas/probar-firma.mjs && git commit -m "[AG-plataforma] T37: La app comprueba la firma de cada versión" && git tag mp-T37
+git add app/server/lib/firma.js app/server/lib/actualizar-publico.js app/herramientas/probar-firma.mjs && git commit -m "[AG-plataforma] T42: La app comprueba la firma de cada versión" && git tag mp-T42
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T36`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T41`.
 
-### T38 · Publicar solo paquetes firmados y sin lo interno
-Ola 15 · depende de T37 · módulo bases · requisitos PRE-008, BASE-008
+### T43 · Publicar solo paquetes firmados y sin lo interno
+Ola 16 · depende de T42 · módulo bases · requisitos PRE-008, BASE-008
 
 **Hacer.** Armar y firmar en App-nube, que es privado, con KADS_FIRMA_PRIVADA, y subir paquete y firma. El flujo del repositorio público deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».
 Archivos: `.github/workflows/avisar-publicacion.yml`, `instalar/.github/workflows/publicar-solo.yml`, `app/herramientas/paquete-compartir.mjs`, `app/herramientas/publicar-version.mjs`, `app/herramientas/probar-publicar-firmado.mjs`
@@ -1732,12 +1879,12 @@ node app/herramientas/probar-firma.mjs
 
 **Checkpoint.**
 ```bash
-git add .github/workflows/avisar-publicacion.yml instalar/.github/workflows/publicar-solo.yml app/herramientas/paquete-compartir.mjs app/herramientas/publicar-version.mjs app/herramientas/probar-publicar-firmado.mjs && git commit -m "[AG-plataforma] T38: Publicar solo paquetes firmados y sin lo interno" && git tag mp-T38
+git add .github/workflows/avisar-publicacion.yml instalar/.github/workflows/publicar-solo.yml app/herramientas/paquete-compartir.mjs app/herramientas/publicar-version.mjs app/herramientas/probar-publicar-firmado.mjs && git commit -m "[AG-plataforma] T43: Publicar solo paquetes firmados y sin lo interno" && git tag mp-T43
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T37`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T42`.
 
-### T39 · Instaladores que comprueban la firma
-Ola 15 · depende de T37 · módulo bases · requisitos PRE-008
+### T44 · Instaladores que comprueban la firma
+Ola 16 · depende de T42 · módulo bases · requisitos PRE-008
 
 **Hacer.** Comprobar la firma antes de abrir el paquete, en Mac y Windows, con lo que ya trae cada sistema o con el Node que instala Kads. Publicar solo con el «sí» del usuario.
 Archivos: `instalar/instalar-mac.sh`, `instalar/instalar-windows.ps1`, `instalar/README.md`, `app/herramientas/probar-instaladores.mjs`
@@ -1754,12 +1901,12 @@ node app/herramientas/probar-instaladores.mjs
 
 **Checkpoint.**
 ```bash
-git add instalar/instalar-mac.sh instalar/instalar-windows.ps1 instalar/README.md app/herramientas/probar-instaladores.mjs && git commit -m "[AG-plataforma] T39: Instaladores que comprueban la firma" && git tag mp-T39
+git add instalar/instalar-mac.sh instalar/instalar-windows.ps1 instalar/README.md app/herramientas/probar-instaladores.mjs && git commit -m "[AG-plataforma] T44: Instaladores que comprueban la firma" && git tag mp-T44
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T38`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T43`.
 
-### T40 · Un error no se disfraza de vacío
-Ola 16 · depende de T39, T38 · módulo experiencia · requisitos UI-002
+### T45 · Un error no se disfraza de vacío
+Ola 17 · depende de T44, T43 · módulo experiencia · requisitos UI-002
 
 **Hacer.** Usar ErrorDeCarga (nació en T09) en Mis anuncios, Usuarios y la cuenta, con los estados de EXPERIENCE.md. Usuarios confirma con el Modal propio.
 Archivos: `app/src/pantallas/anuncios/index.jsx`, `app/src/pantallas/usuarios/index.jsx`, `app/src/datos/cuenta.js`, `app/src/App.jsx`
@@ -1777,12 +1924,12 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/src/pantallas/anuncios/index.jsx app/src/pantallas/usuarios/index.jsx app/src/datos/cuenta.js app/src/App.jsx && git commit -m "[AG-diseno] T40: Un error no se disfraza de vacío" && git tag mp-T40
+git add app/src/pantallas/anuncios/index.jsx app/src/pantallas/usuarios/index.jsx app/src/datos/cuenta.js app/src/App.jsx && git commit -m "[AG-diseno] T45: Un error no se disfraza de vacío" && git tag mp-T45
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T39`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T44`.
 
-### T41 · Foco visible y textos legibles
-Ola 16 · depende de T39, T38 · módulo experiencia · requisitos UI-001, UI-004
+### T46 · Foco visible y textos legibles
+Ola 17 · depende de T44, T43 · módulo experiencia · requisitos UI-001, UI-004
 
 **Hacer.** Anillo de foco donde hoy se anula y --texto-3 en ayudas y fechas. Aplicar las 4 reglas de DESIGN.md. Los contrastes se comprueban con axe en la última ola.
 Archivos: `app/src/componentes/Campo.css`, `app/src/pantallas/usuarios/usuarios.css`, `app/src/pantallas/chat-imagenes/chat.css`, `app/src/pantallas/nuevo/nuevo.css`, `app/src/pantallas/editor/editor.css`
@@ -1800,12 +1947,12 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/src/componentes/Campo.css app/src/pantallas/usuarios/usuarios.css app/src/pantallas/chat-imagenes/chat.css app/src/pantallas/nuevo/nuevo.css app/src/pantallas/editor/editor.css && git commit -m "[AG-diseno] T41: Foco visible y textos legibles" && git tag mp-T41
+git add app/src/componentes/Campo.css app/src/pantallas/usuarios/usuarios.css app/src/pantallas/chat-imagenes/chat.css app/src/pantallas/nuevo/nuevo.css app/src/pantallas/editor/editor.css && git commit -m "[AG-diseno] T46: Foco visible y textos legibles" && git tag mp-T46
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T40`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T45`.
 
-### T42 · La entrada con la marca vigente
-Ola 16 · depende de T39, T38 · módulo experiencia · requisitos UI-005
+### T47 · La entrada con la marca vigente
+Ola 17 · depende de T44, T43 · módulo experiencia · requisitos UI-005
 
 **Hacer.** Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md.
 Archivos: `app/server/lib/acceso.js`, `app/herramientas/probar-fuentes-entrar.mjs`
@@ -1823,12 +1970,12 @@ node app/herramientas/probar-acceso.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/acceso.js app/herramientas/probar-fuentes-entrar.mjs && git commit -m "[AG-diseno] T42: La entrada con la marca vigente" && git tag mp-T42
+git add app/server/lib/acceso.js app/herramientas/probar-fuentes-entrar.mjs && git commit -m "[AG-diseno] T47: La entrada con la marca vigente" && git tag mp-T47
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T41`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T46`.
 
-### T43 · Pestañas e iconos accesibles
-Ola 16 · depende de T39, T38 · módulo experiencia · requisitos UI-007
+### T48 · Pestañas e iconos accesibles
+Ola 17 · depende de T44, T43 · módulo experiencia · requisitos UI-007
 
 **Hacer.** Pestañas con su panel, flechas, Inicio y Fin. PestanasSeccion pasa a navegación con enlaces. Iconos de Lucide con nombre en lugar de emojis. Si una pantalla necesita su id de panel y no está en la lista, reportarlo.
 Archivos: `app/src/componentes/Pestanas.jsx`, `app/src/marco/PestanasSeccion.jsx`, `app/src/pantallas/nuevo/Guiones.jsx`, `app/src/pantallas/chat-imagenes/index.jsx`, `app/src/pantallas/oficina/index.jsx`
@@ -1846,12 +1993,12 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/src/componentes/Pestanas.jsx app/src/marco/PestanasSeccion.jsx app/src/pantallas/nuevo/Guiones.jsx app/src/pantallas/chat-imagenes/index.jsx app/src/pantallas/oficina/index.jsx && git commit -m "[AG-diseno] T43: Pestañas e iconos accesibles" && git tag mp-T43
+git add app/src/componentes/Pestanas.jsx app/src/marco/PestanasSeccion.jsx app/src/pantallas/nuevo/Guiones.jsx app/src/pantallas/chat-imagenes/index.jsx app/src/pantallas/oficina/index.jsx && git commit -m "[AG-diseno] T48: Pestañas e iconos accesibles" && git tag mp-T48
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T42`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T47`.
 
-### T44 · Carga inicial más ligera
-Ola 17 · depende de T40, T41, T43 · módulo experiencia · requisitos UI-006
+### T49 · Carga inicial más ligera
+Ola 18 · depende de T45, T46, T48 · módulo experiencia · requisitos UI-006
 
 **Hacer.** Medir primero. Separar el dato del motor de imágenes de su pantalla, cargar el chat de la oficina cuando se abre y las letras donde se usan. Anotar KB antes y después.
 Archivos: `app/src/marco/MenuLateral.jsx`, `app/src/marco/AvisoCoordinadora.jsx`, `app/src/datos/motor-imagenes.js`, `app/src/pantallas/ajustes/ChatGPTImagenes.jsx`, `app/src/main.jsx`
@@ -1869,14 +2016,14 @@ npm run probar -- rapido
 
 **Checkpoint.**
 ```bash
-git add app/src/marco/MenuLateral.jsx app/src/marco/AvisoCoordinadora.jsx app/src/datos/motor-imagenes.js app/src/pantallas/ajustes/ChatGPTImagenes.jsx app/src/main.jsx && git commit -m "[AG-diseno] T44: Carga inicial más ligera" && git tag mp-T44
+git add app/src/marco/MenuLateral.jsx app/src/marco/AvisoCoordinadora.jsx app/src/datos/motor-imagenes.js app/src/pantallas/ajustes/ChatGPTImagenes.jsx app/src/main.jsx && git commit -m "[AG-diseno] T49: Carga inicial más ligera" && git tag mp-T49
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T43`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T48`.
 
-### T45 · Saltar al contenido y prueba de accesibilidad
-Ola 17 · depende de T40, T41, T42, T43 · módulo experiencia · requisitos UI-003, UI-001, UI-004, UI-007
+### T50 · Saltar al contenido y prueba de accesibilidad
+Ola 18 · depende de T45, T46, T47, T48 · módulo experiencia · requisitos UI-003, UI-001, UI-004, UI-007
 
-**Hacer.** Enlace «Saltar al contenido» y foco al título al navegar. Prueba con Playwright y axe de los 7 pasos de EXPERIENCE.md, en los dos temas y a 375 px, con datos simulados.
+**Hacer.** Enlace «Saltar al contenido» y foco al título al navegar. Prueba con Playwright y axe de los 8 pasos de EXPERIENCE.md, en los dos temas y a 375 px, con datos simulados.
 Archivos: `app/src/App.jsx`, `app/src/marco/marco.css`, `app/herramientas/probar-accesibilidad.mjs`, `app/package*.json`
 
 **Hecho cuando.**
@@ -1894,14 +2041,14 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/src/App.jsx app/src/marco/marco.css app/herramientas/probar-accesibilidad.mjs app/package*.json && git commit -m "[AG-diseno] T45: Saltar al contenido y prueba de accesibilidad" && git tag mp-T45
+git add app/src/App.jsx app/src/marco/marco.css app/herramientas/probar-accesibilidad.mjs app/package*.json && git commit -m "[AG-diseno] T50: Saltar al contenido y prueba de accesibilidad" && git tag mp-T50
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T44`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T49`.
 
 ## 13. Gate de cada ola
 
 #### Gate rápido (al integrar cada ola)
-Hasta la ola 12 solo existe `npm run probar`; lint y typecheck nacen en la ola 13.
+Hasta la ola 13 solo existe `npm run probar`; lint y typecheck nacen en la ola 14.
 
 ```sh
 npm run lint
@@ -1937,12 +2084,12 @@ En GitHub, `probar-nube.yml` en verde: arma el motor en Docker y llega al MP4 si
 - [ ] Los cuatro SQL, las variables y `KADS_CIFRADO` guardada en el gestor
 - [ ] Google y el correo de administrador reservado
 - [ ] Copia de la Mac en un disco
-- [ ] Clave privada de la firma creada y guardada (antes de la ola 14)
+- [ ] Clave privada de la firma creada y guardada (antes de la ola 15)
 - [ ] «Sí» a cada fusión en `main`: publica a las copias instaladas
 
 ## 14. Cierre
 
 El proyecto está terminado cuando:
-- las 45 tareas tienen su tag `mp-<id>`;
+- las 50 tareas tienen su tag `mp-<id>`;
 - el gate de la última ola sale 0 sobre una copia limpia del repositorio: `node masterplan/bin/masterplan.mjs cierre` (clona a una carpeta temporal y corre ahí el gate rápido, sin cambiar de carpeta);
 - el reporte final dice cuántas desviaciones y adivinanzas hubo. Con 0 y 0, el plano se sostuvo solo; si no, cada una es un arreglo del plano, no del código.

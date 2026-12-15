@@ -33,7 +33,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | anónimo | Ver la entrada y pedir acceso |
 | `pendiente`, `rechazado` | Nada más que ver su estado |
 | `empleado`, `socio` | Solo las secciones que el dueño les marque; en la nube, nunca las de IA de textos (NUBE-014) |
-| `owner` | Todo: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
+| `owner` | Todo lo que su etapa tenga abierto: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
 | sistema | Puerta y motor, con la llave de servicio |
 
 Los roles se cambian solo por la función `kads_cambiar_acceso`, que comprueba en la base que pide el dueño.
@@ -67,7 +67,7 @@ En Vercel, entorno Production, marcados como Sensitive, salvo la firma. Ninguno 
 | `GMAIL_CORREO`, `GMAIL_CLAVE_APP` (opcionales) | App en el motor, para NUBE-013 |
 | Sesión de Claude y Codex | App en el motor; se respaldan cifradas, por decisión del usuario |
 
-No son secretas: `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
+No son secretas: `KADS_ETAPA`, `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
 Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no se cambia sin volver a cifrar el respaldo. En las pruebas automáticas todas son falsas.
 
 ## Límites de uso

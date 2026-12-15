@@ -105,13 +105,14 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | La cuenta sube sola | NUBE-016: los dos topes se ponen antes de encender | 2 |
 | Las horas incluidas se acaban a mitad de mes | NUBE-013, avisos de Vercel, y la Mac mientras tanto; lo respaldado se conserva | 2 |
 | Kads sumaría un segundo proyecto pagado en Supabase | Revisar la organización antes de crearlo | 2 |
-| El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 3 | 2 |
-| Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en la etapa 3 | 2 |
+| El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 4 | 2 |
+| Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en las etapas 1 y 4 | 2 |
 | Un video largo demora la actualización | NUBE-009 publica sola al terminar | 2 |
 | Licencia de Remotion: es gratis [hasta 3 personas](https://www.remotion.dev/docs/license); con 4 cobra (2026-12-15) | Máximo 3 personas hacen videos | 2 |
 | Cambia o falla el motor en beta de Vercel | Volver a la Mac con la copia de NUBE-010 | 2 |
 | Una página ajena ataca la máquina que tiene claves | PRE-002, PRE-006, PRE-009; si no hay protección, Landings sigue cerrada en la nube | 1 y 2 |
 | Un cambio dañado llega a las copias instaladas | BASE-001 y PRE-008; antes de eso, humo y `qa` en cada cambio | 3 |
+| Horas gastadas con el motor olvidado antes de la etapa 4 | El tope lo apaga; el aviso llega con el video (NUBE-013) | 2 |
 | Se trabaja a la vez en la Mac y en la nube | ADR-006; importar no pisa datos | 2 |
 
 ## Orden de construcción
@@ -119,11 +120,17 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | Paso | Qué incluye | Termina cuando |
 |---|---|---|
 | 1. Seguridad pendiente | PRE-001 a PRE-006 | Sus pruebas pasan y `qa` dice «listo» |
-| 2. Kads en la nube | NUBE-001 a 010 y 013 a 015 en código; el usuario crea las cuentas y pega las claves; NUBE-016 antes de encender; NUBE-011, NUBE-012 por etapas; PRE-009 antes de la etapa 4 | Las 5 etapas tienen su prueba real anotada |
+| 2. Kads en la nube | NUBE-001 a 010 y 013 a 015 en código; el usuario crea las cuentas y pega las claves; NUBE-016 antes de encender; NUBE-011, NUBE-012 por etapas; PRE-009 antes de la etapa 3 | Las 5 etapas tienen su prueba real anotada |
 | 3. Ola 2, bases | BASE-001 a 008, PRE-007, PRE-008 | Un cambio con falla a propósito no se puede publicar |
 | 4. Ola 3, experiencia | UI-001 a 007 | Teclado, contraste y errores pasan su prueba |
 
 Cada paso se fusiona con el «sí» del usuario, porque fusionar publica a las copias instaladas.
+
+**Etapas de la nube (D-054):** 1) encender y entrar · 2) anuncio de imagen · 3) landing · 4) video · 5) las demás secciones. Lo que no ha llegado a su etapa está oculto y cerrado en la nube (NUBE-012). Lo que solo sirve al video se construye después de la landing.
+
+**Qué guarda Supabase:** cuentas y permisos en tablas, la fila de pedidos, y todo el contenido (productos, imágenes, landings) como respaldo cifrado. No hay una tabla por producto o por landing: la app sigue trabajando con sus archivos, como en la Mac.
+
+**Imágenes de las landings:** salen de la cuenta de ChatGPT del dueño, que se conecta en la etapa 1. Gastan su plan, no kie.ai.
 
 **Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización de Supabase sin otro proyecto activo y con tope de gasto · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 2 GB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
 

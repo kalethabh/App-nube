@@ -14,7 +14,7 @@
       "app/herramientas/probar-todo.mjs",
       "masterplan/bin/masterplan.mjs"
     ],
-    "hacer": "Corredor en modo prueba, sin gastar, por grupos (rapido, seguridad, nube, completo). Cada prueba dice su grupo en la primera línea; una nueva entra sola y, sin grupo, va a completo. Anotar como conocidas las que ya fallan hoy en main, con su motivo, sin arreglarlas. Copiar la herramienta de Masterplan al repo. El lint y la revisión obligatoria llegan en la ola 13.",
+    "hacer": "Corredor en modo prueba, sin gastar, por grupos (rapido, seguridad, nube, completo). Cada prueba dice su grupo en la primera línea; una nueva entra sola y, sin grupo, va a completo. Anotar como conocidas las que ya fallan hoy en main, con su motivo, sin arreglarlas. Copiar la herramienta de Masterplan al repo. El lint y la revisión obligatoria llegan en la ola 14.",
     "criterios": [
       "CUANDO se corre el grupo rápido EL SISTEMA DEBE terminar con salida 0 y la lista de pruebas con su resultado",
       "CUANDO aparece un archivo de prueba nuevo EL SISTEMA DEBE incluirlo sin cambiar el corredor",
@@ -25,7 +25,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add package.json app/herramientas/probar-todo.mjs masterplan/bin/masterplan.mjs && git commit -m \"[AG-plataforma] T01: Una sola orden para las pruebas que ya existen\" && git tag mp-T01",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "hito": "esqueleto"
   },
@@ -46,7 +46,7 @@
       "deploy/nube/puerta.mjs",
       "app/herramientas/probar-rutas-variantes.mjs"
     ],
-    "hacer": "Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación), en un archivo común que usan la app y la puerta. Probar cada sección protegida. No tocar acceso.js: lo tiene reservado la rama ag/diseno/marca-gala-fase-5.",
+    "hacer": "Normalizar la ruta una sola vez antes de los porteros (mayúsculas, barra final, codificación), en un archivo común que usan la app y la puerta. Probar cada sección protegida. No tocar acceso.js.",
     "criterios": [
       "CUANDO una cuenta sin la sección pide su ruta con 5 variantes EL SISTEMA DEBE responder 403 en todas",
       "CUANDO el dueño pide esas mismas variantes EL SISTEMA DEBE responder igual que a la ruta normal",
@@ -58,7 +58,7 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/compartido/ruta-normal.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m \"[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta\" && git tag mp-T02",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -79,7 +79,7 @@
       "app/server/lib/productos.js",
       "app/herramientas/probar-descarga-segura.mjs"
     ],
-    "hacer": "Un solo cliente de descarga: resuelve el nombre, rechaza direcciones privadas, locales y de metadatos, conecta a la dirección ya revisada y repite la revisión en cada redirección. Reemplaza el filtro de productos.js. Revisar también ganadores.js e imagen-ads. Si otro archivo descarga direcciones escritas por personas, crear una tarea que bloquee T25.",
+    "hacer": "Un solo cliente de descarga: resuelve el nombre, rechaza direcciones privadas, locales y de metadatos, conecta a la dirección ya revisada y repite la revisión en cada redirección. Reemplaza el filtro de productos.js. Revisar también ganadores.js e imagen-ads. Si otro archivo descarga direcciones escritas por personas, crear una tarea que bloquee la etapa que lo usa.",
     "criterios": [
       "CUANDO la dirección es privada, local o de metadatos, en IPv4 o IPv6 EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA",
       "CUANDO una dirección pública redirige a una privada EL SISTEMA DEBE rechazarla sin pedirla",
@@ -90,7 +90,7 @@
       "node app/herramientas/probar-landings.mjs"
     ],
     "checkpoint": "git add app/server/lib/descarga-segura.js app/server/lib/landings/clonar.js app/server/lib/landings/mis-plantillas.js app/server/lib/productos.js app/herramientas/probar-descarga-segura.mjs && git commit -m \"[AG-ventas] T03: Descargas de páginas ajenas sin llegar a la red interna\" && git tag mp-T03",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -120,7 +120,7 @@
       "node app/herramientas/probar-modos-investigacion.mjs"
     ],
     "checkpoint": "git add app/server/lib/investigacion.js app/server/lib/competencia.js app/server/lib/modos-investigacion/index.js app/herramientas/probar-ia-con-internet.mjs && git commit -m \"[AG-investigacion] T04: La investigación solo lee su propio producto\" && git tag mp-T04",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -287,7 +287,7 @@
       "app/src/pantallas/ajustes/Guardado.jsx",
       "app/herramientas/probar-ajustes-nube.mjs"
     ],
-    "hacer": "En la nube, Conexiones muestra qué claves hay y que se cambian en Vercel, sin campo para escribirlas. Crear ErrorDeCarga (DESIGN.md) y usarla en las dos pantallas. Las fechas de Guardado se conectan en T22.",
+    "hacer": "En la nube, Conexiones muestra qué claves hay y que se cambian en Vercel, sin campo para escribirlas. Crear ErrorDeCarga (DESIGN.md) y usarla en las dos pantallas. Las fechas de Guardado se conectan en la tarea de avisos.",
     "criterios": [
       "CUANDO se intenta guardar una clave en la nube EL SISTEMA DEBE responder 409 CLAVES_EN_VERCEL sin crear .env",
       "CUANDO se abre Conexiones en la nube EL SISTEMA DEBE mostrar cuáles claves existen, nunca su valor",
@@ -402,7 +402,7 @@
   {
     "id": "T13",
     "titulo": "Páginas ajenas en un navegador protegido",
-    "ola": 4,
+    "ola": 5,
     "depende": [
       "T03",
       "T07"
@@ -436,7 +436,7 @@
   },
   {
     "id": "T14",
-    "titulo": "Marca antes de cada pedido de pago",
+    "titulo": "Marca antes de cada imagen de pago",
     "ola": 5,
     "depende": [
       "T08",
@@ -450,13 +450,12 @@
     "archivos": [
       "produccion/marca-pedido.js",
       "produccion/kie-client.js",
-      "produccion/elevenlabs-client.js",
       "deploy/nube/motor.mjs",
       "app/herramientas/probar-marca-pedido.mjs"
     ],
-    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. La música va en otra tarea.",
+    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video.",
     "criterios": [
-      "CUANDO el motor se cierra con un clip en camino EL SISTEMA DEBE retomarlo al volver con un solo cobro simulado",
+      "CUANDO el motor se cierra con una imagen en camino EL SISTEMA DEBE retomarla al volver con un solo cobro simulado",
       "CUANDO el corte ocurre entre la marca y el número EL SISTEMA DEBE dejarlo «Por revisar» y no pedirlo otra vez",
       "CUANDO la marca no queda respaldada en 30 segundos EL SISTEMA DEBE no hacer el pedido y decirlo",
       "CUANDO corre en la Mac EL SISTEMA DEBE pedir con la misma rapidez de hoy"
@@ -466,45 +465,13 @@
       "node app/herramientas/probar-limites.mjs",
       "npm run probar -- rapido"
     ],
-    "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js produccion/elevenlabs-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada pedido de pago\" && git tag mp-T14",
+    "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada imagen de pago\" && git tag mp-T14",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
     "id": "T15",
-    "titulo": "Un video a la vez, sin quedarse colgado",
-    "ola": 5,
-    "depende": [
-      "T08"
-    ],
-    "agente": "motor-produccion",
-    "kit": "masterplan:kit-trabajos",
-    "specs": [
-      "NUBE-006"
-    ],
-    "archivos": [
-      "app/server/lib/colas.js",
-      "produccion/ensamblar.js",
-      "app/herramientas/probar-armado-nube.mjs"
-    ],
-    "hacer": "En la nube, la fila de trabajos pesados tiene un lugar. Si el navegador del armado se cierra, terminarlo, reintentar una vez y después mostrar el error.",
-    "criterios": [
-      "CUANDO se piden dos videos en la nube EL SISTEMA DEBE armar el segundo al terminar el primero",
-      "CUANDO el navegador del armado se cierra EL SISTEMA DEBE terminar en menos de 5 minutos en MP4 o en error visible",
-      "CUANDO corre en la Mac EL SISTEMA DEBE conservar los lugares de hoy"
-    ],
-    "verificar": [
-      "node app/herramientas/probar-armado-nube.mjs",
-      "node app/herramientas/probar-exportar-tramos.mjs"
-    ],
-    "checkpoint": "git add app/server/lib/colas.js produccion/ensamblar.js app/herramientas/probar-armado-nube.mjs && git commit -m \"[AG-motor-produccion] T15: Un video a la vez, sin quedarse colgado\" && git tag mp-T15",
-    "estado": "pendiente",
-    "fase_producto": "nucleo",
-    "modulo": "nube"
-  },
-  {
-    "id": "T16",
     "titulo": "Copia en disco, comprobada",
     "ola": 5,
     "depende": [
@@ -530,17 +497,18 @@
       "node app/herramientas/probar-copia-nube.mjs",
       "node --test app/herramientas/probar-nube.mjs"
     ],
-    "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T16: Copia en disco, comprobada\" && git tag mp-T16",
+    "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T15: Copia en disco, comprobada\" && git tag mp-T15",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
-    "id": "T17",
-    "titulo": "IA de textos solo para el dueño en la nube",
+    "id": "T16",
+    "titulo": "Secciones apagadas hasta que llegue su etapa",
     "ola": 5,
     "depende": [
-      "T05"
+      "T05",
+      "T07"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-auth",
@@ -551,24 +519,61 @@
     "archivos": [
       "app/server/lib/permisos.js",
       "app/compartido/permisos.js",
-      "app/src/pantallas/usuarios/index.jsx",
-      "app/herramientas/probar-solo-dueno.mjs"
+      "app/server/lib/acceso.js",
+      "deploy/nube/puerta.mjs",
+      "app/herramientas/probar-etapas.mjs"
     ],
-    "hacer": "Lista única de secciones con IA de textos en app/compartido/permisos.js. En la nube se niegan a quien no sea dueño, aunque estén marcadas, también en acciones entre secciones. La nube se reconoce con KADS_NUBE=1 en el motor y con VERCEL=1 en la puerta, dentro de ese mismo archivo.",
+    "hacer": "En la nube, KADS_ETAPA (1 a 5, sin valor = 1) decide qué secciones existen, con el mapa de specs/nube.md en app/compartido/permisos.js. Lo cerrado se niega a todos, también al dueño; un dato que comparten varias secciones se lee si una está abierta. Las de IA de textos son solo del dueño. /api/acceso/yo informa la etapa. En acceso.js no tocar la página de entrar.",
     "criterios": [
-      "CUANDO un empleado con Nuevo anuncio marcado entra en la nube EL SISTEMA DEBE responder 403 SOLO_DUENO_EN_NUBE",
-      "CUANDO ese empleado entra en la Mac EL SISTEMA DEBE dejarlo pasar",
-      "CUANDO un empleado pide una sección sin marcar EL SISTEMA DEBE responder 403",
-      "CUANDO el dueño abre Usuarios en la nube EL SISTEMA DEBE ver esas secciones como «Solo tú»"
+      "CUANDO el dueño pide una sección de una etapa posterior en la nube EL SISTEMA DEBE responder 403 SECCION_SIN_ABRIR",
+      "CUANDO un empleado con imágenes marcada entra en la nube EL SISTEMA DEBE responder 403 SOLO_DUENO_EN_NUBE",
+      "CUANDO KADS_ETAPA falta o no es válida EL SISTEMA DEBE abrir solo la etapa 1",
+      "CUANDO alguien llama al conector de Claude antes de la etapa 5 EL SISTEMA DEBE responder 404, aunque la clave sea buena",
+      "CUANDO corre en la Mac EL SISTEMA DEBE no cambiar nada"
     ],
     "verificar": [
-      "node app/herramientas/probar-solo-dueno.mjs",
-      "node app/herramientas/probar-permisos.mjs"
+      "node app/herramientas/probar-etapas.mjs",
+      "node app/herramientas/probar-permisos.mjs",
+      "node app/herramientas/probar-rutas-variantes.mjs",
+      "node app/herramientas/probar-acceso.mjs"
     ],
-    "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-solo-dueno.mjs && git commit -m \"[AG-plataforma] T17: IA de textos solo para el dueño en la nube\" && git tag mp-T17",
+    "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m \"[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa\" && git tag mp-T16",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
+  },
+  {
+    "id": "T17",
+    "titulo": "Descargas seguras en imágenes, tiendas y ganadores",
+    "ola": 5,
+    "depende": [
+      "T03"
+    ],
+    "agente": "ventas",
+    "specs": [
+      "PRE-002"
+    ],
+    "archivos": [
+      "app/server/lib/shopify/trabajos.js",
+      "app/server/lib/imagen-ads/estructuras.js",
+      "app/server/lib/ganadores.js",
+      "app/herramientas/probar-descargas-restantes.mjs"
+    ],
+    "hacer": "Pasar por descarga-segura.js las descargas que encontró T03 en estos archivos: products.json de una tienda, estructuras y medios de ganadores. Conservar sus listas de sitios permitidos.",
+    "criterios": [
+      "CUANDO la dirección o su redirección es interna EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA",
+      "CUANDO la dirección es pública EL SISTEMA DEBE traer lo mismo que hoy",
+      "CUANDO la descarga falla por otra causa EL SISTEMA DEBE mostrar el mensaje de hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-descargas-restantes.mjs",
+      "node app/herramientas/probar-shopify.mjs",
+      "node app/herramientas/probar-imagen-ads.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores\" && git tag mp-T17",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "seguridad"
   },
   {
     "id": "T18",
@@ -612,67 +617,70 @@
   },
   {
     "id": "T19",
-    "titulo": "Marca de pago también para la música",
+    "titulo": "El menú muestra solo lo abierto",
     "ola": 6,
     "depende": [
-      "T14"
+      "T16"
     ],
-    "agente": "motor-produccion",
-    "kit": "masterplan:kit-ia-media",
+    "agente": "diseno",
+    "kit": "masterplan:kit-frontend",
     "specs": [
-      "NUBE-005"
+      "NUBE-012",
+      "NUBE-014"
     ],
     "archivos": [
-      "produccion/suno-retomable.js",
-      "produccion/generar-musica.js",
-      "produccion/generar-cancion.js",
-      "app/herramientas/probar-marca-musica.mjs"
+      "app/src/marco/MenuLateral.jsx",
+      "app/src/App.jsx",
+      "app/src/datos/cuenta.js",
+      "app/src/pantallas/usuarios/index.jsx",
+      "app/herramientas/probar-menu-etapas.mjs"
     ],
-    "hacer": "Usar marca-pedido.js en los dos pedidos de Suno (generar y extender), que hoy pasan por suno-retomable.js. Mismo comportamiento que imagen y video.",
+    "hacer": "En la nube, ocultar del menú y de Inicio las secciones cerradas; si alguien llega por un enlace, mostrar el texto de EXPERIENCE.md. Usuarios marca «Solo tú» y «Etapa N». En la Mac todo sigue igual.",
     "criterios": [
-      "CUANDO el motor se cierra con una canción en camino EL SISTEMA DEBE retomarla con un solo cobro simulado",
-      "CUANDO hay marca sin número EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez",
-      "CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy"
+      "CUANDO la nube está en etapa 2 EL SISTEMA DEBE mostrar en el menú las secciones de las etapas 1 y 2, y ninguna otra",
+      "CUANDO se abre el enlace de una sección cerrada EL SISTEMA DEBE decir que todavía no está abierta, sin pantalla en blanco",
+      "CUANDO la etapa no se puede leer EL SISTEMA DEBE mostrar solo la etapa 1",
+      "CUANDO corre en la Mac EL SISTEMA DEBE mostrar el menú completo"
     ],
     "verificar": [
-      "node app/herramientas/probar-marca-musica.mjs",
-      "node app/herramientas/probar-marca-pedido.mjs"
+      "node app/herramientas/probar-menu-etapas.mjs",
+      "npm run build --prefix app"
     ],
-    "checkpoint": "git add produccion/suno-retomable.js produccion/generar-musica.js produccion/generar-cancion.js app/herramientas/probar-marca-musica.mjs && git commit -m \"[AG-motor-produccion] T19: Marca de pago también para la música\" && git tag mp-T19",
+    "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/App.jsx app/src/datos/cuenta.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-menu-etapas.mjs && git commit -m \"[AG-diseno] T19: El menú muestra solo lo abierto\" && git tag mp-T19",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
     "id": "T20",
-    "titulo": "Ver y resolver lo que quedó «Por revisar»",
+    "titulo": "Ver y resolver imágenes «Por revisar»",
     "ola": 6,
     "depende": [
       "T14"
     ],
-    "agente": "motor-produccion",
+    "agente": "imagenes",
     "specs": [
       "NUBE-005"
     ],
     "archivos": [
-      "app/server/lib/conductor.js",
-      "app/server/rutas/produccion.js",
-      "app/src/pantallas/produccion/PanelPieza.jsx",
-      "app/src/pantallas/tablero/TeNecesitan.jsx",
-      "app/herramientas/probar-por-revisar.mjs"
+      "app/server/rutas/imagen-ads.js",
+      "app/src/pantallas/imagenes-lote/Variacion.jsx",
+      "app/src/pantallas/imagenes-lote/Avance.jsx",
+      "app/herramientas/probar-imagen-por-revisar.mjs"
     ],
-    "hacer": "Mostrar la pieza y el texto de EXPERIENCE.md en Producción y Progreso. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.",
+    "hacer": "En el lote, mostrar la pieza con marca sin número y el texto de EXPERIENCE.md. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.",
     "criterios": [
-      "CUANDO una pieza queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar» en las dos pantallas",
+      "CUANDO una imagen queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar»",
       "CUANDO se elige pedirla otra vez EL SISTEMA DEBE mostrar el costo y esperar el sí",
-      "CUANDO nadie decide EL SISTEMA DEBE dejar detenida solo esa pieza, sin cobrar",
+      "CUANDO nadie decide EL SISTEMA DEBE terminar las demás y no cobrar esa",
       "CUANDO la búsqueda en el proveedor falla EL SISTEMA DEBE decirlo y mantener «Por revisar»"
     ],
     "verificar": [
-      "node app/herramientas/probar-por-revisar.mjs",
+      "node app/herramientas/probar-imagen-por-revisar.mjs",
+      "node app/herramientas/probar-imagen-ads.mjs",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/server/lib/conductor.js app/server/rutas/produccion.js app/src/pantallas/produccion/PanelPieza.jsx app/src/pantallas/tablero/TeNecesitan.jsx app/herramientas/probar-por-revisar.mjs && git commit -m \"[AG-motor-produccion] T20: Ver y resolver lo que quedó «Por revisar»\" && git tag mp-T20",
+    "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
@@ -721,7 +729,7 @@
     "ola": 7,
     "depende": [
       "T09",
-      "T16",
+      "T15",
       "T18"
     ],
     "agente": "datos-guardado",
@@ -756,39 +764,6 @@
   },
   {
     "id": "T23",
-    "titulo": "Aviso de motor encendido sin uso",
-    "ola": 7,
-    "depende": [
-      "T18"
-    ],
-    "agente": "plataforma",
-    "kit": "masterplan:kit-observabilidad",
-    "specs": [
-      "NUBE-013"
-    ],
-    "archivos": [
-      "app/server/lib/aviso-sin-uso.js",
-      "app/server/index.js",
-      "app/server/lib/notificaciones.js",
-      "app/herramientas/probar-aviso-sin-uso.mjs"
-    ],
-    "hacer": "En la nube, contar 2 horas sin generaciones ni cambios; las consultas automáticas no cuentan como uso. Avisar en pantalla y por el Gmail ya integrado, si está configurado. Si notificaciones.js no existe, usar el lugar real de los avisos y reportarlo.",
-    "criterios": [
-      "CUANDO pasan 2 horas sin uso EL SISTEMA DEBE avisar una sola vez",
-      "CUANDO se vuelve a usar y pasan otras 2 horas EL SISTEMA DEBE avisar de nuevo",
-      "CUANDO no hay Gmail o el correo falla EL SISTEMA DEBE avisar solo en pantalla sin detener nada"
-    ],
-    "verificar": [
-      "node app/herramientas/probar-aviso-sin-uso.mjs",
-      "npm run probar -- rapido"
-    ],
-    "checkpoint": "git add app/server/lib/aviso-sin-uso.js app/server/index.js app/server/lib/notificaciones.js app/herramientas/probar-aviso-sin-uso.mjs && git commit -m \"[AG-plataforma] T23: Aviso de motor encendido sin uso\" && git tag mp-T23",
-    "estado": "pendiente",
-    "fase_producto": "nucleo",
-    "modulo": "nube"
-  },
-  {
-    "id": "T24",
     "titulo": "Guía al día con el límite de gasto",
     "ola": 7,
     "depende": [
@@ -813,27 +788,26 @@
     "verificar": [
       "node app/herramientas/probar-presupuesto.mjs"
     ],
-    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T24: Guía al día con el límite de gasto\" && git tag mp-T24",
+    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T23: Guía al día con el límite de gasto\" && git tag mp-T23",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
-    "id": "T25",
+    "id": "T24",
     "titulo": "Etapa 1: encender y entrar a Kads en la nube",
     "ola": 8,
     "depende": [
-      "T03",
       "T10",
       "T13",
       "T15",
+      "T16",
       "T17",
       "T19",
       "T20",
       "T21",
       "T22",
-      "T23",
-      "T24"
+      "T23"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -847,9 +821,9 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, actualizar, volver a la versión anterior, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
+    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
     "criterios": [
-      "CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y anuncios",
+      "CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
       "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada"
@@ -857,48 +831,251 @@
     "verificar": [
       "grep -qE \"^\\| 1 \\| pasa \\|\" masterplan/etapas.md"
     ],
-    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T25: Etapa 1: encender y entrar a Kads en la nube\" && git tag mp-T25",
+    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T24: Etapa 1: encender y entrar a Kads en la nube\" && git tag mp-T24",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube",
     "hito": "visible"
   },
   {
-    "id": "T26",
-    "titulo": "Etapa 2: una imagen real en la nube",
+    "id": "T25",
+    "titulo": "Etapa 2: un anuncio de imagen real en la nube",
     "ola": 9,
+    "depende": [
+      "T24"
+    ],
+    "agente": "plataforma",
+    "kit": "masterplan:kit-deploy",
+    "specs": [
+      "NUBE-001",
+      "NUBE-005",
+      "NUBE-012"
+    ],
+    "archivos": [
+      "masterplan/etapas.md"
+    ],
+    "hacer": "Poner KADS_ETAPA=2. El dueño crea un anuncio de imagen de un producto real con saldo existente, tras ver el costo y decir «sí». Regenerar una variación y descargar. Anotar costo, tiempo y uso de Vercel.",
+    "criterios": [
+      "CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez",
+      "CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta",
+      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor"
+    ],
+    "verificar": [
+      "grep -qE \"^\\| 2 \\| pasa \\|\" masterplan/etapas.md"
+    ],
+    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T25: Etapa 2: un anuncio de imagen real en la nube\" && git tag mp-T25",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T26",
+    "titulo": "Etapa 3: una landing real en la nube",
+    "ola": 10,
     "depende": [
       "T25"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
     "specs": [
-      "NUBE-001",
-      "NUBE-012"
+      "NUBE-012",
+      "PRE-009"
     ],
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "El dueño conecta su IA de textos y genera una imagen de un producto real con saldo existente de kie.ai, tras ver el costo y decir «sí». Anotar costo, tiempo y uso de Vercel.",
+    "hacer": "Poner KADS_ETAPA=3. Hacer una landing desde una investigación importada, con imágenes de la cuenta de ChatGPT del dueño; verla y descargarla. Publicar en Shopify espera a la etapa 5. Comprobar si Chrome protegido abre: si no, clonar páginas ajenas queda cerrado.",
     "criterios": [
-      "CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez",
-      "CUANDO un empleado pide esa sección EL SISTEMA DEBE responder 403",
-      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor"
+      "CUANDO la landing termina EL SISTEMA DEBE mostrarla y dejarla descargar",
+      "CUANDO Chrome protegido no abre EL SISTEMA DEBE cerrar solo clonar y medir páginas ajenas, y decirlo",
+      "CUANDO ChatGPT no está conectado o llegó a su límite EL SISTEMA DEBE decirlo y conservar lo hecho"
     ],
     "verificar": [
-      "grep -qE \"^\\| 2 \\| pasa \\|\" masterplan/etapas.md"
+      "grep -qE \"^\\| 3 \\| pasa \\|\" masterplan/etapas.md"
     ],
-    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T26: Etapa 2: una imagen real en la nube\" && git tag mp-T26",
+    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T26: Etapa 3: una landing real en la nube\" && git tag mp-T26",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
     "id": "T27",
-    "titulo": "Etapa 3: un video real en la nube",
-    "ola": 10,
+    "titulo": "Un video a la vez, sin quedarse colgado",
+    "ola": 11,
     "depende": [
       "T26"
+    ],
+    "agente": "motor-produccion",
+    "kit": "masterplan:kit-trabajos",
+    "specs": [
+      "NUBE-006"
+    ],
+    "archivos": [
+      "app/server/lib/colas.js",
+      "produccion/ensamblar.js",
+      "app/herramientas/probar-armado-nube.mjs"
+    ],
+    "hacer": "En la nube, la fila de trabajos pesados tiene un lugar. Si el navegador del armado se cierra, terminarlo, reintentar una vez y después mostrar el error.",
+    "criterios": [
+      "CUANDO se piden dos videos en la nube EL SISTEMA DEBE armar el segundo al terminar el primero",
+      "CUANDO el navegador del armado se cierra EL SISTEMA DEBE terminar en menos de 5 minutos en MP4 o en error visible",
+      "CUANDO corre en la Mac EL SISTEMA DEBE conservar los lugares de hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-armado-nube.mjs",
+      "node app/herramientas/probar-exportar-tramos.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/colas.js produccion/ensamblar.js app/herramientas/probar-armado-nube.mjs && git commit -m \"[AG-motor-produccion] T27: Un video a la vez, sin quedarse colgado\" && git tag mp-T27",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T28",
+    "titulo": "Marca de pago también para la voz",
+    "ola": 11,
+    "depende": [
+      "T14",
+      "T26"
+    ],
+    "agente": "motor-produccion",
+    "kit": "masterplan:kit-ia-media",
+    "specs": [
+      "NUBE-005"
+    ],
+    "archivos": [
+      "produccion/elevenlabs-client.js",
+      "produccion/generar-audio.js",
+      "app/herramientas/probar-marca-voz.mjs"
+    ],
+    "hacer": "Usar marca-pedido.js en los pedidos de voz de ElevenLabs. Si ya existe el audio, no pedir nada, como hoy.",
+    "criterios": [
+      "CUANDO el motor se cierra mientras se pide la voz EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez sola",
+      "CUANDO el audio ya existe EL SISTEMA DEBE usarlo sin pedir",
+      "CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-marca-voz.mjs",
+      "node app/herramientas/probar-voz-auto.mjs"
+    ],
+    "checkpoint": "git add produccion/elevenlabs-client.js produccion/generar-audio.js app/herramientas/probar-marca-voz.mjs && git commit -m \"[AG-motor-produccion] T28: Marca de pago también para la voz\" && git tag mp-T28",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T29",
+    "titulo": "Marca de pago también para la música",
+    "ola": 11,
+    "depende": [
+      "T14",
+      "T26"
+    ],
+    "agente": "motor-produccion",
+    "kit": "masterplan:kit-ia-media",
+    "specs": [
+      "NUBE-005"
+    ],
+    "archivos": [
+      "produccion/suno-retomable.js",
+      "produccion/generar-musica.js",
+      "produccion/generar-cancion.js",
+      "app/herramientas/probar-marca-musica.mjs"
+    ],
+    "hacer": "Usar marca-pedido.js en los dos pedidos de Suno (generar y extender), que hoy pasan por suno-retomable.js. Mismo comportamiento que imagen y video.",
+    "criterios": [
+      "CUANDO el motor se cierra con una canción en camino EL SISTEMA DEBE retomarla con un solo cobro simulado",
+      "CUANDO hay marca sin número EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez",
+      "CUANDO corre en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-marca-musica.mjs",
+      "node app/herramientas/probar-marca-pedido.mjs"
+    ],
+    "checkpoint": "git add produccion/suno-retomable.js produccion/generar-musica.js produccion/generar-cancion.js app/herramientas/probar-marca-musica.mjs && git commit -m \"[AG-motor-produccion] T29: Marca de pago también para la música\" && git tag mp-T29",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T30",
+    "titulo": "Ver y resolver tomas de video «Por revisar»",
+    "ola": 11,
+    "depende": [
+      "T14",
+      "T26"
+    ],
+    "agente": "motor-produccion",
+    "specs": [
+      "NUBE-005"
+    ],
+    "archivos": [
+      "app/server/lib/conductor.js",
+      "app/server/rutas/produccion.js",
+      "app/src/pantallas/produccion/PanelPieza.jsx",
+      "app/src/pantallas/tablero/TeNecesitan.jsx",
+      "app/herramientas/probar-por-revisar.mjs"
+    ],
+    "hacer": "Mostrar la pieza y el texto de EXPERIENCE.md en Producción y Progreso. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.",
+    "criterios": [
+      "CUANDO una pieza queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar» en las dos pantallas",
+      "CUANDO se elige pedirla otra vez EL SISTEMA DEBE mostrar el costo y esperar el sí",
+      "CUANDO nadie decide EL SISTEMA DEBE dejar detenida solo esa pieza, sin cobrar",
+      "CUANDO la búsqueda en el proveedor falla EL SISTEMA DEBE decirlo y mantener «Por revisar»"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-por-revisar.mjs",
+      "npm run build --prefix app"
+    ],
+    "checkpoint": "git add app/server/lib/conductor.js app/server/rutas/produccion.js app/src/pantallas/produccion/PanelPieza.jsx app/src/pantallas/tablero/TeNecesitan.jsx app/herramientas/probar-por-revisar.mjs && git commit -m \"[AG-motor-produccion] T30: Ver y resolver tomas de video «Por revisar»\" && git tag mp-T30",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T31",
+    "titulo": "Aviso de motor encendido sin uso",
+    "ola": 11,
+    "depende": [
+      "T18",
+      "T26"
+    ],
+    "agente": "plataforma",
+    "kit": "masterplan:kit-observabilidad",
+    "specs": [
+      "NUBE-013"
+    ],
+    "archivos": [
+      "app/server/lib/aviso-sin-uso.js",
+      "app/server/index.js",
+      "app/server/lib/notificaciones.js",
+      "app/herramientas/probar-aviso-sin-uso.mjs"
+    ],
+    "hacer": "En la nube, contar 2 horas sin generaciones ni cambios; las consultas automáticas no cuentan como uso. Avisar en pantalla y por el Gmail ya integrado, si está configurado. Si notificaciones.js no existe, usar el lugar real de los avisos y reportarlo.",
+    "criterios": [
+      "CUANDO pasan 2 horas sin uso EL SISTEMA DEBE avisar una sola vez",
+      "CUANDO se vuelve a usar y pasan otras 2 horas EL SISTEMA DEBE avisar de nuevo",
+      "CUANDO no hay Gmail o el correo falla EL SISTEMA DEBE avisar solo en pantalla sin detener nada"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-aviso-sin-uso.mjs",
+      "npm run probar -- rapido"
+    ],
+    "checkpoint": "git add app/server/lib/aviso-sin-uso.js app/server/index.js app/server/lib/notificaciones.js app/herramientas/probar-aviso-sin-uso.mjs && git commit -m \"[AG-plataforma] T31: Aviso de motor encendido sin uso\" && git tag mp-T31",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
+    "id": "T32",
+    "titulo": "Etapa 4: un video real en la nube",
+    "ola": 12,
+    "depende": [
+      "T27",
+      "T28",
+      "T29",
+      "T30",
+      "T31"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -910,56 +1087,59 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Un video corto de estilo animado con saldo existente y «sí» previo. Mirar la memoria, abrir el MP4 en el celular y medir el encendido. Con los datos, decir al usuario cuántos videos caben en las horas del mes.",
+    "hacer": "Poner KADS_ETAPA=4. Un video corto de estilo animado con saldo existente y «sí» previo. Mirar la memoria, abrir el MP4 en el celular y medir el encendido. Con los datos, decir cuántos videos caben en las horas del mes.",
     "criterios": [
       "CUANDO el video termina EL SISTEMA DEBE entregar un MP4 1080x1920 que abre en el celular",
       "CUANDO la memoria pasa de 7 GB EL SISTEMA DEBE anotar la etapa como no pasada",
       "CUANDO el encendido tarda más de 10 minutos EL SISTEMA DEBE detenerse y corregir antes de seguir"
     ],
     "verificar": [
-      "grep -qE \"^\\| 3 \\| pasa \\|\" masterplan/etapas.md"
-    ],
-    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T27: Etapa 3: un video real en la nube\" && git tag mp-T27",
-    "estado": "pendiente",
-    "fase_producto": "nucleo",
-    "modulo": "nube"
-  },
-  {
-    "id": "T28",
-    "titulo": "Etapa 4: una landing y un embudo en la nube",
-    "ola": 11,
-    "depende": [
-      "T27"
-    ],
-    "agente": "plataforma",
-    "kit": "masterplan:kit-deploy",
-    "specs": [
-      "NUBE-012",
-      "PRE-009"
-    ],
-    "archivos": [
-      "masterplan/etapas.md"
-    ],
-    "hacer": "Comprobar si la máquina de Vercel admite Chrome protegido. Si sí, una landing desde una investigación hecha, sin publicarla en Shopify, y un embudo, con «sí» al costo. Si no, anotar qué queda cerrado.",
-    "criterios": [
-      "CUANDO Chrome protegido no abre EL SISTEMA DEBE dejar cerradas las funciones que abren páginas ajenas y el resto disponible",
-      "CUANDO la landing termina EL SISTEMA DEBE mostrarla sin publicarla",
-      "CUANDO el costo no se acepta EL SISTEMA DEBE no generar"
-    ],
-    "verificar": [
       "grep -qE \"^\\| 4 \\| pasa \\|\" masterplan/etapas.md"
     ],
-    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T28: Etapa 4: una landing y un embudo en la nube\" && git tag mp-T28",
+    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T32: Etapa 4: un video real en la nube\" && git tag mp-T32",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
-    "id": "T29",
-    "titulo": "Etapa 5: las demás secciones, una por una",
+    "id": "T33",
+    "titulo": "Descargas seguras en el conector y S.E.P",
     "ola": 12,
     "depende": [
-      "T28"
+      "T26"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "PRE-002"
+    ],
+    "archivos": [
+      "app/server/lib/conector.js",
+      "app/server/lib/sep.js",
+      "app/herramientas/probar-descargas-conector.mjs"
+    ],
+    "hacer": "Pasar por descarga-segura.js la imagen de referencia del conector y las miniaturas de S.E.P. La página siguiente de Meta solo se pide si el sitio es el de Meta, para no mandar la clave a otro lado.",
+    "criterios": [
+      "CUANDO el conector recibe una dirección interna EL SISTEMA DEBE rechazarla",
+      "CUANDO la página siguiente apunta a otro sitio EL SISTEMA DEBE no pedirla ni enviar la clave",
+      "CUANDO todo es público EL SISTEMA DEBE funcionar como hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-descargas-conector.mjs",
+      "node app/herramientas/probar-conector.mjs",
+      "node app/herramientas/probar-sep.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/conector.js app/server/lib/sep.js app/herramientas/probar-descargas-conector.mjs && git commit -m \"[AG-plataforma] T33: Descargas seguras en el conector y S.E.P\" && git tag mp-T33",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "seguridad"
+  },
+  {
+    "id": "T34",
+    "titulo": "Etapa 5: las demás secciones, una por una",
+    "ola": 13,
+    "depende": [
+      "T32",
+      "T33"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -969,7 +1149,7 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Investigación, S.E.P, Oficina, Sketch y Clonar video, una a la vez, solo con cuentas y saldos que el usuario ya tenga. Lo que pida pagar algo nuevo se anota en backlog.md y no se abre. La etapa pasa cuando cada sección quedó probada o cerrada con su motivo.",
+    "hacer": "Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch y Clonar video, una a la vez, solo con cuentas y saldos que el usuario ya tenga. Lo que pida pagar algo nuevo va a backlog.md y no se abre. La etapa pasa cuando cada sección quedó probada o cerrada con su motivo.",
     "criterios": [
       "CUANDO una sección pasa su prueba EL SISTEMA DEBE anotarla con fecha y costo",
       "CUANDO una sección necesita un servicio de pago nuevo EL SISTEMA DEBE dejarla cerrada y avisar al usuario",
@@ -978,17 +1158,17 @@
     "verificar": [
       "grep -qE \"^\\| 5 \\| pasa \\|\" masterplan/etapas.md"
     ],
-    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T29: Etapa 5: las demás secciones, una por una\" && git tag mp-T29",
+    "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T34: Etapa 5: las demás secciones, una por una\" && git tag mp-T34",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
   {
-    "id": "T30",
+    "id": "T35",
     "titulo": "Revisión automática y reglas de código",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-ci",
@@ -1015,17 +1195,17 @@
       "npm run typecheck",
       "npm run probar -- rapido"
     ],
-    "checkpoint": "git add .github/workflows/pruebas.yml eslint.config.js lint-excepciones.json package*.json app/herramientas/publicar-version.mjs && git commit -m \"[AG-plataforma] T30: Revisión automática y reglas de código\" && git tag mp-T30",
+    "checkpoint": "git add .github/workflows/pruebas.yml eslint.config.js lint-excepciones.json package*.json app/herramientas/publicar-version.mjs && git commit -m \"[AG-plataforma] T35: Revisión automática y reglas de código\" && git tag mp-T35",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T31",
+    "id": "T36",
     "titulo": "Errores sueltos registrados y reinicio solo",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-observabilidad",
@@ -1047,17 +1227,17 @@
     "verificar": [
       "node app/herramientas/probar-errores-sueltos.mjs"
     ],
-    "checkpoint": "git add app/server/lib/registro-errores.js app/server/index.js app/inicio/arrancar.mjs app/herramientas/probar-errores-sueltos.mjs && git commit -m \"[AG-plataforma] T31: Errores sueltos registrados y reinicio solo\" && git tag mp-T31",
+    "checkpoint": "git add app/server/lib/registro-errores.js app/server/index.js app/inicio/arrancar.mjs app/herramientas/probar-errores-sueltos.mjs && git commit -m \"[AG-plataforma] T36: Errores sueltos registrados y reinicio solo\" && git tag mp-T36",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T32",
+    "id": "T37",
     "titulo": "Manifiestos que no quedan a medias",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "motor-produccion",
     "kit": "masterplan:kit-datos",
@@ -1071,7 +1251,7 @@
       "produccion/generar-videos.js",
       "app/herramientas/probar-escritura-segura.mjs"
     ],
-    "hacer": "Escritor compartido del motor: archivo temporal y reemplazo en un paso, con reintento en Windows. Usarlo en manifiestos y planes de estos archivos. Los demás archivos que escriban manifiestos directo van a una tarea nueva de la ola 14.",
+    "hacer": "Escritor compartido del motor: archivo temporal y reemplazo en un paso, con reintento en Windows. Usarlo en manifiestos y planes de estos archivos. Los demás archivos que escriban manifiestos directo van a una tarea nueva de la ola 15.",
     "criterios": [
       "CUANDO se corta el proceso en 100 escrituras EL SISTEMA DEBE encontrar siempre el archivo completo",
       "CUANDO el disco está lleno EL SISTEMA DEBE conservar el archivo anterior y decirlo",
@@ -1081,17 +1261,17 @@
       "node app/herramientas/probar-escritura-segura.mjs",
       "npm run probar -- rapido"
     ],
-    "checkpoint": "git add produccion/escribir-seguro.js produccion/rehacer-toma.js produccion/video-propio.js produccion/generar-videos.js app/herramientas/probar-escritura-segura.mjs && git commit -m \"[AG-motor-produccion] T32: Manifiestos que no quedan a medias\" && git tag mp-T32",
+    "checkpoint": "git add produccion/escribir-seguro.js produccion/rehacer-toma.js produccion/video-propio.js produccion/generar-videos.js app/herramientas/probar-escritura-segura.mjs && git commit -m \"[AG-motor-produccion] T37: Manifiestos que no quedan a medias\" && git tag mp-T37",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T33",
+    "id": "T38",
     "titulo": "Ajustes que no se borran si el archivo se daña",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "datos-guardado",
     "kit": "masterplan:kit-datos",
@@ -1112,17 +1292,17 @@
     "verificar": [
       "node app/herramientas/probar-config-danada.mjs"
     ],
-    "checkpoint": "git add app/server/lib/config.js app/server/lib/cambiar.js app/herramientas/probar-config-danada.mjs && git commit -m \"[AG-datos-guardado] T33: Ajustes que no se borran si el archivo se daña\" && git tag mp-T33",
+    "checkpoint": "git add app/server/lib/config.js app/server/lib/cambiar.js app/herramientas/probar-config-danada.mjs && git commit -m \"[AG-datos-guardado] T38: Ajustes que no se borran si el archivo se daña\" && git tag mp-T38",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T34",
+    "id": "T39",
     "titulo": "Cambios de base de datos numerados",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-datos",
@@ -1144,17 +1324,17 @@
     "verificar": [
       "npm install --prefix /tmp/kads-sql @electric-sql/pglite@0.6.1 --no-audit --no-fund && PGLITE_PACKAGE_PATH=/tmp/kads-sql/node_modules/@electric-sql/pglite node app/herramientas/probar-migraciones.mjs"
     ],
-    "checkpoint": "git add supabase/migrations/20261215000000_inicial.sql supabase/config.toml app/herramientas/probar-migraciones.mjs .github/workflows/probar-nube.yml && git commit -m \"[AG-plataforma] T34: Cambios de base de datos numerados\" && git tag mp-T34",
+    "checkpoint": "git add supabase/migrations/20261215000000_inicial.sql supabase/config.toml app/herramientas/probar-migraciones.mjs .github/workflows/probar-nube.yml && git commit -m \"[AG-plataforma] T39: Cambios de base de datos numerados\" && git tag mp-T39",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T35",
+    "id": "T40",
     "titulo": "Aviso de anuncios sin copia",
-    "ola": 13,
+    "ola": 14,
     "depende": [
-      "T29"
+      "T34"
     ],
     "agente": "datos-guardado",
     "specs": [
@@ -1177,17 +1357,17 @@
       "node app/herramientas/probar-aviso-sin-copia.mjs",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/server/lib/guardado.js app/server/rutas/guardado.js app/src/pantallas/inicio/AvisoSinCopia.jsx app/src/pantallas/inicio/index.jsx app/herramientas/probar-aviso-sin-copia.mjs && git commit -m \"[AG-datos-guardado] T35: Aviso de anuncios sin copia\" && git tag mp-T35",
+    "checkpoint": "git add app/server/lib/guardado.js app/server/rutas/guardado.js app/src/pantallas/inicio/AvisoSinCopia.jsx app/src/pantallas/inicio/index.jsx app/herramientas/probar-aviso-sin-copia.mjs && git commit -m \"[AG-datos-guardado] T40: Aviso de anuncios sin copia\" && git tag mp-T40",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T36",
+    "id": "T41",
     "titulo": "Remotion y dependencias sin avisos graves",
-    "ola": 14,
+    "ola": 15,
     "depende": [
-      "T30"
+      "T35"
     ],
     "agente": "motor-produccion",
     "kit": "masterplan:kit-ci",
@@ -1212,17 +1392,17 @@
       "node app/herramientas/probar-landings.mjs",
       "HUMO_FORZAR=1 node app/herramientas/prueba-humo.mjs"
     ],
-    "checkpoint": "git add remotion/package*.json app/package*.json app/herramientas/probar-versiones.mjs masterplan/seguridad.md && git commit -m \"[AG-motor-produccion] T36: Remotion y dependencias sin avisos graves\" && git tag mp-T36",
+    "checkpoint": "git add remotion/package*.json app/package*.json app/herramientas/probar-versiones.mjs masterplan/seguridad.md && git commit -m \"[AG-motor-produccion] T41: Remotion y dependencias sin avisos graves\" && git tag mp-T41",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T37",
+    "id": "T42",
     "titulo": "La app comprueba la firma de cada versión",
-    "ola": 14,
+    "ola": 15,
     "depende": [
-      "T30"
+      "T35"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -1243,17 +1423,17 @@
     "verificar": [
       "node app/herramientas/probar-firma.mjs"
     ],
-    "checkpoint": "git add app/server/lib/firma.js app/server/lib/actualizar-publico.js app/herramientas/probar-firma.mjs && git commit -m \"[AG-plataforma] T37: La app comprueba la firma de cada versión\" && git tag mp-T37",
+    "checkpoint": "git add app/server/lib/firma.js app/server/lib/actualizar-publico.js app/herramientas/probar-firma.mjs && git commit -m \"[AG-plataforma] T42: La app comprueba la firma de cada versión\" && git tag mp-T42",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T38",
+    "id": "T43",
     "titulo": "Publicar solo paquetes firmados y sin lo interno",
-    "ola": 15,
+    "ola": 16,
     "depende": [
-      "T37"
+      "T42"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-ci",
@@ -1278,17 +1458,17 @@
       "node app/herramientas/probar-publicar-firmado.mjs",
       "node app/herramientas/probar-firma.mjs"
     ],
-    "checkpoint": "git add .github/workflows/avisar-publicacion.yml instalar/.github/workflows/publicar-solo.yml app/herramientas/paquete-compartir.mjs app/herramientas/publicar-version.mjs app/herramientas/probar-publicar-firmado.mjs && git commit -m \"[AG-plataforma] T38: Publicar solo paquetes firmados y sin lo interno\" && git tag mp-T38",
+    "checkpoint": "git add .github/workflows/avisar-publicacion.yml instalar/.github/workflows/publicar-solo.yml app/herramientas/paquete-compartir.mjs app/herramientas/publicar-version.mjs app/herramientas/probar-publicar-firmado.mjs && git commit -m \"[AG-plataforma] T43: Publicar solo paquetes firmados y sin lo interno\" && git tag mp-T43",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T39",
+    "id": "T44",
     "titulo": "Instaladores que comprueban la firma",
-    "ola": 15,
+    "ola": 16,
     "depende": [
-      "T37"
+      "T42"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -1310,18 +1490,18 @@
     "verificar": [
       "node app/herramientas/probar-instaladores.mjs"
     ],
-    "checkpoint": "git add instalar/instalar-mac.sh instalar/instalar-windows.ps1 instalar/README.md app/herramientas/probar-instaladores.mjs && git commit -m \"[AG-plataforma] T39: Instaladores que comprueban la firma\" && git tag mp-T39",
+    "checkpoint": "git add instalar/instalar-mac.sh instalar/instalar-windows.ps1 instalar/README.md app/herramientas/probar-instaladores.mjs && git commit -m \"[AG-plataforma] T44: Instaladores que comprueban la firma\" && git tag mp-T44",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "bases"
   },
   {
-    "id": "T40",
+    "id": "T45",
     "titulo": "Un error no se disfraza de vacío",
-    "ola": 16,
+    "ola": 17,
     "depende": [
-      "T39",
-      "T38"
+      "T44",
+      "T43"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-frontend",
@@ -1344,18 +1524,18 @@
       "npm run lint",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/src/pantallas/anuncios/index.jsx app/src/pantallas/usuarios/index.jsx app/src/datos/cuenta.js app/src/App.jsx && git commit -m \"[AG-diseno] T40: Un error no se disfraza de vacío\" && git tag mp-T40",
+    "checkpoint": "git add app/src/pantallas/anuncios/index.jsx app/src/pantallas/usuarios/index.jsx app/src/datos/cuenta.js app/src/App.jsx && git commit -m \"[AG-diseno] T45: Un error no se disfraza de vacío\" && git tag mp-T45",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
   },
   {
-    "id": "T41",
+    "id": "T46",
     "titulo": "Foco visible y textos legibles",
-    "ola": 16,
+    "ola": 17,
     "depende": [
-      "T39",
-      "T38"
+      "T44",
+      "T43"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-frontend",
@@ -1380,18 +1560,18 @@
       "node app/herramientas/probar-diseno.cjs",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/src/componentes/Campo.css app/src/pantallas/usuarios/usuarios.css app/src/pantallas/chat-imagenes/chat.css app/src/pantallas/nuevo/nuevo.css app/src/pantallas/editor/editor.css && git commit -m \"[AG-diseno] T41: Foco visible y textos legibles\" && git tag mp-T41",
+    "checkpoint": "git add app/src/componentes/Campo.css app/src/pantallas/usuarios/usuarios.css app/src/pantallas/chat-imagenes/chat.css app/src/pantallas/nuevo/nuevo.css app/src/pantallas/editor/editor.css && git commit -m \"[AG-diseno] T46: Foco visible y textos legibles\" && git tag mp-T46",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
   },
   {
-    "id": "T42",
+    "id": "T47",
     "titulo": "La entrada con la marca vigente",
-    "ola": 16,
+    "ola": 17,
     "depende": [
-      "T39",
-      "T38"
+      "T44",
+      "T43"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-frontend",
@@ -1412,18 +1592,18 @@
       "node app/herramientas/probar-fuentes-entrar.mjs",
       "node app/herramientas/probar-acceso.mjs"
     ],
-    "checkpoint": "git add app/server/lib/acceso.js app/herramientas/probar-fuentes-entrar.mjs && git commit -m \"[AG-diseno] T42: La entrada con la marca vigente\" && git tag mp-T42",
+    "checkpoint": "git add app/server/lib/acceso.js app/herramientas/probar-fuentes-entrar.mjs && git commit -m \"[AG-diseno] T47: La entrada con la marca vigente\" && git tag mp-T47",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
   },
   {
-    "id": "T43",
+    "id": "T48",
     "titulo": "Pestañas e iconos accesibles",
-    "ola": 16,
+    "ola": 17,
     "depende": [
-      "T39",
-      "T38"
+      "T44",
+      "T43"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-frontend",
@@ -1447,19 +1627,19 @@
       "npm run lint",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/src/componentes/Pestanas.jsx app/src/marco/PestanasSeccion.jsx app/src/pantallas/nuevo/Guiones.jsx app/src/pantallas/chat-imagenes/index.jsx app/src/pantallas/oficina/index.jsx && git commit -m \"[AG-diseno] T43: Pestañas e iconos accesibles\" && git tag mp-T43",
+    "checkpoint": "git add app/src/componentes/Pestanas.jsx app/src/marco/PestanasSeccion.jsx app/src/pantallas/nuevo/Guiones.jsx app/src/pantallas/chat-imagenes/index.jsx app/src/pantallas/oficina/index.jsx && git commit -m \"[AG-diseno] T48: Pestañas e iconos accesibles\" && git tag mp-T48",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
   },
   {
-    "id": "T44",
+    "id": "T49",
     "titulo": "Carga inicial más ligera",
-    "ola": 17,
+    "ola": 18,
     "depende": [
-      "T40",
-      "T41",
-      "T43"
+      "T45",
+      "T46",
+      "T48"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-frontend",
@@ -1483,20 +1663,20 @@
       "npm run build --prefix app",
       "npm run probar -- rapido"
     ],
-    "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/marco/AvisoCoordinadora.jsx app/src/datos/motor-imagenes.js app/src/pantallas/ajustes/ChatGPTImagenes.jsx app/src/main.jsx && git commit -m \"[AG-diseno] T44: Carga inicial más ligera\" && git tag mp-T44",
+    "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/marco/AvisoCoordinadora.jsx app/src/datos/motor-imagenes.js app/src/pantallas/ajustes/ChatGPTImagenes.jsx app/src/main.jsx && git commit -m \"[AG-diseno] T49: Carga inicial más ligera\" && git tag mp-T49",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
   },
   {
-    "id": "T45",
+    "id": "T50",
     "titulo": "Saltar al contenido y prueba de accesibilidad",
-    "ola": 17,
+    "ola": 18,
     "depende": [
-      "T40",
-      "T41",
-      "T42",
-      "T43"
+      "T45",
+      "T46",
+      "T47",
+      "T48"
     ],
     "agente": "diseno",
     "kit": "masterplan:kit-pruebas",
@@ -1512,7 +1692,7 @@
       "app/herramientas/probar-accesibilidad.mjs",
       "app/package*.json"
     ],
-    "hacer": "Enlace «Saltar al contenido» y foco al título al navegar. Prueba con Playwright y axe de los 7 pasos de EXPERIENCE.md, en los dos temas y a 375 px, con datos simulados.",
+    "hacer": "Enlace «Saltar al contenido» y foco al título al navegar. Prueba con Playwright y axe de los 8 pasos de EXPERIENCE.md, en los dos temas y a 375 px, con datos simulados.",
     "criterios": [
       "CUANDO se cambia de pantalla EL SISTEMA DEBE llevar el foco al título",
       "CUANDO se toca Tab al abrir EL SISTEMA DEBE ofrecer «Saltar al contenido»",
@@ -1524,7 +1704,7 @@
       "npm run lint",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/src/App.jsx app/src/marco/marco.css app/herramientas/probar-accesibilidad.mjs app/package*.json && git commit -m \"[AG-diseno] T45: Saltar al contenido y prueba de accesibilidad\" && git tag mp-T45",
+    "checkpoint": "git add app/src/App.jsx app/src/marco/marco.css app/herramientas/probar-accesibilidad.mjs app/package*.json && git commit -m \"[AG-diseno] T50: Saltar al contenido y prueba de accesibilidad\" && git tag mp-T50",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
