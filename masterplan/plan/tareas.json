@@ -336,7 +336,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add app/server/lib/claude.js app/server/lib/codex-rutas.js app/herramientas/probar-entorno-ia.mjs && git commit -m \"[AG-plataforma] T10: La IA de textos recibe solo lo que necesita\" && git tag mp-T10",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -460,7 +460,7 @@
       "deploy/nube/motor.mjs",
       "app/herramientas/probar-marca-pedido.mjs"
     ],
-    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video.",
+    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video. En motor.mjs: crearEstado con segundoPlano, vaciar() al apagar y actualizar, y cubreDesde para saber si la marca ya quedó guardada.",
     "criterios": [
       "CUANDO el motor se cierra con una imagen en camino EL SISTEMA DEBE retomarla al volver con un solo cobro simulado",
       "CUANDO el corte ocurre entre la marca y el número EL SISTEMA DEBE dejarlo «Por revisar» y no pedirlo otra vez",
