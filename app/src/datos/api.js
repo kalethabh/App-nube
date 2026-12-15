@@ -5,6 +5,10 @@
 //
 // Las respuestas se comparten entre pantallas (el menú y el tablero piden lo mismo una sola vez).
 import { useCallback, useEffect, useRef, useState } from 'react';
+// la MISMA regla con la que el servidor niega (sin copiarla aquí: si cambia allá, cambia acá)
+import { negacionAccionNube, negacionNube } from '../../server/lib/permisos.js';
+// (cuenta.js también importa de aquí: solo se usa al llamarla, nunca al cargar el archivo)
+import { entornoDe } from './cuenta.js';
 
 export class ErrorApi extends Error {
   constructor(mensaje, estado) {
@@ -13,7 +17,41 @@ export class ErrorApi extends Error {
   }
 }
 
+// ---------------------------------------------------------------- lo cerrado en la nube no se pide (NUBE-012, T51)
+// En la nube cada pedido pasa por la fila. Lo que es de una sección que no ha llegado a su etapa (o que allá solo usa quien
+// administra) no sale del navegador, desde cualquier pantalla:
+//   · una lectura devuelve { cerrada: true }: las pantallas la ven como «no hay nada» y no se vuelve a consultar sola;
+//   · un cambio (POST, PUT, DELETE) falla con el texto de la experiencia, para que quien tocó el botón sepa por qué.
+// Todo lo demás sigue igual: un error de verdad se sigue viendo como error. En la Mac `nube` queda en null y no se cierra nada.
+
+let nube = null; // { cuenta, ent, env, firma } de la última GET /api/acceso/yo, solo en la nube
+
+function anotarCuenta(cuenta) {
+  const ent = entornoDe(cuenta);
+  const antes = nube?.firma;
+  nube = ent.nube ? { cuenta, ent, env: { KADS_NUBE: '1', KADS_ETAPA: String(ent.etapa) }, firma: JSON.stringify([ent.etapa, cuenta.rol, cuenta.secciones]) } : null;
+  // se abrió otra etapa (o cambió el acceso) con la app abierta: lo que se había dado por cerrado se vuelve a mirar
+  if (antes && antes !== nube?.firma) for (const [clave, c] of [...cache]) if (c.datos?.cerrada) refrescar(clave);
+}
+
+/** null = se pide como siempre. */
+function cierreDe(url, metodo = 'GET', cuerpo) {
+  if (!nube || !url.startsWith('/api/')) return null;
+  const camino = url.split('?')[0];
+  return negacionNube(nube.cuenta, camino, metodo, nube.env) || (metodo === 'GET' ? null : negacionAccionNube(nube.cuenta, camino, cuerpo, nube.env));
+}
+
+/** Lo que recibe la pantalla en lugar del pedido cerrado. */
+function responderCerrado(cierre, metodo) {
+  if (metodo === 'GET') return { cerrada: true };
+  const e = new ErrorApi(cierre.error, cierre.status);
+  e.datos = { error: cierre.error, codigo: cierre.codigo };
+  throw e;
+}
+
 async function pedir(url, { metodo = 'GET', cuerpo } = {}) {
+  const cierre = cierreDe(url, metodo, cuerpo);
+  if (cierre) return responderCerrado(cierre, metodo);
   let r;
   try {
     r = await fetch(url, {
@@ -130,6 +168,9 @@ function estadoInicial(clave) {
   return { datos: hay ? c.datos : null, cargando: Boolean(clave) && !hay, error: null, clave, fresco: hay && Date.now() - c.t < EDAD_MAXIMA };
 }
 
+// Las lecturas que no pasan por pedir() ni pedirNuevo() (tienen su propio fetch) y que hacen las pantallas abiertas.
+const RUTA_DE_CLAVE = { tablero: '/api/tablero' };
+
 /**
  * Hook genérico. `clave` identifica la respuesta (null = no pedir nada todavía).
  * `cadaMs` vuelve a pedir cada tanto (p. ej. 4000 en la pantalla de producción).
@@ -147,7 +188,8 @@ export function useDatos(clave, cargar, { cadaMs } = {}) {
     (forzar) => {
       if (!clave) return Promise.resolve(null);
       // (la respuesta de una clave que ya cambió no pisa a la nueva)
-      return obtener(clave, () => cargarRef.current(), forzar).then(
+      const cargarlo = () => (RUTA_DE_CLAVE[clave] && cierreDe(RUTA_DE_CLAVE[clave]) ? Promise.resolve({ cerrada: true }) : cargarRef.current());
+      return obtener(clave, cargarlo, forzar).then(
         (datos) => setEstado((s) => (s.clave === clave ? { datos, cargando: false, error: null, clave, fresco: true } : s)),
         (error) => setEstado((s) => (s.clave === clave ? { ...s, cargando: false, error } : s))
       );
@@ -167,7 +209,8 @@ export function useDatos(clave, cargar, { cadaMs } = {}) {
     // Con la pestaña oculta no se pregunta nada (antes seguía cada 2-5 s aunque nadie mirara); al volver, se pide
     // enseguida. Si otra pantalla ya trajo lo mismo hace menos de medio intervalo, se usa eso (el menú, la barra de
     // arriba y el tablero pedían /api/anuncios cada uno por su lado).
-    const oculta = () => typeof document !== 'undefined' && document.hidden;
+    // (lo cerrado en la nube tampoco se repite: si se abre, anotarCuenta lo vuelve a pedir)
+    const oculta = () => (typeof document !== 'undefined' && document.hidden) || Boolean(cache.get(clave)?.datos?.cerrada);
     const id = setInterval(() => {
       if (!oculta()) pedirAhora(Math.floor(cadaMs / 2));
     }, cadaMs);
@@ -220,6 +263,8 @@ const enc = encodeURIComponent;
  * (Exportada para src/datos/imagenes.js, que suma los pedidos de "Anuncios de imagen".)
  */
 export async function pedirNuevo(url, { metodo = 'GET', cuerpo, binario, encabezados = null } = {}) {
+  const cierre = cierreDe(url, metodo, cuerpo);
+  if (cierre) return responderCerrado(cierre, metodo);
   let r;
   try {
     r = await fetch(url, {
@@ -247,6 +292,7 @@ export async function pedirNuevo(url, { metodo = 'GET', cuerpo, binario, encabez
     err.datos = datos;
     throw err;
   }
+  if (url === '/api/acceso/yo') anotarCuenta(datos);
   return datos;
 }
 

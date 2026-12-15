@@ -13,6 +13,7 @@ import { enlace, ir } from '../../datos/rutas.js';
 import { bandera } from '../../datos/paises.js';
 import { resenasPegadas } from '../../datos/resenas-pegadas.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
+import { abiertaEnNube, useCuenta } from '../../datos/cuenta.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import ConMiPlantilla from './MisPlantillas.jsx';
 import { FormularioReto, PasosReto } from './Reto.jsx';
@@ -186,7 +187,7 @@ function Equipo({ agentes }) {
   );
 }
 
-function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
+function Landing({ l, abierta, onAbrir, onCambio, tiendas, conShopify }) {
   const { aviso } = useAvisos();
   const [subiendo, setSubiendo] = useState(false);
   const vista = `/landing/${l.id}/index.html`;
@@ -234,7 +235,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
       {l.rapida && l.modo !== 'reto' && l.estado === 'lista' && l.whatsappInfo && !l.whatsappInfo.numero ? <AvisoWhatsapp pais={l.whatsappInfo.pais} /> : null}
       {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <CambiarFin l={l} onCambio={onCambio} /> : null}
       {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <PrevisualDoble id={l.id} version={l.actualizado} /> : null}
-      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' ? <ShopifyClon l={l} onCambio={onCambio} /> : null}
+      {l.rapida && l.modo !== 'reto' && l.estado === 'lista' && conShopify ? <ShopifyClon l={l} onCambio={onCambio} /> : null}
       {l.puntajes || p ? (
         <div className="ld-datos">
           {l.url ? <Medidor titulo="La original" p={l.puntajes?.original} /> : null}
@@ -274,14 +275,14 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
           <Boton variante="primario" tamano="chico" icono={Smartphone} onClick={onAbrir}>{abierta ? 'Cerrar la vista' : 'Ver en celular'}</Boton>
           <Boton variante="secundario" tamano="chico" icono={ExternalLink} href={vista} target="_blank">Abrir</Boton>
           <Boton variante="secundario" tamano="chico" icono={Download} href={`/api/landings/${l.id}/descargar`}>Descargar (.zip)</Boton>
-          <Boton variante="secundario" tamano="chico" icono={ShoppingBag} onClick={() => setSubiendo(!subiendo)}>Subir a Shopify</Boton>
+          {conShopify ? <Boton variante="secundario" tamano="chico" icono={ShoppingBag} onClick={() => setSubiendo(!subiendo)}>Subir a Shopify</Boton> : null}
           <Boton variante="secundario" tamano="chico" icono={ScanSearch} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/analizar`, { metodo: 'POST', cuerpo: {} }), 'Analizándola')}>{l.analisis ? 'Analizar otra vez' : 'Analizar'}</Boton>
           <Boton variante="fantasma" tamano="chico" icono={BookmarkPlus} onClick={() => accion(() => pedirNuevo('/api/landings/plantillas/desde-landing', { metodo: 'POST', cuerpo: { landingId: l.id } }), 'Guardada en tus plantillas (Landings › Con mi plantilla)')}>Guardar como plantilla</Boton>
           <Boton variante="fantasma" tamano="chico" icono={Gauge} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}/medir`, { metodo: 'POST' }))}>Medir otra vez</Boton>
           <Boton variante="fantasma" tamano="chico" icono={Trash2} onClick={() => accion(() => pedirNuevo(`/api/landings/${l.id}`, { metodo: 'DELETE' }), 'Borrada')}>Borrar</Boton>
         </div>
       ) : null}
-      {subiendo ? <SubirAShopify l={l} tiendas={tiendas} alCerrar={() => setSubiendo(false)} /> : null}
+      {subiendo && conShopify ? <SubirAShopify l={l} tiendas={tiendas} alCerrar={() => setSubiendo(false)} /> : null}
       {abierta ? (
         <div className="ld-celular">
           <iframe sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title={`Vista de ${l.titulo}`} src={vista} loading="lazy" />
@@ -404,7 +405,9 @@ export default function Landings({ consulta }) {
   const { datos, recargar } = useDatos('landings', () => pedirNuevo('/api/landings'), { cadaMs: 3000 });
   const { datos: prods } = useDatos('productos:lista-landings', () => pedirNuevo('/api/productos'));
   const productos = prods?.productos || [];
-  const { datos: dt } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
+  // (NUBE-012) en la nube, lo de publicar en Shopify espera a su etapa (ni se ve ni se pide). En la Mac, siempre está.
+  const conShopify = abiertaEnNube(useCuenta(), 'shopify');
+  const { datos: dt } = useDatos(conShopify ? 'shopify:tiendas' : null, () => pedirNuevo('/api/shopify/tiendas'));
   const tiendas = dt?.tiendas || [];
   const { datos: invs } = useDatos('investigacion:lista-landings', () => pedirNuevo('/api/investigacion'));
   const investigaciones = invs?.productos || [];
@@ -646,18 +649,18 @@ export default function Landings({ consulta }) {
       </section>
       : null}
       {/* (2026-11-24) las tiendas a donde se suben: a la vista (se conectan en el menú Shopify) */}
-      <section className="ld-mis-tiendas">
+      {conShopify ? <section className="ld-mis-tiendas">
         <span className="ld-grupo__etiqueta">Tus tiendas de Shopify</span>
         {tiendas.length ? tiendas.map((t) => <span key={t.id} className="ld-tienda">{bandera(t.pais)} {t.nombre} <small>{t.cuenta}</small></span>) : <span className="ld-ayuda">Todavía no conectas ninguna. Conéctalas para subir tus landings con vista previa.</span>}
         <Boton variante="secundario" tamano="chico" icono={ShoppingBag} href={enlace.shopify()}>{tiendas.length ? 'Conectar otra tienda' : 'Conectar mis tiendas'}</Boton>
         {tiendas.length ? <Boton variante="secundario" tamano="chico" icono={Eye} href={enlace.trabajosTiendas()}>Cambios en tiendas</Boton> : null}
-      </section>
+      </section> : null}
       {proyecto && !landings.length ? (
         <EstadoVacio icono={LayoutTemplate} titulo={datos ? "No encuentro esa landing" : "Cargando landing…"} descripcion={datos ? "Vuelve a tus carpetas para elegir otra." : "Preparando la vista del proyecto."} />
       ) : proyecto ? (
         <div className="ld-lista">
           {landings.map((l) => (
-            <Landing key={l.id} l={l} abierta={abierta === l.id} onAbrir={() => setAbierta(abierta === l.id ? null : l.id)} onCambio={recargar} tiendas={tiendas} />
+            <Landing key={l.id} l={l} abierta={abierta === l.id} onAbrir={() => setAbierta(abierta === l.id ? null : l.id)} onCambio={recargar} tiendas={tiendas} conShopify={conShopify} />
           ))}
         </div>
       ) : null}

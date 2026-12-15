@@ -20,6 +20,7 @@ const MODOS = [
   { id: 'estructuras', icono: LayoutGrid, etiqueta: 'Estructuras ganadoras', texto: 'Cada imagen con el diseño de un anuncio ganador distinto, con tu producto y tus textos. Al final, cada una lado a lado con su referencia.' },
 ];
 import { invalidar, pedirNuevo, useDatos } from '../../datos/api.js';
+import { abiertaEnNube, MENSAJE_FUNCION_SIN_ABRIR, useCuenta } from '../../datos/cuenta.js';
 import { apiImagenes, CLAVE_LOTES } from '../../datos/imagenes.js';
 import { MisEstructuras } from './MisEstructuras.jsx';
 import { enlace } from '../../datos/rutas.js';
@@ -121,6 +122,10 @@ function Ganadores({ elegidos, setElegidos, productoId }) {
 export function FormularioAgente({ onListo, productoPedido = null, referenciaPedida = null, modoInicial = null }) {
   const { aviso } = useAvisos();
   const { datos, recargar } = useDatos('imagen-ads:productos', apiImagenes.productos);
+  // (NUBE-012) en la nube, investigar y «Nuevo anuncio» esperan a su etapa; las investigaciones ya hechas sí se usan
+  const cuenta = useCuenta();
+  const conInvestigar = abiertaEnNube(cuenta, 'investigacion');
+  const conNuevo = abiertaEnNube(cuenta, 'videos');
   const { datos: opciones } = useDatos('imagen-ads:opciones', apiImagenes.opciones);
   const productos = (datos?.productos || []).filter((p) => p.fotos?.length);
   const [modo, setModo] = useState(modoInicial === 'investigacion' ? 'investigacion' : modoInicial === 'estructuras' ? 'estructuras' : 'referencia');
@@ -307,8 +312,8 @@ export function FormularioAgente({ onListo, productoPedido = null, referenciaPed
           </div>
         ) : (
           <div className="enc-sin-producto">
-            <p className="enc-ayuda">Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.</p>
-            <Boton variante="secundario" tamano="chico" href={enlace.nuevo({ crear: '1' })}>
+            <p className="enc-ayuda">{conNuevo ? 'Aún no tienes productos. Se crean en Nuevo anuncio, en el primer paso.' : 'Aún no tienes productos. Se crean en Productos.'}</p>
+            <Boton variante="secundario" tamano="chico" href={conNuevo ? enlace.nuevo({ crear: '1' }) : enlace.productos()}>
               Crear mi producto
             </Boton>
           </div>
@@ -384,14 +389,16 @@ export function FormularioAgente({ onListo, productoPedido = null, referenciaPed
           </p>
           {!p ? null : conInvestigacion ? (
             <p className="enc-nota enc-nota--ok">
-              <FileSearch size={14} aria-hidden="true" /> {p.nombre} tiene su investigación{p.investigacion?.pais ? ` (${p.investigacion.pais})` : ''}. <a href={enlace.investigacion(p.id)}>Verla</a>
+              <FileSearch size={14} aria-hidden="true" /> {p.nombre} tiene su investigación{p.investigacion?.pais ? ` (${p.investigacion.pais})` : ''}. {conInvestigar ? <a href={enlace.investigacion(p.id)}>Verla</a> : null}
             </p>
           ) : (
             <div className="enc-nota enc-nota--falta">
-              <span>{p.nombre} todavía no tiene investigación de mercado. Hazla primero (tarda unos minutos).</span>
-              <Boton variante="secundario" tamano="chico" icono={FileSearch} onClick={investigar} cargando={investigando}>
-                Hacer la investigación
-              </Boton>
+              <span>{conInvestigar ? `${p.nombre} todavía no tiene investigación de mercado. Hazla primero (tarda unos minutos).` : `${p.nombre} todavía no tiene investigación de mercado. ${MENSAJE_FUNCION_SIN_ABRIR}`}</span>
+              {conInvestigar ? (
+                <Boton variante="secundario" tamano="chico" icono={FileSearch} onClick={investigar} cargando={investigando}>
+                  Hacer la investigación
+                </Boton>
+              ) : null}
             </div>
           )}
         </div>
