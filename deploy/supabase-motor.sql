@@ -1,3 +1,4 @@
+-- Después de pegar (o volver a pegar) este archivo, pega SIEMPRE supabase-motor-2.sql.
 -- Solo en el Supabase PROPIO de Kads. Los mensajes contienen sobres cifrados, nunca sesiones en claro.
 begin;
 create table if not exists public.kads_motor_lider (
