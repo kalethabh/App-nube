@@ -27,7 +27,8 @@
     "checkpoint": "git add package.json app/herramientas/probar-todo.mjs masterplan/bin/masterplan.mjs && git commit -m \"[AG-plataforma] T01: Una sola orden para las pruebas que ya existen\" && git tag mp-T01",
     "estado": "en-curso",
     "fase_producto": "nucleo",
-    "hito": "esqueleto"
+    "hito": "esqueleto",
+    "actualizado": "2026-12-15T14:24:52.279Z"
   },
   {
     "id": "T02",
@@ -58,9 +59,10 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/compartido/ruta-normal.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m \"[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta\" && git tag mp-T02",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:24:52.305Z"
   },
   {
     "id": "T03",
@@ -90,9 +92,10 @@
       "node app/herramientas/probar-landings.mjs"
     ],
     "checkpoint": "git add app/server/lib/descarga-segura.js app/server/lib/landings/clonar.js app/server/lib/landings/mis-plantillas.js app/server/lib/productos.js app/herramientas/probar-descarga-segura.mjs && git commit -m \"[AG-ventas] T03: Descargas de páginas ajenas sin llegar a la red interna\" && git tag mp-T03",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:28:41.887Z"
   },
   {
     "id": "T04",
@@ -418,11 +421,13 @@
       "app/server/rutas/landings.js",
       "app/herramientas/probar-navegador-protegido.mjs"
     ],
-    "hacer": "Quitar --no-sandbox al abrir páginas ajenas. En la nube, comprobar una vez al arrancar si Chrome abre con su protección; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. El armado de videos propios no cambia.",
+    "hacer": "Páginas ajenas sin --no-sandbox y con la red de Chrome pasando por un proxy local que usa descarga-segura.js, también en redirecciones, scripts y subrecursos. Al arrancar en la nube, comprobar si Chrome abre protegido; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. En rutas/landings.js, decidir los archivos internos de una plantilla sobre la ruta ya resuelta. El armado de videos propios no cambia.",
     "criterios": [
       "CUANDO se abre una página ajena en Mac o Windows EL SISTEMA DEBE arrancar Chrome sin --no-sandbox",
+      "CUANDO una página ajena pide o redirige a una dirección interna EL SISTEMA DEBE impedir que Chrome llegue a ella",
       "CUANDO la nube no admite la protección y se pide clonar EL SISTEMA DEBE responder 409 FUNCION_CERRADA_EN_NUBE sin abrir nada",
-      "CUANDO se clona una página en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy"
+      "CUANDO se clona una página en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy",
+      "CUANDO se pide un archivo interno de una plantilla con %2F en la ruta EL SISTEMA DEBE responder 404"
     ],
     "verificar": [
       "node app/herramientas/probar-navegador-protegido.mjs",
