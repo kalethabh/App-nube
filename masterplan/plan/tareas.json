@@ -196,7 +196,7 @@
       "node app/herramientas/probar-rutas-variantes.mjs"
     ],
     "checkpoint": "git add app/compartido/cabeceras.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-cabeceras.mjs && git commit -m \"[AG-plataforma] T06: Cabeceras de protección en la app y en la puerta\" && git tag mp-T06",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -235,7 +235,7 @@
       "node app/herramientas/probar-cabeceras.mjs"
     ],
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/cuentas-locales.js deploy/nube/puerta.mjs deploy/nube/motor.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T07: Límite de intentos por persona\" && git tag mp-T07",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -303,7 +303,7 @@
       "node app/herramientas/probar-voz-cliente.mjs"
     ],
     "checkpoint": "git add app/server/rutas/claves.js app/src/componentes/ErrorDeCarga.jsx app/src/pantallas/ajustes/Conexiones.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-ajustes-nube.mjs && git commit -m \"[AG-plataforma] T09: Ajustes dice la verdad en la nube\" && git tag mp-T09",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -437,7 +437,7 @@
       "node app/herramientas/probar-clonar-aislado.mjs"
     ],
     "checkpoint": "git add app/server/lib/landings/navegador.js app/server/lib/landings/medir.js app/server/lib/landings/capturas.js app/server/rutas/landings.js app/herramientas/probar-navegador-protegido.mjs && git commit -m \"[AG-ventas] T13: Páginas ajenas en un navegador protegido\" && git tag mp-T13",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -505,7 +505,7 @@
       "node --test app/herramientas/probar-nube.mjs"
     ],
     "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T15: Copia en disco, comprobada\" && git tag mp-T15",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -578,7 +578,7 @@
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
     "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores\" && git tag mp-T17",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -1589,7 +1589,7 @@
       "app/server/lib/acceso.js",
       "app/herramientas/probar-fuentes-entrar.mjs"
     ],
-    "hacer": "Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md.",
+    "hacer": "Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md. Mover el script de la página a un archivo propio, para no depender de huellas.",
     "criterios": [
       "CUANDO se abre la entrada en los dos temas EL SISTEMA DEBE usar solo colores de Gala",
       "CUANDO se pasan los intentos EL SISTEMA DEBE decir cuántos minutos faltan",
