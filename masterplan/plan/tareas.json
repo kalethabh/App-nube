@@ -269,7 +269,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add produccion/config.js app/herramientas/probar-nube-sin-env.mjs .github/workflows/probar-nube.yml app/herramientas/prueba-humo.mjs && git commit -m \"[AG-motor-produccion] T08: Generar en la nube sin archivo .env\" && git tag mp-T08",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },

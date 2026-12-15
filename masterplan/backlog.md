@@ -32,3 +32,4 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | `material-esperado.json` | Faltan 7 tareas de investigación; `probar-codex --unidad` marca 1 falla desde antes | baja |
 | «Cambiar solo el audio: cantado» | La prueba grande no pudo recortar la canción en esta Mac; el código es el publicado. Pista: el ffmpeg de Remotion no encuentra sus librerías si se lanza fuera de su carpeta (igual que `probar-voces-hosts`). Revisar antes de la etapa de video | media |
 | Comandos que lanza Claude en modo prueba | No heredan la protección de modo prueba, como antes; hoy los contiene la lista de comandos permitidos | media |
+| `aislada.js` | Fijar la IA elegida al empezar, por si cambia de ChatGPT a Claude justo en ese instante | baja |
