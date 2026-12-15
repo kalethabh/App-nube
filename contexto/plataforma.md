@@ -1,6 +1,6 @@
 # Plataforma
 
-Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso, Actualizar, instaladores, despliegue en la nube y extensión · Última revisión: 2026-12-14 (deploy Vercel Pro)
+Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso, Actualizar, instaladores, despliegue en la nube y extensión · Última revisión: 2026-12-15
 
 > Ficha de estado: se reescribe cuando algo cambia; no se le agregan entradas al final. Máximo 10 KB. El detalle con fechas, PRs y pruebas va en `contexto/historial/plataforma/`.
 
@@ -33,7 +33,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Ajustes: `app/src/pantallas/ajustes/` (Conexiones, Modelos, Cuentas, Conector, tarjeta Apify en `Conexiones.jsx`); claves en `app/server/lib/claves.js` (van al `.env` con permisos 0600, nunca vuelven al navegador); `saldoApify()` sirve a Investigación.
 - Cuentas y acceso: `lib/acceso.js` (modo `supabase` o `local`), `lib/cuentas-locales.js`, `lib/correo.js` (Gmail SMTP), `lib/solicitudes.js`, `lib/acceso-google.js`, `lib/cuentas-config.js`, `lib/cuentas-sql.js`, `lib/permisos.js` y `app/compartido/permisos.js` (permisos por sección, no por proyecto). Las landings abren con un pase firmado de 30 min (`lib/landings/pase.js`), porque aisladas no mandan la cookie. Pantallas `pantallas/usuarios/` y `pantallas/perfil/`; `marco/MenuCuenta.jsx`.
 - Conector para Claude: `lib/conector.js` (MCP en `/mcp/<clave>`; su archivo no va a git y una clave sin `local: true` se cambia sola; `producir_anuncio` y `generar_imagenes` exigen costo y huella).
-- Nube: guía `deploy/VERCEL-PRO-PASO-A-PASO.md`; respaldo y poda en `deploy/nube/estado.mjs` (nunca `.env`, `.git` ni credenciales); importación desde la Mac `node deploy/nube/respaldo.mjs importar-nube <carpeta>`; estáticos en `servirEstatico` de `deploy/nube/puerta.mjs`. Ya construida antes: `vercel.json`, `api/puerta.mjs`, `deploy/nube/`, `deploy/supabase-motor.sql`, `deploy/supabase-kads.sql`, `deploy/supabase-permisos-google.sql`, `Dockerfile`, guía `deploy/VERCEL-SUPABASE.md`. Otros planes guardados en `deploy/`: `PLAN-DEPLOY-COMPLETO.md`, `GOOGLE-Y-PERMISOS.md`, `contabo/`, `instalar.sh`, `vercel/`.
+- Nube: guía `deploy/VERCEL-PRO-PASO-A-PASO.md`; respaldo y poda en `deploy/nube/estado.mjs` (nunca `.env`, `.git` ni credenciales); importación desde la Mac `node deploy/nube/respaldo.mjs importar-nube <carpeta>`; estáticos en `servirEstatico` de `deploy/nube/puerta.mjs`. Ya construida antes: `vercel.json`, `api/puerta.mjs`, `deploy/nube/`, `deploy/supabase-motor.sql`, `deploy/supabase-kads.sql`, `deploy/supabase-permisos-google.sql`, `Dockerfile`, guía `deploy/VERCEL-SUPABASE.md`. Otros planes: `deploy/`.
 - Pruebas en la nube de desarrollo: `app/inicio/preparar-nube.sh` y `PRUEBAS-EN-LA-NUBE.md`.
 
 ## Decisiones vigentes
@@ -43,8 +43,9 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
 - **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
 - **Varios modelos de texto (Claude, GPT, Grok, Gemini) con cambio fácil (2026-12-12):** la arquitectura propuesta usa el AI Gateway de Vercel.
+- **Clientes aparte del equipo (diseño 2026-12-15, falta el sí):** app nueva en `clientes/`, Supabase propio y una máquina por anuncio; la app actual no cambia.
 - **El Supabase de `centro-control-klickshoppe` (Effi) no se toca.** Los proyectos `centro-de-control` y `effi-dashboard` siguen intactos; no pausar ni borrar sin permiso del usuario.
-- Contabo (VPS 8, 19 EUR/mes con 300 GB y respaldo) quedó preparado y no comprado (2026-11-27); queda de respaldo, no es el rumbo actual.
+- Contabo quedó preparado y no comprado (2026-11-27); es respaldo.
 - Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado (PR #256); nunca guardar ese correo en el código ni en el contexto. Cuentas locales: una base local, para unas 10 personas.
 - La app de la Mac escucha solo en 127.0.0.1; para que otros entren hace falta la nube o un túnel.
 - Publicación: no agregar `temp/` al publicar (`git add -A -- . ':!temp'`).
@@ -52,7 +53,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-0. **Plano de nube y cobro (2026-12-15):** venta abierta con imagen y video; sigue la fase 3. Leer `masterplan/relevos/02-recortar.md`.
+0. **Plano de nube y cobro:** fase 3 (diseño) escrita el 2026-12-15; sigue la 4 (tu «sí»). Falta saber dónde se factura. Leer `masterplan/relevos/03-disenar.md`.
 1. Desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
 2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
 3. Cliente de APIMart que reemplace `produccion/kie-client.js` y revisión de `produccion/catalogo-modelos.json`. Quien: `motor-produccion`.
