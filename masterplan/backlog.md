@@ -42,3 +42,5 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Botones con IA | En la nube, esconder a quien no es dueño los botones de `RUTAS_CON_IA_DE_TEXTOS`; hoy el servidor los niega con su texto | media |
 | Texto de error de kie | Sin clave o con un pedido que no se puede armar dice «Se perdió la respuesta»; decir que falta la clave y que nada se pidió | media |
 | Espera del respaldo | Con el respaldo caído, cada pieza reintenta hasta 30 s por intento; cortar al primer aviso (no cobra, solo tarda) | baja |
+| Trabajo que frena la app | `oficina-chat.js:127`, `ganchos.js:90`, `clonar.js:121` y `material-propio.js:64` y `:75` trabajan sin dejar responder a la app; pasarlos a procesos aparte o con tope de 1 minuto antes de la etapa 4 | media |
+| Estado tras apagar | Si el guardado final falla, la página dice «apagado» y no «falla»; `kads_motor_soltar` debería recibir el resultado | baja |
