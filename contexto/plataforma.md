@@ -6,7 +6,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Estado actual
 
-**Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Despliegue por etapas, abriendo secciones con permisos a medida que cada una quede probada. Todavía no está desplegado.
+**Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Todavía no está desplegado.
 
 **Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Costo siempre encendido: 8 GiB ≈ 156-182 USD/mes; 4 GiB ≈ 94-120. Medido: video 5,0 GB de pico; con 4 GB el render se cayó (OOM) y quedó colgado; landing 0,8 GB. Sigue en 8 GiB. **Modo pruebas (decisión del usuario 2026-12-14):** solo lo ya pagado (20 USD incluidos de Vercel Pro + Supabase Pro); `vercel.json` deja el motor en `iad1:0` (Scale 1 para probar; ~118 h/mes caben en 20 USD), on-demand en 0. Al cobrar la app: `iad1:1` y subir el tope.
 
