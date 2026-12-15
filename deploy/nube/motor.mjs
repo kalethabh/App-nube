@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import {createReadStream,createWriteStream} from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import {Readable} from 'node:stream';
@@ -9,10 +10,57 @@ import {pipeline} from 'node:stream/promises';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal} from './comun.mjs';
+import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal,idSeguro} from './comun.mjs';
 import {crearEstado} from './estado.mjs';
 import {clavePase} from '../../app/server/lib/landings/pase.js';
 const ESCRITURA=m=>!['GET','HEAD','OPTIONS'].includes(m);
+// (NUBE-008) Revisión de vida: GET /vida en el puerto interno 8080, sin pasar por la app. Responde 200 si el ciclo del supervisor avanzó
+// en el último minuto y 503 si no. Esperar el turno o restaurar los datos cuenta como avanzar (un pulso mientras no entra al ciclo
+// principal); una vez en el ciclo principal solo cuentan sus vueltas, así que un ciclo atascado se nota aunque el proceso siga vivo.
+// Vercel la consulta cada 30 s y reinicia tras 6 fallas seguidas (vercel.json): 1 minuto + 3 minutos = los 4 minutos de NUBE-008.
+export const VIDA={puerto:8080,ruta:'/vida',maximoMs:60000};
+// También mira que la app conteste (/__kads_motor, cada 15 s con 5 s de espera): si pasa un minuto seguido sin una sola respuesta, 503; una
+// respuesta reinicia la cuenta. No cuenta antes de que el supervisor la arranque, y mientras arranca o se reinicia por «Actualizar» solo
+// vale hasta su propio tope (exentarApp): pasado el tope, la falta de respuesta cuenta.
+export const TOPE_ARRANQUE_APP_MS=200000,TOPE_ACTUALIZAR_MS=600000,TOMAR_MS=20000;
+export function crearVida({ahora=Date.now,maximoMs=VIDA.maximoMs}={}) {
+ let ultimo=ahora(),ultimaApp=0,exentaHasta=0,vigilada=false;
+ return {
+  marcar(){ultimo=ahora();},
+  appRespondio(){ultimaApp=ahora();vigilada=true;},
+  exentarApp(ms){const t=ahora();vigilada=true;if(ms>0){ultimaApp=t;exentaHasta=t+ms;}else exentaHasta=0;},
+  vive(){const t=ahora();if(t-ultimo>maximoMs)return false;return !vigilada || t<exentaHasta || t-ultimaApp<=maximoMs;},
+ };
+}
+export function servirVida(vida,{puerto=VIDA.puerto,ruta=VIDA.ruta}={}) {
+ const servidor=http.createServer((req,res)=>{
+  const aqui=String(req.url || '').split('?')[0];
+  if(aqui!==ruta || !['GET','HEAD'].includes(req.method || 'GET')){res.statusCode=404;res.end();return;}
+  const vive=vida.vive();
+  res.statusCode=vive?200:503;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({ok:vive}));
+ });
+ // Sin el puerto, el motor sigue: la consulta de Vercel fallaría y lo reiniciaría, que es lo que se ve.
+ servidor.on('error',e=>console.error(`[nube] La revisión de vida no pudo abrir el puerto ${puerto} (${e.code || 'error'}).`));
+ return new Promise(r=>{servidor.once('listening',()=>r(servidor));servidor.once('error',()=>r(null));servidor.listen(puerto);});
+}
+const entero=(v,min,max,porOmision)=>{const n=Number(v);return Number.isInteger(n) && n>=min && n<=max?n:porOmision;};
+// La revisión de vida se abre UNA vez por proceso: arrancar.mjs la levanta antes de copiar la imagen (que puede tardar) y iniciarMotor
+// usa esa misma (el mismo servidor y la misma `vida`; el puerto no se suelta ni se abre dos veces). Mientras no entra al ciclo principal
+// un pulso la mantiene en 200: durante la copia, solo hasta `topeCopiaMs` (una copia colgada sin fin termina en 503 y Vercel reinicia);
+// después, sin tope (esperar turno o restaurar 20 minutos no es estar trabado).
+// KADS_VIDA_MS y KADS_TOPE_COPIA_MS solo acortan los 60 s y los 10 minutos (pruebas); KADS_PUERTO_VIDA cambia el puerto (pruebas).
+export const TOPE_COPIA_MS=600000;
+let abierta=null;
+export async function abrirVida() {
+ if(abierta)return abierta;
+ const maximoMs=entero(process.env.KADS_VIDA_MS,1000,VIDA.maximoMs,VIDA.maximoMs),cadaMs=Math.min(5000,Math.floor(maximoMs/4));
+ const topeCopiaMs=entero(process.env.KADS_TOPE_COPIA_MS,1000,TOPE_COPIA_MS,TOPE_COPIA_MS);
+ const vida=crearVida({maximoMs}),t0=Date.now();
+ const estado={copiando:true,enCiclo:false};
+ const pulso=setInterval(()=>{if(estado.enCiclo || estado.copiando && Date.now()-t0>topeCopiaMs)return;vida.marcar();},cadaMs);
+ const servidor=await servirVida(vida,{puerto:entero(process.env.KADS_PUERTO_VIDA,1,65535,VIDA.puerto)});
+ return abierta={vida,servidor,cadaMs,maximoMs,pulso,copiaTerminada(){estado.copiando=false;vida.marcar();},entrarEnCiclo(){estado.enCiclo=true;vida.marcar();}};
+}
 export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false,control}) {
  const contestar=(dato,final=true)=>sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:pedido.id,p_sobre:sellar(dato,key),p_final:final});
  let entrada;
@@ -56,6 +104,8 @@ export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,
 }
 export async function iniciarMotor() {
  if(!process.env.KADS_SUPABASE_ANON)throw new Error('El motor en nube requiere el acceso con cuentas de Kads.');
+ // La revisión de vida contesta desde el primer segundo (arrancar.mjs ya la abrió antes de copiar la imagen), también mientras espera el turno o restaura.
+ const abierto=await abrirVida(),{vida,pulso,cadaMs,maximoMs}=abierto;abierto.copiaTerminada();
  const sb=supabase(),key=llave(),origen=origenPublico(),dueno=crypto.randomUUID();
  const raiz=path.resolve(process.env.KADS_RAIZ || path.join(path.dirname(fileURLToPath(import.meta.url)),'../..'));
  const hogar=process.env.KADS_HOME;
@@ -63,8 +113,20 @@ export async function iniciarMotor() {
  const matar=()=>{if(hijo?.pid)try{process.kill(-hijo.pid,'SIGKILL');}catch{};};
  // Nunca se escribe el estado ni se atiende con dos motores a la vez, incluso durante un redeploy.
  async function renovar(){if(cerca!==null && Date.now()>vence)throw new Error('Turno vencido.');const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(f===null || cerca!==null && Number(f)!==Number(cerca))throw new Error('Otro motor tiene el turno.');cerca=f;vence=Date.now()+70000;}
- while(cerca===null){try{await renovar();}catch{await esperar(5000);}}
- const latido=setInterval(()=>renovar().catch(()=>{if(Date.now()>vence){matar();process.exit(1);}}),15000);
+ while(cerca===null){vida.marcar();try{await renovar();}catch{await esperar(5000);}}
+ // (NUBE-007) La fase se anota apenas hay turno («preparando») y al quedar atendiendo («listo»). Si una anotación falla, el latido la repite;
+ // quien no tiene el turno vigente no puede anotar nada (la base lo rechaza).
+ let faseDeseada='preparando',faseAnotada=null,anotando=null;
+ const anotarFase=()=>{
+  if(anotando)return anotando;
+  const p=(async()=>{try{while(faseDeseada!==faseAnotada){const f=faseDeseada;if(!await sb.rpc('kads_motor_fase',{p_dueno:dueno,p_cerca:cerca,p_fase:f}))break;faseAnotada=f;}}catch{console.error('[nube] No se pudo anotar la fase del motor; se reintentará.');}})().finally(()=>{if(anotando===p)anotando=null;});
+  return anotando=p;
+ };
+ // `renovando`: las renovaciones en vuelo; salir() las espera todas antes de soltar el turno (una que llega después lo volvería a tomar).
+ // Puede haber más de una: si una se cuelga, la siguiente salva el turno.
+ const renovando=new Set();
+ const latido=setInterval(()=>{const r=renovar().then(()=>anotarFase(),()=>{if(Date.now()>vence){matar();process.exit(1);}}).finally(()=>renovando.delete(r));renovando.add(r);},15000);
+ anotarFase();
  // (NUBE-005) El respaldo sube lo liviano y publica primero; los archivos grandes van en una fila aparte. Antes de apagar o actualizar se llama a vaciar().
  const base=crearEstado({raiz,hogar,key,segundoPlano:true,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n),listar:c=>sb.listar('kads-motor',c),borrar:ns=>sb.borrar('kads-motor',ns)},
   publicar:async objeto=>{if(!await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:objeto}))throw new Error('No se pudo confirmar el respaldo.');},
@@ -77,7 +139,11 @@ export async function iniciarMotor() {
  // Después de cada guardado, salga bien o mal (un fallo no retrocede la hora: solo cuenta lo que sí se publicó).
  const conHora=fn=>async()=>{try{return await fn();}finally{await anotarHora().catch(()=>{});}};
  const estado={...base,guardar:conHora(base.guardar),vaciar:conHora(base.vaciar)};
- try{await estado.restaurar();await anotarHora().catch(()=>{});}catch{clearInterval(latido);throw new Error('No se pudo restaurar el estado. El motor no arrancó para proteger tus datos.');}
+ try{await estado.restaurar();await anotarHora().catch(()=>{});}catch{clearInterval(latido);clearInterval(pulso);throw new Error('No se pudo restaurar el estado. El motor no arrancó para proteger tus datos.');}
+ // (NUBE-007) Cuánto pesan los datos activos, para avisar al dueño. Solo se anota si cambió; sin respaldo publicado aún, la base dice que no y se repite.
+ let medido=null;
+ const medir=async()=>{try{const b=Math.round(base.informe().bytesActivos);if(!Number.isFinite(b) || b===medido)return;if(await sb.rpc('kads_motor_medir',{p_dueno:dueno,p_cerca:cerca,p_bytes:b}))medido=b;}catch{console.error('[nube] No se pudo anotar el peso de los datos; se reintentará.');}};
+ medir();const pesar=setInterval(medir,60000);
  const urlLocal=`http://127.0.0.1:${process.env.PUERTO || '4455'}`;
  if(process.getuid?.()===0){const {execFileSync}=await import('node:child_process');execFileSync('chown',['-R','10001:10001',raiz,...(hogar?[hogar]:[])]);}
  const control=crypto.randomBytes(32).toString('hex');
@@ -86,8 +152,17 @@ export async function iniciarMotor() {
  for(const k of Object.keys(entorno))if(k.startsWith('VERCEL_'))delete entorno[k];
  hijo=spawn(process.execPath,['app/server/index.js'],{cwd:raiz,detached:true,stdio:'inherit',...(process.getuid?.()===0?{uid:10001,gid:10001}:{}),env:entorno});
  hijo.once('exit',()=>{if(!saliendo)process.exit(1);});
+ vida.exentarApp(TOPE_ARRANQUE_APP_MS); // arrancando: su silencio no cuenta, hasta su tope
  // El host del servidor sigue protegido aunque la prueba interna use loopback.
  for(let i=0;i<180;i++){try{await fetch(urlLocal+'/entrar',{redirect:'manual',signal:AbortSignal.timeout(1000)});break;}catch{if(i===179)throw new Error('El motor no arrancó.');await esperar(1000);}}
+ // (NUBE-008) Con la app arriba, el supervisor le pregunta cada 15 s (5 s de espera), FUERA del ciclo principal: una app congelada no se nota en
+ // las vueltas del supervisor. Cualquier respuesta cuenta (una app ocupada que contesta tarde está viva); no contesta durante 1 minuto = /vida 503.
+ vida.appRespondio();vida.exentarApp(0);
+ let preguntando=false;
+ const vigiaApp=setInterval(async()=>{
+  if(preguntando)return;preguntando=true;
+  try{const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(Math.min(5000,Math.max(300,Math.floor(maximoMs/3))))});await r.arrayBuffer();if(r.status<500)vida.appRespondio();}catch{/* sin respuesta: la cuenta sigue */}finally{preguntando=false;}
+ },Math.min(15000,Math.floor(maximoMs/4)));
  let guardando=false;
  const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch{console.error('[nube] Respaldo pendiente; se reintentará.');}finally{guardando=false;}},5000);
  // Versiones viejas y bloques sin uso: a los 10 minutos de arrancar y luego cada 6 horas, para no llenar Storage.
@@ -110,7 +185,7 @@ export async function iniciarMotor() {
   if(hook.protocol!=='https:' || hook.hostname!=='api.vercel.com' || !hook.pathname.startsWith('/v1/integrations/deploy/'))return {ok:false,mensaje:'Configura el Deploy Hook de producción de Vercel antes de actualizar.'};
   await estado.vaciar();const d=await fetch(hook,{method:'POST',signal:AbortSignal.timeout(15000)});
   if(!d.ok)return {ok:false,mensaje:'Vercel no aceptó la actualización. Revisa el despliegue.'};
-  actualizando=true;return {ok:true,mensaje:'Vercel está actualizando Kads. Conservamos los datos y esperamos el nuevo motor.',reinicia:true,cambios:['Actualización del despliegue desde GitHub.']};
+  actualizando=true;vida.exentarApp(TOPE_ACTUALIZAR_MS);return {ok:true,mensaje:'Vercel está actualizando Kads. Conservamos los datos y esperamos el nuevo motor.',reinicia:true,cambios:['Actualización del despliegue desde GitHub.']};
  }
  async function salir(){
   if(saliendo)return;saliendo=true;const limite=Date.now()+3540000;
@@ -119,24 +194,63 @@ export async function iniciarMotor() {
    if(r?.ok && !(await r.json()).ocupado && escrituras.size===0)break;
    await esperar(1000);
   }
-  clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);
+  clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);clearInterval(pesar);
   // (NUBE-005) Si el último guardado falla, el turno se suelta y el motor sale igual (con código 1): quedarse con el turno solo retrasaría al motor nuevo.
   let fallo=null;try{await estado.vaciar();}catch{fallo=true;console.error('[nube] No se pudo guardar todo al apagar; se suelta el turno igual.');}
-  matar();try{await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});}catch{console.error('[nube] No se pudo soltar el turno; vence solo.');}
+  // La app se cierra ya (lo que escribiera después del guardado final se perdería). El latido se detiene y sus renovaciones en vuelo terminan ANTES de soltar: si alguna llegara después, el motor que se apaga volvería a tomar el turno.
+  matar();clearInterval(latido);await Promise.allSettled([...renovando]);
+  try{await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});}catch{console.error('[nube] No se pudo soltar el turno; vence solo.');}
   clearInterval(latido);await fs.rm(carpetaHora,{recursive:true,force:true}).catch(()=>{});process.exit(fallo?1:0);
  }
  process.once('SIGTERM',()=>salir().catch(()=>{matar();process.exit(1);}));process.once('SIGINT',()=>salir().catch(()=>{matar();process.exit(1);}));
  console.log('[nube] Motor preparado; proveedores y modelos de la app conservados.');
+
+ // Pedir trabajo (y revisar pedidos sin dueño) con su propio límite: la petición se corta de verdad a los 20 s (KADS_TOMAR_MS solo puede acortarlos; pruebas).
+ const sbTomar=supabase({fetcher:(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(entero(process.env.KADS_TOMAR_MS,500,TOMAR_MS,TOMAR_MS))})});
+ const tomarPedido=()=>sbTomar.rpc('kads_motor_tomar',{p_dueno:dueno,p_cerca:cerca});
+ // Un pedido que Supabase entregó (lo dejó «trabajando» con nuestro turno) pero cuya respuesta se perdió en el corte no está en `enMarcha`: nadie lo
+ // ejecuta, y repetirlo podría cobrar dos veces. Se marca «incierto» (la puerta le contesta «revisa su estado antes de repetirlo»); nunca se ejecuta.
+ // Se revisa en cada vuelta (cada 2 s como mucho) hasta 30 s después del último fallo: una petición cortada puede llegar tarde a la base.
+ const enMarcha=new Set();let reconciliar=false,reconciliarHasta=0,ultimaRevision=0,fallosTomar=0;
+ async function reconciliarPedidos(){
+  ultimaRevision=Date.now();
+  try{
+   const filas=await sbTomar.tabla('kads_motor_pedidos',`estado=eq.trabajando&cerca=eq.${Number(cerca)}&select=id`);
+   for(const f of filas || []){
+    if(!idSeguro(f.id) || enMarcha.has(f.id))continue;
+    await sbTomar.tabla('kads_motor_pedidos',`id=eq.${f.id}&estado=eq.trabajando&cerca=eq.${Number(cerca)}`,{method:'PATCH',body:{estado:'incierto'}});
+    console.error('[nube] Un pedido quedó sin dueño tras un corte; se marcó «por revisar» y no se ejecutó.');
+   }
+   if(Date.now()>=reconciliarHasta)reconciliar=false;
+  }catch{/* se intenta de nuevo en la vuelta siguiente */}
+ }
+ faseDeseada='listo';anotarFase();abierto.entrarEnCiclo();
  while(true){
+  vida.marcar();
   if(Date.now()>vence){matar();throw new Error('Se perdió el turno del motor.');}
-  if(activos.size>=16){await Promise.race(activos);continue;}
-  const [p]=await sb.rpc('kads_motor_tomar',{p_dueno:dueno,p_cerca:cerca});
-  if(!p){await esperar(300);continue;}
-  if(saliendo && ESCRITURA(abrir(p.sobre,key).metodo)){
-   await sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:p.id,p_sobre:sellar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'Kads está actualizando el motor. Espera a que termine.'})).toString('base64')},key),p_final:true});continue;
+  // Con 16 pedidos en marcha espera a que termine uno, pero da una vuelta cada 5 s: estar ocupado no es estar trabado.
+  if(activos.size>=16){await Promise.race([...activos,esperar(cadaMs)]);continue;}
+  // (T18-1) Un tropiezo de Supabase al pedir trabajo no apaga el motor: se anota sin datos, se espera 1 s y se sigue; la llamada tiene su propio
+  // límite (20 s, bajo el minuto de /vida). Lo único que cierra el motor por este lado es el turno vencido, que se revisa arriba en cada vuelta.
+  let p;
+  try{
+   if(reconciliar && Date.now()-ultimaRevision>=2000)await reconciliarPedidos();
+   [p]=await tomarPedido();
+   if(fallosTomar){console.error(`[nube] Supabase volvió a responder tras ${fallosTomar} fallos al pedir trabajo.`);fallosTomar=0;}
+  }catch(e){
+   if(!fallosTomar || fallosTomar%30===0)console.error(`[nube] No se pudo pedir trabajo a Supabase (${e?.status ?? e?.name ?? 'error'}); se reintenta en 1 s.`);
+   fallosTomar++;reconciliar=true;reconciliarHasta=Date.now()+30000; // si el corte llegó después de que Supabase entregó un pedido, ese pedido quedó «trabajando» sin dueño real
+   await esperar(1000);continue;
   }
-  const escritura=ESCRITURA(abrir(p.sobre,key).metodo);
-  const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,control,estaActualizando:()=>actualizando}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
+  if(!p){await esperar(300);continue;}
+  try{
+   const metodo=abrir(p.sobre,key).metodo,escritura=ESCRITURA(metodo);
+   if(saliendo && escritura){
+    await sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:p.id,p_sobre:sellar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'Kads está actualizando el motor. Espera a que termine.'})).toString('base64')},key),p_final:true});continue;
+   }
+   enMarcha.add(p.id);
+   const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,control,estaActualizando:()=>actualizando}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);enMarcha.delete(p.id);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
+  }catch{console.error('[nube] No se pudo atender un pedido recién tomado; se marcará «por revisar».');reconciliar=true;reconciliarHasta=Date.now()+30000;}
  }
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url))iniciarMotor().catch(()=>{console.error('[nube] No arrancó el motor. Revisa configuración, migración y respaldo.');process.exit(1);});

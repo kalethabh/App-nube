@@ -9,6 +9,7 @@ import {puedeSolicitud,negacionNube,negacionDeEntradaLibre,MENSAJE_PERMISOS_SIN_
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
 import {aplicarCabeceras,politicaDeHtml,esHttps,origenDeSubidas} from '../../app/compartido/cabeceras.js';
+import {estadoDelMotor,paginaEstado,TEXTOS,mensajeDe} from './pagina-estado.mjs';
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -66,6 +67,39 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
  }
  // El motivo de un 403 por falta de cuenta o de dueño: si es porque falta el SQL de permisos, lo dice.
  const negado=(res,req,error)=>sinFuncion.has(req)?json(res,403,{error:`${error} ${MENSAJE_PERMISOS_SIN_PREPARAR}`,codigo:CODIGO_PERMISOS_SIN_PREPARAR}):json(res,403,{error});
+// (NUBE-007) El turno del motor, con su fase. Si la base aún no tiene las columnas del segundo SQL (400), se lee solo `vence`: la fila
+ // llega sin fase y estadoDelMotor la trata como «sin datos» (turno vigente: se atiende como siempre).
+ async function leerLider(){
+  try{return (await sb.tabla('kads_motor_lider','id=eq.1&select=vence,fase,fase_desde,fallas,ultima_falla'))?.[0];}
+  catch(e){if(e?.status!==400)throw e;return (await sb.tabla('kads_motor_lider','id=eq.1&select=vence'))?.[0];}
+ }
+ // GET /api/nube/estado: 120 por minuto y dirección, contados aquí (cada instancia de la puerta cuenta lo suyo).
+ const consultas=new Map();
+ function esperaPorLimite(req){
+  const clave=direccionReal(req) || req.socket?.remoteAddress || 'sin-ip',t=ahora(),v=consultas.get(clave);
+  if(!v || t-v.inicio>=60000){if(consultas.size>5000)consultas.clear();consultas.set(clave,{inicio:t,n:1});return 0;}
+  v.n++;return v.n>120?Math.max(1,Math.ceil((v.inicio+60000-t)/1000)):0;
+ }
+ // Quien no es dueño ve solo `estado`; el dueño, además desde cuándo, el último respaldo, la última copia fuera de Supabase y el peso en GB.
+ async function estadoNube(req,res){
+  if(!['GET','HEAD'].includes(req.method || 'GET')){res.setHeader('Allow','GET, HEAD');return json(res,405,{error:'Usa GET.'});}
+  const espera=esperaPorLimite(req);
+  if(espera){res.setHeader('Retry-After',String(espera));return json(res,429,{error:'Demasiadas consultas. Prueba de nuevo en un momento.',codigo:'DEMASIADAS_CONSULTAS'});}
+  let lider,pesos=null,dueno=false;
+  try{
+   lider=await leerLider();
+   if(sesion(req)){try{dueno=(await usuario(req))?.acceso?.rol==='owner';}catch{dueno=false;}}
+   if(dueno){
+    try{pesos=(await sb.tabla('kads_motor_estado','id=eq.1&select=actualizado,copia_externa,bytes_activos'))?.[0] || null;}
+    catch(e){if(e?.status!==400)throw e;pesos=(await sb.tabla('kads_motor_estado','id=eq.1&select=actualizado'))?.[0] || null;}
+   }
+  }catch{return json(res,503,{error:'No se pudo consultar el estado de Kads. Intenta de nuevo en unos segundos.'});}
+  const e=estadoDelMotor(lider,ahora());
+  if(e.legado)return json(res,503,{error:'Falta preparar la base de datos: corre supabase-motor-2.sql en Supabase.',codigo:'SQL_SIN_PREPARAR'});
+  if(!dueno)return json(res,200,{estado:e.estado});
+  const iso=v=>{const t=Date.parse(v);return Number.isFinite(t)?new Date(t).toISOString():null;},bytes=pesos?.bytes_activos;
+  return json(res,200,{estado:e.estado,desde:e.desde,respaldo:iso(pesos?.actualizado),copiaExterna:iso(pesos?.copia_externa),gb:bytes===null || bytes===undefined || !Number.isFinite(Number(bytes))?null:Math.round(Number(bytes)/1024**3*100)/100});
+ }
  return async function puerta(req,res){
   let ruta;
   // (PRE-004) Las cabeceras de protección en TODA respuesta de la puerta (la entrada, archivos, JSON, errores). Lo que conteste el
@@ -90,6 +124,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    const envPuerta=nube===true?{...env,KADS_NUBE:'1'}:env;
    const entrada=negacionDeEntradaLibre(gate,envPuerta);
    if(entrada)return json(res,entrada.status,{error:entrada.error,...(entrada.codigo?{codigo:entrada.codigo}:{})});
+   if(normal.ruta==='/api/nube/estado')return await estadoNube(req,res);
    if(servirEstatico({method:req.method,url:ruta},res,estaticos))return;
    const metodo=req.method || 'GET',escritura=!['GET','HEAD','OPTIONS'].includes(metodo);
    if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(gate))return json(res,403,{error:'Solo desde Kads.'});
@@ -121,15 +156,19 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     if(!['/api/actualizar/publica','/api/github/actualizar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
     actualizar=true;
    }
-   const lider=(await sb.tabla('kads_motor_lider','id=eq.1&select=vence'))?.[0];
-   if(!lider || new Date(lider.vence).getTime()<ahora()){
+   // (NUBE-007) Si el motor no está «listo» (apagado, restaurando o con una falla) no se encola nada: el pedido esperaría sin respuesta.
+   // Una página con lo que pasa y qué hacer, o un JSON con el mismo texto y un `codigo`.
+   const turno=estadoDelMotor(await leerLider(),ahora());
+   if(turno.estado!=='listo'){
+    const texto=TEXTOS[turno.estado];
     if(metodo==='GET' && String(req.headers.accept || '').includes('text/html') && !gate.startsWith('/api/')){
+     const aviso=paginaEstado(turno.estado);
      res.statusCode=503;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','text/html; charset=utf-8');
-     const aviso='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>Kads Studio</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#110f20;color:#faf7ff;font-family:system-ui"><main style="padding:32px;text-align:center"><h1>Kads Studio</h1><p>Preparando Kads…</p><p>Esta página se actualizará automáticamente.</p></main></body></html>';
      res.setHeader('Content-Security-Policy',politicaDeHtml(aviso)); // sus estilos van dentro: se permiten por su huella, no con unsafe-inline
      res.end(aviso);return;
     }
-    return json(res,503,{error:'El motor está iniciando. Intenta de nuevo en unos segundos.'});
+    if(turno.estado==='preparando')res.setHeader('Retry-After','10');
+    return json(res,503,{error:mensajeDe(turno.estado),codigo:texto.codigo});
    }
    let body,objeto;
    if(req.headers['x-kads-cuerpo']) {
