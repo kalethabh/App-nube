@@ -68,7 +68,8 @@ export default function rutasOficina(app) {
   app.get('/archivos/oficina/adjuntos/:id/:archivo', (req, res) => {
     const f = rutaAdjunto(String(req.params.id), String(req.params.archivo));
     if (!f) return res.status(404).end();
-    res.sendFile(f, { headers: { 'Cache-Control': 'private, max-age=86400' } });
+    // (un .html adjunto se ve, pero sin correr nada suyo ni tocar la app)
+    res.sendFile(f, { headers: { 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', ...(/\.(html?|svg)$/i.test(f) ? { 'Content-Security-Policy': 'sandbox' } : {}) } });
   });
   app.delete('/api/oficina/chat', soloDesdeLaApp, conErrores(() => borrarChat()));
   const estadoIA = () => import('../lib/estado-ia.js');
