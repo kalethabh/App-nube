@@ -445,6 +445,13 @@ const LECTURA_EN_TERMINAL = [
   'Get-Item', 'get-item', 'gi', 'Select-String', 'select-string', 'sls', 'Format-Hex', 'Import-Csv', 'Resolve-Path', 'Test-Path',
 ];
 
+// Lo que guarda sesiones, claves o correos, en la app y en la carpeta del usuario: ninguna tarea lo lee. Claude puede leer
+// por su cuenta cualquier archivo de la carpeta de trabajo (aunque no este en o.permitidas): por eso va prohibido aqui.
+const PRIVADO = [
+  './temp/_conector/**', './temp/_cuentas/**', './temp/_telegram/**', './temp/_flow/**', './app/.extension-chrome.json', './app/config.json', './.git/**',
+  '~/.ssh/**', '~/.codex/**', '~/.aws/**', '~/.config/**', '~/.netrc', '~/.npmrc', '~/.git-credentials',
+].map((x) => `Read(${x})`);
+
 /** Lo que ninguna sesion de la app puede hacer (gana sobre cualquier permiso del proyecto). */
 export function prohibidasComunes({ terminal = true } = {}) {
   // (escribir fuera de la carpeta de la tarea ya lo rechaza dontAsk; estas son por si el proyecto tiene permisos de mas)
@@ -455,6 +462,7 @@ export function prohibidasComunes({ terminal = true } = {}) {
   // unico comando permitido es `node produccion/...` y tiene que ser siempre el del motor.
   const r = [
     'WebFetch', 'WebSearch', 'Skill', 'NotebookEdit', 'Read(./.env)', 'Read(./**/.env*)', 'Read(//**/.env*)', 'Read(//**/.ENV*)', 'Read(~/.claude/**)',
+    ...PRIVADO,
     'Read(./produccion/**)', 'Read(./remotion/**)', 'Read(./node_modules/**)',
     'Edit(./.env)', 'Edit(./.claude/**)', 'Edit(./produccion/**)',
     'Edit(./**/produccion/**)', 'Edit(./**/*.js)', 'Edit(./**/*.mjs)', 'Edit(./**/*.cjs)', 'Edit(./**/package.json)', 'Edit(./**/.claude/**)',
@@ -474,6 +482,18 @@ export function prohibidasComunes({ terminal = true } = {}) {
     // Cambiar de carpeta: `node produccion/validar-manifiesto.js ...` desde otra carpeta correria otro archivo con
     // ese nombre. La terminal vuelve sola a la raiz despues de cada comando (correr(): MAINTAIN_PROJECT_WORKING_DIR).
     ...enTerminales('cd', 'cd*', 'chdir*', 'pushd*', 'popd*', 'sl', 'sl *', 'Set-Location*', 'set-location*', 'Push-Location*', 'push-location*', 'Pop-Location*', 'pop-location*'),
+  ];
+}
+
+/**
+ * Para las sesiones CON internet (investigacion, competencia, modos): leen paginas de otros, que pueden traer ordenes
+ * escondidas, y podrian mandar afuera lo que lean. Por eso no buscan en el computador (Glob y Grep van sin carpeta): solo
+ * abren los archivos que la tarea les nombra. Tampoco ven lo de las otras secciones con datos del negocio.
+ */
+export function prohibidasConInternet() {
+  return [
+    ...prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch'),
+    'Glob', 'Grep', 'Read(./temp/_shopify/**)', 'Read(./temp/_sep/**)', 'Read(./temp/_oficina/**)', 'Read(./output/**)',
   ];
 }
 
