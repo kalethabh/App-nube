@@ -160,9 +160,10 @@
       "node app/herramientas/probar-rutas-variantes.mjs"
     ],
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/permisos.js app/compartido/permisos.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-permisos.mjs && git commit -m \"[AG-plataforma] T05: Sin la migración de permisos, se cierra\" && git tag mp-T05",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:32:25.065Z"
   },
   {
     "id": "T06",
@@ -219,7 +220,7 @@
       "deploy/nube/motor.mjs",
       "app/herramientas/probar-limites.mjs"
     ],
-    "hacer": "Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra.",
+    "hacer": "Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra. En la puerta, si falta la función de permisos, reconocer al dueño por su rol para que pueda actualizar, y decir qué SQL falta.",
     "criterios": [
       "CUANDO un desconocido agota el límite con un correo EL SISTEMA DEBE dejar entrar a otra persona y a ese correo desde otra dirección",
       "CUANDO llega una dirección falsa en una cabecera EL SISTEMA DEBE ignorarla",
