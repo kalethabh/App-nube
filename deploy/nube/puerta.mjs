@@ -5,6 +5,8 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
 import {puedeSolicitud} from '../../app/server/lib/permisos.js';
+// Una landing aislada no manda la cookie: sus archivos llegan con el pase firmado que revisa el motor (lib/landings/pase.js).
+const PASE=/^\/landing\/p\/[0-9a-z]+\.[\w-]{43}\/[\w%./-]+(?:\?|$)/;
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -64,7 +66,8 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     return json(res,200,{id,url:await sb.subirFirmado('kads-transferencias',obj)});
    }
    // Los enlaces MCP/importación conservan su portero propio dentro del motor.
-   if(!LIBRE.test(ruta) && !sesion(req) && !/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''))) {
+   const conPase=!escritura && PASE.test(ruta);
+   if(!LIBRE.test(ruta) && !conPase && !sesion(req) && !/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''))) {
     if(ruta.startsWith('/api/') || ruta.startsWith('/archivos/'))return json(res,401,{error:'Entra en Kads.'});
     res.statusCode=303;res.setHeader('Location','/entrar');res.end();return;
    }
@@ -90,7 +93,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     if(!objeto)return json(res,400,{error:'La subida venció, ya fue usada o pertenece a otro pedido.'});
    }else if(escritura)body=(await cuerpo(req)).toString('base64');
    const id=crypto.randomUUID(),u=await identidad(req),cliente=crypto.createHmac('sha256',key).update(u?.id || String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'sin-ip')).digest('hex');
-   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar},key),p_limite:u?.id?600:30});
+   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar},key),p_limite:u?.id?600:conPase?300:30});
    const inicio=ahora();let n=-1,iniciado=false;
    while(ahora()-inicio<770000 && !res.destroyed){
     const [p]=await sb.tabla('kads_motor_pedidos',`id=eq.${id}&select=estado,respuesta`);

@@ -14,6 +14,7 @@
 //     security definer que exigen ser dueño).
 //   · quedan afuera del ingreso, con su propia llave: el conector de Claude (/mcp/<clave>) y el botón de Chrome
 //     (/api/inspiracion/importar, con su código de emparejamiento).
+import { leerPase } from './landings/pase.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -215,6 +216,16 @@ const esApi = (req) => req.path.startsWith('/api/') || req.path.startsWith('/arc
 export async function porteroAcceso(req, res, next) {
   if (!accesoActivo()) return next();
   if (LIBRES.some((r) => r.test(req.path)) || req.desdeExtension === true || req.path.startsWith('/mcp/')) return next();
+  // (2026-12-14) una landing aislada no manda la cookie: sus archivos entran con el pase de esa landing (landings/pase.js)
+  const pase = leerPase(req.url);
+  if (pase && !pase.url) return res.status(404).end();
+  if (pase && !pase.vale) return res.redirect(302, pase.url);
+  if (pase && ['GET', 'HEAD'].includes(req.method)) {
+    req.url = pase.url;
+    req.conPase = true;
+    res.set('Cache-Control', 'private, no-store');
+    return next();
+  }
   let s;
   try {
     s = await sesionDe(req, res);

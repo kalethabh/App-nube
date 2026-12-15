@@ -21,6 +21,8 @@
 //          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
 //   GET    /api/landings/plantilla-copy?productoId=&precio= -> { plantilla } (método de copy: secciones, título e imagen; null sin investigación)
 //   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
+import { accesoActivo } from '../lib/acceso.js';
+import { conPase } from '../lib/landings/pase.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -47,6 +49,14 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' };
 const CON_CORS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.css', '.js']);
 const cabecerasAisladas = (ext) => ({ ...AISLADA, ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
+
+// con el ingreso con cuenta, la página se abre con su pase (ver lib/landings/pase.js)
+const abrirConPase = (req, res, recurso, pedido) => {
+  if (!accesoActivo() || req.conPase || !/\.html$/i.test(pedido)) return false;
+  const i = req.url.indexOf('?');
+  res.redirect(302, conPase(recurso, pedido.split('/').map(encodeURIComponent).join('/')) + (i < 0 ? '' : req.url.slice(i)));
+  return true;
+};
 
 export default function rutasLandings(app) {
   const r = (fn) => async (req, res) => {
@@ -162,6 +172,7 @@ export default function rutasLandings(app) {
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
     if (!f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(pedido.split('/')[0]) && pedido !== 'index.html' && !pedido.startsWith('analisis-capturas/')) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    if (abrirConPase(req, res, `plantilla/${req.params.pid}`, pedido)) return;
     const ext = path.extname(f).toLowerCase();
     res.set({ ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.sendFile(f);
@@ -176,6 +187,7 @@ export default function rutasLandings(app) {
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
     if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    if (abrirConPase(req, res, req.params.id, pedido)) return;
     const ext = path.extname(f).toLowerCase();
     // (2026-12-05b) las fotos se rehacen con el mismo nombre (la plantilla del Reto): se revalidan, no se guardan un año
     const h = { ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
