@@ -7,3 +7,5 @@
 2026-12-15 | D-007 | Textos por el AI Gateway de Vercel (aún sin implementar) | contexto/plataforma.md, 2026-12-12
 2026-12-15 | D-008 | Rigor alto, porque habrá cobros y datos de clientes (propuesto por Claude; el usuario puede cambiarlo) | fase 0, 2026-12-15
 2026-12-15 | D-009 | El plano se versiona en git; auditoria/ y evidencia/ no, porque describen fallas | fase 0, 2026-12-15
+2026-12-15 | D-010 | Kads se vende abierta: cualquiera se registra y paga solo, sin aprobación previa | respuesta del usuario, fase 1
+2026-12-15 | D-011 | Tipo SaaS con IA, con un espacio separado por negocio (supuesto, por confirmar) | propuesta de Claude, fase 1

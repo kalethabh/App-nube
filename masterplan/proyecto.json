@@ -17,5 +17,10 @@
     "Nada que cobre sin mostrar el costo y recibir un sí",
     "Fusionar en main publica a las copias instaladas: siempre con el sí del usuario"
   ],
-  "creado": "2026-12-15"
+  "creado": "2026-12-15",
+  "tipo": "saas",
+  "audiencia": "Negocios de e-commerce de Latinoamérica que se registran y pagan solos; antes, el usuario y su equipo",
+  "escala": "Supuesto por confirmar: 100 clientes de pago en 6 meses",
+  "etapa": "usuarios-reales",
+  "metricaExito": "Supuesto por confirmar: clientes que pagan y vuelven a producir un anuncio en su segundo mes"
 }
