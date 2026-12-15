@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import {createReadStream,createWriteStream} from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
@@ -12,7 +13,7 @@ import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal}
 import {crearEstado} from './estado.mjs';
 import {clavePase} from '../../app/server/lib/landings/pase.js';
 const ESCRITURA=m=>!['GET','HEAD','OPTIONS'].includes(m);
-export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false}) {
+export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false,control}) {
  const contestar=(dato,final=true)=>sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:pedido.id,p_sobre:sellar(dato,key),p_final:final});
  let entrada;
  try {
@@ -20,6 +21,9 @@ export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,
   if(entrada.actualizar){const d=await desplegar();await contestar({status:d.ok?200:409,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify(d)).toString('base64')});return;}
   const headers=new Headers(entrada.headers);headers.set('host',new URL(origen).host);headers.set('x-forwarded-proto','https');
   headers.delete('content-length');headers.delete('connection');headers.delete('accept-encoding');
+  // (PRE-003) La dirección real que la puerta selló y el código de control de este arranque, solo en las rutas que cuentan intentos; cualquier «x-kads-» del pedido se borra primero.
+  for(const k of [...headers.keys()])if(k.startsWith('x-kads-'))headers.delete(k);
+  if(control && net.isIP(entrada.ip) && /^\/api\/acceso\/(?:entrar|registro|codigo|verificar)$/.test(new URL(`${urlLocal}${entrada.ruta}`).pathname))headers.set('x-kads-ip',entrada.ip),headers.set('x-kads-control',control);
   let body=entrada.body?Buffer.from(entrada.body,'base64'):undefined;
   if(entrada.objeto)body=await sb.stream('kads-transferencias',entrada.objeto);
   const r=await fetcher(`${urlLocal}${entrada.ruta}`,{method:entrada.metodo,headers,body:ESCRITURA(entrada.metodo)?body:undefined,...(entrada.objeto?{duplex:'half'}:{}),redirect:'manual',signal:AbortSignal.timeout(780000)});
@@ -119,7 +123,7 @@ export async function iniciarMotor() {
    await sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:p.id,p_sobre:sellar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'Kads está actualizando el motor. Espera a que termine.'})).toString('base64')},key),p_final:true});continue;
   }
   const escritura=ESCRITURA(abrir(p.sobre,key).metodo);
-  const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,estaActualizando:()=>actualizando}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
+  const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,control,estaActualizando:()=>actualizando}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
  }
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url))iniciarMotor().catch(()=>{console.error('[nube] No arrancó el motor. Revisa configuración, migración y respaldo.');process.exit(1);});

@@ -82,6 +82,7 @@ titulo('1) La función común');
   igual('%2F se conserva dentro de su segmento (no cambia de sección)', '/api/productos/a%2fb/fotos', '/api/productos/a%2Fb/fotos');
   check('«%25» solo (un % real en un nombre) pasa', n('/archivos/producto/50%25off.png').ok === true);
   check('un % real seguido de dos letras hexadecimales («50%descuento.png») también pasa', n('/archivos/subida/50%25descuento.png').ok === true);
+  for (const v of ['/api/productos#x', '/api/productos?a=1#x', '/#']) check(`una ruta con «#» se rechaza: ${v}`, n(v).ok === false);
   for (const v of ['/a/%252e%252e/x', '/a/%252Fx', '/a/%255Cx', '/a/%2500', '/a/%25252e']) check(`doble codificación peligrosa ${v} se rechaza`, n(v).ok === false);
 
   const nada = { rol: 'empleado', secciones: [] };

@@ -17,6 +17,7 @@
 import { leerPase } from './landings/pase.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import {RAIZ} from './rutas.js';
 import { SECCIONES, IDS_SECCIONES,normalizarSecciones } from '../../compartido/permisos.js';
@@ -80,6 +81,36 @@ export function esLocal(req) {
 }
 const apagableAqui = (req) => ORIGEN === 'ajustes' && esLocal(req);
 
+/**
+ * (PRE-003) La dirección de quien pide, para contar sus intentos. Es la del socket, salvo que el pedido llegue por loopback
+ * con el código de control de este arranque (KADS_CONTROL_MOTOR): solo entonces se cree la que trae `x-kads-ip`, que es la
+ * que puso la puerta de la nube (o el proxy propio, con ese mismo código). Ninguna otra cabecera de dirección se cree nunca.
+ * En un servidor (hay dominio, dirección pública o se escucha en todas las interfaces), lo que llega por loopback o por una red
+ * privada (la de Docker, por ejemplo) es el proxy y no una persona: sin dirección creíble devuelve null y no se cuenta nada con ella.
+ */
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+const sinMapeo = (ip) => String(ip || '').replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1');
+const enServidor = () => Boolean(DOMINIO || PUERTA || process.env.KADS_URL_PUBLICA || process.env.KADS_BIND_HOST === '0.0.0.0');
+function esDeRedPropia(ip) {
+  const t = String(ip || '').toLowerCase();
+  if (net.isIPv4(t)) {
+    const [a, b] = t.split('.').map(Number);
+    return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127) || a === 0;
+  }
+  return t === '::1' || t === '::' || /^f[cd][0-9a-f]{2}:/.test(t) || /^fe[89ab][0-9a-f]:/.test(t);
+}
+function direccionDe(req) {
+  const socket = String(req.socket?.remoteAddress || '');
+  const esperado = Buffer.from(String(process.env.KADS_CONTROL_MOTOR || ''));
+  const dado = req.headers?.['x-kads-control'];
+  const ip = req.headers?.['x-kads-ip'];
+  if (LOOPBACK.has(socket) && esperado.length === 64 && typeof dado === 'string' && Buffer.byteLength(dado) === 64 && crypto.timingSafeEqual(Buffer.from(dado), esperado) && typeof ip === 'string' && net.isIP(ip)) return sinMapeo(ip);
+  if (enServidor() && (LOOPBACK.has(socket) || esDeRedPropia(sinMapeo(socket)))) return null;
+  return sinMapeo(socket);
+}
+/** Responde 429 con el tiempo que falta (Retry-After en segundos; el texto, en minutos). */
+const frenar = (res, r) => res.set({ 'Retry-After': String(r.segundos), 'Cache-Control': 'no-store' }).status(429).json({ error: r.error, codigo: r.codigo, minutos: r.minutos });
+
 export const ROLES = ['owner', 'socio', 'empleado', 'pendiente', 'rechazado'];
 const CON_ACCESO = new Set(['owner', 'socio', 'empleado']);
 
@@ -138,7 +169,8 @@ async function sb(ruta, { metodo = 'GET', token = null, cuerpo } = {}) {
   } catch {
     datos = { mensaje: texto.slice(0, 200) };
   }
-  return { ok: r.ok, status: r.status, datos };
+  const espera = Number(r.headers.get('retry-after'));
+  return { ok: r.ok, status: r.status, datos, espera: Number.isFinite(espera) && espera > 0 ? Math.min(Math.ceil(espera), 3600) : 0 };
 }
 
 const hashDe = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
@@ -410,11 +442,13 @@ export function rutasAcceso(appBase, json) {
   // (2026-11-30b) cuentas locales: pedir el código y entrar con él
   const soloLocal = (req, res, next) => (MODO === 'local' ? next() : res.status(404).json({ error: 'Aquí se entra con tu cuenta de Supabase.' }));
   app.post('/api/acceso/codigo', soloLocal, json, async (req, res) => {
-    const r = await locales.pedirCodigo({ nombre: req.body?.nombre, correo: req.body?.correo, ip: String(req.socket?.remoteAddress || ''), origen: origenDe(req) });
+    const r = await locales.pedirCodigo({ nombre: req.body?.nombre, correo: req.body?.correo, ip: direccionDe(req), origen: origenDe(req) });
+    if (r.codigo === locales.CODIGO_DEMASIADOS_INTENTOS) return frenar(res, r);
     res.set('Cache-Control', 'no-store').status(r.ok ? 200 : r.status || 400).json(r.ok ? { ok: true } : { error: r.error });
   });
   app.post('/api/acceso/verificar', soloLocal, json, async (req, res) => {
-    const r = await locales.verificarCodigo({ correo: req.body?.correo, codigo: req.body?.codigo });
+    const r = await locales.verificarCodigo({ correo: req.body?.correo, codigo: req.body?.codigo, ip: direccionDe(req) });
+    if (r.codigo === locales.CODIGO_DEMASIADOS_INTENTOS) return frenar(res, r);
     if (!r.ok) return res.status(r.status || 401).json({ error: r.error });
     ponerCookieLocal(req, res, r.token);
     // la persona nueva queda pendiente: esa es su solicitud (te llega por correo y en el chat, una sola vez)
@@ -427,11 +461,21 @@ export function rutasAcceso(appBase, json) {
     const correo = String(req.body?.correo || '').trim().toLowerCase();
     const clave = String(req.body?.clave || '');
     if (!correo || !clave) return res.status(400).json({ error: 'Escribe tu correo y tu clave.' });
+    const direccion = direccionDe(req);
+    const limite = locales.limitarIntento({ correo, direccion });
+    if (!limite.ok) return frenar(res, limite);
     const r = await sb('/auth/v1/token?grant_type=password', { metodo: 'POST', cuerpo: { email: correo, password: clave } });
+    if (r.status === 429) {
+      // Supabase también frena: se dice igual que el límite propio, no como una clave incorrecta
+      const segundos = r.espera || 60;
+      const minutos = Math.max(1, Math.ceil(segundos / 60));
+      return frenar(res, { segundos, minutos, codigo: 'DEMASIADOS_INTENTOS', error: `Demasiados intentos. Prueba de nuevo en ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}.` });
+    }
     if (!r.ok || !r.datos?.access_token) return res.status(401).json({ error: /confirm/i.test(JSON.stringify(r.datos || '')) ? 'Confirma tu correo primero (revisa tu bandeja).' : 'Correo o clave incorrectos.' });
     const sinCuentas = await cuentasSinPreparar(r.datos.access_token);
     if (sinCuentas) return res.status(503).json({ error: sinCuentas.message, codigo: sinCuentas.codigo }); // nadie entra: no se guarda la sesión
     ponerCookies(req, res, r.datos);
+    locales.ingresoCorrecto({ correo, direccion }); // entró bien: su pareja vuelve a empezar (la dirección, no)
     res.json({ ok: true });
   });
   app.post('/api/acceso/registro', json, async (req, res) => {
@@ -440,6 +484,8 @@ export function rutasAcceso(appBase, json) {
     const clave = String(req.body?.clave || '');
     const nombre = String(req.body?.nombre || '').trim().slice(0, 80);
     if (!nombre || !correo || clave.length < 6) return res.status(400).json({ error: 'Escribe tu nombre, tu correo y una clave de al menos 6 letras.' });
+    const limite = locales.limitarIntento({ correo, direccion: direccionDe(req) });
+    if (!limite.ok) return frenar(res, limite);
     const r = await sb('/auth/v1/signup', { metodo: 'POST', cuerpo: { email: correo, password: clave, data: { nombre } } });
     if (!r.ok) return res.status(400).json({ error: /registered|exists/i.test(JSON.stringify(r.datos || '')) ? 'Ese correo ya tiene cuenta: usa «Entrar».' : 'No pude crear la cuenta.' });
     if (!r.datos?.access_token) return res.json({ ok: true, aviso: 'Listo. Confirma tu correo (revisa tu bandeja) y después entra.' });
@@ -497,4 +543,4 @@ export function rutasAcceso(appBase, json) {
   });
 }
 
-export const _paraPruebas = { cookies, venceEn,PAGINA_ENTRAR };
+export const _paraPruebas = { cookies, venceEn,PAGINA_ENTRAR,direccionDe };

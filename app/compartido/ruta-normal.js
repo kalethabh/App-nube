@@ -30,6 +30,8 @@ export function normalizarUrl(url) {
   if (typeof url !== 'string' || url.length > MAX) return malo('La dirección no es válida.');
   if (url === '*') return { ok: true, url, ruta: url };
   if (!url.startsWith('/')) return malo('La dirección no es válida.');
+  // «#» nunca viaja en un pedido de navegador, y quien lo reenvia lo recorta: lo que se reviso no seria lo que se pide
+  if (url.includes('#')) return malo('La dirección no es válida.');
   const q = url.indexOf('?');
   const camino = q < 0 ? url : url.slice(0, q);
   const consulta = q < 0 ? '' : url.slice(q);

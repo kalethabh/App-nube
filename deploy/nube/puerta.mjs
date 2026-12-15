@@ -1,16 +1,22 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
-import {puedeSolicitud} from '../../app/server/lib/permisos.js';
+import {puedeSolicitud,MENSAJE_PERMISOS_SIN_PREPARAR,CODIGO_PERMISOS_SIN_PREPARAR} from '../../app/server/lib/permisos.js';
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
 import {aplicarCabeceras,politicaDeHtml,esHttps,origenDeSubidas} from '../../app/compartido/cabeceras.js';
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
+// (PRE-003) La dirección real de quien pide, la que Vercel pone en x-real-ip: una sola dirección válida o nada. Va DENTRO del pedido
+// cifrado; el motor la pasa a la app con su código de control. Ninguna cabecera «x-kads-» de internet llega al motor (cabeceras()).
+const direccionReal=req=>{const v=req.headers['x-real-ip'];return typeof v==='string' && net.isIP(v.trim())?v.trim():undefined;};
+// Lo que la base contesta cuando algo NO existe (función, tabla o columna); los mismos criterios que faltaEnBase de lib/acceso.js.
+const faltaEnBase=(estado,dato)=>estado===404 || ['PGRST202','PGRST205','42883','42P01','42703'].includes(String(dato?.code || ''));
 export function sesion(req){const m=String(req.headers.cookie || '').match(/(?:^|;\s*)kads_sesion=([^;]*)/);try{return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function json(res,st,d){res.statusCode=st;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');res.end(JSON.stringify(d));}
 async function cuerpo(req,max=1024*1024){const a=[];let n=0;for await(const b of req){n+=b.length;if(n>max)throw Object.assign(new Error('Usa la subida directa para archivos grandes.'),{status:413});a.push(b);}return Buffer.concat(a);}
@@ -33,7 +39,7 @@ export function servirEstatico(req,res,carpeta) {
 }
 const ESTATICOS=process.env.KADS_ESTATICOS || path.join(process.cwd(),'app','dist');
 export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now,estaticos=ESTATICOS}={}) {
- const cache=new Map(),pase=clavePase(key);
+ const cache=new Map(),pase=clavePase(key),sinFuncion=new WeakSet();
  async function identidad(req){
   const token=sesion(req);if(!token)return null;
   const hash=crypto.createHash('sha256').update(token).digest('hex'),c=cache.get(hash);if(c && c.hasta>ahora())return c.u;
@@ -42,10 +48,22 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
  }
  async function usuario(req){
   const token=sesion(req),u=await identidad(req);if(!u?.id)return null;
-  const permiso=await fetcher(`${process.env.KADS_SUPABASE_URL}/rest/v1/rpc/kads_mi_acceso`,{method:'POST',headers:{apikey:process.env.KADS_SUPABASE_ANON,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
-  if(!permiso.ok)return null;const dato=await permiso.json(),rol=Array.isArray(dato)?dato[0]?.rol:dato?.rol;
+  const llamar=funcion=>fetcher(`${process.env.KADS_SUPABASE_URL}/rest/v1/rpc/${funcion}`,{method:'POST',headers:{apikey:process.env.KADS_SUPABASE_ANON,Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+  const permiso=await llamar('kads_mi_acceso');
+  if(!permiso.ok) {
+   // PRE-005: si FALTA la función de permisos (no si la base falló un momento), el dueño se reconoce por su rol para poder actualizar;
+   // cualquier otra persona queda fuera y se le dice qué SQL falta.
+   if(!faltaEnBase(permiso.status,await permiso.json().catch(()=>null)))return null;
+   sinFuncion.add(req);
+   const viejo=await llamar('kads_mi_rol');if(!viejo.ok)return null;
+   const fila=await viejo.json().catch(()=>null),rol=Array.isArray(fila)?fila[0]?.rol:fila?.rol;
+   return rol==='owner'?{...u,acceso:{rol:'owner',secciones:[],permisosPreparados:false}}:null;
+  }
+  const dato=await permiso.json(),rol=Array.isArray(dato)?dato[0]?.rol:dato?.rol;
   return ['owner','socio','empleado'].includes(rol)?{...u,acceso:Array.isArray(dato)?dato[0]:dato}:null;
  }
+ // El motivo de un 403 por falta de cuenta o de dueño: si es porque falta el SQL de permisos, lo dice.
+ const negado=(res,req,error)=>sinFuncion.has(req)?json(res,403,{error:`${error} ${MENSAJE_PERMISOS_SIN_PREPARAR}`,codigo:CODIGO_PERMISOS_SIN_PREPARAR}):json(res,403,{error});
  return async function puerta(req,res){
   let ruta;
   // (PRE-004) Las cabeceras de protección en TODA respuesta de la puerta (la entrada, archivos, JSON, errores). Lo que conteste el
@@ -60,6 +78,8 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    const normal=normalizarUrl(req.url || '/');
    if(!normal.ok)return json(res,400,{error:normal.motivo});
    ruta=rutaSegura(normal.url);
+   // Lo interno del motor (/__kads_…) no se atiende desde internet, venga como venga escrito.
+   if(/^\/__kads_/i.test(normal.ruta))return json(res,404,{error:'No existe.'});
    const gate=normal.ruta+(ruta.includes('?')?ruta.slice(ruta.indexOf('?')):'');
    // El dominio de producción es fijo; un Host o cabecera de proxy no puede alterar el callback de Google.
    if(req.headers.host && req.headers.host!==new URL(origen).host)return json(res,421,{error:'Usa la dirección de producción de Kads.'});
@@ -68,7 +88,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(gate))return json(res,403,{error:'Solo desde Kads.'});
    if(normal.ruta==='/api/nube/subida') {
     if(metodo!=='POST')return json(res,405,{error:'Usa POST.'});
-    const u=await usuario(req);if(!u)return json(res,403,{error:'Entra con una cuenta aprobada.'});
+    const u=await usuario(req);if(!u)return negado(res,req,'Entra con una cuenta aprobada.');
     const d=JSON.parse((await cuerpo(req,16384)).toString()),destinoNormal=normalizarUrl(d.ruta);
     if(!destinoNormal.ok)return json(res,400,{error:destinoNormal.motivo});
     const destino=rutaSegura(destinoNormal.url);
@@ -88,7 +108,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    }
    let actualizar=false;
    if(escritura && (/^\/api\/actualizar(?:\/|\?|$)/.test(gate) || gate==='/api/github/actualizar')) {
-    const u=await usuario(req);if(u?.acceso?.rol!=='owner')return json(res,403,{error:'Solo el administrador actualiza Kads.'});
+    const u=await usuario(req);if(u?.acceso?.rol!=='owner')return negado(res,req,'Solo el administrador actualiza Kads.');
     if(!['/api/actualizar/publica','/api/github/actualizar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
     actualizar=true;
    }
@@ -105,12 +125,12 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    let body,objeto;
    if(req.headers['x-kads-cuerpo']) {
     const id=String(req.headers['x-kads-cuerpo']);if(!idSeguro(id))return json(res,400,{error:'Subida inválida.'});
-    const u=await usuario(req);if(!u)return json(res,403,{error:'Entra con una cuenta aprobada.'});
+    const u=await usuario(req);if(!u)return negado(res,req,'Entra con una cuenta aprobada.');
     objeto=await sb.rpc('kads_motor_usar_subida',{p_id:id,p_usuario:u.id,p_ruta:ruta,p_metodo:metodo});
     if(!objeto)return json(res,400,{error:'La subida venció, ya fue usada o pertenece a otro pedido.'});
    }else if(escritura)body=(await cuerpo(req)).toString('base64');
    const id=crypto.randomUUID(),u=await identidad(req),cliente=crypto.createHmac('sha256',key).update(u?.id || String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'sin-ip')).digest('hex');
-   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar},key),p_limite:u?.id?600:conPase?300:30});
+   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar,ip:direccionReal(req)},key),p_limite:u?.id?600:conPase?300:30});
    const inicio=ahora();let n=-1,iniciado=false;
    while(ahora()-inicio<770000 && !res.destroyed){
     const [p]=await sb.tabla('kads_motor_pedidos',`id=eq.${id}&select=estado,respuesta`);
