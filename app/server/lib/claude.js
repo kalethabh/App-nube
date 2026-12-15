@@ -51,19 +51,66 @@ export const VERSION_MINIMA = '2.1.259';
 
 // ---------------------------------------------------------------- entorno
 
-// Las unicas variables de Claude que pasan: donde guarda su configuracion (si el usuario la movio) y su terminal.
-const QUEDAN = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_GIT_BASH_PATH', 'CLAUDE_CODE_USE_POWERSHELL_TOOL']);
-// Lo del motor no le sirve a Claude (y asi ninguna clave queda escrita en su registro).
-export const DEL_MOTOR = /^(KIE_|ELEVENLABS_|APIMART_|SUNO_|ANUNCIOS_MODO_PRUEBA$|NODE_USE_ENV_PROXY$|HTTPS?_PROXY$|NO_PROXY$)/i;
+// LISTA PERMITIDA (NUBE-003). La IA de textos recibe SOLO estas variables, no "todo menos lo prohibido": en la nube el motor
+// tiene en su entorno claves de kie, ElevenLabs, Apify, Shopify, Meta, Telegram, Gmail y Supabase, el pase y el control del
+// motor, y una variable nueva de manana tampoco le llegaria. Los nombres se comparan en mayuscula (en Windows no distinguen).
+// Lo que una tarea pida de mas se pasa por `extra` (entornoHijo) o por `o.entorno` (lanzarSesion), nombrado en el codigo.
+const PASAN_COMUN = new Set([
+  'PATH', // encontrar claude, node, git y los programas que Claude abre
+  'HOME', // donde Claude y Codex guardan su sesion y su configuracion (~/.claude, ~/.codex)
+  'TMP', 'TEMP', // carpeta de temporales (Windows y algunos programas de Linux)
+  'TZ', 'LANG', 'LANGUAGE', // zona horaria e idioma de los mensajes
+  'TERM', 'COLORTERM', 'NO_COLOR', // como se comporta la terminal que abren
+  'PUERTO', // produccion/rehacer-imagen.js le habla a la app que lo lanzo: sin esto, una app de prueba le pediria a la de verdad (4455)
+  'SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS', 'CURL_CA_BUNDLE', // certificados propios (empresas con inspeccion de trafico)
+]);
+const PASAN_UNIX = new Set([
+  'USER', 'LOGNAME', // quien es (el llavero de la Mac y los permisos de Linux)
+  'SHELL', // la terminal de Claude
+  'TMPDIR', // temporales en Mac y Linux
+  '__CF_USER_TEXT_ENCODING', // codificacion del usuario en la Mac
+  'DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS', // abrir el navegador del inicio de sesion en Linux con pantalla
+]);
+const PASAN_PREFIJOS_UNIX = /^(LC_|XDG_)/; // idioma regional y carpetas del usuario (config, datos, cache, ejecucion)
+const PASAN_WINDOWS = new Set([
+  'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'COMSPEC', 'PATHEXT', // sin esto Windows no abre ni cmd ni los .cmd de npm
+  'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', // carpeta del usuario y donde cada programa guarda lo suyo
+  'PROGRAMDATA', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'PROGRAMW6432', 'COMMONPROGRAMFILES', 'COMMONPROGRAMFILES(X86)', 'COMMONPROGRAMW6432', 'ALLUSERSPROFILE', 'PUBLIC', 'DRIVERDATA', // carpetas del sistema
+  'USERNAME', 'USERDOMAIN', 'COMPUTERNAME', 'SESSIONNAME', // quien y donde corre
+  'OS', 'PROCESSOR_ARCHITECTURE', 'NUMBER_OF_PROCESSORS', // lo que los programas miran para elegir su version
+  'PSMODULEPATH', // la herramienta de PowerShell de Claude
+]);
+const PASAN_PROXY = new Set(['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY']); // si la persona o su empresa usan proxy
+// Solo de Claude: donde guarda su configuracion (si el usuario la movio) y su terminal. Las demas CLAUDE_* y ANTHROPIC_* cambian la credencial.
+const PASAN_CLAUDE = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_GIT_BASH_PATH', 'CLAUDE_CODE_USE_POWERSHELL_TOOL']);
+// Solo con un ejecutable falso de pruebas (ANUNCIOS_CLAUDE_BIN o ANUNCIOS_CODEX_BIN): lo que esos programas leen para saber que simular.
+const PASAN_FALSO = /^(FALSO_|HUMO_|SHOPIFY_FALSO_DIR$|KADS_EQUIPO_DIR$|RETO_FOTO_MALA$)/;
 
-/** El entorno de Claude: el de la app sin nada que cambie la credencial (siempre el login de la cuenta). */
-export function entornoHijo(extra = {}) {
-  const env = { ...process.env };
-  for (const k of Object.keys(env)) {
+/**
+ * Del entorno `fuente` (por defecto el de la app) deja solo lo permitido para una IA ('claude' o 'codex'). Nada de claves
+ * del motor, de otros proveedores ni de otras cuentas pasa, tenga el nombre que tenga. `plataforma` y `modoPrueba` se
+ * pueden dar para probar Windows desde otro sistema. En modo prueba el proxy no pasa: es la guardia de red del motor.
+ */
+export function entornoPermitido(fuente = process.env, { ia = 'claude', plataforma = process.platform, modoPrueba = fuente.ANUNCIOS_MODO_PRUEBA === '1', falso = Boolean(fuente.ANUNCIOS_CLAUDE_BIN || fuente.ANUNCIOS_CODEX_BIN) } = {}) {
+  const win = plataforma === 'win32';
+  const env = {};
+  for (const [k, v] of Object.entries(fuente)) {
+    if (v === undefined) continue;
     const K = k.toUpperCase();
-    if (QUEDAN.has(K)) continue;
-    if (K.startsWith('ANTHROPIC_') || K.startsWith('CLAUDE_') || K === 'CLAUDECODE' || K === 'AWS_BEARER_TOKEN_BEDROCK' || DEL_MOTOR.test(K)) delete env[k];
+    const pasa =
+      PASAN_COMUN.has(K) ||
+      (win ? PASAN_WINDOWS.has(K) : PASAN_UNIX.has(K) || PASAN_PREFIJOS_UNIX.test(K)) ||
+      (!modoPrueba && PASAN_PROXY.has(K)) ||
+      (ia === 'claude' && PASAN_CLAUDE.has(K)) ||
+      (falso && PASAN_FALSO.test(K));
+    if (pasa) env[k] = v;
   }
+  return env;
+}
+
+/** El entorno de Claude: solo la lista permitida (siempre el login de la cuenta) y, encima, lo que la tarea nombra en `extra`. */
+export function entornoHijo(extra = {}) {
+  const env = entornoPermitido(process.env, { ia: 'claude' });
   for (const [k, v] of Object.entries(extra || {})) {
     if (v === null || v === undefined) delete env[k];
     else env[k] = String(v);
