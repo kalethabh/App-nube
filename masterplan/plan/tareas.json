@@ -766,7 +766,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add app/server app/herramientas/probar-automaticas-nube.mjs && git commit -m \"[AG-motor-produccion] T52: Nada corre solo en la nube antes de su etapa\" && git tag mp-T52",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },

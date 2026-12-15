@@ -50,3 +50,6 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Google Flow en la nube | Comprobar si Gemini (Google Flow) abre en el motor; si no, ocultar esa opción en la nube antes de la etapa 2 | media |
 | Botón en el editor de imágenes | `imagenes-editor/index.jsx`: cuando un cambio queda «Por revisar», ofrecer pedirlo otra vez con su costo; hoy solo importa si vuelve el camino de kie | baja |
 | Marcas del editor sin limpiar | `imagen-ads/editor/marcas/`: borrar las abandonadas con la misma regla de limpieza de `temp` | baja |
+| Lote terminado con pedido pendiente | «Continuar» no lo retoma si vino de la Mac: hace falta «Regenerar»; que la pantalla del lote lo ofrezca, antes de la etapa 2 | media |
+| Video propio importado | Falta el botón «Continuar» en la pantalla (la ruta ya existe), antes de la etapa 4 | media |
+| Restaurar a mano | `restaurar-copia` y `exportar-nube` dejan las sesiones de IA abiertas en la carpeta: que el mensaje final pida borrarla, y que `exportar-nube` explique `KADS_HOME` | media |
