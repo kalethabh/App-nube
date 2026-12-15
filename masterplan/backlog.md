@@ -44,3 +44,5 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Espera del respaldo | Con el respaldo caído, cada pieza reintenta hasta 30 s por intento; cortar al primer aviso (no cobra, solo tarda) | baja |
 | Trabajo que frena la app | `oficina-chat.js:127`, `ganchos.js:90`, `clonar.js:121` y `material-propio.js:64` y `:75` trabajan sin dejar responder a la app; pasarlos a procesos aparte o con tope de 1 minuto antes de la etapa 4 | media |
 | Estado tras apagar | Si el guardado final falla, la página dice «apagado» y no «falla»; `kads_motor_soltar` debería recibir el resultado | baja |
+| «Por revisar» en otras pantallas | Poner la misma guarda en `editar-ia.js` y `chat-imagenes.js`, y permitir recuperar por número una imagen que se estaba rehaciendo | media |
+| Editor al importar | Pedir una pieza (`rutas/editor.js:1459`) libera todo el anuncio y su cola vieja; preguntar antes, en la etapa 4. Telegram: volver a activarlo en la nube, en la etapa 5 | media |

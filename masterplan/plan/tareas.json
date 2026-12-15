@@ -691,7 +691,7 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs produccion/generar-imagen-ads.js && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -905,7 +905,7 @@
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
     "checkpoint": "git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m \"[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces\" && git tag mp-T53",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
