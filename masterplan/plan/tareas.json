@@ -1016,7 +1016,7 @@
       "app/src/inicio/AvisosNube.jsx",
       "app/herramientas/probar-plan-gratis.mjs"
     ],
-    "hacer": "Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo una selección (productos, biblioteca y los lotes elegidos), mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.",
+    "hacer": "Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo los productos (D-074), dejando la puerta para elegir más después, mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.",
     "criterios": [
       "CUANDO la selección pesa más de 700 MB EL SISTEMA DEBE no subir nada y decir cuánto sobra",
       "CUANDO alguien sube un archivo de más de 50 MB EL SISTEMA DEBE rechazarlo antes de enviarlo y decir el límite",

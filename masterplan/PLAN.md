@@ -43,7 +43,7 @@ Versión elegida: recomendada.
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~10 h (lleva 8 h 23) |
+| construir | 6 | en curso | ~10 h (lleva 8 h 31) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
