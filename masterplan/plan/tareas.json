@@ -400,7 +400,7 @@
       "npm install --prefix /tmp/kads-sql @electric-sql/pglite@0.6.1 --no-audit --no-fund && PGLITE_PACKAGE_PATH=/tmp/kads-sql/node_modules/@electric-sql/pglite node app/herramientas/probar-permisos-sql.mjs"
     ],
     "checkpoint": "git add deploy/supabase-motor-2.sql app/herramientas/probar-permisos-sql.mjs && git commit -m \"[AG-plataforma] T12: SQL nuevo para el estado del motor\" && git tag mp-T12",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -494,7 +494,7 @@
       "deploy/nube/respaldo.mjs",
       "app/herramientas/probar-copia-nube.mjs"
     ],
-    "hacer": "Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet.",
+    "hacer": "Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet. Al importar desde la Mac, anotar también el peso con kads_motor_medir antes de soltar el turno.",
     "criterios": [
       "CUANDO la copia termina EL SISTEMA DEBE anotar la fecha y salir con 0",
       "CUANDO se restaura sin internet en una carpeta vacía EL SISTEMA DEBE dejar los archivos iguales uno a uno",
@@ -603,7 +603,7 @@
       "vercel.json",
       "app/herramientas/probar-estado-motor.mjs"
     ],
-    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md.",
+    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md. Anotar preparando apenas toma el turno. Con 2 o más fallas seguidas (columna fallas) mostrar falla.",
     "criterios": [
       "CUANDO el motor se apaga en orden EL SISTEMA DEBE mostrar apagado y no volver a consultar",
       "CUANDO está restaurando EL SISTEMA DEBE mostrar que se prepara y responder bien la revisión de vida",

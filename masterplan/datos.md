@@ -25,7 +25,9 @@ Es un solo negocio: no hay `org_id`. Los permisos separan secciones, no proyecto
 alter table public.kads_motor_lider
   add column if not exists fase text not null default 'apagado'
     check (fase in ('apagado','preparando','listo')),
-  add column if not exists fase_desde timestamptz not null default now();
+  add column if not exists fase_desde timestamptz not null default now(),
+  add column if not exists fallas integer not null default 0,
+  add column if not exists ultima_falla timestamptz;
 alter table public.kads_motor_estado
   add column if not exists copia_externa timestamptz,
   add column if not exists bytes_activos bigint;
@@ -38,7 +40,8 @@ alter table public.kads_motor_estado
 | `kads_motor_medir(dueno, cerca, bytes)` | motor | Anota cuánto pesan los datos activos, si tiene el turno |
 | `kads_motor_copia_externa(fecha)` | comando de copia | Anota la fecha de la última copia comprobada |
 
-**Qué se muestra:** turno vencido y `apagado` → apagado · `preparando` con turno vigente → preparándose · turno vencido y `preparando` o `listo` → falla · turno vigente y `apagado` → preparándose, porque acaba de tomar el turno.
+**Qué se muestra:** turno vencido y `apagado` → apagado · `preparando` con turno vigente → preparándose · turno vencido y `preparando` o `listo` → falla · turno vigente y `apagado` → preparándose, porque acaba de tomar el turno. · turno vigente y `listo` → listo.
+**Motor nuevo:** cuando el turno cambia de motor, un disparador devuelve la fase a `apagado`; así nunca se ve «listo» mientras el nuevo restaura. Si el anterior no salió en orden suma 1 a `fallas`; llegar a `listo` la pone en 0. Con 2 o más se muestra «falla», aunque otro motor lo esté intentando.
 
 ## Marca de un pedido de pago
 Vive junto al archivo de salida, en el `.kie-pendiente.json` que el motor ya usa, y en uno igual para voz. Hoy se escribe al recibir el número; ahora también antes:
