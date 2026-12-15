@@ -32,55 +32,56 @@ Versión elegida: recomendada.
 ## Módulos
 | Módulo | Para qué | Tareas | Olas |
 |---|---|---|---|
-| seguridad | Cerrar los pendientes de la auditoría antes de la nube | 0/8 | 1, 2, 3, 5, 12 |
-| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 0/25 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
+| seguridad | Cerrar los pendientes de la auditoría antes de la nube | 7/8 | 1, 2, 3, 5, 12 |
+| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 7/26 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
 | experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
-| general | — | 0/1 | 1 |
+| general | — | 1/1 | 1 |
 
 ## Hoja de ruta
 | Tramo | Fases | Estado | Tiempo |
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~15 h (lleva 44 min) |
+| construir | 6 | en curso | ~11.7 h (lleva 2 h 26) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
-Tiempo restante estimado: ~15.8 h de trabajo con Claude (sin contar esperas de la persona).
+Tiempo restante estimado: ~12.4 h de trabajo con Claude (sin contar esperas de la persona).
 
 ## Olas
-### Ola 1 · hito esqueleto · 0/4
-- [ ] T01 · Una sola orden para las pruebas que ya existen · en-curso
-- [ ] T02 · Permisos iguales con cualquier forma de la ruta · seguridad · en-curso
-- [ ] T03 · Descargas de páginas ajenas sin llegar a la red interna · seguridad · en-curso
-- [ ] T04 · La investigación solo lee su propio producto · seguridad · en-curso
+### Ola 1 · hito esqueleto · 4/4
+- [x] T01 · Una sola orden para las pruebas que ya existen
+- [x] T02 · Permisos iguales con cualquier forma de la ruta · seguridad
+- [x] T03 · Descargas de páginas ajenas sin llegar a la red interna · seguridad
+- [x] T04 · La investigación solo lee su propio producto · seguridad
 
-### Ola 2 · 0/2
-- [ ] T05 · Sin la migración de permisos, se cierra · seguridad
-- [ ] T06 · Cabeceras de protección en la app y en la puerta · seguridad
+### Ola 2 · 2/2
+- [x] T05 · Sin la migración de permisos, se cierra · seguridad
+- [x] T06 · Cabeceras de protección en la app y en la puerta · seguridad
 
-### Ola 3 · 0/1
-- [ ] T07 · Límite de intentos por persona · seguridad
+### Ola 3 · 1/1
+- [x] T07 · Límite de intentos por persona · seguridad
 
-### Ola 4 · 0/5
-- [ ] T08 · Generar en la nube sin archivo .env · nube
-- [ ] T09 · Ajustes dice la verdad en la nube · nube
-- [ ] T10 · La IA de textos recibe solo lo que necesita · nube
-- [ ] T11 · Respaldo que baja una vez y sube primero lo liviano · nube
-- [ ] T12 · SQL nuevo para el estado del motor · nube
+### Ola 4 · 5/5
+- [x] T08 · Generar en la nube sin archivo .env · nube
+- [x] T09 · Ajustes dice la verdad en la nube · nube
+- [x] T10 · La IA de textos recibe solo lo que necesita · nube
+- [x] T11 · Respaldo que baja una vez y sube primero lo liviano · nube
+- [x] T12 · SQL nuevo para el estado del motor · nube
 
-### Ola 5 · 0/5
-- [ ] T13 · Páginas ajenas en un navegador protegido · nube
-- [ ] T14 · Marca antes de cada imagen de pago · nube
-- [ ] T15 · Copia en disco, comprobada · nube
-- [ ] T16 · Secciones apagadas hasta que llegue su etapa · nube
-- [ ] T17 · Descargas seguras en imágenes, tiendas y ganadores · seguridad
+### Ola 5 · 3/5
+- [x] T13 · Páginas ajenas en un navegador protegido · nube
+- [ ] T14 · Marca antes de cada imagen de pago · nube · en-curso
+- [x] T15 · Copia en disco, comprobada · nube
+- [ ] T16 · Secciones apagadas hasta que llegue su etapa · nube · en-curso
+- [x] T17 · Descargas seguras en imágenes y tiendas · seguridad
 
-### Ola 6 · 0/3
+### Ola 6 · 0/4
 - [ ] T18 · Saber si el motor está apagado, preparándose o falló · nube
 - [ ] T19 · El menú muestra solo lo abierto · nube
 - [ ] T20 · Ver y resolver imágenes «Por revisar» · nube
+- [ ] T51 · Las pantallas abiertas no piden lo que está cerrado · nube
 
 ### Ola 7 · 0/3
 - [ ] T21 · La nube se actualiza solo cuando se pide · nube
@@ -105,7 +106,7 @@ Tiempo restante estimado: ~15.8 h de trabajo con Claude (sin contar esperas de l
 
 ### Ola 12 · 0/2
 - [ ] T32 · Etapa 4: un video real en la nube · nube
-- [ ] T33 · Descargas seguras en el conector y S.E.P · seguridad
+- [ ] T33 · Descargas seguras en ganadores, conector y S.E.P · seguridad
 
 ### Ola 13 · 0/1
 - [ ] T34 · Etapa 5: las demás secciones, una por una · nube

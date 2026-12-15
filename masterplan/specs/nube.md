@@ -69,6 +69,8 @@ Verifica: por cada etapa, el menú y la API muestran solo lo abierto; un enlace 
 | 4. Video | Nuevo anuncio, Anuncios, Producción, Entrega, Editor, Progreso |
 | 5. Las demás | Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch, Clonar video y el conector de Claude |
 
+«Cambiar producto» abre con Video y la Fábrica en la 5. En la etapa 2, crear un anuncio «De un video» espera al video, y «Desde la investigación» usa las que vinieron de la Mac.
+
 El embudo va en la 5: usa las fotos de una landing, pero es otra sección, con su propio generador de imágenes de pago.
 
 ### NUBE-013 · Avisar si el motor quedó encendido sin uso

@@ -694,6 +694,41 @@
     "modulo": "nube"
   },
   {
+    "id": "T51",
+    "titulo": "Las pantallas abiertas no piden lo que está cerrado",
+    "ola": 6,
+    "depende": [
+      "T16"
+    ],
+    "agente": "diseno",
+    "kit": "masterplan:kit-frontend",
+    "specs": [
+      "NUBE-012"
+    ],
+    "archivos": [
+      "app/src/datos/api.js",
+      "app/src/pantallas/imagenes/Formulario.jsx",
+      "app/src/pantallas/imagenes/FormularioAgente.jsx",
+      "app/src/pantallas/landings/index.jsx",
+      "app/herramientas/probar-pedidos-cerrados.mjs"
+    ],
+    "hacer": "En la nube, los datos de una sección cerrada no se piden ni se consultan en bucle: un solo lugar en datos/api.js los da por vacíos y cerrados, sin error. Ocultar «De un video» y el botón de investigar en Anuncios de imagen, y lo de publicar en Shopify en Landings, hasta su etapa. En la Mac no cambia nada.",
+    "criterios": [
+      "CUANDO se recorre Inicio, Productos, Biblioteca, imagen y landing en su etapa EL SISTEMA DEBE no recibir ningún 403 por sección cerrada",
+      "CUANDO una función está cerrada EL SISTEMA DEBE ocultar su botón o decir que aún no está abierta",
+      "CUANDO un pedido abierto falla de verdad EL SISTEMA DEBE mostrar el error, no un vacío",
+      "CUANDO corre en la Mac EL SISTEMA DEBE pedir todo como hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-pedidos-cerrados.mjs",
+      "npm run build --prefix app"
+    ],
+    "checkpoint": "git add app/src/datos/api.js app/src/pantallas/imagenes/Formulario.jsx app/src/pantallas/imagenes/FormularioAgente.jsx app/src/pantallas/landings/index.jsx app/herramientas/probar-pedidos-cerrados.mjs && git commit -m \"[AG-diseno] T51: Las pantallas abiertas no piden lo que está cerrado\" && git tag mp-T51",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T21",
     "titulo": "La nube se actualiza solo cuando se pide",
     "ola": 7,
@@ -815,7 +850,8 @@
       "T20",
       "T21",
       "T22",
-      "T23"
+      "T23",
+      "T51"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
