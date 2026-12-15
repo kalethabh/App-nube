@@ -303,7 +303,7 @@
       "node app/herramientas/probar-voz-cliente.mjs"
     ],
     "checkpoint": "git add app/server/rutas/claves.js app/src/componentes/ErrorDeCarga.jsx app/src/pantallas/ajustes/Conexiones.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-ajustes-nube.mjs && git commit -m \"[AG-plataforma] T09: Ajustes dice la verdad en la nube\" && git tag mp-T09",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -551,7 +551,7 @@
   },
   {
     "id": "T17",
-    "titulo": "Descargas seguras en imágenes, tiendas y ganadores",
+    "titulo": "Descargas seguras en imágenes y tiendas",
     "ola": 5,
     "depende": [
       "T03"
@@ -563,10 +563,11 @@
     "archivos": [
       "app/server/lib/shopify/trabajos.js",
       "app/server/lib/imagen-ads/estructuras.js",
-      "app/server/lib/ganadores.js",
+      "app/server/lib/descarga-segura.js",
+      "app/herramientas/probar-descarga-segura.mjs",
       "app/herramientas/probar-descargas-restantes.mjs"
     ],
-    "hacer": "Pasar por descarga-segura.js las descargas que encontró T03 en estos archivos: products.json de una tienda, estructuras y medios de ganadores. Conservar sus listas de sitios permitidos.",
+    "hacer": "Pasar por descarga-segura.js products.json de una tienda y las estructuras de imagen. Agregar al cliente la opción permitirSalto, que revisa cada redirección contra la lista de sitios permitidos. Los medios de ganadores van en T33, porque sirven video por partes.",
     "criterios": [
       "CUANDO la dirección o su redirección es interna EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA",
       "CUANDO la dirección es pública EL SISTEMA DEBE traer lo mismo que hoy",
@@ -577,7 +578,7 @@
       "node app/herramientas/probar-shopify.mjs",
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
-    "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores\" && git tag mp-T17",
+    "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/descarga-segura.js app/herramientas/probar-descarga-segura.mjs app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes y tiendas\" && git tag mp-T17",
     "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
@@ -1110,7 +1111,7 @@
   },
   {
     "id": "T33",
-    "titulo": "Descargas seguras en el conector y S.E.P",
+    "titulo": "Descargas seguras en ganadores, conector y S.E.P",
     "ola": 12,
     "depende": [
       "T26"
@@ -1122,9 +1123,11 @@
     "archivos": [
       "app/server/lib/conector.js",
       "app/server/lib/sep.js",
+      "app/server/lib/ganadores.js",
+      "app/server/lib/meta-biblioteca.js",
       "app/herramientas/probar-descargas-conector.mjs"
     ],
-    "hacer": "Pasar por descarga-segura.js la imagen de referencia del conector y las miniaturas de S.E.P. La página siguiente de Meta solo se pide si el sitio es el de Meta, para no mandar la clave a otro lado.",
+    "hacer": "Pasar por descarga-segura.js la imagen de referencia del conector, las miniaturas de S.E.P y los medios de ganadores y de la biblioteca de Meta. Estos últimos sirven video por partes: el cliente necesita entregar la respuesta en vivo y respetar Range. La página siguiente de Meta solo se pide si el sitio es el de Meta.",
     "criterios": [
       "CUANDO el conector recibe una dirección interna EL SISTEMA DEBE rechazarla",
       "CUANDO la página siguiente apunta a otro sitio EL SISTEMA DEBE no pedirla ni enviar la clave",
@@ -1135,7 +1138,7 @@
       "node app/herramientas/probar-conector.mjs",
       "node app/herramientas/probar-sep.mjs"
     ],
-    "checkpoint": "git add app/server/lib/conector.js app/server/lib/sep.js app/herramientas/probar-descargas-conector.mjs && git commit -m \"[AG-plataforma] T33: Descargas seguras en el conector y S.E.P\" && git tag mp-T33",
+    "checkpoint": "git add app/server/lib/conector.js app/server/lib/sep.js app/server/lib/ganadores.js app/server/lib/meta-biblioteca.js app/herramientas/probar-descargas-conector.mjs && git commit -m \"[AG-plataforma] T33: Descargas seguras en ganadores, conector y S.E.P\" && git tag mp-T33",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
