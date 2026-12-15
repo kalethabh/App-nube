@@ -1,21 +1,23 @@
 # Imágenes
 
-Dueño: `imagenes` (cuenta A) · Alcance: Anuncios de imagen, plantillas, Chat de imágenes e Inspiración · Última revisión: 2026-12-14
+Dueño: `imagenes` (cuenta A) · Alcance: Anuncios de imagen, plantillas, Chat de imágenes e Inspiración · Última revisión: 2026-12-15
 
 > Ficha de estado: se reescribe cuando algo cambia; no se le agregan entradas al final. Máximo 10 KB. El detalle con fechas, PRs y pruebas va en `contexto/historial/imagenes/`.
 
 ## Estado actual
 
-Probado en modo prueba (simulado, sin gastar): todo lo de abajo, con pruebas en verde al 2026-12-04. Sin probar con servicios reales (kie, ChatGPT, Flow, Meta, TrendTrack ni la IA real): la calidad final de las imágenes, los tiempos reales y los selectores de Flow y de la extensión de Chrome. Nada de esto se probó en la Mac del usuario.
+Probado en modo prueba (simulado, sin gastar). Sin probar con servicios reales (ChatGPT, Flow, Meta, TrendTrack): la calidad final de las imágenes, los tiempos reales y los selectores de Flow y de la extensión de Chrome. Nada de esto se probó en la Mac del usuario.
 
-- **Anuncios de imagen:** el formulario es `FormularioAgente.jsx` con el agente de variaciones. Modos: con referencia (Variantes: fieles, vecinas o conceptos), desde la investigación, «Desde 0» (6 zonas, 8 formatos) y «Estructuras ganadoras» (fichas de Mayaverra más las propias). Por defecto el lote es rápido (sin estrategia de IA) salvo Desde 0 y el agente.
-- **Contrato de intención:** `solo_titulos`, `variacion_fiel`, `explorar_ideas`. La API ya lo acepta; el formulario aún no tiene botón para elegirlo.
+- **Anuncios de imagen:** el formulario es `FormularioAgente.jsx` con el agente de variaciones. Modos: con referencia (Variantes: fieles, vecinas o conceptos), desde la investigación, «Desde 0» (6 zonas, 8 formatos) y «Estructuras ganadoras» (fichas de Mayaverra más las propias). Por defecto el lote es rápido (sin estrategia de IA), salvo Desde 0 y el agente.
+- **Por revisar (T20, rama `ag/plataforma/nube-ola-1`, sin fusionar):** una imagen dudosa queda «Por revisar» y se recupera sin pagar otra vez. Evidencia: `probar-imagen-por-revisar` 106 bien, 0 mal.
+- **Editor de imágenes (T53, misma rama):** cada edición deja una marca de pago y no paga dos veces la misma. Evidencia: `probar-editor-imagen` 36 bien, 0 mal.
 - **Escalar este ganador y Estáticos desde la Fábrica:** hechos y probados en simulación. Escalar gasta, así que se fusiona solo con el visto bueno del usuario con capturas.
 - **Chat de imágenes:** varias imágenes a la vez, hasta 99 referencias, cambios simples al instante sin turno de la IA, siempre con ChatGPT.
 - **Editor, tamaños, «Más imágenes», adjuntos al regenerar, supervisor, plantillas de referencia y «De un video»:** funcionan en modo prueba.
 - **Imágenes con Google Flow (cuenta de Gemini):** hecho y probado con una página falsa. Nunca probado contra el Flow real.
-- **Inspiración:** fuentes Meta (oficial), Desde Chrome y TrendTrack. Sin probar con token de Meta ni con la Biblioteca real; falta ver la forma exacta de las respuestas de TrendTrack para marcas.
-- **Falta en la Mac:** un lote real de 1 o 2 imágenes con Flow; un lote «Estructuras ganadoras» con ChatGPT y foto limpia del frasco; un lote de Estáticos de la Fábrica; revisar con los ojos los montajes de `comparacion/`.
+- **Inspiración:** fuentes Meta (oficial), Desde Chrome y TrendTrack. Sin probar con token de Meta ni con la Biblioteca real.
+- **Nube:** las imágenes de las etapas 2 y 3 salen del ChatGPT del dueño (D-070). Anuncios de imagen en la nube: etapa 2, sin probar.
+- **Falta en la Mac:** un lote real de 1 o 2 imágenes con Flow; un lote «Estructuras ganadoras» con ChatGPT; un lote de Estáticos de la Fábrica; revisar con los ojos los montajes de `comparacion/`.
 
 ## Cómo funciona
 
@@ -27,6 +29,8 @@ Probado en modo prueba (simulado, sin gastar): todo lo de abajo, con pruebas en 
 - `app/server/lib/imagen-ads/estructuras.js`, `propias.js`, `propias-disco.js`, `comparacion.js`: estructuras ganadoras (fichas en `.claude/skills/anuncios-imagen-ads/estructuras/`) y las propias en `mis_archivos/biblioteca/estructuras/`.
 - `app/server/lib/imagen-ads/escalar.js`: escalar este ganador; `desde-fabrica.js`: estáticos de la Fábrica.
 - `app/server/lib/imagen-ads/desde0.js`, `replicar.js`, `mas.js`, `tamanos-viejos.js`, `editor.js`, `piezas.js`, `supervisor.js`, `titulares.js`, `cuerpo.js`, `copy-lote.js`, `ventas.js`, `analisis.js`, `video-imagenes.js`, `plantillas-referencia.js`: piezas de cada modo.
+- «Por revisar» y su recuperación: `app/server/rutas/imagen-ads.js`, `produccion/generar-imagen-ads.js`, `app/src/pantallas/imagenes-lote/Variacion.jsx`.
+- Marca de pago antes de cada imagen: `produccion/marca-pedido.js` (T14), usada también por el editor (T53).
 - `app/server/lib/imagen-ads/chat.js` y `app/server/rutas/chat-imagenes.js`: Chat de imágenes (`temp/_chat-imagenes/<id>/`).
 - `app/server/rutas/imagen-ads.js`: rutas del lote. Las fijas (`/estructuras`, `/ventas`, `/tendencias`) van ANTES de `/:lote`.
 - `app/server/lib/flow/` y `app/server/rutas/flow.js`: imágenes con Google Flow (perfil en `temp/_flow/perfil`, fuera de git). `motor-imagenes.js` elige el motor: fuera del modo prueba siempre ChatGPT.
@@ -38,7 +42,9 @@ Probado en modo prueba (simulado, sin gastar): todo lo de abajo, con pruebas en 
 
 ## Decisiones vigentes
 
-- Solo ChatGPT para imágenes (nunca kie en anuncios de imagen); Flow como motor opcional con la cuenta de Gemini del usuario (2026-11-27, 2026-11-29).
+- Solo ChatGPT para imágenes de anuncios (nunca kie en anuncios de imagen). Flow, como motor opcional, con la cuenta de Gemini del usuario (2026-11-27, 2026-11-29).
+- En la nube, las imágenes de las etapas 2 y 3 salen del ChatGPT del dueño, no de kie (D-070). La clave de kie entra en la etapa 4, para video y música.
+- La marca de pago y «Por revisar» valen solo en la nube (D-068); en la Mac y en las copias instaladas siguen como hoy.
 - Solo estructuras de Mayaverra más las del usuario; nada se rehace solo; la prueba real la hace el usuario en su app (2026-11-26).
 - Diseño limpio: fondo claro único, INVIMA grande, resultados grandes, texto legible (2026-11-27).
 - Títulos con propuesta de valor, tiempo de transformación y deseo central; promesa directa (2026-11-26).
@@ -57,26 +63,26 @@ Probado en modo prueba (simulado, sin gastar): todo lo de abajo, con pruebas en 
 1. Prueba real en la Mac con Flow: lote de 1 o 2 imágenes; si falla, ver la captura en `temp/_flow/fallos` (usuario, luego `imagenes`).
 2. Lote real «Estructuras ganadoras» con ChatGPT y foto limpia del frasco; revisar `comparacion/` y anotar lo aprendido (usuario, luego `imagenes`).
 3. Probar un lote real de Escalar este ganador y uno de Estáticos de la Fábrica (usuario).
-4. Botón para elegir la intención en el formulario de Variantes y en el chat (`diseno`).
-5. Mostrar la intención en el semáforo y en los encargos de la Oficina (`oficina`).
-6. Cuando el método de copy dé ángulos o variantes de titular, que Escalar pida titulares nuevos con el mismo ángulo (`copy`, cuenta B).
-7. Probar Inspiración con token de Meta y la Biblioteca real, y ajustar `leer-tarjeta.js` si Facebook cambia (usuario, luego `imagenes`).
-8. Probar la búsqueda de marcas de TrendTrack con datos reales (usuario).
-9. Unir los productos repetidos (Aguaje Complex 3 en 1 y 10X) en `#/productos` (decide el usuario).
-10. Revisar el registro de la etiqueta del frasco (parece decir otro que el del pedido para la franja) antes de usar los sellos (usuario).
+4. Etapa 2 del plano (T25) con el ChatGPT del dueño y presupuesto aprobado (usuario, con `plataforma`).
+5. Google Flow en la nube: comprobar si abre en el motor; si no, ocultarlo antes de la etapa 2 (`imagenes`).
+6. «Por revisar» en `editar-ia.js` y `chat-imagenes.js`, y recuperar por número una imagen que se estaba rehaciendo (`imagenes`; `masterplan/backlog.md`).
+7. «Continuar» no retoma un lote terminado con pedido pendiente si vino de la Mac: hace falta «Regenerar». Resolver antes de la etapa 2 (`imagenes`).
+8. Botón para elegir la intención en el formulario de Variantes y en el chat (`diseno`).
+9. Mostrar la intención en el semáforo y en los encargos de la Oficina (`oficina`).
+10. Probar Inspiración con token de Meta y la Biblioteca real, y ajustar `leer-tarjeta.js` si Facebook cambia; probar la búsqueda de marcas de TrendTrack con datos reales (usuario).
 
 ## Cómo probar
 
 Todas en modo prueba, sin gastar, con `ANUNCIOS_MODO_PRUEBA=1` y un puerto distinto del 4455:
 
-- `node app/herramientas/probar-imagen-ads.mjs`
+- `node app/herramientas/probar-imagen-ads.mjs` (155/156 el 2026-12-15: la falla es la sección 11, ver `contexto/plataforma.md`)
+- `node app/herramientas/probar-imagen-por-revisar.mjs` y `probar-editor-imagen.mjs`
 - `node app/herramientas/probar-escalar-ganador.mjs`
 - `node app/herramientas/probar-imagen-desde-fabrica.mjs`
 - `node app/herramientas/probar-fabrica.mjs`
 - `node app/herramientas/probar-contrato-intencion.mjs`
 - `node app/herramientas/probar-variaciones-imagen.mjs`
 - `node app/herramientas/probar-chat-imagenes.mjs`
-- `node app/herramientas/probar-editor-imagen.mjs`
 - `node app/herramientas/probar-mas-y-tamanos.mjs`
 - `node app/herramientas/probar-estructuras-propias.mjs`
 - `node app/herramientas/probar-replicar.mjs`
@@ -91,4 +97,5 @@ Todas en modo prueba, sin gastar, con `ANUNCIOS_MODO_PRUEBA=1` y un puerto disti
 
 ## Historial
 
+- `contexto/historial/imagenes/2026-12.md`: T20, T53 y la decisión de las etapas 2 y 3 (2026-12-15).
 - `contexto/historial/imagenes/hasta-2026-12-14.md`: todo lo anterior, tal cual. Búscalo con Grep en vez de leerlo entero.

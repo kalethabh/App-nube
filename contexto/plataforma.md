@@ -6,72 +6,74 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Estado actual
 
-**Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Todavía no está desplegado.
+**Plano de la nube en curso (2026-12-15).** Rama `ag/plataforma/nube-ola-1` (worktree `App-nube-ola-1`, en la Mac del dueño): 76 commits sobre `main`, que queda incluido entero. Sin PR abierto y sin fusionar. Nada está desplegado.
 
-**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Medido: video 5,0 GB de pico; con 4 GB el render se cayó (OOM) y quedó colgado; landing 0,8 GB. Sigue en 8 GiB. **Modo pruebas (decisión del usuario 2026-12-14):** solo lo ya pagado (20 USD incluidos de Vercel Pro + Supabase Pro); `vercel.json` deja el motor en `iad1:0` (Scale 1 para probar; ~118 h/mes caben en 20 USD), on-demand en 0.
+- **25 de 29 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T20, T22, T23 y T51 a T53. Cada una tiene su evidencia en `masterplan/evidencia/`, salvo T01, T02 y T08.
+- **T21 (la nube se actualiza solo cuando se pide): NO terminada.** En corrección tras su auditoría; sus cambios siguen sin confirmar en el worktree (nube, `index.js`, la ventana Actualizar y los módulos que avisan que están ocupados). Sin tag.
+- **Faltan T24 (etapa 1: encender y entrar), T25 (etapa 2: anuncio de imagen real) y T26 (etapa 3: landing real).** Las hace el usuario con `plataforma`, siguiendo la guía.
+- **Después (T27 a T50):** video, etapas 4 y 5, revisión, firmas y diseño. Ver `masterplan/plan/tareas.json`.
+- **Probado en simulación** (modo prueba, proveedores falsos): las pruebas de cada tarea según su evidencia. Con las fallas de abajo.
+- **Probado en la Mac:** solo la app local (versión 2026-11-28a).
+- **Sin probar con servicios reales:** Vercel (memoria, costo, procesos largos), Supabase de Kads (el proyecto aún no existe), Google, Gmail para los códigos, instaladores en Mac y Windows nuevos, Apify con token real, conector con claude.ai.
+- **Versión pública:** v2026-12-04a en `kalethabh/kads-studio`. Fusionar en `main` publica a las copias instaladas: solo con el sí del usuario.
 
-**Probado en la Mac:** solo la app local (v2026-11-28a). Nada de lo de abajo se ha visto con cuentas reales.
-
-**Probado en simulación (nube Linux, modo prueba):**
-- Cuentas locales con código al correo (v2026-11-30b): `probar-cuentas-locales` 46/46, `probar-acceso` 57/57.
-- Ingreso con Google y permisos por sección con Supabase falso y PostgreSQL aislado (PR #256, v2026-11-29c): acceso 57/57, cuentas 50/50.
-- Adaptación Vercel + Supabase del motor (PR #248, v2026-11-28c): once pruebas de nube y humo 148/148 hasta MP4 1080x1920, con proveedores simulados.
-- Despliegue Pro (2026-12-14): `probar-nube` 16/16 (+1 omitida sin PGlite), `probar-nube-cliente` OK, humo rápido 86/86, humo completo 220/220 hasta el MP4. `probar-nube-motor` solo corre en Docker: lo corre el CI del PR.
-- Conector MCP para Claude con huella (PR 2026-12-02): `probar-conector.mjs` 36/36.
-- Apify 24/24, conexiones faltantes 7/7, recarga en bucle 13/13, letras de entrar 20/20.
-- Humo rápido en modo prueba: 86/86.
-
-**Sin probar:** Gmail real para los códigos; Google real; Supabase real de Kads (no existe aún el proyecto ni el SQL aplicado); Vercel real (memoria, costo, procesos largos); instaladores en un Mac o Windows nuevos; el arreglo de recarga en el otro Mac (no se vio esa Mac); Apify con token real; el conector con claude.ai real.
-
-**Última versión pública:** v2026-12-04a en `kalethabh/kads-studio` (PR #331). **Fusionar en `main` publica solo a las copias instaladas** (`.github/workflows/avisar-publicacion.yml`; el secreto `KADS_STUDIO_TOKEN` existe desde el 2026-12-04).
+**Falla conocida en el worktree:** `probar-imagen-ads` da 155 de 156 porque la copia de trabajo no trae `app/muestras/` (sparse checkout). Las pruebas de T09 se repitieron el 2026-12-15 y salen bien; su evidencia vieja registra un clic tapado por la ventana Actualizar.
 
 ## Cómo funciona
 
-- Arranque: `app/inicio/arrancar.mjs` (reinicio desde Actualizar); lanzadores «Abrir Anuncios con IA.command/.bat»; app sin Terminal en Mac: `app/inicio/crear-app-mac.sh`.
-- Actualizar: `lib/actualizar-github.js` (compara con `main`), `marco/Actualizaciones.jsx` (una sola ventana), `lib/interfaz.js` (arma la pantalla y guarda `dist/.firma-fuentes.json` para no recargar en bucle). VERSION siempre fecha + una letra.
-- Publicar a las copias instaladas: `npm run publicar` (`app/herramientas/publicar-version.mjs`) y `publicar-solo.yml` en kads-studio; instaladores en `instalar/`.
-- Ajustes: `app/src/pantallas/ajustes/` (Conexiones, Modelos, Cuentas, Conector, tarjeta Apify en `Conexiones.jsx`); claves en `app/server/lib/claves.js` (van al `.env` con permisos 0600, nunca vuelven al navegador); `saldoApify()` sirve a Investigación.
-- Cuentas y acceso: `lib/acceso.js` (modo `supabase` o `local`), `lib/cuentas-locales.js`, `lib/correo.js` (Gmail SMTP), `lib/solicitudes.js`, `lib/acceso-google.js`, `lib/cuentas-config.js`, `lib/cuentas-sql.js`, `lib/permisos.js` y `app/compartido/permisos.js` (permisos por sección, no por proyecto). Las landings abren con un pase firmado de 30 min (`lib/landings/pase.js`), porque aisladas no mandan la cookie. Pantallas `pantallas/usuarios/` y `pantallas/perfil/`; `marco/MenuCuenta.jsx`.
-- Conector para Claude: `lib/conector.js` (MCP en `/mcp/<clave>`; su archivo no va a git y una clave sin `local: true` se cambia sola; `producir_anuncio` y `generar_imagenes` exigen costo y huella).
-- Nube: guía `deploy/VERCEL-PRO-PASO-A-PASO.md`; respaldo y poda en `deploy/nube/estado.mjs` (nunca `.env`, `.git` ni credenciales); importación desde la Mac `node deploy/nube/respaldo.mjs importar-nube <carpeta>`; estáticos en `servirEstatico` de `deploy/nube/puerta.mjs`. Ya construida antes: `vercel.json`, `api/puerta.mjs`, `deploy/nube/`, `deploy/supabase-motor.sql`, `deploy/supabase-kads.sql`, `deploy/supabase-permisos-google.sql`, `Dockerfile`, guía `deploy/VERCEL-SUPABASE.md`. Otros planes: `deploy/`.
-- Pruebas en la nube de desarrollo: `app/inicio/preparar-nube.sh` y `PRUEBAS-EN-LA-NUBE.md`.
+- Arranque: `app/inicio/arrancar.mjs`; lanzadores «Abrir Anuncios con IA.command/.bat»; app sin Terminal: `app/inicio/crear-app-mac.sh`.
+- Pruebas por grupo (T01): `npm run probar -- rapido|seguridad|nube|completo`, en `app/herramientas/probar-todo.mjs`. Sin gasto.
+- Permisos (T02, T05): la ruta se normaliza una sola vez en `app/compartido/ruta-normal.js`; sin la función de permisos, quien no es dueño recibe 403 `PERMISOS_SIN_PREPARAR`. Límite de intentos por correo y por dirección (T07, `lib/acceso.js`).
+- Cabeceras de seguridad en la app y en la puerta (T06, `app/compartido/cabeceras.js`).
+- Etapas de la nube (T16, T52): `KADS_ETAPA` (en Vercel) abre las secciones de su etapa; lo cerrado no aparece y nada corre solo antes de su etapa (`app/compartido/permisos.js`, `entornoNube`).
+- Ajustes en la nube (T09): Conexiones muestra qué claves existen, nunca su valor, y las guarda como variables de Vercel (`409 CLAVES_EN_VERCEL`). La IA de textos recibe solo las variables que necesita (lista permitida, T10).
+- Actualizar: `lib/actualizar-github.js`, `marco/Actualizaciones.jsx`, `lib/interfaz.js`. VERSION siempre fecha + una letra.
+- Nube: `vercel.json` (motor en `iad1:0`, apagado por defecto), `api/puerta.mjs`, `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/arrancar.mjs`. SQL: `deploy/supabase-motor.sql`, `supabase-motor-2.sql` (T12, se puede correr dos veces), `supabase-kads.sql`, `supabase-permisos-google.sql`.
+- Respaldo: `deploy/nube/estado.mjs` (T11: baja cada bloque una vez y sube primero lo de menos de 1 MB; nunca `.env`, `.git` ni credenciales). Sesiones de Claude Code y ChatGPT (Codex) del motor, cifradas. Copia en disco comprobada (T15, `deploy/nube/respaldo.mjs`).
+- Importar desde la Mac: `node deploy/nube/respaldo.mjs importar-nube <carpeta>`, con el motor apagado.
+- Guía para el usuario: `deploy/VERCEL-PRO-PASO-A-PASO.md`. Tope de gasto de Vercel: 15 USD al empezar, se ajusta al ver Usage en la etapa 1 (D-062).
 
 ## Decisiones vigentes
 
-- **En la nube no se respaldan `.env`, `.git` ni credenciales (2026-12-14, pedido del usuario):** las claves de proveedores van como variables Sensitive de Vercel; única excepción, también suya: las sesiones de Claude Code y Codex del motor, cifradas; el tamaño del motor (8 GiB) solo cambia con su aprobación.
-- **Kads Studio va a la nube con Vercel + Supabase (2026-12-12/13; Supabase Pro pagado el 2026-12-14).** Despliegue por etapas, probando lo que ya funcione. REEMPLAZA la decisión del 2026-12-02 de dejar Kads solo local, sin Vercel, Supabase ni Google, y la pausa «no tocar Supabase» del 2026-11-29.
-- **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
-- **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
-- **Varios modelos de texto (Claude, GPT, Grok, Gemini) con cambio fácil (2026-12-12):** la arquitectura propuesta usa el AI Gateway de Vercel.
-- **El plano es solo la herramienta, con costo adicional 0 (usuario, 2026-12-15):** Vercel Pro con su uso incluido y un proyecto Micro en Supabase Pro. Unas 90-100 h de motor al mes. Lo que cobre más (siempre encendido, APIMart, AI Gateway, Contabo) es fase futura: `masterplan/backlog.md`. IA de textos en la nube: solo el dueño.
-- **El Supabase de `centro-control-klickshoppe` (Effi) no se toca.** No pausar ni borrar `centro-de-control` ni `effi-dashboard` sin permiso.
-- Contabo quedó preparado y no comprado (2026-11-27); es respaldo.
-- Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado (PR #256); nunca guardar ese correo en el código ni en el contexto. Cuentas locales: una base local, para unas 10 personas.
+- **Presupuesto de costo adicional cero (D-045, usuario):** Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro, el de Kads. Sin cómputo mayor, complementos, AI Gateway, Marketplace ni proveedores que cobren. Lo que cobre más va a `masterplan/backlog.md` (fase futura): motor siempre encendido, APIMart (D-047; reemplaza lo decidido el 2026-12-12/13, que ya no se implementa ahora), AI Gateway, más de 3 personas haciendo videos, Contabo.
+- **Supabase (D-061):** Kads va en la organización con Pro si queda como único proyecto activo. Si hay otro, no se crea nada y se muestran salidas sin costo. El Supabase de Effi no se toca.
+- **Orden de etapas (D-054):** 1) encender y entrar; 2) anuncio de imagen; 3) landing; 4) video; 5) las demás. Lo que no llegó a su etapa queda oculto y apagado. El embudo va en la etapa 5 (D-055). El conector de Claude queda apagado en la nube hasta la etapa 5 (D-056).
+- **Imágenes de las etapas 2 y 3 con el ChatGPT del dueño, no con kie (D-070).** La clave de kie entra en la etapa 4.
+- **Lo importado a medias de la Mac queda en pausa** y espera al dueño (T52, D-066).
+- **Marca de pago antes de cada pedido de pago, solo en la nube (D-043, D-068).** «Por revisar» no se repite solo.
+- **IA de textos en la nube: solo el dueño (D-042, D-065).** El equipo ve y edita. Abrirla al equipo pediría una clave de pago por uso, que hoy no existe (fase futura).
+- **Sesiones de IA del motor en el respaldo cifrado (decisión del usuario, 2026-12-14).** `.env`, `.git` y credenciales no entran.
+- **La nube se publica solo con «Actualizar» (D-041).** Los paquetes firmados se arman en el repositorio privado (D-051).
+- **Repositorio App-nube público por decisión del usuario (D-059).** Los documentos versionados no describen fallas abiertas; ninguna clave ni dato personal va a git.
+- **Fuera de alcance del plano (D-045, D-047):** cobros, planes y clientes; abrir Kads a clientes; reescribir la app; cambiar de base de datos.
+- Contabo: preparado y no comprado; es respaldo de fase futura.
+- Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado; nunca guardar ese correo en el código ni en el contexto.
 - La app de la Mac escucha solo en 127.0.0.1; para que otros entren hace falta la nube o un túnel.
-- Publicación: no agregar `temp/` al publicar (`git add -A -- . ':!temp'`).
-- La IA de pago siempre pide presupuesto y un sí; los costos se muestran antes de producir.
+- Publicación: no agregar `temp/` (`git add -A -- . ':!temp'`).
 
 ## Pendientes
 
-0. **Plano de la nube (50 tareas):** ola 1 en la rama `ag/plataforma/nube-ola-1`, sin integrar. Orden nuevo: encender, imagen, landing, video, resto; lo demás oculto en la nube. Espera el «sí» del usuario. Leer `masterplan/PLAN.md`.
-1. **No desplegar aún:** el motor exige `.env` y en la nube no existe, así que no genera nada (NUBE-001). Después, desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
-2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
-5. Tras fusionar la revisión de seguridad: si usabas el conector de Claude, prenderlo otra vez y pegar la dirección nueva. Quien: usuario.
-6. Activar Google en Supabase y autorizar el retorno de la dirección definitiva. Quien: usuario.
-7. Probar en la nube generación real de imagen, video, Sketch, Embudo, landings, archivo y restauración, con presupuesto aprobado. Quien: `plataforma` + dueños.
-8. Pegar la línea de `PRUEBAS-EN-LA-NUBE.md` en el «Setup script» del entorno de los chats AG. Quien: usuario.
-9. Pedir foto del título de la ventana si el otro Mac sigue pidiendo recargar. Quien: usuario.
-10. Mac: probar subtítulos en «Mejor calidad» y un sketch completo. Quien: usuario.
+1. **T21:** confirmar, probar y cerrar la actualización a pedido, con sus cambios sin confirmar (`index.js` es de otra sección: coordinar con su dueño). Quien: `plataforma`.
+2. **T24 (etapa 1):** el usuario despliega con `deploy/VERCEL-PRO-PASO-A-PASO.md`: proyecto de Vercel «Kads», tope de 15 USD, SQL, variables y Google. Quien: usuario, con `plataforma`.
+3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
+4. Correr `probar-imagen-ads` en una copia completa, con `app/muestras/`.
+5. Fusionar la rama en `main` solo con el sí del usuario (publica a las copias instaladas).
+6. Motor a 4 GiB: el video llegó a 5,0 GB de pico y el armado no reintenta al perder Chrome. Antes hay que cambiar el armado y repetir la prueba con 4 GB (`masterplan/backlog.md`). Quien: `motor-produccion`, luego `plataforma`.
+7. Pendientes menores de `masterplan/backlog.md`: se revisan antes de cada etapa.
 
 ## Cómo probar
 
-- Modo prueba, sin gastar: `PUERTO=4477 ANUNCIOS_MODO_PRUEBA=1 node app/inicio/arrancar.mjs`.
-- Humo rápido: `HUMO_SIN_ANUNCIO=1 node app/herramientas/prueba-humo.mjs` (esperado 86/86). Completo: `HUMO_FORZAR=1 node app/herramientas/prueba-humo.mjs`.
-- Cuentas y acceso: `node app/herramientas/probar-cuentas-locales.mjs`, `probar-cuentas.mjs`, `probar-acceso.mjs`.
-- Otras: `probar-conector.mjs`, `probar-apify-clave.mjs`, `probar-interfaz-firma.mjs`, `probar-fuentes-entrar.mjs`, `probar-conexiones-faltantes.cjs`, todas en `app/herramientas/`.
-- Preparar el entorno de nube: `bash app/inicio/preparar-nube.sh --revisar`.
+Todo en modo prueba, sin gasto:
+
+- Grupo rápido: `npm run probar -- rapido`.
+- Nube: `node app/herramientas/probar-nube-sin-env.mjs`, `probar-ajustes-nube.mjs`, `probar-nube-respaldo.mjs` y `node --test app/herramientas/probar-nube.mjs`. El SQL: `probar-permisos-sql.mjs`, con PGlite instalado.
+- Permisos y acceso: `probar-rutas-variantes.mjs`, `probar-permisos.mjs`, `probar-acceso.mjs`, `probar-limites.mjs`, `probar-cabeceras.mjs`.
+- Humo: `HUMO_SIN_ANUNCIO=1 node app/herramientas/prueba-humo.mjs` (86/86 el 2026-12-14). Completo: `HUMO_FORZAR=1`.
+- App local: `PUERTO=4477 ANUNCIOS_MODO_PRUEBA=1 node app/inicio/arrancar.mjs`.
+- Entorno de nube: `bash app/inicio/preparar-nube.sh --revisar`.
 - Después de cada prueba, borrar solo lo que dejaron en `temp/` y `output/`, nunca los anuncios del usuario.
 
 ## Historial
 
+- `contexto/historial/plataforma/2026-12.md`: el plano de la nube desde el 2026-12-14.
 - `contexto/historial/plataforma/hasta-2026-12-14.md`: todo lo anterior, tal cual. Búscalo con Grep en vez de leerlo entero.
