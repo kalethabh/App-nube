@@ -22,6 +22,8 @@ import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto
 
 export const SKILL = 'investigacion-trendtrack';
 import { TT, ttTodas } from './trendtrack-conector.js'; // (el nombre del conector, en todas sus formas)
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 // solo lectura; agregar al brandtracker (gasta créditos) va aparte, si el usuario lo permitió
 const HERRAMIENTAS_TT = ['check_credits', 'brief_competitor', 'list_tracked_brands', 'get_brandtracker_transcripts', 'search_ads', 'scan_ad', 'find_similar_shops', 'search_shops', 'lookup', 'lookup_filter_ids', 'get_landing_page', 'search_landing_pages', 'get_product', 'get_product_ads', 'search_products', 'search_advertisers'].flatMap(ttTodas);
 // (2026-12-03) Kalodata (ventas de TikTok Shop) es opcional: si el usuario lo tiene conectado, la IA lo usa; si no, sigue con TrendTrack
@@ -35,6 +37,8 @@ const ahora = () => new Date().toISOString();
 const leerTarea = (id) => leerJSON(rutaTarea(id));
 const guardarTarea = (id, t) => escribirJSON(rutaTarea(id), { ...t, actualizado: ahora() });
 const enMarcha = new Map();
+// (NUBE-009) Solo en la nube: la búsqueda de competencia cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Hay una búsqueda de competencia en curso: actualiza cuando termine.' : null));
 
 function validar(id) {
   const v = leerYValidar(rutaDatos(id), 'investigacion-trendtrack');

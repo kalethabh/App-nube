@@ -35,6 +35,8 @@ import { guardarParaCopy } from './voz-para-copy.js';
 import { prohibidas, revisarPropios } from './promesas.js';
 import { lanzarAislada, limpiarAisladasViejas } from './aislada.js';
 import { estadoTarea, claveVigilancia, liberarImportado } from '../tareas-automaticas.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 export const DIR = path.join(TEMP, '_investigacion', 'modos');
 const REL = 'temp/_investigacion/modos';
@@ -50,6 +52,9 @@ const rutaResultado = (cid) => path.join(dirDe(cid), 'resultado.json');
 const leerCorrida = (cid) => (RE_CID.test(String(cid || '')) ? leerJSON(rutaCorrida(cid)) : null);
 const guardarCorrida = (cid, c) => escribirJSON(rutaCorrida(cid), { ...c, actualizado: ahora() });
 const enMarcha = new Map();
+
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && (enMarcha.size || trabajosMockup.size) ? 'Hay una investigación por modos (o un mockup) en curso: actualiza cuando termine.' : null));
 const limpio = (x, n = 300) => String(x ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const hoyBogota = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const fechaLarga = () => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Bogota' }).format(new Date());

@@ -16,10 +16,14 @@ import { prohibidasComunes, nombreIA } from './motor-ia.js';
 import { materialKads } from './ia/material-kads.js';
 import { ESTILOS } from './anuncios-nuevos.js';
 import * as conductor from './conductor.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const SCRIPT = path.join(RAIZ, '.claude', 'skills', 'anuncios-replicador-ganchos', 'scripts', 'crear-variante.mjs');
 const ESTILOS_OK = ['claymation', 'crochet', 'zack-d-films', 'estilo-pixar', 'realista-narrado', 'skeleton', 'estilo-lego'];
 const enMarcha = new Map();
+// (NUBE-009) Solo en la nube: «Más ganchos» cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se están escribiendo ganchos: actualiza cuando termine.' : null));
 const ahora = () => new Date().toISOString();
 const dirApp = (slug) => path.join(TEMP, slug, 'app');
 const rutaEstado = (slug) => path.join(dirApp(slug), 'ganchos-estado.json');

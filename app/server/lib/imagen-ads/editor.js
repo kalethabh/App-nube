@@ -25,6 +25,8 @@ import { leerEstado, guardar as guardarEstado } from './estado.js';
 import { motorDeImagenes, codexParaImagenes } from '../motor-imagenes.js';
 import { rutaPieza } from './piezas.js';
 import { enNube, estadoDeMarca, leerMarca, rutaMarca, esMarcaSinNumero, errorPorRevisar, esPorRevisar, olvidarMarca } from '../../../../produccion/marca-pedido.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const MODELO_KIE = 'nano-banana-2';
 const CREDITOS_KIE = 8; // nano-banana-2 a 1K (produccion/config.js)
@@ -113,6 +115,8 @@ export function guardarComposicion(lote, pieza, datos) {
 // ---------------------------------------------------------------- 2 y 3. con IA, en segundo plano
 
 const trabajos = new Map(); // id -> { estado, mensaje, version, lote, pieza }
+// (NUBE-009) Solo en la nube: editar una imagen con la IA (se paga) cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && [...trabajos.values()].some((t) => t.estado === 'trabajando') ? 'La IA está editando una imagen: actualiza cuando termine.' : null));
 export const estadoTrabajo = (id) => trabajos.get(String(id)) || null;
 
 /** El recorte cuadrado (con margen) alrededor de un rectángulo, dentro de la imagen. */

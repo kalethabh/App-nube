@@ -28,6 +28,8 @@ import * as colas from '../lib/colas.js';
 import { desdeLaApp, anuncioConPlan } from './editor.js';
 import { quitarTramo } from '../../../produccion/video-propio.js';
 import { estadoTarea, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from '../lib/tareas-automaticas.js';
+import { registrarOcupado } from '../lib/version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const MAX_VIDEO = 1024 * 1024 * 1024;
 const EXT_VIDEO = /\.(mp4|m4v|mov|webm|mkv|avi|3gp|mpe?g)$/i;
@@ -35,6 +37,8 @@ const MOTOR = path.join(RAIZ, 'produccion', 'video-propio.js');
 const SLUG = /^video-[a-z0-9-]{1,80}$/;
 const enMarcha = new Set();
 const transcribiendo = new Set();
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && (enMarcha.size || transcribiendo.size) ? 'Se está preparando o transcribiendo un video propio: actualiza cuando termine.' : null));
 const MAX_DESHACER = 30;
 
 const dirVersiones = (slug) => path.join(dirDe(slug), 'app', 'video-propio', 'versiones');

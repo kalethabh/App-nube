@@ -60,6 +60,8 @@ import { conDuracion, entenderDuracion, leerDuracion, duracionAprox, segundosPed
 import { copiarModelosAlAnuncio, modeloDeLaPieza, nombreDeModelo } from './modelos.js';
 import { copiarAlAnuncio as copiarMaterial, textoMaterial } from './material-propio.js';
 import { estadoTarea, puedeCorrerSola, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 // ---------------------------------------------------------------- los estilos
 
@@ -1854,6 +1856,8 @@ async function verificarHistoria(slug, brief) {
 // ---------------------------------------------------------------- el trabajo (en segundo plano)
 
 const enMarcha = new Map(); // slug -> promesa
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se está escribiendo el guion de un anuncio: actualiza cuando termine.' : null));
 
 function lanzar(slug, opciones) {
   if (enMarcha.has(slug)) return false;

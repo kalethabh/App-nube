@@ -113,12 +113,18 @@ app.use(normalizarRuta);
 // misma (su origen o el dominio del servidor) o de este equipo sin navegador (sin Origin). Antes cada ruta lo revisaba
 // por su cuenta, con listas copiadas que olvidaban el dominio del servidor; ahora hay un solo filtro para todas.
 const ORIGENES = origenesPermitidos(PUERTO);
+// (NUBE-009) ¿El pedido trae el código de control de este arranque, desde este mismo equipo y en la nube? Lo usan /__kads_motor y el sondeo.
+function esControlDelMotor(req) {
+  const a = Buffer.from(String(req.headers['x-kads-control'] || '')), b = Buffer.from(process.env.KADS_CONTROL_MOTOR || '');
+  return process.env.KADS_NUBE === '1' && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && b.length === 64 && a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 // Solo estado operativo, por loopback y con un código efímero. No concede acceso a ninguna API de la app.
 app.get('/__kads_motor',async(req,res)=>{
- const a=Buffer.from(String(req.headers['x-kads-control'] || '')),b=Buffer.from(process.env.KADS_CONTROL_MOTOR || '');
- if(process.env.KADS_NUBE!=='1' || !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress) || b.length!==64 || a.length!==b.length || !crypto.timingSafeEqual(a,b))return res.status(404).end();
- const {motivoParaNoReiniciar}=await import('./lib/version.js');const {estadoDeLaFila}=await import('./lib/conductor.js');const f=estadoDeLaFila();
- res.set('Cache-Control','no-store').json({ocupado:Boolean(motivoParaNoReiniciar() || f.activos.length || f.fila.length || f.esperandoAClaude?.length || f.procesos?.corriendo?.length)});
+ if(!esControlDelMotor(req))return res.status(404).end();
+ const {motivoParaNoReiniciar,contarFaltan}=await import('./lib/version.js');const {estadoDeLaFila}=await import('./lib/conductor.js');const f=estadoDeLaFila();
+ // (NUBE-009) `faltan`: cuántos trabajos siguen (version.js:contarFaltan). `ocupado` sigue como antes.
+ const otro=motivoParaNoReiniciar(),{unicos,faltan}=contarFaltan(f,otro);
+ res.set('Cache-Control','no-store').json({ocupado:Boolean(otro || unicos),faltan});
 });
 // (NUBE-012, segundo candado) Estas dos entradas llevan su propia llave y no pasan por el ingreso con cuenta: en la nube, antes de la etapa 5,
 // el conector (/mcp/…) no existe y la importación desde Chrome está cerrada. La puerta ya lo hace; aquí se repite por si algo llega sin ella.
@@ -141,6 +147,7 @@ app.post('/api/flow/generar', express.json({ limit: '1mb' }), async (req, res) =
 app.all('/mcp/:clave', async (req, res, next) => {
   const conector = await import('./lib/conector.js');
   if (!conector.claveValida(req.params.clave)) return res.status(404).json({ error: 'No existe esa ruta.' });
+  if (req.headers['x-kads-sondeo'] === '1' && esControlDelMotor(req)) return res.status(204).end(); // (NUBE-009) el sondeo del motor: con la clave buena, sin ejecutar nada
   if (req.method !== 'POST') return res.status(405).set('Allow', 'POST').json({ error: 'Usa POST (MCP por HTTP).' });
   express.json({ limit: '25mb' })(req, res, async (err) => {
     if (err) return res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido' } });
@@ -169,6 +176,9 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: '2mb' }));
 app.use(porteroAcciones);
+// (NUBE-009) Sondeo del motor: pregunta «¿esta persona pasaría el ingreso y el permiso de esta ruta?». Va DESPUÉS de los porteros (si no pasa, ya
+// contestaron 401/403) y ANTES de cualquier ruta: con el código de control del arranque y desde este mismo equipo contesta 204 y no hace nada más.
+app.use((req, res, next) => (req.headers['x-kads-sondeo'] === '1' && esControlDelMotor(req) ? res.status(204).set('Cache-Control', 'no-store').end() : next()));
 
 // ---------------------------------------------------------------- rutas (server/rutas/*.js)
 const cargadas = [];

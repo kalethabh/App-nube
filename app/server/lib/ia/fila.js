@@ -13,6 +13,8 @@
 //   enCurso                                      cuantas tienen su lugar ahora (un numero, no una funcion)
 //   sesionActiva(uuid) · sesionesEnCurso() · cancelarSesion(uuid) · matar(hijo)
 import { spawn } from 'node:child_process';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const WIN = process.platform === 'win32';
 
@@ -23,6 +25,8 @@ export const MAX_SESIONES = 2;
 export const MAX_SESIONES_CODEX = 2;
 
 export const activas = new Map(); // uuid -> { control: AbortController, hijo, tipo, conTurno }
+// (NUBE-009) Solo en la nube: cualquier sesión de IA (Claude o ChatGPT) en marcha: guiones, fichas, chats, investigaciones… cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && activas.size ? 'La IA está trabajando en algo: actualiza cuando termine.' : null));
 export let enCurso = 0;
 const cola = [];
 

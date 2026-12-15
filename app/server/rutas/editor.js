@@ -68,6 +68,8 @@ import { leerAvisos, limpiarAvisosDe, clavesDeLaPieza, nombreDeLaPieza } from '.
 import { leerSubidas, marcarSubida, quitarSubida } from '../lib/subidos.js';
 import { costoDePiezas } from '../lib/costo-estimado.js';
 import { puedeCorrerSola, claveAnuncio, liberarImportado } from '../lib/tareas-automaticas.js';
+import { registrarOcupado } from '../lib/version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const KBPS_MPEG1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
 const KBPS_MPEG2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -727,6 +729,8 @@ const rehaciendo = new Map(); // slug -> { control: AbortController, promesa }
 const vigilando = new Map(); // slug -> intervalo que mira el conductor mientras regenera
 const vigilandoCola = new Map(); // slug -> intervalo que espera a que el anuncio quede libre para arrancar la cola
 const reabriendo = new Set(); // slugs cuyo conductor se esta volviendo a poner en marcha
+// (NUBE-009) Solo en la nube: exportar o regenerar un anuncio cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && (exportando.size || rehaciendo.size || reabriendo.size) ? 'Se está exportando o regenerando un anuncio: actualiza cuando termine.' : null));
 const SIGUE_REHACER = new Set(['prompts', 'aplicar', 'produccion']);
 const SIN_MANDO = 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana (o ciérrala y vuelve a abrir esta).';
 const MODOS = new Set(['tal-cual', 'pedido', 'sugerencia', 'subido', 'original']);

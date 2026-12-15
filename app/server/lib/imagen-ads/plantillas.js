@@ -29,6 +29,8 @@ import { asignar, POR_ID } from './catalogo-plantillas.js';
 import { contextoDelLote, textosPara, textosPorAngulo, limpiarTextos } from './textos-plantillas.js';
 import { renderizar, composicionDe } from '../plantillas/render.js';
 import { pixeles } from './local.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const ahora = () => new Date().toISOString();
 const ANGULO_NOMBRE = { dolor: 'Dolor', 'antes-despues': 'Antes y después', mecanismo: 'Mecanismo', 'prueba-social': 'Prueba social', estatus: 'Estatus', objecion: 'Objeción', ingrediente: 'Ingrediente', producto: 'Producto' };
@@ -553,6 +555,8 @@ export function estadoComposicion(carpeta, pieza) {
 }
 
 const enCurso = new Map(); // carpeta -> Promise
+// (NUBE-009) Solo en la nube: dibujar las imágenes de un lote de plantillas cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enCurso.size ? 'Se están dibujando las imágenes de un lote de plantillas: actualiza cuando termine.' : null));
 const dibujando = new Map(); // `${carpeta}|${pieza}` -> Promise
 
 async function dibujarPieza(carpeta, pieza, datos) {

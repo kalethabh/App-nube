@@ -37,6 +37,8 @@ import { datoDeVoz } from './apify-fuentes.js';
 // (2026-12-04) la voz del cliente que el usuario mandó a «Para el copy» desde la pestaña Voz del cliente
 import { vozDelProducto, sumarVozAEvidencia, sumarVozAParaCopy, vozATexto } from './modos-investigacion/voz-para-copy.js';
 import { erroresConVoz, sellarConVoz, leerVoz, hayClave as hayClaveApify, leerTope as leerTopeApify } from './apify-reddit.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 export const SKILL = 'investigacion-mercado';
 const dir = (id) => path.join(PRODUCTOS, id, 'investigacion');
@@ -47,6 +49,8 @@ const ahora = () => new Date().toISOString();
 const leerTarea = (id) => leerJSON(rutaTarea(id));
 const guardarTarea = (id, t) => escribirJSON(rutaTarea(id), { ...t, actualizado: ahora() });
 const enMarcha = new Map();
+// (NUBE-009) Solo en la nube: la investigación de un producto cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Hay una investigación de producto en curso: actualiza cuando termine.' : null));
 
 const numeroDeFoto = (f) => Number(String(f).match(/(\d+)\./)?.[1]);
 

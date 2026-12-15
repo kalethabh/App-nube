@@ -10,9 +10,13 @@ import { modoPrueba } from '../procesos.js';
 import { permisos, validadosDelLote } from './sesiones.js';
 import { R, guardarJSON, fotoDelLote } from './disco.js';
 import * as turno from './turno-claude.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const REL = 'app/imagen-ads/titulos.json';
 const activas = new Map();
+// (NUBE-009) Solo en la nube: escribir los títulos de un lote cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && activas.size ? 'Se están escribiendo los títulos de un lote: actualiza cuando terminen.' : null));
 export const titulosEnCurso = (c) => activas.has(c);
 const ruta = (c) => path.join(c, REL);
 export function firmaTitulos(c, b) {

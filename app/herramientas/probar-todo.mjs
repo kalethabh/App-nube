@@ -226,6 +226,12 @@ const FILAS_CONOCIDAS = [
     fallas: [/^FALLA La prueba corre entera$/],
     motivo: 'voces-hosts.js llama al ffmpeg que trae Remotion (remotion/node_modules/@remotion/compositor-darwin-arm64/ffmpeg) sin su carpeta de trabajo, y ese programa no encuentra libavdevice.dylib («Library not loaded»); pasa igual al lanzarlo a mano desde la carpeta principal.',
   }],
+  ['probar-nube-ver.mjs', {
+    codigo: 1,
+    evidencia: [/^FALLA la miniatura del video sale de la copia de la nube$/, /^\s*404$/, /^7\/8 OK$/],
+    fallas: [/^FALLA la miniatura del video sale de la copia de la nube$/],
+    motivo: 'miniaturas.js usa el ffmpeg que trae Remotion sin su carpeta de trabajo y en esta Mac ese programa no encuentra libavdevice.dylib (la misma causa de probar-voces-hosts). Las otras 7 comprobaciones pasan.',
+  }],
   ['probar-oficina.mjs', {
     codigo: 0,
     destinos: DESTINOS_ESTADO,

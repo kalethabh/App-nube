@@ -25,6 +25,8 @@ import { nombreIA } from './motor-ia.js';
 import { prohibidasDeProducto } from './ia/reglas.js';
 import { descargar } from './descarga-segura.js';
 import { estadoTarea, puedeCorrerSola, claveProducto, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 export const PRODUCTOS = path.join(TEMP, '_productos');
 export const TIPOS = ['fisico', 'digital', 'servicio'];
@@ -509,6 +511,8 @@ async function fotosDeLaPagina(id, urls, cuantas = 2) {
 // ---------------------------------------------------------------- la ficha (sesion "ficha" de Claude)
 
 const enMarcha = new Map(); // id -> promesa del analisis
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se está armando la ficha de un producto: actualiza cuando termine.' : null));
 
 function permisosFicha(id) {
   const c = `./${relProducto(id)}`;

@@ -53,6 +53,17 @@ export function registrarOcupado(fn) {
 /** El motivo por el que ahora no conviene reiniciar, o null. */
 export const motivoParaNoReiniciar = () => ocupados.map((f) => f()).find(Boolean) || null;
 
+/**
+ * (NUBE-009) Cuántos trabajos faltan, para «Actualizar» en la nube. Un anuncio que a la vez está en la fila, activo y con un proceso cuenta UNA
+ * vez (nombres únicos); si hay otro motivo para no reiniciar (fichas, guiones, video propio, chats…), suma 1 más.
+ * Un anuncio que SOLO espera la renovación del plan de la IA (`esperandoAClaude`) no cuenta: no hay nada corriendo, su hora y su paso quedan
+ * guardados en su conductor.json y al arrancar retomarTodo() lo vuelve a poner a esperar (conductor.js, bloque «MOTIVO_CLAUDE»).
+ */
+export function contarFaltan({ activos = [], fila = [], procesos = {} } = {}, otroMotivo = null) {
+  const unicos = new Set([...activos, ...fila, ...(procesos?.corriendo || [])]);
+  return { unicos: unicos.size, faltan: unicos.size + (otroMotivo ? 1 : 0) };
+}
+
 export function reiniciar() {
   if (motivoParaNoReiniciar()) return false;
   if (process.env.AIA_SUPERVISADO !== '1') {

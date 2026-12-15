@@ -33,6 +33,8 @@ import { TEMP, RAIZ, OUTPUT } from '../rutas.js';
 import { leerJSON, existe } from '../archivos.js';
 import { guardarJSON } from './disco.js';
 import { comprobarFfmpeg } from './local.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 export const DIR_TRABAJOS = path.join(TEMP, '_video-imagenes');
 const RE_ID = /^v[a-z0-9]{6,30}$/;
@@ -51,6 +53,8 @@ const PLANTILLAS_CON_CUADRO = new Set(['foto-tiktok', 'foto-titular', 'antes-des
 const dirDe = (id) => path.join(DIR_TRABAJOS, id);
 const ahora = () => new Date().toISOString();
 const enMarcha = new Map(); // id -> Promise
+// (NUBE-009) Solo en la nube: el video armado desde imágenes cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se está armando un video desde imágenes: actualiza cuando termine.' : null));
 
 // ---------------------------------------------------------------- utilidades
 

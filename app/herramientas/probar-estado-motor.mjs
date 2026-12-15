@@ -583,7 +583,8 @@ setTimeout(() => {
   http.createServer((req, res) => {
     if (req.url.startsWith('/__kads_motor')) {
       if (req.headers['x-kads-control'] !== process.env.KADS_CONTROL_MOTOR) return res.writeHead(404).end();
-      return setTimeout(() => res.end('{"ocupado":false}'), process.env.PRUEBA_RETARDO_APP ? lee(process.env.PRUEBA_RETARDO_APP) : 0);
+      // PRUEBA_OCUPADA: archivo con 1 = la app dice que tiene un trabajo en marcha.
+      return setTimeout(() => res.end(lee(process.env.PRUEBA_OCUPADA) === 1 ? '{"ocupado":true}' : '{"ocupado":false}'), process.env.PRUEBA_RETARDO_APP ? lee(process.env.PRUEBA_RETARDO_APP) : 0);
     }
     if (process.env.PRUEBA_LOG) fs.appendFileSync(process.env.PRUEBA_LOG, req.url + '\\n');
     res.end('ok');
@@ -617,7 +618,7 @@ const cp = fsp.cp.bind(fsp);
 fsp.cp = async (...a) => { await new Promise((r) => setTimeout(r, Number(process.env.PRUEBA_RETARDO_COPIA_MS || 0))); return cp(...a); };
 `);
 // via 'arrancar': el arranque de verdad (arrancar.mjs, que copia la imagen y luego inicia el motor). La imagen es una carpeta de prueba (KADS_IMAGEN).
-async function arrancarMotor(S, { vidaMs = 1000, archivo = true, esperarListo = true, via = 'motor', retardoCopiaMs = 0, topeCopiaMs = null, tomarMs = null, arranqueAppMs = 0 } = {}) {
+async function arrancarMotor(S, { vidaMs = 1000, archivo = true, esperarListo = true, via = 'motor', retardoCopiaMs = 0, topeCopiaMs = null, tomarMs = null, arranqueAppMs = 0, sinAppMs = null } = {}) {
   const nombre = `m${++contador}`;
   const raiz = path.join(tmp, nombre, 'kads');
   const hogar = path.join(tmp, nombre, 'hogar');
@@ -639,6 +640,7 @@ async function arrancarMotor(S, { vidaMs = 1000, archivo = true, esperarListo = 
   const pidApp = path.join(tmp, nombre, 'app.pid');
   const logApp = path.join(tmp, nombre, 'app.log');
   const retardoApp = path.join(tmp, nombre, 'retardo-app.txt');
+  const ocupada = path.join(tmp, nombre, 'ocupada.txt');
   const proc = spawn(process.execPath, [via === 'arrancar' ? ARRANCAR : MOTOR], {
     env: {
       PATH: process.env.PATH, HOME: hogar, TMPDIR: process.env.TMPDIR,
@@ -648,6 +650,8 @@ async function arrancarMotor(S, { vidaMs = 1000, archivo = true, esperarListo = 
       ...(via === 'arrancar' ? { KADS_IMAGEN: imagen, NODE_OPTIONS: `--import=${pathToFileURL(RETARDO_COPIA).href}`, PRUEBA_RETARDO_COPIA_MS: String(retardoCopiaMs) } : {}),
       ...(topeCopiaMs ? { KADS_TOPE_COPIA_MS: String(topeCopiaMs) } : {}),
       ...(tomarMs ? { KADS_TOMAR_MS: String(tomarMs) } : {}),
+      ...(sinAppMs ? { KADS_SIN_APP_MS: String(sinAppMs) } : {}),
+      PRUEBA_OCUPADA: ocupada,
       PRUEBA_LOG: logApp, PRUEBA_RETARDO_APP: retardoApp, PRUEBA_ARRANQUE_APP_MS: String(arranqueAppMs),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -668,6 +672,7 @@ async function arrancarMotor(S, { vidaMs = 1000, archivo = true, esperarListo = 
   const M = {
     proc, raiz, sale, puertoVida, texto: () => texto, pidApp: () => verPidApp(),
     retardarApp: (ms) => fs.writeFileSync(retardoApp, String(ms)),
+    ocupar: (si) => fs.writeFileSync(ocupada, si ? '1' : '0'),
     golpes: (ruta) => (fs.existsSync(logApp) ? fs.readFileSync(logApp, 'utf8').split('\n').filter((l) => l === ruta).length : 0),
     vida: (ms = 1500) => fetch(`http://127.0.0.1:${puertoVida}/vida`, { signal: AbortSignal.timeout(ms) }).then((r) => r.status, () => 'sin-respuesta'),
     async matarDeVerdad() {
@@ -1044,7 +1049,8 @@ motores.push(['TOMAR: un pedido que Supabase entregó justo antes del corte no s
     S.poner({ tomarFalla: { modo: 'perdido', veces: 1 } });
     await hasta(() => S.pedidos.get(id).estado === 'incierto', 15000, 'que el pedido quede incierto');
     assert.equal(M.golpes('/ping-20'), 0, 'no se ejecutó');
-    assert.match(M.texto(), /Un pedido quedó sin dueño tras un corte; se marcó «por revisar» y no se ejecutó\./);
+    // la base cambia un instante antes de que el motor escriba su aviso: se espera el aviso, no solo el estado
+    await hasta(() => /Un pedido quedó sin dueño tras un corte; se marcó «por revisar» y no se ejecutó\./.test(M.texto()), 5000, 'el aviso del pedido sin dueño');
     assert.ok(sigueVivo(M));
     await pedidoSale(S, M, 21); // los pedidos siguientes siguen saliendo
     assert.equal(M.golpes('/ping-20'), 0);
@@ -1187,6 +1193,120 @@ motores.push(['MOTOR: si el guardado final falla, igual suelta el turno y sale c
     assert.notEqual(fin, 'colgado', 'tenía que salir');
     assert.equal(fin.codigo, 1, `sale con código 1 (hay: ${JSON.stringify(fin)})\n${M.texto()}`);
     assert.equal(S.soltados, antes + 1, 'soltó el turno aunque guardar falló');
+  } finally {
+    await M.matarDeVerdad();
+    S.cerrar();
+  }
+}]);
+
+// ---------------------------------------------------------------- (cierre de T21) el apagado no se queda esperando una app que ya no contesta
+const sinAppMs = 4000; // «2 minutos seguidos» a escala (KADS_SIN_APP_MS solo puede acortarlos)
+const finDelMotor = (M, ms) => Promise.race([M.sale, esperar(ms).then(() => 'sigue vivo')]);
+
+motores.push(['APAGADO: app congelada (SIGSTOP) + SIGTERM -> deja de esperar tras el tiempo sin respuesta, cierra la app, guarda, suelta el turno y sale con 0', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { vidaMs: 60000, sinAppMs });
+  try {
+    await hasta(() => S.objeto, 20000, 'el primer respaldo');
+    const pid = M.pidApp();
+    process.kill(pid, 'SIGSTOP');
+    const antes = S.soltados;
+    const t0 = Date.now();
+    M.proc.kill('SIGTERM');
+    const fin = await finDelMotor(M, 30000);
+    assert.notEqual(fin, 'sigue vivo', `tenía que dejar de esperar a la app congelada\n${M.texto()}`);
+    const ms = Date.now() - t0;
+    console.log(`MEDIDA apagado con la app congelada: salió a los ${ms} ms (límite ${sinAppMs} ms sin respuesta)`);
+    assert.equal(fin.codigo, 0, M.texto());
+    assert.ok(ms >= sinAppMs - 500, `no corta antes del tiempo (${ms} ms)`);
+    assert.equal(S.soltados, antes + 1, 'soltó el turno');
+    assert.equal(S.fase, 'apagado');
+    assert.match(M.texto(), /La app no contesta; el motor se apaga/);
+    assert.throws(() => process.kill(pid, 0), 'la app (congelada) ya fue cerrada');
+  } finally {
+    try {
+      process.kill(M.pidApp(), 'SIGCONT');
+    } catch {
+      /* ya no estaba */
+    }
+    await M.matarDeVerdad();
+    S.cerrar();
+  }
+}]);
+
+motores.push(['APAGADO: la app muere mientras el motor espera su trabajo -> sale enseguida (sin esperar el tiempo sin respuesta ni escrituras) y suelta el turno', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { vidaMs: 60000, sinAppMs: 60000 }); // tiempo largo a propósito: si esperara, no saldría
+  try {
+    await hasta(() => S.objeto, 20000, 'el primer respaldo');
+    M.ocupar(true); // un trabajo en marcha: salir() espera
+    await esperar(300);
+    const antes = S.soltados;
+    M.proc.kill('SIGTERM');
+    assert.equal(await finDelMotor(M, 4000), 'sigue vivo', 'con la app sana y un trabajo, espera');
+    const t0 = Date.now();
+    process.kill(M.pidApp(), 'SIGKILL'); // la app muere con el motor apagándose
+    const fin = await finDelMotor(M, 20000);
+    assert.notEqual(fin, 'sigue vivo', `tenía que salir al saber que la app murió\n${M.texto()}`);
+    console.log(`MEDIDA app muerta durante el apagado: el motor salió ${Date.now() - t0} ms después`);
+    assert.equal(fin.codigo, 0, M.texto());
+    assert.equal(S.soltados, antes + 1, 'soltó el turno');
+    assert.match(M.texto(), /La app ya no está/);
+  } finally {
+    await M.matarDeVerdad();
+    S.cerrar();
+  }
+}]);
+
+motores.push(['APAGADO: la app deja de contestar un rato y vuelve (menos del tiempo) -> no se corta el trabajo; sigue esperando y sale cuando termina', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { vidaMs: 60000, sinAppMs });
+  try {
+    await hasta(() => S.objeto, 20000, 'el primer respaldo');
+    M.ocupar(true);
+    await esperar(300);
+    const pid = M.pidApp();
+    M.proc.kill('SIGTERM');
+    await esperar(800);
+    process.kill(pid, 'SIGSTOP'); // deja de contestar...
+    await esperar(2200); // ...menos que sinAppMs
+    process.kill(pid, 'SIGCONT'); // ...y vuelve
+    // pasa de largo el tiempo sin respuesta contado desde el principio: una respuesta buena reinicia la cuenta
+    assert.equal(await finDelMotor(M, sinAppMs + 4000), 'sigue vivo', `no tenía que cortar el trabajo\n${M.texto()}`);
+    assert.doesNotMatch(M.texto(), /se apaga sin esperar/);
+    assert.doesNotThrow(() => process.kill(pid, 0), 'la app sigue viva');
+    M.ocupar(false); // el trabajo termina
+    const fin = await finDelMotor(M, 20000);
+    assert.notEqual(fin, 'sigue vivo', M.texto());
+    assert.equal(fin.codigo, 0, M.texto());
+  } finally {
+    try {
+      process.kill(M.pidApp(), 'SIGCONT');
+    } catch {
+      /* ya no estaba */
+    }
+    await M.matarDeVerdad();
+    S.cerrar();
+  }
+}]);
+
+motores.push(['APAGADO: la app sana con un trabajo en marcha -> espera (mucho más que el tiempo sin respuesta), cierra al terminar y guarda antes de cerrarla', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { vidaMs: 60000, sinAppMs });
+  try {
+    await hasta(() => S.objeto, 20000, 'el primer respaldo');
+    M.ocupar(true);
+    await esperar(300);
+    const pid = M.pidApp();
+    M.proc.kill('SIGTERM');
+    assert.equal(await finDelMotor(M, sinAppMs * 2 + 2000), 'sigue vivo', `con la app sana y un trabajo no se apaga\n${M.texto()}`);
+    assert.doesNotThrow(() => process.kill(pid, 0), 'la app sigue viva mientras hay trabajo');
+    M.ocupar(false);
+    const fin = await finDelMotor(M, 20000);
+    assert.notEqual(fin, 'sigue vivo', M.texto());
+    assert.equal(fin.codigo, 0, M.texto());
+    assert.equal(S.fase, 'apagado');
+    assert.doesNotMatch(M.texto(), /se apaga sin esperar/);
   } finally {
     await M.matarDeVerdad();
     S.cerrar();

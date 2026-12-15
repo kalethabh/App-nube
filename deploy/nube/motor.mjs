@@ -61,17 +61,179 @@ export async function abrirVida() {
  const servidor=await servirVida(vida,{puerto:entero(process.env.KADS_PUERTO_VIDA,1,65535,VIDA.puerto)});
  return abierta={vida,servidor,cadaMs,maximoMs,pulso,copiaTerminada(){estado.copiando=false;vida.marcar();},entrarEnCiclo(){estado.enCiclo=true;vida.marcar();}};
 }
-export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false,control}) {
+// (NUBE-009) «Actualizar» en la nube solo publica cuando no queda ninguna generación en marcha. Con trabajos en curso no se rechaza: se queda
+// ESPERANDO (202 con cuántos faltan), el motor deja de aceptar generaciones NUEVAS (lo demás —leer, guardar, entrar, cancelar— sigue igual) y publica
+// solo al terminar la última. Se puede cancelar. Ya publicada (el enlace aceptó), sigue sin aceptar generaciones hasta que llegue el motor nuevo o
+// pasen 20 minutos: si la versión nueva no llegó, este motor vuelve a aceptar todo y lo dice (hay que revisar el despliegue). Si el motor se
+// reinicia, la espera no se conserva: arranca sin ella y acepta todo (nunca queda una puerta cerrada sin dueño); quien administra vuelve a
+// pedirla. Sin ningún efecto fuera de este proceso: el enlace de despliegue lo usa quien llama (`publicar`) y su dirección no sale en ninguna
+// respuesta ni registro.
+export const ESPERA_ACTUALIZAR={cadaMs:2000,topeMs:4*3600000,recuerdoMs:1800000,enviadaMs:20*60000};
+// Lo que arranca trabajo largo o con costo (los pedidos de escritura de estas rutas). Todo lo demás —guardar un producto, una clave, leer,
+// detener, cancelar— pasa. OJO: una ruta que arranque trabajo y falte aquí deja entrar una generación durante la espera o después de publicar;
+// alarga la espera y, si sigue corriendo cuando Vercel apaga el motor (que espera como mucho 59 minutos), se corta. Toda ruta nueva que
+// arranque trabajo debe sumarse a esta lista (y a su prueba).
+const SEGMENTO='[^/]+';
+export const GENERACIONES=[
+ /^\/api\/anuncios$/,new RegExp(`^/api/anuncios/${SEGMENTO}/(?:producir|continuar|rehacer|recrear|cancion|cantar|escalar|reemplazo|exportar|ganchos|textos-video|editar/ia|imagen/editar|guion/(?:regenerar-linea|cambios|reintentar)|edicion/(?:imagen|musica))$`),
+ /^\/api\/cambiar$/,new RegExp(`^/api/cambiar/${SEGMENTO}/(?:producir|proponer|reintentar|cambio)$`),
+ /^\/api\/sketch$/,new RegExp(`^/api/sketch/${SEGMENTO}/(?:cambios|fotos|producir|rehacer-fotos|rehacer-clips|reintentar)$`),
+ /^\/api\/imagen-ads$/,new RegExp(`^/api/imagen-ads/${SEGMENTO}/(?:generar|continuar|escalar|mas|pulir|regenerar|tamano|titulos|textos|investigacion|por-revisar/${SEGMENTO}/(?:otra-vez|recuperar)|editor/${SEGMENTO}/ia)$`),
+ /^\/api\/imagen-ads\/video$/,new RegExp(`^/api/imagen-ads/video/${SEGMENTO}/(?:angulo|elegir)$`),
+ /^\/api\/chat-imagenes$/,new RegExp(`^/api/chat-imagenes/${SEGMENTO}/(?:mensajes|autorizar)$`),
+ new RegExp(`^/api/embudos/${SEGMENTO}/(?:generar|titulos|landing|conversacion|imagen-landing)$`),new RegExp(`^/api/fabrica/${SEGMENTO}/producir$`),
+ /^\/api\/flow\/generar$/,/^\/api\/inspiracion\/replicar-imagen$/,/^\/api\/landings\/crear(?:-con-plantilla|-desde-cero)?$/,
+ /^\/api\/videos-propios(?:\/desde-salida)?$/,new RegExp(`^/api/videos-propios/${SEGMENTO}/(?:transcribir|version|continuar)$`),
+ /^\/api\/oficina\/chat$/,/^\/mcp\/[^/]+$/,
+ new RegExp(`^/api/landings/${SEGMENTO}/(?:analizar|rapida|reto)$`),/^\/api\/landings\/(?:rapida|reto)$/,new RegExp(`^/api/landings/plantillas/${SEGMENTO}/analizar$`),
+ new RegExp(`^/api/investigacion/${SEGMENTO}/(?:chat|competencia)$`),/^\/api\/ganadores\/adaptar$/,new RegExp(`^/api/productos/${SEGMENTO}/analizar$`),
+ /^\/api\/investigacion\/modos\/(?!corrida\/)[^/]+$/,new RegExp(`^/api/investigacion/modos/corrida/${SEGMENTO}/(?:mockup|reintentar|para-copy|vigilancia/ahora)$`),
+];
+export function esGeneracionNueva(metodo,ruta) {
+ if(!ESCRITURA(String(metodo || 'GET').toUpperCase()))return false;
+ const r=String(ruta || '').split('?')[0].toLowerCase().replace(/\/+$/,'');
+ return GENERACIONES.some(x=>x.test(r));
+}
+// «Falta 1 trabajo» / «Faltan 2 trabajos» (el singular y el plural cambian el verbo y el sustantivo).
+export const trabajosQueFaltan=n=>n===1?'Falta 1 trabajo':`Faltan ${n} trabajos`;
+export const textoEspera=n=>n>0?`${trabajosQueFaltan(n)}. Kads se actualiza sola al terminar.`:'Kads se actualiza sola al terminar.';
+export const rechazoPorEspera=n=>({error:`Kads está esperando a que ${n===1?'termine 1 trabajo':n>1?`terminen ${n} trabajos`:'terminen los trabajos en curso'} para actualizarse, y mientras tanto no acepta generaciones nuevas. Vuelve a intentarlo cuando se actualice, o pídele a quien administra que cancele la actualización.`,codigo:'ACTUALIZACION_EN_ESPERA',faltan:n});
+export const rechazoPorActualizando=()=>({error:'Kads se está actualizando: la versión nueva ya se pidió a Vercel y en unos minutos estará lista. Mientras tanto no acepta generaciones nuevas, para no cortar ninguna. Vuelve a intentarlo en unos minutos.',codigo:'ACTUALIZANDO'});
+const sinVersion=min=>`Vercel recibió el pedido de actualizar, pero la versión nueva no llegó en ${min} minutos. Kads sigue funcionando con la versión de antes y vuelve a aceptar generaciones. Revisa el despliegue en Vercel y, si hace falta, pide la actualización otra vez.`;
+// El estado de «Actualizar»: `contar()` dice cuántos trabajos faltan (0 = ninguno, null = la app no contestó) y `publicar()` hace la publicación
+// de verdad y devuelve {ok,codigo,mensaje,…}; con codigo «OCUPADO» no se publicó porque aún había trabajo (se sigue esperando). Una publicación
+// aceptada deja el estado «enviada» hasta `enviadaMs` (20 minutos): si en ese tiempo no llega el motor nuevo, este motor la da por perdida,
+// vuelve a aceptar generaciones y muestra un fallo. El tiempo se mide con `ahora()` cada vez que se consulta (sin temporizador aparte).
+export function crearActualizacion({contar,publicar,ahora=Date.now,cadaMs=ESPERA_ACTUALIZAR.cadaMs,topeMs=ESPERA_ACTUALIZAR.topeMs,recuerdoMs=ESPERA_ACTUALIZAR.recuerdoMs,enviadaMs=ESPERA_ACTUALIZAR.enviadaMs}) {
+ let espera=null,fallo=null,pidiendo=null,enviada=null;const resp=(status,cuerpo)=>({status,cuerpo});
+ const caerFallo=(r,e)=>{fallo={ok:false,codigo:r.codigo || 'FALLA',mensaje:r.mensaje,cuando:ahora()};if(e?.timer)clearTimeout(e.timer);if(espera===e)espera=null;};
+ // ¿Sigue «enviada»? Pasado el tope, ya no: queda el fallo y todo se acepta otra vez.
+ const sigueEnviada=()=>{
+  if(!enviada)return false;
+  if(ahora()-enviada.desde<enviadaMs)return true;
+  enviada=null;caerFallo({codigo:'VERSION_NO_LLEGO',mensaje:sinVersion(Math.round(enviadaMs/60000))});return false;
+ };
+ async function intentar(e,asincrono) {
+  e.publicando=true;let r;
+  try{r=await publicar();}catch{r={ok:false,codigo:'FALLA',mensaje:'No pude publicar la actualización. Kads sigue funcionando; vuelve a intentarlo.'};}
+  e.publicando=false;
+  if(r.ok){if(espera===e)espera=null;enviada={desde:ahora()};return {final:true,r};}
+  if(r.codigo==='OCUPADO' && espera===e)return {final:false};
+  if(asincrono)caerFallo(r,e);else if(espera===e)espera=null;
+  return {final:true,r};
+ }
+ function programar(e){
+  e.timer=setTimeout(async()=>{
+   if(espera!==e)return;
+   if(ahora()-e.desde>topeMs){caerFallo({codigo:'ESPERA_AGOTADA',mensaje:`Pasaron ${Math.round(topeMs/3600000)} horas y todavía había trabajos en curso, así que no actualicé. Kads vuelve a aceptar generaciones; pide la actualización de nuevo cuando termine.`},e);return;}
+   let n=null;try{n=await contar();}catch{n=null;}
+   if(espera!==e)return;
+   if(Number.isInteger(n)){e.faltan=n;if(n===0){const x=await intentar(e,true);if(x.final)return;}}
+   if(espera===e)programar(e);
+  },cadaMs);
+  e.timer.unref?.();
+ }
+ // `marca.cancelado`: cancelar mientras se hace la primera cuenta anula este pedido (nunca publica después de haber dicho «no había nada»).
+ async function pedirNueva(marca) {
+  fallo=null;
+  let n=null;try{n=await contar();}catch{n=null;}
+  if(marca.cancelado)return resp(409,{ok:false,codigo:'CANCELADA',mensaje:'La actualización se canceló antes de empezar.'});
+  if(!Number.isInteger(n))return resp(409,{ok:false,codigo:'SIN_CUENTA',mensaje:'No pude saber cuántos trabajos hay en marcha. Vuelve a intentarlo en un momento.'});
+  const e=espera={desde:ahora(),faltan:n,publicando:false,timer:null};
+  if(n===0){const x=await intentar(e,false);if(x.final)return resp(x.r.ok?200:409,x.r);}
+  if(espera===e)programar(e);
+  return resp(202,{ok:true,esperando:espera?.faltan ?? n,mensaje:textoEspera(espera?.faltan ?? n)});
+ }
+ return {
+  // Dos clics o dos pestañas a la vez comparten UN solo pedido: la segunda recibe lo mismo, sin otra espera ni otra publicación.
+  async pedir() {
+   if(sigueEnviada())return resp(409,{ok:false,codigo:'EN_CURSO',mensaje:'La actualización ya está en curso.'});
+   if(pidiendo)return pidiendo.p;
+   if(espera?.publicando)return resp(409,{ok:false,codigo:'EN_CURSO',mensaje:'La actualización ya se está enviando a Vercel.'});
+   if(espera)return resp(202,{ok:true,esperando:espera.faltan,mensaje:textoEspera(espera.faltan),yaEsperaba:true});
+   const marca={cancelado:false},q={marca},p=pedirNueva(marca).finally(()=>{if(pidiendo===q)pidiendo=null;});q.p=p;pidiendo=q;return p;
+  },
+  async cancelar() {
+   if(sigueEnviada() || espera?.publicando)return resp(409,{ok:false,codigo:'EN_CURSO',mensaje:'La actualización ya salió hacia Vercel y no se puede cancelar.'});
+   if(espera){clearTimeout(espera.timer);espera=null;fallo=null;return resp(200,{ok:true,cancelada:true,mensaje:'Cancelaste la actualización. Kads vuelve a aceptar generaciones.'});}
+   if(pidiendo){pidiendo.marca.cancelado=true;fallo=null;return resp(200,{ok:true,cancelada:true,mensaje:'Cancelaste la actualización. Kads vuelve a aceptar generaciones.'});}
+   const habia=Boolean(fallo);fallo=null;return resp(200,{ok:true,cancelada:false,mensaje:habia?'Listo, quité el aviso.':'No había ninguna actualización esperando.'});
+  },
+  // ¿Se rechaza este pedido? Solo una generación nueva y solo mientras se espera, se envía o se aguarda el motor nuevo.
+  rechaza(metodo,ruta) {
+   if(!esGeneracionNueva(metodo,ruta))return null;
+   if(sigueEnviada())return rechazoPorActualizando();
+   return espera?rechazoPorEspera(espera.faltan):null;
+  },
+  // Lo que ve la pantalla (va dentro de /api/estado, en `servidor.actualizacion`): esperando, enviada, un fallo reciente, o nada.
+  estado() {
+   if(sigueEnviada())return {estado:'enviada',mensaje:'Kads se está actualizando.',desde:new Date(enviada.desde).toISOString()};
+   if(espera)return {estado:espera.publicando?'publicando':'esperando',faltan:espera.faltan,mensaje:textoEspera(espera.faltan),desde:new Date(espera.desde).toISOString()};
+   if(fallo && ahora()-fallo.cuando<recuerdoMs)return {estado:'fallo',codigo:fallo.codigo,mensaje:fallo.mensaje,cuando:new Date(fallo.cuando).toISOString()};
+   return null;
+  },
+  // Al apagar el motor: la espera se suelta sin publicar (un motor que se va no debe lanzar un despliegue).
+  parar() {if(espera){clearTimeout(espera.timer);espera=null;}if(pidiendo)pidiendo.marca.cancelado=true;},
+  enEspera:()=>Boolean(espera),
+  // ¿El enlace ya aceptó y se espera al motor nuevo (dentro de los 20 minutos)? Es lo que la pantalla ve como «reinicio pedido».
+  enviada:sigueEnviada,
+ };
+}
+// Publica una versión: solo con la app libre, con los datos guardados y VOLVIENDO a contar justo antes de llamar al enlace (guardar puede tardar y
+// en ese rato pudo empezar algo). Cada falla dice qué pasó (con un `codigo`) y deja a Kads funcionando; la dirección del enlace no sale en ningún texto.
+export async function publicarVersion({contar,vaciar,enlace,fetcher=fetch}) {
+ const ocupado={ok:false,codigo:'OCUPADO',mensaje:'Espera a que terminen las generaciones antes de actualizar.'};
+ if(await contar()!==0)return ocupado;
+ let hook;try{hook=new URL(enlace || 'https://no-configurado.invalid');}catch{hook=null;}
+ if(!hook || hook.protocol!=='https:' || hook.hostname!=='api.vercel.com' || !hook.pathname.startsWith('/v1/integrations/deploy/'))return {ok:false,codigo:'SIN_ENLACE',mensaje:'Configura el Deploy Hook de producción de Vercel antes de actualizar.'};
+ try{await vaciar();}catch{return {ok:false,codigo:'SIN_GUARDAR',mensaje:'No pude guardar tus datos antes de actualizar, así que no actualicé. Kads sigue funcionando; vuelve a intentarlo.'};}
+ if(await contar()!==0)return ocupado;
+ let d;try{d=await fetcher(hook,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(15000)});}catch{return {ok:false,codigo:'ENLACE_SIN_RESPUESTA',mensaje:'Vercel no contestó al enlace de despliegue, así que no actualicé. Kads sigue funcionando; vuelve a intentarlo en unos minutos.'};}
+ await d.body?.cancel?.().catch(()=>{});
+ if(!d.ok)return {ok:false,codigo:'ENLACE_RECHAZADO',mensaje:'Vercel no aceptó la actualización. Kads sigue funcionando; revisa el Deploy Hook en Vercel.'};
+ return {ok:true,mensaje:'Vercel está actualizando Kads. Conservamos los datos y esperamos el nuevo motor.',reinicia:true,cambios:['Actualización del despliegue desde GitHub.']};
+}
+// Las cabeceras con que un pedido sellado llega a la app: las suyas, sin las de conexión y sin ninguna «x-kads-» (esas solo las pone el motor).
+function cabecerasHaciaLaApp(entrada,{origen,urlLocal,control}) {
+ const headers=new Headers(entrada.headers);headers.set('host',new URL(origen).host);headers.set('x-forwarded-proto','https');
+ headers.delete('content-length');headers.delete('connection');headers.delete('accept-encoding');
+ // (PRE-003) La dirección real que la puerta selló y el código de control de este arranque, solo en las rutas que cuentan intentos; cualquier «x-kads-» del pedido se borra primero.
+ for(const k of [...headers.keys()])if(k.startsWith('x-kads-'))headers.delete(k);
+ if(control && net.isIP(entrada.ip) && /^\/api\/acceso\/(?:entrar|registro|codigo|verificar)$/.test(new URL(`${urlLocal}${entrada.ruta}`).pathname))headers.set('x-kads-ip',entrada.ip),headers.set('x-kads-control',control);
+ return headers;
+}
+/**
+ * (NUBE-009) El rechazo de una generación mientras «Actualizar» espera NO se adelanta al permiso: antes de decir «faltan N trabajos» (o «se está
+ * actualizando») se le pregunta a la app, con las mismas cabeceras y la misma ruta, si esta persona pasaría su ingreso y su permiso (la app
+ * contesta 204 a un «sondeo» con el código de control, justo después de sus porteros y antes de cualquier ruta: no hace nada más). Quien no tiene
+ * sesión o permiso recibe lo que diga la app (401, 403…), sin el número; si la app no contesta, un 503 corto, también sin el número.
+ */
+export async function respuestaDeRechazo({entrada,rechazo,origen,urlLocal,control,fetcher=pedirLocal}) {
+ const json=(status,cuerpo)=>({status,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify(cuerpo)).toString('base64')});
+ try {
+  rutaSegura(entrada.ruta);
+  const headers=cabecerasHaciaLaApp(entrada,{origen,urlLocal,control});
+  headers.set('x-kads-sondeo','1');headers.set('x-kads-control',control);
+  const r=await fetcher(`${urlLocal}${entrada.ruta}`,{method:entrada.metodo,headers,redirect:'manual',signal:AbortSignal.timeout(5000)});
+  if(r.status===204){await r.arrayBuffer().catch(()=>{});return json(409,rechazo);}
+  const hs=[...r.headers].filter(([k])=>!['set-cookie','connection','transfer-encoding','content-encoding','content-length'].includes(k));
+  for(const v of r.headers.getSetCookie?.() || [])hs.push(['set-cookie',v]);
+  const buf=Buffer.from(await r.arrayBuffer());
+  return {status:r.status,headers:hs,body:buf.subarray(0,64*1024).toString('base64')};
+ } catch { return json(503,{error:'Kads no pudo comprobar tu acceso en este momento. Vuelve a intentarlo en unos segundos.'}); }
+}
+
+export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false,control,actualizacion=null}) {
  const contestar=(dato,final=true)=>sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:pedido.id,p_sobre:sellar(dato,key),p_final:final});
  let entrada;
  try {
   entrada=abrir(pedido.sobre,key);rutaSegura(entrada.ruta);
-  if(entrada.actualizar){const d=await desplegar();await contestar({status:d.ok?200:409,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify(d)).toString('base64')});return;}
-  const headers=new Headers(entrada.headers);headers.set('host',new URL(origen).host);headers.set('x-forwarded-proto','https');
-  headers.delete('content-length');headers.delete('connection');headers.delete('accept-encoding');
-  // (PRE-003) La dirección real que la puerta selló y el código de control de este arranque, solo en las rutas que cuentan intentos; cualquier «x-kads-» del pedido se borra primero.
-  for(const k of [...headers.keys()])if(k.startsWith('x-kads-'))headers.delete(k);
-  if(control && net.isIP(entrada.ip) && /^\/api\/acceso\/(?:entrar|registro|codigo|verificar)$/.test(new URL(`${urlLocal}${entrada.ruta}`).pathname))headers.set('x-kads-ip',entrada.ip),headers.set('x-kads-control',control);
+  if(entrada.actualizar) {
+   // (NUBE-009) Con `actualizacion` (el motor de verdad): pedir con espera o cancelar. Sin ella, publicar de una vez como antes.
+   const d=actualizacion?await (entrada.actualizar==='cancelar'?actualizacion.cancelar():actualizacion.pedir()):await desplegar().then(r=>({status:r.ok?200:409,cuerpo:r}));
+   await contestar({status:d.status,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify(d.cuerpo)).toString('base64')});return;
+  }
+  const headers=cabecerasHaciaLaApp(entrada,{origen,urlLocal,control});
   let body=entrada.body?Buffer.from(entrada.body,'base64'):undefined;
   if(entrada.objeto)body=await sb.stream('kads-transferencias',entrada.objeto);
   const r=await fetcher(`${urlLocal}${entrada.ruta}`,{method:entrada.metodo,headers,body:ESCRITURA(entrada.metodo)?body:undefined,...(entrada.objeto?{duplex:'half'}:{}),redirect:'manual',signal:AbortSignal.timeout(780000)});
@@ -96,7 +258,11 @@ export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,
     else respuesta.body=(await fs.readFile(f)).toString('base64');
    }finally{await fs.rm(temporal,{recursive:true,force:true});}
   }else respuesta.body=Buffer.from(await r.arrayBuffer()).toString('base64');
-  if(entrada.ruta==='/api/estado' && estaActualizando() && respuesta.body){const d=JSON.parse(Buffer.from(respuesta.body,'base64'));d.servidor={...d.servidor,reinicioPedido:true};respuesta.body=Buffer.from(JSON.stringify(d)).toString('base64');}
+  // /api/estado lleva además `servidor.actualizacion` (esperando o fallo de «Actualizar», NUBE-009) cuando lo hay.
+  const hayActualizacion=actualizacion?.estado() ?? null;
+  if(entrada.ruta==='/api/estado' && respuesta.status===200 && (estaActualizando() || hayActualizacion) && respuesta.body){
+   try{const d=JSON.parse(Buffer.from(respuesta.body,'base64'));d.servidor={...d.servidor,...(estaActualizando()?{reinicioPedido:true}:{}),...(hayActualizacion?{actualizacion:hayActualizacion}:{})};respuesta.body=Buffer.from(JSON.stringify(d)).toString('base64');}catch{/* no era JSON: se deja como vino */}
+  }
   if(ESCRITURA(entrada.metodo))await estado.guardar();
   if(!await contestar(respuesta))throw new Error('Se perdió el turno del motor.');
  }catch(e){await contestar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'El pedido no pudo completarse. Revisa su estado antes de repetirlo.',revisar:true})).toString('base64')}).catch(()=>{});}
@@ -109,7 +275,7 @@ export async function iniciarMotor() {
  const sb=supabase(),key=llave(),origen=origenPublico(),dueno=crypto.randomUUID();
  const raiz=path.resolve(process.env.KADS_RAIZ || path.join(path.dirname(fileURLToPath(import.meta.url)),'../..'));
  const hogar=process.env.KADS_HOME;
- let cerca=null,vence=0,hijo=null,saliendo=false,actualizando=false;
+ let cerca=null,vence=0,hijo=null,saliendo=false,appMuerta=false;
  const matar=()=>{if(hijo?.pid)try{process.kill(-hijo.pid,'SIGKILL');}catch{};};
  // Nunca se escribe el estado ni se atiende con dos motores a la vez, incluso durante un redeploy.
  async function renovar(){if(cerca!==null && Date.now()>vence)throw new Error('Turno vencido.');const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(f===null || cerca!==null && Number(f)!==Number(cerca))throw new Error('Otro motor tiene el turno.');cerca=f;vence=Date.now()+70000;}
@@ -151,7 +317,7 @@ export async function iniciarMotor() {
  for(const k of ['KADS_CIFRADO','KADS_SUPABASE_SERVICE_ROLE','VERCEL_OIDC_TOKEN','KADS_DEPLOY_HOOK'])delete entorno[k];
  for(const k of Object.keys(entorno))if(k.startsWith('VERCEL_'))delete entorno[k];
  hijo=spawn(process.execPath,['app/server/index.js'],{cwd:raiz,detached:true,stdio:'inherit',...(process.getuid?.()===0?{uid:10001,gid:10001}:{}),env:entorno});
- hijo.once('exit',()=>{if(!saliendo)process.exit(1);});
+ hijo.once('exit',()=>{appMuerta=true;if(!saliendo)process.exit(1);}); // `appMuerta`: salir() deja de esperarla si se cae mientras el motor se apaga
  vida.exentarApp(TOPE_ARRANQUE_APP_MS); // arrancando: su silencio no cuenta, hasta su tope
  // El host del servidor sigue protegido aunque la prueba interna use loopback.
  for(let i=0;i<180;i++){try{await fetch(urlLocal+'/entrar',{redirect:'manual',signal:AbortSignal.timeout(1000)});break;}catch{if(i===179)throw new Error('El motor no arrancó.');await esperar(1000);}}
@@ -177,23 +343,40 @@ export async function iniciarMotor() {
   for(const x of subidas)await sb.tabla('kads_motor_subidas',`id=eq.${x.id}`,{method:'DELETE'});
  }catch{console.error('[nube] Limpieza temporal pendiente.');}},60000);
  const activos=new Set(),escrituras=new Set();
- async function desplegar(){
-  if(actualizando)return {ok:false,mensaje:'La actualización ya está en curso.'};
-  const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(3000)});
-  if(!r.ok || (await r.json()).ocupado)return {ok:false,mensaje:'Espera a que terminen las generaciones antes de actualizar.'};
-  const hook=new URL(process.env.KADS_DEPLOY_HOOK || 'https://no-configurado.invalid');
-  if(hook.protocol!=='https:' || hook.hostname!=='api.vercel.com' || !hook.pathname.startsWith('/v1/integrations/deploy/'))return {ok:false,mensaje:'Configura el Deploy Hook de producción de Vercel antes de actualizar.'};
-  await estado.vaciar();const d=await fetch(hook,{method:'POST',signal:AbortSignal.timeout(15000)});
-  if(!d.ok)return {ok:false,mensaje:'Vercel no aceptó la actualización. Revisa el despliegue.'};
-  actualizando=true;vida.exentarApp(TOPE_ACTUALIZAR_MS);return {ok:true,mensaje:'Vercel está actualizando Kads. Conservamos los datos y esperamos el nuevo motor.',reinicia:true,cambios:['Actualización del despliegue desde GitHub.']};
+ // (NUBE-009) Cuántos trabajos faltan según la app: `faltan` si lo informa, 1 si solo dice «ocupado», 0 si está libre; null si no contestó.
+ async function contarTrabajos(){
+  try{
+   const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(3000)});
+   if(!r.ok)return null;const d=await r.json();
+   if(Number.isInteger(d.faltan) && d.faltan>=0)return d.faltan;
+   return d.ocupado?1:0;
+  }catch{return null;}
  }
+ // Publica ahora (ver publicarVersion). Si el enlace acepta, la pantalla verá «reinicio pedido» y la exención de /vida corre por su tope.
+ async function desplegar(){
+  if(actualizacion.enviada())return {ok:false,codigo:'EN_CURSO',mensaje:'La actualización ya está en curso.'};
+  const r=await publicarVersion({contar:contarTrabajos,vaciar:()=>estado.vaciar(),enlace:process.env.KADS_DEPLOY_HOOK});
+  if(r.ok)vida.exentarApp(TOPE_ACTUALIZAR_MS);
+  return r;
+ }
+ const actualizacion=crearActualizacion({contar:contarTrabajos,publicar:desplegar,cadaMs:entero(process.env.KADS_ACTUALIZAR_MS,50,ESPERA_ACTUALIZAR.cadaMs,ESPERA_ACTUALIZAR.cadaMs),enviadaMs:entero(process.env.KADS_TOPE_ENVIADA_MS,500,ESPERA_ACTUALIZAR.enviadaMs,ESPERA_ACTUALIZAR.enviadaMs)}); // KADS_ACTUALIZAR_MS y KADS_TOPE_ENVIADA_MS solo acortan los 2 s y los 20 minutos (pruebas)
+ // (NUBE-009) Cuánto aguanta salir() sin ninguna respuesta buena de la app antes de dejar de esperar sus trabajos (KADS_SIN_APP_MS solo puede acortarlo; pruebas).
+ const SIN_APP_MS=entero(process.env.KADS_SIN_APP_MS,200,120000,120000);
  async function salir(){
   if(saliendo)return;saliendo=true;const limite=Date.now()+3540000;
+  actualizacion.parar(); // un motor que se apaga no lanza un despliegue: la espera se suelta sin publicar (NUBE-009)
+  // Espera los trabajos de la app (con la app sana, hasta 59 min). Pero una app que ya no existe o que lleva SIN_APP_MS seguidos sin una sola
+  // respuesta buena no va a terminar nada: se deja de esperar (y de esperar escrituras: nadie las va a contestar) para no retener el turno.
+  let ultimaBuena=Date.now(),appPerdida=false;
   while(Date.now()<limite){
-   const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(3000)}).catch(()=>null);
-   if(r?.ok && !(await r.json()).ocupado && escrituras.size===0)break;
+   if(appMuerta){appPerdida=true;console.error('[nube] La app ya no está; el motor se apaga sin esperar sus trabajos.');break;}
+   const n=await contarTrabajos();
+   if(n!==null){ultimaBuena=Date.now();if(n===0 && escrituras.size===0)break;}
+   else if(Date.now()-ultimaBuena>=SIN_APP_MS){appPerdida=true;console.error('[nube] La app no contesta; el motor se apaga sin esperar sus trabajos.');break;}
    await esperar(1000);
   }
+  // Una app perdida se cierra ANTES de guardar (congelada podría despertar y escribir a mitad del guardado). Con la app sana, como siempre: guardar y luego cerrarla.
+  if(appPerdida)matar();
   clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);clearInterval(pesar);
   // (NUBE-005) Si el último guardado falla, el turno se suelta y el motor sale igual (con código 1): quedarse con el turno solo retrasaría al motor nuevo.
   let fallo=null;try{await estado.vaciar();}catch{fallo=true;console.error('[nube] No se pudo guardar todo al apagar; se suelta el turno igual.');}
@@ -244,12 +427,19 @@ export async function iniciarMotor() {
   }
   if(!p){await esperar(300);continue;}
   try{
-   const metodo=abrir(p.sobre,key).metodo,escritura=ESCRITURA(metodo);
+   const entrante=abrir(p.sobre,key),metodo=entrante.metodo,escritura=ESCRITURA(metodo);
+   // (NUBE-009) Mientras «Actualizar» espera, una generación nueva se rechaza diciendo por qué; lo demás (lecturas, guardados, cancelar) sigue.
+   const porEspera=!entrante.actualizar && !saliendo?actualizacion.rechaza(metodo,entrante.ruta):null;
+   if(porEspera){
+    // (NUBE-009) Primero el permiso: quien no tiene sesión o acceso recibe su 401 o 403, no el número de trabajos.
+    const rechazo=await respuestaDeRechazo({entrada:entrante,rechazo:porEspera,origen,urlLocal,control});
+    await sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:p.id,p_sobre:sellar(rechazo,key),p_final:true});continue;
+   }
    if(saliendo && escritura){
     await sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:p.id,p_sobre:sellar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'Kads está actualizando el motor. Espera a que termine.'})).toString('base64')},key),p_final:true});continue;
    }
    enMarcha.add(p.id);
-   const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,control,estaActualizando:()=>actualizando}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);enMarcha.delete(p.id);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
+   const trabajo=ejecutarPedido({pedido:p,sb,key,dueno,cerca,estado,urlLocal,origen,desplegar,control,estaActualizando:()=>actualizacion.enviada(),actualizacion}).finally(()=>{activos.delete(trabajo);escrituras.delete(trabajo);enMarcha.delete(p.id);});activos.add(trabajo);if(escritura)escrituras.add(trabajo);
   }catch{console.error('[nube] No se pudo atender un pedido recién tomado; se marcará «por revisar».');reconciliar=true;reconciliarHasta=Date.now()+30000;}
  }
 }

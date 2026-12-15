@@ -153,8 +153,9 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    let actualizar=false;
    if(escritura && (/^\/api\/actualizar(?:\/|\?|$)/.test(gate) || gate==='/api/github/actualizar')) {
     const u=await usuario(req);if(u?.acceso?.rol!=='owner')return negado(res,req,'Solo el administrador actualiza Kads.');
-    if(!['/api/actualizar/publica','/api/github/actualizar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
-    actualizar=true;
+    if(!['/api/actualizar/publica','/api/github/actualizar','/api/actualizar/cancelar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
+    // (NUBE-009) Solo el administrador pide o cancela la actualización; «cancelar» la suelta sin publicar. Quien lo pide lo decide la puerta, no el pedido.
+    actualizar=gate==='/api/actualizar/cancelar'?'cancelar':true;
    }
    // (NUBE-007) Si el motor no está «listo» (apagado, restaurando o con una falla) no se encola nada: el pedido esperaría sin respuesta.
    // Una página con lo que pasa y qué hacer, o un JSON con el mismo texto y un `codigo`.
