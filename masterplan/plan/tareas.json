@@ -843,7 +843,7 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/datos/nube.js app/src/pantallas/inicio/AvisosNube.jsx app/src/pantallas/inicio/index.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-avisos-nube.mjs && git commit -m \"[AG-datos-guardado] T22: Avisos de la nube en Inicio y Guardado\" && git tag mp-T22",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
