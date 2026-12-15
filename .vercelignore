@@ -12,3 +12,4 @@ app/.*.json
 **/.venv*
 *.zip
 *.tar.gz
+masterplan
