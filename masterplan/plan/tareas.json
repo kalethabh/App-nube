@@ -1455,7 +1455,7 @@
       "app/herramientas/publicar-version.mjs",
       "app/herramientas/probar-publicar-firmado.mjs"
     ],
-    "hacer": "Armar y firmar en App-nube, que es privado, con KADS_FIRMA_PRIVADA, y subir paquete y firma. El flujo del repositorio público deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».",
+    "hacer": "Armar y firmar en App-nube con el secreto KADS_FIRMA_PRIVADA, solo desde main y nunca en cambios de terceros, y subir paquete y firma. El flujo de kads-studio deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».",
     "criterios": [
       "CUANDO falta la clave o la firma EL SISTEMA DEBE detenerse sin publicar nada",
       "CUANDO se arma el paquete EL SISTEMA DEBE dejar fuera masterplan y supabase",

@@ -56,3 +56,4 @@
 2026-12-15 | D-056 | La etapa se elige con KADS_ETAPA en Vercel, para abrir secciones sin publicar a las copias instaladas; el conector de Claude queda apagado en la nube hasta la etapa 5 | propuesta de Claude, fase 6
 2026-12-15 | D-057 | No se construye nada nuevo hasta el sí del usuario a este orden; la ola 1, ya autorizada, solo termina lo que estaba en marcha | mensaje del usuario, fase 6
 2026-12-15 | D-058 | T13 incluye un filtro de red para Chrome, no solo su protección: una página ajena podría llevarlo a direcciones internas | auditoría de la ola 1
+2026-12-15 | D-059 | El repositorio App-nube se queda público por decisión del usuario, avisado de lo que se ve. Los documentos versionados no describen fallas abiertas, y ninguna clave ni dato personal va a git | respuesta del usuario, fase 6
