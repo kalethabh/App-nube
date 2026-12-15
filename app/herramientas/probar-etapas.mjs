@@ -205,6 +205,18 @@ for (const [ruta, body, [a, b], abre, equipoPasa] of ACCIONES) {
 }
 check('carpetas/desde con un tipo desconocido: igual que antes (el dueño pasa, el empleado no)', P.puedeAccion(DUENO, '/api/carpetas/x/desde', { tipo: 'otro' }, NUBE(5)) === true && P.puedeAccion(TODO, '/api/carpetas/x/desde', { tipo: 'otro' }, {}) === false);
 
+// Publicar en Shopify desde una landing viaja por una ruta de Landings (etapa 3): se mira el cuerpo y espera a la etapa 5
+for (const ruta of ['/api/landings/x/reto', '/api/landings/x/rapida', '/api/Landings/x/reto/']) {
+  for (let e = 3; e <= 5; e++) {
+    for (const accion of ['shopify', 'publicar']) {
+      const d = pasaPortero(DUENO, ruta, { accion, tiendaId: 't', confirmo: true }, NUBE(e));
+      check(`etapa ${e} POST ${ruta} (${accion}): ${e < 5 ? 'recibe 403 ' + ABRIR : 'pasa'}`, e < 5 ? d.st === 403 && d.cuerpo?.codigo === ABRIR && /función/.test(d.cuerpo?.error || '') && !d.paso : d.paso === true, d);
+    }
+    for (const accion of ['aprobar', 'fotos', 'reintentar', 'fin']) check(`etapa ${e} POST ${ruta} (${accion}): sigue`, pasaPortero(DUENO, ruta, { accion }, NUBE(e)).paso === true);
+  }
+  check(`Mac POST ${ruta} (publicar): sin cambios`, pasaPortero(DUENO, ruta, { accion: 'publicar' }, {}).paso === true);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 titulo('5) Todas las rutas de app/server/rutas (invariantes por etapa)');
 const DIR_RUTAS = path.join(RAIZ, 'app', 'server', 'rutas');

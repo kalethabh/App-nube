@@ -25,7 +25,7 @@ export const ETAPA_SECCION = {
 };
 /** Funciones que viven DENTRO de una sección pero se abren después (Sketch y Clonar video, dentro de «videos»; el conector de Claude;
  *  la Fábrica, que no está en la tabla de etapas y por eso espera a la última). */
-export const ETAPA_FUNCION = { sketch:5,'clonar-video':5,conector:5,fabrica:5 };
+export const ETAPA_FUNCION = {'publicar-shopify':5, sketch:5,'clonar-video':5,conector:5,fabrica:5 };
 export const ETAPA_MAXIMA = 5;
 /** Las secciones que usan la IA de textos con la sesión personal del dueño (ADR-004): en la nube solo las usa el dueño. */
 export const SECCIONES_SOLO_DUENO_EN_NUBE = ['imagenes','chat-imagenes','videos','embudo','landings','sep','investigacion','oficina','inspiracion'];

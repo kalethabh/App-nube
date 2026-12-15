@@ -164,8 +164,10 @@ const conValor=v=>v!==undefined && v!==null && v!==false && String(v).trim()!=='
 /** Crear un anuncio con el campo de clonar un video, o con «Agregar» (el video del usuario manda): es la función «clonar-video», de la etapa 5.
  *  Se decide mirando el cuerpo, porque la ruta es la misma que la de un anuncio cualquiera. */
 export function cierresDeCuerpo(ruta,body={}) {
- if(rutaParaPermisos(ruta)!=='/api/anuncios')return [];
- const b=body && typeof body==='object'?body:{};
+ const normal=rutaParaPermisos(ruta) ?? '',b=body && typeof body==='object'?body:{};
+ // subir o publicar en Shopify desde una landing va por una ruta de Landings: es la función «publicar-shopify», de la etapa 5
+ if(/^\/api\/landings\/[^/]+\/(reto|rapida)$/.test(normal))return ['shopify','publicar'].includes(b.accion)?['publicar-shopify']:[];
+ if(normal!=='/api/anuncios')return [];
  const r=b.respuestas && typeof b.respuestas==='object'?b.respuestas:{};
  return b.estilo==='agregar' || conValor(r.clonar) || conValor(b.letraOriginal)?['clonar-video']:[];
 }
