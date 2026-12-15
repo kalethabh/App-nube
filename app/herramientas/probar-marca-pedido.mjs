@@ -4,7 +4,7 @@
 // perder, cortar o rechazar la respuesta; ElevenLabs y Suno no participan. Los cortes son reales (SIGKILL a procesos).
 //
 //   node app/herramientas/probar-marca-pedido.mjs
-//   PRUEBA_SIN_ARREGLO=1 node app/herramientas/probar-marca-pedido.mjs   el mismo guion contra kie-client.js y motor.mjs de HEAD
+//   PRUEBA_SIN_ARREGLO=1 node app/herramientas/probar-marca-pedido.mjs   el mismo guion contra kie-client.js y motor.mjs de antes de T14
 //                                                                        (sin la marca): tiene que FALLAR.
 //
 // Nada habla con kie.ai de verdad: KIE_BASE_URL / KIE_BASE_ARCHIVOS_URL apuntan a 127.0.0.1 (se comprueba antes de empezar)
@@ -72,12 +72,17 @@ const tmp = fs.realpathSync(await fsp.mkdtemp(path.join(os.tmpdir(), 'kads-marca
 const procesos = new Set();
 let CLIENTE = path.join(DIR_PRODUCCION, 'kie-client.js');
 let MOTOR = path.join(RAIZ, 'deploy', 'nube', 'motor.mjs');
-// El codigo de HEAD (antes de T14): para comparar la Mac contra el de siempre, y para PRUEBA_SIN_ARREGLO.
+// El codigo de antes de T14 (aqui se le dice HEAD): para comparar la Mac contra el de siempre, y para PRUEBA_SIN_ARREGLO.
+// Es un commit fijo (el anterior a mp-T14), no HEAD: HEAD ya trae la marca y se compararia consigo mismo.
+const ANTES_DE_T14 = 'ffd797f554ea67284d6e9b12e0b66fcf2d168a2c';
 const antes = path.join(tmp, 'antes');
 const sacar = (rel) => {
   const destino = path.join(antes, rel);
   fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.writeFileSync(destino, execFileSync('git', ['-C', RAIZ, 'show', `HEAD:${rel}`], { maxBuffer: 1 << 26 }));
+  let codigo;
+  try { codigo = execFileSync('git', ['-C', RAIZ, 'show', `${ANTES_DE_T14}:${rel}`], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch { throw new Error(`Falta el commit ${ANTES_DE_T14.slice(0, 8)} para comparar (clon sin historia): git fetch origin tag mp-T14`); }
+  fs.writeFileSync(destino, codigo);
 };
 for (const rel of ['produccion/kie-client.js', 'produccion/config.js', 'deploy/nube/motor.mjs', 'deploy/nube/comun.mjs', 'deploy/nube/estado.mjs', 'app/server/lib/landings/pase.js']) sacar(rel);
 const CLIENTE_HEAD = path.join(antes, 'produccion', 'kie-client.js');
