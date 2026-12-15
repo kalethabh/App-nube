@@ -1,0 +1,252 @@
+// grupos: rapido nube
+// T23 / NUBE-016 «Nunca gastar más de lo ya pagado» (D-045): vigila que nada del repositorio pida más de lo incluido
+// en Vercel Pro y Supabase Pro, y que la guía del dueño ponga los dos topes antes de crear o encender algo.
+// No entra a ninguna cuenta, no gasta, no lee .env y no toca la red: solo lee archivos del repositorio.
+//
+//   node app/herramientas/probar-presupuesto.mjs                      revisa este repositorio
+//   node app/herramientas/probar-presupuesto.mjs --raiz <carpeta>     revisa otra copia (para probar copias alteradas)
+//
+// Parte 1, vercel.json: falla y dice cuál si pide más de 8 GB de memoria, otra región que iad1, un servicio nuevo
+// (daemon, función, cron, imágenes, microfrontends…), un complemento de pago en package.json, o el motor encendido de arranque.
+// Parte 2, la guía: los dos topes van antes de crear o encender, las órdenes de detenerse están, y cada comando,
+// variable y archivo que menciona existe en el código. Parte 3: la prueba se prueba a sí misma con copias alteradas en memoria.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const iRaiz = process.argv.indexOf('--raiz');
+const RAIZ = path.resolve(iRaiz >= 0 ? process.argv[iRaiz + 1] || '' : path.join(AQUI, '..', '..'));
+const GUIA = 'deploy/VERCEL-PRO-PASO-A-PASO.md';
+
+// Lo único aprobado (D-045, NUBE-016). Cambiar algo de aquí es una decisión del dueño, no de quien edita vercel.json.
+const REGION = 'iad1';
+const MAX_BYTES = 8 * 2 ** 30; // 8 GB de memoria por instancia
+const DAEMONS_OK = ['motor'];
+const FUNCIONES_OK = ['api/puerta.mjs'];
+const CLAVES_OK = new Set(['$schema', 'build', 'buildCommand', 'installCommand', 'outputDirectory', 'framework', 'regions', 'functions',
+  'daemons', 'routes', 'rewrites', 'redirects', 'headers', 'cleanUrls', 'trailingSlash', 'git', 'github', 'ignoreCommand', 'public']);
+const SERVICIOS_QUE_COBRAN = {crons: 'tareas programadas (Cron Jobs)', images: 'optimización de imágenes', microfrontends: 'microfrontends',
+  services: 'servicios', experimentalServices: 'servicios experimentales', queues: 'colas', flags: 'banderas de funciones',
+  functionFailoverRegions: 'regiones de respaldo (otra región)'};
+const COMPLEMENTOS = /^(@vercel\/(blob|kv|postgres|edge-config|analytics|speed-insights|sandbox|queue)|@upstash\/redis|@neondatabase\/serverless)$/;
+
+// ---------- Parte 1: vercel.json ----------
+// Devuelve la lista de problemas, cada uno con la frase que verá la persona.
+export function memoriaEnBytes(valor, enMegas = false) {
+  if (typeof valor === 'number') return enMegas ? valor * 2 ** 20 : null;
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(Ki|Mi|Gi|Ti|K|M|G|T)?(?:i?B)?\s*$/.exec(String(valor));
+  if (!m) return null;
+  const u = {Ki: 2 ** 10, Mi: 2 ** 20, Gi: 2 ** 30, Ti: 2 ** 40, K: 1e3, M: 1e6, G: 1e9, T: 1e12}[m[2]] || 1;
+  // «8GB» y «8G» son decimales; «8Gi» y «8GiB» son binarios. El sufijo «iB» sin «i» antes ya quedó dentro de m[2].
+  return Number(m[1]) * u;
+}
+export function revisarVercel(cfg, {archivosApi = [], paquetes = {}} = {}) {
+  const p = [];
+  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return ['vercel.json no se puede leer como un objeto'];
+  for (const k of Object.keys(cfg)) {
+    if (CLAVES_OK.has(k)) continue;
+    p.push(SERVICIOS_QUE_COBRAN[k] ? `servicio nuevo: «${k}» (${SERVICIOS_QUE_COBRAN[k]}) cobra aparte`
+      : `clave nueva en vercel.json: «${k}»; no está aprobada y podría ser un servicio que cobra aparte`);
+  }
+  // Memoria: cualquier campo «memory» en cualquier parte.
+  const mirar = (v, ruta) => {
+    if (!v || typeof v !== 'object') return;
+    for (const [k, x] of Object.entries(v)) {
+      const r = [...ruta, k];
+      if (k === 'memory') {
+        const bytes = memoriaEnBytes(x, ruta[0] === 'functions');
+        if (bytes === null) p.push(`no entiendo la memoria «${x}» en ${r.join('.')}; usa un valor como 8Gi o menos`);
+        else if (bytes > MAX_BYTES) p.push(`pide más de 8 GB de memoria: ${x} en ${r.join('.')} (${(bytes / 2 ** 30).toFixed(1)} GB)`);
+      } else mirar(x, r);
+    }
+  };
+  mirar(cfg, []);
+  // Regiones: todas deben ser iad1.
+  const regiones = [];
+  if (!Array.isArray(cfg.regions) || !cfg.regions.length) p.push(`no fija la región ${REGION} en «regions»`);
+  else regiones.push(...cfg.regions.map(r => ['regions', r]));
+  for (const [f, v] of Object.entries(cfg.functions || {})) for (const r of v?.regions || []) regiones.push([`functions.${f}.regions`, r]);
+  for (const [d, v] of Object.entries(cfg.daemons || {})) {
+    if (v?.instances && typeof v.instances === 'object') for (const r of Object.keys(v.instances)) regiones.push([`daemons.${d}.instances`, r]);
+  }
+  for (const [donde, r] of regiones) if (r !== REGION) p.push(`otra región: «${r}» en ${donde}; solo se permite ${REGION}`);
+  // Daemons: solo el motor, una instancia como máximo y apagado de arranque.
+  for (const [d, v] of Object.entries(cfg.daemons || {})) {
+    if (!DAEMONS_OK.includes(d)) { p.push(`servicio nuevo: el daemon «${d}»; solo existe «${DAEMONS_OK.join('», «')}»`); continue; }
+    const inst = v?.instances;
+    if (!inst || typeof inst !== 'object') { p.push(`el daemon «${d}» no declara sus instancias por región`); continue; }
+    const total = Object.values(inst).reduce((s, n) => s + Number(n || 0), 0);
+    if (total > 1) p.push(`pide ${total} instancias del daemon «${d}»; el máximo es 1 (con 8 GB cada una, serían más de 8 GB)`);
+    else if (total === 1) p.push(`el daemon «${d}» arranca encendido (instancias en 1): gastaría unos 0,17 USD por hora sin parar y los 20 USD incluidos no alcanzan; debe arrancar en 0`);
+    if (!v?.resources?.requests?.memory) p.push(`el daemon «${d}» no declara su memoria; debe pedir 8Gi o menos`);
+  }
+  // Funciones y archivos de api/: solo la puerta.
+  for (const f of Object.keys(cfg.functions || {})) if (!FUNCIONES_OK.includes(f)) p.push(`servicio nuevo: la función «${f}» en vercel.json`);
+  for (const f of archivosApi) if (!FUNCIONES_OK.includes(`api/${f}`)) p.push(`servicio nuevo: «api/${f}» es una función nueva`);
+  // Complementos de pago en las dependencias.
+  for (const [archivo, deps] of Object.entries(paquetes)) for (const d of Object.keys(deps)) {
+    if (COMPLEMENTOS.test(d)) p.push(`complemento que cobra: «${d}» en ${archivo}`);
+  }
+  return p;
+}
+
+// ---------- Parte 2: la guía ----------
+const ACCIONES = [/New project/, /\bScale\b/, /importar-nube/, /SQL Editor/, /Environment Variables/, /Create Hook/, /Redeploy/];
+const ORDEN = 'DETENTE Y AVISA';
+export function revisarGuia(t, {existeArchivo = () => true, codigo = '', acciones = [], pagina = ''} = {}) {
+  const p = [];
+  const lineas = t.split('\n');
+  // 1. Los dos topes, antes de crear o encender.
+  const primeraAccion = Math.min(...ACCIONES.map(r => { const i = t.search(r); return i < 0 ? Infinity : i; }));
+  const vercel = t.search(/Add Budget/), supa = t.search(/Spend Cap/);
+  if (vercel < 0) p.push('la guía no explica el tope de Vercel (Add Budget)');
+  else if (vercel > primeraAccion) p.push('el tope de Vercel aparece después de crear o encender algo');
+  if (supa < 0) p.push('la guía no explica el tope de Supabase (Spend Cap)');
+  else if (supa > primeraAccion) p.push('el tope de Supabase aparece después de crear o encender algo');
+  if (!/Pause production/.test(t)) p.push('el tope de Vercel no pide activar Pause production');
+  if (!/\*\*Project\*\*/.test(t) || !/no \*\*Team\*\*/.test(t)) p.push('el tope de Vercel no distingue el presupuesto de proyecto del de equipo');
+  // 2. Las cuentas del tope y las órdenes de detenerse.
+  if (!/18 USD menos X/.test(t) || !/15 USD/.test(t)) p.push('falta la cuenta del tope: el menor entre 15 USD y 18 USD menos lo que gastan los otros proyectos');
+  if (!/por debajo de 10 USD/.test(t)) p.push('falta decir que con menos de 10 USD disponibles Kads no se enciende');
+  if (!lineas.some(l => l.includes(ORDEN) && /más de 8 USD/.test(l))) p.push(`falta la orden «${ORDEN}» cuando los otros proyectos de Vercel gastan más de 8 USD`);
+  if (!lineas.some(l => l.includes(ORDEN) && /otro proyecto activo/.test(l))) p.push(`falta la orden «${ORDEN}» cuando la organización de Supabase ya tiene otro proyecto activo`);
+  // 3. Lo que la guía debe traer.
+  const debe = [['Basic', 'la máquina de construcción Basic'], ['Micro', 'la máquina Micro de Supabase'], ['Cost Control', 'dónde está el Spend Cap'],
+    ['cuatro SQL', 'los cuatro SQL'], ['90 a 100', 'las horas de motor con tope de 18 USD'], ['75 a 80', 'las horas de motor con tope de 15 USD'],
+    ['0,17 USD', 'el costo por hora del motor'], ['copiar-nube', 'la copia semanal'], ['Resume Project', 'reanudar el proyecto pausado cada mes'],
+    ['Clear scaling overrides', 'cómo apagar el motor']];
+  for (const [x, d] of debe) if (!t.includes(x)) p.push(`falta ${d} («${x}»)`);
+  const sql = ['supabase-kads.sql', 'supabase-permisos-google.sql', 'supabase-motor.sql', 'supabase-motor-2.sql'];
+  const pos = sql.map(s => t.indexOf('`' + s + '`'));
+  if (pos.some(i => i < 0) || pos.some((x, i) => i && x < pos[i - 1])) p.push('los cuatro SQL no están todos y en este orden: ' + sql.join(', '));
+  if (!/KADS_ETAPA/.test(t) || !/\| 1 \| .*\n\| 2 \| .*\n\| 3 \| .*\n\| 4 \| .*\n\| 5 \|/.test(t)) p.push('falta la tabla de etapas 1 a 5 con KADS_ETAPA');
+  const etapas = ['Encender y entrar', 'Anuncio de imagen', 'Landing', 'Video', 'Las demás'].map(x => t.indexOf('| ' + x + ' |'));
+  if (etapas.some(i => i < 0) || etapas.some((x, i) => i && x < etapas[i - 1])) p.push('las etapas no están en el orden: encender y entrar, anuncio de imagen, landing, video, las demás');
+  // 4. Lo que ya no debe estar.
+  if (/siempre encendid/i.test(t)) p.push('dice que el motor queda «siempre encendido»; el motor se enciende para trabajar y se apaga');
+  if (/"?iad1"?\s*:\s*1\b/.test(t)) p.push('manda poner el motor en 1 instancia por defecto (iad1:1)');
+  if (/\b(4|16)\s*Gi\b|motor de 4 GB|motor de 16 GB/.test(t)) p.push('propone otro tamaño de motor; el único aprobado es 8 GB');
+  if (/\bAI Gateway\b/.test(t) && !/AI Gateway, Marketplace/.test(t)) p.push('menciona AI Gateway fuera de la lista de lo que no se usa');
+  // 5. Repositorio público: nada personal ni secreto.
+  for (const e of t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) || []) if (!/^TU-CORREO@/.test(e)) p.push(`hay un correo real en la guía: ${e}`);
+  if (/\bprj_[A-Za-z0-9]{8,}|\bteam_[A-Za-z0-9]{8,}|eyJ[A-Za-z0-9_-]{20,}|\bsk[-_][A-Za-z0-9]{12,}|sb_secret_|[a-z0-9]{20}\.supabase\.co|integrations\/deploy\/[A-Za-z0-9_]{10,}/.test(t)) p.push('parece haber un identificador de proyecto o una clave en la guía');
+  if (!/nunca en un chat/i.test(t)) p.push('no dice que las claves nunca van en un chat');
+  // 6. Todo lo que menciona existe en el código.
+  const variables = new Set([...t.matchAll(/`([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)`/g)].map(m => m[1]));
+  for (const v of t.match(/\bKADS_[A-Z0-9_]+\b/g) || []) variables.add(v);
+  for (const v of variables) if (!codigo.includes(v)) p.push(`la guía menciona la variable ${v} y no existe en el código`);
+  for (const m of t.matchAll(/deploy\/nube\/respaldo\.mjs\s+([a-z-]+)/g)) if (!acciones.includes(m[1])) p.push(`la guía manda correr «respaldo.mjs ${m[1]}» y esa orden no existe`);
+  if (/--reemplazar/.test(t) && !/--reemplazar/.test(codigo)) p.push('la guía menciona --reemplazar y no existe');
+  for (const m of t.matchAll(/`((?:deploy|app|api)\/[\w./-]*)`/g)) if (!/[*<]/.test(m[1]) && !existeArchivo(m[1])) p.push(`la guía menciona ${m[1]} y no existe`);
+  for (const s of sql) if (!existeArchivo('deploy/' + s)) p.push(`falta el archivo deploy/${s}`);
+  if (/kads-icono\.svg/.test(t) && !existeArchivo('app/public/kads-icono.svg')) p.push('la guía menciona kads-icono.svg y no existe en app/public');
+  for (const id of new Set([...t.matchAll(/`([a-z]+[A-Z]\w*)`/g)].map(m => m[1]))) if (!codigo.includes(id)) p.push(`la guía menciona «${id}» y no existe en el código`);
+  for (const frase of ['Kads está apagada', 'Preparando Kads', 'Kads se detuvo']) {
+    if (t.includes(`«${frase}»`) && !pagina.includes(frase)) p.push(`la guía cita «${frase}» y la página de estado dice otra cosa`);
+  }
+  return p;
+}
+
+// ---------- Lectura del repositorio ----------
+const leer = r => fs.readFileSync(path.join(RAIZ, r), 'utf8');
+const existe = r => fs.existsSync(path.join(RAIZ, r));
+function archivosDe(dir, ok, acc = []) {
+  const d = path.join(RAIZ, dir);
+  if (!fs.existsSync(d)) return acc;
+  for (const e of fs.readdirSync(d, {withFileTypes: true})) {
+    if (e.name === 'node_modules' || e.name === '.git' || e.name === 'dist') continue;
+    const r = path.posix.join(dir, e.name);
+    if (e.isDirectory()) archivosDe(r, ok, acc); else if (ok(e.name)) acc.push(r);
+  }
+  return acc;
+}
+function cargar() {
+  let cfg = null, errorCfg = null;
+  try { cfg = JSON.parse(leer('vercel.json')); } catch (e) { errorCfg = e.message; }
+  const archivosApi = archivosDe('api', () => true).map(r => r.slice(4));
+  const paquetes = {};
+  for (const r of ['package.json', 'app/package.json', 'remotion/package.json']) {
+    if (!existe(r)) continue;
+    try { const j = JSON.parse(leer(r)); paquetes[r] = {...j.dependencies, ...j.devDependencies}; } catch { /* sin leer: otra prueba lo dirá */ }
+  }
+  const codigoArchivos = [...archivosDe('deploy', n => !/\.md$/.test(n)), ...archivosDe('api', () => true), ...archivosDe('app/server', n => /\.(js|mjs)$/.test(n)),
+    ...archivosDe('app/compartido', n => /\.(js|mjs)$/.test(n)), ...(existe('vercel.json') ? ['vercel.json'] : [])];
+  const codigo = codigoArchivos.map(leer).join('\n');
+  const respaldo = existe('deploy/nube/respaldo.mjs') ? leer('deploy/nube/respaldo.mjs') : '';
+  const acciones = [...respaldo.matchAll(/accion==='([a-z-]+)'/g)].map(m => m[1]);
+  const pagina = existe('deploy/nube/pagina-estado.mjs') ? leer('deploy/nube/pagina-estado.mjs') : '';
+  return {cfg, errorCfg, archivosApi, paquetes, codigo, acciones, pagina};
+}
+
+// ---------- Ejecución ----------
+let fallas = 0;
+const ok = t => console.log(`  ok   ${t}`);
+const mal = t => { fallas++; console.log(`  FALLA ${t}`); };
+const afirmar = (c, t) => (c ? ok(t) : mal(t));
+
+console.log(`Presupuesto: revisando ${iRaiz >= 0 ? 'la copia indicada con --raiz' : 'este repositorio'}`);
+const R = cargar();
+
+console.log('\n== 1. vercel.json no pide más de lo pagado');
+if (R.errorCfg) mal(`vercel.json no se puede leer: ${R.errorCfg}`);
+else {
+  const problemas = revisarVercel(R.cfg, {archivosApi: R.archivosApi, paquetes: R.paquetes});
+  for (const x of problemas) mal(x);
+  if (!problemas.length) ok(`memoria de 8 GB o menos, solo ${REGION}, solo el daemon «motor» y la función de la puerta, motor apagado de arranque, sin complementos`);
+}
+
+console.log('\n== 2. La guía pone los dos topes primero');
+if (!existe(GUIA)) mal(`no existe ${GUIA}`);
+else {
+  const guia = leer(GUIA);
+  const problemas = revisarGuia(guia, {existeArchivo: existe, codigo: R.codigo, acciones: R.acciones, pagina: R.pagina});
+  for (const x of problemas) mal(x);
+  if (!problemas.length) {
+    ok('el tope de Vercel (Add Budget) y el de Supabase (Spend Cap) van antes de crear o encender algo');
+    ok(`las órdenes «${ORDEN}» están: otros proyectos de Vercel con más de 8 USD y otro proyecto activo en Supabase`);
+    ok('cuatro SQL en orden, máquina Basic, 90 a 100 horas, copia semanal y reanudar cada mes');
+    ok('cada variable, comando y archivo que menciona existe en el código');
+  }
+
+  console.log('\n== 3. La prueba detecta copias alteradas (en memoria; no se escribe nada)');
+  if (R.cfg) {
+    const copia = () => JSON.parse(JSON.stringify(R.cfg));
+    const base = {archivosApi: R.archivosApi, paquetes: R.paquetes};
+    const casos = [
+      ['más de 8 GB (9Gi)', c => { c.daemons.motor.resources.requests.memory = '9Gi'; }, /más de 8 GB.*9Gi/],
+      ['más de 8 GB en una función (16384 MB)', c => { c.functions['api/puerta.mjs'].memory = 16384; }, /más de 8 GB/],
+      ['otra región en la función', c => { c.regions = ['fra1']; }, /otra región: «fra1»/],
+      ['otra región en el daemon', c => { c.daemons.motor.instances = {fra1: 0}; }, /otra región: «fra1»/],
+      ['un daemon nuevo', c => { c.daemons.vigilante = JSON.parse(JSON.stringify(c.daemons.motor)); }, /servicio nuevo: el daemon «vigilante»/],
+      ['una función nueva', c => { c.functions['api/otra.mjs'] = {maxDuration: 60}; }, /servicio nuevo: la función «api\/otra.mjs»/],
+      ['un cron', c => { c.crons = [{path: '/api/x', schedule: '0 * * * *'}]; }, /servicio nuevo: «crons»/],
+      ['una clave desconocida', c => { c.algoNuevo = {}; }, /clave nueva en vercel.json: «algoNuevo»/],
+      ['el motor encendido de arranque', c => { c.daemons.motor.instances = {[REGION]: 1}; }, /arranca encendido/],
+      ['dos instancias', c => { c.daemons.motor.instances = {[REGION]: 2}; }, /2 instancias/],
+    ];
+    for (const [nombre, alterar, esperado] of casos) {
+      const c = copia();
+      try { alterar(c); } catch { mal(`no pude armar la copia alterada «${nombre}»`); continue; }
+      const r = revisarVercel(c, base);
+      afirmar(r.some(x => esperado.test(x)), `vercel.json con ${nombre} falla y lo dice`);
+    }
+    afirmar(revisarVercel(copia(), {...base, archivosApi: [...R.archivosApi, 'cobro.mjs']}).some(x => /api\/cobro\.mjs/.test(x)), 'un archivo nuevo en api/ falla y lo dice');
+    afirmar(revisarVercel(copia(), {...base, paquetes: {'package.json': {'@vercel/blob': '1'}}}).some(x => /@vercel\/blob/.test(x)), 'un complemento de pago en las dependencias falla y lo dice');
+    afirmar(revisarVercel(copia(), base).length === revisarVercel(R.cfg, base).length, 'la copia sin alterar da lo mismo que la original');
+  } else mal('sin vercel.json legible no se pueden probar las copias alteradas');
+  const gd = {existeArchivo: existe, codigo: R.codigo, acciones: R.acciones, pagina: R.pagina};
+  const guiaCon = (f) => revisarGuia(f(guia), gd);
+  afirmar(guiaCon(g => g.replaceAll('Add Budget', 'Agregar')).some(x => /tope de Vercel/.test(x)), 'una guía sin el tope de Vercel falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('Spend Cap', 'tope')).some(x => /tope de Supabase/.test(x)), 'una guía sin el tope de Supabase falla y lo dice');
+  afirmar(guiaCon(g => '## 0. Primero\n\nPulsa **New project** y enciende con **Scale**.\n\n' + g).some(x => /después de crear o encender/.test(x)), 'una guía que crea o enciende antes de los topes falla y lo dice');
+  afirmar(guiaCon(g => g.replace(/^.*más de 8 USD.*$/gm, l => l.replace(ORDEN, 'Sigue'))).some(x => /más de 8 USD/.test(x)), 'una guía sin la orden de detenerse por el gasto de los otros falla y lo dice');
+  afirmar(guiaCon(g => g.replace(/^.*otro proyecto activo.*$/gm, l => l.replace(ORDEN, 'Sigue'))).some(x => /otro proyecto activo/.test(x)), 'una guía sin la orden de detenerse por otro proyecto de Supabase falla y lo dice');
+  afirmar(guiaCon(g => g + '\nDéjalo siempre encendido con `"iad1":1`.\n').some(x => /siempre encendido/.test(x)), 'una guía que manda dejar el motor siempre encendido falla y lo dice');
+  afirmar(guiaCon(g => g + '\nPega `KADS_INVENTADA` en Vercel.\n').some(x => /KADS_INVENTADA/.test(x)), 'una guía con una variable que no existe falla y lo dice');
+  afirmar(guiaCon(g => g + '\nCorre `deploy/nube/respaldo.mjs inventar`.\n').some(x => /respaldo\.mjs inventar/.test(x)), 'una guía con un comando que no existe falla y lo dice');
+  afirmar(guiaCon(g => g + '\nEscríbele a alguien@ejemplo.com.\n').some(x => /correo real/.test(x)), 'una guía con un correo falla y lo dice');
+}
+
+console.log(fallas ? `\n${fallas} problema(s). Nada se cambió: corrige lo de arriba o pide el sí del dueño si cambia el presupuesto.` : '\nTodo bien: nada pide más de lo ya pagado.');
+process.exit(fallas ? 1 : 0);
