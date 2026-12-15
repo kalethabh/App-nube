@@ -58,3 +58,5 @@
 2026-12-15 | D-058 | T13 incluye un filtro de red para Chrome, no solo su protección: una página ajena podría llevarlo a direcciones internas | auditoría de la ola 1
 2026-12-15 | D-059 | El repositorio App-nube se queda público por decisión del usuario, avisado de lo que se ve. Los documentos versionados no describen fallas abiertas, y ninguna clave ni dato personal va a git | respuesta del usuario, fase 6
 2026-12-15 | D-060 | Los medios de ganadores y de la biblioteca de Meta pasan de T17 a T33, antes de la etapa 5: sirven video por partes y su sección abre al final | reporte de T17
+2026-12-15 | D-061 | Supabase: el usuario delega la elección, siempre dentro del plan ya pagado. Kads va en la organización con Pro si queda como único proyecto activo; si hay otro, no se crea nada y se le muestran las salidas sin costo. Effi no se toca | respuesta del usuario, fase 6
+2026-12-15 | D-062 | Vercel: el usuario cree que los otros proyectos gastan poco, sin cifra. El tope de Kads empieza en 15 USD y se ajusta al ver la página Usage juntos en la etapa 1 | respuesta del usuario, fase 6
