@@ -123,9 +123,10 @@
       "node app/herramientas/probar-modos-investigacion.mjs"
     ],
     "checkpoint": "git add app/server/lib/investigacion.js app/server/lib/competencia.js app/server/lib/modos-investigacion/index.js app/herramientas/probar-ia-con-internet.mjs && git commit -m \"[AG-investigacion] T04: La investigación solo lee su propio producto\" && git tag mp-T04",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:31:17.055Z"
   },
   {
     "id": "T05",
