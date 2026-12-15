@@ -743,7 +743,7 @@ await import(pathToFileURL(${JSON.stringify(path.join(APP, 'server', 'index.js')
     h.stderr.on('data', (d) => (log += d));
     hijos.push(h);
     for (let i = 0; i < 150; i++) {
-      if (await fetch(`http://127.0.0.1:${puerto}/api/salud`, { redirect: 'manual' }).then((r) => r.status > 0, () => false)) return h;
+      if (await fetch(`http://127.0.0.1:${puerto}/api/acceso/yo`, { redirect: 'manual' }).then((r) => r.status > 0, () => false)) return h;
       await new Promise((ok) => setTimeout(ok, 200));
     }
     throw new Error(`La app de ${puerto} no arrancó: ${log.slice(-500)}`);
@@ -768,8 +768,9 @@ await import(pathToFileURL(${JSON.stringify(path.join(APP, 'server', 'index.js')
     }
     const op = await pedirApp(PUERTO_A, '/api/inspiracion/importar', 'OPTIONS', { Origin: 'chrome-extension://abcdef', 'Access-Control-Request-Method': 'POST' });
     check('motor en la nube, etapa 4: hasta la consulta previa de Chrome (OPTIONS) se cierra', op.st === 403 && op.json?.codigo === ABRIR, op.st);
-    const salud = await pedirApp(PUERTO_A, '/api/salud');
-    check('motor en la nube, etapa 4: lo demás sigue atendiendo (/api/salud)', salud.st === 200, salud.st);
+    // (no /api/salud: esa consulta las páginas de estado de los servicios, en internet)
+    const salud = await pedirApp(PUERTO_A, '/api/acceso/yo');
+    check('motor en la nube, etapa 4: lo demás sigue atendiendo (/api/acceso/yo)', salud.st === 200, salud.st);
     await levantar(PUERTO_B, { KADS_NUBE: '1', KADS_ETAPA: '5' });
     const imp = await pedirApp(PUERTO_B, '/api/inspiracion/importar', 'POST', { Origin: 'chrome-extension://abcdef' });
     check('motor en la nube, etapa 5: la importación llega a su propio portero (no es SECCION_SIN_ABRIR)', imp.json?.codigo !== ABRIR, [imp.st, imp.texto.slice(0, 100)]);
