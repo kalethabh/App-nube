@@ -23,7 +23,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 **Sin probar:** Gmail real para los códigos; Google real; Supabase real de Kads (no existe aún el proyecto ni el SQL aplicado); Vercel real (memoria, costo, procesos largos); instaladores en un Mac o Windows nuevos; el arreglo de recarga en el otro Mac (no se vio esa Mac); Apify con token real; el conector con claude.ai real.
 
-**Última versión pública:** v2026-12-04a en `kalethabh/kads-studio` (PR #331). **Fusionar en `main` publica solo a las copias instaladas** (`.github/workflows/avisar-publicacion.yml`; el secreto `KADS_STUDIO_TOKEN` existe desde el 2026-12-04).
+**Última versión pública:** v2026-12-15 en `kalethabh/kads-studio` (PR #354). **Fusionar en `main` publica solo a las copias instaladas** (`.github/workflows/avisar-publicacion.yml`; el secreto `KADS_STUDIO_TOKEN` existe desde el 2026-12-04).
 
 ## Cómo funciona
 
