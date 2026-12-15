@@ -11,10 +11,11 @@ export async function respaldoLocal({raiz,hogar,destino,archivoLlave}) {
  if(path.resolve(archivoLlave).startsWith(dest+path.sep))throw new Error('Guarda la llave fuera del respaldo.');
  await fs.mkdir(dest,{recursive:true,mode:0o700});
  const key=crypto.randomBytes(32);await fs.writeFile(archivoLlave,key.toString('hex'),{flag:'wx',mode:0o600});
- let objeto;const e=crearEstado({raiz,hogar,key,almacen:almacenLocal(dest),publicar:async n=>{objeto=n;}});
+ // soloCompleta: los bloques suben, pero no se publica ninguna versión mientras falte algún archivo.
+ let objeto;const e=crearEstado({raiz,hogar,key,almacen:almacenLocal(dest),soloCompleta:true,publicar:async n=>{objeto=n;}});
  for(let intento=0;intento<3;intento++){
-  await e.guardar();const m=JSON.parse(descifrar(await almacenLocal(dest).get(objeto),key,'manifiesto'));
-  if(!m.pendientes?.length)break;
+  await e.guardar();
+  if(objeto){const m=JSON.parse(descifrar(await almacenLocal(dest).get(objeto),key,'manifiesto'));if(!m.pendientes?.length)break;}
   if(intento===2)throw new Error('Hay archivos cambiando. Detén las generaciones y crea el respaldo en una carpeta nueva.');
   await esperar(200);
  }
@@ -38,14 +39,17 @@ export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=fa
  let perdido=false;const latido=setInterval(async()=>{try{const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(Number(f)!==Number(cerca))perdido=true;}catch{}},30000);
  try {
   let objeto,m;
-  const e=crearEstado({raiz:root,key,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
+  // soloCompleta: la nube sigue con su versión anterior hasta que TODO esté arriba; si algo falla a mitad no queda una parcial.
+  const e=crearEstado({raiz:root,key,soloCompleta:true,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
    if(perdido || !await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:o}))throw new Error('Se perdió el turno: no se confirmó la importación. Revisa que el motor siga apagado y repite.');objeto=o;}});
   for(let intento=0;intento<3;intento++){
    avisar(intento?'Repitiendo los archivos que estaban cambiando…':'Subiendo (cifrado). Puede tardar según el tamaño de tus anuncios…');
    const nuevo=await e.guardar();if(nuevo)objeto=nuevo;
-   if(!objeto){const [x]=await sb.tabla('kads_motor_estado','id=eq.1&select=objeto');objeto=x?.objeto;}
-   m=JSON.parse(descifrar(await sb.get('kads-motor',objeto),key,'manifiesto'));
-   if(!m.pendientes?.length)break;
+   if(e.informe().pendientes===0){
+    if(!objeto){const [x]=await sb.tabla('kads_motor_estado','id=eq.1&select=objeto');objeto=x?.objeto;}
+    m=JSON.parse(descifrar(await sb.get('kads-motor',objeto),key,'manifiesto'));
+    if(!m.pendientes?.length)break;
+   }
    if(intento===2)throw new Error('Hay archivos cambiando. Cierra Kads en la Mac y repite.');
    await esperar(1000);
   }
