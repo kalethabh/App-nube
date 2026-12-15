@@ -1,7 +1,7 @@
 {
   "nombre": "Kads Studio",
   "modo": "brownfield",
-  "fase": 1,
+  "fase": 3,
   "voz": "negocio",
   "rigor": "alto",
   "contrato": "avisar",
@@ -22,5 +22,107 @@
   "audiencia": "Negocios de e-commerce de Latinoamérica que se registran y pagan solos; antes, el usuario y su equipo",
   "escala": "Supuesto por confirmar: 100 clientes de pago en 6 meses",
   "etapa": "usuarios-reales",
-  "metricaExito": "Supuesto por confirmar: clientes que pagan y vuelven a producir un anuncio en su segundo mes"
+  "metricaExito": "Supuesto por confirmar: clientes que pagan y vuelven a producir un anuncio en su segundo mes",
+  "alcance": {
+    "version": "recomendada",
+    "flujoPrincipal": [
+      "Se registra con Google y Kads le crea su espacio de negocio, separado de los demás",
+      "Elige un plan, paga y recibe su saldo del mes",
+      "Crea su primer producto con fotos y datos",
+      "Genera un anuncio de imagen: ve el costo, acepta y lo descarga",
+      "Elige uno de los 3 estilos de video, revisa el guion y ve el costo antes de producir",
+      "Sigue el avance y descarga el MP4 terminado",
+      "Invita a alguien de su equipo, que entra solo a ese espacio",
+      "Recarga saldo o cambia de plan cuando se le acaba"
+    ],
+    "noGoals": [
+      "Landings, embudo de WhatsApp y Shopify para clientes: después de 20 clientes activos; el equipo propio las conserva",
+      "S.E.P y conexión con Meta para clientes: cuando se confirme qué permisos exige Meta",
+      "Los otros estilos de video y Agregar o Clonar videos: se abren uno a uno al medir el costo real de los 3 primeros",
+      "Oficina virtual, Fábrica, Sketch e investigación completa para clientes: después de estabilizar imagen y video",
+      "App móvil nativa: se revisa con 100 clientes activos; la web debe funcionar en celular",
+      "Otros idiomas en la interfaz: cuando haya demanda fuera de los países de habla hispana",
+      "Que el cliente conecte sus propias claves o su cuenta de ChatGPT o Claude: no está previsto",
+      "Quitar la app de la Mac o las copias instaladas: no está previsto"
+    ]
+  },
+  "modulos": [
+    {
+      "nombre": "cuentas",
+      "objetivo": "Registro, espacio separado por negocio, equipo y permisos",
+      "depende": []
+    },
+    {
+      "nombre": "saldo",
+      "objetivo": "Planes, pagos, saldo prepagado, recargas y topes de gasto",
+      "depende": [
+        "cuentas"
+      ]
+    },
+    {
+      "nombre": "catalogo",
+      "objetivo": "Productos, biblioteca y archivos de cada negocio",
+      "depende": [
+        "cuentas"
+      ]
+    },
+    {
+      "nombre": "generacion",
+      "objetivo": "Fila de trabajos, motores y proveedores de IA sin cobrar dos veces",
+      "depende": [
+        "cuentas",
+        "saldo",
+        "catalogo"
+      ]
+    },
+    {
+      "nombre": "imagen",
+      "objetivo": "Anuncios de imagen de principio a fin",
+      "depende": [
+        "catalogo",
+        "generacion"
+      ]
+    },
+    {
+      "nombre": "video",
+      "objetivo": "Guion, producción y entrega en 3 estilos",
+      "depende": [
+        "catalogo",
+        "generacion"
+      ]
+    },
+    {
+      "nombre": "operacion",
+      "objetivo": "Panel del dueño: clientes, costos, errores y respaldos",
+      "depende": [
+        "cuentas",
+        "saldo",
+        "generacion"
+      ]
+    }
+  ],
+  "capacidades": [
+    "auth",
+    "datos",
+    "api",
+    "frontend",
+    "pagos",
+    "deploy",
+    "observabilidad",
+    "correo",
+    "archivos",
+    "video",
+    "trabajos",
+    "ia",
+    "ia-media"
+  ],
+  "tiempos": {
+    "3": {
+      "inicio": "2026-12-15T11:44:21.445Z"
+    }
+  },
+  "actualizado": "2026-12-15T11:44:21.528Z",
+  "relevo": {
+    "decisiones": 16
+  }
 }
