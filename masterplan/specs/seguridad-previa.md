@@ -42,7 +42,7 @@ EL SISTEMA DEBE instalar todos los paquetes de Remotion en una misma versión ex
 Verifica: `npm audit --audit-level=high` sale 0 en `app/` y `remotion/`, o cada aviso restante queda en `seguridad.md` › Excepciones; un video de prueba se exporta en Mac y en Windows.
 
 ### PRE-008 · Las actualizaciones se comprueban antes de instalarse (cierra SEG-007, paso 3)
-CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Firma el flujo de GitHub que arma el paquete, justo antes de subirlo; `npm run publicar` deja de subir paquetes sin firma.
+CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Arma y firma el flujo del repositorio privado; el público nunca tiene la clave; `npm run publicar` deja de subir paquetes sin firma.
 Verifica: prueba con paquete bueno, paquete alterado y firma ausente; solo el primero se instala y los otros dejan la versión anterior funcionando.
 
 ### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de abrir Landings en la nube)

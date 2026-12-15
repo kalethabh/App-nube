@@ -24,7 +24,7 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 |---|---|---|
 | Página del motor (antes de Inicio) | Tres mensajes distintos | NUBE-007 |
 | `/entrar` | Marca Gala y límite de intentos con el tiempo que falta | UI-005, PRE-003 |
-| Inicio | Avisos de tamaño (NUBE-015), de copia pendiente y de anuncios sin respaldo | NUBE-010, BASE-003 |
+| Inicio | Avisos de motor sin uso (NUBE-013), de tamaño (NUBE-015), de copia pendiente y de anuncios sin respaldo | NUBE-010, BASE-003 |
 | Ajustes › Conexiones | En la nube, qué claves hay y dónde se cambian | NUBE-002 |
 | Ajustes › Guardado | Último respaldo y última copia al disco | NUBE-002, NUBE-010 |
 | Producción y Progreso | «Por revisar» cuando un corte dejó dudas | NUBE-005 |
@@ -38,11 +38,12 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 
 | Situación | Texto |
 |---|---|
-| Apagado, dueño o equipo | «Kads está apagada. Quien administra puede encenderla en Vercel.» |
+| Apagado, dueño o equipo | «Kads está apagada. Quien administra puede encenderla en Vercel. La app de la Mac sigue disponible.» |
 | Preparando | «Estamos trayendo tus datos. Suele tardar unos minutos.» |
 | Falla | «Kads se detuvo. Se reinicia sola; si sigue igual en 10 minutos, revisa Vercel.» |
 | Claves en la nube | «En la nube, las claves se cambian en Vercel.» |
 | Pedido en duda | «No sabemos si este pedido alcanzó a salir. Revísalo antes de repetirlo para no pagar dos veces.» |
+| Motor sin uso | «Kads lleva 2 horas encendida sin uso. Apágala en Vercel para guardar tus horas del mes.» |
 | Copia atrasada | «Hace {n} días que no guardas una copia en tu disco.» |
 | Sección sin marcar | «No tienes acceso a esta sección. Pídeselo a quien administra.» |
 | Función cerrada en la nube | «Esta función todavía no está abierta en la nube. Puedes usarla en la Mac.» |

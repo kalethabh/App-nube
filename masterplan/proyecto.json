@@ -1,7 +1,7 @@
 {
   "nombre": "Kads Studio",
   "modo": "brownfield",
-  "fase": 4,
+  "fase": 6,
   "voz": "negocio",
   "rigor": "alto",
   "contrato": "avisar",
@@ -11,7 +11,7 @@
   "restricciones": [
     "Conservar lo que ya funciona, incluidas la app de la Mac y las copias instaladas",
     "Vercel Pro y un Supabase nuevo solo para Kads; el Supabase de Effi no se toca",
-    "En pruebas, solo lo ya pagado: motor apagado por defecto y uso adicional en 0",
+    "Presupuesto: solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro. Sin cómputo mayor, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren; lo que pida más va a fase futura y se avisa",
     "Orden: seguridad pendiente (SEG-003, 005, 010, 011, 012, 020), Kads en la nube, ola 2 de bases y ola 3 de experiencia",
     "Cobros y pagos fuera del plano: fase futura, sin diseñar ni investigar",
     "Preguntar antes de cambiar CLAUDE.md o AGENTS.md",
@@ -21,7 +21,7 @@
   "creado": "2026-12-15",
   "tipo": "herramienta-interna",
   "audiencia": "El usuario y su equipo",
-  "escala": "Un equipo de hasta 10 personas y un video armándose a la vez (supuesto)",
+  "escala": "Un equipo de hasta 10 personas, 3 de ellas haciendo videos, unas 90 a 100 horas de motor al mes",
   "etapa": "usuarios-reales",
   "metricaExito": "Las 5 etapas pasan su prueba real y durante 30 días los anuncios se hacen solo en la nube, sin perder uno ni pagar dos veces",
   "alcance": {
@@ -40,7 +40,8 @@
       "Abrir Kads a clientes y separar datos por negocio: junto con los cobros",
       "Reescribir la app o pasarla a otra base de datos: si una sola máquina no alcanza",
       "Que el equipo use la IA de textos en la nube: cuando haya una clave de pago por uso (backlog)",
-      "Cambiar kie.ai por APIMart y los textos a AI Gateway: después de encender la nube (backlog)",
+      "Cambiar a APIMart o AI Gateway: fase futura, porque cobran aparte",
+      "Motor siempre encendido: fase futura, porque supera el uso incluido",
       "Sincronizar la Mac y la nube al mismo tiempo: no está previsto",
       "Varios motores a la vez: si hay espera por videos casi todos los días",
       "App móvil nativa: no está prevista; la web debe servir en celular",
@@ -94,12 +95,20 @@
       "fin": "2026-12-15T12:02:04.086Z"
     },
     "4": {
-      "inicio": "2026-12-15T12:02:04.092Z"
+      "inicio": "2026-12-15T12:02:04.092Z",
+      "fin": "2026-12-15T13:27:46.661Z"
+    },
+    "5": {
+      "inicio": "2026-12-15T13:27:46.667Z",
+      "fin": "2026-12-15T13:31:13.031Z"
+    },
+    "6": {
+      "inicio": "2026-12-15T13:31:13.032Z"
     }
   },
-  "actualizado": "2026-12-15T12:02:04.174Z",
+  "actualizado": "2026-12-15T13:31:13.081Z",
   "relevo": {
-    "decisiones": 31
+    "decisiones": 51
   },
   "necesidades": {
     "rasgos": [
@@ -205,5 +214,8 @@
       "fuente": "https://registry.npmjs.org/@axe-core/playwright",
       "verificado": "2026-12-15"
     }
+  },
+  "aprobaciones": {
+    "diseno": "2026-12-15"
   }
 }

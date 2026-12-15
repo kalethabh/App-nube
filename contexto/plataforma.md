@@ -8,7 +8,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 **Rumbo nuevo (2026-12-12/13/14):** Kads Studio pasa a la nube con Vercel Pro (el usuario ya lo tiene) + un Supabase NUEVO solo para Kads (Supabase Pro pagado). Todavía no está desplegado.
 
-**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Costo siempre encendido: 8 GiB ≈ 156-182 USD/mes; 4 GiB ≈ 94-120. Medido: video 5,0 GB de pico; con 4 GB el render se cayó (OOM) y quedó colgado; landing 0,8 GB. Sigue en 8 GiB. **Modo pruebas (decisión del usuario 2026-12-14):** solo lo ya pagado (20 USD incluidos de Vercel Pro + Supabase Pro); `vercel.json` deja el motor en `iad1:0` (Scale 1 para probar; ~118 h/mes caben en 20 USD), on-demand en 0. Al cobrar la app: `iad1:1` y subir el tope.
+**Lista para que el usuario despliegue (rama `ag/plataforma/deploy-vercel-pro`, 2026-12-14):** guía `deploy/VERCEL-PRO-PASO-A-PASO.md` (tope de gasto, proyecto «Kads», SQL, Storage 2 GB, variables, Deploy Hook, Google, etapas y migración de la Mac). `vercel.json` verificado con la documentación oficial; se fijó `regions:["iad1"]` y la puerta entrega `app/dist` (los archivos bajo el `root` de un Daemon no se publican como estáticos). Respaldo sin `.env`, `.git` ni credenciales (salvo las sesiones de Claude Code/Codex del motor, cifradas, por decisión del usuario), sin resubir tras redeploy y con poda. Nueva importación `respaldo.mjs importar-nube` (Mac → nube, con el motor apagado). Medido: video 5,0 GB de pico; con 4 GB el render se cayó (OOM) y quedó colgado; landing 0,8 GB. Sigue en 8 GiB. **Modo pruebas (decisión del usuario 2026-12-14):** solo lo ya pagado (20 USD incluidos de Vercel Pro + Supabase Pro); `vercel.json` deja el motor en `iad1:0` (Scale 1 para probar; ~118 h/mes caben en 20 USD), on-demand en 0.
 
 **Probado en la Mac:** solo la app local (v2026-11-28a). Nada de lo de abajo se ha visto con cuentas reales.
 
@@ -43,7 +43,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
 - **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
 - **Varios modelos de texto (Claude, GPT, Grok, Gemini) con cambio fácil (2026-12-12):** la arquitectura propuesta usa el AI Gateway de Vercel.
-- **El plano es solo la herramienta (usuario, 2026-12-15):** sin cobros ni clientes, que quedan para después. IA de textos en la nube: solo el dueño.
+- **El plano es solo la herramienta, con costo adicional 0 (usuario, 2026-12-15):** Vercel Pro con su uso incluido y un proyecto Micro en Supabase Pro. Unas 90-100 h de motor al mes. Lo que cobre más (siempre encendido, APIMart, AI Gateway, Contabo) es fase futura: `masterplan/backlog.md`. IA de textos en la nube: solo el dueño.
 - **El Supabase de `centro-control-klickshoppe` (Effi) no se toca.** No pausar ni borrar `centro-de-control` ni `effi-dashboard` sin permiso.
 - Contabo quedó preparado y no comprado (2026-11-27); es respaldo.
 - Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado (PR #256); nunca guardar ese correo en el código ni en el contexto. Cuentas locales: una base local, para unas 10 personas.
@@ -53,11 +53,9 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-0. **Plano de la nube:** falta tu «sí». Leer `masterplan/relevos/04-puertas.md`.
+0. **Plano de la nube aprobado (2026-12-15), sin construir:** 45 tareas. Sigue la ola 1 (seguridad). Leer `masterplan/relevos/05-planear.md`.
 1. **No desplegar aún:** el motor exige `.env` y en la nube no existe, así que no genera nada (NUBE-001). Después, desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
 2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
-3. Cliente de APIMart que reemplace `produccion/kie-client.js` y revisión de `produccion/catalogo-modelos.json`. Quien: `motor-produccion`.
-4. Conectar el AI Gateway de Vercel para los modelos de texto. Quien: `plataforma` con `arquitecto`.
 5. Tras fusionar la revisión de seguridad: si usabas el conector de Claude, prenderlo otra vez y pegar la dirección nueva. Quien: usuario.
 6. Activar Google en Supabase y autorizar el retorno de la dirección definitiva. Quien: usuario.
 7. Probar en la nube generación real de imagen, video, Sketch, Embudo, landings, archivo y restauración, con presupuesto aprobado. Quien: `plataforma` + dueños.

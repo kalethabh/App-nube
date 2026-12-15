@@ -1,12 +1,22 @@
-# Para después
+# Fase futura
 
-No hace falta para cerrar este plano. Cada punto se revisa cuando las 5 etapas de la nube estén probadas.
+## Necesita gastar más que lo ya pagado
+No se diseña ni se investiga hasta que el usuario lo pida (D-045).
+
+| Qué | Qué permitiría |
+|---|---|
+| Motor siempre encendido | Kads abierta todo el día; el cálculo del 2026-12-15 fue de 156 a 182 USD al mes en total |
+| Clave de pago por uso para textos, o AI Gateway (D-007) | Que el equipo escriba guiones y haga imágenes en la nube |
+| Cambiar kie.ai por APIMart (D-005) | Un solo proveedor de imagen, video y música |
+| Más de 3 personas haciendo videos | Necesita la licencia de pago de Remotion |
+| Más de una máquina a la vez | Armar varios videos en paralelo |
+| Servidor alquilado de respaldo (Contabo) | Otra salida si Vercel falla |
+| Cobros y clientes | Vender Kads. Lo ya escrito está en el commit `13563f12` |
+
+## No cuesta más, pero no hace falta ahora
 
 | Qué | Por qué espera |
 |---|---|
-| Cambiar kie.ai por APIMart (D-005) | La nube funciona con kie.ai; cambiar las dos cosas a la vez esconde la causa de una falla |
-| Textos por AI Gateway (D-007) | Hoy sirve la sesión del dueño, solo para él. Es lo primero que se necesita si quieres que tu equipo escriba guiones o haga imágenes en la nube; se paga por uso |
-| Bajar el motor a 4 GB | Ahorra unos 62 USD al mes; primero hay que repetir la prueba de memoria |
-| Encender y apagar el motor desde Kads | Vercel tiene una API para hacerlo; hoy se hace en su panel |
+| Bajar el motor a 4 GB | **Duplicaría las horas incluidas, a unas 180 o 200 al mes.** El video no pasó con 4 GB; primero hay que arreglar el armado y repetir la prueba. Conviene verlo al terminar la etapa 3 |
+| Encender y apagar el motor desde Kads | Vercel tiene una API, pero exige guardar una llave con mucho poder sobre la cuenta |
 | Biblioteca sincronizada con IA-VID-AUTOMATIC desde la nube | Necesita guardar una llave de GitHub en el motor |
-| Cobros y clientes | Fase futura. Lo ya escrito está en el commit `13563f12` |

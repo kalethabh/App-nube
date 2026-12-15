@@ -7,14 +7,13 @@ Fases 3 y 4 · 2026-12-15 · Las rutas de la app no cambian de forma. Solo lo nu
 - Lo nuevo agrega `codigo` al lado de `error`; las pantallas viejas lo ignoran.
 - La app y el motor salen siempre en la misma versión, así que no hay versiones de API. La pantalla abierta pide recargar al cambiar la versión, como hoy.
 
-## Rutas nuevas
+## Ruta nueva
 
 | Ruta | Permiso | Respuesta | Errores | Límite | Requisito |
 |---|---|---|---|---|---|
 | `GET /api/nube/estado` | Cualquiera ve `estado`; el dueño ve todo | `{ estado: "apagado"\|"preparando"\|"listo"\|"falla", desde, respaldo, copiaExterna, gb }` | 429; 503 si Supabase no responde | 120 por minuto y dirección | NUBE-002, 007, 010 |
-| `GET /api/nube/vigilar` | `CRON_SECRET`, comparado en tiempo constante | `{ aviso: "cayo"\|"volvio"\|null }`; repetirla no repite el correo | 401; 503 | Cada 5 minutos | NUBE-013 |
 
-Las dos las contesta la puerta sin pasar por el motor, así que responden aunque esté apagado. En la Mac no existen y la interfaz no las pide.
+La contesta la puerta sin pasar por el motor, así que responde aunque esté apagado. En la Mac no existe y la interfaz no la pide.
 
 ## Rutas que cambian
 

@@ -7,7 +7,7 @@ Que el usuario y su equipo hagan en la nube todo lo que hoy hacen en la Mac, sin
 La nube ya está construida (`vercel.json`, `api/`, `deploy/nube/`) y probada solo en simulación. Aquí va lo que falta.
 
 ## Fuera de alcance
-Cobrar, abrir Kads a clientes, reescribir la app y cambiar de proveedor de imagen, video o textos.
+Cobrar, abrir Kads a clientes, reescribir la app, cambiar de proveedor y todo lo que cueste más que lo ya pagado (D-045).
 
 ## Requisitos · antes de encender
 
@@ -61,17 +61,21 @@ Verifica: importación real con recuento igual en los dos lados; repetirla sin `
 MIENTRAS el dueño no marque una sección en Usuarios, EL SISTEMA DEBE negarla a los demás; el dueño la marca solo después de anotar la prueba de su etapa.
 Verifica: las 5 etapas de `deploy/VERCEL-PRO-PASO-A-PASO.md` con su resultado anotado; una cuenta de empleado recibe 403 en una sección sin marcar.
 
-### NUBE-013 · Aviso si se cae cuando ya esté siempre encendida
-MIENTRAS el motor esté marcado como siempre encendido, SI pasa 5 minutos sin turno vigente, por la causa que sea, ENTONCES EL SISTEMA DEBE avisar por correo al dueño una vez por caída y otra al volver.
-Verifica: cierre a la fuerza en prueba; llega un aviso. Con el motor en modo pruebas no llega ninguno.
+### NUBE-013 · Avisar si el motor quedó encendido sin uso
+CUANDO el motor lleva 2 horas sin generaciones ni cambios, EL SISTEMA DEBE avisar al dueño en pantalla y por su Gmail, si está configurado, que sigue gastando horas incluidas; una vez por rato sin uso.
+Verifica: con reloj simulado sale un aviso a las 2 horas y otro solo después de volver a usarse; sin Gmail, solo en pantalla.
 
 ### NUBE-014 · La IA de textos es solo del dueño en la nube
 MIENTRAS la IA de textos use la sesión personal del dueño, EL SISTEMA DEBE negar en la nube a las demás personas las secciones que la usan, aunque estén marcadas.
 Verifica: un empleado con Nuevo anuncio marcado recibe 403 en la nube y entra en la Mac; Usuarios muestra esas secciones como «Solo tú».
 
 ### NUBE-015 · Saber cuánto pesa lo que se descarga al encender
-CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño y los anuncios más pesados; es un aviso, no un bloqueo.
+CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo.
 Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 3 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
+
+### NUBE-016 · Nunca gastar más de lo ya pagado
+CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, el tope de gasto queda encendido y Kads usa un solo proyecto Micro.
+Verifica: captura de los dos topes antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
 
 ## Preguntas abiertas
 Ninguna.

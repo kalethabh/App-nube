@@ -42,3 +42,10 @@
 2026-12-15 | D-042 | En la nube, las secciones con IA de textos son solo del dueño: los términos de Anthropic y ChatGPT no permiten compartir la cuenta. Se abren al equipo con una clave de pago por uso (D-007) | revisión de la fase 4
 2026-12-15 | D-043 | Antes de cada pedido de pago se guarda en la nube una marca de intento; con duda queda «Por revisar» y no se repite solo | revisión de la fase 4
 2026-12-15 | D-044 | Segunda y última vuelta: 0 BLOCKER; se corrigieron los 9 MAJOR y 6 MINOR del revisor y los 5 hallazgos y 5 ítems del crítico. Sin otra vuelta, por la regla de rigor alto | fase 4
+2026-12-15 | D-045 | Presupuesto obligatorio para todo el plano: solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro, el de Kads. Sin cómputo más grande, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren. Lo que necesite más no se diseña: va a fase futura y se avisa | mensaje del usuario, fase 4
+2026-12-15 | D-046 | Diseño aprobado por el usuario («Sí, así»), con la restricción D-045 | mensaje del usuario, fase 4
+2026-12-15 | D-047 | Por D-045 pasan a fase futura: motor siempre encendido y su vigilante, APIMart (D-005), AI Gateway (D-007), más de 3 personas haciendo videos y Contabo | revisión de las puertas con D-045
+2026-12-15 | D-048 | Tope de 18 USD con pausa en el proyecto de Vercel y tope de gasto encendido en Supabase, los dos antes del primer encendido; unas 90 a 100 horas de motor al mes | propuesta de Claude para cumplir D-045
+2026-12-15 | D-049 | El tope de Vercel para Kads es 18 USD menos lo que gasten los otros proyectos de la cuenta, porque los 20 incluidos son de todos; con menos de 10 disponibles no se enciende y se avisa. Corrige D-048 | revisión del plan, fase 5
+2026-12-15 | D-050 | Plan de construcción: 4 pasos en el orden pedido. Revisión única del plan: 0 BLOCKER; se corrigieron los 7 MAJOR y 5 MINOR, sin otra vuelta, según la regla de la fase 5 | fase 5
+2026-12-15 | D-051 | Los paquetes para copias instaladas se arman y firman en el repositorio privado; el público nunca tiene la clave | revisión del plan, fase 5
