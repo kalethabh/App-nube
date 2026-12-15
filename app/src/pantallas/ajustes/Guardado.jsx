@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, Cloud, FolderOpen, HardDriveDownload, Save } 
 import { Boton, CampoTexto, Esqueleto, Interruptor, Seccion, Selector, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { ErrorDeCarga } from '../../componentes/ErrorDeCarga.jsx';
 import { useDatos, invalidar } from '../../datos/api.js';
+import { descripcionDelError, textoDeFecha, TEXTO_SIN_COPIA, TEXTO_SIN_RESPALDO, useEstadoNube } from '../../datos/nube.js';
 import { useLugarDeClaves } from './Conexiones.jsx';
 
 async function pedir(url = '/api/guardado', opciones = {}) {
@@ -30,40 +31,68 @@ function Linea({ titulo, e }) {
 
 /**
  * Guardado en la nube: los datos se respaldan solos, no hay nada que elegir (ni carpeta, ni «Guardar ahora»).
- * Los dos lugares de las fechas (último respaldo y última copia al disco) quedan puestos: la tarea de avisos los conecta
- * pasando `respaldo` y `copiaDisco` (texto ya escrito, por ejemplo «hace 3 horas»). Sin dato, dicen que aún no se muestran:
- * nunca «Sin respaldo todavía» si no se sabe que no hay.
+ * Los dos lugares de las fechas (último respaldo y última copia al disco) se llenan con `respaldo` y `copiaDisco` (texto ya escrito,
+ * por ejemplo «12 de diciembre, 10:30 · hace 3 h»). Sin dato, dicen que aún no se muestran. `cargando` los cambia por un esqueleto,
+ * `error` (un ErrorDeCarga o un texto) los reemplaza, y `sinFechas` los quita (quien no administra no ve fechas).
  */
-export function GuardadoNube({ respaldo = null, copiaDisco = null }) {
+export function GuardadoNube({ respaldo = null, copiaDisco = null, cargando = false, error = null, sinFechas = false }) {
   return (
     <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">
       <Tarjeta>
         <p className="ajustes__nota">En la nube, tus anuncios, productos y ajustes se respaldan solos. No tienes que elegir carpeta ni guardar nada.</p>
-        <div className="guardado__estado">
-          <div className="guardado__linea" data-lugar="fecha-respaldo">
-            <Cloud size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
-            <div>
-              <strong>Último respaldo</strong>
-              <p className="ajustes__nota">{respaldo || 'Todavía no se muestra la fecha.'}</p>
+        {sinFechas ? null : cargando ? (
+          <Esqueleto alto={72} />
+        ) : error ? (
+          error
+        ) : (
+          <div className="guardado__estado">
+            <div className="guardado__linea" data-lugar="fecha-respaldo">
+              <Cloud size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
+              <div>
+                <strong>Último respaldo</strong>
+                <p className="ajustes__nota">{respaldo || 'Todavía no se muestra la fecha.'}</p>
+              </div>
+            </div>
+            <div className="guardado__linea" data-lugar="fecha-copia-disco">
+              <HardDriveDownload size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
+              <div>
+                <strong>Última copia en tu disco</strong>
+                <p className="ajustes__nota">{copiaDisco || 'Todavía no se muestra la fecha.'}</p>
+              </div>
             </div>
           </div>
-          <div className="guardado__linea" data-lugar="fecha-copia-disco">
-            <HardDriveDownload size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
-            <div>
-              <strong>Última copia en tu disco</strong>
-              <p className="ajustes__nota">{copiaDisco || 'Todavía no se muestra la fecha.'}</p>
-            </div>
-          </div>
-        </div>
+        )}
       </Tarjeta>
     </Seccion>
   );
 }
 
+/** Lo de arriba, con lo que dice /api/nube/estado (T22). El equipo no ve fechas; si no carga, lo dice y deja reintentar. */
+function GuardadoNubeConectado() {
+  const { fase, info, error, recargar } = useEstadoNube();
+  const [reintentando, setReintentando] = useState(false);
+  if (fase === 'equipo') return <GuardadoNube sinFechas />;
+  if (fase === 'cargando' || fase === 'leyendo') return <GuardadoNube cargando />;
+  if (fase === 'error') {
+    const d = descripcionDelError(error);
+    const reintentar = async () => {
+      setReintentando(true);
+      try {
+        await recargar();
+      } finally {
+        setReintentando(false);
+      }
+    };
+    return <GuardadoNube error={d.tipo === 'general' ? <ErrorDeCarga que="las fechas del respaldo" alReintentar={reintentar} reintentando={reintentando} variante="compacto" /> : <p className="ajustes__nota" role="alert">{d.texto}</p>} />;
+  }
+  if (fase !== 'listo') return <GuardadoNube sinFechas />;
+  return <GuardadoNube respaldo={textoDeFecha(info.respaldo) || TEXTO_SIN_RESPALDO} copiaDisco={textoDeFecha(info.copia) || TEXTO_SIN_COPIA} />;
+}
+
 /** Dónde corre la app decide qué se ve: en la Mac, lo de siempre; en la nube, solo lo que es verdad allí. */
 export function Guardado() {
   const lugar = useLugarDeClaves();
-  if (lugar.claves) return lugar.nube ? <GuardadoNube /> : <GuardadoEnLaMac />;
+  if (lugar.claves) return lugar.nube ? <GuardadoNubeConectado /> : <GuardadoEnLaMac />;
   if (!lugar.error) {
     return (
       <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">

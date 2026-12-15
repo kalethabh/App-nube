@@ -24,6 +24,7 @@ import { Saldo, Plataformas, Modelos } from './Paneles.jsx';
 import { PorProducto, Recientes } from './Listas.jsx';
 import { abiertaEnNube, tienePermiso, useCuenta } from '../../datos/cuenta.js';
 import { ConexionesFaltantes } from './ConexionesFaltantes.jsx';
+import { AvisosNube } from './AvisosNube.jsx';
 import './inicio.css';
 
 // (2026-11-29a) con el inicio de sesión apagado, un aviso pequeño para activarlo (se puede cerrar: «Ahora no»)
@@ -129,6 +130,9 @@ export default function Inicio() {
       <ConexionesFaltantes />
 
       <AvisoCuentas />
+
+      {/* (T22) solo en la nube y solo para el dueño: más de 7 días sin copia en su disco y más de 4 GB activos */}
+      <AvisosNube />
 
       {unaCifra ? null : cifras}
 
