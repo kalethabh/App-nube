@@ -368,7 +368,7 @@
       "node --test app/herramientas/probar-nube.mjs"
     ],
     "checkpoint": "git add deploy/nube/estado.mjs app/herramientas/probar-nube-respaldo.mjs && git commit -m \"[AG-plataforma] T11: Respaldo que baja una vez y sube primero lo liviano\" && git tag mp-T11",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -603,7 +603,7 @@
       "vercel.json",
       "app/herramientas/probar-estado-motor.mjs"
     ],
-    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md. Anotar preparando apenas toma el turno. Con 2 o más fallas seguidas (columna fallas) mostrar falla.",
+    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md. Anotar preparando apenas toma el turno. Con 2 o más fallas seguidas (columna fallas) mostrar falla. Un error al guardar no debe impedir que el motor suelte el turno y salga.",
     "criterios": [
       "CUANDO el motor se apaga en orden EL SISTEMA DEBE mostrar apagado y no volver a consultar",
       "CUANDO está restaurando EL SISTEMA DEBE mostrar que se prepara y responder bien la revisión de vida",
