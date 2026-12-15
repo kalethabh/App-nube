@@ -25,7 +25,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add package.json app/herramientas/probar-todo.mjs masterplan/bin/masterplan.mjs && git commit -m \"[AG-plataforma] T01: Una sola orden para las pruebas que ya existen\" && git tag mp-T01",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "hito": "esqueleto",
     "actualizado": "2026-12-15T14:24:52.279Z"
