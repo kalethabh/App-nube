@@ -40,18 +40,28 @@ export function seccionesDeSolicitud(ruta,metodo='GET') {
  }
  return [];
 }
+/** PRE-005: el archivo que el dueño corre en Supabase y el aviso con su código (api.md: 403 PERMISOS_SIN_PREPARAR). */
+export const SQL_PERMISOS='deploy/supabase-permisos-google.sql';
+export const CODIGO_PERMISOS_SIN_PREPARAR='PERMISOS_SIN_PREPARAR';
+export const MENSAJE_PERMISOS_SIN_PREPARAR=`Falta preparar la base de datos: corre ${SQL_PERMISOS} en Supabase.`;
+/** ¿Se niega esta solicitud porque falta la migración de permisos? (solo a quien no es dueño y solo en una sección: salir y lo común siguen). */
+export function permisosSinPreparar(cuenta,ruta,metodo) {
+ if(!cuenta || cuenta.rol==='owner' || cuenta.permisosPreparados!==false)return false;
+ return seccionesDeSolicitud(ruta,metodo)!==null;
+}
 export function puedeSolicitud(cuenta,ruta,metodo) {
  if(cuenta.rol==='owner')return true;
  const requerida=seccionesDeSolicitud(ruta,metodo);
  if(requerida===null)return true;
- // Antes de aplicar la migración, conserva el acceso anterior de las cuentas ya aprobadas.
- if(cuenta.permisosPreparados===false && requerida.length)return true;
+ // PRE-005: sin la migración de permisos, quien no es dueño no entra a ninguna sección (antes se abría de más).
+ if(cuenta.permisosPreparados===false)return false;
  return tienePermiso({...cuenta,activo:true},...requerida);
 }
 
 // Las acciones que trasladan o crean contenido entre dos secciones necesitan ambos accesos.
 export function puedeAccion(cuenta,ruta,body={}) {
- if(!cuenta || cuenta.rol==='owner' || cuenta.permisosPreparados===false)return true;
+ if(!cuenta || cuenta.rol==='owner')return true;
+ if(permisosSinPreparar(cuenta,ruta,'POST'))return false;
  ruta=rutaParaPermisos(ruta) ?? '';
  const tiene=(...ids)=>tienePermiso({...cuenta,activo:true},...ids);
  if(/^\/api\/imagen-ads\/video(\/|$)/.test(ruta))return tiene('imagenes') && tiene('videos');
@@ -62,6 +72,9 @@ export function puedeAccion(cuenta,ruta,body={}) {
  return true;
 }
 export function porteroAcciones(req,res,next) {
- if(!['GET','HEAD','OPTIONS'].includes(req.method) && !puedeAccion(req.cuenta,req.path,req.body))return res.status(403).json({error:'Esta acción necesita permiso para las dos secciones que utiliza. Pide acceso al administrador.'});
+ if(!['GET','HEAD','OPTIONS'].includes(req.method) && !puedeAccion(req.cuenta,req.path,req.body)) {
+  if(permisosSinPreparar(req.cuenta,req.path,req.method))return res.status(403).json({error:MENSAJE_PERMISOS_SIN_PREPARAR,codigo:CODIGO_PERMISOS_SIN_PREPARAR});
+  return res.status(403).json({error:'Esta acción necesita permiso para las dos secciones que utiliza. Pide acceso al administrador.'});
+ }
  next();
 }

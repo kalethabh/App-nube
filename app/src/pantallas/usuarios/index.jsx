@@ -184,7 +184,7 @@ export default function Usuarios() {
           {datos?.permisosPreparados === false ? (
             <div className="us-aviso" role="status">
               <p>
-                <strong>Falta preparar los permisos por sección en Supabase.</strong> Descarga el SQL, pégalo en el SQL Editor de tu proyecto y pulsa Run. Mientras tanto, las cuentas aprobadas conservan el acceso de antes.
+                <strong>Falta preparar la base de datos: corre {datos.falta || 'deploy/supabase-permisos-google.sql'} en Supabase.</strong> Descarga el SQL, pégalo en el SQL Editor de tu proyecto y pulsa Run. Mientras tanto, solo tú entras: las demás personas ven un aviso en cada sección.
               </p>
               <Boton variante="secundario" tamano="chico" icono={Download} href="/api/acceso/permisos.sql" download="kads-permisos.sql">Descargar el SQL</Boton>
             </div>

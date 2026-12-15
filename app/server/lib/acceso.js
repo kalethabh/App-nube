@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {RAIZ} from './rutas.js';
 import { SECCIONES, IDS_SECCIONES,normalizarSecciones } from '../../compartido/permisos.js';
-import { puedeSolicitud } from './permisos.js';
+import { puedeSolicitud,permisosSinPreparar,SQL_PERMISOS,CODIGO_PERMISOS_SIN_PREPARAR,MENSAJE_PERMISOS_SIN_PREPARAR } from './permisos.js';
 import { registrarGoogle,volverSeguro,origenAcceso } from './acceso-google.js';
 import { leerDelEnv } from './claves.js';
 import { DOMINIO, PUERTA } from './servidor.js';
@@ -167,16 +167,29 @@ async function usuarioDe(token) {
   return usuario;
 }
 
+// PRE-005: lo que la base contesta cuando algo NO existe (función, tabla o columna) frente a un fallo pasajero.
+// Solo lo primero cuenta como «falta la migración»; un 5xx, un 429 o un corte de red nunca (se reintenta y nada se recuerda).
+const SQL_CUENTAS = 'deploy/supabase-kads.sql';
+const CODIGO_CUENTAS_SIN_PREPARAR = 'CUENTAS_SIN_PREPARAR';
+const faltaEnBase = (r) => !r.ok && (r.status === 404 || ['PGRST202', 'PGRST205', '42883', '42P01', '42703'].includes(String(r.datos?.code || '')));
+const errorCuentasSinPreparar = () => Object.assign(new Error(`Falta preparar la base de datos: corre ${SQL_CUENTAS} en Supabase.`), { status: 503, codigo: CODIGO_CUENTAS_SIN_PREPARAR });
+/** Una llamada a la base que nunca lanza: un corte o un tiempo agotado vuelve como «no ok», sin detalles internos. */
+const sbSeguro = (ruta, o) => sb(ruta, o).catch(() => ({ ok: false, status: 0, datos: null }));
+
 /** Su rol en Kads; la base verifica la reserva del administrador y registra a los demás como pendientes. */
 async function rolDe(usuario, token) {
   const c = rolesCache.get(usuario.id);
   if (c && c.hasta > Date.now()) return c;
-  let r = await sb('/rest/v1/rpc/kads_mi_acceso', { metodo: 'POST', token, cuerpo: {} });
-  const permisosPreparados=r.status!==404;
-  if(!permisosPreparados)r=await sb('/rest/v1/rpc/kads_mi_rol',{metodo:'POST',token,cuerpo:{}});
+  let r = await sbSeguro('/rest/v1/rpc/kads_mi_acceso', { metodo: 'POST', token, cuerpo: {} });
+  // Falta la función o la columna de permisos (deploy/supabase-permisos-google.sql): el rol se lee con la función vieja, solo para
+  // reconocer al dueño; quien no lo sea queda sin secciones (permisos.js lo cierra). Un fallo pasajero no llega aquí.
+  const permisosPreparados = !faltaEnBase(r);
+  if (!permisosPreparados) r = await sbSeguro('/rest/v1/rpc/kads_mi_rol', { metodo: 'POST', token, cuerpo: {} });
   const fila = Array.isArray(r.datos) ? r.datos[0] : r.datos;
   if (!r.ok || !fila?.rol) {
-    const e = new Error(r.status === 404 ? 'Falta preparar Supabase para Kads: corre deploy/supabase-kads.sql en el editor SQL de Supabase.' : 'No pude leer tu rol en Supabase.');
+    // sin la tabla o la función de cuentas (deploy/supabase-kads.sql) nadie entra y se dice qué SQL falta
+    if (faltaEnBase(r)) throw errorCuentasSinPreparar();
+    const e = new Error('No pude leer tu rol en Supabase.');
     e.status = 503;
     throw e;
   }
@@ -186,6 +199,17 @@ async function rolDe(usuario, token) {
   else if (fila.rol === 'pendiente') enlaceAdmin().then((e) => avisarSolicitud({ id: usuario.id, correo: usuario.correo, nombre: fila.nombre, correoAdmin: leerDelEnv('KADS_CORREO_ADMIN') || process.env.KADS_CORREO_ADMIN || null, enlace: `${e}/#/usuarios` })).catch(() => {});
   rolesCache.set(usuario.id, v);
   return v;
+}
+
+/** Con una sesión recién abierta: si faltan las cuentas en la base, el error que la entrada muestra; si no (o si el fallo es pasajero), null. */
+async function cuentasSinPreparar(accessToken) {
+  try {
+    const usuario = await usuarioDe(accessToken);
+    if (usuario) await rolDe(usuario, accessToken);
+  } catch (e) {
+    if (e.codigo === CODIGO_CUENTAS_SIN_PREPARAR) return e;
+  }
+  return null;
 }
 
 /** La sesión del pedido (renovándola si venció): { usuario, rol, nombre, token } | null. */
@@ -230,7 +254,7 @@ export async function porteroAcceso(req, res, next) {
   try {
     s = await sesionDe(req, res);
   } catch (e) {
-    return esApi(req) ? res.status(e.status || 503).json({ error: e.message }) : res.status(e.status || 503).type('html').send(pagina('Kads Studio', `<p>${esc(e.message)}</p>`, { req }));
+    return esApi(req) ? res.status(e.status || 503).json({ error: e.message, ...(e.codigo ? { codigo: e.codigo } : {}) }) : res.status(e.status || 503).type('html').send(pagina('Kads Studio', `<p>${esc(e.message)}</p>`, { req }));
   }
   if (!s) {
     if (esApi(req)) return res.status(401).json({ error: 'Tu sesión terminó: vuelve a entrar.', entrar: '/entrar' });
@@ -247,6 +271,11 @@ export async function porteroAcceso(req, res, next) {
       : `Tu solicitud para usar Kads Studio le llegó ${admin ? `a ${admin}` : 'al administrador'}. Cuando te apruebe y elija tus secciones, podrás entrar.`;
     if (esApi(req)) return res.status(403).json({ error: msg, solicitud: rechazado ? 'rechazada' : 'enviada' });
     return res.status(403).type('html').send(pagina(rechazado ? 'Solicitud no aprobada' : 'Solicitud enviada', `<p>${esc(msg)}</p>${rechazado ? '' : '<p class="suave">Te puede tomar un rato. Esta página se revisa sola: cuando te apruebe, entras sin hacer nada.</p><a class="google" href="/">Revisar de nuevo</a>'}<p class="suave">Entraste como ${esc(s.usuario.correo)}.</p><form method="post" action="/api/acceso/salir"><button class="sec">Salir</button></form>${ESPERA}`));
+  }
+  // PRE-005: sin la migración de permisos, quien no es dueño no entra a ninguna sección (el dueño sí: se reconoce por su rol)
+  if (permisosSinPreparar(s, req.path, req.method)) {
+    if (esApi(req) || req.path.startsWith('/landing/')) return res.status(403).json({ error: MENSAJE_PERMISOS_SIN_PREPARAR, codigo: CODIGO_PERMISOS_SIN_PREPARAR });
+    return res.status(403).type('html').send(pagina('Falta preparar la base', `<p>${esc(MENSAJE_PERMISOS_SIN_PREPARAR)}</p><form method="post" action="/api/acceso/salir"><button class="sec">Salir</button></form>`));
   }
   if (s.rol !== 'owner') {
     const escribe = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
@@ -400,6 +429,8 @@ export function rutasAcceso(appBase, json) {
     if (!correo || !clave) return res.status(400).json({ error: 'Escribe tu correo y tu clave.' });
     const r = await sb('/auth/v1/token?grant_type=password', { metodo: 'POST', cuerpo: { email: correo, password: clave } });
     if (!r.ok || !r.datos?.access_token) return res.status(401).json({ error: /confirm/i.test(JSON.stringify(r.datos || '')) ? 'Confirma tu correo primero (revisa tu bandeja).' : 'Correo o clave incorrectos.' });
+    const sinCuentas = await cuentasSinPreparar(r.datos.access_token);
+    if (sinCuentas) return res.status(503).json({ error: sinCuentas.message, codigo: sinCuentas.codigo }); // nadie entra: no se guarda la sesión
     ponerCookies(req, res, r.datos);
     res.json({ ok: true });
   });
@@ -412,6 +443,8 @@ export function rutasAcceso(appBase, json) {
     const r = await sb('/auth/v1/signup', { metodo: 'POST', cuerpo: { email: correo, password: clave, data: { nombre } } });
     if (!r.ok) return res.status(400).json({ error: /registered|exists/i.test(JSON.stringify(r.datos || '')) ? 'Ese correo ya tiene cuenta: usa «Entrar».' : 'No pude crear la cuenta.' });
     if (!r.datos?.access_token) return res.json({ ok: true, aviso: 'Listo. Confirma tu correo (revisa tu bandeja) y después entra.' });
+    const sinCuentas = await cuentasSinPreparar(r.datos.access_token);
+    if (sinCuentas) return res.status(503).json({ error: sinCuentas.message, codigo: sinCuentas.codigo });
     ponerCookies(req, res, r.datos);
     res.json({ ok: true });
   });
@@ -443,10 +476,10 @@ export function rutasAcceso(appBase, json) {
   });
   app.get('/api/acceso/usuarios', async (req, res) => {
     if (MODO === 'local') return res.set('Cache-Control', 'no-store').json({ usuarios: locales.listar(), permisosPreparados: true, secciones: SECCIONES, modo: 'local' });
-    let r = await sb('/rest/v1/rpc/kads_lista_accesos', { metodo: 'POST', token: req.cuenta.token, cuerpo: {} });
-    const permisosPreparados=r.status!==404;if(!permisosPreparados)r=await sb('/rest/v1/rpc/kads_lista_usuarios',{metodo:'POST',token:req.cuenta.token,cuerpo:{}});
+    let r = await sbSeguro('/rest/v1/rpc/kads_lista_accesos', { metodo: 'POST', token: req.cuenta.token, cuerpo: {} });
+    const permisosPreparados=!faltaEnBase(r);if(!permisosPreparados)r=await sbSeguro('/rest/v1/rpc/kads_lista_usuarios',{metodo:'POST',token:req.cuenta.token,cuerpo:{}});
     if (!r.ok) return res.status(r.status === 403 ? 403 : 502).json({ error: 'No pude leer los usuarios en Supabase.' });
-    res.json({ usuarios: r.datos || [],permisosPreparados,secciones:SECCIONES });
+    res.json({ usuarios: r.datos || [],permisosPreparados,secciones:SECCIONES,...(permisosPreparados?{}:{falta:SQL_PERMISOS,codigo:CODIGO_PERMISOS_SIN_PREPARAR}) });
   });
   app.put('/api/acceso/usuarios/:id', json, async (req, res) => {
     const rol = String(req.body?.rol || '');
@@ -458,7 +491,7 @@ export function rutasAcceso(appBase, json) {
       return res.status(r.ok ? 200 : r.status || 400).json(r.ok ? { ok: true, correo: r.correo } : { error: r.error });
     }
     const r = await sb(`/rest/v1/rpc/${secciones===undefined?'kads_cambiar_rol':'kads_cambiar_acceso'}`, { metodo: 'POST', token: req.cuenta.token, cuerpo: { p_usuario: req.params.id, p_rol: rol,...(secciones===undefined?{}:{p_secciones:normalizarSecciones(secciones)}) } });
-    if (!r.ok) return res.status(r.status===404?503:400).json({ error:r.status===404?'Falta actualizar los permisos en Supabase: ejecuta deploy/supabase-permisos-google.sql.':r.datos?.message || 'No se pudo guardar el acceso.' });
+    if (!r.ok) return faltaEnBase(r) ? res.status(503).json({ error: MENSAJE_PERMISOS_SIN_PREPARAR, codigo: CODIGO_PERMISOS_SIN_PREPARAR }) : res.status(400).json({ error: r.datos?.message || 'No se pudo guardar el acceso.' });
     rolesCache.delete(req.params.id);
     res.json({ ok: true });
   });
