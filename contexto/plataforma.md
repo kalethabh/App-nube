@@ -43,7 +43,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **Marca de pago antes de cada pedido de pago, solo en la nube (D-043, D-068).** «Por revisar» no se repite solo.
 - **IA de textos en la nube: solo el dueño (D-042, D-065).** El equipo ve y edita. Abrirla al equipo pediría una clave de pago por uso, que hoy no existe (fase futura).
 - **Sesiones de IA del motor en el respaldo cifrado (decisión del usuario, 2026-12-14).** `.env`, `.git` y credenciales no entran.
-- **La nube se publica solo con «Actualizar» (D-041).** Los paquetes firmados se arman en el repositorio privado (D-051).
+- **La nube se publica solo con «Actualizar» (D-041).** En Vercel (`kads-studio`), Ignored Build Step está en «No construyas nada» hasta la etapa 1; ahí pasa a «Solo producción», porque el ajuste actual también cancela «Actualizar» (D-073). Los paquetes firmados se arman en el repositorio privado (D-051).
 - **Repositorio App-nube público por decisión del usuario (D-059).** Los documentos versionados no describen fallas abiertas; ninguna clave ni dato personal va a git.
 - **Fuera de alcance del plano (D-045, D-047):** cobros, planes y clientes; abrir Kads a clientes; reescribir la app; cambiar de base de datos.
 - Contabo: preparado y no comprado; es respaldo de fase futura.

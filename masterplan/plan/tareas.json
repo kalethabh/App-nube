@@ -1063,13 +1063,14 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
+    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD. Vercel (D-073): tras fusionar, pasar Ignored Build Step de «No construyas nada» a «Solo producción», publicar a mano desde main y después probar «Actualizar».",
     "criterios": [
       "CUANDO se importa la selección EL SISTEMA DEBE mostrar los mismos productos y lotes elegidos",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
       "CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
-      "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada"
+      "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada",
+      "CUANDO se sube una rama o se fusiona en main EL SISTEMA DEBE no compilar en Vercel, y CUANDO se pulsa «Actualizar» EL SISTEMA DEBE publicar la versión nueva"
     ],
     "verificar": [
       "grep -qE \"^\\| 1 \\| pasa \\|\" masterplan/etapas.md"

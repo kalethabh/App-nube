@@ -109,6 +109,17 @@ se elige Micro.
 Antes de este paso, quien te ayuda tiene que haber publicado en la rama **main** la versión nueva de Kads, con tu «sí». Vercel construye lo que haya en esa rama.
 **DETENTE Y AVISA** si no te lo han confirmado.
 
+**Si el proyecto ya existe** (`kads-studio`), no crees otro. Anota su dirección, haz primero los pasos 1.6 y 1.7, y después publica así:
+
+1. **Settings** → **Build and Deployment** → **Ignored Build Step**: cámbialo de **Don't build anything** a **Only build production**. Guarda.
+2. **Deployments** → **Create Deployment** → escribe `main` → **Create Deployment**.
+3. Si sale **Canceled**, mira que el punto 1 haya quedado guardado. Si se repite, **DETENTE Y AVISA**.
+
+Con **Don't build anything** Vercel cancela todo, también el botón **Actualizar** de Kads. Con **Only build production** las ramas de trabajo siguen sin compilar,
+y los cambios que llegan a `main` los frena `vercel.json`. Déjalo en **Don't build anything** hasta este momento, no antes.
+
+**Si el proyecto no existe:**
+
 1. vercel.com → **Add New…** → **Project**.
 2. Elige el repositorio **App-nube** → **Import**.
 3. **Project Name:** escribe un nombre y anota la dirección: `https://<nombre>.vercel.app`. Esa es tu `KADS_URL_PUBLICA`.
@@ -218,7 +229,7 @@ Nunca la cambies: si se pierde o se cambia, los respaldos ya no se pueden abrir.
 2. Agrega una por una, solo para **Production**: `KADS_URL_PUBLICA`, `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_SUPABASE_SERVICE_ROLE`, `KADS_CIFRADO` y `KADS_ETAPA`.
 3. Marca **Sensitive** en `KADS_SUPABASE_SERVICE_ROLE` y `KADS_CIFRADO`. Ninguna lleva prefijo `VITE_` ni `NEXT_PUBLIC_`.
 4. Las claves de los proveedores van aquí también, como **Sensitive**, pero solo cuando abra la etapa que las usa (punto 12). En la nube lo que se guarda en Ajustes → Conexiones no se conserva: las claves viven en Vercel.
-5. Los cambios en variables solo valen para despliegues nuevos. Para aplicarlos: **Deployments** → el último → **⋯** → **Redeploy**.
+5. Los cambios en variables solo valen para despliegues nuevos. Para aplicarlos: **Deployments** → el último → **⋯** → **Redeploy**. Si aparece la casilla **Use project's Ignore Build Step**, quítala.
 
 **Debes ver:** el despliegue nuevo en **Ready**. En **Daemons** aparece **motor** con **0 instancias**. Eso es lo correcto: está apagado y no gasta.
 
@@ -227,13 +238,14 @@ Nunca la cambies: si se pierde o se cambia, los respaldos ya no se pueden abrir.
 1. Proyecto de Kads → **Settings** → **Git** → **Deploy Hooks**.
 2. Nombre: **Actualizar Kads**. Rama: **main** → **Create Hook** → copia la dirección (empieza por `https://api.vercel.com/v1/integrations/deploy/`).
 3. **Settings → Environment Variables** → agrega `KADS_DEPLOY_HOOK` (Production, **Sensitive**) con esa dirección.
-4. **Deployments** → el último → **⋯** → **Redeploy**.
+4. **Deployments** → el último → **⋯** → **Redeploy**, sin la casilla **Use project's Ignore Build Step**.
+5. Comprueba que **Ignored Build Step** siga en **Only build production** (paso 1.5). Con **Don't build anything**, «Actualizar» no publica y Kads pasa hasta 20 minutos sin aceptar generaciones.
 
 **Debes ver:** el despliegue nuevo en **Ready**, con el motor todavía en 0.
 
 **Cómo se actualiza Kads en la nube.** Subir una rama o fusionarla en `main` **no** publica nada en la nube. Solo el botón **Actualizar** de Kads publica.
 Si hay una generación en marcha, Kads no acepta generaciones nuevas, te dice cuántos trabajos faltan, publica sola al terminar y puedes cancelarlo.
-Mientras espera, la pantalla muestra algo como «Faltan 1 trabajo. Kads se actualiza sola al terminar».
+Mientras espera, la pantalla muestra algo como «Falta 1 trabajo. Kads se actualiza sola al terminar».
 Si Vercel crea un despliegue por su cuenta al fusionar algo, o el botón dice que no pudo actualizar, **DETENTE Y AVISA**.
 No verificado todavía: que el Deploy Hook funcione con los despliegues automáticos apagados. Se comprueba en la etapa 1.
 
