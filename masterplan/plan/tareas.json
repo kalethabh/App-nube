@@ -579,7 +579,7 @@
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
     "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/descarga-segura.js app/herramientas/probar-descarga-segura.mjs app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes y tiendas\" && git tag mp-T17",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },

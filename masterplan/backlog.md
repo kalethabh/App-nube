@@ -33,3 +33,4 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | «Cambiar solo el audio: cantado» | La prueba grande no pudo recortar la canción en esta Mac; el código es el publicado. Pista: el ffmpeg de Remotion no encuentra sus librerías si se lanza fuera de su carpeta (igual que `probar-voces-hosts`). Revisar antes de la etapa de video | media |
 | Comandos que lanza Claude en modo prueba | No heredan la protección de modo prueba, como antes; hoy los contiene la lista de comandos permitidos | media |
 | `aislada.js` | Fijar la IA elegida al empezar, por si cambia de ChatGPT a Claude justo en ese instante | baja |
+| `probar-inspiracion.mjs` | Falla en «Desde Chrome» desde antes de la ola 1; revisar antes de la etapa 5 | media |
