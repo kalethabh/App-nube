@@ -32,6 +32,7 @@ import { vigilarInterfaz } from './lib/interfaz.js';
 import { porteroImportar } from './lib/desde-chrome.js';
 import { porteroAcceso } from './lib/acceso.js';
 import {porteroAcciones} from './lib/permisos.js';
+import { normalizarRuta } from '../compartido/ruta-normal.js';
 import { programarPortadas } from './lib/portadas-estilos.js';
 
 // IPv4 primero (2026-11-18): con una red con IPv6 a medias, Node intenta primero la dirección IPv6 de ElevenLabs o kie y
@@ -85,6 +86,13 @@ app.use((req, res, next) => {
   if (!HOSTS.has(String(req.headers.host || '').toLowerCase())) return res.status(403).send('Solo desde este equipo.');
   next();
 });
+
+// (PRE-001) UNA SOLA FORMA DE CADA RUTA, antes de cualquier portero: Express enruta sin distinguir mayusculas y acepta
+// la barra final, y los porteros comparaban el texto tal cual. Aqui se resuelven «//», «/./», «/../» y las letras
+// escritas con %XX, se pasan a minuscula solo las partes fijas del comienzo (/api/<modulo>, /archivos/<medio>) y una
+// codificacion invalida (%zz, %5C, doble codificacion…) responde 400; %2F pasa sin descodificar. Ids, nombres de archivo, claves y la consulta
+// conservan sus mayusculas. El permiso de cada seccion ademas se decide sobre la ruta en minusculas (lib/permisos.js).
+app.use(normalizarRuta);
 
 // Ninguna pagina de otro sitio puede cambiar nada (CSRF): todo pedido que no sea de lectura tiene que venir de la app
 // misma (su origen o el dominio del servidor) o de este equipo sin navegador (sin Origin). Antes cada ruta lo revisaba

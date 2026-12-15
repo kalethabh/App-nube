@@ -1,12 +1,16 @@
 import { GENERADORES,tienePermiso } from '../../compartido/permisos.js';
+import { rutaParaPermisos } from '../../compartido/ruta-normal.js';
 const cualquierGenerador=[...GENERADORES,'editor'];
 /** null = recurso común de la interfaz; [] = solo el dueño. Lo desconocido se deniega. */
 export function seccionesDeSolicitud(ruta,metodo='GET') {
+ // Express enruta sin distinguir mayúsculas y acepta la barra final: el permiso se decide sobre la ruta normal (PRE-001).
+ ruta=rutaParaPermisos(ruta);if(ruta===null)return [];
  const lectura=['GET','HEAD'].includes(metodo);
  if(ruta==='/api/acceso/yo' || ruta==='/api/acceso/salir')return null;
  if(/^\/(assets\/|favicon\.)/.test(ruta) || ruta==='/' || ruta==='/index.html')return null;
  if(lectura && /^\/api\/(estado|ajustes|salud|ia\/estado|claude\/estado|imagenes\/motor)(\/|$)/.test(ruta))return null;
  if(/^\/api\/(acceso\/usuarios|acceso\/configuracion|acceso\/permisos\.sql|actualizar|claves|ia|claude|github|guardado|conector|telegram|_nube|anuncios-github|abrir-carpeta|flow)(\/|$)/.test(ruta) || ruta==='/usuarios')return [];
+ if(!lectura && /^\/api\/shopify\/(tiendas|conexiones)(\/|$)/.test(ruta))return []; // las mismas escrituras que lib/acceso.js reserva al dueño (con la ruta normal, también cuando llegan con otras mayúsculas)
  if(/^\/api\/oficina(\/|$)/.test(ruta) && !lectura)return [];
  if(/^\/api\/generaciones\/[^/]+\/borrar$/.test(ruta))return ({imagenes:['imagenes'],videos:['videos','anuncios'],embudo:['embudo'],landings:['landings'],sketch:['videos'],cambiar:['videos']})[ruta.split('/')[3]] || [];
  if(lectura && ruta==='/api/shopify/tiendas')return ['shopify','landings','sep'];
@@ -48,6 +52,7 @@ export function puedeSolicitud(cuenta,ruta,metodo) {
 // Las acciones que trasladan o crean contenido entre dos secciones necesitan ambos accesos.
 export function puedeAccion(cuenta,ruta,body={}) {
  if(!cuenta || cuenta.rol==='owner' || cuenta.permisosPreparados===false)return true;
+ ruta=rutaParaPermisos(ruta) ?? '';
  const tiene=(...ids)=>tienePermiso({...cuenta,activo:true},...ids);
  if(/^\/api\/imagen-ads\/video(\/|$)/.test(ruta))return tiene('imagenes') && tiene('videos');
  if(ruta==='/api/inspiracion/replicar-imagen')return tiene('inspiracion') && tiene('imagenes');

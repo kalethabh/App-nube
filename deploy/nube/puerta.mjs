@@ -6,6 +6,7 @@ import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
 import {puedeSolicitud} from '../../app/server/lib/permisos.js';
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
+import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -47,17 +48,25 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
  return async function puerta(req,res){
   let ruta;
   try {
-   ruta=rutaSegura(req.url || '/');
+   // La ruta normal (PRE-001, app/compartido/ruta-normal.js): sin «//», «/./», «..» ni letras en %XX, y con las partes fijas del
+   // comienzo en minúscula. Lo que se encola al motor y lo que miran las reglas de abajo es esa ruta; `gate` es la misma
+   // en minúsculas y sin barra final (con su consulta) y solo sirve para decidir. Una codificación inválida es un 400.
+   const normal=normalizarUrl(req.url || '/');
+   if(!normal.ok)return json(res,400,{error:normal.motivo});
+   ruta=rutaSegura(normal.url);
+   const gate=normal.ruta+(ruta.includes('?')?ruta.slice(ruta.indexOf('?')):'');
    // El dominio de producción es fijo; un Host o cabecera de proxy no puede alterar el callback de Google.
    if(req.headers.host && req.headers.host!==new URL(origen).host)return json(res,421,{error:'Usa la dirección de producción de Kads.'});
-   if(servirEstatico(req,res,estaticos))return;
+   if(servirEstatico({method:req.method,url:ruta},res,estaticos))return;
    const metodo=req.method || 'GET',escritura=!['GET','HEAD','OPTIONS'].includes(metodo);
-   if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(ruta))return json(res,403,{error:'Solo desde Kads.'});
-   if(ruta.split('?')[0]==='/api/nube/subida') {
+   if(escritura && (req.headers.origin && req.headers.origin!==origen || req.headers['sec-fetch-site']==='cross-site') && !/^\/(mcp\/|api\/inspiracion\/importar)/.test(gate))return json(res,403,{error:'Solo desde Kads.'});
+   if(normal.ruta==='/api/nube/subida') {
     if(metodo!=='POST')return json(res,405,{error:'Usa POST.'});
     const u=await usuario(req);if(!u)return json(res,403,{error:'Entra con una cuenta aprobada.'});
-    const d=JSON.parse((await cuerpo(req,16384)).toString()),destino=rutaSegura(d.ruta);
-    if(!destino.startsWith('/api/') || destino.startsWith('/api/nube/') || !['POST','PUT','PATCH'].includes(d.metodo))return json(res,400,{error:'Subida inválida.'});
+    const d=JSON.parse((await cuerpo(req,16384)).toString()),destinoNormal=normalizarUrl(d.ruta);
+    if(!destinoNormal.ok)return json(res,400,{error:destinoNormal.motivo});
+    const destino=rutaSegura(destinoNormal.url);
+    if(!destinoNormal.ruta.startsWith('/api/') || destinoNormal.ruta.startsWith('/api/nube/') || !['POST','PUT','PATCH'].includes(d.metodo))return json(res,400,{error:'Subida inválida.'});
     if(!puedeSolicitud({...u.acceso,activo:true},destino.split('?')[0],d.metodo))return json(res,403,{error:'No tienes permiso para subir archivos en esa sección.'});
     if(!Number.isSafeInteger(d.bytes) || d.bytes<1 || d.bytes>2*1024**3)return json(res,413,{error:'El archivo supera 2 GB.'});
     const id=crypto.randomUUID(),obj=`entradas/${id}`;
@@ -67,19 +76,19 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    // Los enlaces MCP/importación conservan su portero propio dentro del motor.
    // Una landing aislada no manda la cookie: sus archivos entran con su pase firmado.
    const conPase=!escritura && Boolean(leerPase(ruta,pase)?.vale);
-   if(!LIBRE.test(ruta) && !conPase && !sesion(req) && !/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''))) {
-    if(ruta.startsWith('/api/') || ruta.startsWith('/archivos/'))return json(res,401,{error:'Entra en Kads.'});
+   if(!LIBRE.test(gate) && !conPase && !sesion(req) && !/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''))) {
+    if(gate.startsWith('/api/') || gate.startsWith('/archivos/'))return json(res,401,{error:'Entra en Kads.'});
     res.statusCode=303;res.setHeader('Location','/entrar');res.end();return;
    }
    let actualizar=false;
-   if(escritura && (/^\/api\/actualizar(?:\/|\?|$)/.test(ruta) || ruta==='/api/github/actualizar')) {
+   if(escritura && (/^\/api\/actualizar(?:\/|\?|$)/.test(gate) || gate==='/api/github/actualizar')) {
     const u=await usuario(req);if(u?.acceso?.rol!=='owner')return json(res,403,{error:'Solo el administrador actualiza Kads.'});
-    if(!['/api/actualizar/publica','/api/github/actualizar'].includes(ruta))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
+    if(!['/api/actualizar/publica','/api/github/actualizar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
     actualizar=true;
    }
    const lider=(await sb.tabla('kads_motor_lider','id=eq.1&select=vence'))?.[0];
    if(!lider || new Date(lider.vence).getTime()<ahora()){
-    if(metodo==='GET' && String(req.headers.accept || '').includes('text/html') && !ruta.startsWith('/api/')){
+    if(metodo==='GET' && String(req.headers.accept || '').includes('text/html') && !gate.startsWith('/api/')){
      res.statusCode=503;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','text/html; charset=utf-8');
      res.end('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>Kads Studio</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#110f20;color:#faf7ff;font-family:system-ui"><main style="padding:32px;text-align:center"><h1>Kads Studio</h1><p>Preparando Kads…</p><p>Esta página se actualizará automáticamente.</p></main></body></html>');return;
     }
