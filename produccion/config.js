@@ -16,10 +16,17 @@ export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const DIR_TEMP = path.join(RAIZ, 'temp');
 export const DIR_OUTPUT = path.join(RAIZ, 'output');
 
-// Carga .env sin dependencias externas (Node >= 20.12).
+// ¿Corre en la nube? Solo el valor exacto "1" de KADS_NUBE (lo pone deploy/nube/motor.mjs). En la nube no hay archivo
+// .env: las claves llegan como variables de entorno, puestas en Vercel.
+export const enLaNube = () => process.env.KADS_NUBE === '1';
+
+// Carga .env sin dependencias externas (Node >= 20.12). process.loadEnvFile no pisa lo que ya esta en el entorno.
+// En la Mac, sin .env es un error (el mensaje de siempre). En la nube no hay .env ni debe haberlo: se sigue con el
+// entorno, y si falta una clave lo dice requerirClave al pedirla (con su nombre y que se pone en Vercel).
 export function cargarEnv() {
   const ruta = path.join(RAIZ, '.env');
   if (!fs.existsSync(ruta)) {
+    if (enLaNube()) return;
     throw new Error('No encuentro el archivo .env en la raiz del proyecto. Copia .env.example como .env y pega tus claves.');
   }
   process.loadEnvFile(ruta);
@@ -28,6 +35,9 @@ export function cargarEnv() {
 export function requerirClave(nombre, comoObtenerla) {
   const valor = (process.env[nombre] || '').trim();
   if (!valor) {
+    if (enLaNube()) {
+      throw new Error(`Falta ${nombre} en las variables de entorno de la nube.\n  Se pone en Vercel (Settings > Environment Variables) y se vuelve a desplegar. No se escribe en ningun archivo.\n  Como obtenerla: ${comoObtenerla}`);
+    }
     throw new Error(`Falta ${nombre} en el archivo .env.\n  Como obtenerla: ${comoObtenerla}`);
   }
   return valor;
