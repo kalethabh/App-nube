@@ -34,3 +34,5 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Comandos que lanza Claude en modo prueba | No heredan la protección de modo prueba, como antes; hoy los contiene la lista de comandos permitidos | media |
 | `aislada.js` | Fijar la IA elegida al empezar, por si cambia de ChatGPT a Claude justo en ese instante | baja |
 | `probar-inspiracion.mjs` | Falla en «Desde Chrome» desde antes de la ola 1; revisar antes de la etapa 5 | media |
+| Cuentas locales | Al pedir código o registrarse, dar la misma respuesta exista o no el correo; y un tope total de envíos en un servidor sin dirección real | baja |
+| Registro | Mostrar «Demasiados intentos» si Supabase frena, igual que al entrar | baja |

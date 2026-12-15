@@ -235,7 +235,7 @@
       "node app/herramientas/probar-cabeceras.mjs"
     ],
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/cuentas-locales.js deploy/nube/puerta.mjs deploy/nube/motor.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T07: Límite de intentos por persona\" && git tag mp-T07",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
   },
@@ -473,7 +473,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada imagen de pago\" && git tag mp-T14",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -545,7 +545,7 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m \"[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa\" && git tag mp-T16",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -833,6 +833,7 @@
     "criterios": [
       "CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
+      "CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
       "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada"
     ],
