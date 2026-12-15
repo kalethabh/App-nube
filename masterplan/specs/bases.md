@@ -3,7 +3,7 @@
 **Capacidad:** observabilidad · **Kit:** `masterplan:kit-ci`, `masterplan:kit-observabilidad` · **Actualizado:** 2026-12-15
 
 ## Propósito
-Que un cambio dañado no llegue a las copias instaladas, que un fallo se note y que un anuncio pagado no se pierda.
+Que un cambio dañado no llegue a las copias instaladas, que un fallo se note y que un anuncio pagado no se pierda. Vale para la Mac, las copias instaladas y la nube.
 
 ## Fuera de alcance
 Reescribir la app actual en TypeScript o en módulos nuevos. Lo nuevo nace con esas reglas; lo viejo se parte cuando se toca.
@@ -27,28 +27,21 @@ CUANDO la app guarda manifiestos, planes o ajustes, EL SISTEMA DEBE escribir en 
 Verifica: prueba que corta el proceso a mitad de 100 escrituras; el archivo siempre se lee completo.
 
 ### BASE-005 · Reglas automáticas de código (cierra BAS-006)
-EL SISTEMA DEBE tener un lint que falle ante `catch` vacío nuevo, e importaciones que crucen capas en el código nuevo.
+EL SISTEMA DEBE tener un lint que falle ante un `catch` vacío o una importación prohibida que no estén en la lista de excepciones del día en que se instaló; esa lista solo se puede acortar.
+Prohibido: `app/compartido` importa de `app/server` o `app/src` · `app/server/lib` de `app/server/rutas` · `app/src` de `app/server` · `produccion` de `app`.
 Verifica: `npm run lint` sale 0 en el repositorio y 1 con un archivo de ejemplo que rompe cada regla.
 
 ### BASE-006 · La base de datos cambia solo con migraciones numeradas (cierra BAS-007)
-EL SISTEMA DEBE crear todo su esquema desde `supabase/migrations/`, partiendo de los tres SQL actuales sin cambiar su efecto.
-Verifica: una base vacía migrada desde cero tiene las mismas tablas, funciones y permisos que la creada con los SQL actuales.
+EL SISTEMA DEBE crear todo su esquema desde `supabase/migrations/`, partiendo de los cuatro SQL en uso (los tres actuales y `supabase-motor-2.sql`) sin cambiar su efecto.
+Verifica: una base vacía migrada desde cero tiene las mismas tablas, funciones y permisos que la creada con esos cuatro.
 
 ### BASE-007 · Remotion en una sola versión (cierra BAS-009)
 EL SISTEMA DEBE declarar todos los paquetes de Remotion con la misma versión exacta.
 Verifica: prueba que lee los `package.json` y falla si hay dos versiones o un rango.
 
-### BASE-008 · Las copias instaladas no reciben la app de clientes
-EL SISTEMA DEBE dejar `clientes/` y `supabase/` fuera del paquete público.
+### BASE-008 · El paquete público no lleva lo interno
+EL SISTEMA DEBE dejar `masterplan/` y `supabase/` fuera del paquete de las copias instaladas.
 Verifica: prueba que arma el paquete y falla si encuentra esas carpetas.
-
-### BASE-009 · Dos bases, dos carpetas
-EL SISTEMA DEBE guardar los cambios de la base del equipo en `supabase/migrations/` y los de clientes en `clientes/supabase/migrations/`, y negarse a aplicar una carpeta en el proyecto de la otra.
-Verifica: prueba con el identificador de proyecto equivocado; no se aplica nada.
-
-### BASE-010 · Publicar clientes en orden
-CUANDO se publica la app de clientes, EL SISTEMA DEBE pasar el recorrido del flujo principal en la vista previa y aplicar los cambios de base antes de la versión nueva; volver a la anterior toma menos de 10 minutos.
-Verifica: ensayo de publicación y regreso con tiempo anotado.
 
 ## Preguntas abiertas
 Ninguna.

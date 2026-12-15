@@ -43,8 +43,8 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **APIMart reemplaza a kie.ai (2026-12-12/13)** para imágenes, video y música: un proveedor, una clave, tareas asíncronas y cobro solo si sale bien. Aún no implementado (ver Pendientes). ElevenLabs sigue para voz.
 - **«Sign in with ChatGPT» no sirve como opción principal en la nube (2026-12-13):** sus términos exigen que las solicitudes salgan del entorno del propio usuario, prohíben cobrar por lo que corre con su plan y compartir uso entre usuarios, y no garantizan imágenes. En la nube la generación va por APIMart incluido en Kads.
 - **Varios modelos de texto (Claude, GPT, Grok, Gemini) con cambio fácil (2026-12-12):** la arquitectura propuesta usa el AI Gateway de Vercel.
-- **Clientes aparte del equipo (diseño 2026-12-15, falta el sí):** app nueva en `clientes/`, Supabase propio y una máquina por anuncio; la app actual no cambia.
-- **El Supabase de `centro-control-klickshoppe` (Effi) no se toca.** Los proyectos `centro-de-control` y `effi-dashboard` siguen intactos; no pausar ni borrar sin permiso del usuario.
+- **El plano es solo la herramienta (usuario, 2026-12-15):** sin cobros ni clientes, que quedan para después. IA de textos en la nube: solo el dueño.
+- **El Supabase de `centro-control-klickshoppe` (Effi) no se toca.** No pausar ni borrar `centro-de-control` ni `effi-dashboard` sin permiso.
 - Contabo quedó preparado y no comprado (2026-11-27); es respaldo.
 - Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado (PR #256); nunca guardar ese correo en el código ni en el contexto. Cuentas locales: una base local, para unas 10 personas.
 - La app de la Mac escucha solo en 127.0.0.1; para que otros entren hace falta la nube o un túnel.
@@ -53,8 +53,8 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-0. **Plano de nube y cobro:** fase 3 (diseño) escrita el 2026-12-15; en la 4: se factura en Colombia con Wompi; faltan la revisión crítica y tu «sí». Leer `masterplan/relevos/03-disenar.md`.
-1. Desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
+0. **Plano de la nube:** falta tu «sí». Leer `masterplan/relevos/04-puertas.md`.
+1. **No desplegar aún:** el motor exige `.env` y en la nube no existe, así que no genera nada (NUBE-001). Después, desplegar siguiendo `deploy/VERCEL-PRO-PASO-A-PASO.md` (proyecto Supabase NUEVO «Kads»; el de Effi no se toca) y probar la etapa 1. Quien: usuario, con `plataforma`.
 2b. Para bajar el motor a 4 GiB: que el armado lea la memoria real del contenedor (`process.constrainedMemory()`) y que un render que pierde su Chrome falle y reintente en vez de colgarse; repetir la prueba con límite de 4 GB. Quien: `motor-produccion`, luego `plataforma`.
 3. Cliente de APIMart que reemplace `produccion/kie-client.js` y revisión de `produccion/catalogo-modelos.json`. Quien: `motor-produccion`.
 4. Conectar el AI Gateway de Vercel para los modelos de texto. Quien: `plataforma` con `arquitecto`.

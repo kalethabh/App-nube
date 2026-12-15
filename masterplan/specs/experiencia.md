@@ -3,7 +3,7 @@
 **Capacidad:** frontend · **Kit:** `masterplan:kit-frontend` · **Actualizado:** 2026-12-15
 
 ## Propósito
-Que la app actual se pueda usar con teclado, diga la verdad cuando algo falla y cargue más rápido, antes de abrirla a clientes.
+Que la app actual se pueda usar con teclado, diga la verdad cuando algo falla y cargue más rápido, en la Mac y en la nube.
 
 ## Fuera de alcance
 Rediseñar pantallas. La marca «Gala» de `DISENO.md` sigue igual.

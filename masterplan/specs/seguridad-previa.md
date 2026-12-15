@@ -21,15 +21,15 @@ Verifica: prueba con IPv4 e IPv6 privadas, `localhost`, la dirección de metadat
 
 ### PRE-003 · El límite de intentos es por persona, no común a todos (cierra SEG-010)
 MIENTRAS la app corre detrás de un proxy conocido, EL SISTEMA DEBE contar los intentos de ingreso por dirección real y por correo.
-Verifica: agotar el límite con un correo y una dirección no bloquea a otra; una cabecera de dirección falsa enviada desde fuera del proxy se ignora.
+Verifica: agotar el límite con un correo y una dirección no bloquea a otra; una cabecera de dirección falsa enviada desde fuera del proxy se ignora. En la nube, la puerta le pasa al motor la dirección real dentro del pedido cifrado.
 
 ### PRE-004 · Cabeceras de protección en todas las respuestas (cierra SEG-011)
 EL SISTEMA DEBE enviar `Content-Security-Policy` con `frame-ancestors 'self'`, `X-Content-Type-Options: nosniff` y `Referrer-Policy`, y además `Strict-Transport-Security` cuando se sirve por HTTPS.
-Verifica: prueba de cabeceras en `/`, `/entrar`, una ruta de la API y un archivo; las pantallas abren con la consola sin avisos de CSP.
+Verifica: prueba de cabeceras en `/`, `/entrar`, una ruta de la API y un archivo, en la Mac y en lo que entrega la puerta de Vercel; las pantallas abren con la consola sin avisos de CSP.
 
 ### PRE-005 · Sin la migración de permisos, se cierra en vez de abrirse (cierra SEG-012)
-SI falta la tabla o la columna de permisos ENTONCES EL SISTEMA DEBE negar todas las secciones a quien no sea dueño y avisarle al dueño qué migración falta.
-Verifica: prueba con la base sin migrar; un empleado recibe 403 y el dueño ve el aviso.
+SI falta la función o la columna de permisos ENTONCES EL SISTEMA DEBE negar todas las secciones a quien no sea dueño, reconocer al dueño por su `rol` y decirle qué SQL falta. Si falta la tabla de cuentas, nadie entra y la página de entrada dice qué SQL falta.
+Verifica: prueba en los dos casos; en el primero un empleado recibe 403 y el dueño ve el aviso en Usuarios; en el segundo los dos ven el mensaje en la entrada.
 
 ### PRE-006 · Una investigación con internet solo lee su propio producto (cierra SEG-020)
 MIENTRAS una tarea de IA tiene acceso a internet, EL SISTEMA DEBE permitirle leer únicamente la carpeta de esa tarea y los datos del producto pedido.
@@ -37,17 +37,17 @@ Verifica: `node app/herramientas/probar-ia-con-internet.mjs` con un segundo prod
 
 ## Requisitos · ubicados después
 
-### PRE-007 · Remotion y lector de HTML sin avisos críticos ni altos (cierra SEG-009 y SEG-013, paso 2)
+### PRE-007 · Remotion y lector de HTML sin avisos críticos ni altos (cierra SEG-009 y SEG-013, paso 3)
 EL SISTEMA DEBE instalar todos los paquetes de Remotion en una misma versión exacta y un lector de HTML sin avisos conocidos de severidad alta o crítica.
 Verifica: `npm audit --audit-level=high` sale 0 en `app/` y `remotion/`, o cada aviso restante queda en `seguridad.md` › Excepciones; un video de prueba se exporta en Mac y en Windows.
 
-### PRE-008 · Las actualizaciones se comprueban antes de instalarse (cierra SEG-007, paso 2)
-CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide.
+### PRE-008 · Las actualizaciones se comprueban antes de instalarse (cierra SEG-007, paso 3)
+CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Firma el flujo de GitHub que arma el paquete, justo antes de subirlo; `npm run publicar` deja de subir paquetes sin firma.
 Verifica: prueba con paquete bueno, paquete alterado y firma ausente; solo el primero se instala y los otros dejan la versión anterior funcionando.
 
-### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, antes de recibir clientes)
-CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida en Mac y Windows, y en la nube hacerlo solo en una máquina aislada que no tenga claves.
-Verifica: prueba que lee los argumentos de arranque por sistema; en Mac y Windows no aparece `--no-sandbox`.
+### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de abrir Landings en la nube)
+CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida en Mac y Windows, y en la nube; si la máquina de la nube no permite esa protección, dejar cerradas allí las funciones que abren páginas ajenas.
+Verifica: prueba que lee los argumentos de arranque por sistema; no aparece `--no-sandbox` al abrir páginas ajenas. En la nube sin protección, clonar responde que la función está cerrada.
 
 ## Preguntas abiertas
 Ninguna.

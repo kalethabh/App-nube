@@ -20,7 +20,7 @@
   - … y 4 anteriores en decisiones.log
 
 ## Fase cerrada
-Fases 0, 1 y 2. Alcance elegido por el usuario: venta abierta, con imagen y video. Hay 8 límites de alcance, 7 módulos y
+Fases 0, 1 y 2. Alcance elegido por el usuario: venta abierta, con imagen y video. Hay 8 límites de alcance, los módulos de entonces y
 `PLAN.md`. Los supuestos D-011, D-013 y D-014, la escala y la métrica se le mostraron y no los corrigió; no son un «sí» expreso.
 
 ## Contexto que el script no sabe
