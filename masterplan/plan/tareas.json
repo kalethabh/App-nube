@@ -750,13 +750,14 @@
       "app/server/lib/*.js",
       "app/herramientas/probar-automaticas-nube.mjs"
     ],
-    "hacer": "En la nube, cada tarea que arranca sola (retomar videos, guiones y fichas, vigilancia de investigación, Telegram, portadas, Fábrica y las que aparezcan) mira antes si su sección está abierta. Un trabajo que vino a medias de la Mac no sigue solo: queda en pausa y el dueño decide, porque la Mac podría seguirlo también. Una función común en tareas-automaticas.js. En la Mac no cambia nada.",
+    "hacer": "En la nube, cada tarea que arranca sola mira antes si su sección está abierta: retomar videos, guiones, fichas, editor y lotes de imágenes; vigilancia de investigación; seguimiento de la Oficina; Telegram; portadas; Fábrica. También lo que se retoma al abrir una pantalla, como GET …/rehacer. Un trabajo que vino a medias de la Mac queda en pausa y el dueño decide, porque la Mac podría seguirlo también. Una función común en tareas-automaticas.js. En la Mac no cambia nada.",
     "criterios": [
       "CUANDO el motor arranca en la nube en etapa 1 con un video a medias EL SISTEMA DEBE no pedir nada a ningún proveedor ni a la IA",
       "CUANDO se abre la etapa de una sección EL SISTEMA DEBE volver a correr solo sus tareas",
       "CUANDO un trabajo en marcha se importó de la Mac EL SISTEMA DEBE dejarlo en pausa hasta que el dueño lo continúe",
       "CUANDO se agrega una tarea automática nueva sin declarar su sección EL SISTEMA DEBE fallar la prueba",
-      "CUANDO corre en la Mac EL SISTEMA DEBE retomar todo como hoy"
+      "CUANDO corre en la Mac EL SISTEMA DEBE retomar todo como hoy",
+      "CUANDO alguien abre la pantalla de un trabajo importado en pausa EL SISTEMA DEBE no retomarlo por abrirla"
     ],
     "verificar": [
       "node app/herramientas/probar-automaticas-nube.mjs",

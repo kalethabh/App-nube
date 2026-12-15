@@ -37,3 +37,4 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Cuentas locales | Al pedir código o registrarse, dar la misma respuesta exista o no el correo; y un tope total de envíos en un servidor sin dirección real | baja |
 | Registro | Mostrar «Demasiados intentos» si Supabase frena, igual que al entrar | baja |
 | Capturas de landings | Tomarlas con el navegador protegido en vez del de Remotion, para cumplir PRE-009 también ahí y recuperarlas en la nube | media |
+| Lanzador de IA | Segundo candado: que el propio lanzador rechace en la nube las sesiones que no pidió el dueño; la prueba de rutas no ve nombres calculados | media |
