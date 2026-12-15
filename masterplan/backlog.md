@@ -49,3 +49,4 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Guía técnica vieja | `deploy/VERCEL-SUPABASE.md` aún habla de «modo pruebas» y de 730 horas; ponerla de acuerdo con la guía paso a paso | baja |
 | Google Flow en la nube | Comprobar si Gemini (Google Flow) abre en el motor; si no, ocultar esa opción en la nube antes de la etapa 2 | media |
 | Botón en el editor de imágenes | `imagenes-editor/index.jsx`: cuando un cambio queda «Por revisar», ofrecer pedirlo otra vez con su costo; hoy solo importa si vuelve el camino de kie | baja |
+| Marcas del editor sin limpiar | `imagen-ads/editor/marcas/`: borrar las abandonadas con la misma regla de limpieza de `temp` | baja |

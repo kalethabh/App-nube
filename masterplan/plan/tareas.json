@@ -905,7 +905,7 @@
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
     "checkpoint": "git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m \"[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces\" && git tag mp-T53",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
