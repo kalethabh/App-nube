@@ -96,6 +96,8 @@ temp/_telegram/
 temp/_flow/
 # (2026-11-29b) las solicitudes de acceso guardan correos de otras personas: se quedan en este computador
 temp/_cuentas/
+# (2026-12-14) la clave del conector para Claude: abre la app, se queda en este computador
+temp/_conector/
 temp/_landings/*/assets/
 temp/_landings/*/original.html
 

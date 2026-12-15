@@ -34,10 +34,16 @@ const MAX_IMAGENES = 10;
 
 // ---------------------------------------------------------------- la clave
 
+// (2026-12-14) `local: true` = la clave nació cuando el archivo ya no se guardaba en git. En una copia con repositorio, una
+// clave sin esa marca pudo quedar en el historial: se cambia sola una vez y el conector queda apagado hasta que el usuario
+// lo prenda y pegue la dirección nueva en Claude.
+const conRepositorio = () => fs.existsSync(path.join(RAIZ, '.git'));
+const claveAlAzar = () => crypto.randomBytes(24).toString('base64url');
+
 export function config() {
   let c = leerJSON(CONFIG);
-  if (!c?.clave) {
-    c = { activo: false, clave: crypto.randomBytes(24).toString('base64url'), creado: new Date().toISOString() };
+  if (!c?.clave || (!c.local && conRepositorio())) {
+    c = { activo: false, clave: claveAlAzar(), creado: new Date().toISOString(), local: true };
     fs.mkdirSync(DIR, { recursive: true });
     escribirJSON(CONFIG, c);
   }
@@ -56,7 +62,7 @@ export function guardarConfig({ activo } = {}) {
 }
 export function nuevaClave() {
   const c = config();
-  escribirJSON(CONFIG, { ...c, clave: crypto.randomBytes(24).toString('base64url'), creado: new Date().toISOString() });
+  escribirJSON(CONFIG, { ...c, clave: claveAlAzar(), creado: new Date().toISOString(), local: true });
   return vista();
 }
 export function claveValida(clave) {
