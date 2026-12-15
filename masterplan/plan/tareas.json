@@ -28,7 +28,12 @@
     "estado": "hecha",
     "fase_producto": "nucleo",
     "hito": "esqueleto",
-    "actualizado": "2026-12-15T14:24:52.279Z"
+    "actualizado": "2026-12-15T14:24:52.279Z",
+    "evidencia": [
+      "masterplan/evidencia/cierre-nube-2.txt",
+      "masterplan/evidencia/cierre-seguridad.txt",
+      "masterplan/evidencia/cierre-rapido.txt"
+    ]
   },
   {
     "id": "T02",
@@ -876,9 +881,14 @@
       "node app/herramientas/probar-limites.mjs"
     ],
     "checkpoint": "git add vercel.json deploy/nube/puerta.mjs deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx app/herramientas/probar-actualizar-nube.mjs && git commit -m \"[AG-plataforma] T21: La nube se actualiza solo cuando se pide\" && git tag mp-T21",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T21-final.txt",
+      "masterplan/evidencia/T21.txt",
+      "masterplan/evidencia/cierre-nube-2.txt"
+    ]
   },
   {
     "id": "T22",
@@ -1033,6 +1043,41 @@
     "modulo": "nube"
   },
   {
+    "id": "T55",
+    "titulo": "La nube se actualiza sola desde main, sin botón",
+    "ola": 7,
+    "depende": [
+      "T21",
+      "T54"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "NUBE-009"
+    ],
+    "archivos": [
+      "vercel.json",
+      "deploy/nube/motor.mjs",
+      "app/src/marco/Actualizaciones.jsx",
+      "deploy/VERCEL-PRO-PASO-A-PASO.md",
+      "app/herramientas/probar-actualizar-nube.mjs"
+    ],
+    "hacer": "Aplicar D-075 en la nube: quitar git.deploymentEnabled:false de vercel.json (hoy frenaría main), esconder el botón «Actualizar» y dejar de pedir KADS_DEPLOY_HOOK. Conservar de T21 la cuenta de trabajos y el apagado que espera hasta 59 minutos, porque ahora Vercel cambia el motor sin avisar a Kads: decidir y probar qué pasa con un trabajo en marcha cuando llega una versión nueva. Corregir la guía (1.5, 6 y 7) y la spec NUBE-009. La Mac y las copias instaladas siguen con su botón.",
+    "criterios": [
+      "CUANDO se fusiona en main EL SISTEMA DEBE publicar la nube sin que nadie pulse nada",
+      "CUANDO se sube una rama AG EL SISTEMA DEBE no compilar",
+      "CUANDO llega una versión nueva con un trabajo pagado en marcha EL SISTEMA DEBE terminarlo o dejarlo «Por revisar», nunca pedirlo dos veces",
+      "CUANDO se abre Kads en la nube EL SISTEMA DEBE no mostrar el botón «Actualizar»"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-actualizar-nube.mjs",
+      "node app/herramientas/probar-presupuesto.mjs"
+    ],
+    "checkpoint": "git add vercel.json deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-actualizar-nube.mjs && git commit -m \"[AG-plataforma] T55: La nube se actualiza sola desde main, sin botón\" && git tag mp-T55",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T24",
     "titulo": "Etapa 1: encender y entrar a Kads en la nube",
     "ola": 8,
@@ -1049,7 +1094,8 @@
       "T23",
       "T51",
       "T52",
-      "T54"
+      "T54",
+      "T55"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -1063,14 +1109,14 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD. Vercel (D-073): tras fusionar, pasar Ignored Build Step de «No construyas nada» a «Solo producción», publicar a mano desde main y después probar «Actualizar».",
+    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD. Vercel (D-073): tras fusionar, pasar Ignored Build Step de «No construyas nada» a «Solo producción», publicar a mano la primera vez y después comprobar que main publica sola (D-075).",
     "criterios": [
       "CUANDO se importa la selección EL SISTEMA DEBE mostrar los mismos productos y lotes elegidos",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
       "CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
       "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada",
-      "CUANDO se sube una rama o se fusiona en main EL SISTEMA DEBE no compilar en Vercel, y CUANDO se pulsa «Actualizar» EL SISTEMA DEBE publicar la versión nueva"
+      "CUANDO se sube una rama EL SISTEMA DEBE no compilar en Vercel, y CUANDO se fusiona en main EL SISTEMA DEBE publicar la versión nueva"
     ],
     "verificar": [
       "grep -qE \"^\\| 1 \\| pasa \\|\" masterplan/etapas.md"

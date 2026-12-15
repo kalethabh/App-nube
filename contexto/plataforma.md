@@ -8,8 +8,8 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 **Plano de la nube en curso (2026-12-15).** Rama `ag/plataforma/nube-ola-1` (worktree `App-nube-ola-1`, en la Mac del dueño): 76 commits sobre `main`, que queda incluido entero. Sin PR abierto y sin fusionar. Nada está desplegado.
 
-- **25 de 29 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T20, T22, T23 y T51 a T53. Cada una tiene su evidencia en `masterplan/evidencia/`, salvo T01, T02 y T08.
-- **T21 (la nube se actualiza solo cuando se pide): NO terminada.** En corrección tras su auditoría; sus cambios siguen sin confirmar en el worktree (nube, `index.js`, la ventana Actualizar y los módulos que avisan que están ocupados). Sin tag.
+- **26 de 31 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T23 y T51 a T53. Faltan T54, T55 y las etapas T24 a T26. Evidencia en `masterplan/evidencia/`. Relevo: `masterplan/relevos/06-ola-7.md`.
+- **T21 hecha (`mp-T21`):** la nube cuenta los trabajos en marcha y los espera antes de actualizarse o apagarse. Se hizo con botón «Actualizar»; D-075 lo cambia y lo aplica T55.
 - **Faltan T24 (etapa 1: encender y entrar), T25 (etapa 2: anuncio de imagen real) y T26 (etapa 3: landing real).** Las hace el usuario con `plataforma`, siguiendo la guía.
 - **Después (T27 a T50):** video, etapas 4 y 5, revisión, firmas y diseño. Ver `masterplan/plan/tareas.json`.
 - **Probado en simulación** (modo prueba, proveedores falsos): las pruebas de cada tarea según su evidencia. Con las fallas de abajo.
@@ -43,7 +43,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **Marca de pago antes de cada pedido de pago, solo en la nube (D-043, D-068).** «Por revisar» no se repite solo.
 - **IA de textos en la nube: solo el dueño (D-042, D-065).** El equipo ve y edita. Abrirla al equipo pediría una clave de pago por uso, que hoy no existe (fase futura).
 - **Sesiones de IA del motor en el respaldo cifrado (decisión del usuario, 2026-12-14).** `.env`, `.git` y credenciales no entran.
-- **La nube se publica solo con «Actualizar» (D-041).** En Vercel (`kads-studio`), Ignored Build Step está en «No construyas nada» hasta la etapa 1; ahí pasa a «Solo producción», porque el ajuste actual también cancela «Actualizar» (D-073). Los paquetes firmados se arman en el repositorio privado (D-051).
+- **La nube se actualizará sola desde `main`, sin botón «Actualizar» (D-075; reemplaza a D-041).** Hasta la etapa 1, Vercel (`kads-studio`) está en «No construyas nada»; después pasa a «Solo producción». Antes de publicar hay que quitar `git.deploymentEnabled:false` de `vercel.json` (T55). Los paquetes firmados se arman en el repositorio privado (D-051).
 - **Repositorio App-nube público por decisión del usuario (D-059).** Los documentos versionados no describen fallas abiertas; ninguna clave ni dato personal va a git.
 - **Fuera de alcance del plano (D-045, D-047):** cobros, planes y clientes; abrir Kads a clientes; reescribir la app; cambiar de base de datos.
 - Contabo: preparado y no comprado; es respaldo de fase futura.
@@ -53,7 +53,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-1. **T21:** confirmar, probar y cerrar la actualización a pedido, con sus cambios sin confirmar (`index.js` es de otra sección: coordinar con su dueño). Quien: `plataforma`.
+1. **T54 y T55:** adaptar Kads al Supabase gratis y a la actualización sola desde `main`, en ese orden. Quien: `plataforma`.
 2. **T24 (etapa 1):** el usuario despliega con `deploy/VERCEL-PRO-PASO-A-PASO.md`: proyecto de Vercel «Kads», tope de 15 USD, SQL, variables y Google. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
 4. Correr `probar-imagen-ads` en una copia completa, con `app/muestras/`.

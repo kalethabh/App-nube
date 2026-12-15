@@ -53,3 +53,7 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Lote terminado con pedido pendiente | «Continuar» no lo retoma si vino de la Mac: hace falta «Regenerar»; que la pantalla del lote lo ofrezca, antes de la etapa 2 | media |
 | Video propio importado | Falta el botón «Continuar» en la pantalla (la ruta ya existe), antes de la etapa 4 | media |
 | Restaurar a mano | `restaurar-copia` y `exportar-nube` dejan las sesiones de IA abiertas en la carpeta: que el mensaje final pida borrarla, y que `exportar-nube` explique `KADS_HOME` | media |
+| ffmpeg de Remotion en la Mac | `miniaturas.js` y `voces-hosts.js` lo lanzan fuera de su carpeta y no encuentra sus librerías: faltan miniaturas de video. Comprobar en la app instalada y lanzarlo desde su carpeta | media |
+| Rechazo al actualizar | `motor.mjs`, `respuestaDeRechazo`: pasar las cookies renovadas al 409 para no cerrar la sesión, y no frenar a los demás pedidos mientras consulta | media |
+| Ventana de actualización | `Actualizaciones.jsx`: no se puede cerrar mientras Vercel construye, hasta 20 minutos | baja |
+| Cambiar producto y Sketch al apagar | Corren como procesos aparte y `matar()` no los cierra; antes de las etapas 4 y 5 | media |
