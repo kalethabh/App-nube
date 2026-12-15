@@ -656,7 +656,7 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/App.jsx app/src/datos/cuenta.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-menu-etapas.mjs && git commit -m \"[AG-diseno] T19: El menú muestra solo lo abierto\" && git tag mp-T19",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -726,7 +726,7 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/datos/api.js app/src/pantallas/imagenes/Formulario.jsx app/src/pantallas/imagenes/FormularioAgente.jsx app/src/pantallas/landings/index.jsx app/herramientas/probar-pedidos-cerrados.mjs && git commit -m \"[AG-diseno] T51: Las pantallas abiertas no piden lo que está cerrado\" && git tag mp-T51",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
