@@ -1,0 +1,21 @@
+{
+  "nombre": "Kads Studio",
+  "modo": "brownfield",
+  "fase": 1,
+  "voz": "negocio",
+  "rigor": "alto",
+  "contrato": "avisar",
+  "paralelo_max": 5,
+  "autonomia": "guiada",
+  "objetivo": "Llevar Kads Studio completa a la nube (Vercel + Supabase) conservando lo que ya funciona y, después, cobrarla a clientes.",
+  "restricciones": [
+    "Conservar lo que ya funciona, incluidas la app de la Mac y las copias instaladas",
+    "Vercel Pro y un Supabase nuevo solo para Kads; el Supabase de Effi no se toca",
+    "En pruebas, solo lo ya pagado: motor apagado por defecto y uso adicional en 0",
+    "Orden: pendientes de seguridad antes de la nube (SEG-003, 005, 010, 011, 012, 020), luego ola 2 de bases, luego ola 3 de experiencia, y al final cobrar",
+    "Preguntar antes de cambiar CLAUDE.md o AGENTS.md",
+    "Nada que cobre sin mostrar el costo y recibir un sí",
+    "Fusionar en main publica a las copias instaladas: siempre con el sí del usuario"
+  ],
+  "creado": "2026-12-15"
+}

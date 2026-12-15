@@ -1,0 +1,9 @@
+2026-12-15 | D-001 | Kads pasa a la nube con Vercel Pro + Supabase propio, por etapas | contexto/plataforma.md, 2026-12-14
+2026-12-15 | D-002 | Orden del plano: seguridad pendiente, bases técnicas, experiencia y después cobro | pedido del usuario, 2026-12-15
+2026-12-15 | D-003 | Conservar lo que ya funciona; preguntar antes de cambiar CLAUDE.md o AGENTS.md | pedido del usuario, 2026-12-15
+2026-12-15 | D-004 | En pruebas se usa solo lo ya pagado; el motor queda apagado por defecto | contexto/plataforma.md, 2026-12-14
+2026-12-15 | D-005 | APIMart reemplaza a kie.ai; ElevenLabs sigue para voz (aún sin implementar) | contexto/plataforma.md, 2026-12-13
+2026-12-15 | D-006 | En la nube la generación va incluida en Kads; no se usa la cuenta de ChatGPT del cliente | contexto/plataforma.md, 2026-12-13
+2026-12-15 | D-007 | Textos por el AI Gateway de Vercel (aún sin implementar) | contexto/plataforma.md, 2026-12-12
+2026-12-15 | D-008 | Rigor alto, porque habrá cobros y datos de clientes (propuesto por Claude; el usuario puede cambiarlo) | fase 0, 2026-12-15
+2026-12-15 | D-009 | El plano se versiona en git; auditoria/ y evidencia/ no, porque describen fallas | fase 0, 2026-12-15
