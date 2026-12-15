@@ -7,8 +7,8 @@ import { dinero, numero } from '../../datos/formato.js';
 
 const SERIES = [
   { id: 'dolares', texto: 'Gasto', formato: (n) => dinero(n), corto: (n) => `$${Number.isInteger(n) ? n : n.toLocaleString('es-ES', { maximumFractionDigits: 1 })}` },
-  { id: 'anuncios', texto: 'Anuncios', formato: (n) => `${numero(n)} ${n === 1 ? 'anuncio' : 'anuncios'}`, corto: (n) => numero(n) },
-  { id: 'imagenes', texto: 'Imágenes', formato: (n) => `${numero(n)} ${n === 1 ? 'imagen' : 'imágenes'}`, corto: (n) => numero(n) },
+  { id: 'anuncios', seccion: 'anuncios', texto: 'Anuncios', formato: (n) => `${numero(n)} ${n === 1 ? 'anuncio' : 'anuncios'}`, corto: (n) => numero(n) },
+  { id: 'imagenes', seccion: 'imagenes', texto: 'Imágenes', formato: (n) => `${numero(n)} ${n === 1 ? 'imagen' : 'imágenes'}`, corto: (n) => numero(n) },
 ];
 
 /** Un tope "redondo" para el eje (1, 2, 5, 10, 20, 50…), para que las líneas caigan en números limpios. */
@@ -22,10 +22,13 @@ function topeRedondo(max) {
 const fechaCorta = (f) => new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const diaSemana = (f) => new Date(`${f}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short' });
 
-export function Grafico({ dias }) {
-  const [serie, setSerie] = useState('dolares');
+/** `ve(id)`: si la sección de esa serie está abierta. Con una sola serie no hay nada que elegir. */
+export function Grafico({ dias, ve }) {
+  const series = SERIES.filter((x) => !x.seccion || ve(x.seccion));
+  const [elegida, setSerie] = useState('dolares');
   const [activo, setActivo] = useState(null);
-  const s = SERIES.find((x) => x.id === serie);
+  const s = series.find((x) => x.id === elegida) || series[0];
+  const serie = s.id;
   const valores = (dias || []).map((d) => d[serie] || 0);
   const total = valores.reduce((a, b) => a + b, 0);
   const tope = topeRedondo(Math.max(0, ...valores));
@@ -40,8 +43,8 @@ export function Grafico({ dias }) {
           <h2 className="ini-tarjeta__titulo">Últimos 14 días</h2>
           <p className="ini-grafico__total t-num">{dias ? s.formato(serie === 'dolares' ? Math.round(total * 100) / 100 : total) : '—'}</p>
         </div>
-        <div className="ini-segmentos" role="tablist" aria-label="Qué mostrar">
-          {SERIES.map((x) => (
+        {series.length > 1 ? <div className="ini-segmentos" role="tablist" aria-label="Qué mostrar">
+          {series.map((x) => (
             <button
               key={x.id}
               type="button"
@@ -56,7 +59,7 @@ export function Grafico({ dias }) {
               {x.texto}
             </button>
           ))}
-        </div>
+        </div> : null}
       </header>
 
       {!dias ? (

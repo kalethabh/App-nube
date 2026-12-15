@@ -1,4 +1,4 @@
-import {useCuenta,tienePermiso,seccionesDePantalla,SECCIONES} from './datos/cuenta.js';
+import {useCuenta,tienePermiso,seccionesDePantalla,avisoDeCierre,abiertaEnNube,SECCIONES} from './datos/cuenta.js';
 // La app: menú lateral + barra superior + la pantalla de la ruta actual.
 //
 // LAS RUTAS (hash): cada pantalla vive en src/pantallas/<carpeta>/index.jsx con `export default`,
@@ -6,7 +6,7 @@ import {useCuenta,tienePermiso,seccionesDePantalla,SECCIONES} from './datos/cuen
 //   params   -> lo que va en la ruta, p. ej. { slug: 'befen-regulador-apetito' }
 //   consulta -> URLSearchParams de lo que va después de "?", p. ej. #/nuevo?estilo=crochet
 import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { RefreshCw, SearchX, TriangleAlert } from 'lucide-react';
+import { LockKeyhole, RefreshCw, SearchX, TriangleAlert } from 'lucide-react';
 import { MenuLateral } from './marco/MenuLateral.jsx';
 import { BarraArriba } from './marco/BarraArriba.jsx';
 import { PestanasSeccion } from './marco/PestanasSeccion.jsx';
@@ -286,6 +286,57 @@ function NoEncontrada() {
   );
 }
 
+/**
+ * Una sección que todavía no abre en la nube (o que allá solo usa quien administra): se llega por un enlace guardado.
+ * Dice qué pasa con las palabras de masterplan/EXPERIENCE.md y lleva a algo que sí se puede usar.
+ */
+function SinAbrir({ titulo, aviso, destino }) {
+  return (
+    <div className="pagina pagina--angosta">
+      <EstadoVacio
+        icono={LockKeyhole}
+        titulo={titulo}
+        descripcion={aviso}
+        acciones={
+          destino ? (
+            <Boton variante="primario" href={`#${destino.ruta}`}>
+              Ir a {destino.nombre}
+            </Boton>
+          ) : null
+        }
+      />
+    </div>
+  );
+}
+
+/**
+ * En la nube, los enlaces a lo que sigue cerrado no se muestran dentro de las pantallas abiertas (Inicio, Productos,
+ * Biblioteca…): un solo lugar para todas, con la misma regla que decide si la pantalla se abre. En la Mac no hay reglas.
+ */
+function useEnlacesCerrados(cuenta) {
+  const reglas = useMemo(() => {
+    const cerradas = RUTAS.filter((r) => avisoDeCierre(cuenta, r.patron)).map((r) => r.patron);
+    return cerradas
+      .flatMap((patron) => {
+        const i = patron.indexOf('/:');
+        const fijo = `#${i === -1 ? patron : patron.slice(0, i)}`;
+        return i === -1 ? [`[href="${fijo}"]`, `[href^="${fijo}?"]`] : [`[href^="${fijo}/"]`];
+      })
+      .map((s) => `.principal__contenido a${s}`)
+      .join(',');
+  }, [cuenta]);
+  useEffect(() => {
+    if (!reglas) return undefined;
+    // por el CSSOM y no con una etiqueta <style>: así no depende de que la política de seguridad permita estilos en la página
+    const hoja = new CSSStyleSheet();
+    hoja.insertRule(`${reglas}{display:none !important}`);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, hoja];
+    return () => {
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((h) => h !== hoja);
+    };
+  }, [reglas]);
+}
+
 // ---------------------------------------------------------------- la app
 export default function App() {
   const hash = useHash();
@@ -339,8 +390,10 @@ export default function App() {
   const autorizada=camino==='/perfil' || tienePermiso(cuenta,...(actual?.ruta.secciones || seccionesDePantalla(camino)));
   const misSecciones=SECCIONES.filter(s=>tienePermiso(cuenta,s.id));
   useEffect(()=>{if(cuenta?.activo && cuenta.rol!=='owner' && camino==='/inicio' && !tienePermiso(cuenta,'inicio') && misSecciones.length)ir(misSecciones[0].ruta,{reemplazar:true});},[cuenta,camino]);
+  useEnlacesCerrados(cuenta);
+  const cerrada = cuenta && actual ? avisoDeCierre(cuenta, camino) : null;
   const Pantalla = actual?.ruta.Pantalla;
-  const pantalla = !cuenta?<PantallaCargando/>:!autorizada?<div className="pagina"><h1>Mis secciones</h1><p>Esta sección no está habilitada para tu cuenta. El administrador puede cambiar tus accesos.</p>{misSecciones.length?<ul>{misSecciones.map(s=><li key={s.id}><a href={`#${s.ruta}`}>{s.nombre}</a></li>)}</ul>:<p>Todavía no tienes secciones asignadas.</p>}</div>:Pantalla ? (
+  const pantalla = !cuenta?<PantallaCargando/>:cerrada?<SinAbrir titulo={actual.ruta.titulo} aviso={cerrada} destino={misSecciones[0]} />:!autorizada?<div className="pagina"><h1>Mis secciones</h1><p>Esta sección no está habilitada para tu cuenta. El administrador puede cambiar tus accesos.</p>{misSecciones.length?<ul>{misSecciones.map(s=><li key={s.id}><a href={`#${s.ruta}`}>{s.nombre}</a></li>)}</ul>:<p>Todavía no tienes secciones asignadas.</p>}</div>:Pantalla ? (
     <AtajaErrores key={camino}>
       <Suspense fallback={<PantallaCargando completa={actual.ruta.completa} />}>
         <Pantalla key={camino} params={actual.params} consulta={consulta} />
@@ -350,7 +403,7 @@ export default function App() {
     <NoEncontrada />
   );
 
-  if (actual?.ruta.completa) {
+  if (actual?.ruta.completa && !cerrada) {
     return (
       <ContextoBarra.Provider value={fijarMigas}>
         <div className="app app--completa">{pantalla}{tienePermiso(cuenta)?<Actualizaciones />:null}{tienePermiso(cuenta,'landings')?<NotificacionesLanding completa />:null}</div>
@@ -358,7 +411,7 @@ export default function App() {
     );
   }
 
-  const migas = migasPagina || actual?.ruta.migas?.(actual.params) || [{ texto: 'Kads Studio' }];
+  const migas = cerrada ? [{ texto: actual.ruta.titulo }] : migasPagina || actual?.ruta.migas?.(actual.params) || [{ texto: 'Kads Studio' }];
 
   return (
     <ContextoBarra.Provider value={fijarMigas}>
@@ -366,12 +419,12 @@ export default function App() {
         <MenuLateral activo={actual?.ruta.menu} plegado={plegado} onPlegar={plegar} />
         <div className="principal">
           {/* en el tablero el gran "Nuevo anuncio" ya está en la portada: no se repite arriba */}
-          <BarraArriba migas={migas} sinCoordinadora={actual?.ruta.patron === '/oficina'} />
+          <BarraArriba migas={migas} sinCoordinadora={actual?.ruta.patron === '/oficina' || !abiertaEnNube(cuenta, 'oficina')} />
           <main className="principal__contenido" id="contenido">
             {tienePermiso(cuenta)?<Actualizaciones />:null}
             {tienePermiso(cuenta,'landings')?<NotificacionesLanding />:null}
             <BandaGlobalModoPrueba />
-            {cuenta && autorizada ? <PestanasSeccion patron={actual?.ruta.patron} /> : null}
+            {cuenta && autorizada && !cerrada ? <PestanasSeccion patron={actual?.ruta.patron} /> : null}
             {pantalla}
           </main>
           {/* en Ajustes la bienvenida se abre con su botón; en las demás pantallas, sola la primera vez */}

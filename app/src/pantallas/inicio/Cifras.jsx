@@ -32,27 +32,35 @@ function Cifra({ etiqueta, valor, detalle, tono, href }) {
   );
 }
 
-export function Cifras({ d, necesitan, enMarcha }) {
+// cuando en la nube faltan cifras, las que quedan llenan la fila (con las cuatro manda inicio.css)
+const COLUMNAS = { 1: 'minmax(0, 1fr)', 2: 'repeat(2, minmax(0, 1fr))', 3: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' };
+
+/** `ve(id)`: si la sección de esa cifra está abierta. */
+export function Cifras({ d, necesitan, enMarcha, ve }) {
   const hoy = new Date();
   const mes = MESES[hoy.getMonth()];
   const anterior = MESES[(hoy.getMonth() + 11) % 12];
+  const conAnuncios = ve('anuncios');
+  const conImagenes = ve('imagenes');
+  const conProduccion = ve('tablero');
+  const columnas = COLUMNAS[1 + conAnuncios + conImagenes + conProduccion];
   return (
-    <section className="ini-cifras" aria-label={`Resumen de ${mes}`}>
-      <Cifra
+    <section className="ini-cifras" aria-label={`Resumen de ${mes}`} style={columnas ? { gridTemplateColumns: columnas } : undefined}>
+      {conAnuncios ? <Cifra
         etiqueta="Anuncios"
         valor={d ? numero(d.mes.anuncios) : null}
         detalle={d ? <Cambio ahora={d.mes.anuncios} antes={d.mesAnterior.anuncios} mesAnterior={anterior} /> : null}
         tono="acento"
         href={enlace.anuncios()}
-      />
-      <Cifra
+      /> : null}
+      {conImagenes ? <Cifra
         etiqueta="Imágenes"
         valor={d ? numero(d.mes.imagenes) : null}
         detalle={d ? <Cambio ahora={d.mes.imagenes} antes={d.mesAnterior.imagenes} mesAnterior={anterior} /> : null}
         tono="cian"
         href={enlace.imagenes()}
-      />
-      <Cifra
+      /> : null}
+      {conProduccion ? <Cifra
         etiqueta={necesitan ? 'Te necesitan' : 'En producción'}
         valor={necesitan == null ? null : numero(necesitan || enMarcha)}
         detalle={
@@ -62,7 +70,7 @@ export function Cifras({ d, necesitan, enMarcha }) {
         }
         tono={necesitan ? 'error' : 'ok'}
         href={enlace.enMarcha()}
-      />
+      /> : null}
       <Cifra
         etiqueta="Invertido"
         valor={d ? dinero(d.mes.dolares) : null}
