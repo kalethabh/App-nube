@@ -7,7 +7,7 @@ Dueño: `contexto` (cuenta A) · Alcance: lo que vale para todas las secciones: 
 ## Estado actual
 
 - **Qué es:** la app «Kads Studio by Kalethabh» (antes «Anuncios con IA»; base de un curso, autor original Diego Dávila) más funciones de IA-VID-AUTOMATIC. Repositorio privado `kalethabh/App-nube`, rama `main`. En la Mac está en `~/Anuncios con IA` y corre en http://127.0.0.1:4455.
-- **Rumbo nuevo (2026-12-12/13/14):** pasa a la nube (Vercel + Supabase Pro, pagado el 2026-12-14) y APIMart reemplazará a kie.ai. Detalle y pendientes en `contexto/plataforma.md` y `contexto/motor-produccion.md`. Mientras tanto, todo lo de abajo que nombra kie.ai sigue siendo lo que corre hoy.
+- **Rumbo nuevo (2026-12-12/13/14):** pasa a la nube (Vercel Pro + Supabase gratis en organización aparte, D-071) y APIMart reemplazará a kie.ai. Detalle y pendientes en `contexto/plataforma.md` y `contexto/motor-produccion.md`. Mientras tanto, todo lo de abajo que nombra kie.ai sigue siendo lo que corre hoy.
 - **Equipo de agentes (2026-12-01):** 11 subagentes de desarrollo en `.claude/agents/dev/` (arquitecto, diseno, video-creativo, motor-produccion, imagenes, investigacion, ventas, oficina, datos-guardado, plataforma, qa, contexto; después se sumaron copy y sep). Un chat «AG-<agente>» por agente, ramas `ag/<agente>/<tema>`. Dos cuentas de Claude en paralelo: la guía está en `contexto/trabajo-en-paralelo.md`.
 - **Probado en la Mac:** la app local y su uso diario. **Probado en simulación:** casi todo lo demás (ver «Validaciones generales»). Los agentes de desarrollo no se probaron dentro de Claude Code más allá de revisar que existen sus rutas.
 - Estados vigentes de cada sección: `contexto/indice.md`.

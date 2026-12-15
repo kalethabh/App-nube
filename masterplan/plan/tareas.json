@@ -994,6 +994,45 @@
     ]
   },
   {
+    "id": "T54",
+    "titulo": "Kads cabe en el plan gratis de Supabase",
+    "ola": 7,
+    "depende": [
+      "T21",
+      "T22",
+      "T23"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "NUBE-016"
+    ],
+    "archivos": [
+      "deploy/VERCEL-PRO-PASO-A-PASO.md",
+      "app/herramientas/probar-presupuesto.mjs",
+      "deploy/nube/respaldo.mjs",
+      "deploy/nube/motor.mjs",
+      "deploy/nube/puerta.mjs",
+      "deploy/supabase-motor.sql",
+      "app/src/inicio/AvisosNube.jsx",
+      "app/herramientas/probar-plan-gratis.mjs"
+    ],
+    "hacer": "Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo una selección (productos, biblioteca y los lotes elegidos), mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.",
+    "criterios": [
+      "CUANDO la selección pesa más de 700 MB EL SISTEMA DEBE no subir nada y decir cuánto sobra",
+      "CUANDO alguien sube un archivo de más de 50 MB EL SISTEMA DEBE rechazarlo antes de enviarlo y decir el límite",
+      "CUANDO una entrega temporal ya se leyó EL SISTEMA DEBE borrarla en menos de 1 hora",
+      "CUANDO el motor lleva una hora encendido sin uso EL SISTEMA DEBE descargar de Supabase menos de 5 MB"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-plan-gratis.mjs",
+      "node app/herramientas/probar-presupuesto.mjs"
+    ],
+    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs deploy/nube/respaldo.mjs deploy/nube/motor.mjs deploy/nube/puerta.mjs deploy/supabase-motor.sql app/src/inicio/AvisosNube.jsx app/herramientas/probar-plan-gratis.mjs && git commit -m \"[AG-plataforma] T54: Kads cabe en el plan gratis de Supabase\" && git tag mp-T54",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T24",
     "titulo": "Etapa 1: encender y entrar a Kads en la nube",
     "ola": 8,
@@ -1009,7 +1048,8 @@
       "T22",
       "T23",
       "T51",
-      "T52"
+      "T52",
+      "T54"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -1023,9 +1063,9 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
+    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
     "criterios": [
-      "CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas",
+      "CUANDO se importa la selección EL SISTEMA DEBE mostrar los mismos productos y lotes elegidos",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
       "CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
