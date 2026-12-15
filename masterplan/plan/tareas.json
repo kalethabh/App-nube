@@ -62,7 +62,10 @@
     "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad",
-    "actualizado": "2026-12-15T14:24:52.305Z"
+    "actualizado": "2026-12-15T14:24:52.305Z",
+    "evidencia": [
+      "masterplan/evidencia/T02.txt"
+    ]
   },
   {
     "id": "T03",
@@ -95,7 +98,10 @@
     "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad",
-    "actualizado": "2026-12-15T14:28:41.887Z"
+    "actualizado": "2026-12-15T14:28:41.887Z",
+    "evidencia": [
+      "masterplan/evidencia/T03.txt"
+    ]
   },
   {
     "id": "T04",
@@ -126,7 +132,10 @@
     "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad",
-    "actualizado": "2026-12-15T14:31:17.055Z"
+    "actualizado": "2026-12-15T14:31:17.055Z",
+    "evidencia": [
+      "masterplan/evidencia/T04.txt"
+    ]
   },
   {
     "id": "T05",
@@ -163,7 +172,10 @@
     "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "seguridad",
-    "actualizado": "2026-12-15T14:32:25.065Z"
+    "actualizado": "2026-12-15T14:32:25.065Z",
+    "evidencia": [
+      "masterplan/evidencia/T05.txt"
+    ]
   },
   {
     "id": "T06",
@@ -198,7 +210,10 @@
     "checkpoint": "git add app/compartido/cabeceras.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-cabeceras.mjs && git commit -m \"[AG-plataforma] T06: Cabeceras de protección en la app y en la puerta\" && git tag mp-T06",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T06.txt"
+    ]
   },
   {
     "id": "T07",
@@ -237,7 +252,10 @@
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/cuentas-locales.js deploy/nube/puerta.mjs deploy/nube/motor.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T07: Límite de intentos por persona\" && git tag mp-T07",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T07.txt"
+    ]
   },
   {
     "id": "T08",
@@ -271,7 +289,10 @@
     "checkpoint": "git add produccion/config.js app/herramientas/probar-nube-sin-env.mjs .github/workflows/probar-nube.yml app/herramientas/prueba-humo.mjs && git commit -m \"[AG-motor-produccion] T08: Generar en la nube sin archivo .env\" && git tag mp-T08",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T08.txt"
+    ]
   },
   {
     "id": "T09",
@@ -305,7 +326,11 @@
     "checkpoint": "git add app/server/rutas/claves.js app/src/componentes/ErrorDeCarga.jsx app/src/pantallas/ajustes/Conexiones.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-ajustes-nube.mjs && git commit -m \"[AG-plataforma] T09: Ajustes dice la verdad en la nube\" && git tag mp-T09",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T09-ui.txt",
+      "masterplan/evidencia/T09.txt"
+    ]
   },
   {
     "id": "T10",
@@ -338,7 +363,10 @@
     "checkpoint": "git add app/server/lib/claude.js app/server/lib/codex-rutas.js app/herramientas/probar-entorno-ia.mjs && git commit -m \"[AG-plataforma] T10: La IA de textos recibe solo lo que necesita\" && git tag mp-T10",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T10.txt"
+    ]
   },
   {
     "id": "T11",
@@ -370,7 +398,10 @@
     "checkpoint": "git add deploy/nube/estado.mjs app/herramientas/probar-nube-respaldo.mjs && git commit -m \"[AG-plataforma] T11: Respaldo que baja una vez y sube primero lo liviano\" && git tag mp-T11",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T11.txt"
+    ]
   },
   {
     "id": "T12",
@@ -402,7 +433,10 @@
     "checkpoint": "git add deploy/supabase-motor-2.sql app/herramientas/probar-permisos-sql.mjs && git commit -m \"[AG-plataforma] T12: SQL nuevo para el estado del motor\" && git tag mp-T12",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T12.txt"
+    ]
   },
   {
     "id": "T13",
@@ -439,7 +473,10 @@
     "checkpoint": "git add app/server/lib/landings/navegador.js app/server/lib/landings/medir.js app/server/lib/landings/capturas.js app/server/rutas/landings.js app/herramientas/probar-navegador-protegido.mjs && git commit -m \"[AG-ventas] T13: Páginas ajenas en un navegador protegido\" && git tag mp-T13",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T13.txt"
+    ]
   },
   {
     "id": "T14",
@@ -476,7 +513,11 @@
     "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada imagen de pago\" && git tag mp-T14",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T14-base-fija.txt",
+      "masterplan/evidencia/T14.txt"
+    ]
   },
   {
     "id": "T15",
@@ -508,7 +549,10 @@
     "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T15: Copia en disco, comprobada\" && git tag mp-T15",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T15.txt"
+    ]
   },
   {
     "id": "T16",
@@ -548,7 +592,10 @@
     "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m \"[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa\" && git tag mp-T16",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T16.txt"
+    ]
   },
   {
     "id": "T17",
@@ -582,7 +629,10 @@
     "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/descarga-segura.js app/herramientas/probar-descarga-segura.mjs app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes y tiendas\" && git tag mp-T17",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T17.txt"
+    ]
   },
   {
     "id": "T18",
@@ -622,7 +672,11 @@
     "checkpoint": "git add deploy/nube/puerta.mjs deploy/nube/motor.mjs deploy/nube/pagina-estado.mjs vercel.json app/herramientas/probar-estado-motor.mjs && git commit -m \"[AG-plataforma] T18: Saber si el motor está apagado, preparándose o falló\" && git tag mp-T18",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T18-final.txt",
+      "masterplan/evidencia/T18.txt"
+    ]
   },
   {
     "id": "T19",
@@ -658,7 +712,13 @@
     "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/App.jsx app/src/datos/cuenta.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-menu-etapas.mjs && git commit -m \"[AG-diseno] T19: El menú muestra solo lo abierto\" && git tag mp-T19",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T19-build.txt",
+      "masterplan/evidencia/T19-mac-igual.txt",
+      "masterplan/evidencia/T19-sin-el-cambio.txt",
+      "masterplan/evidencia/T19.txt"
+    ]
   },
   {
     "id": "T20",
@@ -693,7 +753,11 @@
     "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs produccion/generar-imagen-ads.js && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T20-final.txt",
+      "masterplan/evidencia/T20.txt"
+    ]
   },
   {
     "id": "T51",
@@ -728,7 +792,11 @@
     "checkpoint": "git add app/src/datos/api.js app/src/pantallas/imagenes/Formulario.jsx app/src/pantallas/imagenes/FormularioAgente.jsx app/src/pantallas/landings/index.jsx app/herramientas/probar-pedidos-cerrados.mjs && git commit -m \"[AG-diseno] T51: Las pantallas abiertas no piden lo que está cerrado\" && git tag mp-T51",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T51-sin-el-cambio.txt",
+      "masterplan/evidencia/T51.txt"
+    ]
   },
   {
     "id": "T52",
@@ -768,7 +836,11 @@
     "checkpoint": "git add app/server app/herramientas/probar-automaticas-nube.mjs && git commit -m \"[AG-motor-produccion] T52: Nada corre solo en la nube antes de su etapa\" && git tag mp-T52",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T52-final.txt",
+      "masterplan/evidencia/T52.txt"
+    ]
   },
   {
     "id": "T21",
@@ -845,7 +917,11 @@
     "checkpoint": "git add app/src/datos/nube.js app/src/pantallas/inicio/AvisosNube.jsx app/src/pantallas/inicio/index.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-avisos-nube.mjs && git commit -m \"[AG-datos-guardado] T22: Avisos de la nube en Inicio y Guardado\" && git tag mp-T22",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T22-final.txt",
+      "masterplan/evidencia/T22.txt"
+    ]
   },
   {
     "id": "T23",
@@ -876,7 +952,11 @@
     "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T23: Guía al día con el límite de gasto\" && git tag mp-T23",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T23-final.txt",
+      "masterplan/evidencia/T23.txt"
+    ]
   },
   {
     "id": "T53",
@@ -907,7 +987,11 @@
     "checkpoint": "git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m \"[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces\" && git tag mp-T53",
     "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T53-final.txt",
+      "masterplan/evidencia/T53.txt"
+    ]
   },
   {
     "id": "T24",
