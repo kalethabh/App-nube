@@ -437,7 +437,7 @@
       "node app/herramientas/probar-clonar-aislado.mjs"
     ],
     "checkpoint": "git add app/server/lib/landings/navegador.js app/server/lib/landings/medir.js app/server/lib/landings/capturas.js app/server/rutas/landings.js app/herramientas/probar-navegador-protegido.mjs && git commit -m \"[AG-ventas] T13: Páginas ajenas en un navegador protegido\" && git tag mp-T13",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },

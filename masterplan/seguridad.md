@@ -85,6 +85,7 @@ Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no
 `Content-Security-Policy` con `default-src 'self'` y `frame-ancestors 'self'`, más lo que las pantallas usen de verdad; `X-Content-Type-Options: nosniff`; `Referrer-Policy: same-origin`; `Strict-Transport-Security` de un año en HTTPS. Las landings clonadas siguen aisladas, con su propia política.
 
 ## Excepciones aceptadas
+- Las capturas de landings en la Mac siguen con el lanzador de Remotion, como antes; ahora con red y ventanas limitadas. En la nube no se capturan landings con programas propios. Pasarlas al navegador protegido está en `backlog.md`.
 - La clave de la firma vive como secreto de GitHub en App-nube y no en `kads-studio`: protege si alguien toma `kads-studio` o su token, no si toma la cuenta completa de GitHub. App-nube es público (D-059); sus secretos no se pueden leer y los cambios de terceros corren sin ellos. Esa cuenta debe tener verificación en dos pasos.
 - La puerta y el motor usan la llave de servicio, que se salta las políticas. Por eso la sección se revisa dos veces.
 - Todas las personas con una sección comparten lo que hay en ella.
