@@ -505,7 +505,7 @@
       "node --test app/herramientas/probar-nube.mjs"
     ],
     "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T15: Copia en disco, comprobada\" && git tag mp-T15",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
