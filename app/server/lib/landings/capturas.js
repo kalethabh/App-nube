@@ -4,11 +4,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { RAIZ, PUERTO } from '../rutas.js';
+import { accesoActivo } from '../acceso.js';
 import { rutaDelNavegador,AGENTE } from './navegador.js';
+import { conPase } from './pase.js';
 const cargar=createRequire(path.join(RAIZ,'remotion','package.json'));
 let cola=Promise.resolve();
 // (2026-12-01) conScripts: una plantilla propia que se dibuja con su JavaScript (sus pedidos siguen limitados a su carpeta)
-export function capturarSecciones({id,carpeta,url=`http://127.0.0.1:${PUERTO}/landing/${encodeURIComponent(id)}/index.html`,conScripts=false}) {
+// (2026-12-14) con el ingreso con cuenta, este navegador no tiene sesión: entra con el pase de la landing
+const direccionDe=id=>`http://127.0.0.1:${PUERTO}${accesoActivo()?conPase(id,'index.html'):`/landing/${encodeURIComponent(id)}/index.html`}`;
+export function capturarSecciones({id,carpeta,url=direccionDe(id),conScripts=false}) {
  const promesa=cola.then(()=>capturar({id,carpeta,url,conScripts}));cola=promesa.catch(()=>{});return promesa;
 }
 async function capturar({id,carpeta,url,conScripts=false}) {

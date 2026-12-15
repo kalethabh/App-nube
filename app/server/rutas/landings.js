@@ -46,7 +46,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 // Una landing (clonada, propia o plantilla) puede traer scripts de otra tienda: se sirve aislada, en un origen aparte, para
 // que nunca hablen con la API de la app. Va en TODOS sus archivos: un .svg o un .html suelto también corre scripts.
 // Desde ese origen aparte, las fuentes y los módulos necesitan permiso para cargar (CORS): solo ellos, y solo de lectura.
-const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' };
+const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 const CON_CORS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.css', '.js']);
 const cabecerasAisladas = (ext) => ({ ...AISLADA, ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
 

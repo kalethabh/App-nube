@@ -5,8 +5,7 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
 import {puedeSolicitud} from '../../app/server/lib/permisos.js';
-// Una landing aislada no manda la cookie: sus archivos llegan con el pase firmado que revisa el motor (lib/landings/pase.js).
-const PASE=/^\/landing\/p\/[0-9a-z]+\.[\w-]{43}\/[\w%./-]+(?:\?|$)/;
+import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -32,7 +31,7 @@ export function servirEstatico(req,res,carpeta) {
 }
 const ESTATICOS=process.env.KADS_ESTATICOS || path.join(process.cwd(),'app','dist');
 export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fetcher=fetch,dormir=esperar,ahora=Date.now,estaticos=ESTATICOS}={}) {
- const cache=new Map();
+ const cache=new Map(),pase=clavePase(key);
  async function identidad(req){
   const token=sesion(req);if(!token)return null;
   const hash=crypto.createHash('sha256').update(token).digest('hex'),c=cache.get(hash);if(c && c.hasta>ahora())return c.u;
@@ -66,7 +65,8 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     return json(res,200,{id,url:await sb.subirFirmado('kads-transferencias',obj)});
    }
    // Los enlaces MCP/importación conservan su portero propio dentro del motor.
-   const conPase=!escritura && PASE.test(ruta);
+   // Una landing aislada no manda la cookie: sus archivos entran con su pase firmado.
+   const conPase=!escritura && Boolean(leerPase(ruta,pase)?.vale);
    if(!LIBRE.test(ruta) && !conPase && !sesion(req) && !/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''))) {
     if(ruta.startsWith('/api/') || ruta.startsWith('/archivos/'))return json(res,401,{error:'Entra en Kads.'});
     res.statusCode=303;res.setHeader('Location','/entrar');res.end();return;
