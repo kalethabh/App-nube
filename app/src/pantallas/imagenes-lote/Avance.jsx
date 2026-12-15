@@ -191,7 +191,9 @@ export function Avance({ vista, onContinuar, onDetener, ocupado, enlaceOtro }) {
   const piezas = (vista.variaciones || []).flatMap((x) => Object.values(x.piezas || {}).filter(Boolean));
   const conImagen = piezas.filter((p) => p.url).length;
   const teNecesitan = piezas.filter((p) => p.estado === 'te-necesita').length;
-  const sinImagen = piezas.filter((p) => p.estado === 'sin-imagen').length;
+  // (T20) las «Por revisar» (marca sin número) son aparte: no se sabe si kie las cobró, y no son «sin imagen» a secas
+  const porRevisar = piezas.filter((p) => p.porRevisar).length;
+  const sinImagen = piezas.filter((p) => p.estado === 'sin-imagen' && !p.porRevisar).length;
   const sinRevisar = piezas.filter((p) => p.estado === 'sin-revisar').length;
   // listas para publicar: las que la revisión dio por buenas (las demás se cuentan aparte)
   const paraPublicar = piezas.filter((p) => p.url && (p.estado === 'listo' || p.estado === 'arreglado')).length;
@@ -218,6 +220,7 @@ export function Avance({ vista, onContinuar, onDetener, ocupado, enlaceOtro }) {
                 {teNecesitan ? ` · en ${teNecesitan === 1 ? '1 la revisión notó algo' : `${teNecesitan} la revisión notó algo`}: míralas abajo` : ''}
                 {sinRevisar ? ` · ${sinRevisar === 1 ? '1 quedó sin revisar' : `${sinRevisar} quedaron sin revisar`}` : ''}
                 {sinImagen ? ` · ${sinImagen === 1 ? '1 quedó sin imagen' : `${sinImagen} quedaron sin imagen`}` : ''}
+                {porRevisar ? ` · ${porRevisar === 1 ? '1 está por revisar' : `${porRevisar} están por revisar`}: decide qué hacer abajo, no se pide sola` : ''}
               </p>
             </div>
           </div>
@@ -304,7 +307,7 @@ export function Avance({ vista, onContinuar, onDetener, ocupado, enlaceOtro }) {
           {detalle ? <p className="lote-avance__detalle">{detalle}</p> : null}
           <BarraDeProgreso valor={valor} tono={frenado ? 'aviso' : 'cian'} grosor="gruesa" animada={!alto && !enFila} mostrarValor etiqueta="Avance" />
           <div className="lote-datos">
-            <Dato etiqueta="Imágenes" valor={listas} de={total} sub={enCamino ? `${enCamino === 1 ? '1 cambio' : `${enCamino} cambios`} en camino` : null} />
+            <Dato etiqueta="Imágenes" valor={listas} de={total} sub={[enCamino ? `${enCamino === 1 ? '1 cambio' : `${enCamino} cambios`} en camino` : null, porRevisar ? `${porRevisar === 1 ? '1 por revisar' : `${porRevisar} por revisar`}` : null].filter(Boolean).join(' · ') || null} />
             <Dato etiqueta="Anuncios escritos" valor={Number(a.escritas) || 0} de={Number(vista.brief?.cantidad) || vista.variaciones?.length || 0} />
           </div>
           {alto?.tipo === 'claude' ? <AltoDeIA alto={alto} onContinuar={onContinuar} ocupado={ocupado} /> : tarjeta ? <TarjetaAlto t={tarjeta} ocupado={ocupado} /> : null}

@@ -162,6 +162,7 @@ const FILAS_TABLA = [
   ['probar-video-imagenes.mjs', { limite: 300 }],
   ['probar-exportar-tramos.mjs', { limite: 300 }],
   ['probar-imagen-ads.mjs', { limite: 600 }],
+  ['probar-imagen-por-revisar.mjs', { limite: 600 }],
   // --- el motor (produccion/pruebas): sin red, contra el kie simulado; sin grupo, solo en completo ---
   ['produccion/pruebas/probar-creacion-incierta.js', { limite: 300 }],
   ['produccion/pruebas/probar-estimar-costo.js', { limite: 300 }],

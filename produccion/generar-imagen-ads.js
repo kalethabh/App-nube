@@ -46,6 +46,10 @@
 //     nueva a img/; e: se borra nuevas/<pieza>.json). Con (a) en disco no se
 //     llama a kie nunca mas: se termina desde ahi.
 //
+//   - (T20, solo en la nube) Una pieza con marca sin numero de tarea (produccion/marca-pedido.js) quedo «Por revisar»: no se
+//     sabe si kie la creo. NO se pide otra, el intento ya anotado ni se devuelve ni se cuenta de nuevo, el registro queda
+//     `sin-imagen` con motivo `por-revisar` y el motor sigue con las demas (sale con 0). Una persona decide desde la app.
+//
 // Codigos de salida: 0 nada pendiente (aunque haya piezas sin imagen); 1 fallo
 // general (el texto lo clasifica procesos.clasificarFallo de la app: clave,
 // saldo, red o servidor); 2 lote u orden invalidos. Nunca process.exit(): ver
@@ -58,6 +62,7 @@ import { creditosAUsd, cargarEnv, requerirClave, RAIZ } from './config.js';
 import { generarImagen, subirArchivo, esSigueEnKie, esPagadaSinBajar, clasificarFallo } from './kie-client.js';
 import { generarConChatGPT, codexDesdeEntorno, MODELO_CHATGPT } from './chatgpt-imagen.js';
 import { flowDesdeEntorno, generarConFlowRemoto } from './flow-cliente.js';
+import { enNube, estadoDeMarca, esPorRevisar } from './marca-pedido.js';
 import {
   MODELO,
   RESOLUCION,
@@ -90,6 +95,8 @@ const ESPERA_DESCARGA_MS = 30000;
 const CADA_MS = 1000;
 
 const ESTADOS_FINALES = new Set(['lista', 'sin-imagen']);
+/** Lo que dice una pieza «Por revisar» (masterplan/EXPERIENCE.md, «Pedido en duda»). */
+export const MENSAJE_POR_REVISAR = 'No sabemos si este pedido alcanzó a salir. Revísalo antes de repetirlo para no pagar dos veces.';
 const RE_ORDEN = /^T(\d{3,})\.json$/;
 const RE_ID_ORDEN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$/;
 const ASPECTOS = new Set(['1:1', '9:16', '4:5']);
@@ -318,7 +325,7 @@ class Motor {
     this.detenido = null; // { codigo, clase, texto }: no se pide nada mas
     this.quedanEnKie = [];
     this.sinBajar = [];
-    this.cuenta = { listas: 0, sinImagen: 0, yaEstaban: 0 };
+    this.cuenta = { listas: 0, sinImagen: 0, yaEstaban: 0, porRevisar: 0 };
     this.t0 = Date.now();
     this.avisar = () => {};
     this.guardadoEnCurso = null;
@@ -479,7 +486,8 @@ class Motor {
     // Un intento que quedo abierto sin tarea en kie (la app se cerro mientras esperaba turno para pedir) no se gasto.
     if (rec.intentoAbierto && !rec.taskId) {
       const destino = item.orden === 'g' ? this.rutasDe(item.pieza).img : this.rutasDe(item.pieza).nuevaPng;
-      if (!leerPendiente(destino)) {
+      // (T20) Con una marca «Por revisar» NO se sabe si kie la creo: el intento no se devuelve.
+      if (!leerPendiente(destino) && !this.marcaPorRevisar(destino)) {
         rec.intentosApi = Math.max(0, (Number(rec.intentosApi) || 0) - 1);
         rec.intentoAbierto = false;
         T.sucio = true;
@@ -710,12 +718,12 @@ class Motor {
     await this.terminarComoFinal(T, item, rec);
   }
 
-  async sinImagen(T, item, motivo, detalle = null) {
+  async sinImagen(T, item, motivo, detalle = null, mensaje = null) {
     const rec = T.resultado.piezas[item.pieza];
     Object.assign(rec, {
       estado: 'sin-imagen',
       motivo,
-      mensaje: MENSAJES_SIN_IMAGEN[motivo] || MENSAJES_SIN_IMAGEN['fallo-de-kie'],
+      mensaje: mensaje || MENSAJES_SIN_IMAGEN[motivo] || MENSAJES_SIN_IMAGEN['fallo-de-kie'],
       intentoAbierto: false,
     });
     // Un rehacer que no salio: su texto en nuevas/ ya no sirve (la imagen anterior sigue en img/).
@@ -726,6 +734,27 @@ class Motor {
     this.cuenta.sinImagen++;
     console.log(`  --  ${item.pieza}: sin imagen (${motivo})${detalle ? ` — ${primeraLinea(detalle)}` : ''}`);
     await this.terminarComoFinal(T, item, rec);
+  }
+
+  /** La marca «Por revisar» (sin numero de tarea) de ese destino, o null. Solo existe en la nube (KADS_NUBE=1). */
+  marcaPorRevisar(destino) {
+    if (!enNube()) return null;
+    const m = estadoDeMarca(destino);
+    return m?.estado === 'por-revisar' ? m : null;
+  }
+
+  /**
+   * (T20, NUBE-005) Una pieza con marca sin numero: no se sabe si kie la creo (y la cobro). Queda «Por revisar», sin pedir
+   * otra, sin devolver el intento que ya se anoto ni gastar uno nuevo, y las demas piezas siguen. Solo una persona decide
+   * (olvidarMarca); la app lee la marca del disco, no este texto. El registro es final: sin una orden nueva no se vuelve a mirar.
+   */
+  async dejarPorRevisar(T, item, { desde = null } = {}) {
+    const rec = T.resultado.piezas[item.pieza];
+    rec.intentoAbierto = false;
+    rec.taskId = null;
+    this.cuenta.porRevisar++;
+    console.log(`  ??  ${item.pieza}: queda «Por revisar»${desde ? ` (se iba a pedir el ${desde})` : ''}: no se sabe si kie la creo; no se pide otra, para no pagar dos veces`);
+    return this.sinImagen(T, item, 'por-revisar', 'no se sabe si kie la creo', MENSAJE_POR_REVISAR);
   }
 
   abandonar(T, item, porque) {
@@ -969,6 +998,10 @@ class Motor {
     for (;;) {
       if (this.detenido) return; // queda sin terminar: la proxima corrida la sigue
 
+      // (T20) Una marca sin numero de ESTE mismo pedido: no se sube nada ni se cuenta un intento; queda «Por revisar».
+      const dudosa = this.marcaPorRevisar(destino);
+      if (dudosa && dudosa.huella === huella) return this.dejarPorRevisar(T, item, dudosa);
+
       let urls;
       try {
         urls = await this.subirEntradas(archivos);
@@ -980,6 +1013,11 @@ class Motor {
 
       const retoma = Boolean(huella && leerPendiente(destino)?.huella === huella);
       let contado = false;
+      // (T20) Recuperar por numero: sin la tarea anotada (con la misma huella) no hay nada que retomar, y NUNCA se pide una nueva.
+      if (item.motivo === 'recuperar' && !retoma) {
+        console.log(`  ..  ${pieza}: no hay una tarea anotada de este mismo pedido para recuperar; no se pide otra`);
+        return this.sinImagen(T, item, 'fallo-de-kie', 'sin tarea para recuperar', 'No pude recuperar esta imagen: ya no es el mismo pedido de cuando se anotó (algo del lote cambió). No se pidió nada ni se cobró. Usa «Pedirla otra vez».');
+      }
       if (!retoma) {
         if ((Number(rec.intentosApi) || 0) >= INTENTOS) return this.sinImagen(T, item, rec.ultimoMotivo || 'fallo-de-kie');
         rec.intentosApi = (Number(rec.intentosApi) || 0) + 1;
@@ -996,6 +1034,11 @@ class Motor {
       // Si la tarea retomada fallo o kie ya no la tiene, kie-client pide otra en la misma llamada: antes de crearla se
       // aplica el mismo tope y el intento queda anotado ANTES de pedir, igual que arriba (D6).
       const antesDeCrear = async ({ retomadaFallida = null } = {}) => {
+        // (T20) Recuperar una tarea de kie que la persona nombro: si ya no se puede retomar, NO se pide otra (seria pagar de nuevo).
+        if (item.motivo === 'recuperar') {
+          rec.ultimoMotivo = 'fallo-de-kie';
+          throw Object.assign(new Error(`${pieza}: la tarea que se iba a recuperar ya no se puede retomar; no se pide otra`), { topeDeIntentos: true });
+        }
         if (retomadaFallida?.esFalloDeModelo) {
           rec.ultimoMotivo = clasificarFallo(retomadaFallida) === 'contenido' ? 'contenido' : 'fallo-de-kie';
           console.log(`  ..  ${pieza}: intento ${rec.intentosApi}/${INTENTOS} fallo en kie (${primeraLinea(retomadaFallida.message).slice(0, 140)})`);
@@ -1050,6 +1093,12 @@ class Motor {
         rec.intentoAbierto = false;
         return this.alSalirBien(T, item, res, { rehacer, huella, referencias: urls.length });
       } catch (e) {
+        // (T20) Otro proceso dejo una marca sin numero justo ahora: «Por revisar», no un fallo que detenga todo el motor.
+        // El intento que este proceso conto antes de pedir se deshace (no se pidio nada): ni se devuelve el del otro ni se gasta uno mas.
+        if (esPorRevisar(e)) {
+          if (contado) rec.intentosApi = Math.max(0, (Number(rec.intentosApi) || 1) - 1);
+          return this.dejarPorRevisar(T, item, { desde: e.desde });
+        }
         // La retomada fallo y ya no quedan intentos: no se pidio otra.
         if (e?.topeDeIntentos) return this.sinImagen(T, item, rec.ultimoMotivo || 'fallo-de-kie');
         // El motor se detuvo (clave, saldo…) mientras esta esperaba para pedir otra: queda sin terminar.
@@ -1309,6 +1358,7 @@ class Motor {
     console.log(
       `\n  Listo en ${seg} s: ${listas} ${listas === 1 ? 'lista' : 'listas'}, ${sinImagen} sin imagen, ${yaEstaban} ${yaEstaban === 1 ? 'ya estaba' : 'ya estaban'}.`
     );
+    if (this.cuenta.porRevisar) console.log(`  ${this.cuenta.porRevisar} «Por revisar» (no se sabe si kie las creo): no se pidieron otra vez.`);
     console.log(`  Gasto real: ${creditos} creditos = US$${creditosAUsd(creditos).toFixed(2)}`);
 
     if (this.detenido) {

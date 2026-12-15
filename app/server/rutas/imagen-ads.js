@@ -23,6 +23,10 @@
 // GET    /api/imagen-ads/:lote/prompt/:pieza         { texto }: el prompt exacto que recibio kie (o el V##.json con como=json)
 // POST   /api/imagen-ads/:lote/regenerar             { pieza, instruccion? } o { v, tipo: 'prompt' } -> 202 { pedido }
 // POST   /api/imagen-ads/:lote/continuar · /detener
+// GET    /api/imagen-ads/:lote/por-revisar/:pieza            (T20, solo en la nube) el costo de pedirla otra vez: { desde, imagenes, costoMaximo }
+// POST   /api/imagen-ads/:lote/por-revisar/:pieza/otra-vez   { costoMaximoConfirmado } -> 202: olvida la marca y pide la imagen (con el costo y el sí de siempre)
+// POST   /api/imagen-ads/:lote/por-revisar/:pieza/recuperar  { taskId, confirmoImagen? } -> «Ya está, buscarla»: comprueba esa tarea en kie.ai (gratis) y,
+//                                                    si es de esta imagen, la retoma por su número (sin pedir otra ni pagar de nuevo)
 // GET    /api/imagen-ads/:lote/descargar?logo=1|0&prompts=0|1   el zip (en streaming)
 // DELETE /api/imagen-ads/:lote                       solo un borrador (nada pagado)
 // GET    /archivos/imagen-ads/:lote/<ruta>           una imagen del lote (lista cerrada)
@@ -43,16 +47,18 @@ import { ErrorApp, soloDesdeLaApp, formatoDeBytes, rutaFoto } from '../lib/produ
 import { aLaPapelera } from '../lib/papelera.js';
 import { TEMP, RAIZ } from '../lib/rutas.js';
 import { iniciarProduccion, continuar, detener, leerConductor, esperarFamilias, reabrir, estadoDeLaFila, tomarElMando } from '../lib/conductor.js';
-import { modoPrueba } from '../lib/procesos.js';
+import { modoPrueba, entornoDelMotor, claveDelEnv } from '../lib/procesos.js';
+import { MENSAJE_POR_REVISAR } from '../../../produccion/generar-imagen-ads.js';
+import { enNube, buscarPorRevisar, olvidarMarca, leerMarca, escribirMarcaAtomica } from '../../../produccion/marca-pedido.js';
 import { miniatura, anchoPermitido } from '../lib/miniaturas.js';
-import { R, RE_LOTE, RE_PIEZA, carpetaDe, guardarJSON, firma, vDe, formatoDe, nombreFormato, nombreSeguro, ordenDePiezas, idsDelLote, piezaId, MAXIMO_REFERENCIAS, POSICIONES, fotoDelLote, formatosDe } from '../lib/imagen-ads/disco.js';
+import { R, RE_LOTE, RE_PIEZA, RE_V, carpetaDe, guardarJSON, firma, vDe, formatoDe, nombreFormato, nombreSeguro, ordenDePiezas, idsDelLote, piezaId, MAXIMO_REFERENCIAS, POSICIONES, fotoDelLote, formatosDe } from '../lib/imagen-ads/disco.js';
 import * as lotes from '../lib/imagen-ads/lotes.js';
 import { vistaDelLote, leerEstado } from '../lib/imagen-ads/estado.js';
 import * as local from '../lib/imagen-ads/local.js';
 import { prepararZip, enviarZip } from '../lib/imagen-ads/zip.js';
 import { estadoDelTurno } from '../lib/imagen-ads/turno-claude.js';
 import { costoDeImagenAds } from '../lib/costo-estimado.js';
-import { costoMaximoDeLaAccion, costoAprobado } from '../lib/imagen-ads/costo.js';
+import { costoMaximoDeLaAccion, costoAprobado, imagenesDeLaAccion } from '../lib/imagen-ads/costo.js';
 import * as biblioteca from '../lib/imagen-ads/biblioteca-referencias.js';
 import * as plantillasRef from '../lib/imagen-ads/plantillas-referencia.js';
 import { estadoTitulos, proponerTitulos, seleccionarTitulos, titulosEnCurso } from '../lib/imagen-ads/titulos.js';
@@ -99,6 +105,64 @@ function elLote(req) {
 }
 
 const enBorrador = (lote) => !leerConductor(lote);
+
+// ---------------------------------------------------------------- «Por revisar» (T20, NUBE-005)
+// Una imagen con marca sin número de tarea (produccion/marca-pedido.js): un corte dejó dudas de si kie la creó y la cobró.
+// El estado vive en el disco (la marca junto a la imagen), no en el estado del lote: aquí solo se LEE y se anota en la vista.
+// Solo existe en la nube (KADS_NUBE=1); en la Mac `marcasPorRevisar` siempre da vacío y nada cambia.
+
+/** pieza -> [{ rutaDestino, desde, intentoId, destino: 'img' | 'nuevas' }] (las marcas sin número del lote). */
+function marcasPorRevisar(carpeta) {
+  const mapa = new Map();
+  if (!enNube()) return mapa;
+  for (const destino of ['nuevas', 'img']) {
+    for (const m of buscarPorRevisar(path.join(carpeta, destino))) {
+      const pieza = path.basename(m.rutaDestino, '.png');
+      if (!RE_PIEZA.test(pieza)) continue;
+      mapa.set(pieza, [...(mapa.get(pieza) || []), { ...m, destino }]);
+    }
+  }
+  return mapa;
+}
+
+/** La vista con `porRevisar` en cada imagen dudosa, y sin «Regenerar» suelto: se decide primero (si no, se podría pagar dos veces). */
+function anotarPorRevisar(vista, carpeta) {
+  const marcas = marcasPorRevisar(carpeta);
+  if (!marcas.size) return vista;
+  for (const x of vista?.variaciones || []) {
+    for (const p of Object.values(x.piezas || {})) {
+      const m = p && marcas.get(p.pieza)?.[0];
+      if (!m) continue;
+      p.porRevisar = { desde: m.desde, destino: m.destino, texto: MENSAJE_POR_REVISAR };
+      p.puedeRegenerar = false;
+    }
+  }
+  return vista;
+}
+
+// El texto de «Por revisar» vive en UN lugar del servidor (el motor, que es quien deja la pieza así); la pantalla lo recibe en la vista.
+const TEXTO_POR_REVISAR = `Esta imagen está «Por revisar». ${MENSAJE_POR_REVISAR} Decide primero qué hacer con ella (Ya está, buscarla / Pedirla otra vez).`;
+
+/** 409 si alguna de esas imágenes está «Por revisar»: ninguna otra entrada (regenerar, tamaño…) puede pedirla sin decidir. */
+function exigirSinDuda(carpeta, piezas) {
+  const marcas = marcasPorRevisar(carpeta);
+  if (marcas.size && piezas.some((pz) => marcas.has(pz))) throw new ErrorApp(409, TEXTO_POR_REVISAR);
+}
+
+/** Las imágenes que toca un pedido de regenerar: su pieza, o todas las de su anuncio si es «Escribir de nuevo». */
+function piezasDelPedido(brief, cuerpo) {
+  if (cuerpo?.tipo === 'prompt') {
+    const v = String(cuerpo.v || '');
+    return RE_V.test(v) ? formatosDe(brief, v).map((f) => piezaId(v, f)) : [];
+  }
+  return [String(cuerpo?.pieza || '')];
+}
+
+/**
+ * Lo único que el cliente aporta a un cálculo de costo es su «sí» (costoMaximoConfirmado). Todo lo demás (qué imagen, qué acción, cuántas)
+ * lo pone el servidor: si se esparciera req.body, un cliente podría mandar { accion: 'mas', cantidad: 0 } y dejar el costo en 0.
+ */
+const conSuSi = (body, delServidor) => ({ ...delServidor, costoMaximoConfirmado: body?.costoMaximoConfirmado });
 
 async function comprobarCostoConfirmado(brief, cuerpo, { loteCompleto = false } = {}) {
   const precio = await costoDeImagenAds();
@@ -182,6 +246,8 @@ function etagDe(lote, carpeta) {
     const s = stat(path.join(R.motor(carpeta), n));
     marcas.push(s ? `${n}:${s.mtimeMs}` : n);
   }
+  // (T20) una marca «Por revisar» que aparece o se borra cambia la vista aunque ningún otro archivo cambie
+  for (const [pieza, ms] of marcasPorRevisar(carpeta)) marcas.push(`pr:${pieza}:${ms.map((m) => `${m.destino}${m.intentoId}`).join(',')}`);
   const f = estadoDeLaFila();
   marcas.push(f.activos.includes(lote) ? 'a' : f.fila.includes(lote) ? `f${f.fila.indexOf(lote)}` : '-', modoPrueba() ? 'p' : 'r');
   return `"${crypto.createHash('sha1').update(marcas.join('|')).digest('hex').slice(0, 24)}"`;
@@ -198,6 +264,118 @@ function filaDe(lote) {
 }
 
 // ---------------------------------------------------------------- las rutas
+
+/** La tarea de kie.ai por su número (GET recordInfo: gratis, no crea nada). null si kie no la tiene; si no se puede consultar, lanza con el motivo. */
+async function consultarTareaKie(taskId) {
+  const sigue = ' La imagen sigue «Por revisar».';
+  let env;
+  try {
+    env = await entornoDelMotor();
+  } catch {
+    throw new ErrorApp(503, `No pude preparar la consulta a kie.ai.${sigue}`);
+  }
+  const clave = String(env.KIE_API_KEY || claveDelEnv('KIE_API_KEY') || '').trim();
+  if (!clave) throw new ErrorApp(503, `Falta la clave de kie.ai para consultarla.${sigue}`);
+  const base = String(env.KIE_BASE_URL || 'https://api.kie.ai').replace(/\/+$/, '');
+  let json = null;
+  let http = 0;
+  try {
+    const r = await fetch(`${base}/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`, { headers: { Authorization: `Bearer ${clave}` }, signal: AbortSignal.timeout(15000) });
+    http = r.status;
+    json = await r.json().catch(() => null);
+  } catch {
+    throw new ErrorApp(502, `No pude consultar kie.ai ahora (no contestó).${sigue} Vuelve a intentarlo en un momento.`);
+  }
+  const codigo = Number(json?.code);
+  if (http === 401 || http === 403 || codigo === 401 || codigo === 403) throw new ErrorApp(502, `kie.ai no aceptó la clave al consultar.${sigue} Revisa la clave en Ajustes.`);
+  if (!json?.data) {
+    if (codigo === 422 || /recordInfo is null/i.test(String(json?.msg ?? ''))) return null;
+    throw new ErrorApp(502, `kie.ai no pudo decir nada de esa tarea ahora (HTTP ${http || '?'}).${sigue}`);
+  }
+  return json.data;
+}
+
+const normalizar = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
+
+/** Lo que kie guardó del pedido ({ model, input }), venga como texto o como objeto. */
+function pedidoDeKie(data) {
+  let p = data?.param;
+  if (typeof p === 'string') {
+    try {
+      p = JSON.parse(p);
+    } catch {
+      p = null;
+    }
+  }
+  return p && typeof p === 'object' ? p : null;
+}
+
+/** Solo https, sin usuario ni contraseña y sin puerto raro: es lo que el navegador va a abrir en la pantalla de quien confirma. */
+function urlSegura(u) {
+  if (typeof u !== 'string' || u.length > 2000) return false;
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && !x.username && !x.password && (x.port === '' || x.port === '443') && Boolean(x.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Las direcciones de la imagen que dejó una tarea terminada. */
+function urlsDeResultado(data) {
+  let r = data?.resultJson;
+  if (typeof r === 'string') {
+    try {
+      r = JSON.parse(r);
+    } catch {
+      r = null;
+    }
+  }
+  return (Array.isArray(r?.resultUrls) ? r.resultUrls : []).filter(urlSegura);
+}
+
+// El comprobante de «viste la imagen»: lo firma ESTE proceso (secreto que nace con él y no se guarda), dura 10 minutos y va atado a la
+// tarea, al intento de la marca, a la pieza y a la imagen que se mostró. Sin él, mandar «confirmoImagen: true» de entrada no sirve.
+const SECRETO_COMPROBANTE = crypto.randomBytes(32);
+const VIDA_COMPROBANTE_MS = 10 * 60 * 1000;
+export const firmarComprobante = (c) => {
+  const cuerpo = Buffer.from(JSON.stringify(c)).toString('base64url');
+  return `${cuerpo}.${crypto.createHmac('sha256', SECRETO_COMPROBANTE).update(cuerpo).digest('base64url')}`;
+};
+export function leerComprobante(texto, esperado) {
+  if (typeof texto !== 'string' || texto.length > 2000) return false;
+  const [cuerpo, firmaDada] = texto.split('.');
+  if (!cuerpo || !firmaDada) return false;
+  const buena = crypto.createHmac('sha256', SECRETO_COMPROBANTE).update(cuerpo).digest();
+  let dada;
+  try {
+    dada = Buffer.from(firmaDada, 'base64url');
+  } catch {
+    return false;
+  }
+  if (dada.length !== buena.length || !crypto.timingSafeEqual(dada, buena)) return false;
+  let c;
+  try {
+    c = JSON.parse(Buffer.from(cuerpo, 'base64url').toString('utf8'));
+  } catch {
+    return false;
+  }
+  return Number(c?.e) > Date.now() && Object.entries(esperado).every(([k, v]) => c[k] === v);
+}
+
+/**
+ * ¿La tarea que nombró la persona es la de ESTA imagen? Compara con el pedido guardado: el modelo y el prompt. 'coincide' (todo lo que kie
+ * trae es igual y trae al menos el prompt), 'distinto' (algo de lo que trae no es igual: otro trabajo) o 'sin-datos' (kie no trae
+ * con qué comparar, o nosotros no guardamos el nuestro).
+ */
+export function juzgarTarea(data, { modelo = null, prompt = null } = {}) {
+  const pedido = pedidoDeKie(data);
+  const suyoModelo = String(pedido?.model ?? data?.model ?? '').trim();
+  const suyoPrompt = typeof pedido?.input?.prompt === 'string' ? normalizar(pedido.input.prompt) : null;
+  if (suyoModelo && modelo && suyoModelo !== modelo) return 'distinto';
+  if (suyoPrompt !== null && prompt !== null) return suyoPrompt === normalizar(prompt) ? 'coincide' : 'distinto';
+  return 'sin-datos';
+}
 
 export default function rutasImagenAds(app) {
   // con el costo de cada imagen para el estimado del formulario (null si no se pudo leer: el formulario va sin numero)
@@ -532,6 +710,155 @@ export default function rutasImagenAds(app) {
     res.json(paraLaPantalla(await detener(lote)));
   }));
 
+  // ------------------------------------------------------------ «Por revisar» (T20, NUBE-005)
+  // kie.ai NO deja buscar un pedido sin su número: solo hay "consultar la tarea <número>" (GET /api/v1/jobs/recordInfo) y el saldo.
+  // Por eso «Ya está, buscarla» pide el número que la persona ve en el historial de kie.ai y lo comprueba (gratis); no adivina.
+
+  /** Despierta el lote para que haga el pedido (igual que «Regenerar»); sin tocar nada si lo detuvo la persona. */
+  function reabrirTras(lote, c, pedido, pieza) {
+    if (c.estado === 'pausado' && c.motivo === 'detenido' && !enMarcha(lote)) return 'en-espera';
+    try {
+      reabrir(lote, 'anuncios');
+    } catch (e) {
+      console.error(`[imagen-ads] ${lote}: no pude reabrir el lote para ${pedido.id} (${pieza}, antes «Por revisar»): ${e?.message || e}`);
+    }
+    return 'pendiente';
+  }
+
+  /** La imagen «Por revisar» de la URL, con sus marcas. 409 si ya no lo está (alguien decidió en otra pestaña). */
+  function laDudosa(req) {
+    const ctx = elLote(req);
+    const pieza = String(req.params.pieza || '');
+    if (!RE_PIEZA.test(pieza)) throw new ErrorApp(404, 'No encuentro esa imagen en el lote.');
+    const ms = marcasPorRevisar(ctx.carpeta).get(pieza);
+    if (!ms?.length) throw new ErrorApp(409, 'Esta imagen ya no está «Por revisar»: alguien ya decidió qué hacer con ella.');
+    return { ...ctx, pieza, ms };
+  }
+
+  /** Lo que se le cobraría a la persona por pedirla otra vez (el mismo cálculo de «Regenerar»). */
+  async function costoDeOtraVez(carpeta, brief, pieza) {
+    const cuerpo = { pieza, carpeta };
+    return { imagenes: imagenesDeLaAccion(brief, cuerpo), costoMaximo: costoMaximoDeLaAccion(await costoDeImagenAds(), brief, cuerpo) };
+  }
+
+  app.get('/api/imagen-ads/:lote/por-revisar/:pieza', conErrores(async (req, res) => {
+    const { carpeta, brief, pieza, ms } = laDudosa(req);
+    res.set('Cache-Control', 'no-store').json({ pieza, desde: ms[0].desde, ...(await costoDeOtraVez(carpeta, brief, pieza)) });
+  }));
+
+  // «Pedirla otra vez»: con el costo y el sí de siempre. La marca se olvida UNA sola vez (sincrónico: dos clics o dos pestañas, un
+  // solo pedido) y, si el pedido no se puede crear, la marca vuelve a su sitio.
+  app.post('/api/imagen-ads/:lote/por-revisar/:pieza/otra-vez', soloDesdeLaApp, conErrores(async (req, res) => {
+    const { lote, carpeta, brief, pieza, ms } = laDudosa(req);
+    const c = leerConductor(lote);
+    if (!c) throw new ErrorApp(409, 'Este lote todavía no empezó.');
+    if (Boolean(c.modoPrueba) !== modoPrueba()) {
+      throw new ErrorApp(409, c.modoPrueba ? 'Este lote se empezó en modo prueba. Abre la app en modo prueba para cambiarlo (así no se gasta nada).' : 'Este lote se empezó de verdad. Abre la app sin el modo prueba para cambiarlo.');
+    }
+    if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
+    let cuerpoPedido = { pieza };
+    let cuerpoCosto = conSuSi(req.body, { pieza, carpeta });
+    if (brief.plantillas) {
+      // como «Regenerar» en plantillas: lo que dibuja la app no cobra ni se pide al motor; una escena sí, y sale del cuadrado
+      const v = pieza.split('_')[0];
+      if (!plantillas.plantillaDe(carpeta, v)?.escena) throw new ErrorApp(409, 'Esta imagen la dibuja la app: no tiene nada que pedirle a kie.');
+      cuerpoPedido = { pieza: piezaId(v, '1:1') };
+      cuerpoCosto = conSuSi(req.body, { pieza: cuerpoPedido.pieza, carpeta });
+    }
+    await comprobarCostoConfirmado(brief, cuerpoCosto); // 428 sin el sí
+    // El portón: se olvidan las marcas de esa imagen. Quien llega segundo ya no las encuentra y no pide nada.
+    const guardadas = ms.map((m) => ({ ruta: m.rutaMarca, datos: leerMarca(m.rutaMarca) }));
+    let olvidadas = 0;
+    for (const m of ms) if (olvidarMarca(m.rutaDestino, { orden: 'olvidar', huella: m.huella, intentoId: m.intentoId }).olvidada) olvidadas++;
+    if (!olvidadas) throw new ErrorApp(409, 'Esta imagen ya no está «Por revisar»: alguien ya decidió qué hacer con ella.');
+    let pedido;
+    try {
+      pedido = lotes.agregarPedido(lote, cuerpoPedido);
+    } catch (e) {
+      // no se pudo crear el pedido: la duda sigue siendo duda
+      for (const g of guardadas) if (g.datos && !leerMarca(g.ruta)) escribirMarcaAtomica(g.ruta, g.datos);
+      throw e;
+    }
+    res.status(202).json({ pedido: { id: pedido.id, estado: reabrirTras(lote, c, pedido, pieza) } });
+  }));
+
+  // «Ya está, buscarla»: la persona pega el número de la tarea que vio en el historial de kie.ai. Se consulta (gratis) y SOLO si la tarea es de
+  // esta imagen (mismo modelo y mismo prompt, si kie los devuelve) la marca pasa a su forma con número y la imagen vuelve a la fila:
+  // el motor retoma ESA tarea y la baja. Nunca se pide una tarea nueva. Si no coincide, no se pone; si kie no da con qué comprobar, la
+  // persona ve la imagen y confirma.
+  app.post('/api/imagen-ads/:lote/por-revisar/:pieza/recuperar', soloDesdeLaApp, conErrores(async (req, res) => {
+    const { lote, carpeta, pieza, ms } = laDudosa(req);
+    const m = ms.find((x) => x.destino === 'img');
+    if (!m) throw new ErrorApp(409, 'Esta imagen ya tenía otra en su lugar: no se puede recuperar por número. Usa «Pedirla otra vez».');
+    const taskId = String(req.body?.taskId ?? '').trim();
+    if (!/^[A-Za-z0-9_-]{8,100}$/.test(taskId)) throw new ErrorApp(400, 'Pega el número de la tarea tal como aparece en el historial de kie.ai (letras y números, sin espacios).');
+    const data = await consultarTareaKie(taskId);
+    if (!data) return res.json({ encontrada: false });
+    const bruto = String(data.state || '').toLowerCase();
+    const estado = bruto === 'success' ? 'terminada' : bruto === 'fail' ? 'fallo' : 'en-proceso';
+    const base = { encontrada: true, estado, cobrada: estado === 'terminada' ? true : estado === 'fallo' ? false : null, modelo: typeof data.model === 'string' ? data.model.slice(0, 80) : null };
+    if (estado === 'fallo') return res.json({ ...base, recuperada: false }); // no se cobra y no hay imagen: «Pedirla otra vez»
+    let promptGuardado = null;
+    try {
+      promptGuardado = fs.readFileSync(R.prompt(carpeta, pieza), 'utf8');
+    } catch {
+      /* sin prompt guardado: no hay con qué comparar */
+    }
+    const veredicto = juzgarTarea(data, { modelo: m.modelo, prompt: promptGuardado });
+    if (veredicto === 'distinto') return res.json({ ...base, coincide: false, recuperada: false });
+    if (veredicto === 'sin-datos') {
+      // kie no dijo de qué pedido es: solo una persona que VE la imagen puede confirmarlo; una tarea en marcha no tiene imagen que ver
+      const imagen = estado === 'terminada' ? urlsDeResultado(data)[0] || null : null;
+      if (!imagen) return res.json({ ...base, coincide: null, recuperada: false, sinComprobar: true });
+      const atado = { t: taskId, i: m.intentoId, p: pieza, u: imagen };
+      // sin el comprobante de la imagen mostrada (o vencido, o de otra tarea/imagen/pieza) se vuelve a mostrar: el «sí» no se puede saltar
+      if (req.body?.confirmoImagen !== true || !leerComprobante(req.body?.comprobante, atado)) {
+        return res.json({ ...base, coincide: null, recuperada: false, pideConfirmar: true, imagen, comprobante: firmarComprobante({ ...atado, e: Date.now() + VIDA_COMPROBANTE_MS }) });
+      }
+    }
+    // ---- de aquí en adelante todo es síncrono: el portón es mover la marca, y solo uno la mueve
+    const c = leerConductor(lote);
+    if (!c) throw new ErrorApp(409, 'Este lote todavía no empezó.');
+    if (Boolean(c.modoPrueba) !== modoPrueba()) throw new ErrorApp(409, c.modoPrueba ? 'Este lote se empezó en modo prueba. Abre la app en modo prueba para cambiarlo (así no se gasta nada).' : 'Este lote se empezó de verdad. Abre la app sin el modo prueba para cambiarlo.');
+    if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
+    const vigente = marcasPorRevisar(carpeta).get(pieza)?.find((x) => x.destino === 'img');
+    if (!vigente || vigente.intentoId !== m.intentoId) throw new ErrorApp(409, 'Esta imagen ya no está «Por revisar»: alguien ya decidió qué hacer con ella.');
+    const est = leerEstado(carpeta);
+    if (!est?.piezas?.[pieza]) throw new ErrorApp(404, 'No encuentro esa imagen en el lote.');
+    if (est.piezas[pieza].fase !== 'final') throw new ErrorApp(409, 'Esta imagen todavía se está creando: espera a que termine.');
+    if (lotes.pedidosSinTerminar(carpeta).some((x) => (x.v || vDe(x.pieza || '')) === vDe(pieza))) throw new ErrorApp(409, 'Esta imagen ya tiene un cambio en camino.');
+    const original = leerMarca(m.rutaMarca);
+    const destinoMarca = `${path.join(carpeta, 'nuevas', `${pieza}.png`)}.kie-pendiente.json`;
+    if (!original || fs.existsSync(destinoMarca)) throw new ErrorApp(409, 'Esta imagen ya tiene un pedido en marcha.');
+    try {
+      fs.mkdirSync(path.dirname(destinoMarca), { recursive: true });
+      fs.renameSync(m.rutaMarca, destinoMarca); // atómico: si otra pestaña o «Pedirla otra vez» ya la movió o la olvidó, esto falla
+    } catch {
+      throw new ErrorApp(409, 'Esta imagen ya no está «Por revisar»: alguien ya decidió qué hacer con ella.');
+    }
+    // la marca con número, en el destino de una orden nueva (el motor la retoma por su huella y su número)
+    const conNumero = { huella: original.huella, taskId, modelo: original.modelo || base.modelo, creado: new Date().toISOString() };
+    let pedido;
+    try {
+      escribirMarcaAtomica(destinoMarca, conNumero);
+      const lista = leerJSON(R.pedidos(carpeta))?.pedidos || [];
+      const n = Math.max(0, ...lista.map((x) => Number(String(x.id || '').slice(1)) || 0)) + 1;
+      pedido = { id: `U${String(n).padStart(4, '0')}`, tipo: 'recuperar', pieza, instruccion: '', fecha: new Date().toISOString() };
+      guardarJSON(R.pedidos(carpeta), { pedidos: [...lista, pedido] });
+    } catch (e) {
+      // no quedó nada a medias: la marca vuelve a ser la duda de antes
+      try {
+        escribirMarcaAtomica(m.rutaMarca, original);
+        fs.rmSync(destinoMarca, { force: true });
+      } catch {
+        /* se deja como esté: la marca con número sigue siendo segura (se retoma, no se repite) */
+      }
+      throw e;
+    }
+    reabrirTras(lote, c, pedido, pieza);
+    res.status(202).json({ ...base, coincide: veredicto === 'coincide' ? true : null, recuperada: true, pedido: { id: pedido.id } });
+  }));
+
   // ------------------------------------------------------------ la vista
   app.get('/api/imagen-ads/:lote', conErrores(async (req, res) => {
     let { lote, carpeta, brief } = elLote(req);
@@ -552,7 +879,7 @@ export default function rutasImagenAds(app) {
     // (plantillas con el lote quieto: si algo quedó sin dibujar o cambió —el producto ya sin fondo, otra escena—, se
     // dibuja de fondo y la pantalla lo ve en la próxima vuelta)
     if (brief.plantillas && conductor && !enMarcha(lote)) plantillas.componerPendientes(carpeta, brief).catch(() => {});
-    res.json(vistaDelLote({ lote, carpeta, brief, conductor, fila: conductor?.estado === 'esperando' ? filaDe(lote) : null, modoPrueba: conductor ? Boolean(conductor.modoPrueba) : modoPrueba() }));
+    res.json(anotarPorRevisar(vistaDelLote({ lote, carpeta, brief, conductor, fila: conductor?.estado === 'esperando' ? filaDe(lote) : null, modoPrueba: conductor ? Boolean(conductor.modoPrueba) : modoPrueba() }), carpeta));
   }));
 
   // ------------------------------------------------------------ el prompt (para "Copiar prompt": nunca se muestra)
@@ -602,6 +929,7 @@ export default function rutasImagenAds(app) {
     if (Boolean(c.modoPrueba) !== modoPrueba()) {
       throw new ErrorApp(409, c.modoPrueba ? 'Este lote se empezó en modo prueba. Abre la app en modo prueba para cambiarlo (así no se gasta nada).' : 'Este lote se empezó de verdad. Abre la app sin el modo prueba para cambiarlo.');
     }
+    exigirSinDuda(carpeta, piezasDelPedido(brief, req.body)); // (T20) una imagen «Por revisar» se decide primero
     if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
     // PLANTILLAS: una que dibuja solo la app sale otra versión de sus textos, gratis y al instante; una con escena pide
     // otra escena (la del cuadrado: el vertical la reutiliza) y la nota del usuario va a la escena, sin la IA de texto.
@@ -615,10 +943,10 @@ export default function rutasImagenAds(app) {
         return res.json({ pedido: { id: null, estado: 'listo' }, gratis: true, ms: r.ms });
       }
       const instruccion = typeof req.body?.instruccion === 'string' ? req.body.instruccion.trim().slice(0, 600) : '';
-      await comprobarCostoConfirmado(brief, { ...req.body, carpeta });
+      await comprobarCostoConfirmado(brief, conSuSi(req.body, { pieza, carpeta }));
       plantillas.notaParaEscena(carpeta, v, instruccion);
       req.body = { pieza: piezaId(v, '1:1') };
-    } else await comprobarCostoConfirmado(brief, req.body);
+    } else await comprobarCostoConfirmado(brief, conSuSi(req.body, { tipo: req.body?.tipo === 'prompt' ? 'prompt' : undefined, pieza: String(req.body?.pieza || ''), instruccion: typeof req.body?.instruccion === 'string' ? req.body.instruccion : '' }));
     const pedido = lotes.agregarPedido(lote, req.body || {});
     // Lo detuviste: el pedido queda guardado y se hace al tocar "Continuar" (reabrir lo continuaria entero, con todo lo
     // que faltaba). Terminado, en pausa por saldo o por el plan de Claude, o con error: se reabre o sigue ya; en
@@ -634,13 +962,14 @@ export default function rutasImagenAds(app) {
 
   // (2026-11-26j) CAMBIAR EL TAMAÑO de una imagen (1:1, 9:16 o 4:5): versión nueva de la misma; la de antes, en versiones
   app.post('/api/imagen-ads/:lote/tamano', soloDesdeLaApp, conErrores(async (req, res) => {
-    const { lote, brief } = elLote(req);
+    const { lote, carpeta, brief } = elLote(req);
     const c = leerConductor(lote);
     if (!c) throw new ErrorApp(409, 'Este lote todavía no empezó.');
     if (Boolean(c.modoPrueba) !== modoPrueba()) throw new ErrorApp(409, c.modoPrueba ? 'Este lote se empezó en modo prueba. Abre la app en modo prueba para cambiarlo.' : 'Este lote se empezó de verdad. Abre la app sin el modo prueba para cambiarlo.');
     if (brief.plantillas) throw new ErrorApp(409, 'Los lotes de plantillas ya traen sus tamaños.');
+    exigirSinDuda(carpeta, [String(req.body?.pieza || '')]); // (T20)
     if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
-    await comprobarCostoConfirmado(brief, { ...req.body, accion: 'tamano' });
+    await comprobarCostoConfirmado(brief, conSuSi(req.body, { accion: 'tamano' }));
     const r = lotes.agregarTamano(lote, { pieza: String(req.body?.pieza || ''), formato: String(req.body?.formato || '') });
     if (c.estado === 'pausado' && c.motivo === 'detenido' && !enMarcha(lote)) return res.status(202).json({ ...r, estado: 'en-espera' });
     try {
@@ -663,7 +992,7 @@ export default function rutasImagenAds(app) {
     const { pedirMas, motivoSinMas } = await import('../lib/imagen-ads/mas.js');
     const sin = motivoSinMas(brief);
     if (sin) throw new ErrorApp(409, sin);
-    await comprobarCostoConfirmado(brief, { ...req.body, accion: 'mas' });
+    await comprobarCostoConfirmado(brief, conSuSi(req.body, { accion: 'mas', cantidad: req.body?.cantidad }));
     const r = pedirMas(carpeta, brief, leerEstado(carpeta), { cantidad: Number(req.body?.cantidad), modo: String(req.body?.modo || ''), base: req.body?.base ? String(req.body.base) : null, funcionan: Array.isArray(req.body?.funcionan) ? req.body.funcionan.slice(0, 10) : [] });
     try {
       reabrir(lote, 'anuncios', { tambienPausado: true });
@@ -692,7 +1021,7 @@ export default function rutasImagenAds(app) {
     const { planEscalar, escalarGanador } = await import('../lib/imagen-ads/escalar.js');
     const pedido = { v: String(req.body?.v || ''), cantidad: Number(req.body?.cantidad) };
     planEscalar(carpeta, brief, pedido); // valida antes de mirar el costo (plantillas, cantidad, imagen lista)
-    await comprobarCostoConfirmado(brief, { ...req.body, accion: 'escalar' });
+    await comprobarCostoConfirmado(brief, conSuSi(req.body, { accion: 'escalar', cantidad: req.body?.cantidad }));
     const r = escalarGanador(carpeta, brief, pedido);
     try {
       reabrir(lote, 'anuncios', { tambienPausado: true });
@@ -859,7 +1188,7 @@ export default function rutasImagenAds(app) {
     if (!tomarElMando()) throw new ErrorApp(409, 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana.');
     const v = String(req.body?.v || '');
     if (!/^V\d{2,3}$/.test(v) || !idsDelLote(brief.cantidad).includes(v)) throw new ErrorApp(404, 'No encuentro ese anuncio en el lote.');
-    await comprobarCostoConfirmado(brief, { ...req.body, pulir: true, carpeta });
+    await comprobarCostoConfirmado(brief, conSuSi(req.body, { pulir: true, carpeta }));
     try {
       plantillas.prepararPulido(carpeta, v);
     } catch (e) {
