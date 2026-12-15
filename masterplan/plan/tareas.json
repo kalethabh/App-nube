@@ -804,7 +804,7 @@
       "node app/herramientas/probar-limites.mjs"
     ],
     "checkpoint": "git add vercel.json deploy/nube/puerta.mjs deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx app/herramientas/probar-actualizar-nube.mjs && git commit -m \"[AG-plataforma] T21: La nube se actualiza solo cuando se pide\" && git tag mp-T21",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -843,7 +843,7 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/datos/nube.js app/src/pantallas/inicio/AvisosNube.jsx app/src/pantallas/inicio/index.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-avisos-nube.mjs && git commit -m \"[AG-datos-guardado] T22: Avisos de la nube en Inicio y Guardado\" && git tag mp-T22",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
@@ -874,7 +874,7 @@
       "node app/herramientas/probar-presupuesto.mjs"
     ],
     "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T23: Guía al día con el límite de gasto\" && git tag mp-T23",
-    "estado": "pendiente",
+    "estado": "en-curso",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
