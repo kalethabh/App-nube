@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Copy, RefreshCw, Send, Unlink } from 'lucide-react';
 import { Boton, Interruptor, Seccion, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
-import { CampoClave } from './piezas.jsx';
+import { ClaveConexion, useLugarDeClaves } from './Conexiones.jsx';
 
 export function Telegram({ estado: estadoApp, recargar: recargarApp }) {
   const { aviso } = useAvisos();
   const { datos, recargar } = useDatos('telegram', () => pedirNuevo('/api/telegram'), { cadaMs: 5000 });
+  const lugar = useLugarDeClaves();
   const [ocupado, setOcupado] = useState(false);
   const hacer = async (fn) => {
     setOcupado(true);
@@ -36,9 +37,10 @@ export function Telegram({ estado: estadoApp, recargar: recargarApp }) {
           <li>
             En Telegram, abre <strong>@BotFather</strong>, escribe <code>/newbot</code>, ponle un nombre (por ejemplo «Mi oficina Kads») y copia el <strong>token</strong> que te da.
           </li>
-          <li>Pégalo aquí abajo y toca Guardar.</li>
+          {/* solo cuando ya se sabe que no es la nube: en la nube el token se pone en Vercel */}
+          {lugar.claves && !lugar.nube ? <li>Pégalo aquí abajo y toca Guardar.</li> : null}
         </ol>
-        <CampoClave id="telegram" nombre="Telegram (tu bot)" para="El token que te dio @BotFather" icono={Send} tono="cian" guardada={estadoApp ? Boolean(estadoApp.claves?.telegram) : datos?.token ?? null} enlace="https://t.me/BotFather" alCambiar={async () => { await recargarApp?.(); await recargar?.(); }} />
+        <ClaveConexion id="telegram" nombre="Telegram (tu bot)" para="El token que te dio @BotFather" icono={Send} tono="cian" guardada={estadoApp ? Boolean(estadoApp.claves?.telegram) : datos?.token ?? null} enlace="https://t.me/BotFather" alCambiar={async () => { await recargarApp?.(); await recargar?.(); }} />
         {datos?.token ? (
           <>
             <Interruptor activado={datos.activo} onCambio={(v) => hacer(() => pedirNuevo('/api/telegram', { metodo: 'PUT', cuerpo: { activo: v } }))} deshabilitado={ocupado} etiqueta="Coordinadora en Telegram" descripcion={datos.error ? datos.error : datos.activo ? (datos.vinculado ? `Conectada con ${datos.chatNombre}.` : 'Prendida: falta vincular tu chat (abajo).') : 'Apagada.'} />

@@ -1,11 +1,14 @@
 // Las claves de kie.ai y ElevenLabs, y el saldo de kie.
 //
-// GET  /api/claves          -> { kie: bool, elevenlabs: bool }               (nunca el valor)
+// GET  /api/claves          -> { kie: bool, elevenlabs: bool, ... }          (nunca el valor)
+//                              En la nube (KADS_NUBE=1) suma `nube: true`; en la Mac no cambia nada.
 // PUT  /api/claves          <- { kie?, elevenlabs? }  -> { kie, elevenlabs, avisos? }
 //                              Antes de escribir el .env prueba cada clave (gratis): si el servicio
 //                              dice que no existe, NO se guarda (asi no se pisa una clave buena con
 //                              una mal copiada). Si no hay internet para comprobarla, se guarda igual
 //                              y vuelve un aviso.
+//                              En la nube: 409 CLAVES_EN_VERCEL y no escribe nada (un .env ahi se borraria en
+//                              cada actualizacion: las claves se cambian en Vercel). Lo mismo POST /otra-app.
 // POST /api/claves/probar   <- { cual: "kie" | "elevenlabs" | "apify" | ... } -> { ok, mensaje, saldoKie?, saldoApify? }
 // GET  /api/apify/saldo[?fresco=1] -> { ok, plan, usadoUsd, limiteUsd, restanteUsd, renueva } | { ok: false, motivo, error }
 // GET  /api/saldo[?fresco=1][&necesita=<creditos>]
@@ -34,6 +37,15 @@ const ORIGENES = origenesPermitidos(PUERTO);
 function desdeLaApp(req, res, next) {
   const origen = req.headers.origin;
   if (origen && !ORIGENES.has(String(origen).toLowerCase())) return res.status(403).json({ error: 'Solo desde la app.' });
+  next();
+}
+
+// En la nube las claves viven en Vercel: un .env creado aqui se perderia en la proxima actualizacion y la persona
+// creeria que quedo guardado. Se mira en cada pedido (no al cargar el archivo) para que las pruebas puedan cambiarlo.
+const enNube = () => process.env.KADS_NUBE === '1';
+const CLAVES_EN_VERCEL = { error: 'En la nube, las claves se cambian en Vercel.', codigo: 'CLAVES_EN_VERCEL' };
+function soloFueraDeLaNube(req, res, next) {
+  if (enNube()) return res.status(409).json(CLAVES_EN_VERCEL);
   next();
 }
 
@@ -125,10 +137,10 @@ export default function rutasClaves(app) {
     .catch((e) => console.error('  [claves] No pude revisar el .env:', e?.message || e));
   app.get('/api/claves', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json(clavesGuardadas());
+    res.json(enNube() ? { ...clavesGuardadas(), nube: true } : clavesGuardadas());
   });
 
-  app.put('/api/claves', desdeLaApp, async (req, res) => {
+  app.put('/api/claves', desdeLaApp, soloFueraDeLaNube, async (req, res) => {
     const cuerpo = req.body && typeof req.body === 'object' ? req.body : {};
     const pedidas = Object.keys(CLAVES).filter((cual) => cuerpo[cual] !== undefined && cuerpo[cual] !== null && cuerpo[cual] !== '');
     if (!pedidas.length) return res.status(400).json({ error: 'Pega una clave para guardarla.' });
@@ -178,10 +190,11 @@ export default function rutasClaves(app) {
   // IA-VID-AUTOMATIC en este computador: si tiene claves que aquí faltan, se pueden traer con un clic (nunca se
   // muestran: solo se dice cuáles tiene)
   app.get('/api/claves/otra-app', (req, res) => {
-    const o = buscarOtraApp();
+    // en la nube no hay otra app en una carpeta de usuario que revisar (y no se escribiria nada de todos modos)
+    const o = enNube() ? null : buscarOtraApp();
     res.set('Cache-Control', 'no-store').json(o ? { encontrada: true, tiene: o.tiene, faltanAqui: Object.fromEntries(Object.entries(clavesGuardadas()).map(([k, v]) => [k, !v])) } : { encontrada: false });
   });
-  app.post('/api/claves/otra-app', desdeLaApp, async (req, res) => {
+  app.post('/api/claves/otra-app', desdeLaApp, soloFueraDeLaNube, async (req, res) => {
     res.json(await traerClavesDeOtraApp({ todas: Boolean(req.body?.todas) }));
   });
 

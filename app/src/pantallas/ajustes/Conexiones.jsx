@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   AudioLines,
+  Check,
   Clapperboard,
   Copy,
   Download,
@@ -17,12 +18,14 @@ import {
   MessageCircle,
   MessagesSquare,
   PenLine,
+  PlugZap,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   TerminalSquare,
+  TriangleAlert,
   UserRound,
   Wallet,
 } from 'lucide-react';
@@ -44,7 +47,8 @@ import {
   useMotor,
   useSaldo,
 } from './datos.js';
-import { CampoClave } from './piezas.jsx';
+import { CampoClave, EstadoClave, Marca } from './piezas.jsx';
+import { ErrorDeCarga } from '../../componentes/ErrorDeCarga.jsx';
 import { TarjetaChatGPTImagenes, ImagenesDeVideos } from './ChatGPTImagenes.jsx';
 import { TarjetaGeminiFlow } from './GeminiFlow.jsx';
 
@@ -57,10 +61,114 @@ function modelosDe(estado) {
   return [...new Set([m.imagen, m.video, m.respaldo, m.musica].filter(Boolean))];
 }
 
+// ---------------------------------------------------------------- dónde viven las claves (Mac o nube)
+
+/**
+ * GET /api/claves: qué claves hay (sí o no, nunca su valor) y, solo en la nube, `nube: true`.
+ * Una respuesta que no es lo esperado (por ejemplo la página de entrar) cuenta como error: nunca se adivina el lugar.
+ */
+async function leerLugarDeClaves() {
+  let r;
+  try {
+    r = await fetch('/api/claves', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+  } catch {
+    throw new Error('No pude conectar con la app.');
+  }
+  const datos = r.ok ? await r.json().catch(() => null) : null;
+  if (!datos || typeof datos !== 'object') throw new Error('No pude leer tus claves.');
+  return datos;
+}
+
+/** { nube, claves, error, reintentar, reintentando }: `error` solo si no hay ninguna respuesta (ni guardada). */
+export function useLugarDeClaves() {
+  const { datos, error, recargar } = useDatos('claves-lugar', leerLugarDeClaves);
+  const [reintentando, setReintentando] = useState(false);
+  const reintentar = async () => {
+    setReintentando(true);
+    try {
+      // varias claves (y Telegram, y Guardado) leen lo mismo: todas se actualizan juntas con un solo pedido
+      refrescar('claves-lugar');
+      await recargar();
+    } finally {
+      setReintentando(false);
+    }
+  };
+  return { nube: datos?.nube === true, claves: datos, error: !datos && error ? error : null, reintentar, reintentando };
+}
+
+/** Una clave en la nube: dice si existe (nunca su valor), dónde se cambia, y deja probarla (gratis). Sin campo para escribir. */
+function ClaveEnVercel({ id, nombre, para, icono, tono, guardada, enlace, compacto = false }) {
+  const [probando, setProbando] = useState(false);
+  const [resultado, setResultado] = useState(null); // { tono: 'ok' | 'aviso' | 'error', texto }
+  const probar = async () => {
+    setProbando(true);
+    setResultado(null);
+    try {
+      const r = await apiAjustes.probarClave(id);
+      setResultado({ tono: r.ok ? 'ok' : r.motivo === 'sin-conexion' || r.motivo === 'servicio' ? 'aviso' : 'error', texto: r.mensaje });
+    } catch (err) {
+      setResultado({ tono: 'error', texto: err.message });
+    } finally {
+      setProbando(false);
+    }
+  };
+  const IconoResultado = resultado?.tono === 'ok' ? Check : TriangleAlert;
+  return (
+    <div className={`clave clave--en-vercel${compacto ? ' clave--compacta' : ''}`}>
+      <div className="clave__cabecera">
+        <Marca icono={icono} tono={tono} tamano={compacto ? 'chico' : 'normal'} />
+        <div className="clave__textos">
+          <span className="clave__nombre">Clave de {nombre}</span>
+          {para ? <span className="clave__para">{para}</span> : null}
+        </div>
+        <EstadoClave guardada={guardada} />
+      </div>
+      <p className="ajustes__nota">
+        En la nube, las claves se cambian en Vercel.
+        {guardada === false ? ' Esta todavía no está puesta.' : ''}
+      </p>
+      <div className="clave__pie">
+        {enlace ? (
+          <a className="clave__enlace" href={enlace} target="_blank" rel="noopener noreferrer">
+            ¿Dónde la consigo?
+            <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden="true" />
+          </a>
+        ) : null}
+        <span className="clave__separador" aria-hidden="true" />
+        <Tooltip texto={guardada ? 'Hace una consulta gratis para ver que la clave funcione' : 'Esta clave todavía no está puesta'}>
+          <Boton variante="fantasma" tamano="chico" icono={PlugZap} cargando={probando} disabled={!guardada} onClick={probar}>
+            {probando ? 'Probando…' : 'Probar'}
+          </Boton>
+        </Tooltip>
+      </div>
+      <div className="clave__resultado-zona" role="status" aria-live="polite">
+        {resultado ? (
+          <span className={`clave__resultado clave__resultado--${resultado.tono}`}>
+            <IconoResultado size={14} strokeWidth={2.6} aria-hidden="true" />
+            <span>{resultado.texto}</span>
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * La clave de cada servicio, según dónde corre la app: en la Mac, el campo de siempre; en la nube, solo el estado y dónde
+ * se cambia. Mientras no se sabe dónde corre no se muestra ningún campo, y si no se pudo saber, un error con «Reintentar».
+ */
+export function ClaveConexion(props) {
+  const lugar = useLugarDeClaves();
+  if (lugar.error) return <ErrorDeCarga que={`la clave de ${props.nombre}`} alReintentar={lugar.reintentar} reintentando={lugar.reintentando} variante="sin-borde" />;
+  if (!lugar.claves) return <Esqueleto alto={props.compacto ? 64 : 120} />;
+  if (!lugar.nube) return <CampoClave {...props} />;
+  return <ClaveEnVercel {...props} guardada={props.id in lugar.claves ? Boolean(lugar.claves[props.id]) : props.guardada} />;
+}
+
 /** La clave de kie.ai (imágenes, videos y la música de fondo). */
 export function ClaveKie({ estado, compacto = false, alCambiar }) {
   return (
-    <CampoClave
+    <ClaveConexion
       id="kie"
       nombre="kie.ai"
       para={compacto ? undefined : 'Imágenes, videos y la música de fondo'}
@@ -77,7 +185,7 @@ export function ClaveKie({ estado, compacto = false, alCambiar }) {
 /** La clave de ElevenLabs (la voz). */
 export function ClaveElevenLabs({ estado, compacto = false, alCambiar }) {
   return (
-    <CampoClave
+    <ClaveConexion
       id="elevenlabs"
       nombre="ElevenLabs"
       para={compacto ? undefined : 'La voz de tus anuncios'}
@@ -94,7 +202,7 @@ export function ClaveElevenLabs({ estado, compacto = false, alCambiar }) {
 /** El token de la Biblioteca de anuncios de Meta (Inspiración › «Meta (oficial)»). */
 export function ClaveMeta({ estado, compacto = false, alCambiar }) {
   return (
-    <CampoClave
+    <ClaveConexion
       id="meta"
       nombre="Meta (Biblioteca de anuncios)"
       para={compacto ? undefined : 'Los anuncios de Inspiración, directo de Meta'}
@@ -111,7 +219,7 @@ export function ClaveMeta({ estado, compacto = false, alCambiar }) {
 /** El token de tu cuenta publicitaria de Meta (S.E.P: tus anuncios con sus compras y métricas). */
 export function ClaveMetaAds({ estado, compacto = false, alCambiar }) {
   return (
-    <CampoClave
+    <ClaveConexion
       id="metaAds"
       nombre="Meta (tu cuenta publicitaria)"
       para={compacto ? undefined : 'S.E.P: tus anuncios que más venden'}
@@ -131,7 +239,7 @@ export function ClaveMetaAds({ estado, compacto = false, alCambiar }) {
  */
 export function ClaveApify({ estado, compacto = false, alCambiar }) {
   return (
-    <CampoClave
+    <ClaveConexion
       id="apify"
       nombre="Apify"
       para={compacto ? undefined : 'Investigación: lo que dice la gente en Reddit'}
@@ -792,6 +900,7 @@ function CambiarIA({ motor }) {
 export function Conexiones({ estado, recargar, alElegirModelos }) {
   const e = estado;
   const motor = useMotor();
+  const lugar = useLugarDeClaves();
 
   return (
     <Seccion
@@ -885,27 +994,30 @@ export function Conexiones({ estado, recargar, alElegirModelos }) {
         </div>
         <ClaveApify estado={e} alCambiar={recargar} />
         <SaldoApify guardada={e ? Boolean(e.claves?.apify) : null} />
-        <details className="conexion-ayuda">
-          <summary>Cómo saco mi token de Apify (3 pasos)</summary>
-          <ol>
-            <li>
-              Crea tu cuenta gratis en{' '}
-              <a href="https://console.apify.com/sign-up" target="_blank" rel="noopener noreferrer">
-                apify.com
-              </a>
-              . El plan gratis trae un poco de saldo cada mes.
-            </li>
-            <li>
-              Abre{' '}
-              <a href={ENLACES_CLAVE.apify} target="_blank" rel="noopener noreferrer">
-                Settings › API &amp; Integrations
-              </a>{' '}
-              y copia tu «Personal API token» (empieza con apify_api_).
-            </li>
-            <li>Pégalo aquí y toca Guardar. La app lo comprueba antes de guardarlo.</li>
-          </ol>
-          <p>Tu token queda solo en este computador (en el archivo .env) y nunca se muestra en la app.</p>
-        </details>
+        {/* la guía de «pega aquí» solo cuando ya se sabe que no es la nube (ni un instante antes) */}
+        {lugar.claves && !lugar.nube ? (
+          <details className="conexion-ayuda">
+            <summary>Cómo saco mi token de Apify (3 pasos)</summary>
+            <ol>
+              <li>
+                Crea tu cuenta gratis en{' '}
+                <a href="https://console.apify.com/sign-up" target="_blank" rel="noopener noreferrer">
+                  apify.com
+                </a>
+                . El plan gratis trae un poco de saldo cada mes.
+              </li>
+              <li>
+                Abre{' '}
+                <a href={ENLACES_CLAVE.apify} target="_blank" rel="noopener noreferrer">
+                  Settings › API &amp; Integrations
+                </a>{' '}
+                y copia tu «Personal API token» (empieza con apify_api_).
+              </li>
+              <li>Pégalo aquí y toca Guardar. La app lo comprueba antes de guardarlo.</li>
+            </ol>
+            <p>Tu token queda solo en este computador (en el archivo .env) y nunca se muestra en la app.</p>
+          </details>
+        ) : null}
       </Tarjeta>
 
       {/* Inspiración: la Biblioteca de anuncios de Meta (opcional) */}
@@ -920,72 +1032,78 @@ export function Conexiones({ estado, recargar, alElegirModelos }) {
           </div>
         </div>
         <ClaveMeta estado={e} alCambiar={recargar} />
-        <details className="conexion-ayuda">
-          <summary>Cómo saco mi token de Meta (5 pasos)</summary>
-          <ol>
-            <li>
-              Verifica tu identidad en{' '}
-              <a href="https://www.facebook.com/ID" target="_blank" rel="noopener noreferrer">
-                facebook.com/ID
-              </a>
-              . Meta lo pide una sola vez para usar la Biblioteca de anuncios y puede tardar uno o dos días.
-            </li>
-            <li>
-              Acepta las condiciones en{' '}
-              <a href="https://www.facebook.com/ads/library/api" target="_blank" rel="noopener noreferrer">
-                facebook.com/ads/library/api
-              </a>{' '}
-              (botón «Comenzar»).
-            </li>
-            <li>
-              En{' '}
-              <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer">
-                Meta for Developers
-              </a>{' '}
-              crea una app gratis (tipo «Otro» y luego «Empresa»).
-            </li>
-            <li>
-              Abre el{' '}
-              <a href={ENLACES_CLAVE.meta} target="_blank" rel="noopener noreferrer">
-                Explorador de la Graph API
-              </a>
-              , elige tu app y toca «Generate Access Token». Copia el token (empieza con EAA).
-            </li>
-            <li>
-              Ese token vence en una o dos horas. Para uno de unos 60 días, pégalo en el{' '}
-              <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener noreferrer">
-                Depurador de tokens
-              </a>{' '}
-              y toca «Extender token de acceso». Pega aquí el largo y toca Guardar. Cuando venza, Inspiración te avisa: repite los pasos 4 y 5.
-            </li>
-          </ol>
-          <p>Tu token queda solo en este computador (en el archivo .env) y nunca se muestra en la app.</p>
-        </details>
+        {/* la guía de «pega aquí» solo cuando ya se sabe que no es la nube (ni un instante antes) */}
+        {lugar.claves && !lugar.nube ? (
+          <details className="conexion-ayuda">
+            <summary>Cómo saco mi token de Meta (5 pasos)</summary>
+            <ol>
+              <li>
+                Verifica tu identidad en{' '}
+                <a href="https://www.facebook.com/ID" target="_blank" rel="noopener noreferrer">
+                  facebook.com/ID
+                </a>
+                . Meta lo pide una sola vez para usar la Biblioteca de anuncios y puede tardar uno o dos días.
+              </li>
+              <li>
+                Acepta las condiciones en{' '}
+                <a href="https://www.facebook.com/ads/library/api" target="_blank" rel="noopener noreferrer">
+                  facebook.com/ads/library/api
+                </a>{' '}
+                (botón «Comenzar»).
+              </li>
+              <li>
+                En{' '}
+                <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer">
+                  Meta for Developers
+                </a>{' '}
+                crea una app gratis (tipo «Otro» y luego «Empresa»).
+              </li>
+              <li>
+                Abre el{' '}
+                <a href={ENLACES_CLAVE.meta} target="_blank" rel="noopener noreferrer">
+                  Explorador de la Graph API
+                </a>
+                , elige tu app y toca «Generate Access Token». Copia el token (empieza con EAA).
+              </li>
+              <li>
+                Ese token vence en una o dos horas. Para uno de unos 60 días, pégalo en el{' '}
+                <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener noreferrer">
+                  Depurador de tokens
+                </a>{' '}
+                y toca «Extender token de acceso». Pega aquí el largo y toca Guardar. Cuando venza, Inspiración te avisa: repite los pasos 4 y 5.
+              </li>
+            </ol>
+            <p>Tu token queda solo en este computador (en el archivo .env) y nunca se muestra en la app.</p>
+          </details>
+        ) : null}
         <div className="pila" style={{ '--hueco': '4px', marginTop: 'var(--e-4)' }}>
           <h3 className="conexion-bloque__titulo">S.E.P: tu cuenta publicitaria de Meta</h3>
           <p className="conexion-bloque__texto">Opcional y gratis. Con este token, S.E.P lee tus anuncios con sus compras y métricas, y te dice cuáles escalar y a cuáles hacerles variaciones. Solo lee: nunca cambia nada en tu cuenta. Si tu token de arriba ya tiene el permiso ads_read, no hace falta.</p>
         </div>
         <ClaveMetaAds estado={e} alCambiar={recargar} />
-        <details className="conexion-ayuda">
-          <summary>Cómo saco el token de mi cuenta publicitaria (3 pasos)</summary>
-          <ol>
-            <li>
-              En el{' '}
-              <a href={ENLACES_CLAVE.meta} target="_blank" rel="noopener noreferrer">
-                Explorador de la Graph API
-              </a>
-              , elige tu app (la misma de arriba sirve) y en «Permissions» agrega <strong>ads_read</strong> (y read_insights).
-            </li>
-            <li>Toca «Generate Access Token», entra con la cuenta que administra tus anuncios y acepta. Copia el token (empieza con EAA).</li>
-            <li>
-              Para que dure unos 60 días, extiéndelo en el{' '}
-              <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener noreferrer">
-                Depurador de tokens
-              </a>{' '}
-              y pega aquí el largo. Cuando venza, S.E.P te avisa.
-            </li>
-          </ol>
-        </details>
+        {/* la guía de «pega aquí» solo cuando ya se sabe que no es la nube (ni un instante antes) */}
+        {lugar.claves && !lugar.nube ? (
+          <details className="conexion-ayuda">
+            <summary>Cómo saco el token de mi cuenta publicitaria (3 pasos)</summary>
+            <ol>
+              <li>
+                En el{' '}
+                <a href={ENLACES_CLAVE.meta} target="_blank" rel="noopener noreferrer">
+                  Explorador de la Graph API
+                </a>
+                , elige tu app (la misma de arriba sirve) y en «Permissions» agrega <strong>ads_read</strong> (y read_insights).
+              </li>
+              <li>Toca «Generate Access Token», entra con la cuenta que administra tus anuncios y acepta. Copia el token (empieza con EAA).</li>
+              <li>
+                Para que dure unos 60 días, extiéndelo en el{' '}
+                <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener noreferrer">
+                  Depurador de tokens
+                </a>{' '}
+                y pega aquí el largo. Cuando venza, S.E.P te avisa.
+              </li>
+            </ol>
+          </details>
+        ) : null}
       </Tarjeta>
     </Seccion>
   );
