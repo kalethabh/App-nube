@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { notificarLandingPublicada } from '../notificaciones.js';
+import { descargar } from '../descarga-segura.js';
 import { TEMP, RAIZ } from '../rutas.js';
 import { leerJSON } from '../archivos.js';
 import { escribirJSON, ErrorApp } from '../productos.js';
@@ -140,7 +141,7 @@ function elegirParaCodex(dir, pedido) {
 // ---------------------------------------------------------------- la vista previa en la página que cambió
 
 /** Un producto de la tienda para ver su página (con acceso completo por la API; si no, el /products.json público). */
-async function unProducto(tienda) {
+export async function unProducto(tienda) {
   try {
     if (tienda.tipo === 'completo') {
       const d = await api.admin(tienda, '{ products(first: 1, query: "status:active") { nodes { handle } } }');
@@ -151,8 +152,9 @@ async function unProducto(tienda) {
     /* sigue con el público */
   }
   try {
-    const r = await fetch(`${(tienda.tienda || `https://${tienda.dominio}`).replace(/\/$/, '')}/products.json?limit=1`, { signal: AbortSignal.timeout(8000) });
-    const j = await r.json();
+    // (PRE-002) la dirección la escribe la persona: se baja por el cliente seguro (nada de la red interna, ni por redirección)
+    const r = await descargar(`${(tienda.tienda || `https://${tienda.dominio}`).replace(/\/$/, '')}/products.json?limit=1`, { tiempoMs: 8000, tope: 5 * 1024 * 1024, headers: { Accept: 'application/json', 'User-Agent': 'node' } });
+    const j = JSON.parse(r.cuerpo.toString('utf8'));
     return j?.products?.[0]?.handle || null;
   } catch {
     return null;

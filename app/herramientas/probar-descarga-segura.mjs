@@ -161,6 +161,36 @@ try {
     assert.match(e.message, /demasiadas/);
   });
 
+  // ---- permitirSalto: una lista de sitios que se aplica a la dirección inicial y a cada redirección
+  const soloPublico = (u) => u.hostname === 'publico.test';
+  await caso('permitirSalto: sin la opción nada cambia; con ella, una dirección permitida baja igual', async () => {
+    assert.equal((await descargar(`http://publico.test:${PUERTO}/hola`, conf)).status, 200);
+    const llamados = [];
+    const r = await descargar(`http://publico.test:${PUERTO}/hola`, { ...conf, permitirSalto: (u) => (llamados.push(u.href), soloPublico(u)) });
+    assert.equal(r.status, 200);
+    assert.deepEqual(llamados, [`http://publico.test:${PUERTO}/hola`]);
+  });
+  await caso('permitirSalto: una dirección inicial fuera de la lista se rechaza sin conectar', async () => {
+    const antes = llegadas.length;
+    await rechaza(descargar(`http://interno.test:${PUERTO}/hola`, { ...conf, permitirSalto: soloPublico }), 'inicial');
+    assert.equal(llegadas.length, antes);
+  });
+  await caso('permitirSalto: una redirección a un sitio público pero fuera de la lista se rechaza', async () => {
+    const antes = llegadas.length;
+    const e = await rechaza(descargar(`http://publico.test:${PUERTO}/redir?a=${encodeURIComponent(`http://otro.test:${PUERTO}/hola`)}`, { ...conf, resolver: resolvedor({ ...DNS, 'otro.test': '93.184.216.35' }), permitirSalto: soloPublico }), 'redirección');
+    assert.match(e.message, /redirige/);
+    assert.equal(llegadas.length, antes + 1, 'solo llegó el primer pedido');
+  });
+  await caso('permitirSalto: una redirección dentro de la lista sigue; si lanza o devuelve algo falso, se rechaza', async () => {
+    const r = await descargar(`http://publico.test:${PUERTO}/redir?a=${encodeURIComponent(`http://publico.test:${PUERTO}/hola`)}`, { ...conf, permitirSalto: soloPublico });
+    assert.equal(r.status, 200);
+    await rechaza(descargar(`http://publico.test:${PUERTO}/hola`, { ...conf, permitirSalto: () => { throw new Error('x'); } }), 'lanza');
+    await rechaza(descargar(`http://publico.test:${PUERTO}/hola`, { ...conf, permitirSalto: () => undefined }), 'falso');
+  });
+  await caso('permitirSalto: una lista que lo permite todo no abre la red interna (la revisión de IP sigue)', async () => {
+    await rechaza(descargar(`http://publico.test:${PUERTO}/redir?a=${encodeURIComponent('http://10.0.0.5/')}`, { ...conf, permitirSalto: () => true }), '10.0.0.5');
+  });
+
   // ---- el nombre no puede cambiar entre la revisión y la conexión
   await caso('Un nombre se resuelve UNA vez por salto y se conecta a esa misma dirección (sin volver a preguntar)', async () => {
     const cuenta = [];

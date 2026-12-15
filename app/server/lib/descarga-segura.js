@@ -196,11 +196,13 @@ function decodificador(res) {
  * @param {boolean} [o.cortar]        si se pasa del tope: false (por defecto) lanza error `grande`; true devuelve el principio con `cortado: true`
  * @param {number} [o.tiempoMs]       tiempo máximo de TODO el pedido (30 s por defecto)
  * @param {number} [o.maxRedirecciones] 5 por defecto
+ * @param {Function} [o.permitirSalto] (URL) => boolean; se llama con la dirección inicial y con cada redirección, antes de resolver o conectar.
+ *                                    Si devuelve falso o lanza, DIRECCION_NO_PERMITIDA. Sin esta opción nada cambia.
  * @param {Function} [o.resolver]     (nombre) => [{address, family}]; para pruebas (por defecto, el DNS del sistema)
  * @returns {Promise<{status, ok, headers: Headers, url: string, cuerpo: Buffer, cortado: boolean}>}
  */
 export async function descargar(direccion, o = {}) {
-  const { headers = {}, tope = 40 * 1024 * 1024, cortar = false, tiempoMs = 30000, maxRedirecciones = 5, resolver = null } = o;
+  const { headers = {}, tope = 40 * 1024 * 1024, cortar = false, tiempoMs = 30000, maxRedirecciones = 5, resolver = null, permitirSalto = null } = o;
   const pruebaActiva = modoPrueba() && o._prueba ? o._prueba : null;
   const opciones = { _prueba: pruebaActiva };
   let url;
@@ -224,6 +226,15 @@ export async function descargar(direccion, o = {}) {
   try {
     for (let salto = 0; ; salto++) {
       if (vencio) throw lenta();
+      if (permitirSalto) {
+        let bien = false;
+        try {
+          bien = Boolean(permitirSalto(new URL(url.href)));
+        } catch {
+          bien = false;
+        }
+        if (!bien) throw noPermitida(salto > 0 ? MSG_REDIRIGE : MSG_NO_ES_INTERNET);
+      }
       const { host, ips } = await revisar(url, { resolver, opciones, enRedireccion: salto > 0 });
       if (vencio) throw lenta(); // el DNS pudo tardar más que el plazo: sin esto el pedido quedaría sin reloj
       // la lista ya revisada es lo único que el socket puede usar (no se vuelve a resolver nada)
