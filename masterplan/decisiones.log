@@ -65,3 +65,4 @@
 2026-12-15 | D-065 | En la nube, los botones que usan IA de textos dentro de secciones del equipo también son solo del dueño; el equipo conserva ver y editar | auditoría de T16, aplica D-042
 2026-12-15 | D-066 | Se agrega T52 antes de encender: nada corre solo en la nube antes de su etapa, y lo que venga a medias de la Mac queda en pausa | auditoría de T16
 2026-12-15 | D-067 | Se agrega T53 antes de la etapa 2: el editor de imágenes también deja marca de pago | reporte de T14
+2026-12-15 | D-068 | La marca previa y «Por revisar» valen solo en la nube; la Mac y las copias instaladas siguen como hoy, porque allí no hay pantalla para liberar una pieza | revisión de T14

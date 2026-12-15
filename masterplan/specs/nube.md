@@ -28,8 +28,8 @@ CUANDO el motor arranca, EL SISTEMA DEBE bajar cada bloque del respaldo una sola
 Verifica: almacén simulado que cuenta descargas; una por bloque. Con un bloque dañado no se cambia ningún archivo.
 
 ### NUBE-005 · Un corte no hace pagar dos veces
-CUANDO el motor va a hacer un pedido de pago, EL SISTEMA DEBE guardar antes en la nube la marca de ese intento, y su número en 10 segundos o menos después de recibirlo, aunque a la vez se respalde un archivo grande. Si la marca no queda guardada en 30 segundos, no pide nada.
-Verifica: cerrar el motor a la fuerza con un clip en camino y un video de 500 MB subiendo; al volver retoma el pedido y el proveedor simulado cobra uno. Si al volver hay marca sin número, queda «Por revisar» y no se repite solo.
+CUANDO el motor de la nube va a hacer un pedido de pago, EL SISTEMA DEBE guardar antes en la nube la marca de ese intento, y su número en 10 segundos o menos después de recibirlo, aunque a la vez se respalde un archivo grande. Si la marca no queda guardada en 30 segundos, no pide nada.
+Verifica: cerrar el motor a la fuerza con un clip en camino y un video de 500 MB subiendo; al volver retoma el pedido y el proveedor simulado cobra uno. Si al volver hay marca sin número, queda «Por revisar» y no se repite solo. En la Mac todo sigue como hoy.
 
 ### NUBE-006 · Un video a la vez y sin quedarse colgado
 MIENTRAS la app corre en la nube, EL SISTEMA DEBE armar un solo video a la vez; si el navegador que lo arma se cierra, reintentar una vez y después mostrar el error.
