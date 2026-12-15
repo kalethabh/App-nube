@@ -318,16 +318,16 @@ Sin valor, o con uno que no sea del 1 al 5, solo se abre la etapa 1.
 | `KADS_ETAPA` | Etapa | Qué se abre | Prueba antes de pasar a la siguiente |
 |---|---|---|---|
 | 1 | Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para ti | Datos de la Mac iguales en la nube, un producto nuevo que sobrevive a «Actualizar», copia a disco restaurada. Gasto: 0 |
-| 2 | Anuncio de imagen | Anuncios de imagen | **Una imagen** de un producto real, con el costo a la vista y tu sí |
+| 2 | Anuncio de imagen | Anuncios de imagen | **Una imagen** de un producto real con tu ChatGPT, tras tu sí, y descargada |
 | 3 | Landing | Landings (sin publicar en Shopify) | **Una landing** desde un producto, descargada |
 | 4 | Video | Nuevo anuncio, Producción, Entrega, Editor, Progreso | **Un video corto**: ver el costo del plan, aprobar, producir, descargar el MP4 y abrirlo en el celular |
 | 5 | Las demás | Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch, Clonar video | Una a la vez, con su costo aprobado |
 
 Reglas de las etapas:
 
-- Las generaciones de IA (kie.ai, ElevenLabs) se pagan aparte, del saldo que ya tienes, y siempre piden tu sí con el costo a la vista.
+- Las imágenes de las etapas 2 y 3 salen de tu ChatGPT, sin costo por imagen. Desde la etapa 4, kie.ai y ElevenLabs se pagan aparte, del saldo que ya tienes, y siempre piden tu sí con el costo a la vista.
 - Las secciones que usan la IA de textos con tu sesión personal de Claude o ChatGPT son **solo tuyas** en la nube: esos servicios no permiten compartir la cuenta.
-- Antes de la etapa 2 conecta esa IA de textos desde Ajustes. Esa sesión se respalda cifrada, así que no hay que volver a conectarla en cada actualización.
+- Antes de la etapa 2 conecta en Ajustes esa IA de textos y tu **ChatGPT**, que hace las imágenes aunque escribas con Claude. Esa sesión se respalda cifrada, así que no hay que volver a conectarla en cada actualización.
 - En cada etapa, mira **Usage** antes y después de la prueba y anota las horas de motor y los USD usados.
 
 ## 12. Las claves de proveedores, cuando llegue su etapa
@@ -336,9 +336,11 @@ Pega en Vercel solo la clave de lo que esa etapa usa, y haz **Redeploy**:
 
 | Clave | Cuándo |
 |---|---|
-| `KIE_API_KEY` | Etapa 2 (imágenes) |
+| `KIE_API_KEY` | Etapa 4 (imágenes, clips y música del video) |
 | `ELEVENLABS_API_KEY` | Etapa 4 (voz y transcripciones del video) |
 | `APIFY_TOKEN` | Etapa 5 (investigación) |
+
+Las etapas 2 y 3 no necesitan ninguna: los anuncios de imagen y las landings hacen sus imágenes con **tu cuenta de ChatGPT**, que conectas en Ajustes. No gastan saldo de kie.ai; gastan el uso de tu plan de ChatGPT.
 
 Si una etapa pide una clave que no está en esta tabla, **DETENTE Y AVISA**.
 

@@ -974,11 +974,12 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Poner KADS_ETAPA=2. El dueño crea un anuncio de imagen de un producto real con saldo existente, tras ver el costo y decir «sí». Regenerar una variación y descargar. Anotar costo, tiempo y uso de Vercel.",
+    "hacer": "Poner KADS_ETAPA=2, con el ChatGPT del dueño conectado en Ajustes. El dueño crea un anuncio de imagen de un producto real tras decir «sí». Regenerar una variación y descargar. Apagar y encender el motor y comprobar que ChatGPT sigue conectado. Anotar tiempo, uso del plan de ChatGPT y uso de Vercel. No hace falta clave de kie.",
     "criterios": [
-      "CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez",
+      "CUANDO el dueño acepta EL SISTEMA DEBE entregar la imagen hecha con su ChatGPT, sin pedirla dos veces ni gastar saldo de kie",
       "CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta",
-      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor"
+      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor",
+      "CUANDO el motor se apaga y se enciende EL SISTEMA DEBE conservar la sesión de ChatGPT"
     ],
     "verificar": [
       "grep -qE \"^\\| 2 \\| pasa \\|\" masterplan/etapas.md"

@@ -67,3 +67,4 @@
 2026-12-15 | D-067 | Se agrega T53 antes de la etapa 2: el editor de imágenes también deja marca de pago | reporte de T14
 2026-12-15 | D-068 | La marca previa y «Por revisar» valen solo en la nube; la Mac y las copias instaladas siguen como hoy, porque allí no hay pantalla para liberar una pieza | revisión de T14
 2026-12-15 | D-069 | Publicar en Shopify desde una landing es función de la etapa 5 también en el servidor; Inicio no muestra restos de secciones cerradas | reporte de T19 y T51
+2026-12-15 | D-070 | Las etapas 2 y 3 hacen las imágenes con el ChatGPT del dueño, no con kie (decisión previa de 2026-11-27); la clave de kie entra en la etapa 4. La marca de pago de T14, T20 y T53 queda como red para el camino de kie | revisión de T53
