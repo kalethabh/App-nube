@@ -38,3 +38,5 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Registro | Mostrar «Demasiados intentos» si Supabase frena, igual que al entrar | baja |
 | Capturas de landings | Tomarlas con el navegador protegido en vez del de Remotion, para cumplir PRE-009 también ahí y recuperarlas en la nube | media |
 | Lanzador de IA | Segundo candado: que el propio lanzador rechace en la nube las sesiones que no pidió el dueño; la prueba de rutas no ve nombres calculados | media |
+| Marca de pago | Pasar la huella también en `cambiar-producto.js`, `editar-imagen.js` (antes de la etapa 4) y en el mockup de investigación (antes de la 5) | alta |
+| Botones con IA | En la nube, esconder a quien no es dueño los botones de `RUTAS_CON_IA_DE_TEXTOS`; hoy el servidor los niega con su texto | media |

@@ -674,7 +674,8 @@
       "app/server/rutas/imagen-ads.js",
       "app/src/pantallas/imagenes-lote/Variacion.jsx",
       "app/src/pantallas/imagenes-lote/Avance.jsx",
-      "app/herramientas/probar-imagen-por-revisar.mjs"
+      "app/herramientas/probar-imagen-por-revisar.mjs",
+      "produccion/generar-imagen-ads.js"
     ],
     "hacer": "En el lote, mostrar la pieza con marca sin número y el texto de EXPERIENCE.md. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.",
     "criterios": [
@@ -688,7 +689,7 @@
       "node app/herramientas/probar-imagen-ads.mjs",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
+    "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs produccion/generar-imagen-ads.js && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "nube"
@@ -877,6 +878,37 @@
     "modulo": "nube"
   },
   {
+    "id": "T53",
+    "titulo": "El editor de imágenes tampoco paga dos veces",
+    "ola": 7,
+    "depende": [
+      "T14",
+      "T20"
+    ],
+    "agente": "imagenes",
+    "specs": [
+      "NUBE-005"
+    ],
+    "archivos": [
+      "app/server/lib/imagen-ads/editor.js",
+      "app/herramientas/probar-marca-editor.mjs"
+    ],
+    "hacer": "El editor pide la zona editada sin huella, así que no deja marca. Calcular la huella con el recorte, las referencias, el pedido y el modelo, y pasarla a generarImagen. Un pedido sin número queda «Por revisar», con el mismo aviso del lote.",
+    "criterios": [
+      "CUANDO el motor muere editando una imagen EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez",
+      "CUANDO se repite la misma edición con el pedido ya hecho EL SISTEMA DEBE retomarlo por su número",
+      "CUANDO la persona cambia el pedido EL SISTEMA DEBE tratarlo como una edición nueva"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-marca-editor.mjs",
+      "node app/herramientas/probar-imagen-ads.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m \"[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces\" && git tag mp-T53",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T24",
     "titulo": "Etapa 1: encender y entrar a Kads en la nube",
     "ola": 8,
@@ -928,7 +960,8 @@
     "titulo": "Etapa 2: un anuncio de imagen real en la nube",
     "ola": 9,
     "depende": [
-      "T24"
+      "T24",
+      "T53"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",

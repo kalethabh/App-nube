@@ -33,7 +33,7 @@ Versión elegida: recomendada.
 | Módulo | Para qué | Tareas | Olas |
 |---|---|---|---|
 | seguridad | Cerrar los pendientes de la auditoría antes de la nube | 7/8 | 1, 2, 3, 5, 12 |
-| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 7/27 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
+| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 8/28 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
 | experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
 | general | — | 1/1 | 1 |
@@ -43,7 +43,7 @@ Versión elegida: recomendada.
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~11.7 h (lleva 2 h 48) |
+| construir | 6 | en curso | ~11.7 h (lleva 3 h 14) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
@@ -70,11 +70,11 @@ Tiempo restante estimado: ~12.4 h de trabajo con Claude (sin contar esperas de l
 - [x] T11 · Respaldo que baja una vez y sube primero lo liviano · nube
 - [x] T12 · SQL nuevo para el estado del motor · nube
 
-### Ola 5 · 3/5
+### Ola 5 · 4/5
 - [x] T13 · Páginas ajenas en un navegador protegido · nube
 - [ ] T14 · Marca antes de cada imagen de pago · nube · en-curso
 - [x] T15 · Copia en disco, comprobada · nube
-- [ ] T16 · Secciones apagadas hasta que llegue su etapa · nube · en-curso
+- [x] T16 · Secciones apagadas hasta que llegue su etapa · nube
 - [x] T17 · Descargas seguras en imágenes y tiendas · seguridad
 
 ### Ola 6 · 0/5
@@ -84,10 +84,11 @@ Tiempo restante estimado: ~12.4 h de trabajo con Claude (sin contar esperas de l
 - [ ] T51 · Las pantallas abiertas no piden lo que está cerrado · nube
 - [ ] T52 · Nada corre solo en la nube antes de su etapa · nube
 
-### Ola 7 · 0/3
+### Ola 7 · 0/4
 - [ ] T21 · La nube se actualiza solo cuando se pide · nube
 - [ ] T22 · Avisos de la nube en Inicio y Guardado · nube
 - [ ] T23 · Guía al día con el límite de gasto · nube
+- [ ] T53 · El editor de imágenes tampoco paga dos veces · nube
 
 ### Ola 8 · hito visible · 0/1
 - [ ] T24 · Etapa 1: encender y entrar a Kads en la nube · nube
@@ -139,7 +140,7 @@ Tiempo restante estimado: ~12.4 h de trabajo con Claude (sin contar esperas de l
 - [ ] T50 · Saltar al contenido y prueba de accesibilidad · experiencia
 
 ## Siguiente paso
-Cerrar la puerta de la fase 6 (construir): `/masterplan:seguir`.
+Ola 6 en paralelo: `/masterplan:seguir ola`. T19 (El menú muestra solo lo abierto), T51 (Las pantallas abiertas no piden lo que está cerrado). Meta lista para pegar: `masterplan.mjs goal`.
 
 ## Cómo se verifica
 Gate rápido: `npm run probar`. Cada tarea deja su evidencia en `masterplan/evidencia/<id>.txt`.
