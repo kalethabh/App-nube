@@ -15,8 +15,12 @@ const direccionDe=id=>`http://127.0.0.1:${PUERTO}${accesoActivo()?conPase(id,'in
 export function capturarSecciones({id,carpeta,url=direccionDe(id),conScripts=false}) {
  const promesa=cola.then(()=>capturar({id,carpeta,url,conScripts}));cola=promesa.catch(()=>{});return promesa;
 }
+// (PRE-009) la página de captura se pide con una política más estricta (sin ventanas nuevas); el parámetro solo puede endurecer
+const conParametro=url=>{const u=new URL(url);u.searchParams.set('captura','1');return u.href;};
 async function capturar({id,carpeta,url,conScripts=false}) {
  const bin=rutaDelNavegador();if(!bin)return {capturas:[],error:'No encontré el navegador para las capturas.'};
+ // (PRE-009) este navegador lo arma Remotion y su arranque no se puede cambiar desde aquí: en la nube, una landing con scripts nunca se dibuja con él (el análisis de texto sigue)
+ if(conScripts && process.env.KADS_NUBE==='1')return {capturas:[],error:'En la nube no se dibujan las landings con scripts para las capturas. El análisis de texto sigue disponible.'};
  let browser,plazo;const version='v-'+crypto.randomBytes(6).toString('hex'), dir=path.join(carpeta,'analisis-capturas',version);
  try {
   const {openBrowser}=cargar('@remotion/renderer');
@@ -26,9 +30,13 @@ async function capturar({id,carpeta,url,conScripts=false}) {
   await page.setViewport({width:412,height:915,deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const client=page._client(),permitida=new URL(url),prefijo=permitida.pathname.slice(0,permitida.pathname.lastIndexOf('/')+1);
   await client.send('Emulation.setScriptExecutionDisabled',{value:!conScripts});
-  client.on('Fetch.requestPaused',async e=>{try{const u=new URL(e.request.url);if(e.request.method==='GET' && (u.protocol==='data:' || (u.origin===permitida.origin && u.pathname.startsWith(prefijo))))await client.send('Fetch.continueRequest',{requestId:e.requestId});else await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{try{await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{}}});
+  // (PRE-009) los scripts de la landing no abren canales de red que se salten el filtro de pedidos de abajo
+  if(conScripts)await client.send('Page.addScriptToEvaluateOnNewDocument',{source:"for(const n of ['Worker','SharedWorker','WebSocket','EventSource','RTCPeerConnection','webkitRTCPeerConnection','WebTransport']){try{Object.defineProperty(window,n,{value:undefined,configurable:false})}catch{}}try{Object.defineProperty(navigator,'serviceWorker',{value:undefined})}catch{}"});
+  // la unica pagina que se abre es la que se captura, con su parametro: ni se recarga sin el ni navega a otra
+  const unica=new URL(conParametro(url)).href;
+  client.on('Fetch.requestPaused',async e=>{try{const u=new URL(e.request.url);if(e.request.method==='GET' && (e.resourceType!=='Document' || u.href===unica) && (u.protocol==='data:' || (u.origin===permitida.origin && u.pathname.startsWith(prefijo))))await client.send('Fetch.continueRequest',{requestId:e.requestId});else await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{try{await client.send('Fetch.failRequest',{requestId:e.requestId,errorReason:'BlockedByClient'});}catch{}}});
   await client.send('Fetch.enable',{patterns:[{urlPattern:'*',requestStage:'Request'}]});
-  await page.goto({url,timeout:30000,options:{waitUntil:'load'}});
+  await page.goto({url:conParametro(url),timeout:30000,options:{waitUntil:'load'}});
   await page.evaluate(()=>{for(const i of document.images)i.loading='eager';});
   await new Promise(r=>setTimeout(r,1000));
   const secciones=await page.evaluate(()=>{

@@ -29,7 +29,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { parse } from 'node-html-parser';
 import { descargar } from '../descarga-segura.js';
-import { htmlArmado, htmlArmadoAislado, AGENTE, rutaDelNavegador } from './navegador.js';
+import { htmlArmado, htmlArmadoAislado, AGENTE, rutaDelNavegador, exigirNavegadorProtegido } from './navegador.js';
 
 const ANCHOS = [240, 480, 800, 1200];
 const ESPERA_MS = 30000;
@@ -272,6 +272,7 @@ export const RE_RASTREO = /(googletagmanager|google-analytics|gtag\(|\bfbq\(|fbe
 const RE_DATOS = /json|template|text\/x-|importmap|speculationrules/i;
 
 export async function clonarLanding({ url, carpeta, alAvanzar = () => {}, ffmpeg = null, fiel = true }) {
+  await exigirNavegadorProtegido(); // (PRE-009) en la nube, sin Chrome protegido: 409 FUNCION_CERRADA_EN_NUBE, antes de abrir nada
   const assets = path.join(carpeta, 'assets');
   fs.mkdirSync(assets, { recursive: true });
   const avisos = [];

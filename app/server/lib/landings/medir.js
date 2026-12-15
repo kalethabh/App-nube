@@ -8,7 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { rutaDelNavegador } from './navegador.js';
+import { rutaDelNavegador, exigirNavegadorProtegido } from './navegador.js';
+import { iniciarProxy } from './proxy-navegador.js';
+import { PUERTO } from '../rutas.js';
 import { modoPrueba } from '../procesos.js';
 
 const VERSION = '12.6.0';
@@ -41,7 +43,32 @@ export function direccionMedible(url) {
   }
 }
 
+/**
+ * (PRE-009) Los argumentos de Chrome para Lighthouse: con su protección encendida y la red por el proxy local que rechaza
+ * direcciones internas (sin la excepción de Chrome para la propia máquina, sin QUIC ni WebRTC directos).
+ */
+export function banderasDeChrome({ puertoProxy }) {
+  return ['--headless', '--disable-gpu', `--proxy-server=http://127.0.0.1:${puertoProxy}`, '--proxy-bypass-list=<-loopback>', '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--enforce-webrtc-ip-permission-check', '--disable-background-networking', ...(process.platform === 'linux' ? ['--disable-dev-shm-usage'] : [])].join(' ');
+}
+
+/** Los argumentos completos de npx lighthouse. */
+export function argumentosLighthouse({ previos = [], direccion, salida, puertoProxy }) {
+  return [...previos, '-y', `lighthouse@${VERSION}`, direccion, '--only-categories=performance', '--output=json', `--output-path=${salida}`, `--chrome-flags=${banderasDeChrome({ puertoProxy })}`, '--quiet', '--max-wait-for-load=60000'];
+}
+
+/** La copia propia de una landing en la app (http://127.0.0.1:PUERTO/landing/<id>/…) -> su id; si no lo es, null. */
+export function landingPropia(url) {
+  try {
+    const u = new URL(String(url));
+    const m = /^\/landing\/([a-z0-9-]{3,80})\/index\.html$/.exec(u.pathname);
+    return u.protocol === 'http:' && u.hostname === '127.0.0.1' && Number(u.port) === PUERTO && !u.search && m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function puntaje(url) {
+  await exigirNavegadorProtegido(); // (PRE-009) en la nube, sin Chrome protegido: 409 FUNCION_CERRADA_EN_NUBE
   if (modoPrueba() && !process.env.LANDINGS_LIGHTHOUSE) return { puntaje: /127\.0\.0\.1|localhost/.test(url) ? 95 : 62, fcp: '0,9 s', lcp: '2,1 s', tbt: '40 ms', cls: '0', peso: 600, simulado: true };
   const chrome = rutaDelNavegador();
   if (!chrome) return { error: 'No encontré el navegador para medir.' };
@@ -50,19 +77,27 @@ export async function puntaje(url) {
   const npx = lanzadorNpx();
   if (!npx) return { error: 'No pude correr Lighthouse (falta npm/npx).' };
   const salida = path.join(os.tmpdir(), `kads-lh-${crypto.randomBytes(4).toString('hex')}.json`);
-  const args = [...npx.previos, '-y', `lighthouse@${VERSION}`, direccion, '--only-categories=performance', '--output=json', `--output-path=${salida}`, '--chrome-flags=--headless --no-sandbox --disable-gpu', '--quiet', '--max-wait-for-load=60000'];
-  const codigo = await new Promise((ok) => {
-    const p = spawn(npx.cmd, args, { env: { ...process.env, CHROME_PATH: chrome }, windowsHide: true });
-    const t = setTimeout(() => p.kill('SIGKILL'), 8 * 60000);
-    p.on('close', (c) => {
-      clearTimeout(t);
-      ok(c);
+  // de la propia máquina, Chrome solo llega a la copia local que se mide y a los archivos de ESA landing; nada más
+  const propia = landingPropia(direccion);
+  const px = await iniciarProxy(propia ? { permitidos: [`127.0.0.1:${PUERTO}`], rutasPropias: [`/landing/${propia}/`] } : {});
+  let codigo;
+  try {
+    const args = argumentosLighthouse({ previos: npx.previos, direccion, salida, puertoProxy: px.puerto });
+    codigo = await new Promise((ok) => {
+      const p = spawn(npx.cmd, args, { env: { ...process.env, CHROME_PATH: chrome }, windowsHide: true });
+      const t = setTimeout(() => { p.kill('SIGKILL'); ok(-2); }, 8 * 60000);
+      p.on('close', (c) => {
+        clearTimeout(t);
+        ok(c);
+      });
+      p.on('error', () => {
+        clearTimeout(t);
+        ok(-1);
+      });
     });
-    p.on('error', () => {
-      clearTimeout(t);
-      ok(-1);
-    });
-  });
+  } finally {
+    px.cerrar();
+  }
   try {
     const r = JSON.parse(fs.readFileSync(salida, 'utf8'));
     const a = r.audits;

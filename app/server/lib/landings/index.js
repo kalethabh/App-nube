@@ -437,7 +437,16 @@ const urlLocal = (id) => `http://127.0.0.1:${process.env.PUERTO || 4455}/landing
 async function medir(id) {
   const l = leer(id);
   avanzar(id, l.url ? 'Midiendo la velocidad (Lighthouse en celular): la original y la copia…' : 'Midiendo la velocidad (Lighthouse en celular)…');
-  const [original, copia] = [l.url ? await puntaje(l.url) : null, await puntaje(urlLocal(id))];
+  // (PRE-009) en la nube sin Chrome protegido no se mide: queda «sin medición», no como un error
+  const medida = async (u) => {
+    try {
+      return await puntaje(u);
+    } catch (e) {
+      if (e?.codigo === 'FUNCION_CERRADA_EN_NUBE') return null;
+      throw e;
+    }
+  };
+  const [original, copia] = [l.url ? await medida(l.url) : null, await medida(urlLocal(id))];
   guardar(id, { puntajes: { original, copia, fecha: new Date().toISOString() } });
 }
 
