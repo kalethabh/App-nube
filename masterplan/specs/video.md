@@ -15,7 +15,7 @@ CUANDO la persona elige producto y estilo, EL SISTEMA DEBE escribir un guion edi
 Verifica: prueba de punta a punta; ningún pedido de imagen, voz o video sale antes de aceptar.
 
 ### VID-002 · Mismo resultado que la app actual
-EL SISTEMA DEBE producir con el mismo motor (`produccion/` y `remotion/`) y las mismas skills que usa la app, sin una copia aparte.
+EL SISTEMA DEBE producir con el mismo motor (`produccion/` y `remotion/`) y las mismas skills que usa la app, sin una copia aparte. El modo puerta (ADR-008) apagado no cambia nada.
 Verifica: el mismo proyecto de prueba, con proveedor simulado, da en la Mac y en la máquina temporal un MP4 de igual duración, tamaño de cuadro y número de tomas.
 
 ### VID-003 · Revisar las imágenes antes de pagar los videos
@@ -32,11 +32,19 @@ Verifica: prueba con el video real del estilo; `ffprobe` confirma medidas, audio
 
 ### VID-006 · Rehacer una toma
 CUANDO la persona pide rehacer una toma, EL SISTEMA DEBE mostrar el costo solo de esa toma y reutilizar las demás.
-Verifica: rehacer 1 de 6 hace un pedido al proveedor simulado.
+Verifica: rehacer 1 de 6 hace un pedido al proveedor simulado. Pasados 30 días, la opción no aparece.
 
 ### VID-007 · Costo conocido antes de abrir un estilo
-EL SISTEMA DEBE ofrecer un estilo a clientes solo cuando tenga al menos 10 producciones reales medidas con su costo y tasa de fallas.
+EL SISTEMA DEBE ofrecer un estilo a clientes solo cuando tenga al menos 10 producciones reales medidas con su costo y tasa de fallas. Esas producciones se hacen desde un negocio de pruebas que el dueño de Kads marca.
 Verifica: el catálogo de estilos marca `abierto` solo si existe esa medición; el dueño la ve en su panel.
+
+### VID-008 · Voz y música definidas
+EL SISTEMA DEBE usar la voz y la música aprobadas por el dueño de Kads para cada estilo, y no abrir un estilo que necesite una y no la tenga.
+Verifica: abrir Realista con narrador sin voz aprobada se rechaza.
+
+### VID-009 · Duración dentro de lo cotizado
+SI la voz generada dura más de 15 % por encima de lo estimado ENTONCES EL SISTEMA DEBE parar antes de pedir clips y devolver todo.
+Verifica: voz simulada 20 % más larga; 0 clips pedidos.
 
 ## Preguntas abiertas
 Ninguna.

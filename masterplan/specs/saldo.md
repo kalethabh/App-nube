@@ -54,5 +54,21 @@ Verifica: marcar y resolver en Operación; no se encontró un aviso automático 
 EL SISTEMA DEBE tomar los precios en créditos de una tarifa con versión y fecha, y guardar en cada cotización la versión usada. Cada tarifa guarda la tasa de dólar con que se calculó.
 Verifica: cambiar la tarifa no cambia una cotización ya aceptada; una tasa 6 % distinta deja un aviso en Operación.
 
+### PAY-012 · Autorizar y guardar la tarjeta
+CUANDO alguien compra un plan, EL SISTEMA DEBE mostrar los dos contratos de Wompi y la autorización de cobro mensual sin marcar, guardar fecha, versión, monto y persona, y recibir de Wompi solo un código, nunca los datos de la tarjeta.
+Verifica: sin una de las aceptaciones no se crea el cobro; ningún número de tarjeta simulado aparece en registros ni en la base.
+
+### PAY-013 · Cambiar la tarjeta
+CUANDO el dueño del negocio cambia la tarjeta, EL SISTEMA DEBE usarla desde ese momento y, si hay un cobro vencido, intentarlo enseguida.
+Verifica: plan pausado, tarjeta nueva válida; un cobro y plan activo.
+
+### PAY-014 · Cambiar de plan
+CUANDO el dueño del negocio cambia de plan, EL SISTEMA DEBE aplicarlo al empezar el siguiente periodo, con nueva autorización si sube el precio; si necesita saldo antes, recarga.
+Verifica: el cambio a mitad de mes no cobra ni toca el saldo; al renovar cobra el plan nuevo una vez.
+
+### PAY-015 · Plan pausado
+MIENTRAS el plan está pausado por falta de pago, EL SISTEMA DEBE dejar ver y descargar todo y gastar recargas, y mostrar cómo reactivarlo.
+Verifica: con plan pausado y 500 créditos de recarga se puede pedir un anuncio.
+
 ## Preguntas abiertas
 Ninguna que bloquee el diseño. Antes de abrir: persona o empresa, IVA y factura electrónica con el contador, y aprobación de la cuenta en Wompi.

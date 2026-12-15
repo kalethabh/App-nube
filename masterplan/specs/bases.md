@@ -42,5 +42,13 @@ Verifica: prueba que lee los `package.json` y falla si hay dos versiones o un ra
 EL SISTEMA DEBE dejar `clientes/` y `supabase/` fuera del paquete público.
 Verifica: prueba que arma el paquete y falla si encuentra esas carpetas.
 
+### BASE-009 · Dos bases, dos carpetas
+EL SISTEMA DEBE guardar los cambios de la base del equipo en `supabase/migrations/` y los de clientes en `clientes/supabase/migrations/`, y negarse a aplicar una carpeta en el proyecto de la otra.
+Verifica: prueba con el identificador de proyecto equivocado; no se aplica nada.
+
+### BASE-010 · Publicar clientes en orden
+CUANDO se publica la app de clientes, EL SISTEMA DEBE pasar el recorrido del flujo principal en la vista previa y aplicar los cambios de base antes de la versión nueva; volver a la anterior toma menos de 10 minutos.
+Verifica: ensayo de publicación y regreso con tiempo anotado.
+
 ## Preguntas abiertas
 Ninguna.

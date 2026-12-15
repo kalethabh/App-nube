@@ -35,7 +35,7 @@ CUANDO una pieza queda lista, EL SISTEMA DEBE copiarla a un segundo almacén ant
 Verifica: el panel del dueño muestra 0 piezas listas con más de 24 horas sin copia; una restauración de prueba devuelve 3 piezas idénticas.
 
 ### FILE-007 · Borrar archivos de paso
-EL SISTEMA DEBE borrar los archivos intermedios de un trabajo 30 días después de terminarlo, salvo los que una persona fijó.
+EL SISTEMA DEBE borrar los archivos intermedios de un trabajo 30 días después de terminarlo. Hasta entonces se puede rehacer una toma.
 Verifica: prueba con reloj adelantado.
 
 ## Preguntas abiertas

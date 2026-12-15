@@ -11,7 +11,7 @@ Trabajos de las secciones que los clientes no reciben en la primera versión; el
 ## Requisitos
 
 ### GEN-001 · Cotizar antes
-CUANDO una persona pide generar, EL SISTEMA DEBE mostrar el costo exacto en créditos, calculado en el servidor, y no iniciar nada hasta que acepte esa cotización.
+CUANDO una persona pide generar, EL SISTEMA DEBE mostrar el precio final en créditos, calculado en el servidor, y no iniciar nada hasta que acepte esa cotización.
 Verifica: sin cotización, vencida (15 minutos) o de otro negocio responde 409 o 404 y no crea trabajo.
 
 ### GEN-002 · Reservar y crear juntos
@@ -31,7 +31,7 @@ EL SISTEMA DEBE correr los trabajos sin claves de proveedores, de la base ni de 
 Verifica: prueba que lista variables y archivos de la máquina y busca claves marcadas; y que una conexión a un sitio no permitido falla.
 
 ### GEN-006 · Tope de gasto por trabajo
-CUANDO la máquina pide algo que cobra, EL SISTEMA DEBE pasarlo por la puerta de proveedores, que lo rechaza si supera lo reservado para ese trabajo.
+CUANDO la máquina pide algo que cobra, EL SISTEMA DEBE pasarlo por la puerta de proveedores, que lo rechaza si supera el presupuesto interno del trabajo: el 70 % de lo reservado.
 Verifica: un trabajo alterado que pide 10 veces más recibe `PRESUPUESTO_AGOTADO` y el proveedor simulado registra 0 pedidos extra.
 
 ### GEN-007 · No pagar dos veces al proveedor
@@ -40,10 +40,10 @@ Verifica: prueba que corta la conexión en cada punto; el proveedor simulado cob
 
 ### GEN-008 · Retomar tras una caída
 SI la máquina deja de dar señales durante 3 minutos ENTONCES EL SISTEMA DEBE abrir otra y seguir desde lo ya guardado, hasta 2 veces.
-Verifica: prueba que mata la máquina con 4 de 6 clips listos; solo se piden los 2 que faltan.
+Verifica: prueba que mata la máquina con 4 de 6 clips listos; solo se piden los 2 que faltan. Segundo caso: muere con un clip en camino; la máquina nueva encuentra ese pedido y el proveedor simulado cobra 6.
 
 ### GEN-009 · Cobrar lo entregado
-CUANDO termina un trabajo, EL SISTEMA DEBE cobrar la reserva si entregó, o devolverla completa si falló por causa de Kads o del proveedor.
+CUANDO termina un trabajo, EL SISTEMA DEBE cobrar la reserva si entregó, o devolverla completa si falló por causa de Kads o del proveedor. «Intentar de nuevo» reutiliza las piezas listas, hasta 3 veces por trabajo.
 Verifica: para todo trabajo terminado, reserva = cobro + devolución.
 
 ### GEN-010 · Cancelar
@@ -59,12 +59,16 @@ CUANDO el dueño apaga la generación o se llega al tope diario total, EL SISTEM
 Verifica: prueba con tope de 1 USD.
 
 ### GEN-013 · Contenido no permitido
-CUANDO el texto o la foto piden algo prohibido por los términos, EL SISTEMA DEBE rechazarlo antes de reservar créditos y decir la razón.
+CUANDO el texto o la foto piden algo prohibido por los términos, EL SISTEMA DEBE rechazarlo antes de reservar créditos y decir la razón. Lo revisa un modelo barato (`claude-haiku-5.5`) contra la lista de los términos: las fotos al subirlas y los textos al cotizar; si no responde, no cotiza.
 Verifica: lista de 20 casos de prueba, con cero pedidos al proveedor.
 
 ### GEN-014 · Avance real
 MIENTRAS un trabajo corre, EL SISTEMA DEBE mostrar la etapa y cuántas piezas lleva, con un retraso máximo de 10 segundos, y seguir aunque la persona cierre la página.
 Verifica: prueba de punta a punta que cierra y reabre el navegador.
+
+### GEN-015 · Rechazo del proveedor a mitad
+SI el proveedor rechaza el contenido de una toma ENTONCES EL SISTEMA DEBE guardar las demás, cerrar la máquina y pedir a la persona que cambie esa toma, hasta 2 veces sin costo, o que cancele según GEN-010.
+Verifica: rechazo en el clip 9 de 10; tras cambiarlo se piden 2 clips, no 10.
 
 ## Preguntas abiertas
 Ninguna.

@@ -11,8 +11,8 @@ Roles intermedios entre dueño y miembro; entrar con Microsoft o con el sistema 
 ## Requisitos
 
 ### AUTH-001 · Registro con Google
-CUANDO una persona entra con Google por primera vez, EL SISTEMA DEBE crear su cuenta, un negocio a su nombre y su membresía de dueño en una sola operación.
-Verifica: prueba que repite el primer ingreso dos veces a la vez; queda un solo negocio.
+CUANDO una persona entra con Google por primera vez y acepta los términos, EL SISTEMA DEBE crear en una sola operación su cuenta y, si no llega con una invitación, un negocio con su membresía de dueño; si llega con invitación, solo la une a ese negocio.
+Verifica: prueba que repite el primer ingreso dos veces a la vez; queda un solo negocio. Con invitación no queda ningún negocio propio.
 
 ### AUTH-002 · Aceptación de términos y datos
 CUANDO una persona se registra, EL SISTEMA DEBE pedir que acepte los términos y la política de datos, y guardar versión, fecha y cuenta antes de dejarla crear contenido.
@@ -39,8 +39,12 @@ CUANDO el dueño quita a una persona, EL SISTEMA DEBE negar su siguiente petici�
 Verifica: prueba con sesión vigente; responde 404 en la siguiente llamada.
 
 ### AUTH-008 · Cerrar la cuenta
-CUANDO el dueño pide borrar el negocio, EL SISTEMA DEBE bloquear trabajos nuevos de inmediato, dar 30 días para arrepentirse y después borrar contenido y datos personales, conservando solo los registros contables exigidos.
+CUANDO el dueño pide borrar el negocio, EL SISTEMA DEBE bloquear trabajos nuevos de inmediato, dar 30 días para arrepentirse y después borrar contenido y datos personales de quien no pertenezca a otro negocio, conservando solo los registros contables exigidos.
 Verifica: prueba con reloj adelantado; no quedan archivos en `<org_id>/` ni nombres o correos en las tablas.
+
+### AUTH-009 · Saber en qué negocio estoy
+MIENTRAS una persona pertenece a varios negocios, EL SISTEMA DEBE mostrar el nombre del activo en la barra, dejar cambiarlo y llevarlo en la dirección de cada pantalla.
+Verifica: dos pestañas con negocios distintos; cada pedido gasta el saldo del negocio que muestra su pestaña.
 
 ## Preguntas abiertas
 Ninguna.

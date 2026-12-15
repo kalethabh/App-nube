@@ -32,3 +32,4 @@
 2026-12-15 | D-032 | Kads factura en Colombia | respuesta del usuario, fase 4
 2026-12-15 | D-033 | Wompi detrás de un adaptador, cobro en pesos; plan con tarjeta guardada y recargas en su página de pago; recarga mínima propuesta 40.000 COP | propuesta de Claude, fase 4
 2026-12-15 | D-034 | Pagos y libro de saldo se conservan 10 años (Ley 962 de 2005, art. 28), por confirmar con el contador | propuesta de Claude, fase 4
+2026-12-15 | D-035 | El plano es solo la herramienta: Kads Studio 100 % en la nube (Vercel + Supabase), seguridad pendiente, ola 2 y ola 3. Cobros y pagos salen del plano y quedan como fase futura, sin diseñar ni investigar. Reemplaza D-011 a D-014 y D-017 a D-034 en lo que toque a venta, clientes y cobros | mensaje del usuario, fase 4
