@@ -79,7 +79,9 @@ const TIPOS_AISLADA = { '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'i
  * un CSP que no deja correr nada de ella; solo corre el script nuestro que lleve `nonce`.
  *   ver = true: también carga imágenes, estilos y fuentes (para medir); si no, solo se arma el árbol del HTML.
  */
-export async function htmlArmadoAislado(html, { carpeta, nonce = null, ver = false, ...opciones } = {}) {
+export async function htmlArmadoAislado(original, { carpeta, nonce = null, ver = false, ...opciones } = {}) {
+  // (una página puede mandar el navegador a otra dirección sin usar código)
+  const html = original.replace(/<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>/gi, '');
   const csp = [
     'sandbox allow-scripts',
     "default-src 'none'",
