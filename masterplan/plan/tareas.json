@@ -874,7 +874,7 @@
       "node app/herramientas/probar-presupuesto.mjs"
     ],
     "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T23: Guía al día con el límite de gasto\" && git tag mp-T23",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
