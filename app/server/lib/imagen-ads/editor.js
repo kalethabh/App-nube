@@ -24,15 +24,20 @@ import { R, carpetaDe, guardarJSON, firma, RE_PIEZA, vDe, formatoDe } from './di
 import { leerEstado, guardar as guardarEstado } from './estado.js';
 import { motorDeImagenes, codexParaImagenes } from '../motor-imagenes.js';
 import { rutaPieza } from './piezas.js';
+import { enNube, estadoDeMarca, leerMarca, rutaMarca, esMarcaSinNumero, errorPorRevisar, esPorRevisar, olvidarMarca } from '../../../../produccion/marca-pedido.js';
 
 const MODELO_KIE = 'nano-banana-2';
 const CREDITOS_KIE = 8; // nano-banana-2 a 1K (produccion/config.js)
 const MAXIMO_INSTRUCCION = 600;
 
+// Solo para las pruebas (T53): fuerza el camino de kie, que hoy la app no usa fuera del modo prueba (las imágenes salen de ChatGPT o Flow).
+const ajustes = { forzarKie: false };
+const motorDeEdicion = () => (ajustes.forzarKie ? 'kie' : modoPrueba() ? 'prueba' : motorDeImagenes());
+
 export function costoDeEditar() {
-  if (!modoPrueba() && motorDeImagenes() === 'chatgpt') return { conChatGPT: true, dolares: 0, modelo: 'ChatGPT (tu suscripción)' };
+  if (motorDeEdicion() === 'chatgpt') return { conChatGPT: true, dolares: 0, modelo: 'ChatGPT (tu suscripción)' };
   // (2026-11-29d) con tu cuenta de Gemini (Google Flow): también sin costo
-  if (!modoPrueba() && motorDeImagenes() === 'flow') return { conChatGPT: true, conFlow: true, dolares: 0, modelo: 'Gemini · Google Flow (tu cuenta)' };
+  if (motorDeEdicion() === 'flow') return { conChatGPT: true, conFlow: true, dolares: 0, modelo: 'Gemini · Google Flow (tu cuenta)' };
   return { conChatGPT: false, dolares: Math.round(CREDITOS_KIE * 0.005 * 100) / 100, modelo: `kie.ai ${MODELO_KIE}` };
 }
 
@@ -134,37 +139,88 @@ function rectValido(r, img) {
   return { x, y, w, h };
 }
 
+/** La huella de lo que se le pide a kie: el modelo, el pedido, el formato y el CONTENIDO del recorte y de cada referencia (nunca su ruta ni su URL). */
+export function huellaDeEdicion({ recorte, referencias = [], prompt, tipo = 'zona' }) {
+  const sha = (a) => crypto.createHash('sha1').update(fs.readFileSync(a)).digest('hex');
+  return crypto
+    .createHash('sha1')
+    .update(JSON.stringify({ editor: tipo, modelo: MODELO_KIE, prompt, aspecto: '1:1', resolucion: '1K', entradas: [recorte, ...referencias].map(sha) }))
+    .digest('hex');
+}
+
+const imagenLegible = (abs) => {
+  try {
+    medidas(abs);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * kie. En la nube (T53, NUBE-005) el pedido deja su marca y su resultado en una carpeta que NO se borra al terminar el trabajo
+ * (marcas/<pieza>.<huella>.png): así, tras un corte, la misma edición retoma su número, queda «Por revisar» si no había número, o
+ * reutiliza la imagen ya pagada y bajada que todavía no se pegó. Fuera de la nube, todo sigue como siempre.
+ * -> la ruta de la imagen pagada en esa carpeta (para borrarla cuando la versión ya quedó guardada), o null.
+ */
+async function editarConKie({ recorte, referencias, prompt, tipo, salida, carpetaMarcas, pieza, otraVez }) {
+  const { generarImagen, subirArchivo } = await import('../../../../produccion/kie-client.js');
+  const pedir = async (rutaDestino, huella) => {
+    const urls = [];
+    for (const r of [recorte, ...referencias]) urls.push(await subirArchivo(r, { uploadPath: 'imagen-ads-editor' }));
+    await generarImagen({ modelo: MODELO_KIE, prompt, imagenesReferencia: urls, aspectRatio: '1:1', resolucion: '1K', rutaDestino, ...(huella ? { huella } : {}) });
+  };
+  if (!enNube()) {
+    await pedir(salida, null);
+    return null;
+  }
+  const huella = huellaDeEdicion({ recorte, referencias, prompt, tipo });
+  const destino = path.join(carpetaMarcas, `${pieza}.${huella.slice(0, 24)}.png`);
+  // ya pagada y bajada, y el corte llegó antes de pegarla: no se pide otra
+  if (existe(destino) && imagenLegible(destino)) {
+    fs.copyFileSync(destino, salida);
+    return destino;
+  }
+  const marca = leerMarca(rutaMarca(destino));
+  if (esMarcaSinNumero(marca) && marca.huella === huella) {
+    // solo una persona que vio el costo decide pedirla otra vez (iniciarEdicion ya comprobó el sí contra el costo del servidor)
+    if (!otraVez) throw errorPorRevisar(destino, marca);
+    olvidarMarca(destino, { orden: 'olvidar', huella, intentoId: marca.intento?.id || null });
+  }
+  await pedir(destino, huella);
+  fs.copyFileSync(destino, salida);
+  return destino;
+}
+
 /** La IA sobre un recorte cuadrado: ChatGPT, kie o (modo prueba) un tinte con ffmpeg. */
-async function iaSobreRecorte({ recorte, referencias = [], prompt, salida }) {
-  if (modoPrueba()) {
+async function iaSobreRecorte({ recorte, referencias = [], prompt, salida, tipo, carpetaMarcas, pieza, otraVez = false }) {
+  const motor = motorDeEdicion();
+  if (motor === 'prueba') {
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', recorte, '-vf', 'colorchannelmixer=rr=0.7:gg=0.85:bb=1.2', salida]);
-    return;
+    return null;
   }
   // (2026-11-29d) con tu cuenta de Gemini: Nano Banana en Google Flow; si Flow no está disponible, sigue con ChatGPT
-  if (motorDeImagenes() === 'flow') {
+  if (motor === 'flow') {
     const { CALIDAD } = await import('../../../../produccion/imagen-ads.js');
     try {
       const { generarConFlow } = await import('../flow/generar.js');
       const { modeloFlow } = await import('../motor-imagenes.js');
       await generarConFlow({ prompt: `${prompt}\n\n${CALIDAD}`, referencias: [recorte, ...referencias], aspecto: '1:1', rutaDestino: salida, modelo: modeloFlow() });
-      return;
+      return null;
     } catch (e) {
       if (!['limite', 'bloqueo', 'sinSesion', 'costo'].some((k) => e?.[k]) || !codexParaImagenes()) throw new ErrorApp(409, e.message);
     }
   }
-  if (motorDeImagenes() === 'chatgpt' || motorDeImagenes() === 'flow') {
+  if (motor === 'chatgpt' || motor === 'flow') {
     const codex = codexParaImagenes();
     if (!codex) throw new ErrorApp(409, 'Conecta ChatGPT para imágenes en Ajustes › Conexiones.');
     const { generarConChatGPT } = await import('../../../../produccion/chatgpt-imagen.js');
     // (2026-11-27b) con la mayor calidad posible
     const { CALIDAD } = await import('../../../../produccion/imagen-ads.js');
     await generarConChatGPT({ prompt: `${prompt}\n\n${CALIDAD}`, referencias: [recorte, ...referencias], aspecto: '1:1', rutaDestino: salida, codex });
-    return;
+    return null;
   }
-  const { generarImagen, subirArchivo } = await import('../../../../produccion/kie-client.js');
-  const urls = [];
-  for (const r of [recorte, ...referencias]) urls.push(await subirArchivo(r, { uploadPath: 'imagen-ads-editor' }));
-  await generarImagen({ modelo: MODELO_KIE, prompt, imagenesReferencia: urls, aspectRatio: '1:1', resolucion: '1K', rutaDestino: salida });
+  return editarConKie({ recorte, referencias, prompt, tipo, salida, carpetaMarcas, pieza, otraVez });
 }
 
 /**
@@ -207,9 +263,13 @@ export function iniciarEdicion(lote, pieza, cuerpo = {}, capa = null) {
   const instruccion = String(cuerpo.instruccion || '').replace(/\s+/g, ' ').trim().slice(0, MAXIMO_INSTRUCCION);
   if (tipo === 'zona' && instruccion.length < 3) throw new ErrorApp(400, 'Escribe qué quieres cambiar en esa zona.');
   const c = costoDeEditar();
-  if (!c.conChatGPT && !(Number(cuerpo.costoMaximoConfirmado) >= c.dolares)) throw new ErrorApp(402, `Este cambio cuesta ${c.dolares} US$ con ${c.modelo}: confírmalo para seguir.`);
+  // el costo sale solo del servidor (c): lo único del cliente es su sí, y tiene que cubrirlo entero
+  const si = Number(cuerpo.costoMaximoConfirmado);
+  if (!c.conChatGPT && !(Number.isFinite(si) && si >= c.dolares)) throw new ErrorApp(402, `Este cambio cuesta ${c.dolares} US$ con ${c.modelo}: confírmalo para seguir.`);
   const id = crypto.randomBytes(8).toString('hex');
   const dir = dirTrabajo(carpeta, id);
+  const carpetaMarcas = path.join(carpeta, 'app', 'imagen-ads', 'editor', 'marcas'); // no se borra con el trabajo
+  const otraVez = cuerpo.otraVez === true;
   fs.mkdirSync(dir, { recursive: true });
   // la capa a integrar: la que mandó el navegador (ya con su tamaño y giro) o una de «Mis piezas» (escalada al rect)
   let capaAbs = null;
@@ -236,7 +296,7 @@ export function iniciarEdicion(lote, pieza, cuerpo = {}, capa = null) {
       const recorte = path.join(dir, 'recorte.png');
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', sobre, '-vf', `crop=${rec.lado}:${rec.lado}:${rec.x}:${rec.y}`, recorte]);
       const editado = path.join(dir, 'editado.png');
-      await iaSobreRecorte({ recorte, referencias: tipo === 'integrar' ? [capaAbs] : [], prompt: tipo === 'zona' ? PROMPT_ZONA(instruccion) : PROMPT_INTEGRAR(instruccion), salida: editado });
+      const pagada = await iaSobreRecorte({ recorte, referencias: tipo === 'integrar' ? [capaAbs] : [], prompt: tipo === 'zona' ? PROMPT_ZONA(instruccion) : PROMPT_INTEGRAR(instruccion), salida: editado, tipo, carpetaMarcas, pieza, otraVez });
       const pegada = path.join(dir, 'resultado.png');
       pegarZona({ base: sobre, editado, recorte: rec, salida: pegada });
       let final = pegada;
@@ -246,11 +306,18 @@ export function iniciarEdicion(lote, pieza, cuerpo = {}, capa = null) {
         pegarExacto({ base: pegada, encima: capaAbs, x: rect.x, y: rect.y, salida: final });
       }
       t.version = guardarVersion(lote, pieza, final, tipo === 'zona' ? 'editor-zona' : 'editor-integrar');
+      if (pagada) fs.rmSync(pagada, { force: true }); // la versión ya quedó guardada: la imagen pagada ya no hace falta
       t.estado = 'listo';
       t.mensaje = tipo === 'zona' ? 'Listo: cambió solo esa zona' : 'Listo: tu pieza quedó integrada';
     } catch (e) {
       t.estado = 'error';
-      t.mensaje = e?.status ? e.message : `No se pudo: ${String(e?.message || e).slice(0, 200)}`;
+      if (esPorRevisar(e)) {
+        // (T53) no se sabe si kie la creó: no se pidió otra y la imagen original no se tocó. Sigue como «error» para la pantalla de hoy
+        // (muestra t.mensaje); `porRevisar` deja pedirla otra vez, con el costo, desde una pantalla que lo sepa.
+        const { MENSAJE_POR_REVISAR } = await import('../../../../produccion/generar-imagen-ads.js');
+        t.porRevisar = { desde: e.desde || null };
+        t.mensaje = MENSAJE_POR_REVISAR;
+      } else t.mensaje = e?.status ? e.message : `No se pudo: ${String(e?.message || e).slice(0, 200)}`;
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
       setTimeout(() => trabajos.delete(id), 30 * 60000).unref?.();
@@ -267,4 +334,4 @@ function ampliar(r, img, m) {
   return { x, y, w: Math.min(img.w, r.x + r.w + dx) - x, h: Math.min(img.h, r.y + r.h + dy) - y };
 }
 
-export const _paraPruebas = { pegarZona, recorteAlrededor, medidas, vDe, formatoDe };
+export const _paraPruebas = { ajustes, pegarZona, recorteAlrededor, medidas, vDe, formatoDe };
