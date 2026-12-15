@@ -19,6 +19,7 @@ import { configuracionAlmacenamiento } from './almacenamiento.js';
 import { crearArchivador } from './archivo-nube.js';
 import { videosDeClips } from './biblioteca.js';
 import { videosDeCarpetas } from './carpetas.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 export { carpetasDrive } from './almacenamiento.js';
 
 const CADA_MS = 2 * 60 * 1000;
@@ -231,6 +232,7 @@ export function traerDeVuelta(slug) {
 
 export async function guardarAhora() {
   if (corriendo) return ultimo;
+  if (!puedeCorrerSola('copias-y-sincronizacion')) return ultimo; // nube (T52): sin copias a GitHub ni a carpetas de la Mac; el respaldo de la nube es el del motor
   corriendo = true;
   try {
     if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1') {
@@ -258,7 +260,7 @@ export const estadoGuardado = () => {
 
 /** Arranca el ciclo (no en las apps de prueba, ni con ANUNCIOS_SIN_GUARDADO=1). */
 export function iniciarGuardado() {
-  if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1') return;
+  if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1' || !puedeCorrerSola('copias-y-sincronizacion')) return;
   setTimeout(guardarAhora, 30000).unref?.();
   setInterval(guardarAhora, CADA_MS).unref?.();
 }

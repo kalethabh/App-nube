@@ -18,6 +18,7 @@ import { entornoDelMotor, causaDeFallo } from './procesos.js';
 import { fotoPrincipal, listarProductos } from './productos.js';
 import { rutaDeReferencia } from '../rutas/referencias.js';
 import { registrarOcupado } from './version.js';
+import { estadoTarea, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
 
 const SKILL = path.join(RAIZ, '.claude', 'skills', 'anuncios-sketch');
 const SCRIPTS = path.join(SKILL, 'scripts');
@@ -370,6 +371,7 @@ function avanceDe(slug, id) {
 export function producirSketch(slug, { hasta = 'fotos' } = {}) {
   if (!slugValido(slug) || !existe(fEstado(slug))) throw Object.assign(new Error('No encuentro ese sketch.'), { status: 404 });
   if (enMarcha.has(slug)) throw Object.assign(new Error('Ya está trabajando.'), { status: 409 });
+  liberarImportado(claveAnuncio(slug)); // nube (T52): lo pidió el dueño aquí
   detenidos.delete(slug);
   const e0 = leerEstado(slug);
   guardarEstado(slug, { etapa: 'produciendo', error: null, causa: null, hasta, inicioProduccion: e0.inicioProduccion || ahora(), aprobado: e0.aprobado || ahora() });
@@ -493,6 +495,7 @@ export function detenerSketch(slug) {
 }
 
 export function reintentarSketch(slug) {
+  liberarImportado(claveAnuncio(slug)); // nube (T52): «Reintentar» es la decisión del dueño sobre lo que vino de la Mac
   const e = leerEstado(slug);
   const hayGuion = existe(path.join(dirDe(slug), 'proyecto.json')) && existe(path.join(dirDe(slug), 'GUION.md'));
   if (!hayGuion) {
@@ -508,8 +511,14 @@ export function reintentarSketch(slug) {
 }
 
 export function revisarAlAbrir() {
+  if (!estadoTarea('revisar-sketch').correr) return; // nube (T52): Sketch todavia no esta abierto: no se toca nada
   for (const t of listarSketches()) {
     if (!['escribiendo', 'produciendo'].includes(t.etapa)) continue;
+    // nube (T52): lo que vino a medias de la Mac queda en pausa (su proceso no esta en esta maquina, aunque otro numero coincida)
+    if (estadoTarea('revisar-sketch', { clave: claveAnuncio(t.slug) }).motivo === 'importado') {
+      guardarEstado(t.slug, { etapa: 'error', error: MENSAJE_IMPORTADO, enEtapa: t.etapa, paso: null });
+      continue;
+    }
     const pid = leerEstado(t.slug).pidMotor;
     let vivo = false;
     try {

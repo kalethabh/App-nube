@@ -34,6 +34,7 @@ import * as fuentesApify from '../apify-fuentes.js';
 import { guardarParaCopy } from './voz-para-copy.js';
 import { prohibidas, revisarPropios } from './promesas.js';
 import { lanzarAislada, limpiarAisladasViejas } from './aislada.js';
+import { estadoTarea, claveVigilancia, liberarImportado } from '../tareas-automaticas.js';
 
 export const DIR = path.join(TEMP, '_investigacion', 'modos');
 const REL = 'temp/_investigacion/modos';
@@ -600,6 +601,7 @@ export function guardarVigilancia(cid, { activa = false, hora = '08:00', marcas 
   if (activa && !previa.activa && confirmoCreditos !== true) throw Object.assign(new ErrorApp(428, 'Confirma el costo diario antes de activar la vigilancia.'), { creditos: { ...MODOS['vigilancia-diaria'].creditos, mes: { min: 30, max: 450 } } });
   const v = { ...previa, activa: Boolean(activa), hora: h, marcas: elegidas, brandtracker: Boolean(brandtracker), actualizado: ahora() };
   escribirJSON(rutaVig(cid), v);
+  if (activa && confirmoCreditos === true) liberarImportado(claveVigilancia(cid)); // nube (T52): volvió a aceptar el costo diario: la vigilancia que vino de la Mac sigue aquí
   return { vigilancia: v };
 }
 
@@ -607,6 +609,7 @@ export function vigilarAhora(cid, { confirmoCreditos = false } = {}) {
   const c = laCorrida(cid);
   const v = leerJSON(rutaVig(cid));
   if (c.modo !== 'vigilancia' || !v?.marcas?.length) throw new ErrorApp(409, 'Primero elige las marcas a vigilar.');
+  // (T52) «Vigilar ahora» es UNA corrida pedida por el dueño: no libera la vigilancia DIARIA que vino de la Mac (esa solo la libera guardarVigilancia)
   return lanzar('vigilancia-diaria', { producto: c.producto, padre: cid, confirmoCreditos });
 }
 
@@ -633,11 +636,15 @@ export function tocaHoy(v, ahoraFecha = new Date()) {
 
 export function revisarVigilancias(ahoraFecha = new Date()) {
   const lanzadas = [];
+  // Nube (T52): con Investigación sin abrir no se mira nada; una vigilancia que vino activa de la Mac no corre sola (la Mac también
+  // seguiría pagando su costo diario de TrendTrack) hasta que el dueño vuelva a aceptar el costo. En la Mac, como siempre.
+  if (!estadoTarea('vigilancia-investigacion').correr) return lanzadas;
   for (const cid of listarDir(DIR)) {
     const c = leerCorrida(cid);
     if (c?.modo !== 'vigilancia') continue;
     const v = leerJSON(rutaVig(cid));
     if (!tocaHoy(v, ahoraFecha)) continue;
+    if (!estadoTarea('vigilancia-investigacion', { clave: claveVigilancia(cid) }).correr) continue;
     escribirJSON(rutaVig(cid), { ...v, ultimoDia: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(ahoraFecha) });
     try {
       // el sí al costo diario se dio al activarla

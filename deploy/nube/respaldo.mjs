@@ -2,6 +2,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {crearEstado,almacenLocal,nombreSeguro,esSecreto,PERSISTENTES,HOGAR,ANTES,dentro} from './estado.mjs';
 import {llave,supabase,descifrar,esperar} from './comun.mjs';
@@ -30,6 +31,9 @@ export async function restaurarLocal({destino,origen,archivoLlave,hogar}) {
 // Sube los datos de una instalación (la de la Mac) al Supabase de Kads, cifrados con la misma llave de Vercel.
 // No sube .env, .git ni credenciales (estado.mjs las omite) y no cambia nada en la carpeta de origen.
 // Necesita el motor apagado: toma el mismo turno que él, así nunca escriben los dos a la vez.
+// T52: sube SIEMPRE una lista nueva de lo que viene de la Mac (temp/_nube/importado.json, calculada de lo que se sube con la misma
+// función que usa el motor) en lugar de la que traiga la carpeta; la carpeta de la Mac no se modifica. Con esa lista, lo que llegó a
+// medias queda en pausa hasta que el dueño lo continúe (app/server/lib/tareas-automaticas.js). `archivos` y `bytes` no cuentan ese archivo.
 export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=false,avisar=()=>{}}) {
  const root=path.resolve(raiz);if(!(await fs.stat(root)).isDirectory())throw new Error('Indica la carpeta de Kads (la que tiene temp, output y mis_archivos).');
  const [actual]=await sb.tabla('kads_motor_estado','id=eq.1&select=objeto');
@@ -37,10 +41,22 @@ export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=fa
  const dueno=crypto.randomUUID(),cerca=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});
  if(cerca===null)throw new Error('El motor de Vercel está encendido. Apágalo (Daemons → motor → Scale → 0), espera un minuto y vuelve a intentar.');
  let perdido=false;const latido=setInterval(async()=>{try{const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(Number(f)!==Number(cerca))perdido=true;}catch{}},30000);
+ let carpetaLista=null,relLista=null;
  try {
   let objeto,m;
+  // La lista de lo importado: un archivo propio, fuera de la carpeta de la Mac, que se sube en lugar de temp/_nube/importado.json.
+  // Se calcula en CADA pasada, con los archivos que esa pasada recorrió: lo que se cree mientras suben los archivos grandes también entra.
+  const {listaDeRutas,textoDeLista,RUTA_IMPORTADO}=await import('../../app/server/lib/tareas-automaticas.js');
+  carpetaLista=await fs.mkdtemp(path.join(os.tmpdir(),'kads-importado-'));
+  relLista=`raiz/${RUTA_IMPORTADO}`;
+  const creadoLista=new Date().toISOString();let versionLista=0,textoAnterior=null,archivoLista=null;
+  const listaDeEstaPasada=async archivos=>{
+   const texto=textoDeLista(listaDeRutas(archivos.map(a=>a.rel),{creado:creadoLista}));
+   if(texto!==textoAnterior){archivoLista=path.join(carpetaLista,`importado-${++versionLista}.json`);await fs.writeFile(archivoLista,texto,{mode:0o600});textoAnterior=texto;}
+   return {[relLista]:archivoLista};
+  };
   // soloCompleta: la nube sigue con su versión anterior hasta que TODO esté arriba; si algo falla a mitad no queda una parcial.
-  const e=crearEstado({raiz:root,key,soloCompleta:true,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
+  const e=crearEstado({raiz:root,key,soloCompleta:true,sustituir:listaDeEstaPasada,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
    if(perdido || !await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:o}))throw new Error('Se perdió el turno: no se confirmó la importación. Revisa que el motor siga apagado y repite.');objeto=o;}});
   for(let intento=0;intento<3;intento++){
    avisar(intento?'Repitiendo los archivos que estaban cambiando…':'Subiendo (cifrado). Puede tardar según el tamaño de tus anuncios…');
@@ -53,13 +69,14 @@ export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=fa
    if(intento===2)throw new Error('Hay archivos cambiando. Cierra Kads en la Mac y repite.');
    await esperar(1000);
   }
-  const bytes=m.entradas.reduce((a,x)=>a+x.bytes,0);
+  // la lista de lo importado la pone la importación, no es de la Mac: no entra en la cuenta (así «recuento igual en los dos lados» sigue valiendo)
+  const propias=m.entradas.filter(x=>x.ruta!==relLista),bytes=propias.reduce((a,x)=>a+x.bytes,0);
   // Anota el peso con el turno todavía en la mano (después de soltarlo, la nube ya no lo aceptaría). Si no se puede, no
   // se pierde la importación: el motor lo mide en su primera pasada.
   try{if(await sb.rpc('kads_motor_medir',{p_dueno:dueno,p_cerca:cerca,p_bytes:bytes})===false)avisar('Los datos subieron, pero no pude anotar su tamaño; el motor lo anotará solo.');}
   catch{avisar('Los datos subieron, pero no pude anotar su tamaño; el motor lo anotará solo.');}
-  return {objeto,archivos:m.entradas.length,bytes};
- }finally{clearInterval(latido);await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca}).catch(()=>{});}
+  return {objeto,archivos:propias.length,bytes,listaDeImportados:true};
+ }finally{clearInterval(latido);if(carpetaLista)await fs.rm(carpetaLista,{recursive:true,force:true}).catch(()=>{});await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca}).catch(()=>{});}
 }
 
 // ---- Copia en un disco (NUBE-010): la única copia fuera de Supabase, porque sus copias no incluyen los archivos. ----

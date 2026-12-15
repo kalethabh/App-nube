@@ -35,6 +35,7 @@ import {porteroAcciones,negacionDeEntradaLibre} from './lib/permisos.js';
 import { normalizarRuta } from '../compartido/ruta-normal.js';
 import { middlewareCabeceras } from '../compartido/cabeceras.js';
 import { programarPortadas } from './lib/portadas-estilos.js';
+import { prepararTareasAutomaticas } from './lib/tareas-automaticas.js';
 
 // IPv4 primero (2026-11-18): con una red con IPv6 a medias, Node intenta primero la dirección IPv6 de ElevenLabs o kie y
 // se queda esperando (Chrome cambia solo a IPv4 y anda). Con esto la app conecta como el navegador.
@@ -43,6 +44,13 @@ dns.setDefaultResultOrder('ipv4first');
 net.setDefaultAutoSelectFamily?.(true);
 
 const DEV = process.argv.includes('--dev');
+
+// En la nube (T52): antes de que arranque cualquier tarea sola, se anota qué llegó a medias de la Mac (lib/tareas-automaticas.js). En la Mac no hace nada.
+try {
+  prepararTareasAutomaticas();
+} catch (e) {
+  console.error(`  [tareas] no pude anotar lo que llegó de la Mac: ${e?.message || e}`); // sin la lista, esImportado() la vuelve a intentar y, si no puede, pausa
+}
 
 // ---------------------------------------------------------------- la IA elegida
 // Antes solo existia Claude: quien ya paso la bienvenida queda con Claude, una sola vez (lo mismo hace

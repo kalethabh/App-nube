@@ -21,6 +21,7 @@ import { spawn } from 'node:child_process';
 import { RAIZ, SKILLS, TEMP, PUERTO_DE_PRUEBA } from './rutas.js';
 import { ESTILOS } from './estilos.js';
 import { papelera } from './papelera-recuperable.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 
 // Solo la prueba optativa del embudo: biblioteca aislada, sin tocar ni sincronizar la del usuario.
 const bibliotecaAislada = process.env.ANUNCIOS_MODO_PRUEBA === '1' && process.env.ANUNCIOS_BIBLIOTECA_PRUEBA === '1';
@@ -96,7 +97,8 @@ let corriendo = false;
 let otraVez = false;
 let temporizador = null;
 
-const sinGit = () => PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1';
+// (T52) en la nube tampoco: la sincronizacion con GitHub es de la Mac (el respaldo de la nube es el del motor)
+const sinGit = () => PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1' || !puedeCorrerSola('copias-y-sincronizacion');
 
 function correr(cmd, args, cwd, ms = 180000) {
   return new Promise((ok) => {

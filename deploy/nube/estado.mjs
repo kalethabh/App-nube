@@ -12,7 +12,11 @@ export const HOGAR=['.claude','.claude.json','.codex','.local/share/AnunciosConI
 const OMITIR=new Set(['node_modules','__pycache__','.cache','.venv','.venv-sketch']);
 // Nombres que nunca se suben ni se restauran, estén donde estén (también dentro de mis_archivos o temp).
 const SECRETO=[/^\.env($|\.)/i,/^\.git$/,/^\.git-credentials$/,/^\.credentials\.json$/,/^\.netrc$/,/^auth\.json$/,/^hosts\.yml$/,/\.(pem|p12|pfx)$/i,/^id_(rsa|ed25519|ecdsa)/];
-export const SESIONES_IA=['hogar/.claude/.credentials.json','hogar/.codex/auth.json'];
+// Las dos RUTAS EXACTAS que usa la app en la nube (T52): Claude Code guarda su sesión en $HOME/.claude/.credentials.json (el motor pone
+// HOME=KADS_HOME y no define CLAUDE_CONFIG_DIR) y la app pone el CODEX_HOME de ChatGPT en <HOME>/.local/share/AnunciosConIA/codex-home
+// (app/server/lib/codex-rutas.js, carpetasCodex() en Linux). Ninguna otra auth.json ni credencial, en ninguna otra carpeta: ~/.codex NO se usa
+// (es la sesión propia de quien programa, solo en pruebas con --home-usuario), así que ya no se exceptúa.
+export const SESIONES_IA=['hogar/.claude/.credentials.json','hogar/.local/share/AnunciosConIA/codex-home/auth.json'];
 export const esSecreto=rel=>!SESIONES_IA.includes(rel) && rel.split('/').some(n=>SECRETO.some(r=>r.test(n)));
 // Rutas que versiones anteriores sí respaldaban: al restaurar se ignoran en vez de bloquear el arranque.
 export const ANTES={raiz:['.claude','.git','.env'],hogar:['.config/gh','.git-credentials']};
@@ -45,7 +49,12 @@ async function escribirEn(fd,buf,pos) {
 //   soloCompleta: true = los bloques suben, pero no se publica ninguna versión mientras haya `pendientes` (para importarNube y
 //   respaldoLocal: nunca queda vigente una versión parcial). false (por omisión, lo que usa el motor) publica primero lo liviano.
 //   guardar() devuelve el nombre de la versión publicada o null; con soloCompleta, null con informe().pendientes>0 = no se publicó.
-export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerActual=async()=>null,conservar={},segundoPlano=false,soloCompleta=false,umbral=UMBRAL_LIVIANO,registrar=t=>console.log(t)}) {
+//   sustituir: { 'raiz/temp/_nube/importado.json': '/ruta/de/un/archivo/real' } = en lugar de lo que haya en esa ruta de la carpeta, sube ese
+//   archivo (T52: la importación sube su propia lista de lo que vino de la Mac y nunca la que traiga la carpeta). La carpeta no se toca.
+//   También puede ser una función `lista => ({ruta: archivo})` (puede ser async): se llama en CADA pasada con los archivos que esa pasada
+//   recorrió ([{rel,...}]), así lo que sube siempre coincide con lo que de verdad subió esa pasada (T52-1: algo creado mientras subían
+//   los archivos grandes entra en la lista). Solo se aceptan rutas dentro de PERSISTENTES (o del hogar) y que no sean secretas.
+export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerActual=async()=>null,conservar={},segundoPlano=false,soloCompleta=false,umbral=UMBRAL_LIVIANO,registrar=t=>console.log(t),sustituir={}}) {
  let cola=Promise.resolve(),firmaAnterior=null;
  const conocidos=new Map();
  const destinos={raiz:path.resolve(raiz),hogar:hogar?path.resolve(hogar):null};
@@ -114,6 +123,15 @@ export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerAct
   const desde=Date.now(),lista=[];
   for(const n of PERSISTENTES)await archivos(path.join(destinos.raiz,n),`raiz/${n}`,lista);
   if(destinos.hogar)for(const n of HOGAR)await archivos(path.join(destinos.hogar,n),`hogar/${n}`,lista);
+  const cambios=typeof sustituir==='function'?await sustituir(lista.map(x=>({rel:x.rel,bytes:x.st.size}))):sustituir;
+  for(const [rel,real] of Object.entries(cambios||{})) {
+   const [grupo,...resto]=String(rel).split('/'),dentroDe=grupo==='raiz'?PERSISTENTES:grupo==='hogar' && destinos.hogar?HOGAR:null;
+   let malo=!dentroDe || !resto.length;if(!malo){try{nombreSeguro(rel);}catch{malo=true;}}
+   if(malo || esSecreto(rel) || !dentro(resto.join('/'),dentroDe))throw new Error(`El archivo que sustituye está fuera de los datos de Kads o es secreto: ${rel}`);
+   const st=await fs.lstat(real);if(!st.isFile())throw new Error('El archivo que sustituye debe ser un archivo normal.');
+   const i=lista.findIndex(x=>x.rel===rel),nuevo={dir:real,rel,st};
+   if(i>=0)lista[i]=nuevo;else lista.push(nuevo);
+  }
   const entradas=[],pendientes=[],nuevas=[],presentes=new Set(lista.map(x=>x.rel));
   let livianos=0,bytesActivos=0;
   // Una subida de un archivo que ya no existe no se termina.

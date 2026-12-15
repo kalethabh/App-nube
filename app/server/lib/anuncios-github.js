@@ -13,6 +13,7 @@ import { RAIZ, PUERTO_DE_PRUEBA } from './rutas.js';
 import { execFile } from 'node:child_process';
 import { ESTILOS } from './estilos.js';
 import { rutaFfmpeg } from './miniaturas.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 
 const DIR = path.join(RAIZ, 'mis_archivos', '.anuncios-github');
 const CACHE = path.join(RAIZ, 'mis_archivos', '.anuncios-github-cache');
@@ -72,11 +73,13 @@ async function urlDelRepo() {
   return origen.salida.startsWith('git@') ? `git@github.com:${m[1]}/${NOMBRE_REPO}.git` : `https://github.com/${m[1]}/${NOMBRE_REPO}.git`;
 }
 
-const sinGit = () => PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1';
+// (T52) en la nube tampoco: bajar anuncios de GitHub es de la Mac
+const sinGit = () => PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || !puedeCorrerSola('copias-y-sincronizacion');
 
 /** Baja lo nuevo del repositorio (solo el árbol, sin los archivos). Nunca lanza. */
 export function ponerAlDia() {
   if (corriendo) return corriendo;
+  if (!puedeCorrerSola('copias-y-sincronizacion')) return Promise.resolve(estado); // nube (T52): no se clona ni se baja nada de GitHub
   corriendo = (async () => {
     try {
       const url = await urlDelRepo();

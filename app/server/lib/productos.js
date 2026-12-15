@@ -24,6 +24,7 @@ import { lanzarSesion } from './colas.js';
 import { nombreIA } from './motor-ia.js';
 import { prohibidasDeProducto } from './ia/reglas.js';
 import { descargar } from './descarga-segura.js';
+import { estadoTarea, puedeCorrerSola, claveProducto, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
 
 export const PRODUCTOS = path.join(TEMP, '_productos');
 export const TIPOS = ['fisico', 'digital', 'servicio'];
@@ -601,6 +602,7 @@ export function analizarProducto(id, { retomar = false } = {}) {
   if (!retomar && !p.url && !(p.fotos || []).length && !p.descripcion && !p.nombre) {
     throw new ErrorApp(400, 'Cuéntame algo de tu producto: pega el link de su página, sube una foto o escribe qué es.');
   }
+  if (!retomar) liberarImportado(claveProducto(id)); // nube: lo pidio el dueño aqui (retomarFichas, que lo hace solo, usa retomar:true)
   const uuid = retomar && previa?.uuid ? previa.uuid : crypto.randomUUID();
   const tarea = {
     id: uuid,
@@ -775,11 +777,18 @@ export function listarProductos() {
 
 /** Al abrir la app: lo que quedo analizandose cuando se cerro sigue solo, en la misma conversacion. */
 export function retomarFichas() {
+  if (!puedeCorrerSola('retomar-fichas')) return; // nube: la seccion todavia no esta abierta (T52)
   for (const id of listar(PRODUCTOS)) {
     if (!idValido(id)) continue;
     const t = leerTarea(id);
     if (t?.estado !== 'analizando' || enMarcha.has(id)) continue;
     if (!esDeEstaApp(leerProducto(id))) continue; // el de una app de prueba lo sigue esa (y al reves)
+    // nube (T52): una ficha que vino a medias de la Mac no sigue sola (la Mac podria seguirla tambien): queda en pausa con «Reintentar»
+    if (estadoTarea('retomar-fichas', { clave: claveProducto(id) }).motivo === 'importado') {
+      guardarTarea(id, { ...t, estado: 'error', fin: ahora(), error: { mensaje: MENSAJE_IMPORTADO, tipo: 'importado' } });
+      console.log(`[productos] la ficha de ${id} vino a medias de la Mac: queda en pausa.`);
+      continue;
+    }
     try {
       analizarProducto(id, { retomar: true });
       console.log(`[productos] retomo la ficha de ${id}`);

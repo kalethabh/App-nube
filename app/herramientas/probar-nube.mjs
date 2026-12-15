@@ -6,10 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import {Readable} from 'node:stream';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
 import {llave,cifrar,descifrar,sellar,abrir,rutaSegura,supabase,pedirLocal} from '../../deploy/nube/comun.mjs';
-import {crearEstado,almacenLocal,versionesAConservar,esSecreto} from '../../deploy/nube/estado.mjs';
+import {crearEstado,almacenLocal,versionesAConservar,esSecreto,SESIONES_IA} from '../../deploy/nube/estado.mjs';
 import {respaldoLocal,restaurarLocal,importarNube} from '../../deploy/nube/respaldo.mjs';
 import {clavePase} from '../server/lib/landings/pase.js';
 import {crearPuerta,servirEstatico} from '../../deploy/nube/puerta.mjs';
@@ -46,28 +47,92 @@ test('el respaldo nunca sube .env, .git ni credenciales (salvo las sesiones de I
  const tmp=await temporal();try{
  const raiz=path.join(tmp,'a'),hogar=path.join(tmp,'h'),objetos=new Map();let actual;
  for(const d of ['temp/anuncio','mis_archivos/biblioteca/.git','.git','.claude/agent-memory/qa','.claude/skills/x'])await fs.mkdir(path.join(raiz,d),{recursive:true});
- for(const d of ['.claude','.codex','.config/gh'])await fs.mkdir(path.join(hogar,d),{recursive:true});
+ for(const d of ['.claude','.codex','.config/gh','.local/share/AnunciosConIA/codex-home'])await fs.mkdir(path.join(hogar,d),{recursive:true});
  const escribir=(base,f,t)=>fs.writeFile(path.join(base,f),t);
  await escribir(raiz,'.env','KIE=ficticia');await escribir(raiz,'temp/anuncio/.env.local','X=1');await escribir(raiz,'.git/config','token');
  await escribir(raiz,'mis_archivos/biblioteca/.git/config','token');await escribir(raiz,'mis_archivos/tienda.pem','pem');
  await escribir(raiz,'temp/anuncio/guion.json','{}');await escribir(raiz,'.claude/agent-memory/qa/MEMORY.md','memoria');await escribir(raiz,'.claude/skills/x/SKILL.md','skill vieja');
- await escribir(hogar,'.claude/.credentials.json','sesion');await escribir(hogar,'.claude/settings.json','{}');await escribir(hogar,'.codex/auth.json','sesion');
+ await escribir(hogar,'.claude/.credentials.json','sesion');await escribir(hogar,'.claude/settings.json','{}');await escribir(hogar,'.codex/auth.json','sesion');await escribir(hogar,'.local/share/AnunciosConIA/codex-home/auth.json','sesion');
  await escribir(hogar,'.config/gh/hosts.yml','token');await escribir(hogar,'.git-credentials','token');await escribir(raiz,'mis_archivos/auth.json','token');
  const almacen={put:async(n,b)=>objetos.set(n,Buffer.from(b)),get:async n=>objetos.get(n)};
  await crearEstado({raiz,hogar,key,almacen,publicar:async o=>{actual=o;}}).guardar();
  const rutas=JSON.parse(descifrar(objetos.get(actual),key,'manifiesto')).entradas.map(e=>e.ruta).sort();
- assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/settings.json','hogar/.codex/auth.json','raiz/.claude/agent-memory/qa/MEMORY.md','raiz/temp/anuncio/guion.json']);
+ assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/settings.json','hogar/.local/share/AnunciosConIA/codex-home/auth.json','raiz/.claude/agent-memory/qa/MEMORY.md','raiz/temp/anuncio/guion.json']);
  for(const t of ['ficticia','token','sesion','skill vieja'])assert(![...objetos.values()].some(b=>b.includes(Buffer.from(t))));
  // Una versión hecha con las reglas anteriores (con .env, .git, gh y skills) se restaura sin traer nada de eso.
  const bloque=async t=>{const b=Buffer.from(t),hash=crypto.createHash('sha256').update(b).digest('hex');objetos.set(`bloques/${hash}`,cifrar(b,key,hash));return {obj:`bloques/${hash}`,hash,bytes:b.length};};
  const entrada=async(ruta,t)=>({ruta,bytes:Buffer.byteLength(t),modo:0o600,partes:[await bloque(t)]});
- const vieja={formato:1,pendientes:[],entradas:[await entrada('raiz/.env','K=1'),await entrada('raiz/.git/config','g'),await entrada('raiz/.claude/skills/x/SKILL.md','vieja'),await entrada('hogar/.config/gh/hosts.yml','t'),await entrada('hogar/.codex/auth.json','s'),await entrada('raiz/mis_archivos/auth.json','x'),await entrada('raiz/output/final.mp4','video')]};
+ const vieja={formato:1,pendientes:[],entradas:[await entrada('raiz/.env','K=1'),await entrada('raiz/.git/config','g'),await entrada('raiz/.claude/skills/x/SKILL.md','vieja'),await entrada('hogar/.config/gh/hosts.yml','t'),await entrada('hogar/.codex/auth.json','s'),await entrada('hogar/.local/share/AnunciosConIA/codex-home/auth.json','s2'),await entrada('raiz/mis_archivos/auth.json','x'),await entrada('raiz/output/final.mp4','video')]};
  objetos.set('versiones/1-vieja.kads',cifrar(Buffer.from(JSON.stringify(vieja)),key,'manifiesto'));
  const dest=path.join(tmp,'b'),dh=path.join(tmp,'bh');await crearEstado({raiz:dest,hogar:dh,key,almacen}).restaurar('versiones/1-vieja.kads');
  assert.equal(await fs.readFile(path.join(dest,'output/final.mp4'),'utf8'),'video');
  for(const f of [path.join(dest,'.env'),path.join(dest,'.git'),path.join(dest,'.claude'),path.join(dh,'.config'),path.join(dest,'mis_archivos/auth.json')])await assert.rejects(fs.access(f));
- assert.equal(await fs.readFile(path.join(dh,'.codex/auth.json'),'utf8'),'s');assert.equal((await fs.stat(path.join(dh,'.codex/auth.json'))).mode&0o777,0o600);
- assert(esSecreto('raiz/mis_archivos/x/.env.produccion') && esSecreto('raiz/temp/.credentials.json') && esSecreto('hogar/.codex/otra/auth.json') && !esSecreto('hogar/.claude/.credentials.json') && !esSecreto('raiz/temp/anuncio/environment.json'));
+ await assert.rejects(fs.access(path.join(dh,'.codex/auth.json')));const sc=path.join(dh,'.local/share/AnunciosConIA/codex-home/auth.json');assert.equal(await fs.readFile(sc,'utf8'),'s2');assert.equal((await fs.stat(sc)).mode&0o777,0o600);
+ assert(esSecreto('raiz/mis_archivos/x/.env.produccion') && esSecreto('raiz/temp/.credentials.json') && esSecreto('hogar/.codex/otra/auth.json') && esSecreto('hogar/.codex/auth.json') && !esSecreto('hogar/.claude/.credentials.json') && !esSecreto('raiz/temp/anuncio/environment.json'));
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+// La ruta del CODEX_HOME de la app «como en Linux» (donde corre el motor de la nube), sacada del código y no escrita a mano.
+const RAIZ_APP=path.resolve(fileURLToPath(new URL('../..',import.meta.url)));
+function carpetasCodexEnLinux(hogar){
+ const codigo=`Object.defineProperty(process,'platform',{value:'linux'});const m=await import(${JSON.stringify(pathToFileURL(path.join(RAIZ_APP,'app/server/lib/codex-rutas.js')).href)});console.log('@@'+JSON.stringify(m.carpetasCodex()));`;
+ const salida=execFileSync(process.execPath,['--input-type=module','-e',codigo],{env:{PATH:process.env.PATH,HOME:hogar,ANUNCIOS_MODO_PRUEBA:'1'},encoding:'utf8',cwd:path.join(RAIZ_APP,'app')});
+ return JSON.parse(salida.split('\n').find(l=>l.startsWith('@@')).slice(2));
+}
+test('las sesiones de IA de la nube (ChatGPT de la app y Claude) viajan en el respaldo con la ruta que de verdad usa el código, cifradas y 0600; ninguna otra',async()=>{
+ const tmp=await temporal();try{
+ const hogar=path.join(tmp,'h'),raiz=path.join(tmp,'a'),objetos=new Map();let actual;
+ // 1) La ruta de ChatGPT sale de carpetasCodex() (como en Linux), con HOME = el hogar del motor
+ const codex=carpetasCodexEnLinux(hogar),relCodex=path.relative(hogar,codex.home).split(path.sep).join('/');
+ assert(!relCodex.startsWith('..'),'el CODEX_HOME de la app queda dentro del hogar del motor');
+ const rutaCodex=`hogar/${relCodex}/auth.json`;
+ assert(SESIONES_IA.includes(rutaCodex),`SESIONES_IA no trae la ruta que usa la app: ${rutaCodex}`);assert(!esSecreto(rutaCodex));
+ // 2) La de Claude: el motor le da HOME=KADS_HOME y no define CLAUDE_CONFIG_DIR, y claude.js deja pasar HOME → ~/.claude
+ const {entornoPermitido}=await import(pathToFileURL(path.join(RAIZ_APP,'app/server/lib/claude.js')).href);
+ const env=entornoPermitido({HOME:hogar,PATH:'/usr/bin',KADS_NUBE:'1'},{ia:'claude',modoPrueba:false,falso:false});
+ assert.equal(env.HOME,hogar);assert(!('CLAUDE_CONFIG_DIR' in env));
+ const motor=await fs.readFile(path.join(RAIZ_APP,'deploy/nube/motor.mjs'),'utf8');
+ assert(/HOME:hogar \|\| process\.env\.HOME/.test(motor) && !/CLAUDE_CONFIG_DIR|AIA_CODEX_HOME|CODEX_HOME/.test(motor),'el motor no cambia dónde guardan su sesión Claude ni ChatGPT');
+ const rutaClaude='hogar/.claude/.credentials.json';assert(SESIONES_IA.includes(rutaClaude)&&!esSecreto(rutaClaude));
+ // 3) Solo esas dos: ninguna otra auth.json ni credencial, en ninguna otra carpeta
+ assert.deepEqual([...SESIONES_IA].sort(),[rutaClaude,rutaCodex].sort());
+ for(const r of ['hogar/.codex/auth.json',`hogar/${relCodex}/otra/auth.json`,'hogar/.local/share/AnunciosConIA/auth.json','hogar/.local/share/AnunciosConIA/otra/auth.json','hogar/.claude/otra/.credentials.json','raiz/.claude/.credentials.json',`raiz/${relCodex}/auth.json`,'raiz/temp/anuncio/auth.json'])assert(esSecreto(r),r);
+ // 4) Guardar y restaurar con archivos INVENTADOS: vuelve igual, cifrado en el almacén y con permisos 0600
+ const poner=async(base,f,t)=>{const x=path.join(base,f);await fs.mkdir(path.dirname(x),{recursive:true});await fs.writeFile(x,t);await fs.chmod(x,0o644);};
+ await poner(raiz,'temp/anuncio/guion.json','{}');
+ await poner(hogar,`${relCodex}/auth.json`,'SESION-CHATGPT-INVENTADA');await poner(hogar,'.claude/.credentials.json','SESION-CLAUDE-INVENTADA');
+ for(const f of ['.codex/auth.json',`${relCodex}/otra/auth.json`,'.local/share/AnunciosConIA/auth.json'])await poner(hogar,f,'OTRA-SESION-NO-DEBE-SUBIR');
+ await poner(hogar,`${relCodex}/anuncios-hilos.json`,'{}');
+ const almacen={put:async(n,b)=>objetos.set(n,Buffer.from(b)),get:async n=>objetos.get(n)};
+ await crearEstado({raiz,hogar,key,almacen,publicar:async o=>{actual=o;}}).guardar();
+ const rutas=JSON.parse(descifrar(objetos.get(actual),key,'manifiesto')).entradas.map(e=>e.ruta).sort();
+ assert.deepEqual(rutas,['hogar/.claude/.credentials.json',`hogar/${relCodex}/anuncios-hilos.json`,rutaCodex,'raiz/temp/anuncio/guion.json'].sort());
+ for(const t of ['SESION-CHATGPT-INVENTADA','SESION-CLAUDE-INVENTADA','OTRA-SESION-NO-DEBE-SUBIR'])assert(![...objetos.values()].some(b=>b.includes(Buffer.from(t))),`${t} salió sin cifrar o no debía subir`);
+ const dest=path.join(tmp,'b'),dh=path.join(tmp,'bh');
+ await crearEstado({raiz:dest,hogar:dh,key,almacen}).restaurar(actual);
+ for(const [f,t] of [[`${relCodex}/auth.json`,'SESION-CHATGPT-INVENTADA'],['.claude/.credentials.json','SESION-CLAUDE-INVENTADA']]){
+  assert.equal(await fs.readFile(path.join(dh,f),'utf8'),t);assert.equal((await fs.stat(path.join(dh,f))).mode&0o777,0o600,f);
+ }
+ for(const f of ['.codex/auth.json',`${relCodex}/otra/auth.json`,'.local/share/AnunciosConIA/auth.json'])await assert.rejects(fs.access(path.join(dh,f)),f);
+ // 5) La copia al disco (respaldoLocal/restaurarLocal) las trata igual
+ const disco=path.join(tmp,'disco'),llaveArchivo=path.join(tmp,'llave.txt');
+ const dl=path.join(tmp,'cl'),dlh=path.join(tmp,'clh');
+ await respaldoLocal({raiz,hogar,destino:disco,archivoLlave:llaveArchivo});
+ await restaurarLocal({origen:disco,destino:dl,archivoLlave:llaveArchivo,hogar:dlh});
+ assert.equal(await fs.readFile(path.join(dlh,`${relCodex}/auth.json`),'utf8'),'SESION-CHATGPT-INVENTADA');assert.equal((await fs.stat(path.join(dlh,`${relCodex}/auth.json`))).mode&0o777,0o600);
+ await assert.rejects(fs.access(path.join(dlh,'.codex/auth.json')));
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+test('importar desde la Mac no lleva ninguna sesión: ni de la cuenta (hogar) ni auth.json, credenciales o .env de la carpeta',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'mac'),objetos=new Map();let estado=null;
+ const poner=async(f,t)=>{const x=path.join(raiz,f);await fs.mkdir(path.dirname(x),{recursive:true});await fs.writeFile(x,t);};
+ await poner('temp/anuncio/guion.json','{}');await poner('.env','KIE=INVENTADA');await poner('.claude/.credentials.json','SESION-INVENTADA-1');await poner('.codex/auth.json','SESION-INVENTADA-2');
+ await poner('.local/share/AnunciosConIA/codex-home/auth.json','SESION-INVENTADA-3');await poner('temp/anuncio/auth.json','SESION-INVENTADA-4');await poner('mis_archivos/.credentials.json','SESION-INVENTADA-5');
+ const sb={tabla:async()=>estado?[{objeto:estado}]:[],put:async(b,n,x)=>{objetos.set(n,Buffer.from(x));},get:async(b,n)=>objetos.get(n),rpc:async(fn,a)=>{if(fn==='kads_motor_arrendar')return 1;if(fn==='kads_motor_guardar'){estado=a.p_objeto;return true;}return true;}};
+ const r=await importarNube({raiz,sb,key});
+ const rutas=JSON.parse(descifrar(objetos.get(r.objeto),key,'manifiesto')).entradas.map(e=>e.ruta).filter(x=>!x.endsWith('/importado.json'));
+ assert.deepEqual(rutas,['raiz/temp/anuncio/guion.json']);
+ assert(![...objetos.values()].some(b=>/INVENTADA|SESION-INVENTADA/.test(b.toString('latin1'))));
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });
 test('después de un redeploy no se vuelve a subir lo ya respaldado y la poda no llena Storage',async()=>{
