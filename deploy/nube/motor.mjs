@@ -65,14 +65,23 @@ export async function iniciarMotor() {
  async function renovar(){if(cerca!==null && Date.now()>vence)throw new Error('Turno vencido.');const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(f===null || cerca!==null && Number(f)!==Number(cerca))throw new Error('Otro motor tiene el turno.');cerca=f;vence=Date.now()+70000;}
  while(cerca===null){try{await renovar();}catch{await esperar(5000);}}
  const latido=setInterval(()=>renovar().catch(()=>{if(Date.now()>vence){matar();process.exit(1);}}),15000);
- const estado=crearEstado({raiz,hogar,key,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n),listar:c=>sb.listar('kads-motor',c),borrar:ns=>sb.borrar('kads-motor',ns)},
+ // (NUBE-005) El respaldo sube lo liviano y publica primero; los archivos grandes van en una fila aparte. Antes de apagar o actualizar se llama a vaciar().
+ const base=crearEstado({raiz,hogar,key,segundoPlano:true,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n),listar:c=>sb.listar('kads-motor',c),borrar:ns=>sb.borrar('kads-motor',ns)},
   publicar:async objeto=>{if(!await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:objeto}))throw new Error('No se pudo confirmar el respaldo.');},
   leerActual:async()=> (await sb.tabla('kads_motor_estado','id=eq.1&select=objeto'))?.[0]?.objeto});
- try{await estado.restaurar();}catch{clearInterval(latido);throw new Error('No se pudo restaurar el estado. El motor no arrancó para proteger tus datos.');}
+ // (NUBE-005) La hora hasta la que el respaldo ya cubre lo escrito (informe().cubreDesde) va en un archivo FUERA de lo respaldado
+ // (carpeta del supervisor, que la app solo lee): produccion/marca-pedido.js espera a que sea posterior a la marca de cada pedido de pago.
+ const carpetaHora=await fs.mkdtemp(path.join(os.tmpdir(),'kads-respaldo-'));await fs.chmod(carpetaHora,0o755);
+ const archivoHora=path.join(carpetaHora,'hora.json');let horaEscrita=0;
+ async function anotarHora(){const c=base.informe().cubreDesde;if(!c || c<=horaEscrita)return;const t=`${archivoHora}.tmp`;await fs.writeFile(t,JSON.stringify({cubreDesde:c,escrito:Date.now()}),{mode:0o644});await fs.rename(t,archivoHora);horaEscrita=c;}
+ // Después de cada guardado, salga bien o mal (un fallo no retrocede la hora: solo cuenta lo que sí se publicó).
+ const conHora=fn=>async()=>{try{return await fn();}finally{await anotarHora().catch(()=>{});}};
+ const estado={...base,guardar:conHora(base.guardar),vaciar:conHora(base.vaciar)};
+ try{await estado.restaurar();await anotarHora().catch(()=>{});}catch{clearInterval(latido);throw new Error('No se pudo restaurar el estado. El motor no arrancó para proteger tus datos.');}
  const urlLocal=`http://127.0.0.1:${process.env.PUERTO || '4455'}`;
  if(process.getuid?.()===0){const {execFileSync}=await import('node:child_process');execFileSync('chown',['-R','10001:10001',raiz,...(hogar?[hogar]:[])]);}
  const control=crypto.randomBytes(32).toString('hex');
- const entorno={...process.env,HOME:hogar || process.env.HOME,KADS_NUBE:'1',KADS_CONTROL_MOTOR:control,KADS_PASE_CLAVE:clavePase(key),AIA_SUPERVISADO:'1',ANUNCIOS_DOMINIO:new URL(origen).host,KADS_URL_PUBLICA:origen};
+ const entorno={...process.env,HOME:hogar || process.env.HOME,KADS_NUBE:'1',KADS_RESPALDO_HORA:archivoHora,KADS_CONTROL_MOTOR:control,KADS_PASE_CLAVE:clavePase(key),AIA_SUPERVISADO:'1',ANUNCIOS_DOMINIO:new URL(origen).host,KADS_URL_PUBLICA:origen};
  for(const k of ['KADS_CIFRADO','KADS_SUPABASE_SERVICE_ROLE','VERCEL_OIDC_TOKEN','KADS_DEPLOY_HOOK'])delete entorno[k];
  for(const k of Object.keys(entorno))if(k.startsWith('VERCEL_'))delete entorno[k];
  hijo=spawn(process.execPath,['app/server/index.js'],{cwd:raiz,detached:true,stdio:'inherit',...(process.getuid?.()===0?{uid:10001,gid:10001}:{}),env:entorno});
@@ -99,7 +108,7 @@ export async function iniciarMotor() {
   if(!r.ok || (await r.json()).ocupado)return {ok:false,mensaje:'Espera a que terminen las generaciones antes de actualizar.'};
   const hook=new URL(process.env.KADS_DEPLOY_HOOK || 'https://no-configurado.invalid');
   if(hook.protocol!=='https:' || hook.hostname!=='api.vercel.com' || !hook.pathname.startsWith('/v1/integrations/deploy/'))return {ok:false,mensaje:'Configura el Deploy Hook de producción de Vercel antes de actualizar.'};
-  await estado.guardar();const d=await fetch(hook,{method:'POST',signal:AbortSignal.timeout(15000)});
+  await estado.vaciar();const d=await fetch(hook,{method:'POST',signal:AbortSignal.timeout(15000)});
   if(!d.ok)return {ok:false,mensaje:'Vercel no aceptó la actualización. Revisa el despliegue.'};
   actualizando=true;return {ok:true,mensaje:'Vercel está actualizando Kads. Conservamos los datos y esperamos el nuevo motor.',reinicia:true,cambios:['Actualización del despliegue desde GitHub.']};
  }
@@ -110,7 +119,11 @@ export async function iniciarMotor() {
    if(r?.ok && !(await r.json()).ocupado && escrituras.size===0)break;
    await esperar(1000);
   }
-  clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);await estado.guardar();matar();await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});clearInterval(latido);process.exit(0);
+  clearInterval(respaldo);clearInterval(limpieza);clearTimeout(poda1);clearInterval(poda);
+  // (NUBE-005) Si el último guardado falla, el turno se suelta y el motor sale igual (con código 1): quedarse con el turno solo retrasaría al motor nuevo.
+  let fallo=null;try{await estado.vaciar();}catch{fallo=true;console.error('[nube] No se pudo guardar todo al apagar; se suelta el turno igual.');}
+  matar();try{await sb.rpc('kads_motor_soltar',{p_dueno:dueno,p_cerca:cerca});}catch{console.error('[nube] No se pudo soltar el turno; vence solo.');}
+  clearInterval(latido);await fs.rm(carpetaHora,{recursive:true,force:true}).catch(()=>{});process.exit(fallo?1:0);
  }
  process.once('SIGTERM',()=>salir().catch(()=>{matar();process.exit(1);}));process.once('SIGINT',()=>salir().catch(()=>{matar();process.exit(1);}));
  console.log('[nube] Motor preparado; proveedores y modelos de la app conservados.');
