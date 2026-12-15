@@ -105,7 +105,7 @@ async function principal() {
   // ------------------------------------------------------------ la clave y el protocolo
   const deAntes = await mcp('ping', {}, { url: `${BASE}/mcp/${CLAVE_DE_ANTES}` });
   let r = await pedir('/api/conector');
-  if (fs.existsSync(path.join(RAIZ, '.git'))) check('Una clave que pudo quedar en git se cambia sola y el conector queda apagado', deAntes.st === 404 && r.datos?.activo === false && !r.datos.url.includes(CLAVE_DE_ANTES), { st: deAntes.st, activo: r.datos?.activo });
+  check('Una clave que pudo quedar en git se cambia sola y el conector queda apagado', deAntes.st === 404 && r.datos?.activo === false && !r.datos.url.includes(CLAVE_DE_ANTES), { st: deAntes.st, activo: r.datos?.activo });
   r = await pedir('/api/conector', { metodo: 'PUT', json: { activo: false } });
   URL_MCP = r.datos.url.replace(/^https?:\/\/[^/]+/, BASE);
   check('Ajustes da la dirección con su clave larga', /\/mcp\/[A-Za-z0-9_-]{30,}$/.test(r.datos?.url || '') && r.datos.activo === false, r.datos);
