@@ -14,3 +14,18 @@
 2026-12-15 | D-014 | Plan mensual con saldo incluido y recargas aparte (supuesto, por confirmar) | propuesta de Claude, fase 2
 2026-12-15 | D-015 | El equipo propio conserva todas las secciones; el recorte es solo para clientes | propuesta de Claude, fase 2
 2026-12-15 | D-016 | El espacio por negocio se diseña en la fase 3 aunque se construya después de las olas 2 y 3 | fase 2
+2026-12-15 | D-017 | ADR-001: datos comunes separados por org_id en la base y una máquina temporal por trabajo; se descartan reescribir la app actual y una copia por negocio | propuesta de Claude, fase 3
+2026-12-15 | D-018 | La app de clientes es nueva y pequeña, en clientes/; la app actual, la Mac y las copias instaladas no cambian | propuesta de Claude, fase 3
+2026-12-15 | D-019 | ADR-002: la máquina temporal no tiene claves; todo lo que cobra pasa por la puerta de proveedores | propuesta de Claude, fase 3
+2026-12-15 | D-020 | ADR-003: la fila de trabajos vive en Postgres; no se usan Vercel Queues ni Daemons, en beta | propuesta de Claude, fase 3
+2026-12-15 | D-021 | ADR-004: proyecto de Supabase aparte para clientes; crearlo y pagarlo requiere el sí del usuario | propuesta de Claude, fase 3
+2026-12-15 | D-022 | ADR-005: cobro detrás de un adaptador; Paddle, Lemon Squeezy y Stripe desde Colombia no sirven; pasarela abierta hasta saber quién factura | propuesta de Claude, fase 3
+2026-12-15 | D-023 | ADR-006: APIMart se mantiene (D-005) con permiso por escrito, medición y segundo proveedor antes de vender | propuesta de Claude, fase 3
+2026-12-15 | D-024 | ADR-007: textos de clientes por AI Gateway, nunca con sesiones personales | propuesta de Claude, fase 3
+2026-12-15 | D-025 | Dos roles por negocio: dueño (paga, invita, cierra) y miembro (crea y gasta saldo) | default-kit, fase 3
+2026-12-15 | D-026 | 1 crédito = 0,01 USD de venta; el saldo del plan vence con el mes, las recargas no mientras la cuenta esté activa; paquetes de monto fijo; sin prueba gratis | default-kit, fase 3
+2026-12-15 | D-027 | El guion se cotiza aparte; editarlo a mano es gratis | propuesta de Claude, fase 3
+2026-12-15 | D-028 | 7 días para aprobar imágenes; un pedido incierto se devuelve a las 24 horas; papelera y cierre de cuenta de 30 días | default-kit, fase 3
+2026-12-15 | D-029 | Respaldo diario de la base, libro de saldo cada hora y copia nocturna de archivos en R2; recuperación minuto a minuto al llegar a 20 clientes de pago | propuesta de Claude, fase 3
+2026-12-15 | D-030 | SEG-009 y SEG-013 con las bases, SEG-007 al tocar la publicación, SEG-008 antes del primer cliente | propuesta de Claude, fase 3
+2026-12-15 | D-031 | Sin Docker en la Mac: las pruebas de base corren en GitHub Actions y las tareas de base van una por una | propuesta de Claude, fase 3

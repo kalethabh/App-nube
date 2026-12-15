@@ -1,6 +1,6 @@
 # Plan de trabajo · Kads Studio
 
-Generado por `masterplan.mjs plan` · 2026-12-15 · fase 3 (disenar) · rigor alto
+Generado por `masterplan.mjs plan` · 2026-12-15 · fase 4 (puertas) · rigor alto · perfil react-vite-supabase-vercel
 
 ## Objetivo
 Llevar Kads Studio completa a la nube (Vercel + Supabase) conservando lo que ya funciona y, después, cobrarla a clientes. Métrica de éxito: Supuesto por confirmar: clientes que pagan y vuelven a producir un anuncio en su segundo mes.
@@ -42,17 +42,17 @@ Versión elegida: recomendada.
 | Tramo | Fases | Estado | Tiempo |
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
-| disenar-y-aprobar | 3, 4, 5 | en curso | ~2.1 h (lleva 0 min) |
+| disenar-y-aprobar | 3, 4, 5 | en curso | ~1.1 h (lleva 18 min) |
 | construir | 6 | pendiente | ~3.3 h |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
-Tiempo restante estimado: ~6.2 h de trabajo con Claude (sin contar esperas de la persona).
+Tiempo restante estimado: ~5.2 h de trabajo con Claude (sin contar esperas de la persona).
 
 ## Olas
 (salen de la fase 5: la ola 1 o 2 deja el esqueleto corriendo con las 8 bases; ninguna ola comparte archivos entre tareas)
 ## Siguiente paso
-Cerrar la puerta de la fase 3 (disenar): `/masterplan:seguir`.
+Cerrar la puerta de la fase 4 (puertas): `/masterplan:seguir`.
 
 ## Cómo se verifica
 El gate (lint, typecheck, pruebas y build) se define en la fase 5 en `masterplan/plan/gate.md`.
