@@ -217,6 +217,8 @@ async function principal() {
   let v = await fetch(`${BASE}/landing/${id1}/index.html`, { headers: { 'Accept-Encoding': 'gzip' } });
   check('La vista se sirve comprimida', v.status === 200 && v.headers.get('content-encoding') === 'gzip' && /MARCAORIGINAL/.test(await v.text()));
   v = await fetch(`${BASE}/landing/${id1}/assets/${assets[0]}`);
+  const aislada = (x) => /^sandbox /.test(x.headers.get('content-security-policy') || '') && !/allow-same-origin/.test(x.headers.get('content-security-policy')) && x.headers.get('x-content-type-options') === 'nosniff';
+  check('La vista y sus archivos se sirven aislados de la app', aislada(await fetch(`${BASE}/landing/${id1}/index.html`)) && aislada(v));
   check('Y sus imágenes, con caché larga', v.status === 200 && /max-age=31536000/.test(v.headers.get('cache-control') || ''));
   const ocultos = await Promise.all(['landing.json', 'original.html', '..%2F..%2F..%2F.env', 'registro-ia.log'].map(async (f) => (await fetch(`${BASE}/landing/${id1}/${f}`)).status));
   const fuera = await fetch(`${BASE}/landing/${id1}/..%2F..%2F..%2F.env`).then(async (x) => [x.status, await x.text()]);

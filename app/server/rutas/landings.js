@@ -41,6 +41,13 @@ const htmlPlantilla = express.text({ type: ['text/html', 'text/plain'], limit: M
 const archivoPlantilla = express.raw({ type: () => true, limit: MAX_ARCHIVO });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.ico': 'image/x-icon' };
 
+// Una landing (clonada, propia o plantilla) puede traer scripts de otra tienda: se sirve aislada, en un origen aparte, para
+// que nunca hablen con la API de la app. Va en TODOS sus archivos: un .svg o un .html suelto también corre scripts.
+// Desde ese origen aparte, las fuentes y los módulos necesitan permiso para cargar (CORS): solo ellos, y solo de lectura.
+const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' };
+const CON_CORS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.css', '.js']);
+const cabecerasAisladas = (ext) => ({ ...AISLADA, ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
+
 export default function rutasLandings(app) {
   const r = (fn) => async (req, res) => {
     try {
@@ -155,7 +162,8 @@ export default function rutasLandings(app) {
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
     if (!f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(pedido.split('/')[0]) && pedido !== 'index.html' && !pedido.startsWith('analisis-capturas/')) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
-    res.set({ 'Content-Type': TIPOS[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' });
+    const ext = path.extname(f).toLowerCase();
+    res.set({ ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.sendFile(f);
   });
   app.get('/landing/:id/*ruta', (req, res) => {
@@ -170,7 +178,7 @@ export default function rutasLandings(app) {
     if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
     const ext = path.extname(f).toLowerCase();
     // (2026-12-05b) las fotos se rehacen con el mismo nombre (la plantilla del Reto): se revalidan, no se guardan un año
-    const h = { 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
+    const h = { ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
     if (/\.(html|css|js|svg)$/.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
       res.set({ ...h, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
       return res.end(zlib.gzipSync(fs.readFileSync(f), { level: 9 }));

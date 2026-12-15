@@ -284,7 +284,7 @@ function Landing({ l, abierta, onAbrir, onCambio, tiendas }) {
       {subiendo ? <SubirAShopify l={l} tiendas={tiendas} alCerrar={() => setSubiendo(false)} /> : null}
       {abierta ? (
         <div className="ld-celular">
-          <iframe title={`Vista de ${l.titulo}`} src={vista} loading="lazy" />
+          <iframe sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title={`Vista de ${l.titulo}`} src={vista} loading="lazy" />
         </div>
       ) : null}
     </article>
