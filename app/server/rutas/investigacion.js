@@ -150,6 +150,7 @@ export default function rutasInvestigacion(app) {
   app.get('/archivos/investigacion-chat/:id/:adj/:archivo', (req, res) => {
     const f = chatInv.rutaAdjunto(String(req.params.id), String(req.params.adj), String(req.params.archivo));
     if (!f) return res.status(404).end();
-    res.sendFile(f, { headers: { 'Cache-Control': 'private, max-age=86400' } });
+    // (un .html adjunto se ve, pero sin correr nada suyo ni tocar la app)
+    res.sendFile(f, { headers: { 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', ...(/\.(html?|svg)$/i.test(f) ? { 'Content-Security-Policy': 'sandbox' } : {}) } });
   });
 }

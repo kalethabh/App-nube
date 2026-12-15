@@ -19,7 +19,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { TEMP } from '../rutas.js';
 import { leerJSON, existe, listar as listarDir } from '../archivos.js';
-import { sesionActiva, prohibidasComunes, textoClaude } from '../claude.js';
+import { sesionActiva, prohibidasConInternet, textoClaude } from '../claude.js';
 import { lanzarSesion } from '../colas.js';
 import { motorElegido, nombreIA } from '../motor-ia.js';
 import { modoPrueba } from '../procesos.js';
@@ -255,7 +255,7 @@ function contextoDe(modo, producto, padre) {
   if (producto) {
     const p = leerProducto(producto);
     const rel = relProducto(producto);
-    l.push(`- El producto del usuario: «${limpio(p?.nombre || producto, 120)}». Su carpeta: \`${rel}/\` (la foto y la ficha).`);
+    l.push(`- El producto del usuario: «${limpio(p?.nombre || producto, 120)}». Sus archivos: ${['producto.json', 'ficha.json', ...(p?.fotos || []).slice(0, 4)].filter((f) => existe(path.join(PRODUCTOS, producto, f))).map((f) => `\`${rel}/${f}\``).join(', ') || 'ninguno todavía'}.`);
     if (existe(path.join(PRODUCTOS, producto, 'investigacion', 'investigacion.json'))) l.push(`- Su investigación de mercado: \`${rel}/investigacion/investigacion.json\`.`);
     // (2026-12-04) la voz del cliente en Reddit (Apify) del producto, si ya se leyó
     if (lineaContextoReddit(producto)) l.push(lineaContextoReddit(producto));
@@ -365,14 +365,14 @@ function armarSesion(cid, c, { retomar }) {
     archivo,
     extra: EXTRA[c.modo] || '',
   });
-  const prohibidas = prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch');
+  const prohibidas = prohibidasConInternet();
   const lectura = [`Read(./${REL}/**)`, `Read(./${EXTERNO}/**)`, ...d.metodo.filter((f) => !f.startsWith(EXTERNO)).map((f) => `Read(./${f})`), ...(c.producto ? [`Read(./${relProducto(c.producto)}/**)`] : [])];
   return {
     tipo: 'ficha',
     resume: retomar,
     prompt: retomar ? `${prompt}\n\n(El intento anterior no terminó: lee lo que ya escribiste en el archivo y sigue desde la etapa que falta, sin repetir búsquedas.)` : prompt,
     conectores: d.herramientas.length > 0,
-    permitidas: ['ToolSearch', ...herramientas, ...(conBt ? ttTodas('add_to_brandtracker') : []), ...(d.herramientas.length ? KALODATA : []), ...lectura, 'Glob', 'Grep', 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
+    permitidas: ['ToolSearch', ...herramientas, ...(conBt ? ttTodas('add_to_brandtracker') : []), ...(d.herramientas.length ? KALODATA : []), ...lectura, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
     entorno: { MAX_MCP_OUTPUT_TOKENS: '80000' },
     fraseInicio: `${nombreIA()} está trabajando en «${d.titulo}»`,

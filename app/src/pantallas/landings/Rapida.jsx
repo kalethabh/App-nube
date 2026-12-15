@@ -189,7 +189,7 @@ export function PrevisualDoble({ id, version }) {
         <button type="button" className={vista === 'escritorio' ? 'activo' : ''} aria-pressed={vista === 'escritorio'} onClick={() => setVista('escritorio')}><Monitor size={13} aria-hidden="true" /> Escritorio</button>
       </div>
       <div className={vista === 'celular' ? 'ld-celular' : 'ld-reto__escritorio'}>
-        <iframe key={version} title="Prototipo de tu landing" src={`/landing/${id}/index.html?v=${encodeURIComponent(version || '')}`} />
+        <iframe key={version} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title="Prototipo de tu landing" src={`/landing/${id}/index.html?v=${encodeURIComponent(version || '')}`} />
       </div>
     </div>
   );

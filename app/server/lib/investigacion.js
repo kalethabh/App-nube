@@ -20,7 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { esDeEstaApp } from './rutas.js';
 import { leerJSON, existe, listar as listarDir } from './archivos.js';
-import { sesionActiva, prohibidasComunes, textoClaude, leerYValidar } from './claude.js';
+import { sesionActiva, prohibidasComunes, prohibidasConInternet, textoClaude, leerYValidar } from './claude.js';
 import { lanzarSesion } from './colas.js';
 import { motorElegido, nombreIA } from './motor-ia.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, idValido, leerProducto, leerFicha, relProducto, urlFoto, errorPublico } from './productos.js';
@@ -375,13 +375,13 @@ function armarSesion(id, { pais, retomar, vozReddit = null }) {
   const voz = vozReddit?.estado === 'ok' ? leerVoz(reddit.dirReddit(id)) : null;
   const vozTodo = vozLeida(id, vozReddit);
   // como las demás sesiones (sin terminal, sin leer el .env ni el motor), pero CON internet: lo pide la skill
-  const prohibidas = prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch');
+  const prohibidas = prohibidasConInternet();
   return {
     tipo: 'ficha',
     resume: retomar,
     prompt: retomar ? `${prompt}\n\n(La app se cerró mientras trabajabas: mira lo que ya escribiste y termina.)` : prompt,
-    herramientas: ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'WebSearch', 'WebFetch'],
-    permitidas: [`Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'Glob', 'Grep', 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
+    herramientas: ['Read', 'Write', 'Edit', 'WebSearch', 'WebFetch'],
+    permitidas: [`Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
     fraseInicio: `${nombreIA()} está investigando tu mercado`,
     timeoutMs: 90 * 60000,

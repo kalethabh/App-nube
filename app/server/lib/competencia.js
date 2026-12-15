@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { leerJSON, existe, listar as listarDir } from './archivos.js';
-import { sesionActiva, prohibidasComunes, textoClaude, leerYValidar } from './claude.js';
+import { sesionActiva, prohibidasConInternet, textoClaude, leerYValidar } from './claude.js';
 import { lanzarSesion } from './colas.js';
 import { motorElegido, nombreIA } from './motor-ia.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto, errorPublico } from './productos.js';
@@ -105,7 +105,7 @@ function armarSesion(id, t, { retomar }) {
   const prompt = textoClaude('tarea-investigacion-trendtrack', {
     carpeta: rel,
     enlace: t.buscar && !t.enlace
-      ? `NINGUNA: búscala tú. Con search_products y search_shops de TrendTrack (y find_similar_shops si ayuda), busca la tienda que MÁS vende un producto como «${mio || 'el del usuario'}» (misma categoría y promesa: mira la foto y la investigación de mercado de la carpeta) en ${t.pais} o, si allí no hay, en Estados Unidos; elige la de más ventas o más anuncios activos, di en "advertencias" cuál elegiste y por qué, y sigue con las 6 etapas sobre esa tienda.`
+      ? `NINGUNA: búscala tú. Con search_products y search_shops de TrendTrack (y find_similar_shops si ayuda), busca la tienda que MÁS vende un producto como «${mio || 'el del usuario'}» (misma categoría y promesa: ${p?.fotos?.[0] ? `mira la foto \`${rel}/${p.fotos[0]}\`` : 'guíate por el nombre'}${inv ? ` y la investigación de mercado \`${rel}/investigacion/investigacion.json\`` : ''}) en ${t.pais} o, si allí no hay, en Estados Unidos; elige la de más ventas o más anuncios activos, di en "advertencias" cuál elegiste y por qué, y sigue con las 6 etapas sobre esa tienda.`
       : t.enlace,
     producto: t.producto || 'no se indicó: investiga la marca entera (o su producto principal).',
     pais: t.pais,
@@ -117,13 +117,13 @@ function armarSesion(id, t, { retomar }) {
     contexto: [mio ? `- Quien investiga vende «${mio}» en ${t.pais}: es contexto para la etapa 6, no un filtro (no descartes hallazgos por encaje).` : '', lineaContextoReddit(id)].filter(Boolean).join('\n'),
     archivo,
   });
-  const prohibidas = prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch');
+  const prohibidas = prohibidasConInternet();
   return {
     tipo: 'ficha',
     resume: retomar,
     prompt: retomar ? `${prompt}\n\n(La app se cerró o el intento anterior no terminó: lee lo que ya escribiste en el archivo y sigue desde la etapa que falta, sin repetir búsquedas ya hechas.)` : prompt,
     conectores: true,
-    permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), ...KALODATA, `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'Glob', 'Grep', 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
+    permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), ...KALODATA, `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
     entorno: { MAX_MCP_OUTPUT_TOKENS: '80000' },
     fraseInicio: `${nombreIA()} está investigando a tu competencia en TrendTrack`,

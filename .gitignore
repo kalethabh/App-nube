@@ -96,6 +96,8 @@ temp/_telegram/
 temp/_flow/
 # (2026-11-29b) las solicitudes de acceso guardan correos de otras personas: se quedan en este computador
 temp/_cuentas/
+# (2026-12-14) la clave del conector para Claude: abre la app, se queda en este computador
+temp/_conector/
 temp/_landings/*/assets/
 temp/_landings/*/original.html
 
@@ -120,3 +122,6 @@ temp/_landings/_plantillas/*/analisis-capturas/
 # (2026-12-03) la Oficina en torre dentro de la app: sus bucles de piso (pocos cientos de KB cada uno)
 !app/public/oficina/torre/*.mp4
 !app/public/oficina/torre/*.webm
+
+# (2026-12-14) los informes de auditoría se quedan en este computador
+masterplan/

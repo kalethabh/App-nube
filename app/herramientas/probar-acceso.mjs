@@ -120,6 +120,9 @@ await new Promise((ok) => supa.listen(0, '127.0.0.1', ok));
 const ENV = path.join(RAIZ, '.env');
 const envPropio = !fs.existsSync(ENV);
 if (envPropio) fs.writeFileSync(ENV, '# Lo escribió probar-acceso.mjs: claves falsas.\nKIE_API_KEY=simulada\nELEVENLABS_API_KEY=simulada\n');
+const DIR_LANDINGS = path.join(RAIZ, 'temp', '_landings');
+const LANDING = `prueba-acceso-${process.pid}-aaaa`;
+const OTRA_LANDING = `prueba-acceso-${process.pid}-bbbb`;
 const TMP = fs.mkdtempSync(path.join(RAIZ, 'temp', '_probar-acceso-'));
 const archivoConector=path.join(RAIZ,'temp/_conector/conector.json'),respaldoConector=path.join(TMP,'conector-original.json'),conectorExistia=fs.existsSync(archivoConector);
 if(conectorExistia){fs.copyFileSync(archivoConector,respaldoConector);fs.chmodSync(respaldoConector,0o600);}
@@ -195,6 +198,35 @@ async function principal() {
   check('El dueño usa la app', r.st === 200, r);
   r = await pedir('/', { galleta: dueno, accept: 'text/html' });
   check('Y ve la interfaz', r.st === 200 && /<div id="root"|<script/.test(r.texto), r.st);
+
+  // (2026-12-14) una landing aislada no manda la cookie: abre con su pase, que solo sirve para ver esa landing
+  for (const l of [LANDING, OTRA_LANDING]) {
+    fs.mkdirSync(path.join(DIR_LANDINGS, l, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(DIR_LANDINGS, l, 'index.html'), `<!doctype html><link rel="stylesheet" href="assets/a.css"><p>LANDING ${l}</p><script>fetch('/api/productos').then((x) => x.text()).then(() => { document.title = 'leyo'; }, () => { document.title = 'bloqueado'; });</script>`);
+    fs.writeFileSync(path.join(DIR_LANDINGS, l, 'assets', 'a.css'), 'p{color:rgb(1,2,3)}');
+  }
+  r = await pedir(`/landing/${LANDING}/index.html`);
+  check('Landing sin sesión: pide entrar', r.st === 302 && /^\/entrar/.test(r.donde || ''), r);
+  r = await pedir(`/landing/${LANDING}/index.html?v=1`, { galleta: dueno });
+  const conPase = r.donde || '';
+  check('Landing con sesión: abre con su pase', r.st === 302 && conPase.startsWith('/landing/p/') && conPase.endsWith(`/${LANDING}/index.html?v=1`), r);
+  const dePase = (ruta) => conPase.replace(/index\.html.*$/, ruta);
+  r = await pedir(conPase);
+  check('Con el pase se ve sin cookie, la página y sus archivos', r.st === 200 && r.texto.includes(`LANDING ${LANDING}`) && (await pedir(dePase('assets/a.css'))).st === 200, r.st);
+  const robos = await Promise.all([conPase.replace(LANDING, OTRA_LANDING), conPase.replace(/p\/[0-9a-z]+\./, 'p/zzzzzzzzz.'), dePase('..%2F..%2F..%2F.env'), dePase('../../../api/productos')].map((x) => pedir(x)));
+  check('El pase no sirve para otra landing, ni alargado, ni para salir de ella', robos.every((x) => [302, 401, 404].includes(x.st) && !x.texto.includes('LANDING')), robos.map((x) => [x.st, x.donde]));
+  if (process.env.PLAYWRIGHT_CHROME) {
+    const { chromium } = await import('playwright-core');
+    const nav = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME });
+    const ctx = await nav.newContext();
+    await ctx.addCookies(dueno.split('; ').map((c) => ({ name: c.slice(0, c.indexOf('=')), value: c.slice(c.indexOf('=') + 1), url: BASE, httpOnly: true, sameSite: 'Lax' })));
+    const pag = await ctx.newPage();
+    await pag.goto(`${BASE}/landing/${LANDING}/index.html`);
+    await pag.waitForFunction(() => document.title);
+    const visto = await pag.evaluate(() => ({ color: getComputedStyle(document.querySelector('p')).color, api: document.title }));
+    check('En el navegador, con cuenta: carga su CSS y no puede leer la API', visto.color === 'rgb(1, 2, 3)' && visto.api === 'bloqueado', visto);
+    await nav.close();
+  }
 
   r = await pedir('/api/acceso/entrar', { json: { correo: 'ana@x.co', clave: 'clave-ana' } });
   const ana = r.galleta;
@@ -348,6 +380,7 @@ try {
     /* ya cerró */
   }
   if(conectorExistia){fs.copyFileSync(respaldoConector,archivoConector);fs.rmSync(respaldoConector,{force:true});}else fs.rmSync(archivoConector,{force:true});
+  for (const l of [LANDING, OTRA_LANDING]) fs.rmSync(path.join(DIR_LANDINGS, l), { recursive: true, force: true });
   supa.close();
   puerta.close();
   fs.rmSync(path.join(RAIZ, 'temp', `_modo-prueba-${PUERTO}`), { recursive: true, force: true });

@@ -28,7 +28,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { parse } from 'node-html-parser';
-import { htmlArmado, AGENTE, rutaDelNavegador } from './navegador.js';
+import { htmlArmado, htmlArmadoAislado, AGENTE, rutaDelNavegador } from './navegador.js';
 
 const ANCHOS = [240, 480, 800, 1200];
 const ESPERA_MS = 30000;
@@ -208,17 +208,16 @@ export function podarCss(css, usados) {
  */
 async function medirEnNavegador(carpeta, html, selectores) {
   if (!rutaDelNavegador()) return null;
-  const script = `<script>addEventListener('load',()=>{const sels=${JSON.stringify(selectores).replace(/</g, '\\u003c')};const est=/:(hover|focus|focus-visible|focus-within|active|visited|target|checked|disabled|enabled|placeholder-shown|invalid|valid|autofill|-webkit-[\\w-]+|-moz-[\\w-]+)(\\([^)]*\\))?/g;const usados=[];for(const s of sels){let x=s.replace(/::?(before|after|placeholder|selection|marker|backdrop|first-line|first-letter|file-selector-button|-webkit-[\\w-]+|-moz-[\\w-]+)(\\([^)]*\\))?/g,'').replace(est,'');if(!x.trim()||/^[>+~]|[>+~]\\s*$/.test(x.trim()))x='*';try{if(document.querySelector(x))usados.push(s)}catch(e){usados.push(s)}}const anchos={};document.querySelectorAll('img[data-kc]').forEach(i=>{anchos[i.dataset.kc]=Math.round(i.getBoundingClientRect().width)});const p=document.createElement('pre');p.id='kc-medidas';p.textContent=JSON.stringify({usados,anchos});document.body.appendChild(p)})</script>`;
-  const archivo = path.join(carpeta, '_medir.html');
-  fs.writeFileSync(archivo, html.replace(/<\/body>/i, `${script}</body>`));
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const script = `<script nonce="${nonce}">addEventListener('load',()=>{const sels=${JSON.stringify(selectores).replace(/</g, '\\u003c')};const est=/:(hover|focus|focus-visible|focus-within|active|visited|target|checked|disabled|enabled|placeholder-shown|invalid|valid|autofill|-webkit-[\\w-]+|-moz-[\\w-]+)(\\([^)]*\\))?/g;const usados=[];for(const s of sels){let x=s.replace(/::?(before|after|placeholder|selection|marker|backdrop|first-line|first-letter|file-selector-button|-webkit-[\\w-]+|-moz-[\\w-]+)(\\([^)]*\\))?/g,'').replace(est,'');if(!x.trim()||/^[>+~]|[>+~]\\s*$/.test(x.trim()))x='*';try{if(document.querySelector(x))usados.push(s)}catch(e){usados.push(s)}}const anchos={};document.querySelectorAll('img[data-kc]').forEach(i=>{anchos[i.dataset.kc]=Math.round(i.getBoundingClientRect().width)});const p=document.createElement('pre');p.id='kc-medidas';p.textContent=JSON.stringify({usados,anchos});document.body.appendChild(p)})</script>`;
+  const pagina = html.replace(/<\/body>/i, () => `${script}</body>`);
   const leer = async (ancho, alto) => {
-    const dom = await htmlArmado(`file://${archivo}`, { ancho, alto, espera: 6000, extra: ['--allow-file-access-from-files'] });
+    const dom = await htmlArmadoAislado(pagina, { carpeta, nonce, ver: true, ancho, alto, espera: 6000 });
     const m = /<pre id="kc-medidas">([\s\S]*?)<\/pre>/.exec(dom || '');
     if (!m) return null;
     return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
   };
   const [movil, escritorio] = [await leer(412, 915), await leer(1366, 900)];
-  fs.rmSync(archivo, { force: true });
   if (!movil && !escritorio) return null;
   const anchos = {};
   for (const k of new Set([...Object.keys(movil?.anchos || {}), ...Object.keys(escritorio?.anchos || {})])) anchos[k] = { movil: movil?.anchos?.[k] ?? null, escritorio: escritorio?.anchos?.[k] ?? null };
@@ -236,18 +235,12 @@ export async function comoLoLeeElNavegador(html, carpeta) {
     const sin = attrs.replace(/\stype\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, '');
     return `<script type="text/kc-dormido" data-kc-tipo="${tipo === undefined ? '-' : String(tipo).replace(/"/g, '&quot;')}"${sin}>`;
   });
-  const archivo = path.join(carpeta, '_leer.html');
-  // (sin <base>: lo de afuera no se pide; solo importa cómo se arma el árbol)
-  fs.writeFileSync(archivo, dormido.replace(/\son(load|error)\s*=\s*(["'])[\s\S]*?\2/gi, (m) => ` data-kc-${m.trim()}`));
-  try {
-    const dom = await htmlArmado(`file://${archivo}`, { espera: 2500, extra: ['--allow-file-access-from-files'] });
-    if (!dom || !/<body/i.test(dom)) return null;
-    return dom
-      .replace(/<script type="text\/kc-dormido" data-kc-tipo="([^"]*)"/g, (m, t) => (t === '-' ? '<script' : `<script type="${t}"`))
-      .replace(/\sdata-kc-on(load|error)=/gi, ' on$1=');
-  } finally {
-    fs.rmSync(archivo, { force: true });
-  }
+  // (solo importa cómo se arma el árbol: no se corre ni se pide nada)
+  const dom = await htmlArmadoAislado(dormido.replace(/\son(load|error)\s*=\s*(["'])[\s\S]*?\2/gi, (m) => ` data-kc-${m.trim()}`), { carpeta, espera: 2500 });
+  if (!dom || !/<body/i.test(dom)) return null;
+  return dom
+    .replace(/<script type="text\/kc-dormido" data-kc-tipo="([^"]*)"/g, (m, t) => (t === '-' ? '<script' : `<script type="${t}"`))
+    .replace(/\sdata-kc-on(load|error)=/gi, ' on$1=');
 }
 
 /** Un GIF animado como video (mucho más liviano): { mp4, poster } relativos, o null. */

@@ -10,6 +10,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal} from './comun.mjs';
 import {crearEstado} from './estado.mjs';
+import {clavePase} from '../../app/server/lib/landings/pase.js';
 const ESCRITURA=m=>!['GET','HEAD','OPTIONS'].includes(m);
 export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false}) {
  const contestar=(dato,final=true)=>sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:pedido.id,p_sobre:sellar(dato,key),p_final:final});
@@ -67,7 +68,7 @@ export async function iniciarMotor() {
  const urlLocal=`http://127.0.0.1:${process.env.PUERTO || '4455'}`;
  if(process.getuid?.()===0){const {execFileSync}=await import('node:child_process');execFileSync('chown',['-R','10001:10001',raiz,...(hogar?[hogar]:[])]);}
  const control=crypto.randomBytes(32).toString('hex');
- const entorno={...process.env,HOME:hogar || process.env.HOME,KADS_NUBE:'1',KADS_CONTROL_MOTOR:control,AIA_SUPERVISADO:'1',ANUNCIOS_DOMINIO:new URL(origen).host,KADS_URL_PUBLICA:origen};
+ const entorno={...process.env,HOME:hogar || process.env.HOME,KADS_NUBE:'1',KADS_CONTROL_MOTOR:control,KADS_PASE_CLAVE:clavePase(key),AIA_SUPERVISADO:'1',ANUNCIOS_DOMINIO:new URL(origen).host,KADS_URL_PUBLICA:origen};
  for(const k of ['KADS_CIFRADO','KADS_SUPABASE_SERVICE_ROLE','VERCEL_OIDC_TOKEN','KADS_DEPLOY_HOOK'])delete entorno[k];
  for(const k of Object.keys(entorno))if(k.startsWith('VERCEL_'))delete entorno[k];
  hijo=spawn(process.execPath,['app/server/index.js'],{cwd:raiz,detached:true,stdio:'inherit',...(process.getuid?.()===0?{uid:10001,gid:10001}:{}),env:entorno});

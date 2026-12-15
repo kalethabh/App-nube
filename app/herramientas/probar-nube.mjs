@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import {llave,cifrar,descifrar,sellar,abrir,rutaSegura,supabase,pedirLocal} from '../../deploy/nube/comun.mjs';
 import {crearEstado,almacenLocal,versionesAConservar,esSecreto} from '../../deploy/nube/estado.mjs';
 import {respaldoLocal,restaurarLocal,importarNube} from '../../deploy/nube/respaldo.mjs';
+import {clavePase} from '../server/lib/landings/pase.js';
 import {crearPuerta,servirEstatico} from '../../deploy/nube/puerta.mjs';
 import {ejecutarPedido} from '../../deploy/nube/motor.mjs';
 const key=crypto.randomBytes(32),temporal=()=>fs.mkdtemp(path.join(os.tmpdir(),'kads-nube-test-'));
@@ -212,6 +213,12 @@ test('puerta → cola cifrada → motor: cookies, copia de cabeceras, HTML, arch
   assert([...sb.jobs.values()].every(p=>!p.sobre.includes('prueba')));
   r=await pedirLocal(web.url+'/api/ejemplo',{method:'POST',headers:{host:'kads-prueba.vercel.app',origin:'https://ajeno.invalid'}});assert.equal(r.status,403);
   r=await pedirLocal(web.url+'/api/ejemplo',{headers:{host:'kads-prueba.vercel.app'}});assert.equal(r.status,401);
+  // una landing aislada entra sin cookie solo con su pase firmado; uno inventado ni llega a la cola
+  const vence=(Date.now()+60000).toString(36),firma=crypto.createHmac('sha256',clavePase(key)).update(`${vence}|mi-landing`).digest('base64url');
+  r=await pedirLocal(web.url+`/landing/p/${vence}.${firma}/mi-landing/assets/a.css`,{headers:{host:'kads-prueba.vercel.app'}});assert.equal(r.status,200);
+  const encolados=sb.jobs.size;
+  for(const x of [`/landing/p/${vence}.${'a'.repeat(43)}/mi-landing/assets/a.css`,`/landing/p/${vence}.${firma}/otra/index.html`]){r=await pedirLocal(web.url+x,{headers:{host:'kads-prueba.vercel.app'}});assert.equal(r.status,303);}
+  assert.equal(sb.jobs.size,encolados);
   r=await pedirLocal(web.url+'/entrar',{headers:{host:'ajeno.invalid'}});assert.equal(r.status,421);
  }finally{clearInterval(timer);await web.cerrar();await motor.cerrar();}
 });

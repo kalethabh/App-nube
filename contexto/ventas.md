@@ -33,7 +33,11 @@ Todo se probó en modo prueba (`ANUNCIOS_MODO_PRUEBA=1`, IA, ChatGPT, Shopify, M
 - `app/server/lib/telegram.js`: bot propio con estado en `temp/_telegram/config.json`.
 - **Prototipo aparte `kads-landings`** (2026-12-12/13): vive en la Mac de Kaleth, `~/Proyectos/kads-landings`, fuera de este repositorio. Es el prototipo de Landings para la nube: Claude escribe textos, `ANALISIS-IMAGENES.md` y el encargo; Codex genera las imágenes con la cuenta de ChatGPT de Kaleth en tandas de 5, con revisión independiente; un script arma el HTML. Su método, con las correcciones de Kaleth hechas reglas, está en `kads-landings/docs/METODO-LANDINGS.md`. Plantillas usadas: Biora y SCION; la primera imagen de la galería de toda landing sigue la estructura de la de Biora.
 
+- **Aislamiento (2026-12-14):** toda landing se sirve con CSP `sandbox` (`rutas/landings.js`), sin acceso a la app. Al clonar, la página ajena se abre con `htmlArmadoAislado` (`navegador.js`): nunca por `file://`. La velocidad se mide sin consola (`medir.js`).
+
 ## Decisiones vigentes
+
+- (2026-12-14) No agregar `allow-same-origin` a las landings ni abrir HTML ajeno como archivo local. Dentro del aislamiento `localStorage` no funciona: una clonada que lo use sin protegerse puede fallar en la vista previa.
 
 - (2026-12-06) WhatsApp siempre de Ajustes › Ventas según el país de la ficha (Ecuador USD, Guatemala GTQ, si no Colombia COP); sin número, la landing sale sin botón y se avisa. Fin de oferta 7 días. La moneda de la landing sigue en COP.
 - (2026-12-05d) Solo dos pestañas en Landings; lo viejo queda oculto con `ANTIGUAS = false`. Meta de 10 minutos. Shopify solo cuando Kaleth lo pida; publicar solo con «publícalo».
@@ -66,6 +70,7 @@ Todas con `ANUNCIOS_MODO_PRUEBA=1`, una por una (en paralelo se pisan `temp/`):
 - `node app/herramientas/probar-landings-reto.mjs` (68/68), `probar-landings.mjs` (109/109), `probar-plantillas-landing.mjs` (49/49), `probar-plantilla-copy.mjs` (10/10)
 - `probar-embudo.mjs` (59/59), `probar-embudo-conversacion.mjs` (20/20), `probar-embudo-landing.mjs` (23/23), `probar-embudo-medios.mjs` (25/25)
 - `probar-shopify.mjs` (58/58), `probar-telegram.mjs` (12/12)
+- `probar-clonar-aislado.mjs`, `probar-medir-landing.mjs`
 - Build de Vite sin errores.
 
 Fallos conocidos del equipo de pruebas: Python 3.9.6 fuera del rango 3.10–3.13 y FFmpeg sin `libwebp`.

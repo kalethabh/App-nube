@@ -60,6 +60,10 @@ async function esperar(minutos, leer, listo) {
 
 const CONECTOR = path.join(RAIZ, 'temp', '_conector', 'conector.json');
 const antesConector = fs.existsSync(CONECTOR) ? fs.readFileSync(CONECTOR) : null;
+// una clave de antes (sin la marca `local`), que pudo quedar en el historial de git
+const CLAVE_DE_ANTES = 'prueba-clave-de-antes-000000000000';
+fs.mkdirSync(path.dirname(CONECTOR), { recursive: true });
+fs.writeFileSync(CONECTOR, JSON.stringify({ activo: true, clave: CLAVE_DE_ANTES }));
 const TMP = fs.mkdtempSync(path.join(RAIZ, 'temp', '_probar-conector-'));
 const FOTO = path.join(TMP, 'producto.png');
 cp.execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0x3355cc:s=640x640', '-frames:v', '1', FOTO]);
@@ -99,7 +103,10 @@ async function principal() {
   if (!check('La app de prueba arranca', arriba)) return;
 
   // ------------------------------------------------------------ la clave y el protocolo
-  let r = await pedir('/api/conector', { metodo: 'PUT', json: { activo: false } });
+  const deAntes = await mcp('ping', {}, { url: `${BASE}/mcp/${CLAVE_DE_ANTES}` });
+  let r = await pedir('/api/conector');
+  check('Una clave que pudo quedar en git se cambia sola y el conector queda apagado', deAntes.st === 404 && r.datos?.activo === false && !r.datos.url.includes(CLAVE_DE_ANTES), { st: deAntes.st, activo: r.datos?.activo });
+  r = await pedir('/api/conector', { metodo: 'PUT', json: { activo: false } });
   URL_MCP = r.datos.url.replace(/^https?:\/\/[^/]+/, BASE);
   check('Ajustes da la dirección con su clave larga', /\/mcp\/[A-Za-z0-9_-]{30,}$/.test(r.datos?.url || '') && r.datos.activo === false, r.datos);
   r = await mcp('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'prueba', version: '1' } });

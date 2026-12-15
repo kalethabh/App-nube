@@ -22,6 +22,8 @@ Dueño: `investigacion` (cuenta B) · Alcance: investigación de mercado de un p
 - **Chat de la investigación:** `lib/investigacion-chat.js`, `ChatInvestigacion.jsx`, tarea `claude/tarea-investigacion-chat.md`.
 - **TrendTrack por el conector de claude.ai:** `lib/trendtrack-conector.js` acepta todas las formas del nombre (`mcp__claude_ai_<nombre>__<herramienta>`, hoy «Trendtrack»). «Mejores anuncios» (`lib/ganadores.js`, 1,5 créditos por anuncio, caché de 12 h) es de `imagenes`.
 
+- **Permisos de la IA con internet (2026-12-14):** las tres sesiones usan `prohibidasConInternet()` (`claude.js`): sin Glob ni Grep, solo leen los archivos que la tarea nombra. Si una tarea nueva necesita un archivo, hay que darle su ruta exacta. Prueba: `probar-ia-con-internet.mjs`.
+
 ## Decisiones vigentes
 
 - Sin el sí del usuario no se llama a TrendTrack ni a Apify (2026-12-02, encargo E8; 2026-12-04).

@@ -21,6 +21,8 @@
 //          (2026-12-05) la plantilla del Reto de eCom Society, paso a paso (lib/landings/plantilla-reto.js)
 //   GET    /api/landings/plantilla-copy?productoId=&precio= -> { plantilla } (método de copy: secciones, título e imagen; null sin investigación)
 //   GET    /landing/plantilla/:pid/*          -> la plantilla tal cual (aislada: sin acceso a la app)
+import { accesoActivo } from '../lib/acceso.js';
+import { conPase } from '../lib/landings/pase.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -40,6 +42,21 @@ const foto = express.raw({ type: () => true, limit: '12mb' });
 const htmlPlantilla = express.text({ type: ['text/html', 'text/plain'], limit: MAX_HTML });
 const archivoPlantilla = express.raw({ type: () => true, limit: MAX_ARCHIVO });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.ico': 'image/x-icon' };
+
+// Una landing (clonada, propia o plantilla) puede traer scripts de otra tienda: se sirve aislada, en un origen aparte, para
+// que nunca hablen con la API de la app. Va en TODOS sus archivos: un .svg o un .html suelto también corre scripts.
+// Desde ese origen aparte, las fuentes y los módulos necesitan permiso para cargar (CORS): solo ellos, y solo de lectura.
+const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+const CON_CORS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.css', '.js']);
+const cabecerasAisladas = (ext) => ({ ...AISLADA, ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
+
+// con el ingreso con cuenta, la página se abre con su pase (ver lib/landings/pase.js)
+const abrirConPase = (req, res, recurso, pedido) => {
+  if (!accesoActivo() || req.conPase || !/\.html$/i.test(pedido)) return false;
+  const i = req.url.indexOf('?');
+  res.redirect(302, conPase(recurso, pedido.split('/').map(encodeURIComponent).join('/')) + (i < 0 ? '' : req.url.slice(i)));
+  return true;
+};
 
 export default function rutasLandings(app) {
   const r = (fn) => async (req, res) => {
@@ -155,7 +172,9 @@ export default function rutasLandings(app) {
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
     if (!f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(pedido.split('/')[0]) && pedido !== 'index.html' && !pedido.startsWith('analisis-capturas/')) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
-    res.set({ 'Content-Type': TIPOS[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff' });
+    if (abrirConPase(req, res, `plantilla/${req.params.pid}`, pedido)) return;
+    const ext = path.extname(f).toLowerCase();
+    res.set({ ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.sendFile(f);
   });
   app.get('/landing/:id/*ruta', (req, res) => {
@@ -168,9 +187,10 @@ export default function rutasLandings(app) {
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
     if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    if (abrirConPase(req, res, req.params.id, pedido)) return;
     const ext = path.extname(f).toLowerCase();
     // (2026-12-05b) las fotos se rehacen con el mismo nombre (la plantilla del Reto): se revalidan, no se guardan un año
-    const h = { 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
+    const h = { ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
     if (/\.(html|css|js|svg)$/.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
       res.set({ ...h, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
       return res.end(zlib.gzipSync(fs.readFileSync(f), { level: 9 }));

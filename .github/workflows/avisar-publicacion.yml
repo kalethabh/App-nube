@@ -18,6 +18,7 @@ on:
       - 'respaldos/**'
       - 'contexto/**'
       - 'diseno/**'
+      - 'masterplan/**'
       - '.claude/agents/dev/**'
       - '.claude/agent-memory/**'
       - 'CONTEXTO-PROYECTO.md'
