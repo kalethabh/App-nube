@@ -474,7 +474,7 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada imagen de pago\" && git tag mp-T14",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
