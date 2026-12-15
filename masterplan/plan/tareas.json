@@ -545,7 +545,7 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m \"[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa\" && git tag mp-T16",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },
