@@ -30,16 +30,16 @@ Los 7 documentos de diseño y los requisitos están escritos. Al cerrar la fase 
 - Esta Mac no tiene Docker: las pruebas de base correrán en GitHub Actions.
 
 ## Qué sigue
-Fase 4: primero la pregunta de facturación. Con la respuesta, elegir la pasarela (volver a verificar precios) y cerrar ADR-005 y PAY-001. Después, crítico y revisor del plano en paralelo, y el «sí» del usuario.
+La facturación ya está resuelta: Colombia, con Wompi en pesos (D-032 y D-033). Sigue la revisión crítica del plano (crítico y revisor en paralelo) y después el «sí» del usuario.
 
 ## Qué leer primero (máx. 5)
 1. `masterplan/proyecto.json`
 2. `masterplan/arquitectura.md`: decisiones, costos, riesgos y orden
 3. `masterplan/datos.md` y `masterplan/seguridad.md`: quién ve y cambia qué
-4. `masterplan/specs/saldo.md`: lo que bloquea la pregunta
+4. `masterplan/specs/saldo.md`: reglas de saldo y pagos
 
 ## Preguntas abiertas
-- ¿En qué país y con qué persona o empresa se factura, y en qué moneda? Bloquea la pasarela, PAY-001 y el plazo contable. Recomendación: Wompi si es Colombia; Stripe si hay empresa en Estados Unidos o México.
+Ninguna bloquea el diseño. Antes de abrir ventas: persona o empresa, IVA y factura electrónica con el contador; aprobación de Wompi y tarjetas de otros países.
 
 ## Para seguir
 ```

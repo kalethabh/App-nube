@@ -29,3 +29,6 @@
 2026-12-15 | D-029 | Respaldo diario de la base, libro de saldo cada hora y copia nocturna de archivos en R2; recuperación minuto a minuto al llegar a 20 clientes de pago | propuesta de Claude, fase 3
 2026-12-15 | D-030 | SEG-009 y SEG-013 con las bases, SEG-007 al tocar la publicación, SEG-008 antes del primer cliente | propuesta de Claude, fase 3
 2026-12-15 | D-031 | Sin Docker en la Mac: las pruebas de base corren en GitHub Actions y las tareas de base van una por una | propuesta de Claude, fase 3
+2026-12-15 | D-032 | Kads factura en Colombia | respuesta del usuario, fase 4
+2026-12-15 | D-033 | Wompi detrás de un adaptador, cobro en pesos; plan con tarjeta guardada y recargas en su página de pago; recarga mínima propuesta 40.000 COP | propuesta de Claude, fase 4
+2026-12-15 | D-034 | Pagos y libro de saldo se conservan 10 años (Ley 962 de 2005, art. 28), por confirmar con el contador | propuesta de Claude, fase 4

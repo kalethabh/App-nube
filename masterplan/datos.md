@@ -110,7 +110,7 @@ erDiagram
 | `nombre` | `text` | no | | único |
 | `tipo` | `text` | no | | `plan` o `recarga` (paquetes de monto fijo) |
 | `creditos` | `int` | no | | créditos por periodo, o del paquete |
-| `precio_minimo`, `moneda` | `bigint`, `text(3)` | no | | en la unidad mínima de la moneda (ISO 4217); sin valores hasta decidir país |
+| `precio_minimo`, `moneda` | `bigint`, `text(3)` | no | | en la unidad mínima de la moneda (ISO 4217); pesos (COP) en centavos; los valores los pone el usuario |
 | `activo` | `boolean` | no | `false` | |
 - Dueño: el operador; se desactivan, no se borran. Cambiar un precio crea otra fila.
 
@@ -119,6 +119,7 @@ erDiagram
 |---|---|---|---|---|
 | `version` | `int` | no | | única |
 | `precios` | `jsonb` | no | | créditos por tipo de pieza, estilo y modelo; validado con esquema |
+| `tasa_cop_usd` | `numeric` | no | | pesos por dólar usados para calcularla |
 | `vigente_desde` | `timestamptz` | no | | |
 - Dueño: el operador. Publicada no se edita ni se borra.
 
@@ -141,14 +142,16 @@ erDiagram
 | `monto_minimo`, `monto_devuelto`, `moneda` | `bigint`, `bigint`, `text(3)` | no | `0` en devuelto | unidad mínima; `check (monto_devuelto <= monto_minimo)` |
 | `creditos` | `int` | no | | créditos que compra |
 | `estado` | `text` | no | `'pendiente'` | `pendiente`, `aprobado`, `rechazado`, `devuelto`, `reclamado` |
-| `pasarela`, `ref_pasarela` | `text` | no | | único juntos |
+| `pasarela`, `ref_pasarela` | `text` | ref sí | | único juntos; llega al crear el pago en Wompi |
+| `referencia`, `periodo` | `text`, `date` | periodo sí | | referencia única que envía Kads; cada reintento usa otra |
+| `devolucion_medio`, `comprobante` | `text` | sí | | `wompi` o `transferencia` |
 | `clave_idem` | `text` | no | | único |
 - Escribe solo el servidor. No guarda datos de tarjeta. **Al borrar el padre:** restringir (se conserva). **Transiciones:** `pendiente` → `aprobado` o `rechazado`; `aprobado` → `devuelto` o `reclamado`; `reclamado` → `aprobado` si se gana. Nunca vuelve a `pendiente`.
 
 ### `eventos_webhook` (PAY-002, PAY-003)
 | Columna | Tipo | Nulo | Default | Nota |
 |---|---|---|---|---|
-| `pasarela`, `evento_id` | `text` | no | | único juntos: un aviso se procesa una vez |
+| `pasarela`, `evento_id` | `text` | no | | único juntos; Wompi no trae identificador, así que `evento_id` = pago y estado |
 | `tipo`, `payload` | `text`, `jsonb` | no | | el cuerpo ya verificado con firma |
 | `estado` | `text` | no | `'recibido'` | `recibido`, `procesado`, `ignorado`, `fallido` |
 | `procesado_en` | `timestamptz` | sí | | |
@@ -294,11 +297,11 @@ erDiagram
 ### `avisos_operacion` (OBS-004, OBS-007)
 | Columna | Tipo | Nulo | Default | Nota |
 |---|---|---|---|---|
-| `tipo` | `text` | no | | `cuadre`, `cola_quieta`, `fallas`, `gasto`, `costo_alto`, `copia_pendiente`, `pedido_incierto`, `contracargo` |
+| `tipo` | `text` | no | | `cuadre`, `cola_quieta`, `fallas`, `gasto`, `costo_alto`, `copia_pendiente`, `pedido_incierto`, `tasa_dolar` |
 | `detalle` | `jsonb` | no | | cifras, nunca contenido |
 | `resuelto_en` | `timestamptz` | sí | | |
 ## Dinero y fechas
-Créditos: `int` (1 = 0,01 USD de precio de venta). Costos reales: `bigint` en micro-USD. Dinero de pasarela: `bigint` en la unidad mínima de la moneda con `moneda` ISO propia, porque el país aún no se conoce. Nunca `float`. Fechas `timestamptz` en UTC; la interfaz las muestra en la zona del navegador; el cuadre y el tope diario cortan a las 00:00 UTC.
+Créditos: `int` (1 = 0,01 USD de precio de venta). Costos reales: `bigint` en micro-USD. Dinero de pasarela: `bigint` en la unidad mínima de la moneda con `moneda` ISO propia; hoy solo COP. Nunca `float`. Fechas `timestamptz` en UTC; la interfaz las muestra en la zona del navegador; el cuadre y el tope diario cortan a las 00:00 UTC.
 Las recargas no vencen mientras el negocio no se cierre (supuesto de `arquitectura.md`).
 
 ## Índices
@@ -343,12 +346,13 @@ Cada función es `security definer` con `search_path` fijo; solo las ejecuta el 
 | `resolver_pedido` | `pedidos_proveedor`, `trabajo_tomas` | Pasa a `listo`, `fallido` o `incierto`; nunca vuelve a `registrado` |
 | `liquidar_trabajo` (también al cancelar) | `trabajos`, `movimientos_saldo`, `saldos` | Una vez por trabajo (`cerrado_en`): cobro + devolución = reservas; si se repite no hace nada |
 | `pausar_para_revision` / `aprobar_revision` | `trabajos` | Estado condicional; sin visto bueno no hay clips |
-| `recibir_evento_pasarela` | `eventos_webhook`, `pagos`, `suscripciones`, `movimientos_saldo`, `saldos` | Único (pasarela, evento): el aviso repetido no abona dos veces |
+| `recibir_evento_pasarela` | `eventos_webhook`, `pagos`, `suscripciones`, `movimientos_saldo`, `saldos` | Recibe lo consultado en Wompi, no el aviso; único (pasarela, pago y estado) y abono único por pago: ni el aviso repetido ni la revisión propia abonan dos veces |
 | `abonar_plan_del_periodo` | `suscripciones`, `movimientos_saldo`, `saldos` | Clave `abono:<suscripcion>:<periodo>`: un abono por periodo |
 | `vencer_creditos_plan` | `movimientos_saldo`, `saldos` | Al vencer resta lo no gastado de `plan` o `gracia`; clave por bolsa y periodo |
-| `cobrar_periodo` | `suscripciones`, `pagos` | Una fila de pago por suscripción y periodo: dos ejecuciones hacen un cobro |
+| `cobrar_periodo` | `suscripciones`, `pagos` | Un solo pago pendiente o aprobado por suscripción y periodo; reintenta solo si el anterior quedó rechazado, y Wompi rechaza una referencia repetida |
+| `marcar_reclamo` | `pagos`, `organizaciones`, `registro_acciones` | Solo operador; pausa o reanuda el negocio |
 | `cancelar_suscripcion` | `suscripciones` | Marca `cancelar_al_final`; repetir no cambia nada |
-| `devolver_pago` | `pagos`, `movimientos_saldo`, `saldos`, `registro_acciones` | Bloquea pago y bolsas; solo retira créditos sin usar; tope = lo pagado |
+| `devolver_pago` | `pagos`, `movimientos_saldo`, `saldos`, `registro_acciones` | Bloquea pago y bolsas; solo retira créditos sin usar; tope = lo pagado; por fuera exige comprobante |
 | `ajustar_saldo` | `movimientos_saldo`, `saldos`, `registro_acciones` | Exige operador, motivo y clave |
 | `publicar_tarifa` / `guardar_plan` / `publicar_terminos` | `tarifas`, `planes`, `terminos_versiones`, `registro_acciones` | Solo operador; crean una versión, no editan la anterior |
 | `guardar_producto` / `guardar_guion` | `productos`, `guiones` | Términos al día, negocio activo y `version` igual; si no, `CONFLICTO` |
@@ -369,7 +373,7 @@ Cada función es `security definer` con `search_path` fijo; solo las ejecuta el 
 | Aceptación de términos | `aceptaciones_terminos` | Mientras exista la cuenta, y después como prueba de consentimiento sin datos de contacto | Se desliga de la persona al cerrar |
 | Fotos y textos del negocio | `archivos`, `productos`, `guiones` | Hasta que se borre o se cierre la cuenta | Papelera 30 días; al cerrar, 30 días y purga |
 | Quién hizo qué | `registro_acciones.actor_id` | Con el registro | No se edita; sin perfil que lo identifique tras el cierre |
-| Pagos y libro | `pagos`, `movimientos_saldo`, `suscripciones` | Plazo contable según el país que factura | Se conservan sin nombre ni correo (el plazo depende del país que factura, pregunta abierta de ADR-005) |
+| Pagos y libro | `pagos`, `movimientos_saldo`, `suscripciones` | 10 años desde el último documento ([Ley 962 de 2005, art. 28](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=17004)); lo confirma el contador | Se conservan sin nombre ni correo |
 | Cuerpo de avisos | `eventos_webhook.payload` | 90 días (supuesto) | `payload` se vacía, queda `evento_id` |
 
 ## Archivos (Storage)

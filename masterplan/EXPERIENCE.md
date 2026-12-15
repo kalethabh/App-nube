@@ -155,6 +155,8 @@ Se diseña primero para 360 px de ancho. Navegación inferior fija: Inicio, Crea
 | Entrada, apoyo | «Ves el costo en créditos antes de cada pedido. Nada se cobra sin tu sí.» |
 | Entrada, botón | «Continuar con Google» |
 | Términos | «Acepto los términos y la política de datos (versión {v}).» · botón «Aceptar y continuar» |
+| Planes y recargas, pago | «Pagas en pesos, en la página segura de Wompi. Kads no guarda los datos de tu tarjeta.» |
+| Plan, autorización | «Autorizo a Kads a cobrar {precio} COP cada mes a esta tarjeta hasta que cancele.» (casilla sin marcar) |
 | Planes, titular | «Elige tu plan» · apoyo «Cada mes recibes créditos con tu plan. Los del plan vencen al terminar el mes; las recargas no.» |
 | Costo, etiqueta | «Esto cuesta» · «{c} créditos» · «Tu saldo quedaría en {s}» · «Vale hasta las {hora}» |
 | Botones de aceptar | «Aceptar y generar» (imagen) · «Aceptar y producir» (video) |

@@ -42,7 +42,7 @@ Versión elegida: recomendada.
 | Tramo | Fases | Estado | Tiempo |
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
-| disenar-y-aprobar | 3, 4, 5 | en curso | ~1.1 h (lleva 18 min) |
+| disenar-y-aprobar | 3, 4, 5 | en curso | ~1.1 h (lleva 45 min) |
 | construir | 6 | pendiente | ~3.3 h |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |

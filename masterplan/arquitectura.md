@@ -101,7 +101,7 @@ El paquete de las copias instaladas excluye `clientes/` y `supabase/`.
 | Voz | ElevenLabs detrás de la misma puerta | Ya integrada |
 | Textos | AI Gateway con modelos de Claude | Sin recargo por token y con tope de gasto por llave |
 | Correo y errores | Resend y Sentry | Plan gratis suficiente para comenzar |
-| Pago | Sin elegir: depende del país que factura (ADR-005) | Adaptador único |
+| Pago | Wompi Colombia, en pesos (ADR-005) | Cuentas en Colombia, tarjeta guardada y modo de prueba; detrás de un adaptador |
 
 ## Decisiones (ADR)
 
@@ -145,12 +145,22 @@ El paquete de las copias instaladas excluye `clientes/` y `supabase/`.
 - **Consecuencias:** desde 10 USD más al mes y dos bases que respaldar. Una falla en la app del equipo no alcanza a los clientes.
 - **Estado:** adoptada · 2026-12-15 · crear el proyecto y pagarlo requiere el «sí» del usuario
 
-### ADR-005 · Cobro detrás de un adaptador
-- **Contexto:** el plan es mensual con saldo y recargas (D-014). Paddle prohíbe el saldo almacenado («store credit») y restringe caras humanas realistas, lo que choca con las recargas y con UGC. Lemon Squeezy no acepta altas y cierra el 31-03-2027. Stripe no abre cuentas en Colombia, Perú, Chile ni Argentina. Wompi permite cobrar una tarjeta guardada; el cobro de cada mes lo dispara Kads.
-- **Decisión:** un adaptador con cobrar plan, cobrar recarga, recibir aviso y devolver. La pasarela se elige al saber quién factura.
-- **Recomendación condicionada:** si factura en Colombia, Wompi. Si factura una empresa en Estados Unidos o México, Stripe.
-- **Pendiente:** [ABIERTA: ¿en qué país y con qué persona o empresa se factura, y en qué moneda? — bloquea PAY-001 y la elección de pasarela]
-- **Estado:** adaptador adoptado; pasarela abierta · 2026-12-15
+### ADR-005 · Wompi, con cobro en pesos
+- **Contexto:** el usuario factura en Colombia (respuesta del 2026-12-15). El plan es mensual con saldo y recargas (D-014). Stripe no abre cuentas en Colombia. Paddle prohíbe el saldo almacenado («store credit») y restringe caras humanas realistas, lo que choca con UGC. Lemon Squeezy no acepta altas y cierra el 31-03-2027.
+- **Decisión:** Wompi, detrás de un adaptador con cobrar plan, cobrar recarga, recibir aviso, consultar y anular. Precios y cobros en pesos colombianos, la única moneda de Wompi.
+- **Plan mensual:** tarjeta guardada en Wompi; Kads dispara el cobro cada mes. Nequi no entra en el cobro automático porque la persona debe aprobar cada pago en su celular.
+- **Recargas:** página de pago de Wompi, con los medios que tenga activos la cuenta.
+- **Descartada:** Mercado Pago, que sí repite los cobros solo, pero su comisión no se pudo verificar. Queda como reemplazo si Wompi no aprueba la cuenta.
+- **Consecuencias que cambian el diseño:**
+  - La firma de Wompi cubre solo algunos campos. Tras comprobarla, Kads consulta el pago en Wompi y usa esa respuesta, no el aviso.
+  - El aviso no trae identificador propio. Kads usa pago y estado para no procesarlo dos veces.
+  - Wompi reintenta solo 3 veces en 24 horas. Kads revisa además los pagos pendientes por su cuenta.
+  - No se encontró aviso de contracargo. El dueño de Kads lo marca en Operación.
+  - Solo se encontró anulación de pagos con tarjeta. Las demás devoluciones se hacen por transferencia y se registran en Operación.
+- **Cambio del dólar:** los proveedores cobran en dólares y los clientes pagan en pesos. Cada tarifa guarda la tasa usada; si la tasa se mueve más de 5 %, Operación avisa para revisar precios. Lo ya comprado no cambia.
+- **Comisión:** 2,65 % + 700 COP + IVA. Con IVA del 19 %, una recarga de 20.000 paga cerca de 7,3 % y una de 40.000, 5,2 %. Se propone 40.000 como recarga mínima.
+- **Por confirmar antes de abrir:** que Wompi apruebe la cuenta para este negocio; si acepta tarjetas emitidas en otros países; si factura una persona o una empresa; IVA y factura electrónica, con el contador.
+- **Estado:** adoptada en el diseño · 2026-12-15
 
 ### ADR-006 · APIMart se mantiene, con salida preparada
 - **Contexto:** el usuario eligió APIMart (D-005). El método lo desaconseja por ser intermediario. Sus términos dejan los resultados en manos de quien los pide y prohíben revender o rebautizar su API. Kads entrega anuncios, no acceso a la API.
@@ -210,15 +220,15 @@ USD al mes. 1× = 100 clientes, cada uno con 8 videos de 40 segundos y 40 imáge
 | Voz, ElevenLabs | 0,08 por 1.000 letras | 38 | 384 | **299** si exige plan Scale (ver Riesgos) |
 | Textos, Claude Sonnet 5.5 | 2 por millón de entrada, 10 de salida | 440 (ejemplo) | 4.400 (ejemplo) | Por medir: supone 200 mil tokens de entrada y 15 mil de salida por guion |
 | Remotion | Gratis hasta 3 personas | 0 o 100 | 0 o 100 | Con 4 personas: 0,01 por exportación, mínimo 100 |
-| Pasarela | Comisión | por definir | por definir | Wompi: 2,65 % + 700 COP + IVA |
-| **Total sin pasarela** | | **1.530–2.580** | **15.120–21.730** | |
+| Wompi | Comisión por pago | según precio | según precio | 2,65 % + 700 COP + IVA |
+| **Total sin Wompi** | | **1.530–2.580** | **15.120–21.730** | |
 
 - **El total** suma cada columna; el valor alto incluye ElevenLabs Scale (299) y Remotion de pago (100).
 - **Antes de vender:** Vercel 20 y Supabase 25, lo ya previsto. El proyecto de clientes suma desde 10. Sin trabajos, las máquinas cuestan 0.
 - **Por cliente:** entre 15 y 26 USD al mes con ese uso, más comisión e impuestos. El precio del plan se fija con costos medidos, no con esta tabla.
 - **Recuperar la base minuto a minuto** cuesta desde 100 más al mes. Se comienza con el respaldo diario incluido más una copia del libro de saldo cada hora; se activa con 20 clientes de pago.
 
-Fuentes, todas del 2026-12-15: [Sandbox](https://vercel.com/docs/sandbox/pricing) · [reglas de salida](https://vercel.com/docs/sandbox/concepts/firewall) · [Daemons](https://vercel.com/docs/daemons/limits) · [Functions](https://vercel.com/docs/functions/limitations) · [Queues](https://vercel.com/docs/queues) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan) · [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) · [presupuestos](https://vercel.com/docs/ai-gateway/observability-and-spend/budgets) · [Sonnet 5.5](https://vercel.com/ai-gateway/models/claude-sonnet-5.5) · [Supabase](https://supabase.com/pricing) · [respaldos](https://supabase.com/docs/guides/platform/backups) · [R2](https://developers.cloudflare.com/r2/pricing/) · [Resend](https://resend.com/pricing) · [Sentry](https://sentry.io/pricing/) · [APIMart precios](https://apimart.ai/pricing) y [términos](https://apimart.ai/terms) · [fal](https://fal.ai/pricing) y [términos](https://fal.ai/terms) · [ElevenLabs API](https://elevenlabs.io/pricing/api), [OEM](https://elevenlabs.io/oem-terms) y [términos](https://elevenlabs.io/terms-of-use) · [Remotion](https://www.remotion.dev/docs/license/faq) · [Paddle](https://www.paddle.com/help/start/intro-to-paddle/what-am-i-not-allowed-to-sell-on-paddle) · [Lemon Squeezy](https://www.lemonsqueezy.com/pricing) · [Stripe](https://stripe.com/global) · [Wompi tarifas](https://wompi.com/es/co/planes-tarifas/) y [tarjeta guardada](https://docs.wompi.co/docs/colombia/fuentes-de-pago/).
+Fuentes, todas del 2026-12-15: [Sandbox](https://vercel.com/docs/sandbox/pricing) · [reglas de salida](https://vercel.com/docs/sandbox/concepts/firewall) · [Daemons](https://vercel.com/docs/daemons/limits) · [Functions](https://vercel.com/docs/functions/limitations) · [Queues](https://vercel.com/docs/queues) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan) · [AI Gateway](https://vercel.com/docs/ai-gateway/pricing) · [presupuestos](https://vercel.com/docs/ai-gateway/observability-and-spend/budgets) · [Sonnet 5.5](https://vercel.com/ai-gateway/models/claude-sonnet-5.5) · [Supabase](https://supabase.com/pricing) · [respaldos](https://supabase.com/docs/guides/platform/backups) · [R2](https://developers.cloudflare.com/r2/pricing/) · [Resend](https://resend.com/pricing) · [Sentry](https://sentry.io/pricing/) · [APIMart precios](https://apimart.ai/pricing) y [términos](https://apimart.ai/terms) · [fal](https://fal.ai/pricing) y [términos](https://fal.ai/terms) · [ElevenLabs API](https://elevenlabs.io/pricing/api), [OEM](https://elevenlabs.io/oem-terms) y [términos](https://elevenlabs.io/terms-of-use) · [Remotion](https://www.remotion.dev/docs/license/faq) · [Paddle](https://www.paddle.com/help/start/intro-to-paddle/what-am-i-not-allowed-to-sell-on-paddle) · [Lemon Squeezy](https://www.lemonsqueezy.com/pricing) · [Stripe](https://stripe.com/global) · [Wompi tarifas](https://wompi.com/es/co/planes-tarifas/) [tarjeta guardada](https://docs.wompi.co/docs/colombia/fuentes-de-pago/), [avisos](https://docs.wompi.co/docs/colombia/eventos/), [pagos](https://docs.wompi.co/docs/colombia/transacciones/) y [página de pago](https://docs.wompi.co/docs/colombia/widget-checkout-web/).
 
 ## Riesgos
 La fase 4 los revisa con un crítico que no participó aquí.
@@ -229,6 +239,8 @@ La fase 4 los revisa con un crítico que no participó aquí.
 | Remotion: la licencia gratis cubre hasta 3 personas, incluidas las externas que operan el mismo proyecto | media | 100 al mes | Contar personas antes de vender | paso 6 |
 | APIMart cambia términos, precios o calidad | media | Se detiene la venta | Segundo proveedor probado; permiso por escrito | paso 5 |
 | El costo real supera lo cobrado | media | Pérdida por cada venta | VID-007, OBS-002 y topes de GEN-012 | pasos 5 y 6 |
+| Wompi no aprueba la cuenta o no acepta tarjetas de otros países | media | Solo se vende a quien pueda pagar en pesos | Preguntar a Wompi antes del paso 6; el adaptador permite sumar otra pasarela | paso 6 |
+| El dólar sube y el precio está en pesos | media | Menos margen | Tasa guardada en cada tarifa y aviso al 5 % | paso 6 |
 | Abuso con cuentas nuevas | alta | Gasto | Sin saldo gratis automático; tope por negocio y total | paso 6 |
 | La app actual y la de clientes producen distinto | media | Doble trabajo | VID-002: un solo motor, con prueba en las dos | paso 4 |
 | Muchas máquinas pedidas a la vez | baja | Espera | Turnos por negocio; Vercel comienza en 150 vCPU por minuto | paso 4 |
@@ -243,7 +255,7 @@ Se corrige cualquiera en una línea; cada una está en `decisiones.log`.
 | Tema | Decisión | Qué cambiaría |
 |---|---|---|
 | Equipo | Cada persona recibe un negocio y puede invitar a otras | Nada: sirve también para quien trabaja solo |
-| Saldo | 1 crédito = 0,01 USD de precio de venta; el del plan vence con el mes y las recargas no vencen mientras la cuenta esté activa | Reglas de saldo y términos |
+| Saldo | 1 crédito equivale a unos 0,01 USD de venta, publicado en pesos; el del plan vence con el mes y las recargas no vencen mientras la cuenta esté activa | Reglas de saldo y términos |
 | Prueba gratis | No hay en la apertura; se puede dar saldo a mano | Riesgo de abuso |
 | Fallas | Si falla Kads o el proveedor, se devuelve todo | Margen |
 | Permisos | Dos roles: dueño (paga, invita, cierra) y miembro (crea y gasta saldo) | Se puede sumar otro rol después |

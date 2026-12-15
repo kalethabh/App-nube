@@ -8,7 +8,7 @@ Fase 3 · 2026-12-15 · Los detalles de las fallas de la app actual no van aquí
 |---|---|---|
 | App y API de clientes | Internet | Sesión, membresía, términos, límites y validación |
 | Subida de fotos | Persona del negocio | Enlace de un solo uso, tipo y tamaño, revisión del contenido |
-| Avisos de la pasarela | Internet | Firma sobre el contenido original e identificador único |
+| Avisos de la pasarela | Internet | Firma, consulta del pago en Wompi y abono único por pago |
 | Puerta de proveedores | Máquina temporal | Pase de un trabajo, rutas y modelos permitidos, presupuesto |
 | Tareas programadas | Vercel | Secreto propio |
 | Operación | Dueño de Kads | Tabla `operadores` y segundo paso |
@@ -22,7 +22,7 @@ Fase 3 · 2026-12-15 · Los detalles de las fallas de la app actual no van aquí
 | Cuentas | Invitación reenviada o reutilizada | Un uso, 7 días, correo verificado; el código va después de `#` para no quedar en registros | AUTH-005 |
 | Cuentas | Persona retirada que sigue con sesión | La membresía se consulta en cada petición | AUTH-007 |
 | Saldo | Gastar dos veces el mismo saldo | Bloqueo, libro que no se edita y `check` contra negativos | PAY-005: 20 a la vez |
-| Pagos | Aviso falso, repetido o con otro monto | Firma, evento único, monto comparado con el cobro guardado | PAY-002, 003 |
+| Pagos | Aviso falso, repetido o con otro monto | La firma de Wompi no cubre todo el aviso: se consulta el pago y se comparan referencia, monto y moneda; abono único | PAY-002, 003 |
 | Generación | Texto o foto que da órdenes a la IA | La IA recibe esos textos como datos; corre sin claves, sin internet abierto y con archivos de un solo trabajo | GEN-004, 005 y 10 textos hostiles de prueba |
 | Generación | Máquina alterada que pide más | El servidor comprueba pase, modelo y presupuesto | GEN-006 |
 | Generación | Enlace que apunta a la red interna | No se aceptan enlaces de clientes; las descargas solo salen a dominios de proveedores, sin redirecciones a otros | Prueba con direcciones privadas |
@@ -61,7 +61,7 @@ C crear · L leer · A cambiar · B borrar. Todo cambio entra por la API y una f
 | `planes` | L activos | L activos | L activos | CLA | CLA |
 | `tarifas` | | | | CL | CL |
 | `suscripciones` | | | L org, C, A cancelar | | CLA |
-| `pagos` | | | L org, C | A devolver | CLA |
+| `pagos` | | | L org, C | A devolver y reclamo | CLA |
 | `eventos_webhook` | | | | | CLA |
 | `saldos` | | L org | L org | A ajuste | CLA |
 | `movimientos_saldo` | | | L org | C ajuste | CL |
@@ -134,7 +134,7 @@ Los escribe el usuario en Vercel o en `.env`. Nunca van al chat, al código ni a
 | Llave de servicio de Supabase «clientes» | Vercel, variable sensible, proyecto de clientes | Base desechable |
 | APIMart, segundo proveedor y ElevenLabs | Igual; solo la lee la puerta de proveedores. Llaves distintas de las del equipo | Simulador |
 | AI Gateway | Identidad del proyecto en Vercel o llave con presupuesto | Simulador |
-| Pasarela: llave privada y secreto de avisos | Igual; solo módulo `saldo` | Modo de prueba |
+| Wompi: llave privada, secreto de avisos y secreto de integridad | Igual; solo módulo `saldo` | Modo de prueba |
 | Resend, Sentry, R2 y tareas programadas | Igual | Simulador |
 
 Vista previa y producción usan bases y llaves distintas. Cambio de llave: al irse alguien con acceso, ante una sospecha y cada 12 meses. Una prueba busca claves marcadas en el paquete web y en la máquina.
@@ -153,12 +153,12 @@ Vista previa y producción usan bases y llaves distintas. Cambio de llave: al ir
 
 ## Headers y transporte
 - HTTPS y HSTS de un año. Cookies `HttpOnly`, `Secure` y `SameSite=Lax`; las escrituras comprueban además el origen.
-- CSP sin código en línea: `default-src 'self'`; imágenes y video también desde el dominio de archivos; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri 'none'`.
+- CSP sin código en línea: `default-src 'self'`; la página de pago de Wompi solo en las rutas de pago; imágenes y video también desde el dominio de archivos; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri 'none'`.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y `Permissions-Policy` sin micrófono ni ubicación.
 - Respuestas con datos de personas: `Cache-Control: private, no-store`.
 
 ## Privacidad
-Esto es un diseño técnico, no un concepto legal. Si se factura u opera en Colombia aplica la Ley 1581 de 2012; con clientes de otros países pueden aplicar otras. Antes de abrir, un profesional revisa política y términos.
+Esto es un diseño técnico, no un concepto legal. Se factura en Colombia: aplica la Ley 1581 de 2012; con clientes de otros países pueden aplicar otras. Antes de abrir, un profesional revisa política y términos.
 
 - **Qué se guarda:** nombre, correo, productos, fotos, textos, piezas y pagos. Sin tarjetas. Plazos en `datos.md` › Datos personales y retención.
 - **A quién se envía:** fotos y textos a los proveedores de imagen, video, voz y textos, solo para ese trabajo, sin nombre ni correo. La política los nombra y avisa que procesan fuera del país.

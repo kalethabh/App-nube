@@ -183,7 +183,8 @@
     "almacenamiento": "supabase-storage",
     "correo": "resend",
     "ia-modelos": "vercel-ai-gateway",
-    "observabilidad": "sentry"
+    "observabilidad": "sentry",
+    "pagos": "wompi"
   },
   "versiones": {
     "express": {

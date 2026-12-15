@@ -15,7 +15,7 @@ Fase 3 · 2026-12-15 · Solo operaciones nuevas. Las rutas de la app actual no c
 |---|---|
 | Persona | Sesión de Supabase, comprobada en el servidor en cada petición |
 | Máquina temporal | Pase del trabajo: aleatorio, vence, guardado solo como huella y válido para un único trabajo e intento |
-| Pasarela | Firma sobre el contenido original |
+| Wompi | Firma del aviso, más consulta del pago en Wompi |
 | Tarea programada | Secreto propio en la cabecera `Authorization`, comparado en tiempo constante |
 | Dueño de Kads | Sesión y pertenencia a `operadores`, con segundo paso de verificación |
 
@@ -139,7 +139,8 @@ Los archivos grandes no pasan por la puerta: se mandan como enlaces temporales.
 | `PATCH /operacion/estilos/:id` | abierto | estilo; `CONFLICTO` si faltan mediciones | Sí | VID-007 |
 | `POST /operacion/negocios/:org/acceso` | motivo | acceso de lectura por 30 minutos | Con clave | OBS-005 |
 | `POST /operacion/negocios/:org/ajustes` | créditos, motivo | movimiento | Con clave | PAY-004 |
-| `POST /operacion/pagos/:id/devolver` | monto, motivo | devolución | Con clave | PAY-009 |
+| `PATCH /operacion/pagos/:id/reclamo` | abierto, ganado o perdido; motivo | pago | Sí | PAY-010 |
+| `POST /operacion/pagos/:id/devolver` | monto, motivo y comprobante si fue por fuera | devolución | Con clave | PAY-009 |
 
 Con un acceso vigente, las lecturas de ese negocio aceptan al operador y dejan registro; nunca las escrituras.
 Quien no es dueño de Kads recibe 404 en todas.
@@ -149,7 +150,7 @@ Quien no es dueño de Kads recibe 404 en todas.
 | Operación | Qué hace | Requisitos |
 |---|---|---|
 | `GET /salud` | Responde si la web y la base funcionan, sin detalles | OBS-004 |
-| `GET /tareas/despachar` | Cada minuto: abre máquinas pendientes y recoge trabajos sin latido | GEN-008, 011 |
+| `GET /tareas/despachar` | Cada minuto: abre máquinas pendientes y recoge trabajos sin latido. Cada 10 minutos consulta en Wompi los pagos pendientes | GEN-008, 011, PAY-002 |
 | `GET /tareas/diaria` | Cuadre, vencimientos, papelera, retención, copias y cobros del día (UTC) | PAY-006, 007, OBS-007, FILE-005, 006, 007, AUTH-008 |
 | `GET /tareas/horaria` | Copia del libro de saldo y avisos | OBS-004, 006 |
 
@@ -159,7 +160,7 @@ Cada tarea toma un turno en la base: dos ejecuciones a la vez hacen el trabajo u
 
 | Proveedor | Eventos | Firma | Idempotencia | Función |
 |---|---|---|---|---|
-| Pasarela (por elegir) | Pago aprobado, rechazado, devuelto o reclamado | Comprobada sobre el contenido original | Identificador del evento, único | `POST /avisos/pagos`: guarda, responde 200 y procesa aparte |
+| Wompi | `transaction.updated` | SHA-256 de los campos que indica el aviso, la hora y el secreto; luego se consulta el pago en Wompi | Pago y estado, únicos juntos | `POST /avisos/pagos`: comprueba, guarda, responde 200 y procesa aparte |
 
 En la primera versión no se usan avisos de los proveedores de imagen: en APIMart no se encontró firma y la de kie.ai no cubre el contenido. Se consulta el estado.
 

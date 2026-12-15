@@ -11,12 +11,12 @@ Facturación electrónica e impuestos (los define el usuario con su contador), c
 ## Requisitos
 
 ### PAY-001 · Comprar un plan
-CUANDO el dueño del negocio elige un plan, EL SISTEMA DEBE crear el cobro con el precio y la moneda guardados en el servidor y llevarlo a la página segura de la pasarela.
+CUANDO el dueño del negocio elige un plan, EL SISTEMA DEBE crear el cobro con el precio y la moneda guardados en el servidor y pedir los datos de pago solo en la página segura de Wompi, con la firma de integridad calculada en el servidor.
 Verifica: enviar otro monto desde el navegador no cambia el cobro; un miembro sin permiso recibe 403.
 
 ### PAY-002 · Solo un aviso firmado activa
-CUANDO llega un aviso de la pasarela, EL SISTEMA DEBE comprobar su firma sobre el contenido original antes de leerlo, y solo entonces activar el plan o abonar saldo.
-Verifica: aviso sin firma o alterado responde 401 y no cambia nada; volver de la pasarela sin aviso muestra «Estamos confirmando tu pago».
+CUANDO llega un aviso de la pasarela, EL SISTEMA DEBE comprobar su firma, consultar el pago en Wompi y abonar solo si está aprobado y coinciden referencia, monto y moneda.
+Verifica: aviso sin firma o alterado responde 401 y no cambia nada; un aviso bien firmado con un campo no cubierto alterado tampoco cambia el abono; si nunca llega el aviso, la revisión propia confirma el pago en menos de 15 minutos; volver de la pasarela sin aviso muestra «Estamos confirmando tu pago».
 
 ### PAY-003 · El mismo pago abona una vez
 SI un aviso llega repetido o en desorden ENTONCES EL SISTEMA DEBE abonar una sola vez y no devolver el estado a uno anterior.
@@ -35,7 +35,7 @@ CUANDO se gasta, EL SISTEMA DEBE usar primero el saldo del plan, que vence al te
 Verifica: prueba con reloj adelantado; una reserva abierta al cambiar de periodo se respeta, y lo devuelto del plan vencido se puede usar 7 días más.
 
 ### PAY-007 · Cobro mensual
-CUANDO termina el periodo, EL SISTEMA DEBE cobrar el siguiente una sola vez; si falla, reintentar a los 2 y 5 días, avisar y luego pausar el plan sin borrar nada.
+CUANDO termina el periodo, EL SISTEMA DEBE cobrar el siguiente una sola vez a la tarjeta guardada, con la autorización que la persona dio al comprar; si falla, reintentar a los 2 y 5 días, avisar y luego pausar el plan sin borrar nada.
 Verifica: prueba con reloj adelantado y la tarea ejecutada dos veces; un solo cobro por periodo.
 
 ### PAY-008 · Cancelar sin pedir ayuda
@@ -43,16 +43,16 @@ CUANDO el dueño del negocio cancela, EL SISTEMA DEBE parar la renovación, cons
 Verifica: después de cancelar no hay cobro al cumplirse el periodo.
 
 ### PAY-009 · Devolver dinero
-CUANDO el dueño de Kads devuelve un pago, EL SISTEMA DEBE hacerlo por la pasarela, retirar los créditos no usados y guardar quién y por qué.
+CUANDO el dueño de Kads devuelve un pago, EL SISTEMA DEBE anularlo en Wompi si es con tarjeta y Wompi lo permite, o registrar la transferencia hecha por fuera con su comprobante, y en los dos casos retirar los créditos no usados y guardar quién y por qué.
 Verifica: devolver más de lo pagado, o dos veces, se rechaza.
 
 ### PAY-010 · Contracargo
-SI la pasarela avisa de un pago reclamado ENTONCES EL SISTEMA DEBE pausar trabajos nuevos del negocio y avisar al dueño de Kads, sin borrar contenido.
-Verifica: prueba con aviso simulado.
+CUANDO el dueño de Kads marca un pago como reclamado, EL SISTEMA DEBE pausar trabajos nuevos del negocio sin borrar contenido y reanudarlos si el reclamo se gana.
+Verifica: marcar y resolver en Operación; no se encontró un aviso automático de Wompi.
 
 ### PAY-011 · Precio de cada pieza
-EL SISTEMA DEBE tomar los precios en créditos de una tarifa con versión y fecha, y guardar en cada cotización la versión usada.
-Verifica: cambiar la tarifa no cambia una cotización ya aceptada.
+EL SISTEMA DEBE tomar los precios en créditos de una tarifa con versión y fecha, y guardar en cada cotización la versión usada. Cada tarifa guarda la tasa de dólar con que se calculó.
+Verifica: cambiar la tarifa no cambia una cotización ya aceptada; una tasa 6 % distinta deja un aviso en Operación.
 
 ## Preguntas abiertas
-[ABIERTA: ¿en qué país y con qué persona o empresa se factura, y en qué moneda? — bloquea PAY-001]
+Ninguna que bloquee el diseño. Antes de abrir: persona o empresa, IVA y factura electrónica con el contador, y aprobación de la cuenta en Wompi.
