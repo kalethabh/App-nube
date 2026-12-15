@@ -7,6 +7,7 @@ import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} f
 import {puedeSolicitud} from '../../app/server/lib/permisos.js';
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
+import {aplicarCabeceras,politicaDeHtml,esHttps,origenDeSubidas} from '../../app/compartido/cabeceras.js';
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -47,6 +48,11 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
  }
  return async function puerta(req,res){
   let ruta;
+  // (PRE-004) Las cabeceras de protección en TODA respuesta de la puerta (la entrada, archivos, JSON, errores). Lo que conteste el
+  // motor (su política propia, la de las landings aisladas, los adjuntos con sandbox) reemplaza estas al copiarse más abajo: no se duplica.
+  // HSTS solo si la conexión llegó por HTTPS (Vercel lo avisa en x-forwarded-proto).
+  // La puerta es siempre la nube: suma a connect-src el origen exacto de Supabase para las subidas directas (kads-nube.js), si KADS_SUPABASE_URL es https.
+  aplicarCabeceras(res,{https:esHttps(req),origenSubidas:origenDeSubidas({KADS_NUBE:'1',KADS_SUPABASE_URL:process.env.KADS_SUPABASE_URL})});
   try {
    // La ruta normal (PRE-001, app/compartido/ruta-normal.js): sin «//», «/./», «..» ni letras en %XX, y con las partes fijas del
    // comienzo en minúscula. Lo que se encola al motor y lo que miran las reglas de abajo es esa ruta; `gate` es la misma
@@ -90,7 +96,9 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    if(!lider || new Date(lider.vence).getTime()<ahora()){
     if(metodo==='GET' && String(req.headers.accept || '').includes('text/html') && !gate.startsWith('/api/')){
      res.statusCode=503;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','text/html; charset=utf-8');
-     res.end('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>Kads Studio</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#110f20;color:#faf7ff;font-family:system-ui"><main style="padding:32px;text-align:center"><h1>Kads Studio</h1><p>Preparando Kads…</p><p>Esta página se actualizará automáticamente.</p></main></body></html>');return;
+     const aviso='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>Kads Studio</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#110f20;color:#faf7ff;font-family:system-ui"><main style="padding:32px;text-align:center"><h1>Kads Studio</h1><p>Preparando Kads…</p><p>Esta página se actualizará automáticamente.</p></main></body></html>';
+     res.setHeader('Content-Security-Policy',politicaDeHtml(aviso)); // sus estilos van dentro: se permiten por su huella, no con unsafe-inline
+     res.end(aviso);return;
     }
     return json(res,503,{error:'El motor está iniciando. Intenta de nuevo en unos segundos.'});
    }

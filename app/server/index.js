@@ -33,6 +33,7 @@ import { porteroImportar } from './lib/desde-chrome.js';
 import { porteroAcceso } from './lib/acceso.js';
 import {porteroAcciones} from './lib/permisos.js';
 import { normalizarRuta } from '../compartido/ruta-normal.js';
+import { middlewareCabeceras } from '../compartido/cabeceras.js';
 import { programarPortadas } from './lib/portadas-estilos.js';
 
 // IPv4 primero (2026-11-18): con una red con IPv6 a medias, Node intenta primero la dirección IPv6 de ElevenLabs o kie y
@@ -78,6 +79,12 @@ async function prepararCodex() {
 
 const app = express();
 app.disable('x-powered-by');
+
+// (PRE-004) LAS CABECERAS DE PROTECCION en toda respuesta, tambien en los errores y en el 403 de abajo: la politica de
+// contenido (con frame-ancestors 'self': ninguna otra pagina puede mostrar Kads adentro), nosniff, Referrer-Policy y, solo
+// por HTTPS, Strict-Transport-Security. Una ruta con su propia politica (landings aisladas, adjuntos HTML/SVG) la cambia
+// con su setHeader y gana la suya. La lista vive en compartido/cabeceras.js (la usa tambien la puerta de la nube).
+app.use(middlewareCabeceras({ indice: DEV ? null : path.join(DIST, 'index.html'), desarrollo: DEV }));
 
 // Solo se atiende a este equipo: nada de otros nombres de host (evita que una pagina web
 // cualquiera le hable a la app haciendose pasar por localhost).
