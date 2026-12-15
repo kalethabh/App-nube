@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import { leerJSON, existe, listar as listarDir } from './archivos.js';
 import { sesionActiva, prohibidasConInternet, textoClaude, leerYValidar } from './claude.js';
 import { lanzarSesion } from './colas.js';
+import { lanzarAislada, limpiarAisladasViejas } from './modos-investigacion/aislada.js';
 import { motorElegido, nombreIA } from './motor-ia.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto, errorPublico } from './productos.js';
 
@@ -125,6 +126,8 @@ function armarSesion(id, t, { retomar }) {
     conectores: true,
     permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), ...KALODATA, `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
+    // (PRE-006) con internet, la sesión corre en su carpeta propia: solo ve este producto y su skill, y solo vuelve su archivo
+    aislar: { carpetas: [rel, `.claude/skills/${SKILL}`], salida: archivo },
     entorno: { MAX_MCP_OUTPUT_TOKENS: '80000' },
     fraseInicio: `${nombreIA()} está investigando a tu competencia en TrendTrack`,
     timeoutMs: 150 * 60000,
@@ -197,7 +200,7 @@ async function correr(id, tarea, { retomar }) {
   const incompleta = path.join(dir(id), 'competencia-incompleta.json');
   if (retomar && !existe(rutaDatos(id)) && existe(incompleta)) fs.renameSync(incompleta, rutaDatos(id));
   else if (!retomar && existe(rutaDatos(id))) fs.renameSync(rutaDatos(id), anterior);
-  const r = await lanzarSesion({ ...armarSesion(id, tarea, { retomar }), uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', 'competencia.log') });
+  const r = await lanzarAislada(lanzarSesion, { ...armarSesion(id, tarea, { retomar }), uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', 'competencia.log') });
   const fin = { ...tarea, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs, motor: r.motor || null } };
   if (r.ok && leer(id)) {
     fs.rmSync(anterior, { force: true });
@@ -215,6 +218,7 @@ async function correr(id, tarea, { retomar }) {
 
 /** Al arrancar la app: una investigación que quedó a medias (la app se cerró) se marca para reintentar. */
 export function cerrarLasCortadas() {
+  limpiarAisladasViejas(); // (PRE-006) lo que dejó una app cerrada de golpe
   for (const id of listarDir(PRODUCTOS)) {
     const t = leerTarea(id);
     if (t?.estado === 'investigando' && !enMarcha.has(id) && !(t.uuid && sesionActiva(t.uuid))) {
