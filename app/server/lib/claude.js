@@ -448,7 +448,7 @@ const LECTURA_EN_TERMINAL = [
 // Lo que guarda sesiones, claves o correos, en la app y en la carpeta del usuario: ninguna tarea lo lee. Claude puede leer
 // por su cuenta cualquier archivo de la carpeta de trabajo (aunque no este en o.permitidas): por eso va prohibido aqui.
 const PRIVADO = [
-  './temp/_conector/**', './temp/_cuentas/**', './temp/_telegram/**', './temp/_flow/**', './app/.extension-chrome.json', './app/config.json', './.git/**',
+  './temp/_conector/**', './temp/_cuentas/**', './temp/_telegram/**', './temp/_flow/**', './app/.extension-chrome.json', './app/config.json', './app/.cache/**', './.git/**',
   '~/.ssh/**', '~/.codex/**', '~/.aws/**', '~/.config/**', '~/.netrc', '~/.npmrc', '~/.git-credentials',
 ].map((x) => `Read(${x})`);
 
@@ -494,6 +494,8 @@ export function prohibidasConInternet() {
   return [
     ...prohibidasComunes({ terminal: false }).filter((x) => x !== 'WebFetch' && x !== 'WebSearch'),
     'Glob', 'Grep', 'Read(./temp/_shopify/**)', 'Read(./temp/_sep/**)', 'Read(./temp/_oficina/**)', 'Read(./output/**)',
+    ...['_ganadores', '_carpetas', '_landings', '_chat-imagenes', '_papelera', '_funcionan', '_embudo-*'].map((x) => `Read(./temp/${x}/**)`),
+    'Read(./mis_archivos/**)',
   ];
 }
 
