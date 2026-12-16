@@ -15,6 +15,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { RAIZ, APP } from './rutas.js';
 import { guardarAhora } from './guardado.js';
+import { RAMA_PUBLICADA } from './guardado-destino.js';
 import { EN_SERVIDOR } from './servidor.js';
 import { interfazVieja, rearmarInterfaz } from './interfaz.js';
 
@@ -52,7 +53,7 @@ async function rama() {
 // Lo PUBLICADO vive siempre en main (ahí se unen los cambios). Antes se comparaba contra la rama en la que estaba la
 // carpeta: si la Mac había quedado en otra rama (p. ej. una de trabajo vieja), lo publicado en main nunca aparecía en
 // «Actualizar». Ahora se compara y se baja siempre main, esté la carpeta en la rama que esté.
-const PUBLICADA = process.env.KADS_RAMA_PUBLICADA || 'main';
+const PUBLICADA = RAMA_PUBLICADA;
 
 // La última respuesta de revisar(), para no ir a GitHub más de una vez por minuto con varias pestañas abiertas.
 let ultimaRevision = null;

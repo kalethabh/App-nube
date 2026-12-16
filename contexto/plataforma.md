@@ -47,6 +47,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **La nube se actualiza sola desde `main`, sin botón (D-075; reemplaza a D-041).** `vercel.json` solo deja compilar `main`. Hasta la etapa 1, Vercel (`kads-studio`) sigue en «No construyas nada»; después, «Solo producción». No poner `ignoreCommand` en `vercel.json` antes: anula ese freno del panel. Los paquetes firmados se arman en el repositorio privado (D-051).
 - **Repositorio App-nube público por decisión del usuario (D-059).** Los documentos versionados no describen fallas abiertas; ninguna clave ni dato personal va a git.
 - **Fuera de alcance del plano (D-045, D-047):** cobros, planes y clientes; abrir Kads a clientes; reescribir la app; cambiar de base de datos.
+- El guardado automático no sube a `main`: desde una carpeta en `main` va a `guardado/main` (`lib/guardado-destino.js`), que Vercel no compila.
 - Contabo: preparado y no comprado; es respaldo de fase futura.
 - Cuentas: el primer administrador solo puede ser el correo reservado con Google verificado; nunca guardar ese correo en el código ni en el contexto.
 - La app de la Mac escucha solo en 127.0.0.1; para que otros entren hace falta la nube o un túnel.
@@ -54,10 +55,10 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-1. **Antes de T24:** que los guardados automáticos no vayan a `main` (`lib/guardado.js` sube a la rama en la que esté la carpeta; cada subida publicaría la nube). Además `npm audit`, búsqueda de secretos y el CI `probar-nube.yml`. Quien: `plataforma`.
+1. **Antes de T24:** CI `probar-nube.yml` sobre lo último, y que ninguna carpeta clonada en `main` siga con una versión anterior a `guardado/main` (esas sí subirían a `main`). Quien: `plataforma`.
 2. **T24 (etapa 1):** el usuario despliega con `deploy/VERCEL-PRO-PASO-A-PASO.md`: proyecto de Vercel «Kads», tope de 15 USD, SQL, variables y Google. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
-4. Correr `probar-imagen-ads` en una copia completa, con `app/muestras/`.
+4. `produccion/pruebas/probar-imagen-ads.js` está desactualizada (falla igual en `main`). Quien: `imagenes`.
 5. Fusionar la rama en `main` solo con el sí del usuario (publica a las copias instaladas).
 6. Motor a 4 GiB: el video llegó a 5,0 GB de pico y el armado no reintenta al perder Chrome. Antes hay que cambiar el armado y repetir la prueba con 4 GB (`masterplan/backlog.md`). Quien: `motor-produccion`, luego `plataforma`.
 7. Pendientes menores de `masterplan/backlog.md`: se revisan antes de cada etapa.

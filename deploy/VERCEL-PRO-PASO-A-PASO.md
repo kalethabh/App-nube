@@ -130,7 +130,7 @@ Antes de este paso, quien te ayuda tiene que haber publicado en la rama **main**
 Fusionar algo en **main** también publica esa versión a las copias de Kads ya instaladas en otras computadoras (Mac y Windows), así que cada fusión en **main** necesita tu «sí».
 **DETENTE Y AVISA** si no te lo han confirmado.
 
-Pregunta también si los **guardados automáticos** de tu Mac van a **main**. Si van, cada uno publicaría la nube: **DETENTE Y AVISA** hasta que quien te ayuda los separe.
+Los **guardados automáticos** ya no van a **main**, sino a una rama aparte que no publica nada. Eso vale desde esta versión: si tienes Kads clonada de GitHub en otra computadora, pulsa **Actualizar** allí antes de seguir. Si no puedes, **DETENTE Y AVISA**: una versión vieja en **main** publicaría la nube con cada guardado.
 
 **Si el proyecto ya existe** (`kads-studio`), no crees otro. Anota su dirección, haz primero los pasos 1.6 y 1.7, y después publica así:
 
