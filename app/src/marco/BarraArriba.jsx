@@ -1,4 +1,4 @@
-import { useCuenta,tienePermiso } from '../datos/cuenta.js';
+import { useCuenta,tienePermiso,enLaNube } from '../datos/cuenta.js';
 import { ChevronRight, Eye } from 'lucide-react';
 import { PuntoEstado } from '../componentes/Insignia.jsx';
 import { Tooltip } from '../componentes/Tooltip.jsx';
@@ -82,7 +82,8 @@ export function BarraArriba({ migas = [], sinCoordinadora = false }) {
           {/* la coordinadora vive en la barra (antes flotaba abajo a la derecha y tapaba botones); en la oficina ya está su chat */}
           {tienePermiso(cuenta) && !sinCoordinadora ? <AvisoCoordinadora /> : null}
           <BotonTema />
-          {tienePermiso(cuenta)?<BotonActualizar />:null}
+          {/* en la nube no hay botón: Kads se actualiza sola cuando se fusiona un cambio en main (D-075) */}
+          {tienePermiso(cuenta) && !enLaNube(cuenta)?<BotonActualizar />:null}
           {/* (2026-11-29a) tu cuenta, siempre a la vista: perfil, Ajustes, Saldo y costos, administrador y cerrar sesión */}
           <MenuCuenta />
         </div>

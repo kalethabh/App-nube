@@ -31,6 +31,7 @@ import { lanzarSesion as preguntarIA, prohibidasComunes, nombreIA } from './moto
 import { agregarRegla } from './aprendizajes.js';
 import { guardarAdjunto, metaDe, rutaDe, RE_ADJUNTO } from './adjuntos-chat.js';
 import * as aprob from './oficina-aprobaciones.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 
 const DIR = path.join(TEMP, '_oficina');
 const CHAT = path.join(DIR, 'chat.json');
@@ -800,6 +801,7 @@ const DE_ERROR = (c) => (c?.pasos || []).find((p) => p.error)?.error?.mensaje ||
 
 /** Revisa lo que sigue y le escribe al usuario cuando cambia algo que le importa. Nunca tira. */
 export async function seguimiento() {
+  if (!puedeCorrerSola('seguimiento-oficina')) return; // nube (T52): sin la Oficina abierta no revisa ni escribe nada
   if (siguiendo) return;
   siguiendo = true;
   try {

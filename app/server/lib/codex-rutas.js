@@ -239,21 +239,13 @@ export function vaciarTrabajo(dir = carpetasCodex().trabajo) {
 
 // ---------------------------------------------------------------- entorno
 
-// Lo del motor (kie, ElevenLabs, APIMart, Suno y los proxys): el de claude.js:50, para que las dos IA lo pierdan igual.
-const DEL_MOTOR = claude.DEL_MOTOR instanceof RegExp ? claude.DEL_MOTOR : /^(KIE_|ELEVENLABS_|APIMART_|SUNO_|ANUNCIOS_MODO_PRUEBA$|NODE_USE_ENV_PROXY$|HTTPS?_PROXY$|NO_PROXY$)/i;
-const DE_OTRAS_CUENTAS = /^(OPENAI_|CODEX_|AZURE_OPENAI_|ANTHROPIC_|CLAUDE_)/;
-const SUELTAS = new Set(['CLAUDECODE', 'AWS_BEARER_TOKEN_BEDROCK', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN', 'AWS_PROFILE', 'RUST_LOG']);
-
 /**
- * El entorno de Codex: el de la app sin nada que cambie la cuenta (siempre la de ChatGPT, nunca una clave de API) ni
- * las claves del motor, con el CODEX_HOME de la app y sin colores.
+ * El entorno de Codex: solo la lista permitida de claude.js (entornoPermitido, ia 'codex'), asi que ninguna clave del
+ * motor, de otro proveedor ni de otra cuenta (OPENAI_, CODEX_API_KEY...) llega: siempre la cuenta de ChatGPT. Encima, el
+ * CODEX_HOME de la app y sin colores.
  */
 export function entornoCodex({ home = carpetasCodex().home } = {}) {
-  const env = { ...process.env };
-  for (const k of Object.keys(env)) {
-    const K = k.toUpperCase();
-    if (DE_OTRAS_CUENTAS.test(K) || SUELTAS.has(K) || DEL_MOTOR.test(K)) delete env[k];
-  }
+  const env = claude.entornoPermitido(process.env, { ia: 'codex' });
   env.CODEX_HOME = home;
   env.NO_COLOR = '1';
   return env;

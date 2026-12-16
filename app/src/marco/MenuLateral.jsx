@@ -1,6 +1,6 @@
-import { useCuenta,tienePermiso,seccionesDePantalla } from '../datos/cuenta.js';
+import { avisoDeCierre,useCuenta,tienePermiso,seccionesDePantalla } from '../datos/cuenta.js';
 import { useEffect, useState } from 'react';
-import { Building2, CirclePause, Clapperboard, Factory, House, LayoutTemplate, MessageCircle, Package, Rocket, Images, LayoutGrid, Library, PanelLeftClose, PanelLeftOpen, Plus, Telescope } from 'lucide-react';
+import { Building2, CirclePause, Clapperboard, Factory, Folder, House, LayoutTemplate, MessageCircle, Package, Rocket, Images, LayoutGrid, Library, PanelLeftClose, PanelLeftOpen, Plus, Telescope } from 'lucide-react';
 import { Logo } from '../componentes/Logo.jsx';
 import { Tooltip } from '../componentes/Tooltip.jsx';
 import { VistaPrevia } from '../componentes/VistaPrevia.jsx';
@@ -9,7 +9,7 @@ import { PuntoEstado } from '../componentes/Insignia.jsx';
 import { miniatura, useEstado } from '../datos/api.js';
 import { useEnProduccion } from '../datos/produccion.js';
 import { enlace } from '../datos/rutas.js';
-import { primeraPermitida } from './PestanasSeccion.jsx';
+import { primeraPermitida, SECCIONES_CON_PESTANAS } from './PestanasSeccion.jsx';
 import { dolares, useSaldo, vozLibre } from '../datos/saldo.js';
 import { porcentaje } from '../datos/formato.js';
 import { mayuscula, useAlCambiarConexiones, useMotor } from '../pantallas/ajustes/datos.js';
@@ -75,8 +75,14 @@ export const entradaDelMenu = (menu) => ILUMINA[menu] || menu;
 function entradaPara(cuenta, item) {
   if (!item.seccion) return tienePermiso(cuenta, ...seccionesDePantalla(item.href)) ? item : null;
   const p = primeraPermitida(item.seccion, cuenta);
-  return p ? { ...item, href: `#${p.ruta}` } : null;
+  if (!p) return null;
+  // En la nube, si la pantalla que le da nombre a la entrada todavía está cerrada, la entrada se llama como lo que abre
+  // («Mis anuncios» es de la etapa 4, pero su pestaña Carpetas es de la 1).
+  const principal = SECCIONES_CON_PESTANAS.find((s) => s.id === item.seccion).pestanas[0];
+  const propia = p !== principal && avisoDeCierre(cuenta, principal.ruta) ? { texto: p.etiqueta, icono: ICONO_DE_PESTANA[p.id] || item.icono } : null;
+  return { ...item, ...propia, href: `#${p.ruta}` };
 }
+const ICONO_DE_PESTANA = { carpetas: Folder };
 
 const ETAPAS = { guion: 'Guion listo', voz: 'Voz', imagenes: 'Imágenes', videos: 'Videos', revision: 'Revisión', montaje: 'Montaje' };
 

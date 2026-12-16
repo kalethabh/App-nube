@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Copy, Film, Globe, Images, LayoutTemplate, Percent, ShieldOff, Sparkles, Tag, Telescope, Trophy, Users } from 'lucide-react';
 import { AreaTexto, Boton, CampoTexto, Chip, Interruptor, Pestanas, Selector, Tarjeta, useAvisos } from '../../componentes/index.js';
 import { apiNuevo, invalidar, useEstado } from '../../datos/api.js';
+import { abiertaEnNube, MENSAJE_FUNCION_SIN_ABRIR, useCuenta } from '../../datos/cuenta.js';
 import { dinero } from '../../datos/formato.js';
 import {
   CLAVE_LOTES,
@@ -152,6 +153,10 @@ function Grupo({ n, id, titulo, opcional, children }) {
 export function Formulario({ simulando = false, productoPedido = null, referenciaPedida = null, videoPedido = null, modoPedido = null }) {
   const { aviso } = useAvisos();
   const motor = useMotor();
+  // (NUBE-012) en la nube, «De un video» espera a Video y el botón de investigar a Investigación. En la Mac, siempre están.
+  const cuenta = useCuenta();
+  const conVideo = abiertaEnNube(cuenta, 'videos');
+  const conInvestigar = abiertaEnNube(cuenta, 'investigacion');
   const modoPrueba = Boolean(useEstado().datos?.modoPrueba?.activo);
   const op = useOpcionesImagen();
   const pr = useProductosImagen();
@@ -174,7 +179,7 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
   const variacion = VARIACIONES.some((x) => x.id === f.variacion) ? f.variacion : 'vecinas';
   const replicar = variantes && variacion === 'fieles';
   // «De un video, imágenes»: los cuadros de un video, armados con las plantillas (gratis)
-  const deVideo = f.modo === 'video';
+  const deVideo = conVideo && f.modo === 'video';
   const [video, setVideo] = useState(null); // { id, seleccion } cuando ya hay cuadros elegidos
   // con plantillas (2026-11-18s: anuncios validados que van al modelo como referencia, con tu producto y tus textos):
   // en «Nuevos» (en «Variantes» se copia el diseño de lo que ya te funciona)
@@ -222,8 +227,8 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
 
   // un video de Inspiración («Imágenes de este video»): abre en «De un video»
   useEffect(() => {
-    if (videoPedido) setF((x) => ({ ...x, modo: 'video' }));
-  }, [videoPedido]);
+    if (videoPedido && conVideo) setF((x) => ({ ...x, modo: 'video' }));
+  }, [videoPedido, conVideo]);
   // «Hacer variantes» desde Biblioteca → Lo que me funciona: abre en «Variantes»
   useEffect(() => {
     if (modoPedido === 'variantes') setF((x) => ({ ...x, modo: 'variantes' }));
@@ -504,7 +509,7 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
     <div className="img-crear">
       <Tarjeta variante="elevada" relleno="ninguno" className="img-form">
         <div className="img-modo">
-          <Pestanas variante="segmentado" etiqueta="Qué quieres crear" items={MODOS} activa={f.modo} onCambio={(id) => poner({ modo: id })} />
+          <Pestanas variante="segmentado" etiqueta="Qué quieres crear" items={conVideo ? MODOS : MODOS.filter((m) => m.id !== 'video')} activa={f.modo === 'video' && !conVideo ? 'nuevos' : f.modo} onCambio={(id) => poner({ modo: id })} />
           <p className="img-modo__texto">
             {variantes ? (
               <>
@@ -691,7 +696,7 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
               <CircleCheck size={14} strokeWidth={2} aria-hidden="true" />
               <span>
                 Tus anuncios usan la investigación de mercado de este producto{productoElegido.investigacion.pais ? ` (${productoElegido.investigacion.pais})` : ''}: su deseo central, su beneficio principal y sus puntos de dolor, con lo que resaltaste primero. Los títulos juegan con los ganchos ya validados de la segunda parte (TrendTrack), si la hiciste.{' '}
-                <a href={enlace.investigacion(productoElegido.id)}>Verla</a>
+                {conInvestigar ? <a href={enlace.investigacion(productoElegido.id)}>Verla</a> : null}
               </span>
             </p>
           ) : (
@@ -704,11 +709,15 @@ export function Formulario({ simulando = false, productoPedido = null, referenci
                     : 'La investigación de mercado se hace una vez por producto, solo con su foto, en «Investigación de mercado». Tus anuncios la usan sola.'}
                 </span>
               </p>
-              <div className="img-zona__acciones">
-                <Boton variante="secundario" tamano="chico" icono={Telescope} href={enlace.investigacion(productoElegido?.id)} disabled={ocupado}>
-                  {productoElegido ? 'Investigar este producto' : 'Ir a Investigación de mercado'}
-                </Boton>
-              </div>
+              {conInvestigar ? (
+                <div className="img-zona__acciones">
+                  <Boton variante="secundario" tamano="chico" icono={Telescope} href={enlace.investigacion(productoElegido?.id)} disabled={ocupado}>
+                    {productoElegido ? 'Investigar este producto' : 'Ir a Investigación de mercado'}
+                  </Boton>
+                </div>
+              ) : (
+                <p className="img-ayuda">{MENSAJE_FUNCION_SIN_ABRIR}</p>
+              )}
               {variantes ? (
                 <p className="img-ayuda">Sin investigación, los títulos nuevos salen de lo que ya te funciona y de lo que escribas arriba.</p>
               ) : (

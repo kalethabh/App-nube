@@ -14,7 +14,7 @@ App (Node + Express en `app/server/`, React + Vite en `app/src/`, hoy local en h
 
 ## Estado general
 
-- **Rumbo nuevo (2026-12-12 a 14):** Kads pasa a la nube con Vercel + Supabase, por etapas: se despliega lo que ya funcione para probarlo. El usuario pagó Supabase Pro el 2026-12-14. APIMart reemplaza a kie.ai. Reemplaza la decisión del 2026-12-02 de quedarse solo en la Mac. Detalle en `contexto/plataforma.md`.
+- **Rumbo nuevo (2026-12-12 a 14):** Kads pasa a la nube con Vercel + Supabase, por etapas: se despliega lo que ya funcione para probarlo. Supabase de Kads: organización gratis, separada de Control EFFI (D-071). APIMart reemplaza a kie.ai. Reemplaza la decisión del 2026-12-02 de quedarse solo en la Mac. Detalle en `contexto/plataforma.md`.
 - **Landings:** existe un prototipo aparte, `kads-landings` (fuera de este repo, en `~/Proyectos/kads-landings` de la Mac), con el flujo que se pasará a la sección Landings en la nube. Ver `contexto/ventas.md`.
 - **Contexto (2026-12-14):** las secciones pasaron de bitácora a fichas de estado cortas; lo anterior quedó completo en `contexto/historial/`. `copy`, `diseno` y `oficina` siguen como bitácora hasta que se cierren sus ramas abiertas.
 - **Diseño:** marca A · Corte; fases 1 a 4 terminadas (#271 a #304). Sigue la Oficina en torre: 3 propuestas con capturas antes de construir.

@@ -11,6 +11,16 @@ export function pedirLocal(url,{method='GET',headers,body,signal}={}) {
  });
 }
 export const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+// (T54, D-072) Los límites del plan gratis de Supabase que Kads respeta. Un MB son 1.048.576 bytes, como los cuenta el panel de Supabase.
+//   · LIMITE_ARCHIVO: lo máximo que Storage acepta por archivo (50 MB). También rige para lo que escribe el motor (salidas, bloques, versiones).
+//   · LIMITE_IMPORTAR: lo máximo que se sube al importar los datos de la Mac (700 MB de 1 GB: el resto queda para versiones viejas
+//     hasta la poda, entregas temporales y lo que se cree después). El aviso de Inicio salta en la misma cifra (app/src/datos/nube.js).
+export const MB=1024*1024;
+export const LIMITE_ARCHIVO=50*MB,LIMITE_IMPORTAR=700*MB;
+export const enMB=bytes=>{const n=bytes/MB;return (n>=10?String(Math.round(n)):n>=1?String(Math.round(n*10)/10):String(Math.round(n*100)/100)).replace('.',',');};
+// «pesa 50 MB y el límite es 50 MB» no se entiende: un archivo apenas por encima del límite dice «un poco más de 50 MB».
+export const pesoEnTexto=bytes=>bytes>LIMITE_ARCHIVO && bytes-LIMITE_ARCHIVO<MB?`un poco más de ${LIMITE_ARCHIVO/MB} MB`:`${enMB(bytes)} MB`;
+export const textoArchivoGrande=bytes=>`Ese archivo pesa ${pesoEnTexto(bytes)} y el plan gratis de Supabase solo deja guardar archivos de hasta ${LIMITE_ARCHIVO/MB} MB. Hazlo más liviano (por ejemplo, un video más corto o con menos calidad) y vuelve a subirlo.`;
 export function llave(valor=process.env.KADS_CIFRADO) {
  if(!/^[a-f0-9]{64}$/i.test(valor || ''))throw new Error('Configura KADS_CIFRADO con 32 bytes hexadecimales.');
  return Buffer.from(valor,'hex');

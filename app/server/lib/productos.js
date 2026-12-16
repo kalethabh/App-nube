@@ -23,6 +23,10 @@ import { sesionActiva, prohibidasComunes, textoClaude, leerYValidar, validarEsqu
 import { lanzarSesion } from './colas.js';
 import { nombreIA } from './motor-ia.js';
 import { prohibidasDeProducto } from './ia/reglas.js';
+import { descargar } from './descarga-segura.js';
+import { estadoTarea, puedeCorrerSola, claveProducto, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 export const PRODUCTOS = path.join(TEMP, '_productos');
 export const TIPOS = ['fisico', 'digital', 'servicio'];
@@ -312,54 +316,16 @@ const TOPE_MS = 20000; // por pedido
 const TOPE_TEXTO = 40000; // caracteres de pagina.txt (lo de la tienda va primero; el resto del texto se corta)
 const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
-// Solo paginas de internet: nada de la propia PC ni de la red de la casa.
-// (ANUNCIOS_PAGINA_LOCAL=1 deja pasar 127.0.0.1: SOLO para probar la bajada con una tienda falsa local.)
-function esPublica(u) {
-  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  if (!/^https?:$/.test(u.protocol)) return false;
-  if (process.env.ANUNCIOS_PAGINA_LOCAL === '1' && h === '127.0.0.1') return true;
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return false;
-  if (/^(127\.|10\.|0\.|169\.254\.|192\.168\.)/.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
-  if (h === '::1' || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h) || h === '::') return false;
-  return true;
-}
-
+// Solo paginas de internet: nada de la propia PC ni de la red de la casa. Lo revisa descarga-segura.js (el mismo cliente
+// de las landings): resuelve el nombre, rechaza lo interno y repite la revision en cada redireccion.
+// (Ya no hay variable de entorno para dejar pasar 127.0.0.1: solo el modo prueba lo permite, ver descarga-segura.js.)
 async function pedir(url, { tope, aceptar }) {
-  const u = new URL(url);
-  if (!esPublica(u)) throw new Error('esa dirección no es una página de internet');
-  const control = new AbortController();
-  const reloj = setTimeout(() => control.abort(), TOPE_MS);
   try {
-    const r = await fetch(u, { signal: control.signal, redirect: 'follow', headers: { 'User-Agent': NAVEGADOR, Accept: aceptar, 'Accept-Language': 'es-419,es;q=0.9,en;q=0.8,pt;q=0.6' } });
-    if (!esPublica(new URL(r.url || url))) throw new Error('la página redirige a una dirección que no es de internet');
-    const partes = [];
-    let total = 0;
-    let cortado = false;
-    if (r.body) {
-      const lector = r.body.getReader();
-      for (;;) {
-        const { done, value } = await lector.read();
-        if (done) break;
-        total += value.length;
-        if (total > tope) {
-          partes.push(Buffer.from(value.subarray(0, Math.max(0, value.length - (total - tope)))));
-          cortado = true;
-          try {
-            await lector.cancel();
-          } catch {
-            /* ya cortado */
-          }
-          break;
-        }
-        partes.push(Buffer.from(value));
-      }
-    }
-    return { status: r.status, ok: r.ok, headers: r.headers, url: r.url || url, cuerpo: Buffer.concat(partes), cortado };
+    const r = await descargar(url, { tope, cortar: true, tiempoMs: TOPE_MS, headers: { 'User-Agent': NAVEGADOR, Accept: aceptar, 'Accept-Language': 'es-419,es;q=0.9,en;q=0.8,pt;q=0.6' } });
+    return { status: r.status, ok: r.ok, headers: r.headers, url: r.url || url, cuerpo: r.cuerpo, cortado: r.cortado };
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('la página tardó demasiado en responder');
+    if (e?.codigo === 'DESCARGA_LENTA') throw new Error('la página tardó demasiado en responder');
     throw e;
-  } finally {
-    clearTimeout(reloj);
   }
 }
 
@@ -545,6 +511,8 @@ async function fotosDeLaPagina(id, urls, cuantas = 2) {
 // ---------------------------------------------------------------- la ficha (sesion "ficha" de Claude)
 
 const enMarcha = new Map(); // id -> promesa del analisis
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se está armando la ficha de un producto: actualiza cuando termine.' : null));
 
 function permisosFicha(id) {
   const c = `./${relProducto(id)}`;
@@ -638,6 +606,7 @@ export function analizarProducto(id, { retomar = false } = {}) {
   if (!retomar && !p.url && !(p.fotos || []).length && !p.descripcion && !p.nombre) {
     throw new ErrorApp(400, 'Cuéntame algo de tu producto: pega el link de su página, sube una foto o escribe qué es.');
   }
+  if (!retomar) liberarImportado(claveProducto(id)); // nube: lo pidio el dueño aqui (retomarFichas, que lo hace solo, usa retomar:true)
   const uuid = retomar && previa?.uuid ? previa.uuid : crypto.randomUUID();
   const tarea = {
     id: uuid,
@@ -812,11 +781,18 @@ export function listarProductos() {
 
 /** Al abrir la app: lo que quedo analizandose cuando se cerro sigue solo, en la misma conversacion. */
 export function retomarFichas() {
+  if (!puedeCorrerSola('retomar-fichas')) return; // nube: la seccion todavia no esta abierta (T52)
   for (const id of listar(PRODUCTOS)) {
     if (!idValido(id)) continue;
     const t = leerTarea(id);
     if (t?.estado !== 'analizando' || enMarcha.has(id)) continue;
     if (!esDeEstaApp(leerProducto(id))) continue; // el de una app de prueba lo sigue esa (y al reves)
+    // nube (T52): una ficha que vino a medias de la Mac no sigue sola (la Mac podria seguirla tambien): queda en pausa con «Reintentar»
+    if (estadoTarea('retomar-fichas', { clave: claveProducto(id) }).motivo === 'importado') {
+      guardarTarea(id, { ...t, estado: 'error', fin: ahora(), error: { mensaje: MENSAJE_IMPORTADO, tipo: 'importado' } });
+      console.log(`[productos] la ficha de ${id} vino a medias de la Mac: queda en pausa.`);
+      continue;
+    }
     try {
       analizarProducto(id, { retomar: true });
       console.log(`[productos] retomo la ficha de ${id}`);

@@ -110,7 +110,7 @@ export default function rutasGanadores(app) {
       const tipo = String(r.headers.get('content-type') || '');
       res.set('Content-Type', /^(video|image)\/[a-z0-9.+-]+$/i.test(tipo.split(';')[0].trim()) ? tipo : 'application/octet-stream');
       res.set('X-Content-Type-Options', 'nosniff');
-      res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.set('Content-Security-Policy', "default-src 'none'; sandbox; frame-ancestors 'self'");
       res.set('Cache-Control', 'private, max-age=86400');
       if (!r.body) return res.end();
       Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);

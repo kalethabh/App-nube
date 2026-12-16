@@ -10,6 +10,7 @@ export { Interruptor } from './Interruptor.jsx';
 export { Campo, CampoTexto, AreaTexto, Selector } from './Campo.jsx';
 export { Tooltip } from './Tooltip.jsx';
 export { EstadoVacio } from './EstadoVacio.jsx';
+export { ErrorDeCarga } from './ErrorDeCarga.jsx';
 export { MiniaturaVideo } from './MiniaturaVideo.jsx';
 export { Esqueleto, EsqueletoMiniaturas } from './Esqueleto.jsx';
 export { ProveedorAvisos, useAvisos } from './Avisos.jsx';

@@ -14,6 +14,7 @@ import { RAIZ } from '../rutas.js';
 import { leerJSON, existe } from '../archivos.js';
 import { leerSkill, DIR_SKILL } from './verificar.js';
 import { absDePropia, rutaPermitida } from './propias-disco.js';
+import { descargar } from '../descarga-segura.js';
 
 const HOSTS = new Set(['medias.trendtrack.io']);
 
@@ -141,6 +142,18 @@ export function estructurasAlAzar(n, { semilla = '', excluir = [] } = {}) {
   return orden.map((f) => f.id);
 }
 
+/** ¿Esta dirección (la primera o la de una redirección) es de un sitio de la lista? */
+export const sitioPermitido = (u) => u?.protocol === 'https:' && HOSTS.has(u.hostname);
+
+/**
+ * (PRE-002) Baja la imagen por el cliente seguro: 20 s, máximo 20 MB, y la lista de sitios se aplica a la dirección y a
+ * cada redirección. -> Buffer, o null si la respuesta no es buena. `extra` solo lo usan las pruebas.
+ */
+export async function bajarEstructura(u, extra = {}) {
+  const r = await descargar(u, { tiempoMs: 20000, tope: 20 * 1024 * 1024, permitirSalto: sitioPermitido, ...extra });
+  return r.ok ? r.cuerpo : null;
+}
+
 /** Baja la imagen de una estructura si falta (de su url_origen, solo de TrendTrack). -> true si quedó. */
 export async function asegurarReferencia(formatoId) {
   const destino = rutaReferencia(formatoId);
@@ -153,12 +166,10 @@ export async function asegurarReferencia(formatoId) {
   } catch {
     return false;
   }
-  if (u.protocol !== 'https:' || !HOSTS.has(u.hostname)) return false;
+  if (!sitioPermitido(u)) return false;
   try {
-    const r = await fetch(u, { signal: AbortSignal.timeout(20000) });
-    if (!r.ok) return false;
-    const datos = Buffer.from(await r.arrayBuffer());
-    if (datos.length < 1000 || datos.length > 20 * 1024 * 1024) return false;
+    const datos = await bajarEstructura(u);
+    if (!datos || datos.length < 1000) return false;
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     const crudo = `${destino}.${process.pid}.bajada`;
     const tmp = `${destino}.${process.pid}.tmp.jpg`;

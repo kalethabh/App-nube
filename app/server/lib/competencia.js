@@ -16,11 +16,14 @@ import crypto from 'node:crypto';
 import { leerJSON, existe, listar as listarDir } from './archivos.js';
 import { sesionActiva, prohibidasConInternet, textoClaude, leerYValidar } from './claude.js';
 import { lanzarSesion } from './colas.js';
+import { lanzarAislada, limpiarAisladasViejas } from './modos-investigacion/aislada.js';
 import { motorElegido, nombreIA } from './motor-ia.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, leerProducto, leerFicha, relProducto, errorPublico } from './productos.js';
 
 export const SKILL = 'investigacion-trendtrack';
 import { TT, ttTodas } from './trendtrack-conector.js'; // (el nombre del conector, en todas sus formas)
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 // solo lectura; agregar al brandtracker (gasta créditos) va aparte, si el usuario lo permitió
 const HERRAMIENTAS_TT = ['check_credits', 'brief_competitor', 'list_tracked_brands', 'get_brandtracker_transcripts', 'search_ads', 'scan_ad', 'find_similar_shops', 'search_shops', 'lookup', 'lookup_filter_ids', 'get_landing_page', 'search_landing_pages', 'get_product', 'get_product_ads', 'search_products', 'search_advertisers'].flatMap(ttTodas);
 // (2026-12-03) Kalodata (ventas de TikTok Shop) es opcional: si el usuario lo tiene conectado, la IA lo usa; si no, sigue con TrendTrack
@@ -34,6 +37,8 @@ const ahora = () => new Date().toISOString();
 const leerTarea = (id) => leerJSON(rutaTarea(id));
 const guardarTarea = (id, t) => escribirJSON(rutaTarea(id), { ...t, actualizado: ahora() });
 const enMarcha = new Map();
+// (NUBE-009) Solo en la nube: la búsqueda de competencia cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Hay una búsqueda de competencia en curso: actualiza cuando termine.' : null));
 
 function validar(id) {
   const v = leerYValidar(rutaDatos(id), 'investigacion-trendtrack');
@@ -125,6 +130,8 @@ function armarSesion(id, t, { retomar }) {
     conectores: true,
     permitidas: ['ToolSearch', ...HERRAMIENTAS_TT, ...(t.brandtracker ? ttTodas('add_to_brandtracker') : []), ...KALODATA, `Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
+    // (PRE-006) con internet, la sesión corre en su carpeta propia: solo ve este producto y su skill, y solo vuelve su archivo
+    aislar: { carpetas: [rel, `.claude/skills/${SKILL}`], salida: archivo },
     entorno: { MAX_MCP_OUTPUT_TOKENS: '80000' },
     fraseInicio: `${nombreIA()} está investigando a tu competencia en TrendTrack`,
     timeoutMs: 150 * 60000,
@@ -197,7 +204,7 @@ async function correr(id, tarea, { retomar }) {
   const incompleta = path.join(dir(id), 'competencia-incompleta.json');
   if (retomar && !existe(rutaDatos(id)) && existe(incompleta)) fs.renameSync(incompleta, rutaDatos(id));
   else if (!retomar && existe(rutaDatos(id))) fs.renameSync(rutaDatos(id), anterior);
-  const r = await lanzarSesion({ ...armarSesion(id, tarea, { retomar }), uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', 'competencia.log') });
+  const r = await lanzarAislada(lanzarSesion, { ...armarSesion(id, tarea, { retomar }), uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', 'competencia.log') });
   const fin = { ...tarea, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs, motor: r.motor || null } };
   if (r.ok && leer(id)) {
     fs.rmSync(anterior, { force: true });
@@ -215,6 +222,7 @@ async function correr(id, tarea, { retomar }) {
 
 /** Al arrancar la app: una investigación que quedó a medias (la app se cerró) se marca para reintentar. */
 export function cerrarLasCortadas() {
+  limpiarAisladasViejas(); // (PRE-006) lo que dejó una app cerrada de golpe
   for (const id of listarDir(PRODUCTOS)) {
     const t = leerTarea(id);
     if (t?.estado === 'investigando' && !enMarcha.has(id) && !(t.uuid && sesionActiva(t.uuid))) {

@@ -124,4 +124,5 @@ temp/_landings/_plantillas/*/analisis-capturas/
 !app/public/oficina/torre/*.webm
 
 # (2026-12-14) los informes de auditoría se quedan en este computador
-masterplan/
+masterplan/auditoria/
+masterplan/evidencia/

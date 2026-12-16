@@ -19,6 +19,7 @@ import { prohibidasComunes, nombreIA } from './motor-ia.js';
 import { materialKads } from './ia/material-kads.js';
 import { fotoPrincipal, listarProductos } from './productos.js';
 import { rutaDeReferencia } from '../rutas/referencias.js';
+import { estadoTarea, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
 
 const PREFIJO = 'cambio-';
 const SLUG = /^cambio-[a-z0-9-]{3,90}$/;
@@ -429,6 +430,7 @@ export function guardarCambio(slug, cambio) {
 export function producirCambio(slug) {
   if (!slugValido(slug) || !existe(fEstado(slug))) throw Object.assign(new Error('No encuentro ese trabajo.'), { status: 404 });
   if (enMarcha.has(slug)) throw Object.assign(new Error('Ya está trabajando.'), { status: 409 });
+  liberarImportado(claveAnuncio(slug)); // nube (T52): lo pidió el dueño aquí
   const suelto = motorSuelto(slug);
   if (suelto) {
     vigilar(slug, suelto);
@@ -527,8 +529,14 @@ export async function costoCambio(slug) {
 
 /** Al abrir la app: lo que quedó a medias se marca para retomarlo con un clic. */
 export function revisarAlAbrir() {
+  if (!estadoTarea('revisar-cambiar').correr) return; // nube (T52): la seccion todavia no esta abierta: no se toca nada
   for (const t of listarCambios()) {
     if (!['analizando', 'proponiendo', 'produciendo'].includes(t.etapa)) continue;
+    // nube (T52): lo que vino a medias de la Mac queda en pausa (su proceso no esta en esta maquina): no se vigila ni se sigue solo
+    if (estadoTarea('revisar-cambiar', { clave: claveAnuncio(t.slug) }).motivo === 'importado') {
+      guardarEstado(t.slug, { etapa: 'error', paso: null, error: MENSAJE_IMPORTADO });
+      continue;
+    }
     const suelto = t.etapa === 'produciendo' ? motorSuelto(t.slug) : null;
     if (suelto) vigilar(t.slug, suelto);
     else guardarEstado(t.slug, { etapa: 'error', paso: null, error: 'La app se cerró mientras trabajaba. Toca «Reintentar»: lo que ya está hecho no se vuelve a pagar.' });
@@ -538,6 +546,7 @@ export function revisarAlAbrir() {
 /** Reintentar lo que falló: si no hay análisis, analiza; si no, vuelve a la revisión. */
 export function reintentar(slug) {
   if (!slugValido(slug) || enMarcha.has(slug)) return;
+  liberarImportado(claveAnuncio(slug)); // nube (T52): «Reintentar» es la decisión del dueño sobre lo que vino de la Mac
   if (!existe(path.join(dirDe(slug), 'analisis', 'adn-base.json'))) {
     guardarEstado(slug, { etapa: 'analizando', error: null });
     analizar(slug);

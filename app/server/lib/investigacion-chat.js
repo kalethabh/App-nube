@@ -16,6 +16,8 @@ import { RAIZ } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { PRODUCTOS, ErrorApp, escribirJSON, idValido, leerProducto, leerFicha } from './productos.js';
 import { guardarAdjunto, metaDe, rutaDe } from './adjuntos-chat.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const TOPE_MENSAJES = 200;
 const MAX_ADJUNTOS = 6;
@@ -28,6 +30,8 @@ const rutaChat = (id) => path.join(dir(id), 'chat.json');
 const dirAdjuntos = (id) => path.join(dir(id), 'chat-adjuntos');
 const rel = (abs) => path.relative(RAIZ, abs).replace(/\\/g, '/');
 const pensando = new Set(); // los productos que están contestando
+// (NUBE-009) Solo en la nube: la IA contestando en el chat de investigación cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && pensando.size ? 'La IA está contestando en el chat de investigación: actualiza cuando termine.' : null));
 
 function validar(id) {
   if (!idValido(id) || !leerProducto(id)) throw new ErrorApp(404, 'No encuentro ese producto.');
@@ -214,7 +218,8 @@ export function enviar(id, texto, adjuntos = []) {
   const c = leerChat(id);
   c.mensajes.push({ id: crypto.randomBytes(5).toString('hex'), de: 'tu', texto: t || (adj.length ? 'Mira esto.' : ''), ...(adj.length ? { adjuntos: adj } : {}), fecha: ahora() });
   guardarChat(id, c);
-  responder(id);
+  // (NUBE-009) pase lo que pase al contestar, el marcador se suelta: si no, «Actualizar» esperaría para siempre
+  responder(id).catch((e) => console.error('[investigacion-chat]', e)).finally(() => pensando.delete(id));
   return chat(id);
 }
 

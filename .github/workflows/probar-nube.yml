@@ -1,7 +1,7 @@
 name: Motor Vercel y respaldo Contabo
 on:
   pull_request:
-    paths: ['deploy/**', 'api/**', 'vercel.json', '.dockerignore', 'app/herramientas/probar-nube.mjs', 'app/herramientas/probar-acceso.mjs', 'app/herramientas/probar-cuentas.mjs', 'app/herramientas/probar-permisos*.mjs', 'app/server/lib/acceso*.js', 'app/server/lib/cuentas*.js', 'app/server/lib/permisos.js', 'app/server/rutas/acceso.js', 'app/compartido/permisos.js', 'app/src/datos/cuenta.js', 'app/src/pantallas/usuarios/**', 'app/src/pantallas/ajustes/Cuentas.jsx', '.github/workflows/probar-nube.yml']
+    paths: ['deploy/**', 'api/**', 'vercel.json', '.dockerignore', 'app/herramientas/probar-nube.mjs', 'app/herramientas/probar-acceso.mjs', 'app/herramientas/probar-cuentas.mjs', 'app/herramientas/probar-permisos*.mjs', 'app/server/lib/acceso*.js', 'app/server/lib/cuentas*.js', 'app/server/lib/permisos.js', 'app/server/rutas/acceso.js', 'app/compartido/permisos.js', 'app/src/datos/cuenta.js', 'app/src/pantallas/usuarios/**', 'app/src/pantallas/ajustes/Cuentas.jsx', '.github/workflows/probar-nube.yml', 'produccion/config.js', 'app/herramientas/prueba-humo.mjs', 'app/herramientas/probar-nube-sin-env.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,9 +50,11 @@ jobs:
         run: |
           docker exec -w /srv/kads kads-prueba node app/herramientas/probar-acceso.mjs
           docker exec -w /srv/kads kads-prueba node app/herramientas/probar-cuentas.mjs
-      - name: Anuncio completo hasta MP4 con proveedores simulados
+      - name: Anuncio completo hasta MP4 con proveedores simulados, sin archivo .env
+        # Como en Vercel: KADS_NUBE=1, ningún .env y las claves (falsas) solo en el entorno. Antes la prueba escribía un
+        # .env falso y por eso nunca se notó que la nube no lo tiene. HUMO_SIN_ENV=1 hace que no lo escriba.
         run: |
-          docker exec -e KADS_SUPABASE_URL= -e KADS_SUPABASE_ANON= -e HUMO_SIN_IMAGEN_ADS=1 -e HUMO_SIN_REGENERAR=1 -e HUMO_SIN_MODO_B=1 kads-prueba node app/herramientas/prueba-humo.mjs
+          docker exec -e KADS_NUBE=1 -e HUMO_SIN_ENV=1 -e KIE_API_KEY=falsa-prueba-de-la-nube -e ELEVENLABS_API_KEY=falsa-prueba-de-la-nube -e KADS_SUPABASE_URL= -e KADS_SUPABASE_ANON= -e HUMO_SIN_IMAGEN_ADS=1 -e HUMO_SIN_REGENERAR=1 -e HUMO_SIN_MODO_B=1 kads-prueba node app/herramientas/prueba-humo.mjs
       - name: Ciclo real del supervisor con Supabase simulado
         run: docker run --rm --entrypoint node kads-prueba app/herramientas/probar-nube-motor.mjs
       - if: always()

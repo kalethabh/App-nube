@@ -19,6 +19,7 @@ import { TEMP } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { escribirJSON } from './productos.js';
 import { leerClave } from './claves.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 
 const DIR = path.join(TEMP, '_telegram');
 const CONFIG = path.join(DIR, 'config.json');
@@ -231,6 +232,7 @@ export async function vuelta({ espera = 8 } = {}) {
 let corriendo = false;
 export function arrancar() {
   if (corriendo || process.env.TELEGRAM_APAGADO === '1') return;
+  if (!puedeCorrerSola('telegram')) return; // nube (T52): sin la Oficina abierta no se le pregunta nada a Telegram (y la Mac podria estar usando el mismo bot)
   corriendo = true;
   (async () => {
     while (leer().activo && token()) {

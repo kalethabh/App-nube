@@ -16,6 +16,8 @@ import { ErrorApp } from '../productos.js';
 import { leerSkill } from './verificar.js';
 import { errorDeFicha, ESTILOS, GANCHOS } from './variedad.js';
 import { DIR_PROPIAS, INDICE_PROPIAS, RE_ID_PROPIA, leerPropias } from './propias-disco.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const TIPOS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const NUEVAS = path.join(TEMP, '_estructuras-nuevas');
@@ -24,6 +26,8 @@ const EJEMPLO = `${SKILL}/estructuras/mv-03.json`;
 const relRaiz = (abs) => path.relative(RAIZ, abs).split(path.sep).join('/');
 
 const trabajos = new Map();
+// (NUBE-009) Solo en la nube: analizar un anuncio propio cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && [...trabajos.values()].some((t) => t.estado === 'trabajando') ? 'Se está analizando un anuncio propio: actualiza cuando termine.' : null));
 const reservados = new Set();
 export const estadoTrabajoEstructura = (id) => trabajos.get(String(id)) || null;
 

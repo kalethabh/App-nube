@@ -154,6 +154,9 @@ function iniciarPaso(est, ped, i) {
 export function pasosDelPedido(est, ped, { instruccionEn = null, cambiaTextos = false } = {}) {
   // (2026-11-26j) cambiar el tamaño: solo esa imagen (lo demás del anuncio no cambia)
   if (ped.tipo === 'tamano') return [{ pieza: ped.pieza, orden: ped.id, modo: 'tamano', aspecto: ped.formato }];
+  // (T20) «Ya está, buscarla»: la tarea que la persona nombro se RETOMA en kie (marca con numero); el motor nunca pide otra.
+  // Solo esa pieza (las demas del anuncio no cambian) y sin instruccion: el mismo pedido de antes, el mismo prompt.
+  if (ped.tipo === 'recuperar') return [{ pieza: ped.pieza, orden: ped.id, modo: 'generar', motivo: 'recuperar' }];
   const v = vDe(ped.pieza);
   const cuadrado = piezaId(v, '1:1');
   const vertical = piezaId(v, '9:16');
@@ -762,7 +765,7 @@ export function absorberPedidos(est, lista) {
     if (!x?.id || est.pedidos[x.id]) continue;
     est.pedidos[x.id] = {
       id: x.id,
-      ...(x.tipo === 'prompt' ? { tipo: 'prompt', v: x.v } : x.tipo === 'tamano' ? { tipo: 'tamano', pieza: x.pieza, formato: x.formato } : { pieza: x.pieza }),
+      ...(x.tipo === 'prompt' ? { tipo: 'prompt', v: x.v } : x.tipo === 'tamano' ? { tipo: 'tamano', pieza: x.pieza, formato: x.formato } : x.tipo === 'recuperar' ? { tipo: 'recuperar', pieza: x.pieza } : { pieza: x.pieza }),
       instruccion: typeof x.instruccion === 'string' ? x.instruccion.trim() : '',
       // (2026-11-27a) el chat de imágenes manda el cambio ya en inglés para el editor
       ...(typeof x.instruccion_en === 'string' && x.instruccion_en.trim() ? { instruccion_en: x.instruccion_en.trim().slice(0, 800), instruccionEnLista: true, cambiaTextos: x.textos === true } : {}),

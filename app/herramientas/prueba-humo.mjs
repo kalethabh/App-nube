@@ -16,6 +16,10 @@
 //            HUMO_PUERTO_2=<n>   el puerto de esa segunda app (por defecto PUERTO + 1)
 //            HUMO_SIN_REGENERAR=1  sin lo de «todo al primer intento» (regenerar, tu video, exportar, objeto parlante)
 //            HUMO_SIN_MODO_B=1   sin el anuncio de objeto parlante (tu video «en el anuncio»)
+//            HUMO_SIN_ENV=1      como en la nube (NUBE-001): NO escribe el .env de claves falsas; las claves falsas van en el
+//                                entorno de la app, como las de Vercel. Exige KADS_NUBE=1 (si no, el motor, que en la Mac
+//                                pide el .env, no arrancaría) y que la carpeta no tenga .env. Es lo que corre
+//                                .github/workflows/probar-nube.yml en Docker
 //
 // Qué hace, SIN GASTAR NADA: arranca la app de esta carpeta en MODO PRUEBA (ANUNCIOS_MODO_PRUEBA=1: kie.ai, ElevenLabs
 // y Suno simulados en 127.0.0.1 y la guardia de red que corta cualquier salida del motor) con un Claude Code FALSO
@@ -676,15 +680,24 @@ async function prueba() {
       }
     })();
     check('Está el navegador que arma los videos (remotion/node_modules/.remotion, lo baja el lanzador)', navegador, 'corre primero: node app/inicio/preparar-app.mjs');
-    // sin .env el motor no arranca ningún comando (lo exige aunque sea en modo prueba): uno con claves falsas
+    // sin .env el motor no arranca ningún comando en la Mac (lo exige aunque sea en modo prueba): uno con claves falsas.
+    // HUMO_SIN_ENV=1 es la nube (NUBE-001): ahí nunca hay .env, las claves llegan por el entorno (Vercel), y la prueba
+    // NO escribe ninguno: si el motor lo necesitara, el anuncio no llegaría al MP4.
     const ENV = path.join(RAIZ, '.env');
-    if (!fs.existsSync(ENV)) {
+    const sinEnv = process.env.HUMO_SIN_ENV === '1';
+    if (sinEnv) {
+      if (!check('HUMO_SIN_ENV=1 se corre con KADS_NUBE=1 (la nube es la única que arranca sin .env)', process.env.KADS_NUBE === '1', 'pon KADS_NUBE=1 junto con HUMO_SIN_ENV=1')) process.exit(1);
+      if (!check('HUMO_SIN_ENV=1: la carpeta no tiene .env (esta prueba no lo escribe ni lo usa)', !fs.existsSync(ENV), 'córrela en una copia sin .env (el CI o un contenedor)')) process.exit(1);
+      console.log('   (sin .env: claves falsas en el entorno, como las de Vercel)');
+    } else if (!fs.existsSync(ENV)) {
       fs.writeFileSync(ENV, '# Lo escribió la prueba de humo: claves falsas (el modo prueba no las usa).\nKIE_API_KEY=simulada-prueba-de-humo\nELEVENLABS_API_KEY=simulada-prueba-de-humo\n');
       envDeLaPrueba = ENV; // (lo borra al terminar: asi otra corrida en la misma copia vuelve a ser descartable)
       console.log('   (.env de prueba con claves falsas)');
     }
     const env = { ...process.env };
     for (const k of Object.keys(env)) if (/^(ANTHROPIC_|CLAUDE_CODE_OAUTH|KIE_|ELEVENLABS_|APIMART_|SUNO_|OPENAI_|CODEX_)/i.test(k)) delete env[k];
+    // las claves falsas de la nube: en el entorno de la app, no en un archivo (la IA no las debe recibir: ver más abajo)
+    if (sinEnv) Object.assign(env, { KIE_API_KEY: 'simulada-prueba-de-humo', ELEVENLABS_API_KEY: 'simulada-prueba-de-humo' });
     // con ChatGPT, claves falsas de OpenAI en la app: Codex no las tiene que recibir (entornoCodex las saca)
     if (HUMO_MOTOR === 'codex') Object.assign(env, { OPENAI_API_KEY: 'sk-falsa-prueba-de-humo', CODEX_API_KEY: 'falsa-prueba-de-humo' });
     Object.assign(env, {
@@ -709,6 +722,19 @@ async function prueba() {
       // de a un anuncio de video: asi se prueba que el lote de imagenes no le ocupa su lugar
       ...(process.env.HUMO_SIN_IMAGEN_ADS === '1' ? {} : { ANUNCIOS_A_LA_VEZ: '1' }),
     });
+    // En la nube el motor no paga una imagen hasta que su marca esté en el respaldo (T14, D-068). La hora del respaldo la
+    // deja el supervisor (deploy/nube/motor.mjs), que aquí no corre: se simula uno que siempre va al día. Que sin esa hora
+    // NO se pague lo prueba probar-marca-pedido.mjs.
+    if (sinEnv) {
+      const hora = path.join(INFORME, 'respaldo-hora.json');
+      const anotarHora = () => {
+        fs.writeFileSync(`${hora}.parcial`, JSON.stringify({ cubreDesde: Date.now() }));
+        fs.renameSync(`${hora}.parcial`, hora);
+      };
+      anotarHora();
+      setInterval(anotarHora, 500).unref();
+      env.KADS_RESPALDO_HORA = hora;
+    }
     const app = await arrancarApp({ env, puerto: PUERTO, log: path.join(INFORME, 'app.log') });
     const { pedir, arriba } = app;
     check('La app arranca', arriba, app.salio() ? `la app se cerró (${JSON.stringify(app.salio())}): mira app.log` : 'no respondió en 90 s');

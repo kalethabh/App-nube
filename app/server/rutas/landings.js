@@ -34,6 +34,7 @@ import { listarPlantillas, guardarPlantilla, plantillaDesdeLanding, analizarPlan
 import { crearConPlantilla, crearDesdeCero, crearConReto, accionReto, costoReto, crearRapida, tieneInvestigacion, accionRapida } from '../lib/landings/index.js';
 import { plantillaBase, PLANTILLA_BASE } from '../lib/landings/mis-plantillas.js';
 import { plantillaDeProducto } from '../lib/landings/plantilla-copy.js';
+import { exigirNavegadorProtegido } from '../lib/landings/navegador.js';
 
 const json = express.json({ limit: '16kb' });
 // (2026-11-27f) crear lleva hasta 12 reseñas reales
@@ -46,9 +47,23 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 // Una landing (clonada, propia o plantilla) puede traer scripts de otra tienda: se sirve aislada, en un origen aparte, para
 // que nunca hablen con la API de la app. Va en TODOS sus archivos: un .svg o un .html suelto también corre scripts.
 // Desde ese origen aparte, las fuentes y los módulos necesitan permiso para cargar (CORS): solo ellos, y solo de lectura.
-const AISLADA = { 'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+const AISLADA = { 'Content-Security-Policy': "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; frame-ancestors 'self'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 const CON_CORS = new Set(['.woff2', '.woff', '.ttf', '.otf', '.css', '.js']);
-const cabecerasAisladas = (ext) => ({ ...AISLADA, ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
+// (PRE-009) con ?captura=1 la política es más estricta (sin ventanas nuevas ni formularios): solo puede endurecer
+const ESTRICTA = { ...AISLADA, 'Content-Security-Policy': "sandbox allow-scripts; frame-ancestors 'self'" };
+const cabecerasAisladas = (ext, estricta = false) => ({ ...(estricta ? ESTRICTA : AISLADA), ...(CON_CORS.has(ext) ? { 'Access-Control-Allow-Origin': '*' } : {}) });
+
+// (PRE-009) la ruta REAL del archivo dentro de su carpeta (con '/', como la guarda el disco: mayúsculas, símbolos equivalentes y
+// enlaces ya resueltos). null si no existe o si queda fuera de la carpeta. Los archivos internos se deciden sobre ella.
+const rutaReal = (dir, f) => {
+  try {
+    const base = fs.realpathSync.native(dir);
+    const real = fs.realpathSync.native(f);
+    return real.startsWith(base + path.sep) ? path.relative(base, real).split(path.sep).join('/') : null;
+  } catch {
+    return null;
+  }
+};
 
 // con el ingreso con cuenta, la página se abre con su pase (ver lib/landings/pase.js)
 const abrirConPase = (req, res, recurso, pedido) => {
@@ -63,9 +78,25 @@ export default function rutasLandings(app) {
     try {
       res.set('Cache-Control', 'no-store').json(await fn(req));
     } catch (e) {
-      if (e?.status) return res.status(e.status).json({ error: e.message });
+      if (e?.status) return res.status(e.status).json({ error: e.message, ...(e.codigo ? { codigo: e.codigo } : {}) });
       console.error('[landings]', e);
       res.status(500).json({ error: 'Algo falló con la landing. Vuelve a intentar.' });
+    }
+  };
+  // (PRE-009) las funciones que abren una página ajena se cierran en la nube si allí Chrome no abre protegido (409)
+  const abreAjena = (cuando = () => true) => async (req, res, next) => {
+    try {
+      if (cuando(req)) await exigirNavegadorProtegido();
+      next();
+    } catch (e) {
+      res.status(e?.status || 500).json({ error: e?.message || 'No se pudo abrir.', ...(e?.codigo ? { codigo: e.codigo } : {}) });
+    }
+  };
+  const sinPlantillaBase = () => {
+    try {
+      return !plantillaBase();
+    } catch {
+      return true;
     }
   };
   app.get('/api/landings', r(() => listar()));
@@ -77,8 +108,8 @@ export default function rutasLandings(app) {
   app.post('/api/landings/plantillas/desde-landing', soloDesdeLaApp, json, r((req) => plantillaDesdeLanding(req.body || {})));
   app.post('/api/landings/plantillas/:pid/analizar', soloDesdeLaApp, json, r((req) => analizarPlantilla(req.params.pid, req.body || {})));
   app.delete('/api/landings/plantillas/:pid', soloDesdeLaApp, r((req) => borrarPlantilla(req.params.pid)));
-  app.post('/api/landings/crear-con-plantilla', soloDesdeLaApp, json, r((req) => crearConPlantilla(req.body || {})));
-  app.post('/api/landings/crear-desde-cero', soloDesdeLaApp, json, r((req) => crearDesdeCero(req.body || {})));
+  app.post('/api/landings/crear-con-plantilla', soloDesdeLaApp, json, abreAjena(sinPlantillaBase), r((req) => crearConPlantilla(req.body || {})));
+  app.post('/api/landings/crear-desde-cero', soloDesdeLaApp, json, abreAjena(sinPlantillaBase), r((req) => crearDesdeCero(req.body || {})));
   app.get('/api/landings/plantilla-base', r(() => { const p = plantillaBase(); return { ...PLANTILLA_BASE, plantilla: p ? { id: p.id, nombre: p.nombre, aprendida: Boolean(p.analisis), trabajando: p.trabajando } : null }; }));
   // (2026-12-03, AG-ventas) la plantilla del método de copy de un producto: secciones, fórmula del título e imagen
   app.get('/api/landings/plantilla-copy', r(async (req) => ({ plantilla: await plantillaDeProducto(String(req.query.productoId || ''), { precio: String(req.query.precio || '') }) })));
@@ -135,18 +166,18 @@ export default function rutasLandings(app) {
   }));
   app.post('/api/landings/reto', soloDesdeLaApp, json, r((req) => crearConReto(req.body || {})));
   // (2026-12-05d) las dos pestañas: Clonar tal cual · Plantilla ganadora, de una vez
-  app.post('/api/landings/rapida', soloDesdeLaApp, json, r((req) => crearRapida(req.body || {})));
+  app.post('/api/landings/rapida', soloDesdeLaApp, json, abreAjena((req) => req.body?.tipo === 'clon'), r((req) => crearRapida(req.body || {})));
   app.post('/api/landings/:id/rapida', soloDesdeLaApp, json, r((req) => accionRapida(req.params.id, req.body || {})));
   app.get('/api/landings/:id/reto/costo', r((req) => costoReto(req.params.id)));
   app.post('/api/landings/:id/reto', soloDesdeLaApp, json, r((req) => accionReto(req.params.id, req.body || {})));
-  app.post('/api/landings', soloDesdeLaApp, json, r((req) => crear(req.body || {})));
+  app.post('/api/landings', soloDesdeLaApp, json, abreAjena((req) => Boolean(req.body?.url)), r((req) => crear(req.body || {})));
   // (2026-11-25f) crear desde la plantilla con el equipo de agentes: { productoId, prompt?, motor? }
   app.post('/api/landings/crear', soloDesdeLaApp, jsonCrear, r((req) => crearDesdePlantilla(req.body || {})));
   // (2026-11-27f) la foto de una reseña real (la imagen en el cuerpo) -> { id }
   app.post('/api/landings/fotos', soloDesdeLaApp, foto, r((req) => subirFotoResena(req.body, req.get('Content-Type'))));
   app.get('/api/landings/:id', r((req) => leer(req.params.id)));
   app.delete('/api/landings/:id', soloDesdeLaApp, r((req) => borrar(req.params.id)));
-  app.post('/api/landings/:id/medir', soloDesdeLaApp, r((req) => medirDeNuevo(req.params.id)));
+  app.post('/api/landings/:id/medir', soloDesdeLaApp, abreAjena(), r((req) => medirDeNuevo(req.params.id)));
   app.post('/api/landings/:id/analizar', soloDesdeLaApp, json, r((req) => analizarDeNuevo(req.params.id, req.body || {})));
   app.get('/api/landings/:id/descargar', async (req, res) => {
     try {
@@ -171,10 +202,13 @@ export default function rutasLandings(app) {
     }
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
-    if (!f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(pedido.split('/')[0]) && pedido !== 'index.html' && !pedido.startsWith('analisis-capturas/')) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    // (PRE-009) lo interno se decide sobre la ruta YA resuelta (la que de verdad se va a leer), no sobre el texto pedido
+    const rel = rutaReal(dir, f);
+    const primero = String(rel).split('/')[0].toLowerCase();
+    if (rel === null || !f.startsWith(path.resolve(dir) + path.sep) || (INTERNOS.has(primero) && rel.toLowerCase() !== 'index.html' && !(primero === 'analisis-capturas' && rel.includes('/'))) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
     if (abrirConPase(req, res, `plantilla/${req.params.pid}`, pedido)) return;
     const ext = path.extname(f).toLowerCase();
-    res.set({ ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.set({ ...cabecerasAisladas(ext, req.query?.captura === '1'), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.sendFile(f);
   });
   app.get('/landing/:id/*ruta', (req, res) => {
@@ -186,11 +220,12 @@ export default function rutasLandings(app) {
     }
     const pedido = [].concat(req.params.ruta || []).join('/') || 'index.html';
     const f = path.resolve(dir, pedido);
-    if (!f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/.test(pedido) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
+    const rel = rutaReal(dir, f);
+    if (rel === null || !f.startsWith(path.resolve(dir) + path.sep) || /(^|\/)(landing\.json|registro|textos|nuevos-|nuevas-|original\.html|reto-|datos-shopify|_tema)/i.test(rel) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.status(404).end();
     if (abrirConPase(req, res, req.params.id, pedido)) return;
     const ext = path.extname(f).toLowerCase();
     // (2026-12-05b) las fotos se rehacen con el mismo nombre (la plantilla del Reto): se revalidan, no se guardan un año
-    const h = { ...cabecerasAisladas(ext), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
+    const h = { ...cabecerasAisladas(ext, req.query?.captura === '1'), 'Content-Type': TIPOS[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || pedido.startsWith('fotos/') ? 'no-cache' : 'public, max-age=31536000' };
     if (/\.(html|css|js|svg)$/.test(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
       res.set({ ...h, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
       return res.end(zlib.gzipSync(fs.readFileSync(f), { level: 9 }));

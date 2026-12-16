@@ -67,6 +67,9 @@ import { eleccionDelAnuncio, cascadaDeLaPieza, creditosDeCascada, creditosDeImag
 import { leerAvisos, limpiarAvisosDe, clavesDeLaPieza, nombreDeLaPieza } from '../lib/avisos.js';
 import { leerSubidas, marcarSubida, quitarSubida } from '../lib/subidos.js';
 import { costoDePiezas } from '../lib/costo-estimado.js';
+import { puedeCorrerSola, claveAnuncio, liberarImportado } from '../lib/tareas-automaticas.js';
+import { registrarOcupado } from '../lib/version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const KBPS_MPEG1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
 const KBPS_MPEG2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
@@ -726,6 +729,8 @@ const rehaciendo = new Map(); // slug -> { control: AbortController, promesa }
 const vigilando = new Map(); // slug -> intervalo que mira el conductor mientras regenera
 const vigilandoCola = new Map(); // slug -> intervalo que espera a que el anuncio quede libre para arrancar la cola
 const reabriendo = new Set(); // slugs cuyo conductor se esta volviendo a poner en marcha
+// (NUBE-009) Solo en la nube: exportar o regenerar un anuncio cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && (exportando.size || rehaciendo.size || reabriendo.size) ? 'Se está exportando o regenerando un anuncio: actualiza cuando termine.' : null));
 const SIGUE_REHACER = new Set(['prompts', 'aplicar', 'produccion']);
 const SIN_MANDO = 'La app ya está abierta en otra ventana, y es esa la que produce. Usa esa ventana (o ciérrala y vuelve a abrir esta).';
 const MODOS = new Set(['tal-cual', 'pedido', 'sugerencia', 'subido', 'original']);
@@ -1455,6 +1460,7 @@ function esperarYArrancar(slug) {
  * item: { pieza, nombre, modo, pedido?, conImagen?, prompts?, motivo?, subido? } -> { id, cola, trabajo }
  */
 export function encolar(slug, item) {
+  liberarImportado(claveAnuncio(slug)); // nube (T52): el dueño pidio una pieza de este anuncio: ya no es una pausa por venir de la Mac
   const pedido = { id: crypto.randomBytes(6).toString('hex'), creado: ahora(), ...item };
   const cola = leerCola(slug).filter((x) => x.pieza !== pedido.pieza);
   cola.push(pedido);
@@ -1832,8 +1838,12 @@ function rutasRehacer(app) {
     if (!anuncioDeLaApp(slug)) return res.status(404).json({ error: 'No encuentro ese anuncio.' });
     const d = await disponibilidad(slug);
     const t = leerJSON(rutaTrabajoRehacer(slug));
-    if (t?.fase === 'produccion') vigilar(slug);
-    if (leerCola(slug).length) intentarArrancar(slug);
+    // Abrir la pantalla retoma lo que quedo a medias. En la nube (T52) no, si la seccion no esta abierta o si vino a medias de la Mac
+    // (queda en pausa hasta que el dueño pida algo de este anuncio): mirar la pantalla nunca puede cobrar.
+    if (puedeCorrerSola('editor-al-abrir', { clave: claveAnuncio(slug) })) {
+      if (t?.fase === 'produccion') vigilar(slug);
+      if (leerCola(slug).length) intentarArrancar(slug);
+    }
     let lista = [];
     if (d.disponible) {
       const costos = await costoDePiezas(slug, { esperarMs: Number(req.query.esperar) >= 0 ? Math.min(5000, Number(req.query.esperar)) : 1500 });
@@ -1984,6 +1994,7 @@ const retomadas = new Set(); // exportaciones que esta ventana retomo
 
 /** Lo que quedo a medias de una vez anterior sigue solo (exportar no cuesta; rehacer retoma sin pagar dos veces). */
 function retomar() {
+  if (!puedeCorrerSola('retomar-editor')) return; // nube: la seccion todavia no esta abierta (T52)
   const exportes = [];
   const rehaceres = [];
   const conCola = [];
@@ -1991,6 +2002,9 @@ function retomar() {
     // (con guion alcanza: lo pedido mientras el anuncio se producia por primera vez espera en su cola sin montaje)
     if (!segmentoValido(slug) || !anuncioDeLaApp(slug)) continue;
     if (!esDeEstaApp(leerJSON(path.join(TEMP, slug, 'app', 'brief.json')))) continue; // cada app, los suyos
+    // nube (T52): lo que vino a medias de la Mac no se retoma solo (la Mac podria seguirlo tambien): una exportacion queda como
+    // «se corto» (vuelve a exportar: no cuesta) y los lotes de piezas y la cola esperan a que el dueño pida algo de ese anuncio
+    if (!puedeCorrerSola('retomar-editor', { clave: claveAnuncio(slug) })) continue;
     const e = anuncioConPlan(slug) ? leerJSON(rutaTrabajoExportar(slug)) : null;
     if (e && SIGUE_EXPORTACION.has(e.estado)) exportes.push([slug, e]);
     const r = leerJSON(rutaTrabajoRehacer(slug));

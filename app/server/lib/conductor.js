@@ -21,7 +21,8 @@
 //               error?: { mensaje (palabras simples), motivo, detalle, reintentoEn?, motor? }, nota?, detalle?,
 //               turno?: { recurso: 'pesada'|'elevenlabs', desde } }],
 //     rehechos: { 'toma-7': 1, render: 1 }, modoPrueba, actualizado,
-//     motivo?: 'saldo'|'detenido'|'modo'|'huerfano'|'limite-claude'|'elegir-cancion'|..., creado, aprobado,
+//     motivo?: 'saldo'|'detenido'|'modo'|'huerfano'|'importado'|'limite-claude'|'elegir-cancion'|..., creado, aprobado,
+//     ('importado' = nube: vino a medias de la Mac y espera «Continuar» del dueño; lib/tareas-automaticas.js)
 //     terminado?, saldoInicial?, saldoFinal? }
 //   "esperando" sin error = en la fila; "esperando" con pasos[].error.mensaje = esperando la conexion, un
 //   reintento automatico o que se renueve el plan de la IA (lo lee altoDe() de la pantalla). Con motivo
@@ -54,6 +55,7 @@ import { retomar as retomarDespues } from './para-despues.js';
 import { guardarMusicaDelAnuncio, guardarPersonajesDelAnuncio } from './biblioteca.js';
 import { motorActual, nombreIA, alCambiarDeMotor } from './motor-ia.js';
 import { alCambiarCuentaClaude } from './claude.js';
+import { estadoTarea, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
 
 // ---------------------------------------------------------------- las familias
 
@@ -759,6 +761,28 @@ function pausarPorHuerfano(c, h) {
   guardar(c);
 }
 
+/**
+ * Nube (T52): este anuncio vino a medias de la Mac. No se retoma solo (la Mac podria seguirlo tambien y se pagaria dos veces):
+ * queda en pausa con el aviso hasta que el dueño toque «Continuar» (continuar() lo libera).
+ */
+function pausarPorImportado(c) {
+  console.log(`[conductor] ${c.slug}: vino a medias de la Mac: queda en pausa hasta que lo continues.`);
+  for (const p of c.pasos || []) {
+    if (p.estado === 'corriendo') {
+      p.estado = 'pendiente';
+      p.retomado = true;
+    }
+    delete p.detalle;
+    delete p.turno;
+    delete p.render;
+  }
+  const p = c.pasos.find((x) => x.id === c.paso) || c.pasos.find((x) => x.estado !== 'hecho' && x.estado !== 'saltado');
+  if (p) p.error = { mensaje: MENSAJE_IMPORTADO, motivo: 'importado' };
+  c.estado = 'pausado';
+  c.motivo = 'importado';
+  guardar(c);
+}
+
 // Si un proceso del motor quedo de la vez anterior (la app se cerro de golpe; vivo y cortado, o ya muerto): kie
 // cuenta sus ultimos pedidos 10 s (config.js, LIMITE_CREACIONES) y el proceso nuevo empieza su cuenta en cero.
 // Se espera ese rato antes de relanzar, asi entre los dos no pasan del limite.
@@ -944,8 +968,10 @@ export function iniciarProduccion(slug) {
   if (sesion && !['listo', 'aprobado'].includes(sesion.estado) && !leerConductor(slug)) throw new ErrorDeApp('El guion no está listo: no se puede producir todavía.', 409);
 
   const c = leerConductor(slug);
+  if (c?.estado === 'listo') throw new ErrorDeApp('Este anuncio ya está producido.', 409);
+  // nube: el dueño lo pidio aqui y ya pasó todas las validaciones: recién ahora deja de ser una pausa por venir de la Mac
+  liberarImportado(claveAnuncio(slug));
   if (c) {
-    if (c.estado === 'listo') throw new ErrorDeApp('Este anuncio ya está producido.', 409);
     if (activos.has(slug) || fila.includes(slug)) return c;
     return continuar(slug);
   }
@@ -968,6 +994,7 @@ export function continuar(slug) {
   const sesion = leerJSON(path.join(dirApp(slug), 'sesion.json'));
   if (sesion && sesion.estado !== 'aprobado') throw new ErrorDeApp('Primero aprueba el guion: ábrelo y dale a producir.', 409);
   if (!tomarElMando()) throw new ErrorDeApp(SIN_MANDO, 409);
+  liberarImportado(claveAnuncio(slug)); // nube: «Continuar» es la decision del dueño sobre algo que vino de la Mac
   if (activos.has(slug)) {
     procesos.despertar(slug); // si estaba esperando un reintento o la conexion, prueba ya
     return leerConductor(slug);
@@ -1090,7 +1117,16 @@ export async function retomarTodo({ solo = null } = {}) {
   let ultimoCorte = 0;
   // los navegadores de un render que quedaron vivos al cerrarse la app de golpe (su padre ya no esta)
   await procesos.cerrarNavegadoresSueltos().catch(() => 0);
-  for (const { slug } of conductores) {
+  for (const { slug, familia } of conductores) {
+    // Nube (T52): con la seccion de este anuncio sin abrir no se toca nada; si vino a medias de la Mac, queda en pausa.
+    // En la Mac siempre se sigue como siempre.
+    const permiso = estadoTarea(familia === 'imagen-ads' ? 'retomar-lotes-imagen' : 'retomar-produccion', { clave: claveAnuncio(slug) });
+    if (permiso.motivo === 'sin-abrir') continue;
+    if (permiso.motivo === 'importado') {
+      const ci = leerConductor(slug);
+      if (ci && (ci.estado === 'corriendo' || ci.estado === 'esperando')) pausarPorImportado(ci);
+      continue;
+    }
     // Un proceso del motor que quedo vivo (la app se cerro de golpe) se corta siempre: nadie lo esta mirando.
     let h = null;
     if (existe(path.join(dirApp(slug), 'proceso.json'))) {

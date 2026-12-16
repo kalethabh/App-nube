@@ -59,6 +59,9 @@ import { textoEstructuras, textoInvestigacion, textoTendencias } from './estruct
 import { conDuracion, entenderDuracion, leerDuracion, duracionAprox, segundosPedidos } from './duracion.js';
 import { copiarModelosAlAnuncio, modeloDeLaPieza, nombreDeModelo } from './modelos.js';
 import { copiarAlAnuncio as copiarMaterial, textoMaterial } from './material-propio.js';
+import { estadoTarea, puedeCorrerSola, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from './tareas-automaticas.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 // ---------------------------------------------------------------- los estilos
 
@@ -1853,9 +1856,12 @@ async function verificarHistoria(slug, brief) {
 // ---------------------------------------------------------------- el trabajo (en segundo plano)
 
 const enMarcha = new Map(); // slug -> promesa
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Se está escribiendo el guion de un anuncio: actualiza cuando termine.' : null));
 
 function lanzar(slug, opciones) {
   if (enMarcha.has(slug)) return false;
+  if (!opciones.retomar) liberarImportado(claveAnuncio(slug)); // nube: lo pidio el dueño aqui (retomarGuiones, que lo hace solo, usa retomar:true)
   const p = trabajar(slug, opciones)
     .catch((e) => {
       console.error(`[guion] ${slug}:`, e);
@@ -2686,11 +2692,19 @@ export function listarAnunciosNuevos() {
 
 /** Al abrir la app: los guiones que quedaron a medias siguen solos, en la misma conversacion de Claude. */
 export function retomarGuiones() {
+  if (!puedeCorrerSola('retomar-guiones')) return; // nube: la seccion todavia no esta abierta (T52)
   for (const slug of listar(TEMP)) {
     if (!esAnuncioNuevo(slug) || enMarcha.has(slug)) continue;
     if (!esDeEstaApp(leerBrief(slug))) continue; // el de una app de prueba lo sigue esa (y al reves)
     const s = leerSesion(slug);
     if (!s || sesionActiva(s.uuid)) continue;
+    // nube (T52): un guion que vino a medias de la Mac no sigue solo (la Mac podria seguirlo tambien): queda en pausa con «Reintentar»
+    if ((s.estado === 'escribiendo' || (s.estado === 'cambiando' && s.pedido)) && estadoTarea('retomar-guiones', { clave: claveAnuncio(slug) }).motivo === 'importado') {
+      if (s.estado === 'cambiando') restaurar(slug, s.respaldo); // lo que haya quedado a medio editar vuelve a como estaba; «Reintentar» hace el cambio de nuevo
+      guardarSesion(slug, { ...s, estado: 'error', fin: ahora(), cambioFallido: s.estado === 'cambiando' || undefined, error: { mensaje: MENSAJE_IMPORTADO, tipo: 'importado' } });
+      console.log(`[guion] ${slug}: vino a medias de la Mac: queda en pausa.`);
+      continue;
+    }
     if (s.estado === 'escribiendo') lanzar(slug, { tipo: 'guion', retomar: true });
     else if (s.estado === 'cambiando' && s.pedido) {
       restaurar(slug, s.respaldo); // lo que haya quedado a medio editar vuelve a como estaba, y el cambio se hace de nuevo

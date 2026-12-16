@@ -3,6 +3,7 @@
 //
 //   GitHub   cada 2 minutos, si algo cambió: git add -A (respeta .gitignore) + commit + push. Lo que se borró también
 //            se registra (el commit lo dice), y en el historial de GitHub siempre se puede recuperar.
+//            Nunca sube a main, que publica la nube: si la carpeta está en main, va a la rama guardado/main (guardado-destino.js).
 //            Un archivo de más de 45 MB nunca se sube (GitHub los rechaza): se anota en .git/info/exclude.
 //   Drive    los videos y audios (temp/<anuncio>/video, audio, musica y los MP4 de output/) se COPIAN a
 //            la carpeta elegida en Ajustes. Solo se libera espacio después de verificar y registrar la copia.
@@ -19,6 +20,8 @@ import { configuracionAlmacenamiento } from './almacenamiento.js';
 import { crearArchivador } from './archivo-nube.js';
 import { videosDeClips } from './biblioteca.js';
 import { videosDeCarpetas } from './carpetas.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
+import { crearDestino } from './guardado-destino.js';
 export { carpetasDrive } from './almacenamiento.js';
 
 const CADA_MS = 2 * 60 * 1000;
@@ -68,6 +71,8 @@ const git = (args, timeout = 120000) =>
     });
   });
 
+const destino = crearDestino(git);
+
 export const esRepositorio = () => fs.existsSync(path.join(RAIZ, '.git'));
 
 /** Los archivos que pasan del tope (y GitHub rechazaría): a .git/info/exclude, para que git no los suba nunca. */
@@ -108,8 +113,7 @@ async function guardarEnGitHub() {
   const lineas = entradasDeEstado(st.cruda);
   if (!lineas.length) {
     // nada nuevo, pero quizá quedó algo sin subir de la vuelta anterior
-    const sinSubir = await git(['log', '--oneline', '@{u}..HEAD']);
-    if (sinSubir.ok && sinSubir.salida) await empujar();
+    if (await destino.faltaSubir(ultimo.github?.subido)) await empujar();
     return;
   }
   const gigantes = [];
@@ -135,29 +139,23 @@ async function guardarEnGitHub() {
 }
 
 async function empujar(msj = null) {
-  let p = await git(['push', '-q'], 10 * 60000);
-  // otra máquina (la Mac o el servidor) subió algo antes: se junta con lo de aquí y se vuelve a subir
-  if (!p.ok && /rejected|non-fast-forward|fetch first/i.test(p.salida)) {
-    const conIdentidad = (await git(['config', 'user.email'])).ok ? [] : ['-c', 'user.name=Kads Studio', '-c', 'user.email=kads-studio@localhost'];
-    const j = await git([...conIdentidad, 'pull', '-q', '--no-rebase', '--no-edit'], 10 * 60000);
-    if (j.ok) p = await git(['push', '-q'], 10 * 60000);
-    else {
-      await git(['merge', '--abort']);
-      // Lo de aquí y lo de GitHub cambiaron el mismo archivo: no se junta solo (podría pisar algo tuyo). Se avisa claro
-      // en vez del mensaje genérico de «sin internet», y lo guardado sigue a salvo en este computador.
-      return anotar({
-        github: {
-          ok: false,
-          conflicto: true,
-          mensaje: 'Guardado en este computador, pero en GitHub hay cambios de otra máquina sobre los mismos archivos y no los junté solo para no pisar nada. Hace falta juntarlos a mano.',
-          detalle: j.salida.slice(-300),
-        },
-      });
-    }
+  // si otra máquina (la Mac o el servidor) subió algo antes, se junta con lo de aquí y se vuelve a subir
+  const p = await destino.subir();
+  if (p.conflicto) {
+    // Lo de aquí y lo de GitHub cambiaron el mismo archivo: no se junta solo (podría pisar algo tuyo). Se avisa claro
+    // en vez del mensaje genérico de «sin internet», y lo guardado sigue a salvo en este computador.
+    return anotar({
+      github: {
+        ok: false,
+        conflicto: true,
+        mensaje: 'Guardado en este computador, pero en GitHub hay cambios de otra máquina sobre los mismos archivos y no los junté solo para no pisar nada. Hace falta juntarlos a mano.',
+        detalle: p.salida.slice(-300),
+      },
+    });
   }
   anotar({
     github: p.ok
-      ? { ok: true, mensaje: msj ? `Subido a GitHub: ${msj.replace('Guardado automático: ', '')}.` : 'Al día en GitHub.', fecha: new Date().toISOString() }
+      ? { ok: true, mensaje: msj ? `Subido a GitHub: ${msj.replace('Guardado automático: ', '')}.` : 'Al día en GitHub.', fecha: new Date().toISOString(), ...(p.subido ? { subido: p.subido } : {}) }
       : { ok: false, mensaje: 'Guardado en este computador, pero no pude subirlo a GitHub (¿sin internet o sin sesión de GitHub?). Lo intento de nuevo en 2 minutos.', detalle: p.salida.slice(-300) },
   });
 }
@@ -231,6 +229,7 @@ export function traerDeVuelta(slug) {
 
 export async function guardarAhora() {
   if (corriendo) return ultimo;
+  if (!puedeCorrerSola('copias-y-sincronizacion')) return ultimo; // nube (T52): sin copias a GitHub ni a carpetas de la Mac; el respaldo de la nube es el del motor
   corriendo = true;
   try {
     if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1') {
@@ -258,7 +257,7 @@ export const estadoGuardado = () => {
 
 /** Arranca el ciclo (no en las apps de prueba, ni con ANUNCIOS_SIN_GUARDADO=1). */
 export function iniciarGuardado() {
-  if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1') return;
+  if (PUERTO_DE_PRUEBA || process.env.ANUNCIOS_MODO_PRUEBA === '1' || process.env.ANUNCIOS_SIN_GUARDADO === '1' || !puedeCorrerSola('copias-y-sincronizacion')) return;
   setTimeout(guardarAhora, 30000).unref?.();
   setInterval(guardarAhora, CADA_MS).unref?.();
 }

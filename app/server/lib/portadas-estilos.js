@@ -16,6 +16,7 @@ import path from 'node:path';
 import { APP } from './rutas.js';
 import { modoPrueba } from './modo-prueba.js';
 import { codexParaImagenes } from './motor-imagenes.js';
+import { puedeCorrerSola } from './tareas-automaticas.js';
 
 export let MUESTRAS_DIR = path.join(APP, 'muestras');
 let ESTADO = path.join(APP, '.cache', 'portadas-estilos.json');
@@ -113,7 +114,7 @@ export async function generarFaltantes({ forzar = false } = {}) {
 
 /** Al abrir la app: un rato después (para no competir con el arranque), las que falten. */
 export function programarPortadas(ms = 90000) {
-  if (modoPrueba() || !faltantes().length) return;
+  if (modoPrueba() || !puedeCorrerSola('portadas-estilos') || !faltantes().length) return; // nube (T52): sin Estilos abierto no se hace ninguna
   const t = setTimeout(() => generarFaltantes().catch((x) => console.warn('[portadas]', x?.message || x)), ms);
   t.unref?.();
 }

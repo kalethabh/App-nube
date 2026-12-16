@@ -1,4 +1,5 @@
 // Abajo del inicio: «Por producto» (lo hecho y lo invertido en cada uno) y «Lo último» (lo que terminó hace poco).
+import { useSyncExternalStore } from 'react';
 import { Clapperboard, Images, Package } from 'lucide-react';
 import { Esqueleto } from '../../componentes/index.js';
 import { miniatura } from '../../datos/api.js';
@@ -40,7 +41,26 @@ function porProducto({ anuncios, lotes, investigaciones, inversion }) {
 
 const INVESTIGACION = { lista: 'Lista', investigando: 'En curso', error: 'Con error' };
 
-export function PorProducto({ cargando, ...fuentes }) {
+// en el celular la tabla son tarjetitas de tres columnas (inicio.css) y cualquier grupo de datos cabe
+const CELULAR = '(max-width: 640px)';
+const useCelular = () =>
+  useSyncExternalStore(
+    (avisar) => {
+      const mq = window.matchMedia(CELULAR);
+      mq.addEventListener('change', avisar);
+      return () => mq.removeEventListener('change', avisar);
+    },
+    () => window.matchMedia(CELULAR).matches
+  );
+
+/** `ve(id)`: si la sección de esa columna está abierta. Con las cinco columnas manda inicio.css. */
+export function PorProducto({ cargando, ve, ...fuentes }) {
+  const celular = useCelular();
+  const conVideos = ve('anuncios');
+  const conLotes = ve('imagenes');
+  const conInvestigacion = ve('investigacion');
+  const todas = conVideos && conLotes && conInvestigacion;
+  const columnas = todas || celular ? undefined : { gridTemplateColumns: ['minmax(0, 2.2fr)', conVideos && '0.6fr', conLotes && '0.6fr', conInvestigacion && '1fr', 'minmax(120px, 1.3fr)'].filter(Boolean).join(' ') };
   const lista = cargando ? null : porProducto(fuentes);
   const max = Math.max(0.01, ...(lista || []).map((p) => p.dolares));
   return (
@@ -54,31 +74,31 @@ export function PorProducto({ cargando, ...fuentes }) {
       {!lista ? (
         <Esqueleto forma="texto" lineas={4} />
       ) : !lista.length ? (
-        <p className="ini-vacio ini-vacio--texto">Cuando hagas anuncios de un producto, aquí verás lo hecho y lo invertido.</p>
+        <p className="ini-vacio ini-vacio--texto">{conVideos || conLotes ? 'Cuando hagas anuncios de un producto, aquí verás lo hecho y lo invertido.' : 'Aquí verás lo invertido en cada producto.'}</p>
       ) : (
         <div className="ini-tabla" role="table" aria-label="Productos">
-          <div className="ini-tabla__fila ini-tabla__fila--cabeza" role="row">
+          <div className="ini-tabla__fila ini-tabla__fila--cabeza" role="row" style={columnas}>
             <span role="columnheader">Producto</span>
-            <span role="columnheader">Videos</span>
-            <span role="columnheader">Lotes</span>
-            <span role="columnheader">Investigación</span>
+            {conVideos ? <span role="columnheader">Videos</span> : null}
+            {conLotes ? <span role="columnheader">Lotes</span> : null}
+            {conInvestigacion ? <span role="columnheader">Investigación</span> : null}
             <span role="columnheader" className="ini-tabla__derecha">
               Invertido
             </span>
           </div>
           {lista.slice(0, MAX_PRODUCTOS).map((p) => (
-            <div key={p.id} className="ini-tabla__fila" role="row">
+            <div key={p.id} className="ini-tabla__fila" role="row" style={columnas}>
               <span role="cell" className="ini-tabla__producto">
                 <span className="ini-tabla__foto">{p.foto ? <img src={miniatura(p.foto, 80)} alt="" loading="lazy" /> : <Package size={14} aria-hidden="true" />}</span>
                 <span className="ini-tabla__nombre">{p.nombre}</span>
               </span>
-              <span role="cell" className="t-num" data-etiqueta="Videos">
+              {conVideos ? <span role="cell" className="t-num" data-etiqueta="Videos">
                 {numero(p.anuncios)}
-              </span>
-              <span role="cell" className="t-num" data-etiqueta="Lotes">
+              </span> : null}
+              {conLotes ? <span role="cell" className="t-num" data-etiqueta="Lotes">
                 {numero(p.lotes)}
-              </span>
-              <span role="cell" className="ini-tabla__investigacion">
+              </span> : null}
+              {conInvestigacion ? <span role="cell" className="ini-tabla__investigacion">
                 {p.investigacion && INVESTIGACION[p.investigacion] ? (
                   <a className={`ini-etiqueta ini-etiqueta--${p.investigacion}`} href={enlace.investigacion(p.id)}>
                     {INVESTIGACION[p.investigacion]}
@@ -88,7 +108,7 @@ export function PorProducto({ cargando, ...fuentes }) {
                     Investigar
                   </a>
                 )}
-              </span>
+              </span> : null}
               <span role="cell" className="ini-tabla__derecha ini-tabla__inversion" data-etiqueta="Invertido">
                 <span className="ini-tabla__pista" aria-hidden="true">
                   <span style={{ width: `${(p.dolares / max) * 100}%` }} />
@@ -103,13 +123,13 @@ export function PorProducto({ cargando, ...fuentes }) {
   );
 }
 
-export function Recientes({ recientes, anuncios, lotes }) {
+export function Recientes({ recientes, anuncios, lotes, verTodo }) {
   const fotoDe = (r) => (r.tipo === 'lote' ? lotes.find((l) => l.lote === r.slug)?.portada : anuncios.find((a) => a.slug === r.slug)?.miniatura) || null;
   return (
     <section className="ini-tarjeta ini-recientes" aria-label="Lo último">
       <header className="ini-tarjeta__cabecera">
         <h2 className="ini-tarjeta__titulo">Lo último</h2>
-        <a className="ini-tarjeta__enlace" href={enlace.anuncios()}>
+        <a className="ini-tarjeta__enlace" href={verTodo}>
           Ver todo
         </a>
       </header>

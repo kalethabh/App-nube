@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Download, Search, Settings, ShieldCheck, Trash2, UserCheck, UserX } from 'lucide-react';
 import { Boton, CabeceraPagina, EstadoVacio, Insignia, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, refrescar, useDatos } from '../../datos/api.js';
-import { useCuenta, SECCIONES } from '../../datos/cuenta.js';
+import { entornoDe, esSoloDuenoEnNube, etapaDeSeccion, useCuenta, SECCIONES } from '../../datos/cuenta.js';
 import { fechaRelativa } from '../../datos/formato.js';
 import './usuarios.css';
 
@@ -25,7 +25,23 @@ function InsigniaRol({ rol }) {
   return <Insignia estado="listo" tamano="chico" texto={rol === 'socio' ? 'Socio' : 'Empleado'} />;
 }
 
-function Persona({ u, permisosPreparados, alGuardar, alQuitar = null }) {
+/**
+ * En la nube, lo que todavía no puede usar el equipo aunque lo marques (NUBE-012 y NUBE-014): «Etapa 3» si la sección no ha
+ * llegado a su etapa y «Solo tú» si usa la IA de textos con tu sesión. En la Mac no sale ninguna marca.
+ */
+function MarcaNube({ id, entorno }) {
+  if (!entorno.nube) return null;
+  const etapa = etapaDeSeccion(id);
+  const marcas = [etapa > entorno.etapa ? `Etapa ${etapa}` : null, esSoloDuenoEnNube(id) ? 'Solo tú' : null].filter(Boolean);
+  if (!marcas.length) return null;
+  return (
+    <Insignia tono="neutro" tamano="chico" sinIcono>
+      {marcas.join(' · ')}
+    </Insignia>
+  );
+}
+
+function Persona({ u, entorno, permisosPreparados, alGuardar, alQuitar = null }) {
   const [rol, setRol] = useState(u.rol);
   const [secciones, setSecciones] = useState(() => new Set(u.secciones || []));
   const [guardando, setGuardando] = useState(false);
@@ -106,7 +122,8 @@ function Persona({ u, permisosPreparados, alGuardar, alQuitar = null }) {
             {SECCIONES.map((s) => (
               <label key={s.id} className={`us-seccion${secciones.has(s.id) ? ' us-seccion--si' : ''}`}>
                 <input type="checkbox" checked={secciones.has(s.id)} onChange={() => alternar(s.id)} />
-                <span>{s.nombre}</span>
+                <span style={{ flex: 1 }}>{s.nombre}</span>
+                <MarcaNube id={s.id} entorno={entorno} />
               </label>
             ))}
           </div>
@@ -134,6 +151,7 @@ export default function Usuarios() {
   const cuenta = useCuenta();
   const { aviso } = useAvisos();
   const activo = cuenta?.activo === true;
+  const entorno = entornoDe(cuenta);
   const { datos, error, recargar } = useDatos(`usuarios-lista-${activo ? 1 : 0}`, () => (activo ? pedirNuevo('/api/acceso/usuarios') : Promise.resolve(null)), { cadaMs: 30000 });
   const [filtro, setFiltro] = useState('');
   // al abrir, el contador de pendientes del menú se pone al día con la lista
@@ -184,7 +202,7 @@ export default function Usuarios() {
           {datos?.permisosPreparados === false ? (
             <div className="us-aviso" role="status">
               <p>
-                <strong>Falta preparar los permisos por sección en Supabase.</strong> Descarga el SQL, pégalo en el SQL Editor de tu proyecto y pulsa Run. Mientras tanto, las cuentas aprobadas conservan el acceso de antes.
+                <strong>Falta preparar la base de datos: corre {datos.falta || 'deploy/supabase-permisos-google.sql'} en Supabase.</strong> Descarga el SQL, pégalo en el SQL Editor de tu proyecto y pulsa Run. Mientras tanto, solo tú entras: las demás personas ven un aviso en cada sección.
               </p>
               <Boton variante="secundario" tamano="chico" icono={Download} href="/api/acceso/permisos.sql" download="kads-permisos.sql">Descargar el SQL</Boton>
             </div>
@@ -201,11 +219,16 @@ export default function Usuarios() {
             {local ? <Boton variante="secundario" tamano="chico" icono={Download} href="/api/acceso/usuarios.csv" download="kads-usuarios.csv">Descargar CSV</Boton> : null}
             <Boton variante="fantasma" tamano="chico" icono={Settings} href="#/ajustes?seccion=cuentas">Cuentas y accesos</Boton>
           </div>
+          {entorno.nube ? (
+            <p className="us-persona__nota">
+              En la nube, «Etapa» y su número marcan las secciones que todavía no están abiertas, y «Solo tú», las que allá solo usa quien administra. En la Mac, cada persona usa lo que le marques.
+            </p>
+          ) : null}
           {error ? <p className="us-error">{error.message}</p> : null}
           {datos && !lista.length ? <EstadoVacio icono={UserCheck} titulo={filtro ? 'Nadie con ese nombre o correo' : 'Todavía no hay más cuentas'} descripcion={local ? 'Comparte la dirección de la app: cada persona escribe su nombre y su correo, le llega un código y aparece aquí para que la apruebes.' : 'Comparte la dirección de la app: cada persona entra con Google o crea su cuenta, y aparece aquí para que la apruebes.'} /> : null}
           <ul className="us-lista">
             {lista.map((u) => (
-              <Persona key={u.id} u={u} permisosPreparados={datos?.permisosPreparados !== false} alGuardar={guardar} alQuitar={local ? quitar : null} />
+              <Persona key={u.id} u={u} entorno={entorno} permisosPreparados={datos?.permisosPreparados !== false} alGuardar={guardar} alQuitar={local ? quitar : null} />
             ))}
           </ul>
         </>

@@ -28,7 +28,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { parse } from 'node-html-parser';
-import { htmlArmado, htmlArmadoAislado, AGENTE, rutaDelNavegador } from './navegador.js';
+import { descargar } from '../descarga-segura.js';
+import { htmlArmado, htmlArmadoAislado, AGENTE, rutaDelNavegador, exigirNavegadorProtegido } from './navegador.js';
 
 const ANCHOS = [240, 480, 800, 1200];
 const ESPERA_MS = 30000;
@@ -49,12 +50,22 @@ const absoluta = (u, base) => {
 };
 const esShopify = (u) => /\/cdn\/shop\/|cdn\.shopify\.com/i.test(u);
 
+// (PRE-002) Toda descarga pasa por descarga-segura.js: nada de la red interna, ni por redirección (revisa cada salto).
 async function bajar(url, { accept = '*/*', tope = 40 * 1024 * 1024 } = {}) {
-  const r = await fetch(url, { headers: { 'User-Agent': AGENTE, Accept: accept }, redirect: 'follow', signal: AbortSignal.timeout(ESPERA_MS) });
+  const r = await descargar(url, { headers: { 'User-Agent': AGENTE, Accept: accept }, tope, tiempoMs: ESPERA_MS });
   if (!r.ok) throw new Error(`${r.status} en ${url}`);
-  const largo = Number(r.headers.get('content-length') || 0);
-  if (largo > tope) throw Object.assign(new Error('demasiado grande'), { grande: true });
-  return { bytes: Buffer.from(await r.arrayBuffer()), tipo: r.headers.get('content-type') || '' };
+  return { bytes: r.cuerpo, tipo: r.headers.get('content-type') || '' };
+}
+
+/**
+ * (PRE-002) Antes de dársela a Chrome: pasa por el mismo filtro (nombre, direcciones internas, cada redirección).
+ * FALLA CERRADO: solo si la revisión terminó con una respuesta (aunque sea 403 o 5xx) con una dirección aprobada se sigue;
+ * cualquier error (dirección no permitida, demasiadas redirecciones, plazo vencido, DNS que no responde) corta el clonado.
+ * -> la dirección FINAL ya aprobada (a esa, no a la original, es a la que se manda a Chrome)
+ */
+async function revisarDireccion(url) {
+  const r = await descargar(url, { tope: 1, cortar: true, tiempoMs: 15000, headers: { 'User-Agent': AGENTE } });
+  return r.url;
 }
 
 /** Corre de a `n` tareas a la vez. */
@@ -261,6 +272,7 @@ export const RE_RASTREO = /(googletagmanager|google-analytics|gtag\(|\bfbq\(|fbe
 const RE_DATOS = /json|template|text\/x-|importmap|speculationrules/i;
 
 export async function clonarLanding({ url, carpeta, alAvanzar = () => {}, ffmpeg = null, fiel = true }) {
+  await exigirNavegadorProtegido(); // (PRE-009) en la nube, sin Chrome protegido: 409 FUNCION_CERRADA_EN_NUBE, antes de abrir nada
   const assets = path.join(carpeta, 'assets');
   fs.mkdirSync(assets, { recursive: true });
   const avisos = [];
@@ -275,7 +287,8 @@ export async function clonarLanding({ url, carpeta, alAvanzar = () => {}, ffmpeg
     try {
       const t = (await bajar(url, { accept: 'text/html' })).bytes.toString('utf8');
       if (sirve(t)) html = t;
-    } catch {
+    } catch (e) {
+      if (e?.codigo === 'DIRECCION_NO_PERMITIDA') throw e; // (PRE-002) una dirección interna corta el clonado: no pasa a Chrome
       /* la tienda no le contesta a la app: va la liviana */
     }
     // (2026-11-24k) y leído COMO LO LEE EL NAVEGADOR: las etiquetas que la tienda deja sin cerrar (el <path> de sus
@@ -287,7 +300,10 @@ export async function clonarLanding({ url, carpeta, alAvanzar = () => {}, ffmpeg
       avisos.push('La tienda no entregó su página directo (protección anti-bots): la copié ya armada, sin su JavaScript (los desplegables o selectores pueden no funcionar).');
     }
   }
-  if (!html) html = await htmlArmado(url);
+  if (!html) {
+    const aprobada = await revisarDireccion(url); // (PRE-002) Chrome solo se abre con una dirección que el filtro ya aprobó (también tras sus redirecciones)
+    html = await htmlArmado(aprobada);
+  }
   if (!html) {
     avisos.push('No encontré el navegador de la app: copié la página sin correr su JavaScript (algunos carruseles o imágenes pueden faltar).');
     html = (await bajar(url, { accept: 'text/html' })).bytes.toString('utf8');

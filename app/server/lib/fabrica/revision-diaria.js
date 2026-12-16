@@ -16,6 +16,7 @@ import { notificar } from '../notificaciones.js';
 import { dirFabrica, leerAjustes } from './reglas.js';
 import { leerProductoFabrica, anotar, recordarGanadores } from './datos.js';
 import { juntarDatos, diagnosticar } from './diagnostico.js';
+import { puedeCorrerSola } from '../tareas-automaticas.js';
 
 const DIA_MS = 24 * 3600000;
 
@@ -118,6 +119,7 @@ export function programarRevision() {
   if (programada || process.env.FABRICA_SIN_REVISION === '1') return;
   programada = true;
   const tocar = () => {
+    if (!puedeCorrerSola('revision-fabrica')) return; // nube (T52): la Fábrica espera a su etapa
     if (Date.now() - ultimaVez() < DIA_MS) return;
     revisarTodo().catch((e) => console.error('[fabrica] revisión diaria:', e?.message || e));
   };

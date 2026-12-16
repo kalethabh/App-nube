@@ -34,6 +34,8 @@ import { rutaPieza } from './piezas.js';
 import { resolverIntencion, compararSoloTitulos, indiceTitular, textoContrato, CONTRATO } from './intencion.js';
 import { titulosDelCerebro } from './copy-lote.js';
 import { leccionesParaElModelo as leccionesDelVoto } from '../oficina-votos.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 export const DIR = path.join(TEMP, '_chat-imagenes');
 const RE_ID = /^[a-f0-9]{10}$/;
@@ -41,6 +43,8 @@ export const MAX_NUEVAS = 4;
 const TOPE_MENSAJES = 300;
 const FORMATOS = ['1:1', '9:16', '4:5'];
 const pensando = new Map(); // id -> fecha de inicio (el chat en el que la IA está contestando)
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && pensando.size ? 'La IA está contestando en un chat de imágenes: actualiza cuando termine.' : null));
 
 const ahora = () => new Date().toISOString();
 const limpio = (t, n = 4000) => String(t ?? '').replace(/\r/g, '').trim().slice(0, n);
@@ -482,7 +486,8 @@ export async function enviar(id, { texto = '', adjuntos = [], formato = null, ca
     if (r) return vistaChat(id);
   }
   pensando.set(id, ahora());
-  responder(id, mensaje, preferido);
+  // (NUBE-009) pase lo que pase al contestar, el marcador se suelta: si no, «Actualizar» esperaría para siempre
+  responder(id, mensaje, preferido).catch((e) => console.error('[chat-imagenes]', e)).finally(() => pensando.delete(id));
   return vistaChat(id);
 }
 

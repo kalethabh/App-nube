@@ -1,0 +1,222 @@
+{
+  "nombre": "Kads Studio",
+  "modo": "brownfield",
+  "fase": 6,
+  "voz": "negocio",
+  "rigor": "alto",
+  "contrato": "avisar",
+  "paralelo_max": 5,
+  "autonomia": "guiada",
+  "objetivo": "Dejar Kads Studio funcionando 100 % en la nube (Vercel + Supabase) para el usuario y su equipo, con la seguridad pendiente cerrada, y después mejorar sus bases técnicas y su experiencia.",
+  "restricciones": [
+    "Conservar lo que ya funciona, incluidas la app de la Mac y las copias instaladas",
+    "Vercel Pro y un Supabase nuevo solo para Kads; el Supabase de Effi no se toca",
+    "Presupuesto: solo Vercel Pro con su uso incluido y Supabase gratis en una organización aparte (D-071). Sin cómputo mayor, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren; lo que pida más va a fase futura y se avisa",
+    "Orden: seguridad pendiente (SEG-003, 005, 010, 011, 012, 020), Kads en la nube, ola 2 de bases y ola 3 de experiencia",
+    "Cobros y pagos fuera del plano: fase futura, sin diseñar ni investigar",
+    "Preguntar antes de cambiar CLAUDE.md o AGENTS.md",
+    "Nada que cobre sin mostrar el costo y recibir un sí",
+    "Fusionar en main publica a las copias instaladas: siempre con el sí del usuario"
+  ],
+  "creado": "2026-12-15",
+  "tipo": "herramienta-interna",
+  "audiencia": "El usuario y su equipo",
+  "escala": "Un equipo de hasta 10 personas, 3 de ellas haciendo videos, unas 90 a 100 horas de motor al mes",
+  "etapa": "usuarios-reales",
+  "metricaExito": "Las 5 etapas pasan su prueba real y durante 30 días los anuncios se hacen solo en la nube, sin perder uno ni pagar dos veces",
+  "alcance": {
+    "version": "recomendada",
+    "flujoPrincipal": [
+      "Entra a Kads en la nube con Google",
+      "Encuentra allí los productos y anuncios que tenía en la Mac",
+      "Hace un anuncio de imagen: ve el costo, acepta y lo descarga",
+      "Hace una landing para un producto y la descarga",
+      "Hace un video: revisa el guion y el costo, y sigue el avance",
+      "Descarga el MP4 terminado",
+      "Abre una sección a alguien de su equipo",
+      "Actualiza Kads y todo sigue en su lugar"
+    ],
+    "noGoals": [
+      "Cobros, planes, tarjetas y suscripciones: fase futura, cuando el usuario lo pida",
+      "Abrir Kads a clientes y separar datos por negocio: junto con los cobros",
+      "Reescribir la app o pasarla a otra base de datos: si una sola máquina no alcanza",
+      "Que el equipo use la IA de textos en la nube: cuando haya una clave de pago por uso (backlog)",
+      "Cambiar a APIMart o AI Gateway: fase futura, porque cobran aparte",
+      "Motor siempre encendido: fase futura, porque supera el uso incluido",
+      "Sincronizar la Mac y la nube al mismo tiempo: no está previsto",
+      "Varios motores a la vez: si hay espera por videos casi todos los días",
+      "App móvil nativa: no está prevista; la web debe servir en celular",
+      "Quitar la app de la Mac o las copias instaladas: no está previsto"
+    ]
+  },
+  "modulos": [
+    {
+      "nombre": "seguridad",
+      "objetivo": "Cerrar los pendientes de la auditoría antes de la nube",
+      "depende": []
+    },
+    {
+      "nombre": "nube",
+      "objetivo": "Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos",
+      "depende": [
+        "seguridad"
+      ]
+    },
+    {
+      "nombre": "bases",
+      "objetivo": "Pruebas, errores, respaldos y versiones (ola 2)",
+      "depende": [
+        "nube"
+      ]
+    },
+    {
+      "nombre": "experiencia",
+      "objetivo": "Accesibilidad, errores claros y carga (ola 3)",
+      "depende": [
+        "bases"
+      ]
+    }
+  ],
+  "capacidades": [
+    "auth",
+    "datos",
+    "api",
+    "frontend",
+    "deploy",
+    "observabilidad",
+    "archivos",
+    "video",
+    "trabajos",
+    "ia",
+    "ia-media"
+  ],
+  "tiempos": {
+    "3": {
+      "inicio": "2026-12-15T11:44:21.445Z",
+      "fin": "2026-12-15T12:02:04.086Z"
+    },
+    "4": {
+      "inicio": "2026-12-15T12:02:04.092Z",
+      "fin": "2026-12-15T13:27:46.661Z"
+    },
+    "5": {
+      "inicio": "2026-12-15T13:27:46.667Z",
+      "fin": "2026-12-15T13:31:13.031Z"
+    },
+    "6": {
+      "inicio": "2026-12-15T13:31:13.032Z"
+    }
+  },
+  "actualizado": "2026-12-16T03:15:25.494Z",
+  "relevo": {
+    "decisiones": 76
+  },
+  "necesidades": {
+    "rasgos": [
+      "spa",
+      "postgres",
+      "proceso-largo",
+      "worker-cola",
+      "subidas-directas",
+      "archivos-grandes",
+      "generacion-imagenes",
+      "generacion-video",
+      "voz-sintetica",
+      "api-generativa",
+      "errores",
+      "cron"
+    ],
+    "presupuesto": "bajo",
+    "comercial": true,
+    "region": "latam",
+    "preferir": [
+      "supabase",
+      "vercel"
+    ],
+    "evitar": []
+  },
+  "perfil": "react-vite-supabase-vercel",
+  "calidad": {
+    "prioridades": [
+      "no perder datos ni pagar dos veces",
+      "costo controlado",
+      "conservar lo que funciona"
+    ],
+    "sacrificio": "rapidez de encendido"
+  },
+  "entorno": {
+    "base": "local",
+    "paralelo_base": false
+  },
+  "proveedores": {
+    "hosting-web": "vercel",
+    "base-de-datos": "supabase",
+    "auth": "supabase-auth",
+    "almacenamiento": "supabase-storage"
+  },
+  "versiones": {
+    "express": {
+      "version": "5.3.0",
+      "fuente": "https://registry.npmjs.org/express",
+      "verificado": "2026-12-15"
+    },
+    "react": {
+      "version": "19.3.1",
+      "fuente": "https://registry.npmjs.org/react",
+      "verificado": "2026-12-15"
+    },
+    "vite": {
+      "version": "8.4.4",
+      "fuente": "https://registry.npmjs.org/vite",
+      "verificado": "2026-12-15"
+    },
+    "@vitejs/plugin-react": {
+      "version": "6.3.1",
+      "fuente": "https://registry.npmjs.org/@vitejs/plugin-react",
+      "verificado": "2026-12-15"
+    },
+    "remotion": {
+      "version": "4.0.550",
+      "fuente": "https://registry.npmjs.org/remotion",
+      "verificado": "2026-12-15"
+    },
+    "@remotion/cli": {
+      "version": "4.0.550",
+      "fuente": "https://registry.npmjs.org/@remotion/cli",
+      "verificado": "2026-12-15"
+    },
+    "@remotion/player": {
+      "version": "4.0.550",
+      "fuente": "https://registry.npmjs.org/@remotion/player",
+      "verificado": "2026-12-15"
+    },
+    "node-html-parser": {
+      "version": "9.0.22",
+      "fuente": "https://registry.npmjs.org/node-html-parser",
+      "verificado": "2026-12-15"
+    },
+    "supabase": {
+      "version": "3.6.0",
+      "fuente": "https://registry.npmjs.org/supabase",
+      "verificado": "2026-12-15"
+    },
+    "eslint": {
+      "version": "10.17.0",
+      "fuente": "https://registry.npmjs.org/eslint",
+      "verificado": "2026-12-15"
+    },
+    "@playwright/test": {
+      "version": "1.66.0",
+      "fuente": "https://registry.npmjs.org/@playwright/test",
+      "verificado": "2026-12-15"
+    },
+    "@axe-core/playwright": {
+      "version": "4.14.1",
+      "fuente": "https://registry.npmjs.org/@axe-core/playwright",
+      "verificado": "2026-12-15"
+    }
+  },
+  "aprobaciones": {
+    "diseno": "2026-12-15"
+  }
+}

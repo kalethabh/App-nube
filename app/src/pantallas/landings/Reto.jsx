@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { CircleAlert, Check, ExternalLink, ImagePlus, LoaderCircle, Monitor, RotateCcw, ShoppingBag, Smartphone } from 'lucide-react';
 import { AreaTexto, Boton, useAvisos } from '../../componentes/index.js';
 import { pedirNuevo, useDatos } from '../../datos/api.js';
+import { MENSAJE_FUNCION_SIN_ABRIR, abiertaEnNube, useCuenta } from '../../datos/cuenta.js';
 import { ir } from '../../datos/rutas.js';
 import { AvisoWhatsapp, CambiarFin, PartesRapida } from './Rapida.jsx';
 
@@ -281,14 +282,16 @@ export function PasosReto({ l, onCambio }) {
 /** Paso 4: Shopify. El producto con sus 3 paquetes y la página en un tema NUEVO sin publicar; publicar solo con tu sí. */
 function PasoShopify({ l, ocupado, accion, rapida = false }) {
   const s = l.reto?.shopify || {};
-  const { datos } = useDatos('shopify:tiendas', () => pedirNuevo('/api/shopify/tiendas'));
+  // (NUBE-012) en la nube, publicar en Shopify espera a su etapa: se dice antes de tocar nada. En la Mac, siempre está.
+  const puede = abiertaEnNube(useCuenta(), 'publicar-shopify');
+  const { datos } = useDatos(puede ? 'shopify:tiendas' : null, () => pedirNuevo('/api/shopify/tiendas'));
   const tiendas = (datos?.tiendas || []).filter((t) => t.tipo === 'completo');
   const [tiendaId, setTiendaId] = useState('');
   const [seguro, setSeguro] = useState(false);
   const elegida = tiendaId || s.tienda?.id || tiendas[0]?.id || '';
   return (
     <div className="ld-reto__shopify" role="group" aria-label="Shopify">
-      <strong><ShoppingBag size={14} aria-hidden="true" /> {rapida ? 'Shopify, cuando tú digas' : 'Paso 4 · tu página en Shopify'}</strong>
+      <strong><ShoppingBag size={14} aria-hidden="true" /> {rapida ? (puede ? 'Shopify, cuando tú digas' : 'Publicar en Shopify') : 'Paso 4 · tu página en Shopify'}</strong>
       {s.estado === 'subiendo' ? <p className="ld-ayuda"><LoaderCircle size={13} className="girando" aria-hidden="true" /> Subiendo a Shopify…</p> : null}
       {s.estado === 'error' ? <p className="ld-error"><CircleAlert size={14} aria-hidden="true" /> {s.error}</p> : null}
       {s.estado === 'sin-publicar' || s.estado === 'publicado' ? (
@@ -301,7 +304,8 @@ function PasoShopify({ l, ocupado, accion, rapida = false }) {
           {s.aviso ? <p className="ld-ayuda"><CircleAlert size={13} aria-hidden="true" /> {s.aviso}</p> : null}
         </>
       ) : null}
-      {s.estado !== 'publicado' ? (
+      {!puede ? <p className="ld-ayuda">{MENSAJE_FUNCION_SIN_ABRIR}</p> : null}
+      {puede && s.estado !== 'publicado' ? (
         tiendas.length ? (
           <div className="ld-reto__acciones">
             <select aria-label="Tienda" value={elegida} onChange={(e) => setTiendaId(e.target.value)} disabled={ocupado}>
@@ -311,7 +315,7 @@ function PasoShopify({ l, ocupado, accion, rapida = false }) {
           </div>
         ) : <p className="ld-ayuda">Conecta una tienda con acceso completo en Shopify (menú Shopify) para crear el producto y el tema.</p>
       ) : null}
-      {s.estado === 'sin-publicar' ? (
+      {puede && s.estado === 'sin-publicar' ? (
         <div className="ld-reto__publicar">
           <label><input type="checkbox" checked={seguro} onChange={(e) => setSeguro(e.target.checked)} /> Revisé la vista previa: este tema reemplaza al que tiene mi tienda hoy.</label>
           <Boton variante="primario" tamano="chico" disabled={!seguro || ocupado} onClick={() => accion({ accion: 'publicar', confirmo: true }, 'Publicado')}>{rapida ? 'Publícalo' : 'Publicar en mi tienda'}</Boton>

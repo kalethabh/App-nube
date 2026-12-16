@@ -6,7 +6,8 @@
 // correo y su pantalla de espera entra sola.
 //
 //   pedirCodigo({ nombre, correo, ip, origen })     -> { ok } | { ok:false, status, error }
-//   verificarCodigo({ correo, codigo })             -> { ok, token, usuario } | { ok:false, status, error }
+//   verificarCodigo({ correo, codigo, ip })         -> { ok, token, usuario } | { ok:false, status, error }
+//   limitarIntento({ correo, direccion }) · ingresoCorrecto(...): el límite de intentos POR PERSONA (PRE-003), también para entrar con clave
 //   sesion(token)                                   -> { usuario:{ id, correo }, rol, nombre, secciones } | null
 //   cerrarSesion(token)
 //   listar() · cambiar(id, { rol, secciones }) · quitar(id) · csv()
@@ -14,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import net from 'node:net';
 import { TEMP, PUERTO_DE_PRUEBA } from './rutas.js';
 import { SECCIONES, normalizarSecciones } from '../../compartido/permisos.js';
 import { CORREO_VALIDO, enviarCorreo } from './correo.js';
@@ -24,13 +26,27 @@ const MIN = 60000;
 const VIDA_CODIGO = 10 * MIN;
 const INTENTOS = 5;
 const CODIGOS_POR_VENTANA = 3;
+const INTENTOS_POR_PAREJA = 10; // correo + dirección, en la ventana (masterplan/seguridad.md › Límites de uso)
+const INTENTOS_POR_DIRECCION = 30;
+// Tope por correo, desde cualquier dirección: lo normal de una persona es 3 códigos cada 15 minutos (12 por hora como mucho),
+// así que 20 por hora no la toca nunca; y para dejar a alguien sin código haría falta pedir 20 veces en una hora, cada vez desde
+// otra dirección (cada dirección ya está limitada a 30 intentos y cada pareja a 3 códigos). Frena el correo masivo a un buzón ajeno.
+const CODIGOS_POR_CORREO_Y_HORA = 20;
+const HORA = 60 * MIN;
+const TOPE_CONTADORES = 5000; // entradas por contador: la memoria no crece sin límite
+export const CODIGO_DEMASIADOS_INTENTOS = 'DEMASIADOS_INTENTOS';
 const VENTANA = 15 * MIN;
 const VIDA_SESION = 30 * 24 * 60 * MIN;
 const TOPE_USUARIOS = 200;
 export const ROLES_LOCALES = ['owner', 'socio', 'empleado', 'pendiente', 'rechazado'];
 
 const hash = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
-const ahora = () => Date.now();
+let reloj = Date.now;
+const ahora = () => reloj();
+/** Solo para las pruebas: un reloj simulado (sin argumento vuelve al de verdad). */
+export function usarReloj(fn) {
+  reloj = typeof fn === 'function' ? fn : Date.now;
+}
 const limpio = (t, n = 80) => String(t ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const correoLimpio = (c) => String(c || '').trim().toLowerCase().slice(0, 160);
 
@@ -59,24 +75,121 @@ function guardar(d) {
   const limpioD = {
     usuarios: d.usuarios.slice(-TOPE_USUARIOS),
     sesiones: d.sesiones.filter((s) => s.vence > t).slice(-500),
-    codigos: d.codigos.filter((c) => c.vence > t || (c.envios || []).some((e) => e > t - VENTANA)).slice(-300),
+    codigos: d.codigos.filter((c) => c.vence > t).slice(-300),
   };
   const tmp = `${ARCHIVO}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(limpioD, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, ARCHIVO);
 }
 
-// por IP: que nadie pida códigos sin parar (en memoria; se reinicia con la app)
-const porIp = new Map();
-function limiteIp(ip) {
-  const t = ahora();
-  const lista = (porIp.get(ip) || []).filter((x) => x > t - VENTANA);
-  if (lista.length >= 10) return false;
-  lista.push(t);
-  porIp.set(ip, lista);
-  if (porIp.size > 1000) porIp.delete(porIp.keys().next().value);
-  return true;
+// ---------------------------------------------------------------- el límite de intentos POR PERSONA (PRE-003)
+// Dos contadores en memoria, con ventana deslizante de 15 minutos: la PAREJA correo + dirección (10) y la DIRECCIÓN sola (30).
+// Nunca se cuenta por correo solo: así nadie bloquea a otra persona escribiendo su correo. La dirección de IPv6 se cuenta por
+// bloque /64. Un intento frenado no se anota (no alarga la espera). Cada contador tiene tope y se limpia solo.
+const parejas = new Map(); // `${correo}|${bloque}` -> [momentos]
+const direcciones = new Map(); // bloque -> [momentos]
+const envios = new Map(); // `${correo}|${bloque}` -> [momentos]: los códigos que se mandan por correo
+const enviosPorCorreo = new Map(); // correo -> [momentos], en la última hora
+let ultimaLimpieza = 0;
+
+function gruposIPv6(t) {
+  let texto = t;
+  const cola = texto.slice(texto.lastIndexOf(':') + 1);
+  if (cola.includes('.')) {
+    const [a, b, c, d] = cola.split('.').map(Number);
+    texto = `${texto.slice(0, texto.lastIndexOf(':') + 1)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const [izq, der] = texto.split('::');
+  const l = izq ? izq.split(':') : [];
+  const r = der ? der.split(':') : [];
+  return [...l, ...Array(der === undefined ? 0 : 8 - l.length - r.length).fill('0'), ...r].map((g) => parseInt(g, 16));
 }
+/** La «dirección» que se cuenta: una IPv4 tal cual, una IPv6 por su bloque /64; cualquier otra cosa, un solo cubo común. */
+export function bloqueDeDireccion(ip) {
+  const t = String(ip ?? '').trim().toLowerCase().replace(/%.*$/, '');
+  if (net.isIPv4(t)) return t;
+  if (!net.isIPv6(t)) return 'sin-direccion';
+  const g = gruposIPv6(t);
+  if (g.length !== 8 || g.some((x) => !Number.isInteger(x))) return 'sin-direccion';
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;
+  return `${g.slice(0, 4).map((x) => x.toString(16)).join(':')}::/64`;
+}
+
+function vigentes(mapa, clave, t, ventana = VENTANA) {
+  const lista = mapa.get(clave);
+  if (!lista) return null;
+  const v = lista.filter((x) => x > t - ventana);
+  if (!v.length) {
+    mapa.delete(clave);
+    return null;
+  }
+  if (v.length !== lista.length) mapa.set(clave, v);
+  return v;
+}
+function anotar(mapa, clave, t, ventana = VENTANA) {
+  const v = vigentes(mapa, clave, t, ventana) || [];
+  v.push(t);
+  mapa.delete(clave); // al final: lo más viejo queda primero y sale primero si se llena
+  mapa.set(clave, v);
+  while (mapa.size > TOPE_CONTADORES) mapa.delete(mapa.keys().next().value);
+}
+/** Lo que falta (ms) para poder anotar uno más, o 0 si todavía cabe. */
+function falta(v, limite, t, ventana = VENTANA) {
+  return v && v.length >= limite ? v[v.length - limite] + ventana - t : 0;
+}
+/** Quita lo vencido (cada medio minuto con uso, y cada minuto por su cuenta). */
+function barrer(t = ahora(), forzar = false) {
+  if (!forzar && t - ultimaLimpieza < 30000 && t >= ultimaLimpieza) return;
+  ultimaLimpieza = t;
+  for (const [mapa, ventana] of [[parejas, VENTANA], [direcciones, VENTANA], [envios, VENTANA], [enviosPorCorreo, HORA]]) for (const clave of [...mapa.keys()]) vigentes(mapa, clave, t, ventana);
+}
+setInterval(() => barrer(ahora(), true), MIN).unref();
+
+const frenado = (ms, texto) => {
+  const segundos = Math.max(1, Math.ceil(ms / 1000));
+  const minutos = Math.max(1, Math.ceil(segundos / 60));
+  return { ok: false, status: 429, codigo: CODIGO_DEMASIADOS_INTENTOS, segundos, minutos, error: texto(minutos) };
+};
+const unidad = (n) => `${n} ${n === 1 ? 'minuto' : 'minutos'}`;
+const llaveDePareja = (correo, bloque) => `${correoLimpio(correo)}|${bloque}`;
+
+/** Anota un intento de ingreso (entrar, registrarse, pedir un código o verificarlo). { ok:true } o { ok:false, status:429, codigo, segundos, minutos, error }. */
+export function limitarIntento({ correo, direccion } = {}) {
+  if (direccion === null) return { ok: true }; // sin dirección creíble (un servidor detrás de un proxy): nada que contar con una dirección común
+  const t = ahora();
+  barrer(t);
+  const bloque = bloqueDeDireccion(direccion);
+  const clave = llaveDePareja(correo, bloque);
+  const espera = Math.max(falta(vigentes(parejas, clave, t), INTENTOS_POR_PAREJA, t), falta(vigentes(direcciones, bloque, t), INTENTOS_POR_DIRECCION, t));
+  if (espera > 0) return frenado(espera, (n) => `Demasiados intentos. Prueba de nuevo en ${unidad(n)}.`);
+  anotar(parejas, clave, t);
+  anotar(direcciones, bloque, t);
+  return { ok: true };
+}
+/** Entró bien: la pareja vuelve a empezar. La dirección NO (30 intentos buenos o malos siguen siendo 30). */
+export function ingresoCorrecto({ correo, direccion } = {}) {
+  if (direccion === null) return;
+  parejas.delete(llaveDePareja(correo, bloqueDeDireccion(direccion)));
+}
+/** Cuántos códigos se mandan: 3 por pareja (correo + dirección) en 15 minutos y 20 por correo en una hora, desde cualquier dirección. */
+export function limitarEnvio({ correo, direccion } = {}) {
+  const t = ahora();
+  barrer(t);
+  const c = correoLimpio(correo);
+  const clave = direccion === null ? null : llaveDePareja(c, bloqueDeDireccion(direccion));
+  const porPareja = clave === null ? 0 : falta(vigentes(envios, clave, t), CODIGOS_POR_VENTANA, t);
+  const porCorreo = falta(vigentes(enviosPorCorreo, c, t, HORA), CODIGOS_POR_CORREO_Y_HORA, t, HORA);
+  if (porPareja > 0 || porCorreo > 0) {
+    return porCorreo >= porPareja
+      ? frenado(porCorreo, (n) => `Demasiados intentos. Prueba de nuevo en ${unidad(n)}.`)
+      : frenado(porPareja, (n) => `Ya te mandé 3 códigos. Espera ${unidad(n)} o usa el último que te llegó.`);
+  }
+  if (clave !== null) anotar(envios, clave, t);
+  anotar(enviosPorCorreo, c, t, HORA);
+  return { ok: true };
+}
+/** Solo para las pruebas: cuánto ocupan los contadores. */
+export const estadoLimites = () => ({ parejas: parejas.size, direcciones: direcciones.size, envios: envios.size + enviosPorCorreo.size, tope: TOPE_CONTADORES });
 
 /** Le manda un código de 6 números a su correo. */
 export async function pedirCodigo({ nombre, correo, ip = '', origen = '' }) {
@@ -86,14 +199,14 @@ export async function pedirCodigo({ nombre, correo, ip = '', origen = '' }) {
   const d = leer();
   const existe = d.usuarios.find((u) => u.correo === c);
   if (!existe && !esAdmin(c) && !n) return { ok: false, status: 400, error: 'Escribe tu nombre (es tu primera vez).' };
-  if (!limiteIp(ip || '?')) return { ok: false, status: 429, error: 'Pediste muchos códigos. Espera unos minutos.' };
+  const intento = limitarIntento({ correo: c, direccion: ip });
+  if (!intento.ok) return intento;
+  const envio = limitarEnvio({ correo: c, direccion: ip });
+  if (!envio.ok) return envio;
   const t = ahora();
-  const previo = d.codigos.find((x) => x.correo === c);
-  const envios = (previo?.envios || []).filter((e) => e > t - VENTANA);
-  if (envios.length >= CODIGOS_POR_VENTANA) return { ok: false, status: 429, error: 'Ya te mandé 3 códigos. Espera 15 minutos o usa el último que te llegó.' };
   const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   d.codigos = d.codigos.filter((x) => x.correo !== c);
-  d.codigos.push({ correo: c, hash: hash(`${c}:${codigo}`), vence: t + VIDA_CODIGO, intentos: 0, envios: [...envios, t], nombre: n || null, origen: limpio(origen, 200) || null });
+  d.codigos.push({ correo: c, hash: hash(`${c}:${codigo}`), vence: t + VIDA_CODIGO, intentos: 0, nombre: n || null, origen: limpio(origen, 200) || null });
   guardar(d);
   const r = await enviarCorreo({
     para: c,
@@ -106,8 +219,10 @@ export async function pedirCodigo({ nombre, correo, ip = '', origen = '' }) {
 }
 
 /** Revisa el código. Si está bien, abre una sesión (y si la persona es nueva, queda pendiente: su solicitud). */
-export async function verificarCodigo({ correo, codigo }) {
+export async function verificarCodigo({ correo, codigo, ip = '' }) {
   const c = correoLimpio(correo);
+  const intento = limitarIntento({ correo: c, direccion: ip });
+  if (!intento.ok) return intento;
   const cod = String(codigo || '').replace(/\D/g, '');
   const d = leer();
   const k = d.codigos.find((x) => x.correo === c);
@@ -130,6 +245,7 @@ export async function verificarCodigo({ correo, codigo }) {
   const token = crypto.randomBytes(32).toString('base64url');
   d.sesiones.push({ hash: hash(token), id: u.id, vence: ahora() + VIDA_SESION });
   guardar(d);
+  ingresoCorrecto({ correo: c, direccion: ip });
   return { ok: true, token, nuevo, usuario: paraLaPantalla(u) };
 }
 

@@ -36,6 +36,9 @@ import { analizarPagina, leer as leerLanding, carpetaDe as carpetaLanding, _para
 import { vincularCapturas } from './capturas.js';
 import { textosHumanos, preciosDe, imagenesDe, tipoDeArchivo } from './textos-js.js';
 import { AGENTE } from './navegador.js';
+import { descargar } from '../descarga-segura.js';
+import { registrarOcupado } from '../version.js';
+import { entornoNube } from '../../../compartido/permisos.js';
 
 const DIR = path.join(TEMP, '_landings', '_plantillas');
 const RE_ID = /^[a-z0-9-]{3,80}$/;
@@ -46,6 +49,8 @@ const MAX_ARCHIVOS = 400;
 export const INTERNOS = new Set(['plantilla.json', 'analisis.json', 'textos.json', 'original.html', 'index.html', 'registro-analisis.log', 'analisis-capturas']);
 const EXT_OK = /\.(html?|css|js|mjs|json|svg|webp|png|jpe?g|gif|avif|ico|woff2?|ttf|otf|mp4|webm)$/i;
 const enCurso = new Set();
+// (NUBE-009) Solo en la nube: analizar una plantilla de landing cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enCurso.size ? 'Se está analizando una plantilla de landing: actualiza cuando termine.' : null));
 
 export const carpetaPlantilla = (id) => {
   if (!RE_ID.test(String(id || ''))) throw new ErrorApp(404, 'No encuentro esa plantilla.');
@@ -242,11 +247,10 @@ export function guardarPlantilla({ nombre, html, analizar = true, motor = null, 
 }
 
 const bajar = async (url) => {
-  const r = await fetch(url, { headers: { 'User-Agent': AGENTE }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+  // (PRE-002) por el cliente seguro: nada de la red interna, ni por redirección
+  const r = await descargar(url, { headers: { 'User-Agent': AGENTE }, tope: MAX_ARCHIVO, tiempoMs: 30000 });
   if (!r.ok) throw new Error(`${r.status}`);
-  const b = Buffer.from(await r.arrayBuffer());
-  if (b.length > MAX_ARCHIVO) throw new Error('grande');
-  return b;
+  return r.cuerpo;
 };
 
 /**
@@ -406,8 +410,8 @@ export function analizarPlantilla(id, { motor } = {}) {
   const p = leerPlantilla(id);
   if (enCurso.has(id)) throw new ErrorApp(409, 'Ya la estoy analizando.');
   const m = ['claude', 'codex'].includes(motor) ? motor : p.motor || 'claude';
+  guardar(id, { estado: 'analizando', motor: m, analisisError: null, progreso: [] }); // (NUBE-009) antes de marcarla: si esto falla, no queda «en curso» para siempre
   enCurso.add(id);
-  guardar(id, { estado: 'analizando', motor: m, analisisError: null, progreso: [] });
   (async () => {
     try {
       const carpeta = carpetaPlantilla(id);

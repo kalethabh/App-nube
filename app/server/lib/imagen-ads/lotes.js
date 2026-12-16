@@ -20,6 +20,7 @@ import { leerJSON, existe, listar } from '../archivos.js';
 import { leerProducto, rutaFoto, urlFoto, idValido, PRODUCTOS, ErrorApp, aKebab, leerFicha } from '../productos.js';
 import { leerConfig } from '../config.js';
 import { modoPrueba } from '../procesos.js';
+import { puedeCorrerSola, claveAnuncio } from '../tareas-automaticas.js';
 import * as gasto from '../gasto.js';
 import { leerSkill } from './verificar.js';
 import { leerEstado, resumenDelLote } from './estado.js';
@@ -587,6 +588,9 @@ export async function asegurarPedidos(lote) {
   const c = leerJSON(R.conductor(carpeta));
   if (!c || c.estado !== 'listo' || Boolean(c.modoPrueba) !== modoPrueba()) return false;
   if (!pedidosSinTerminar(carpeta).length) return false;
+  // Nube (T52): ni el barrido de arranque ni abrir el lote (GET) retoman un lote con la sección Imágenes cerrada ni uno que vino a medias de la
+  // Mac (reabrir lo seguiría y, además, lo liberaría de la pausa). La persona lo sigue con «Continuar» o con un «Regenerar». En la Mac, igual que siempre.
+  if (!puedeCorrerSola('barrido-pedidos-imagen', { clave: claveAnuncio(lote) })) return false;
   const conductor = await import('../conductor.js');
   if (!conductor.tomarElMando()) return false;
   try {

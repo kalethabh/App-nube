@@ -15,6 +15,18 @@ import {
   ADAPTADORES_VIDEO,
   requerirClave,
 } from './config.js';
+import { anotarIntento, quitarIntento, leerMarca, esMarcaSinNumero, errorPorRevisar, enNube } from './marca-pedido.js';
+
+// Para quien llama: el error de una marca «Por revisar» y lo que hace falta para resolverla (NUBE-005, T14).
+export {
+  POR_REVISAR,
+  MARCA_SIN_RESPALDO,
+  esPorRevisar,
+  esSinRespaldo,
+  estadoDeMarca,
+  buscarPorRevisar,
+  olvidarMarca,
+} from './marca-pedido.js';
 
 function clave() {
   return requerirClave('KIE_API_KEY', 'crea tu cuenta en kie.ai y copia la key desde https://kie.ai/api-key');
@@ -130,16 +142,19 @@ export async function crearTarea(modelo, input, { callBackUrl } = {}) {
     const cerrarTurno = await turnoDeCreacion();
     let res;
     let texto;
+    let armado = false;
     try {
-      res = await fetch(KIE.base + KIE.crearTarea, {
-        method: 'POST',
-        headers: cabeceras(),
-        body: JSON.stringify(cuerpo),
-      });
+      // Antes de mandar: la clave y el cuerpo. Si esto falla (sin KIE_API_KEY, un JSON que no se puede armar) no salio nada.
+      const headers = cabeceras();
+      const body = JSON.stringify(cuerpo);
+      armado = true;
+      res = await fetch(KIE.base + KIE.crearTarea, { method: 'POST', headers, body });
       texto = await res.text();
     } catch (e) {
+      // Nada se mando (el error es el de siempre; err.rechazoClaro solo avisa a correrTarea que no hay nada que revisar).
+      if (!armado) throw marcar(errorCreacionIncierta(e, modelo), { rechazoClaro: true });
       // Sin conexion (no se llego a mandar nada): un error de siempre, reintentar no puede duplicar.
-      if (!res && noSeMando(e)) throw e;
+      if (!res && noSeMando(e)) throw marcar(e, { rechazoClaro: true });
       // El pedido pudo llegar a kie y la respuesta se perdio: no se sabe si creo (y va a cobrar) la tarea.
       throw errorCreacionIncierta(e, modelo);
     } finally {
@@ -163,16 +178,20 @@ export async function crearTarea(modelo, input, { callBackUrl } = {}) {
         await dormir(espera);
         continue;
       }
-      throw new Error('kie.ai devolvio 429 (demasiadas solicitudes). Espera unos segundos y reintenta.');
+      throw marcar(new Error('kie.ai devolvio 429 (demasiadas solicitudes). Espera unos segundos y reintenta.'), { rechazoClaro: true });
     }
+    // Rechazo CLARO (err.rechazoClaro): kie contesto que no (clave, saldo, 4xx) y no creo nada; la marca del pedido
+    // (marca-pedido.js) se borra. Un 5xx sin JSON o con code >= 500 no dice si la tarea se creo detras: la marca queda.
     if (json === null) {
-      throw new Error(`kie.ai devolvio una respuesta no-JSON (HTTP ${res.status}): ${texto.slice(0, 300)}`);
+      throw marcar(new Error(`kie.ai devolvio una respuesta no-JSON (HTTP ${res.status}): ${texto.slice(0, 300)}`), { rechazoClaro: res.status < 500 });
     }
     if (res.status === 401) {
-      throw new Error('kie.ai rechazo la clave (401). Revisa KIE_API_KEY en el .env.');
+      throw marcar(new Error('kie.ai rechazo la clave (401). Revisa KIE_API_KEY en el .env.'), { rechazoClaro: true });
     }
     if (json.code !== 200 || !json?.data?.taskId) {
-      throw new Error(`kie.ai no creo la tarea. code=${json.code} msg=${json.msg || json.message || '(sin mensaje)'}`);
+      const codigo = Number(json.code);
+      const claro = Number.isFinite(codigo) && codigo !== 200 && codigo < 500 && res.status < 500;
+      throw marcar(new Error(`kie.ai no creo la tarea. code=${json.code} msg=${json.msg || json.message || '(sin mensaje)'}`), { rechazoClaro: claro });
     }
     return json.data.taskId;
   }
@@ -581,6 +600,14 @@ export async function descargar(url, rutaDestino) {
  * proceso muere: la proxima corrida con la MISMA huella retoma esa tarea en
  * vez de crear otra, que podria cobrar dos veces.
  *
+ * LA MARCA ANTES DE PEDIR (NUBE-005, T14; produccion/marca-pedido.js), SOLO EN LA NUBE (KADS_NUBE=1, decision D-068; en la
+ * Mac, Windows y servidores propios todo sigue como antes, sin marca sin numero ni POR_REVISAR): antes de crear una tarea nueva se escribe en el
+ * mismo archivo { huella, intento } (y en la nube se espera a que el respaldo la cubra, hasta 30 s; si no, no se pide
+ * nada). Al recibir el numero se reemplaza por { taskId, ... }. Si el proceso muere entre las dos, al volver hay una marca
+ * sin numero: error POR_REVISAR (err.porRevisar), sin pedir otra; solo una persona decide repetir (olvidarMarca). Un
+ * rechazo claro de kie (clave, saldo, 4xx: err.rechazoClaro) borra la marca; una respuesta incierta (504, conexion cortada,
+ * 5xx) la deja. Sin `huella` no se anota nada.
+ *
  * La huella la calcula quien llama (sha1 del modelo, el prompt que se manda,
  * las opciones y el CONTENIDO de cada archivo de entrada): si algo cambio, ya no
  * es la misma tarea, y se pide una nueva. El pendiente viejo se reemplaza, pero
@@ -670,6 +697,32 @@ async function apartarPendienteViejo(archivoPendiente, pendiente, nombre) {
 }
 
 /**
+ * Hay una marca SIN numero de OTRO pedido (cambio el prompt, una imagen de entrada o el modelo) y se va a pedir uno nuevo
+ * encima. No se sabe si aquel se creo en kie: se anota aparte (<archivo>.kie-reemplazada.json, la misma lista de
+ * apartarPendienteViejo) y se avisa, para que no se pierda de vista.
+ */
+function apartarIntentoSinNumero(archivoPendiente, marca, nombre) {
+  const rutaAparte = archivoPendiente.replace(/\.kie-pendiente\.json$/, '.kie-reemplazada.json');
+  let lista = [];
+  try {
+    lista = JSON.parse(fs.readFileSync(rutaAparte, 'utf8'));
+    if (!Array.isArray(lista)) lista = [];
+  } catch {
+    // no habia ninguna
+  }
+  lista.push({ ...marca, estado: 'sin numero: no se sabe si se creo en kie', reemplazada: new Date().toISOString() });
+  try {
+    fs.writeFileSync(rutaAparte, JSON.stringify(lista, null, 2));
+  } catch {
+    // queda en la consola
+  }
+  console.log(
+    `  !  ${nombre}: habia un pedido anotado sin numero de otra peticion (${marca.modelo || 'modelo sin anotar'}); no se sabe si kie lo creo. ` +
+      `Este pedido cambio (prompt, imagenes o modelo): se pide uno nuevo. Aquel queda anotado en ${path.basename(rutaAparte)}.`
+  );
+}
+
+/**
  * Bajar el resultado de una tarea que ya termino bien (kie ya la cobro): bajar
  * otra vez no cobra, asi que un fallo pasajero (red, HTTP >= 500, 429) se sigue
  * intentando hasta rachaMaximaMs, con espera creciente; un 4xx se intenta una
@@ -724,6 +777,7 @@ export function esPagadaSinBajar(e) {
  */
 async function correrTarea({ model, input, rutaDestino, huella, alActualizar, alAvisar, timeoutMs, topeMs, antesDeCrear = null }) {
   const archivoPendiente = huella ? rutaPendiente(rutaDestino) : null;
+  const conMarca = Boolean(archivoPendiente) && enNube(); // la marca sin numero solo existe en la nube
   const nombre = path.basename(rutaDestino);
   // Sin alAvisar de quien llama, el aviso sale por consola igual.
   const avisar =
@@ -746,6 +800,14 @@ async function correrTarea({ model, input, rutaDestino, huella, alActualizar, al
 
   // 1) La misma tarea quedo en marcha en una corrida anterior: se retoma.
   const pendiente = archivoPendiente ? leerPendiente(archivoPendiente) : null;
+  // 0) Una marca SIN numero: el pedido se iba a hacer y el proceso murio antes de saber si kie lo creo.
+  const marcaSinNumero = conMarca && !pendiente ? leerMarca(archivoPendiente) : null;
+  if (esMarcaSinNumero(marcaSinNumero)) {
+    // La misma peticion: no se pide otra (podria cobrar dos veces). Una persona decide (olvidarMarca).
+    if (marcaSinNumero.huella === huella) throw errorPorRevisar(rutaDestino, marcaSinNumero);
+    // Una peticion distinta (cambio el prompt, una imagen o el modelo): se pide la nueva, pero la vieja no se pierde de vista.
+    apartarIntentoSinNumero(archivoPendiente, marcaSinNumero, nombre);
+  }
   if (pendiente && pendiente.huella === huella) {
     taskId = pendiente.taskId;
     retomada = true;
@@ -777,7 +839,19 @@ async function correrTarea({ model, input, rutaDestino, huella, alActualizar, al
   // 2) Una tarea nueva.
   if (!resultado) {
     if (antesDeCrear) await antesDeCrear({ retomadaFallida });
-    taskId = await crearTarea(model, input);
+    // La marca va ANTES de crear: en la nube, ademas, el respaldo tiene que haberla cubierto (si no, no se pide nada).
+    let intento = null;
+    if (conMarca) {
+      intento = await anotarIntento({ archivo: archivoPendiente, huella, modelo: model });
+      if (intento.esperadoMs > 2000) console.log(`  ..  ${nombre}: la marca del pedido tardo ${tiempo(Math.round(intento.esperadoMs / 1000))} en quedar respaldada; pido ahora`);
+    }
+    try {
+      taskId = await crearTarea(model, input);
+    } catch (e) {
+      // Kie dijo que no (sin saldo, clave mala, 4xx): no se creo nada, no hay nada que revisar. Una respuesta incierta deja la marca.
+      if (intento && e?.rechazoClaro) quitarIntento(archivoPendiente, intento.id);
+      throw e;
+    }
     if (archivoPendiente) escribirPendiente(archivoPendiente, { taskId, modelo: model, huella, creado: new Date().toISOString() });
     alActualizar?.({ state: 'created', taskId, modeloReal: model });
     try {

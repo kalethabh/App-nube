@@ -27,6 +27,9 @@ import { entornoDelMotor } from '../lib/procesos.js';
 import * as colas from '../lib/colas.js';
 import { desdeLaApp, anuncioConPlan } from './editor.js';
 import { quitarTramo } from '../../../produccion/video-propio.js';
+import { estadoTarea, claveAnuncio, liberarImportado, MENSAJE_IMPORTADO } from '../lib/tareas-automaticas.js';
+import { registrarOcupado } from '../lib/version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 const MAX_VIDEO = 1024 * 1024 * 1024;
 const EXT_VIDEO = /\.(mp4|m4v|mov|webm|mkv|avi|3gp|mpe?g)$/i;
@@ -34,6 +37,8 @@ const MOTOR = path.join(RAIZ, 'produccion', 'video-propio.js');
 const SLUG = /^video-[a-z0-9-]{1,80}$/;
 const enMarcha = new Set();
 const transcribiendo = new Set();
+// (NUBE-009) Solo en la nube: un trabajo que sigue después de contestar cuenta para «Actualizar» (la Mac no cambia: ahí «Reiniciar la app» queda como siempre).
+registrarOcupado(() => (entornoNube().nube && (enMarcha.size || transcribiendo.size) ? 'Se está preparando o transcribiendo un video propio: actualiza cuando termine.' : null));
 const MAX_DESHACER = 30;
 
 const dirVersiones = (slug) => path.join(dirDe(slug), 'app', 'video-propio', 'versiones');
@@ -209,9 +214,33 @@ export default function rutasVideoPropio(app) {
     if (!SLUG.test(slug) || !segmentoValido(slug)) return res.status(404).json({ error: 'No encuentro ese video.' });
     const e = leerEstado(slug);
     if (!e) return res.status(404).json({ error: 'No encuentro ese video.' });
-    // la app se cerró a mitad: se vuelve a preparar
-    if (e.etapa === 'preparando' && !enMarcha.has(slug)) preparar(slug, { subtitulos: Boolean(e.subtitulosPedidos) });
-    res.set('Cache-Control', 'no-store').json({ slug, etapa: e.etapa, texto: e.texto || null, valor: e.valor ?? 0, error: e.error || null, aviso: e.aviso || null, nombre: e.nombre || null });
+    // la app se cerró a mitad: se vuelve a preparar. Nube (T52): solo si la sección está abierta y NO vino a medias de la Mac (preparar usa
+    // ffmpeg y, con subtítulos, ElevenLabs): abrir la pantalla no lo retoma; lo sigue la persona con «Continuar» (POST …/continuar).
+    let pausado = null;
+    if (e.etapa === 'preparando' && !enMarcha.has(slug)) {
+      const permiso = estadoTarea('retomar-video-propio', { clave: claveAnuncio(slug) });
+      if (permiso.correr) preparar(slug, { subtitulos: Boolean(e.subtitulosPedidos) });
+      else pausado = permiso.motivo;
+    }
+    res.set('Cache-Control', 'no-store').json({
+      slug, etapa: e.etapa, texto: pausado === 'importado' ? 'En pausa: vino a medias de tu Mac' : e.texto || null, valor: e.valor ?? 0, error: e.error || null,
+      aviso: pausado === 'importado' ? MENSAJE_IMPORTADO : e.aviso || null, nombre: e.nombre || null, ...(pausado ? { pausado } : {}),
+    });
+  });
+  // «Continuar» (T52): la decisión expresa de la persona sobre un video que quedó preparándose. Si vino a medias de la Mac, sale de la pausa
+  // y se vuelve a preparar aquí; si ya estaba en marcha o terminado, no hace nada. (El botón en la pantalla queda para la etapa 4.)
+  app.post('/api/videos-propios/:slug/continuar', (req, res) => {
+    if (!desdeLaApp(req, res)) return;
+    const { slug } = req.params;
+    if (!SLUG.test(slug) || !segmentoValido(slug)) return res.status(404).json({ error: 'No encuentro ese video.' });
+    const e = leerEstado(slug);
+    if (!e) return res.status(404).json({ error: 'No encuentro ese video.' });
+    if (estadoTarea('retomar-video-propio').motivo === 'sin-abrir') return res.status(409).json({ error: 'Esta parte todavía no está abierta.' });
+    if (e.etapa !== 'preparando' && e.etapa !== 'error') return res.status(200).json({ slug, etapa: e.etapa, continuado: false });
+    if (enMarcha.has(slug)) return res.status(200).json({ slug, etapa: e.etapa, continuado: false });
+    liberarImportado(claveAnuncio(slug)); // la persona lo pidió aquí: ya no es una pausa por venir de la Mac
+    preparar(slug, { subtitulos: Boolean(e.subtitulosPedidos) });
+    res.status(202).json({ slug, etapa: 'preparando', continuado: true });
   });
 
   app.post('/api/videos-propios/:slug/quitar', (req, res) => {

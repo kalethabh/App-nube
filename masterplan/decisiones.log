@@ -1,0 +1,77 @@
+2026-12-15 | D-001 | Kads pasa a la nube con Vercel Pro + Supabase propio, por etapas | contexto/plataforma.md, 2026-12-14
+2026-12-15 | D-002 | Orden del plano: seguridad pendiente, bases técnicas, experiencia y después cobro | pedido del usuario, 2026-12-15
+2026-12-15 | D-003 | Conservar lo que ya funciona; preguntar antes de cambiar CLAUDE.md o AGENTS.md | pedido del usuario, 2026-12-15
+2026-12-15 | D-004 | En pruebas se usa solo lo ya pagado; el motor queda apagado por defecto | contexto/plataforma.md, 2026-12-14
+2026-12-15 | D-005 | APIMart reemplaza a kie.ai; ElevenLabs sigue para voz (aún sin implementar) | contexto/plataforma.md, 2026-12-13
+2026-12-15 | D-006 | En la nube la generación va incluida en Kads; no se usa la cuenta de ChatGPT del cliente | contexto/plataforma.md, 2026-12-13
+2026-12-15 | D-007 | Textos por el AI Gateway de Vercel (aún sin implementar) | contexto/plataforma.md, 2026-12-12
+2026-12-15 | D-008 | Rigor alto, porque habrá cobros y datos de clientes (propuesto por Claude; el usuario puede cambiarlo) | fase 0, 2026-12-15
+2026-12-15 | D-009 | El plano se versiona en git; auditoria/ y evidencia/ no, porque describen fallas | fase 0, 2026-12-15
+2026-12-15 | D-010 | Kads se vende abierta: cualquiera se registra y paga solo, sin aprobación previa | respuesta del usuario, fase 1
+2026-12-15 | D-011 | Tipo SaaS con IA, con un espacio separado por negocio (supuesto, por confirmar) | propuesta de Claude, fase 1
+2026-12-15 | D-012 | Primera versión de pago: anuncios de imagen y video, versión recomendada | respuesta del usuario, fase 2
+2026-12-15 | D-013 | Los 3 estilos iniciales para clientes: Realista con narrador, Claymation y UGC; ya se usaron en anuncios del usuario y sus nombres no son de terceros (supuesto, por confirmar) | propuesta de Claude, fase 2
+2026-12-15 | D-014 | Plan mensual con saldo incluido y recargas aparte (supuesto, por confirmar) | propuesta de Claude, fase 2
+2026-12-15 | D-015 | El equipo propio conserva todas las secciones; el recorte es solo para clientes | propuesta de Claude, fase 2
+2026-12-15 | D-016 | El espacio por negocio se diseña en la fase 3 aunque se construya después de las olas 2 y 3 | fase 2
+2026-12-15 | D-017 | ADR-001: datos comunes separados por org_id en la base y una máquina temporal por trabajo; se descartan reescribir la app actual y una copia por negocio | propuesta de Claude, fase 3
+2026-12-15 | D-018 | La app de clientes es nueva y pequeña, en clientes/; la app actual, la Mac y las copias instaladas no cambian | propuesta de Claude, fase 3
+2026-12-15 | D-019 | ADR-002: la máquina temporal no tiene claves; todo lo que cobra pasa por la puerta de proveedores | propuesta de Claude, fase 3
+2026-12-15 | D-020 | ADR-003: la fila de trabajos vive en Postgres; no se usan Vercel Queues ni Daemons, en beta | propuesta de Claude, fase 3
+2026-12-15 | D-021 | ADR-004: proyecto de Supabase aparte para clientes; crearlo y pagarlo requiere el sí del usuario | propuesta de Claude, fase 3
+2026-12-15 | D-022 | ADR-005: cobro detrás de un adaptador; Paddle, Lemon Squeezy y Stripe desde Colombia no sirven; pasarela abierta hasta saber quién factura | propuesta de Claude, fase 3
+2026-12-15 | D-023 | ADR-006: APIMart se mantiene (D-005) con permiso por escrito, medición y segundo proveedor antes de vender | propuesta de Claude, fase 3
+2026-12-15 | D-024 | ADR-007: textos de clientes por AI Gateway, nunca con sesiones personales | propuesta de Claude, fase 3
+2026-12-15 | D-025 | Dos roles por negocio: dueño (paga, invita, cierra) y miembro (crea y gasta saldo) | default-kit, fase 3
+2026-12-15 | D-026 | 1 crédito = 0,01 USD de venta; el saldo del plan vence con el mes, las recargas no mientras la cuenta esté activa; paquetes de monto fijo; sin prueba gratis | default-kit, fase 3
+2026-12-15 | D-027 | El guion se cotiza aparte; editarlo a mano es gratis | propuesta de Claude, fase 3
+2026-12-15 | D-028 | 7 días para aprobar imágenes; un pedido incierto se devuelve a las 24 horas; papelera y cierre de cuenta de 30 días | default-kit, fase 3
+2026-12-15 | D-029 | Respaldo diario de la base, libro de saldo cada hora y copia nocturna de archivos en R2; recuperación minuto a minuto al llegar a 20 clientes de pago | propuesta de Claude, fase 3
+2026-12-15 | D-030 | SEG-009 y SEG-013 con las bases, SEG-007 al tocar la publicación, SEG-008 antes del primer cliente | propuesta de Claude, fase 3
+2026-12-15 | D-031 | Sin Docker en la Mac: las pruebas de base corren en GitHub Actions y las tareas de base van una por una | propuesta de Claude, fase 3
+2026-12-15 | D-032 | Kads factura en Colombia | respuesta del usuario, fase 4
+2026-12-15 | D-033 | Wompi detrás de un adaptador, cobro en pesos; plan con tarjeta guardada y recargas en su página de pago; recarga mínima propuesta 40.000 COP | propuesta de Claude, fase 4
+2026-12-15 | D-034 | Pagos y libro de saldo se conservan 10 años (Ley 962 de 2005, art. 28), por confirmar con el contador | propuesta de Claude, fase 4
+2026-12-15 | D-035 | El plano es solo la herramienta: Kads Studio 100 % en la nube (Vercel + Supabase), seguridad pendiente, ola 2 y ola 3. Cobros y pagos salen del plano y quedan como fase futura, sin diseñar ni investigar. Reemplaza D-011 a D-014 y D-017 a D-034 en lo que toque a venta, clientes y cobros | mensaje del usuario, fase 4
+2026-12-15 | D-036 | Con los cobros salen también clientes, cuentas por negocio y la app aparte en clientes/; el plano usa la nube ya construida. Quedan sin efecto D-010 a D-014, D-016 a D-034 salvo D-030 y D-031 | interpretación de Claude sobre D-035, se muestra para corregir
+2026-12-15 | D-037 | El orden es seguridad, nube por etapas, ola 2 y ola 3; SEG-008 va antes de abrir Landings en la nube | mensaje del usuario y propuesta de Claude, fase 4
+2026-12-15 | D-038 | Antes de encender se corrige que el motor exige .env (en la nube no existe), la doble descarga al arrancar y la demora al guardar el número de un pedido pagado | lectura del código, fase 4
+2026-12-15 | D-039 | kie.ai y la sesión de Claude o Codex siguen al encender; D-005 y D-007 pasan a backlog sin anularse | propuesta de Claude, fase 4
+2026-12-15 | D-040 | Copia semanal fuera de Supabase, porque sus copias diarias no incluyen los archivos | propuesta de Claude, fase 4
+2026-12-15 | D-041 | La nube se publica solo con «Actualizar», no con cada fusión | propuesta de Claude, fase 4
+2026-12-15 | D-042 | En la nube, las secciones con IA de textos son solo del dueño: los términos de Anthropic y ChatGPT no permiten compartir la cuenta. Se abren al equipo con una clave de pago por uso (D-007) | revisión de la fase 4
+2026-12-15 | D-043 | Antes de cada pedido de pago se guarda en la nube una marca de intento; con duda queda «Por revisar» y no se repite solo | revisión de la fase 4
+2026-12-15 | D-044 | Segunda y última vuelta: 0 BLOCKER; se corrigieron los 9 MAJOR y 6 MINOR del revisor y los 5 hallazgos y 5 ítems del crítico. Sin otra vuelta, por la regla de rigor alto | fase 4
+2026-12-15 | D-045 | Presupuesto obligatorio para todo el plano: solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro, el de Kads. Sin cómputo más grande, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren. Lo que necesite más no se diseña: va a fase futura y se avisa | mensaje del usuario, fase 4
+2026-12-15 | D-046 | Diseño aprobado por el usuario («Sí, así»), con la restricción D-045 | mensaje del usuario, fase 4
+2026-12-15 | D-047 | Por D-045 pasan a fase futura: motor siempre encendido y su vigilante, APIMart (D-005), AI Gateway (D-007), más de 3 personas haciendo videos y Contabo | revisión de las puertas con D-045
+2026-12-15 | D-048 | Tope de 18 USD con pausa en el proyecto de Vercel y tope de gasto encendido en Supabase, los dos antes del primer encendido; unas 90 a 100 horas de motor al mes | propuesta de Claude para cumplir D-045
+2026-12-15 | D-049 | El tope de Vercel para Kads es 18 USD menos lo que gasten los otros proyectos de la cuenta, porque los 20 incluidos son de todos; con menos de 10 disponibles no se enciende y se avisa. Corrige D-048 | revisión del plan, fase 5
+2026-12-15 | D-050 | Plan de construcción: 4 pasos en el orden pedido. Revisión única del plan: 0 BLOCKER; se corrigieron los 7 MAJOR y 5 MINOR, sin otra vuelta, según la regla de la fase 5 | fase 5
+2026-12-15 | D-051 | Los paquetes para copias instaladas se arman y firman en el repositorio privado; el público nunca tiene la clave | revisión del plan, fase 5
+2026-12-15 | D-052 | El usuario autoriza construir la ola 1 y confirma el uso de Vercel y Supabase en modo pruebas con lo ya pagado; pagar más se decide cuando la herramienta esté lista y se cobre | mensajes del usuario, fase 6
+2026-12-15 | D-053 | T02 no toca acceso.js, reservado por ag/diseno/marca-gala-fase-5; la ruta se normaliza antes, en un archivo común | choque detectado con quien-trabaja.mjs, fase 6
+2026-12-15 | D-054 | Orden de etapas en la nube: 1) encender y entrar, 2) anuncio de imagen, 3) landing, 4) video, 5) las demás. Lo que no ha llegado a su etapa queda oculto y apagado en la nube. Lo que solo sirve al video se construye después de la landing. D-045 sigue vigente | mensaje del usuario, fase 6
+2026-12-15 | D-055 | El embudo va en la etapa 5: no está pegado a la landing, es otra sección con su propio generador de pago. Publicar en Shopify también | lectura del código, fase 6
+2026-12-15 | D-056 | La etapa se elige con KADS_ETAPA en Vercel, para abrir secciones sin publicar a las copias instaladas; el conector de Claude queda apagado en la nube hasta la etapa 5 | propuesta de Claude, fase 6
+2026-12-15 | D-057 | No se construye nada nuevo hasta el sí del usuario a este orden; la ola 1, ya autorizada, solo termina lo que estaba en marcha | mensaje del usuario, fase 6
+2026-12-15 | D-058 | T13 incluye un filtro de red para Chrome, no solo su protección: una página ajena podría llevarlo a direcciones internas | auditoría de la ola 1
+2026-12-15 | D-059 | El repositorio App-nube se queda público por decisión del usuario, avisado de lo que se ve. Los documentos versionados no describen fallas abiertas, y ninguna clave ni dato personal va a git | respuesta del usuario, fase 6
+2026-12-15 | D-060 | Los medios de ganadores y de la biblioteca de Meta pasan de T17 a T33, antes de la etapa 5: sirven video por partes y su sección abre al final | reporte de T17
+2026-12-15 | D-061 | Supabase: el usuario delega la elección, siempre dentro del plan ya pagado. Kads va en la organización con Pro si queda como único proyecto activo; si hay otro, no se crea nada y se le muestran las salidas sin costo. Effi no se toca | respuesta del usuario, fase 6
+2026-12-15 | D-062 | Vercel: el usuario cree que los otros proyectos gastan poco, sin cifra. El tope de Kads empieza en 15 USD y se ajusta al ver la página Usage juntos en la etapa 1 | respuesta del usuario, fase 6
+2026-12-15 | D-063 | Excepción temporal a PRE-009: las capturas de landings en la Mac usan el lanzador de Remotion, igual que hoy y con más límites; en la nube quedan apagadas si la landing trae programas | auditoría de T13, se informa al usuario
+2026-12-15 | D-064 | Se agrega T51 en la ola 6: las pantallas abiertas no piden datos de secciones cerradas. Cambiar producto abre en la etapa 4 y la Fábrica en la 5 | reporte de T16
+2026-12-15 | D-065 | En la nube, los botones que usan IA de textos dentro de secciones del equipo también son solo del dueño; el equipo conserva ver y editar | auditoría de T16, aplica D-042
+2026-12-15 | D-066 | Se agrega T52 antes de encender: nada corre solo en la nube antes de su etapa, y lo que venga a medias de la Mac queda en pausa | auditoría de T16
+2026-12-15 | D-067 | Se agrega T53 antes de la etapa 2: el editor de imágenes también deja marca de pago | reporte de T14
+2026-12-15 | D-068 | La marca previa y «Por revisar» valen solo en la nube; la Mac y las copias instaladas siguen como hoy, porque allí no hay pantalla para liberar una pieza | revisión de T14
+2026-12-15 | D-069 | Publicar en Shopify desde una landing es función de la etapa 5 también en el servidor; Inicio no muestra restos de secciones cerradas | reporte de T19 y T51
+2026-12-15 | D-070 | Las etapas 2 y 3 hacen las imágenes con el ChatGPT del dueño, no con kie (decisión previa de 2026-11-27); la clave de kie entra en la etapa 4. La marca de pago de T14, T20 y T53 queda como red para el camino de kie | revisión de T53
+2026-12-15 | D-071 | Supabase: Kads va en una organización GRATIS, separada de Control EFFI. Reemplaza a D-061 y, solo en lo de Supabase, a D-045 (Vercel Pro sigue igual). El proyecto se crea desde cero en la etapa 1 con los SQL de deploy/. Centro de control y Effi no se tocan | decisión del usuario, tras borrar por error el proyecto Kads que estaba en Control EFFI
+2026-12-15 | D-072 | Límites del plan gratis que mandan: 1 GB de archivos, 5 GB de descarga al mes, 500 MB de base, 50 MB por archivo, pausa tras 1 semana sin uso y sin copias automáticas. Imagen y landing caben solo empezando con pocos datos; la Mac completa no se sube. Al pasarse no cobra: limita. El video (etapa 4) se vuelve a decidir antes de abrirlo. Se agrega T54 antes de T24 | precios y documentación de Supabase leídos hoy; tamaños medidos en la Mac
+2026-12-15 | D-073 | Vercel, proyecto kads-studio: Ignored Build Step en «No construyas nada» hasta publicar la etapa 1, para que ningún push compile ni gaste. La etapa 1 se publica a mano. Antes de probar «Actualizar» se cambia a «Solo producción»: «No construyas nada» también cancela el Deploy Hook. Los push a main los sigue frenando git.deploymentEnabled:false de vercel.json (T21), que se comprueba en la etapa 1 | ajuste del usuario; documentación y foro de Vercel leídos hoy
+2026-12-15 | D-074 | La nube empieza solo con los productos de la Mac (unos 96 MB). Biblioteca, lotes de imagen, anuncios y terminados se quedan en la Mac y se suben después si hacen falta | decisión del usuario
+2026-12-15 | D-075 | La nube se actualizará sola desde main, sin botón «Actualizar». Reemplaza a D-041 y, en lo de «Actualizar», a D-073. Hasta la etapa 1 Vercel sigue en «No construyas nada»; al abrirla pasa a «Solo producción», que compila main y no las ramas. Fusionar en main también publica a las copias instaladas: sigue pidiendo el «sí» del usuario. Se agrega T55 | decisión del usuario
+2026-12-15 | D-076 | Confirmado: el proyecto Kads que estaba en Control EFFI fue eliminado y no se recupera; Kads tendrá uno nuevo en una organización gratis (D-071, D-072) y empieza solo con los productos (D-074) | confirmación del usuario
+2026-12-16 | D-077 | El guardado automático nunca sube a main: si la carpeta está en main, o en una rama que sigue a main, va a guardado/<rama>, que Vercel no compila. En las demás ramas todo sigue igual. No se usa ignoreCommand | pendiente previo a la etapa 1

@@ -31,11 +31,14 @@ import { erroresEvidencia, evidenciaDe as evidenciaDeDoc, leerVigenciaDias, vige
 import { erroresParaCopy, paraCopyDe as paraCopyDeDoc, paraCopyATexto } from './investigacion-para-copy.js';
 import * as reddit from './investigacion-reddit.js';
 import { FORMATO_VOZ } from './modos-investigacion/index.js';
+import { lanzarAislada, limpiarAisladasViejas } from './modos-investigacion/aislada.js';
 import { erroresVoz, sellarVoz } from './modos-investigacion/voz-cliente.js';
 import { datoDeVoz } from './apify-fuentes.js';
 // (2026-12-04) la voz del cliente que el usuario mandó a «Para el copy» desde la pestaña Voz del cliente
 import { vozDelProducto, sumarVozAEvidencia, sumarVozAParaCopy, vozATexto } from './modos-investigacion/voz-para-copy.js';
 import { erroresConVoz, sellarConVoz, leerVoz, hayClave as hayClaveApify, leerTope as leerTopeApify } from './apify-reddit.js';
+import { registrarOcupado } from './version.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 export const SKILL = 'investigacion-mercado';
 const dir = (id) => path.join(PRODUCTOS, id, 'investigacion');
@@ -46,6 +49,8 @@ const ahora = () => new Date().toISOString();
 const leerTarea = (id) => leerJSON(rutaTarea(id));
 const guardarTarea = (id, t) => escribirJSON(rutaTarea(id), { ...t, actualizado: ahora() });
 const enMarcha = new Map();
+// (NUBE-009) Solo en la nube: la investigación de un producto cuenta como trabajo en marcha para «Actualizar» y para apagar el motor (la Mac no cambia).
+registrarOcupado(() => (entornoNube().nube && enMarcha.size ? 'Hay una investigación de producto en curso: actualiza cuando termine.' : null));
 
 const numeroDeFoto = (f) => Number(String(f).match(/(\d+)\./)?.[1]);
 
@@ -383,6 +388,8 @@ function armarSesion(id, { pais, retomar, vozReddit = null }) {
     herramientas: ['Read', 'Write', 'Edit', 'WebSearch', 'WebFetch'],
     permitidas: [`Read(./${rel}/**)`, `Read(./.claude/skills/${SKILL}/**)`, 'WebSearch', 'WebFetch', `Write(./${archivo})`, `Edit(./${archivo})`],
     prohibidas,
+    // (PRE-006) con internet, la sesión corre en su carpeta propia: solo ve este producto y su skill, y solo vuelve su archivo
+    aislar: { carpetas: [rel, `.claude/skills/${SKILL}`], salida: archivo },
     fraseInicio: `${nombreIA()} está investigando tu mercado`,
     timeoutMs: 90 * 60000,
     silencioMs: 12 * 60000,
@@ -506,7 +513,7 @@ async function correr(id, tarea, { retomar }) {
     return;
   }
   const sesion = andromeda ? armarSesionAndromeda(id, { pais: tarea.pais, retomar }) : soloVoz ? armarSesionVoz(id, { pais: tarea.pais, retomar, vozReddit: tarea.reddit }) : armarSesion(id, { pais: tarea.pais, retomar, vozReddit: tarea.reddit });
-  const r = await lanzarSesion({ ...sesion, uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', andromeda ? 'andromeda.log' : soloVoz ? 'voz.log' : 'investigacion.log') });
+  const r = await lanzarAislada(lanzarSesion, { ...sesion, uuid: tarea.uuid, alProgreso: avanzar, registro: path.join(dir(id), 'registro', andromeda ? 'andromeda.log' : soloVoz ? 'voz.log' : 'investigacion.log') });
   const fin = { ...tarea, fin: ahora(), medida: { turnos: r.turnos, duracionMs: r.duracionMs, motor: r.motor || null } };
   if (r.ok && leerInvestigacion(id) && (!andromeda || tieneAndromeda(leerInvestigacion(id)))) {
     fs.rmSync(anterior, { force: true });
@@ -547,6 +554,7 @@ function anotarVozCliente(id, r) {
 
 /** Al arrancar la app: una investigación que quedó a medias (la app se cerró) se marca para reintentar. */
 export function cerrarLasCortadas() {
+  limpiarAisladasViejas(); // (PRE-006) lo que dejó una app cerrada de golpe
   for (const id of listarDir(PRODUCTOS)) {
     const t = leerTarea(id);
     if (t?.estado === 'investigando' && !enMarcha.has(id) && !(t.uuid && sesionActiva(t.uuid))) {

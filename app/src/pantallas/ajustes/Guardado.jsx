@@ -1,8 +1,11 @@
 // Elegir una carpeta solo cambia el borrador; se aplica al guardar la configuración de este equipo.
 import { useEffect, useState } from 'react';
-import { CircleAlert, CircleCheck, FolderOpen, Save } from 'lucide-react';
-import { Boton, CampoTexto, Interruptor, Seccion, Selector, Tarjeta, useAvisos } from '../../componentes/index.js';
+import { CircleAlert, CircleCheck, Cloud, FolderOpen, HardDriveDownload, Save } from 'lucide-react';
+import { Boton, CampoTexto, Esqueleto, Interruptor, Seccion, Selector, Tarjeta, useAvisos } from '../../componentes/index.js';
+import { ErrorDeCarga } from '../../componentes/ErrorDeCarga.jsx';
 import { useDatos, invalidar } from '../../datos/api.js';
+import { descripcionDelError, textoDeFecha, TEXTO_SIN_COPIA, TEXTO_SIN_RESPALDO, useEstadoNube } from '../../datos/nube.js';
+import { useLugarDeClaves } from './Conexiones.jsx';
 
 async function pedir(url = '/api/guardado', opciones = {}) {
   const r = await fetch(url, { ...opciones, headers: { Accept: 'application/json', ...(opciones.body ? { 'Content-Type': 'application/json' } : {}) } });
@@ -26,8 +29,87 @@ function Linea({ titulo, e }) {
   );
 }
 
+/**
+ * Guardado en la nube: los datos se respaldan solos, no hay nada que elegir (ni carpeta, ni «Guardar ahora»).
+ * Los dos lugares de las fechas (último respaldo y última copia al disco) se llenan con `respaldo` y `copiaDisco` (texto ya escrito,
+ * por ejemplo «12 de diciembre, 10:30 · hace 3 h»). Sin dato, dicen que aún no se muestran. `cargando` los cambia por un esqueleto,
+ * `error` (un ErrorDeCarga o un texto) los reemplaza, y `sinFechas` los quita (quien no administra no ve fechas).
+ */
+export function GuardadoNube({ respaldo = null, copiaDisco = null, cargando = false, error = null, sinFechas = false }) {
+  return (
+    <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">
+      <Tarjeta>
+        <p className="ajustes__nota">En la nube, tus anuncios, productos y ajustes se respaldan solos. No tienes que elegir carpeta ni guardar nada.</p>
+        {sinFechas ? null : cargando ? (
+          <Esqueleto alto={72} />
+        ) : error ? (
+          error
+        ) : (
+          <div className="guardado__estado">
+            <div className="guardado__linea" data-lugar="fecha-respaldo">
+              <Cloud size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
+              <div>
+                <strong>Último respaldo</strong>
+                <p className="ajustes__nota">{respaldo || 'Todavía no se muestra la fecha.'}</p>
+              </div>
+            </div>
+            <div className="guardado__linea" data-lugar="fecha-copia-disco">
+              <HardDriveDownload size={16} strokeWidth={2} className="guardado__ok" aria-hidden="true" />
+              <div>
+                <strong>Última copia en tu disco</strong>
+                <p className="ajustes__nota">{copiaDisco || 'Todavía no se muestra la fecha.'}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </Tarjeta>
+    </Seccion>
+  );
+}
+
+/** Lo de arriba, con lo que dice /api/nube/estado (T22). El equipo no ve fechas; si no carga, lo dice y deja reintentar. */
+function GuardadoNubeConectado() {
+  const { fase, info, error, recargar } = useEstadoNube();
+  const [reintentando, setReintentando] = useState(false);
+  if (fase === 'equipo') return <GuardadoNube sinFechas />;
+  if (fase === 'cargando' || fase === 'leyendo') return <GuardadoNube cargando />;
+  if (fase === 'error') {
+    const d = descripcionDelError(error);
+    const reintentar = async () => {
+      setReintentando(true);
+      try {
+        await recargar();
+      } finally {
+        setReintentando(false);
+      }
+    };
+    return <GuardadoNube error={d.tipo === 'general' ? <ErrorDeCarga que="las fechas del respaldo" alReintentar={reintentar} reintentando={reintentando} variante="compacto" /> : <p className="ajustes__nota" role="alert">{d.texto}</p>} />;
+  }
+  if (fase !== 'listo') return <GuardadoNube sinFechas />;
+  return <GuardadoNube respaldo={textoDeFecha(info.respaldo) || TEXTO_SIN_RESPALDO} copiaDisco={textoDeFecha(info.copia) || TEXTO_SIN_COPIA} />;
+}
+
+/** Dónde corre la app decide qué se ve: en la Mac, lo de siempre; en la nube, solo lo que es verdad allí. */
 export function Guardado() {
+  const lugar = useLugarDeClaves();
+  if (lugar.claves) return lugar.nube ? <GuardadoNubeConectado /> : <GuardadoEnLaMac />;
+  if (!lugar.error) {
+    return (
+      <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">
+        <Tarjeta>
+          <Esqueleto alto={96} />
+        </Tarjeta>
+      </Seccion>
+    );
+  }
+  // No se pudo saber dónde corre Kads: el guardado de la Mac sigue a la vista (lee lo suyo por su cuenta) y el error dice
+  // lo que falta, con su «Reintentar». Si en verdad es la nube, el reintento la muestra bien.
+  return <GuardadoEnLaMac avisoDeLugar={<ErrorDeCarga que="dónde corre Kads" alReintentar={lugar.reintentar} reintentando={lugar.reintentando} variante="compacto" />} />;
+}
+
+function GuardadoEnLaMac({ avisoDeLugar = null }) {
   const { datos, error: errorLectura, recargar } = useDatos('guardado', leer, { cadaMs: 30000 });
+  const [reintentando, setReintentando] = useState(false);
   const { aviso } = useAvisos();
   const [borrador, setBorrador] = useState(null);
   const [sucio, setSucio] = useState(false);
@@ -46,6 +128,7 @@ export function Guardado() {
     setError(null);
   };
   const refrescar = async () => { invalidar('guardado'); await recargar?.(); };
+  const reintentar = async () => { setReintentando(true); try { await refrescar(); } finally { setReintentando(false); } };
   const guardarConfiguracion = async (e) => {
     e.preventDefault();
     if (!borrador || ocupado) return;
@@ -96,9 +179,20 @@ export function Guardado() {
     ? almacenamiento.carpetaEfectiva
     : almacenamiento?.carpetasDetectadas?.[0]?.ruta ? destinoDetectado(almacenamiento.carpetasDetectadas[0].ruta) : null;
 
+  // sin poder leer nada todavía: solo el error (nunca un formulario vacío ni «Todavía no se revisó»)
+  if (errorLectura && !datos) {
+    return (
+      <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">
+        <Tarjeta>
+          <ErrorDeCarga que="el guardado" alReintentar={reintentar} reintentando={reintentando} variante="sin-borde" />
+        </Tarjeta>
+      </Seccion>
+    );
+  }
   return (
     <Seccion id="guardado" className="ajustes__seccion" titulo="Guardado y almacenamiento">
       <Tarjeta>
+        {avisoDeLugar}
         <p className="ajustes__nota">Elige dónde guardar tus videos, audios e imágenes en este equipo. Los guiones, ajustes y aprendizajes se siguen guardando en GitHub cada 2 minutos.</p>
         {errorLectura ? <div className="guardado__error" role="alert"><p>{errorLectura.message}</p><Boton variante="fantasma" tamano="chico" onClick={refrescar} disabled={Boolean(ocupado)}>Volver a intentar</Boton></div> : null}
         <form className="guardado__formulario" onSubmit={guardarConfiguracion} aria-busy={ocupado ? true : undefined}>
