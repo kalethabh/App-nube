@@ -722,6 +722,19 @@ async function prueba() {
       // de a un anuncio de video: asi se prueba que el lote de imagenes no le ocupa su lugar
       ...(process.env.HUMO_SIN_IMAGEN_ADS === '1' ? {} : { ANUNCIOS_A_LA_VEZ: '1' }),
     });
+    // En la nube el motor no paga una imagen hasta que su marca esté en el respaldo (T14, D-068). La hora del respaldo la
+    // deja el supervisor (deploy/nube/motor.mjs), que aquí no corre: se simula uno que siempre va al día. Que sin esa hora
+    // NO se pague lo prueba probar-marca-pedido.mjs.
+    if (sinEnv) {
+      const hora = path.join(INFORME, 'respaldo-hora.json');
+      const anotarHora = () => {
+        fs.writeFileSync(`${hora}.parcial`, JSON.stringify({ cubreDesde: Date.now() }));
+        fs.renameSync(`${hora}.parcial`, hora);
+      };
+      anotarHora();
+      setInterval(anotarHora, 500).unref();
+      env.KADS_RESPALDO_HORA = hora;
+    }
     const app = await arrancarApp({ env, puerto: PUERTO, log: path.join(INFORME, 'app.log') });
     const { pedir, arriba } = app;
     check('La app arranca', arriba, app.salio() ? `la app se cerró (${JSON.stringify(app.salio())}): mira app.log` : 'no respondió en 90 s');
