@@ -20,10 +20,9 @@
   min-height: 230px;
 }
 .sd-tarjeta--marca {
-  background: var(--marca-degradado);
+  background: var(--acento-fondo);
   border-color: transparent;
   color: var(--texto-sobre-acento);
-  box-shadow: var(--brillo-acento);
 }
 .sd-tarjeta__titulo {
   display: inline-flex;
@@ -35,13 +34,15 @@
 }
 .sd-tarjeta--marca .sd-tarjeta__titulo,
 .sd-tarjeta--marca .sd-tarjeta__sub {
-  color: rgba(10, 10, 10, 0.72);
+  color: color-mix(in srgb, var(--texto-sobre-acento) 78%, transparent);
 }
 .sd-tarjeta__cifra {
   font-family: var(--fuente-titulo);
   font-size: 40px;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .sd-tarjeta__cifra--lima {
   color: var(--acento);
@@ -78,7 +79,7 @@
 .sd-tarjeta--marca .sd-aviso {
   background: rgba(0, 0, 0, 0.1);
   border-color: rgba(0, 0, 0, 0.15);
-  color: #0a0a0a;
+  color: var(--texto-sobre-acento);
 }
 .sd-voz {
   display: flex;
@@ -94,6 +95,8 @@
 .sd-voz__datos strong {
   font-family: var(--fuente-titulo);
   font-size: 26px;
+  font-weight: var(--peso-titulo);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .sd-anillo__fondo {
   fill: none;
@@ -113,7 +116,7 @@
   fill: var(--texto-1);
   font-family: var(--fuente-titulo);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: var(--peso-titulo);
 }
 .sd-anillo__texto {
   fill: var(--texto-3);

@@ -54,13 +54,11 @@
 .bienvenida__luz[data-paso='claves'] {
   background:
     radial-gradient(38% 30% at 50% 50%, rgba(var(--acento-rgb), 0.22), transparent 70%),
-    radial-gradient(45% 30% at 50% 20%, rgba(var(--marca-3-rgb), 0.14), transparent 70%),
-    radial-gradient(40% 30% at 70% 85%, rgba(52, 211, 154, 0.1), transparent 70%);
+    radial-gradient(45% 30% at 50% 20%, rgba(var(--marca-3-rgb), 0.14), transparent 70%);
 }
 .bienvenida__luz[data-paso='pc'] {
   background:
-    radial-gradient(42% 34% at 50% 44%, rgba(var(--marca-2-rgb), 0.22), transparent 70%),
-    radial-gradient(40% 30% at 50% 92%, rgba(52, 211, 154, 0.12), transparent 70%);
+    radial-gradient(42% 34% at 50% 44%, rgba(var(--marca-2-rgb), 0.22), transparent 70%);
 }
 
 .escena {
@@ -243,7 +241,7 @@
   background: var(--vidrio);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px var(--borde-2), 0 20px 60px -16px rgba(var(--marca-2-rgb), 0.6);
+  box-shadow: inset 0 0 0 1px var(--borde-2), 0 20px 60px -24px rgba(0, 0, 0, 0.5);
 }
 .escena-claves__aro {
   position: absolute;
@@ -362,8 +360,7 @@
   box-shadow:
     0 0 0 7px #101016,
     0 0 0 8px var(--borde-2),
-    0 30px 80px -20px rgba(0, 0, 0, 0.9),
-    0 20px 70px -30px rgba(var(--marca-2-rgb), 0.6);
+    0 30px 80px -20px rgba(0, 0, 0, 0.9);
 }
 .escena-pc__telefono video,
 .escena-pc__telefono img {
@@ -657,8 +654,8 @@
 .bv-cifras dt {
   font-family: var(--fuente-titulo);
   font-size: var(--t-h3);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
   line-height: 1.1;
   color: var(--texto-1);
 }
@@ -768,7 +765,7 @@
 .bv-resultado--listo {
   border-color: var(--ok-borde);
   background:
-    linear-gradient(100deg, rgba(52, 211, 154, 0.1), transparent 60%),
+    linear-gradient(100deg, var(--ok-suave), transparent 60%),
     var(--superficie-2);
 }
 .bv-resultado__texto {
@@ -786,9 +783,9 @@
 .bv-resultado__cifra {
   font-family: var(--fuente-titulo);
   font-size: 40px;
-  font-weight: 720;
+  font-weight: var(--peso-titulo);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
   color: var(--texto-1);
 }
 .bv-resultado__nota {

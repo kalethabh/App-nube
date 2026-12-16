@@ -2,7 +2,7 @@
 // la app en MODO PRUEBA con cuentas locales prendidas (su propio .env de prueba) y una persona «de fuera» (por un proxy).
 //   node app/herramientas/probar-fuentes-entrar.mjs            (PUERTO=<n>, por defecto 4497; necesita app/dist armado)
 //   CAPTURAS=<carpeta> node app/herramientas/probar-fuentes-entrar.mjs   además guarda entrar-oscuro.png y entrar-claro.png
-// Revisa: /entrar trae las @font-face de Geist y Bricolage Grotesque (solo latín) y las precarga; los woff2 se sirven sin
+// Revisa: /entrar trae las @font-face de Jost y Bodoni Moda (marca Gala) (solo latín) y las precarga; los woff2 se sirven sin
 // sesión y con caché; nada fuera de la lista sale del disco; y en el navegador las dos letras quedan cargadas de verdad.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -87,15 +87,15 @@ async function navegador() {
         const cargadas = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
         return {
           cargadas,
-          geist: document.fonts.check('15px "Geist Variable"'),
-          bricolage: document.fonts.check('800 26px "Bricolage Grotesque Variable"'),
+          jost: document.fonts.check('15px "Jost Variable"'),
+          bodoni: document.fonts.check('500 30px "Bodoni Moda Variable"'),
           cuerpo: getComputedStyle(document.body).fontFamily,
           titulo: getComputedStyle(document.querySelector('h1')).fontFamily,
         };
       });
       const nombre = esquema === 'dark' ? 'oscuro' : 'claro';
-      check(`En ${nombre}: Geist queda cargada y es la letra del texto`, estado.cargadas.includes('Geist Variable') && estado.geist && /Geist/.test(estado.cuerpo), estado);
-      check(`En ${nombre}: Bricolage Grotesque queda cargada y es la del título`, estado.cargadas.includes('Bricolage Grotesque Variable') && estado.bricolage && /Bricolage/.test(estado.titulo), estado);
+      check(`En ${nombre}: Jost queda cargada y es la letra del texto`, estado.cargadas.includes('Jost Variable') && estado.jost && /Jost/.test(estado.cuerpo), estado);
+      check(`En ${nombre}: Bodoni Moda queda cargada y es la del título`, estado.cargadas.includes('Bodoni Moda Variable') && estado.bodoni && /Bodoni/.test(estado.titulo), estado);
       check(`En ${nombre}: los archivos de letra responden 200`, fuentes.length >= 2 && fuentes.every((s) => s === 200), fuentes);
       if (CAPTURAS) {
         fs.mkdirSync(CAPTURAS, { recursive: true });
@@ -124,7 +124,7 @@ async function principal() {
   r = await pedir('/entrar', { fuera: true, accept: 'text/html' });
   const caras = r.texto.match(/@font-face\s*\{[^}]*\}/g) || [];
   check('/entrar responde sin sesión', r.st === 200 && /<h1>/.test(r.texto), r.st);
-  check('Trae las @font-face de Geist y de Bricolage Grotesque', caras.some((c) => /'Geist Variable'/.test(c)) && caras.some((c) => /'Bricolage Grotesque Variable'/.test(c)), caras.length);
+  check('Trae las @font-face de Jost y de Bodoni Moda', caras.some((c) => /'Jost Variable'/.test(c)) && caras.some((c) => /'Bodoni Moda Variable'/.test(c)), caras.length);
   check('Solo latín y latín extendido (4 caras, nada de cirílico ni vietnamita)', caras.length === 4 && caras.every((c) => /-latin(-ext)?-wght-normal\.woff2/.test(c)), caras.map((c) => /\/entrar-fuentes\/([^)]+)/.exec(c)?.[1]));
   check('Las caras apuntan a /entrar-fuentes/ (nunca a ./files ni a internet)', caras.every((c) => /url\(\/entrar-fuentes\/[\w.-]+\.woff2\)/.test(c)) && !/fonts\.googleapis|fonts\.gstatic/.test(r.texto), caras);
   const precargas = r.texto.match(/<link rel="preload" href="\/entrar-fuentes\/[\w.-]+\.woff2" as="font" type="font\/woff2" crossorigin>/g) || [];

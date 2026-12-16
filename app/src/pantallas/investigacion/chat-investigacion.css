@@ -44,7 +44,7 @@
 .ic-prop--si { border-color: var(--ok-borde); box-shadow: inset 3px 0 0 var(--ok); }
 .ic-prop--no { opacity: 0.78; border-color: var(--error-borde); }
 .ic-prop__cabeza { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ic-prop__n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--acento-suave-2); color: var(--acento-fuerte, var(--acento)); font-size: var(--t-mini, 12px); font-weight: 800; flex: none; }
+.ic-prop__n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--acento-suave-2); color: var(--acento-fuerte, var(--acento)); font-size: var(--t-mini, 12px); font-weight: var(--peso-semi); flex: none; }
 .ic-prop__angulo { font-size: var(--t-micro, 11px); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--acento); overflow-wrap: anywhere; }
 .ic-parte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ic-parte__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -52,7 +52,7 @@
 .ic-parte__cabeza button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-s); border: 0; background: transparent; color: var(--texto-3); cursor: pointer; }
 .ic-parte__cabeza button:hover { color: var(--texto-1); background: var(--superficie-2); }
 .ic-parte p { margin: 0; overflow-wrap: anywhere; color: var(--texto-1); }
-.ic-parte--titulo p { font-family: var(--fuente-titulo); font-size: var(--t-h4, 18px); font-weight: 800; line-height: 1.2; text-transform: uppercase; }
+.ic-parte--titulo p { font-family: var(--fuente-titulo); font-size: var(--t-h4, 18px); font-weight: var(--peso-titulo); line-height: 1.2; text-transform: uppercase; }
 .ic-parte--subtitulo p { font-size: var(--t-chico); font-weight: 600; line-height: 1.35; color: var(--texto-2); }
 .ic-parte--contenido p { font-size: var(--t-chico); line-height: 1.5; white-space: pre-wrap; color: var(--texto-2); padding: 8px 10px; border-radius: var(--r-m); background: var(--superficie-2); }
 .ic-prop__pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }

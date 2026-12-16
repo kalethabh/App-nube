@@ -1,4 +1,4 @@
-// (2026-12-02) Las letras de la marca «Corte» (Bricolage Grotesque y Geist) para las páginas que se ven SIN sesión
+// (2026-12-02; 2026-12-04 marca Gala) Las letras de la marca «Gala» (Bodoni Moda para el título, Jost para el resto; antes Bricolage y Geist) para las páginas que se ven SIN sesión
 // (/entrar, «Solicitud enviada», errores de acceso). La interfaz las trae de @fontsource dentro de su paquete de Vite,
 // pero esas páginas las arma el servidor (lib/acceso.js → pagina()) y no cargan la interfaz: aquí se sirven los mismos
 // woff2 de @fontsource, solo latín y latín extendido, en /entrar-fuentes/<archivo>.woff2 (libre en LIBRES de acceso.js).
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { APP } from './rutas.js';
 
 export const RUTA_FUENTES = '/entrar-fuentes';
-const PAQUETES = ['@fontsource-variable/geist', '@fontsource-variable/bricolage-grotesque'];
+const PAQUETES = ['@fontsource-variable/jost', '@fontsource-variable/bodoni-moda'];
 // solo los alfabetos del español, el inglés y el portugués (latin y latin-ext); el resto no se pide nunca
 const SUBCONJUNTO = /^[a-z-]+-latin(-ext)?-wght-normal\.woff2$/;
 
