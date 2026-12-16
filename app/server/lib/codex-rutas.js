@@ -22,6 +22,7 @@ import * as claude from './claude.js';
 import { APP, RAIZ } from './rutas.js';
 import { escribirSeguro } from './archivos.js';
 import { carpetaDeProgramas } from './programas.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 export const VERSION_CODEX = '0.167.0';
 const WIN = process.platform === 'win32';
@@ -120,6 +121,10 @@ const esArchivo = (ruta) => {
   }
 };
 
+// (NUBE-017) En la nube la imagen del motor ya trae esta misma version (deploy/nube/Dockerfile: npm ci con
+// app/inicio/codex/package-lock.json). La carpeta de programas se borra en cada arranque: lo que se instalara ahi se perderia.
+const carpetaCodexImagen = () => path.join(APP, 'inicio', 'codex');
+
 /** El binario nativo dentro de <programas>/codex-0.167.0 (npm o el respaldo de la release), o null. */
 function buscarBinario(dir = carpetaCodex()) {
   const lanzador = path.join(dir, 'node_modules', '@openai', 'codex', 'package.json');
@@ -152,15 +157,16 @@ export function olvidarCodex() {
 /**
  * Como se lanza Codex: { cmd, pre: [argumentos antes de los nuestros], via } o null si no esta.
  * Siempre el binario nativo de la carpeta de programas de la app, sin shell y sin el codex.js de npm. Nunca un codex
- * del PATH ni del npm global: las banderas "sin herramientas" dependen de la version exacta.
+ * del PATH ni del npm global (en la nube, el que trae la imagen: via 'imagen'): las banderas "sin herramientas" dependen de la version exacta.
  * ANUNCIOS_CODEX_BIN (solo pruebas): otro ejecutable, o un .js que imita a Codex (se corre con este Node).
  */
 export function resolverCodex() {
   const forzado = process.env.ANUNCIOS_CODEX_BIN;
   if (forzado) return /\.[cm]?js$/i.test(forzado) ? { cmd: process.execPath, pre: [forzado], via: 'prueba' } : { cmd: forzado, pre: [], via: 'prueba' };
   if (cacheBin && Date.now() - cacheBin.t < 60000) return cacheBin.valor;
-  const bin = buscarBinario();
-  const valor = bin ? { cmd: bin, pre: [], via: 'nativo' } : null;
+  const deImagen = entornoNube().nube ? buscarBinario(carpetaCodexImagen()) : null;
+  const bin = deImagen || buscarBinario();
+  const valor = bin ? { cmd: bin, pre: [], via: deImagen ? 'imagen' : 'nativo' } : null;
   cacheBin = { t: Date.now(), valor };
   return valor;
 }

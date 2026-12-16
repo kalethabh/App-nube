@@ -27,7 +27,9 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { leerConfig, guardarConfig } from './config.js';
 import { lanzarSesion as lanzarConClaude, estadoClaude, olvidarEstadoClaude } from './claude.js';
+import { estadoLoginClaude } from './claude-login.js';
 import { activas, sesionesEnCurso } from './ia/fila.js';
+import { entornoNube } from '../../compartido/permisos.js';
 import { anotarSesion } from './ia/fallas.js';
 
 export { prohibidasComunes, enTerminales, describirHerramienta } from './claude.js';
@@ -263,6 +265,8 @@ async function instalacionEnCurso() {
  * Para GET /api/ia/estado. Solo pregunta por la cuenta de la IA elegida (tarda); por las dos, con `todos`.
  *   motores.claude = estadoClaude() · motores.codex = estadoCodex() mas enUso (codexEnUso(): no se reinstala)
  *   instalando = lo que diga alPreguntarInstalacion: { motor, fase, desde, error? } | null
+ *   nube = true, solo si la app corre en la nube (la pantalla no habla de «esta PC» ni de ventanas que se abren)
+ *   loginClaude = el inicio de sesion de Claude en la nube (lib/claude-login.js), solo si hay uno
  *   login = el inicio de sesion de ChatGPT en curso, de codex.estadoLoginCodex() (o estadoCodex().login) | null
  *   trabajando = sesionesEnCurso() de la fila compartida
  */
@@ -274,6 +278,8 @@ export async function estadoIA({ todos = false } = {}) {
   // mientras se reinstala Codex no se corre `codex --version` ni `login status` (en Windows un .exe abierto no se
   // puede reemplazar, y la pantalla pregunta cada 3 s)
   const instalando = await instalacionEnCurso();
+  // (antes de preguntar por la cuenta: si termina mientras tanto, la pantalla sigue mirando y ve la cuenta ya al dia)
+  const loginClaude = estadoLoginClaude();
   const instalandoCodex = instalando?.motor === 'codex' && !instalando.error;
   const [deClaude, deCodex] = await Promise.all([
     pedir.includes('claude') ? Promise.resolve(estadoClaude()).catch(NO_SE_SABE) : null,
@@ -282,5 +288,16 @@ export async function estadoIA({ todos = false } = {}) {
   const motores = {};
   if (deClaude) motores.claude = deClaude;
   if (deCodex) motores.codex = deCodex;
-  return { elegido, nombre, programa, cuenta, planes, motores, instalando, login: loginDeCodex(codex, deCodex), trabajando: sesionesEnCurso() };
+  return { elegido, nombre, programa, cuenta, planes, motores, instalando, login: loginDeCodex(codex, deCodex), ...(loginClaude ? { loginClaude } : {}), trabajando: sesionesEnCurso(), ...(entornoNube().nube ? { nube: true } : {}) };
+}
+
+/**
+ * Lo que ve del inicio de sesion quien pregunta: solo quien administra recibe el enlace y el codigo (con ellos
+ * otra persona podria conectar su propia cuenta). `cuenta` = req.cuenta.
+ */
+export function loginParaVer(login, cuenta) {
+  if (!login || typeof login !== 'object') return null;
+  // con cuentas decide el rol, en la nube o en un servidor propio; sin cuenta, solo fuera de la nube (la app de la Mac)
+  if (cuenta ? cuenta.rol === 'owner' : !entornoNube().nube) return login;
+  return null;
 }

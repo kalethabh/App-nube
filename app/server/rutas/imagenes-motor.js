@@ -8,7 +8,7 @@
 // Para instalar Codex o iniciar sesion en ChatGPT se usan las de siempre (/api/ia/instalar y /api/ia/login con
 // motor 'codex'): no cambian la IA que escribe.
 import express from 'express';
-import { estadoIA } from '../lib/motor-ia.js';
+import { estadoIA, loginParaVer } from '../lib/motor-ia.js';
 import { motorDeImagenes, elegirMotorDeImagenes, motorImagenesVideo, elegirMotorImagenesVideo, MOTORES_IMAGEN } from '../lib/motor-imagenes.js';
 import { soloDesdeLaApp, ErrorApp } from '../lib/productos.js';
 
@@ -52,7 +52,7 @@ export default function rutasMotorImagenes(app) {
             limites: limitesDe(c.limites),
           }
         : null,
-      login: e?.login && typeof e.login === 'object' ? e.login : null,
+      login: loginParaVer(e?.login, req.cuenta),
       instalando,
     });
   });

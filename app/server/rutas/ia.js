@@ -9,7 +9,10 @@
 //                                    409 si ya hay una instalacion o (Codex) ChatGPT esta trabajando.
 // POST /api/ia/login { motor, conCodigo? } -> Claude: { ok, mensaje } (una ventana, como /api/claude/login).
 //                                    ChatGPT: { ok, login } (el navegador, o un codigo con conCodigo).
-// POST /api/ia/login/cancelar     -> { ok }: corta el inicio de sesion de ChatGPT.
+//                                    En la nube (NUBE-017) las dos responden { ok, login }: Claude da un enlace y espera
+//                                    el codigo; ChatGPT va siempre con codigo.
+// POST /api/ia/login/codigo { codigo } -> { ok, login }: en la nube, el codigo que da la pagina de Claude (no se guarda)
+// POST /api/ia/login/cancelar { motor? } -> { ok }: corta el inicio de sesion de ChatGPT (o el de Claude).
 // POST /api/ia/salir { motor: 'codex' } -> { ok }: cierra la sesion de ChatGPT de la app.
 // POST /api/ia/cambiar-cuenta { motor: 'claude' } -> { ok, mensaje }: cierra la sesion de Claude Code y abre el
 //   inicio de sesion para entrar con OTRA cuenta (409 si Claude esta escribiendo algo en este momento)
@@ -22,8 +25,10 @@
 // codex.js se carga recien al usarlo (moduloCodex): si no esta, lo de ChatGPT responde que no se pudo y el resto anda.
 // Si el CODEX_HOME de la app fuera la sesion del propio usuario (~/.codex, solo en pruebas), aca no se inicia ni se
 // cierra sesion: esa sesion es del usuario.
-import { motorElegido, elegirMotor, estadoIA, alPreguntarInstalacion } from '../lib/motor-ia.js';
+import { motorElegido, elegirMotor, estadoIA, loginParaVer, alPreguntarInstalacion } from '../lib/motor-ia.js';
 import { abrirLogin, olvidarEstadoClaude } from '../lib/claude.js';
+import { abrirLoginClaude, cancelarLoginClaude, enviarCodigoClaude, estadoLoginClaude } from '../lib/claude-login.js';
+import { entornoNube } from '../../compartido/permisos.js';
 import { activas } from '../lib/ia/fila.js';
 import { instalarClaude, instalarCodex } from '../lib/instalar-motor.js';
 import { resolverCodex, carpetasCodex, esHomeDelUsuario } from '../lib/codex-rutas.js';
@@ -43,6 +48,7 @@ const CODEX_EN_USO = 'ChatGPT está trabajando: espera a que termine para reinst
 const CODEX_EN_USO_SALIR = 'ChatGPT está trabajando: espera a que termine para cerrar la sesión.';
 const SIN_CODEX = 'Falta Codex, el programa de ChatGPT, en tu PC. Ve a Ajustes › Conexiones y toca "Instalar".';
 const NO_ABRE_LOGIN_CLAUDE = 'No pude abrir la ventana para iniciar sesión. Abre una terminal y escribe: claude auth login';
+const NO_ABRE_LOGIN_CLAUDE_NUBE = 'No pude abrir el inicio de sesión de Claude. Vuelve a intentarlo.';
 const NO_ABRE_LOGIN = 'No pude abrir el inicio de sesión de ChatGPT. Vuelve a intentarlo.';
 const NO_CIERRA = 'No pude cerrar la sesión de ChatGPT. Vuelve a intentarlo.';
 const SOLO_CHATGPT = 'Desde aquí solo se cierra la sesión de ChatGPT.';
@@ -122,13 +128,26 @@ function lanzarInstalacion(motor) {
   return { este, fin };
 }
 
+/** En la nube: el inicio de sesion de Claude con su enlace y su codigo (lib/claude-login.js). Lo usa tambien rutas/claude.js. */
+export async function loginClaudeNube(res, { cambiar = false } = {}) {
+  let r = null;
+  try {
+    r = await abrirLoginClaude({ cambiar });
+  } catch {
+    /* sin detalle en la consola: podria traer el enlace */
+  }
+  if (!r?.ok) return res.status(r?.cancelado ? 409 : 503).json({ error: r?.cancelado ? 'Se canceló el inicio de sesión.' : NO_ABRE_LOGIN_CLAUDE_NUBE });
+  return res.json({ ok: true, login: r.login });
+}
+
 // ---------------------------------------------------------------- rutas
 
 export default function rutasIA(app) {
   app.get('/api/ia/estado', async (req, res) => {
     const estado = await estadoIA({ todos: req.query.todos === '1' });
     res.set('Cache-Control', 'no-store');
-    res.json(estado);
+    const { login, loginClaude, ...resto } = estado;
+    res.json({ ...resto, login: loginParaVer(login, req.cuenta), ...(loginClaude ? { loginClaude: loginParaVer(loginClaude, req.cuenta) } : {}) });
   });
 
   app.put('/api/ia/elegir', soloDesdeLaApp, async (req, res, next) => {
@@ -160,6 +179,7 @@ export default function rutasIA(app) {
     const motor = motorDelPedido(req);
     if (!motor) return res.status(400).json({ error: ELIGE });
     if (motor === 'claude') {
+      if (entornoNube().nube) return loginClaudeNube(res);
       if (!abrirLogin()) return res.status(503).json({ error: NO_ABRE_LOGIN_CLAUDE });
       return res.json({ ok: true, mensaje: 'Se abrió una ventana: inicia sesión con tu cuenta de Claude y vuelve aquí.' });
     }
@@ -188,7 +208,17 @@ export default function rutasIA(app) {
     res.json({ ok: true, login });
   });
 
+  app.post('/api/ia/login/codigo', soloDesdeLaApp, (req, res) => {
+    const r = enviarCodigoClaude(req.body?.codigo);
+    if (!r.ok) return res.status(r.status).json({ error: r.error });
+    res.json({ ok: true, login: estadoLoginClaude() });
+  });
+
   app.post('/api/ia/login/cancelar', soloDesdeLaApp, async (req, res) => {
+    if (req.body?.motor === 'claude') {
+      cancelarLoginClaude();
+      return res.json({ ok: true });
+    }
     const codex = await moduloCodex();
     try {
       await codex?.cancelarLoginCodex?.();
@@ -205,6 +235,7 @@ export default function rutasIA(app) {
     if (motorElegido() === 'claude' && activas.size > 0 && !req.body?.igual) {
       return res.status(409).json({ error: `Claude está escribiendo ${activas.size === 1 ? 'algo' : `${activas.size} cosas`} ahora mismo: si cambias de cuenta se corta. Espera a que termine o vuelve a tocar «Cambiar de cuenta» para cortarlo.`, enUso: activas.size });
     }
+    if (entornoNube().nube) return loginClaudeNube(res, { cambiar: true });
     if (!abrirLogin({ cambiar: true })) return res.status(503).json({ error: NO_ABRE_LOGIN_CLAUDE });
     res.json({ ok: true, mensaje: 'Se abrió una ventana: primero se cierra la cuenta anterior y después entras con la otra.' });
   });

@@ -29,6 +29,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { RAIZ } from './rutas.js';
+import { entornoNube } from '../../compartido/permisos.js';
 import { escribirSeguro, escribirJSONSeguro } from './archivos.js';
 import { describirHerramienta, textoModoApp, textoClaude } from './claude.js';
 import { registrarActiva, quitarActiva, sesionActiva, turno, soltarTurno, tieneQueEsperar, anotarLotes, matar, MAX_SESIONES_CODEX } from './ia/fila.js';
@@ -364,10 +365,13 @@ const esperarHasta = async (cond, ms) => {
 /**
  * Abre el inicio de sesion de ChatGPT como proceso hijo, sin ventana negra: `codex login` abre solo el navegador (y la
  * app guarda la URL por si no se abrio); con conCodigo, `codex login --device-auth` da un enlace y un codigo que vence
- * en 15 min. Un login nuevo corta el anterior. -> { ok:true, login } si se abrio (si despues falla, login.error dice
+ * en 15 min. En la nube siempre va con codigo: el navegador de la persona no llega al localhost del motor (NUBE-017); si
+ * su cuenta no lo permite, login.error es 'sin-codigo-nube'. Un login nuevo corta el anterior. -> { ok:true, login } si se abrio (si despues falla, login.error dice
  * 'puerto', 'sin-codigo', 'tiempo' o 'fallo'), o { ok:false, error? (un texto para la pantalla), motivo?, freno? }.
  */
-export async function abrirLoginCodex({ conCodigo = false } = {}) {
+export async function abrirLoginCodex({ conCodigo: pedido = false } = {}) {
+  const { nube } = entornoNube();
+  const conCodigo = pedido || nube;
   const bin = resolverCodex();
   if (!bin) return { ok: false, error: MENSAJES.sinCodex };
   let args;
@@ -418,7 +422,7 @@ export async function abrirLoginCodex({ conCodigo = false } = {}) {
       delete este.error;
     } else if (!este.error) {
       const t = sinColores(texto);
-      este.error = /address (already )?in use|is already in use|addrinuse|os error (10048|98|48)\b/i.test(t) ? 'puerto' : /device code login is not enabled/i.test(t) ? 'sin-codigo' : e?.code === 'ENOENT' ? 'sin-codex' : 'fallo';
+      este.error = /address (already )?in use|is already in use|addrinuse|os error (10048|98|48)\b/i.test(t) ? 'puerto' : /device code login is not enabled/i.test(t) ? (nube ? 'sin-codigo-nube' : 'sin-codigo') : e?.code === 'ENOENT' ? 'sin-codex' : 'fallo';
     }
     olvidarEstadoCodex();
     olvidarLimites();

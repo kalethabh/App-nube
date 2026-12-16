@@ -29,7 +29,7 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
-import { BarraDeProgreso, Boton, Esqueleto, Insignia, Modal, PuntoEstado, Seccion, Tarjeta, Tooltip, useAvisos } from '../../componentes/index.js';
+import { BarraDeProgreso, Boton, CampoTexto, Esqueleto, Insignia, Modal, PuntoEstado, Seccion, Tarjeta, Tooltip, useAvisos } from '../../componentes/index.js';
 import { invalidar, miniatura, refrescar, useDatos } from '../../datos/api.js';
 import { useMuestras } from '../../datos/muestras.js';
 import { dinero, fechaRelativa, numero } from '../../datos/formato.js';
@@ -466,6 +466,7 @@ export function TarjetasIA({ motor, nota = 'Las dos hacen lo mismo en la app. Pu
 // solo se enlaza a la página oficial de OpenAI (lo demás que llegara no se convierte en un enlace)
 const DE_OPENAI = /^https:\/\/auth\.openai\.com\//;
 const ENLACE_CODIGO = 'https://auth.openai.com/codex/device';
+const DE_ANTHROPIC = /^https:\/\/(claude\.ai|claude\.com|platform\.claude\.com|console\.anthropic\.com)\//;
 
 /** Qué hacer mientras se inicia sesión en ChatGPT: el navegador (con sus enlaces) o el código para escribir. */
 export function DetalleLoginCodex({ motor }) {
@@ -509,12 +510,16 @@ export function DetalleLoginCodex({ motor }) {
  * nada que explicar. login.error lo deja el servidor: 'puerto', 'sin-codigo', 'tiempo', 'fallo' o 'sin-codex'.
  */
 export function textoErrorLogin(motor) {
-  const l = motor?.id === 'codex' ? motor.login : null;
+  const l = motor?.login;
   if (!l || l.enCurso || typeof l.error !== 'string' || !l.error) return null;
   switch (l.error) {
+    case 'codigo':
+      return 'Claude no aceptó ese código: puede estar incompleto o vencido. Inicia sesión otra vez y usa el código nuevo.';
+    case 'sin-codigo-nube':
+      return 'Tu cuenta no deja entrar con un código. En ChatGPT, abre Configuración › Seguridad, activa el inicio de sesión con código de dispositivo para Codex y vuelve a intentarlo.';
     case 'fallo':
     case 'sin-codex':
-      return 'No pude abrir el inicio de sesión de ChatGPT. Vuelve a intentarlo.';
+      return `No pude abrir el inicio de sesión de ${motor.id === 'claude' ? 'Claude' : 'ChatGPT'}. Vuelve a intentarlo.`;
     case 'tiempo':
       return 'El inicio de sesión venció. Vuelve a intentarlo.';
     case 'sin-codigo':
@@ -554,6 +559,76 @@ export function AccionesLoginCodex({ motor, tamano = 'chico' }) {
     </>
   );
 }
+
+// ---------------------------------------------------------------- el inicio de sesión de Claude en la nube (NUBE-017)
+
+/** Qué hacer mientras se inicia sesión en Claude desde la nube: abrir su página y traer el código. */
+function DetalleLoginClaude({ motor }) {
+  const l = motor.login;
+  if (l.enviado) return <span className="ia-login">Claude está revisando tu código…</span>;
+  if (!DE_ANTHROPIC.test(l.enlace || '')) return <span className="ia-login">Pidiendo tu enlace a Claude…</span>;
+  return (
+    <span className="ia-login">
+      <a href={l.enlace} target="_blank" rel="noopener noreferrer" className="ia-login__enlace">
+        <strong>Abre la página de Claude</strong>
+      </a>{' '}
+      y entra con tu cuenta Pro o Max. Al final te muestra un código: cópialo y pégalo aquí. Tienes 10 minutos.
+    </span>
+  );
+}
+
+/** El campo para pegar el código de Claude, con «Enviar código» y «Cancelar». */
+function AccionesLoginClaude({ motor, tamano = 'chico' }) {
+  const [codigo, setCodigo] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
+  const revisando = Boolean(motor.login.enviado);
+  const listo = DE_ANTHROPIC.test(motor.login.enlace || '') && !revisando;
+  const enviar = async () => {
+    if (!codigo.trim() || enviando || !listo) return;
+    setEnviando(true);
+    if (await motor.enviarCodigo(codigo)) setCodigo('');
+    setEnviando(false);
+  };
+  const cancelar = async () => {
+    setCancelando(true);
+    await motor.cancelarLogin();
+    setCancelando(false);
+  };
+  return (
+    <>
+      {listo ? (
+        <CampoTexto
+          aria-label="Código de Claude"
+          placeholder="Pega aquí el código"
+          value={codigo}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          onChange={(e) => setCodigo(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              enviar();
+            }
+          }}
+        />
+      ) : null}
+      {listo || revisando ? (
+        <Boton variante="primario" tamano={tamano} cargando={enviando || revisando} disabled={listo && !codigo.trim()} onClick={enviar}>
+          {revisando ? 'Revisando…' : 'Enviar código'}
+        </Boton>
+      ) : null}
+      <Boton variante="fantasma" tamano={tamano} cargando={cancelando} onClick={cancelar}>
+        Cancelar
+      </Boton>
+    </>
+  );
+}
+
+/** Lo de la IA elegida mientras se inicia sesión (motor.login.enCurso): ChatGPT o, en la nube, Claude. */
+export const DetalleLogin = ({ motor }) => (motor.id === 'claude' ? <DetalleLoginClaude motor={motor} /> : <DetalleLoginCodex motor={motor} />);
+export const AccionesLogin = ({ motor, tamano }) => (motor.id === 'claude' ? <AccionesLoginClaude motor={motor} tamano={tamano} /> : <AccionesLoginCodex motor={motor} tamano={tamano} />);
 
 // ---------------------------------------------------------------- las filas de tu IA
 
@@ -652,7 +727,7 @@ function FilaPrograma({ motor, revisar, revisando }) {
     detalle = 'Hay que dejar la versión que usa la app.';
     acciones = botonInstalar();
   } else {
-    detalle = 'No está en esta PC.';
+    detalle = motor.nube ? 'No lo encuentro en la nube.' : 'No está en esta PC.';
     acciones = (
       <>
         {revisarClaude}
@@ -667,7 +742,7 @@ function FilaPrograma({ motor, revisar, revisando }) {
         <TerminalSquare size={17} strokeWidth={2} />
       </span>
       <span className="claude-fila__textos">
-        <span className="claude-fila__titulo">{motor.programa} en esta PC</span>
+        <span className="claude-fila__titulo">{motor.nube ? motor.programa : `${motor.programa} en esta PC`}</span>
         <span className="claude-fila__detalle">{detalle}</span>
       </span>
       <span className="claude-fila__acciones">{acciones}</span>
@@ -708,7 +783,7 @@ function FilaCuenta({ motor, revisar, revisando }) {
   let acciones;
   let notas = null;
   if (sinPrograma) {
-    detalle = `Primero instala ${motor.programa} en esta PC`;
+    detalle = `Primero instala ${motor.programa}${motor.nube ? '' : ' en esta PC'}`;
     acciones = botonIniciar('secundario');
   } else if (motor.sesion === null) {
     detalle = 'Revisando…';
@@ -748,9 +823,9 @@ function FilaCuenta({ motor, revisar, revisando }) {
         </>
       );
     }
-  } else if (esCodex && motor.login?.enCurso) {
-    detalle = <DetalleLoginCodex motor={motor} />;
-    acciones = <AccionesLoginCodex motor={motor} />;
+  } else if (motor.login?.enCurso) {
+    detalle = <DetalleLogin motor={motor} />;
+    acciones = <AccionesLogin motor={motor} />;
   } else if (motor.esperandoClaude) {
     detalle = 'Se abrió la ventana de Claude. Entra con tu cuenta Pro o Max y vuelve aquí.';
     acciones = (

@@ -8,10 +8,10 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 **Plano de la nube en curso (2026-12-15).** Rama `ag/plataforma/nube-ola-1` (worktree `App-nube-ola-1`, en la Mac del dueño): más de 80 commits sobre `main`, que queda incluido entero. Sin PR abierto y sin fusionar. Nada está desplegado.
 
-- **28 de 31 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T23 y T51 a T55. Faltan las etapas T24 a T26. Evidencia en `masterplan/evidencia/`. Relevo: `masterplan/relevos/06-ola-7.md`.
+- **Etapa 1 hecha; hasta la etapa 3 (landing) faltan T25 y T26.** Tags `mp-T*`. Evidencia en `masterplan/evidencia/`. Relevo: `masterplan/relevos/06-ola-7.md`.
 - **T54 hecha (`mp-T54`):** Kads cabe en el Supabase gratis: importa solo productos, 50 MB por archivo, aviso a los 700 MB, menos descarga en reposo y cupo bajo en la puerta para quien no tiene cuenta aprobada.
 - **T55 hecha (`mp-T55`):** en la nube no hay botón «Actualizar». Al llegar una versión nueva, el motor viejo espera sus trabajos hasta 59 minutos, deja leer, guardar y cancelar, y rechaza generaciones nuevas. Sin trabajos, cierra los guardados, espera los que van en camino y cambia. Lo que no termine queda «Por revisar».
-- **Faltan T24 (etapa 1: encender y entrar), T25 (etapa 2: anuncio de imagen real) y T26 (etapa 3: landing real).** Las hace el usuario con `plataforma`, siguiendo la guía.
+- **Faltan T25 (etapa 2: anuncio de imagen real) y T26 (etapa 3: landing real).** Las hace el usuario con `plataforma`.
 - **Después (T27 a T50):** video, etapas 4 y 5, revisión, firmas y diseño. Ver `masterplan/plan/tareas.json`.
 - **Probado en simulación** (modo prueba, proveedores falsos): las pruebas de cada tarea según su evidencia. Con las fallas de abajo.
 - **Probado en la Mac:** solo la app local (versión 2026-11-28a).
@@ -31,7 +31,8 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Actualizar: `lib/actualizar-github.js`, `marco/Actualizaciones.jsx`, `lib/interfaz.js`. VERSION siempre fecha + una letra.
 - Nube: `vercel.json` (motor en `iad1:0`, apagado por defecto), `api/puerta.mjs`, `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/arrancar.mjs`. SQL: `deploy/supabase-motor.sql`, `supabase-motor-2.sql` (T12, se puede correr dos veces), `supabase-kads.sql`, `supabase-permisos-google.sql`.
 - Respaldo: `deploy/nube/estado.mjs` (T11: baja cada bloque una vez y sube primero lo de menos de 1 MB; nunca `.env`, `.git` ni credenciales). Sesiones de Claude Code y ChatGPT (Codex) del motor, cifradas. Copia en disco comprobada (T15, `deploy/nube/respaldo.mjs`).
-- **Etapa 1 cerrada (2026-12-16, D-079):** https://kads-studio.vercel.app, motor apagado por defecto, 4 productos. En la nube aún no se puede conectar Claude ni ChatGPT: es lo primero de la etapa 2.
+- **Etapa 1 cerrada (2026-12-16, D-079):** https://kads-studio.vercel.app, motor apagado por defecto, 4 productos. 
+- **Claude y ChatGPT en la nube (T56, NUBE-017):** enlace y código en Ajustes › Conexiones (`claude-login.js`, `codex.js`); solo los ve quien administra. Codex es el de la imagen (`via: 'imagen'`). La nube no vuelve a armar la interfaz. Prueba: `probar-cuentas-nube.mjs`. Sin probar con cuentas reales hasta T25.
 - Importar desde la Mac: `node deploy/nube/respaldo.mjs importar-nube <carpeta>`, con el motor apagado.
 - Guía para el usuario: `deploy/VERCEL-PRO-PASO-A-PASO.md`. Tope de gasto de Vercel: 15 USD al empezar, se ajusta al ver Usage en la etapa 1 (D-062).
 
@@ -57,7 +58,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 ## Pendientes
 
 1. **Antes de T24:** CI `probar-nube.yml` sobre lo último, y que ninguna carpeta clonada en `main` siga con una versión anterior a `guardado/main` (esas sí subirían a `main`). Quien: `plataforma`.
-2. **T24 (etapa 1):** el usuario despliega con `deploy/VERCEL-PRO-PASO-A-PASO.md`: proyecto de Vercel «Kads», tope de 15 USD, SQL, variables y Google. Quien: usuario, con `plataforma`.
+2. **Publicar T56:** PR y fusión en `main` con el sí del usuario; después `KADS_ETAPA=2` y encender. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
 4. `produccion/pruebas/probar-imagen-ads.js` está desactualizada (falla igual en `main`). Quien: `imagenes`.
 5. Fusionar la rama en `main` solo con el sí del usuario (publica a las copias instaladas).

@@ -348,8 +348,10 @@ export const apiNuevo = {
     instalar: (motor) => pedirNuevo('/api/ia/instalar', { metodo: 'POST', cuerpo: { motor } }),
     /** Claude abre su ventana; ChatGPT, el navegador (o un código, con conCodigo). */
     login: iniciarSesionIA,
-    /** Corta el inicio de sesión de ChatGPT que está abierto. */
-    cancelarLogin: () => pedirNuevo('/api/ia/login/cancelar', { metodo: 'POST', cuerpo: {} }),
+    /** En la nube: el código que muestra la página de Claude después de entrar. */
+    enviarCodigo: (codigo) => pedirNuevo('/api/ia/login/codigo', { metodo: 'POST', cuerpo: { codigo } }),
+    /** Corta el inicio de sesión de ChatGPT que está abierto (o, en la nube, el de Claude). */
+    cancelarLogin: (motor) => pedirNuevo('/api/ia/login/cancelar', { metodo: 'POST', cuerpo: motor ? { motor } : {} }),
     /** Cierra la sesión de ChatGPT en la app (solo la de la app). */
     salir: (motor) => pedirNuevo('/api/ia/salir', { metodo: 'POST', cuerpo: { motor } }),
     /** Claude: cierra la sesión de Claude Code y abre el inicio de sesión para entrar con OTRA cuenta (409 si está escribiendo; con igual, lo corta). */
