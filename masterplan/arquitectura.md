@@ -106,7 +106,7 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | Kads sumaría un segundo proyecto pagado en Supabase | Revisar la organización antes de crearlo | 2 |
 | El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 4 | 2 |
 | Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en las etapas 1 y 4 | 2 |
-| Un video largo demora la actualización | NUBE-009 publica sola al terminar | 2 |
+| Un video largo demora la actualización | NUBE-009: el motor viejo lo espera hasta 59 minutos; si no termina, queda «Por revisar» | 2 |
 | Licencia de Remotion: es gratis [hasta 3 personas](https://www.remotion.dev/docs/license); con 4 cobra (2026-12-15) | Máximo 3 personas hacen videos | 2 |
 | Cambia o falla el motor en beta de Vercel | Volver a la Mac con la copia de NUBE-010 | 2 |
 | Una página ajena ataca la máquina que tiene claves | PRE-002, PRE-006, PRE-009; si no hay protección, Landings sigue cerrada en la nube | 1 y 2 |

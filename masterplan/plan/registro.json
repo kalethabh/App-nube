@@ -12,5 +12,12 @@
     "texto": "El tope de 5 GB de descarga al mes hace que el tamaño de lo que manda alguien sin cuenta sea un riesgo (SEG-004). La spec no ponía límite al cuerpo anónimo: 16 KB",
     "fecha": "2026-12-15T23:55:17.208Z",
     "resuelta": "masterplan/seguridad.md, tabla de límites"
+  },
+  {
+    "tarea": "T55",
+    "tipo": "desviacion",
+    "texto": "La tarea listaba 5 archivos y tocaba 22; además la espera de T21 cerraba todos los guardados. Lista, criterios y NUBE-009 corregidos",
+    "fecha": "2026-12-16T03:14:46.407Z",
+    "resuelta": "plan/tareas.json T55 y specs/nube.md NUBE-009"
   }
 ]

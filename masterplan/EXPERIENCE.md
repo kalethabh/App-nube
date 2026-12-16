@@ -32,7 +32,7 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Landings | Función cerrada, si la nube no puede proteger el navegador | PRE-009 |
 | Mis anuncios, Usuarios y la cuenta | Error con «Reintentar» | UI-002 |
 | Usuarios | «Solo tú» en las secciones con IA de textos, «Etapa {n}» en las cerradas y aviso del SQL que falta | NUBE-014, PRE-005 |
-| Ventana de Actualizar | «Faltan {n} trabajos. Kads se actualiza sola al terminar.» y «Cancelar» | NUBE-009 |
+| Aviso de actualización en la nube (sin botón) | «Faltan {n} trabajos. Kads se actualiza sola al terminar.»; «Recargar» si la pestaña quedó vieja | NUBE-009 |
 | Menú e Inicio | En la nube, solo lo de las etapas abiertas | NUBE-012 |
 | Imágenes del lote | «Por revisar» con sus dos opciones | NUBE-005 |
 | Todas | Foco, contraste, título y pestañas | UI-001, 003, 004, 007 |

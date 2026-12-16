@@ -369,10 +369,10 @@ test('eventos en vivo atraviesan el transporte y terminan sin cambiar sus datos'
  assert.equal(sb.tramos.get(id).map(x=>Buffer.from(abrir(x.sobre,key).body,'base64').toString()).join(''),'data: {"paso":1}\n\ndata: {"paso":2}\n\n');
  }finally{await motor.cerrar();}
 });
-test('una actualización en Vercel se delega al despliegue, sin sobrescribir el contenedor',async()=>{
+test('en Vercel no hay actualizador: un pedido de «Actualizar» se contesta 409 y no sobrescribe el contenedor (la nube se actualiza sola desde main)',async()=>{
  const sb=baseFalsa(),id=crypto.randomUUID(),p={id,sobre:sellar({ruta:'/api/actualizar/publica',metodo:'POST',headers:[],actualizar:true},key)};sb.jobs.set(id,{...p,estado:'trabajando'});
- let llamada=false;await ejecutarPedido({pedido:p,sb,key,dueno:crypto.randomUUID(),cerca:1,desplegar:async()=>{llamada=true;return {ok:true,reinicia:true};},fetcher:()=>{throw new Error('No se debe ejecutar el actualizador local.');}});
- assert(llamada);assert.equal(abrir(sb.jobs.get(id).respuesta,key).status,200);
+ await ejecutarPedido({pedido:p,sb,key,dueno:crypto.randomUUID(),cerca:1,fetcher:()=>{throw new Error('No se debe ejecutar el actualizador local.');}});
+ const r=abrir(sb.jobs.get(id).respuesta,key);assert.equal(r.status,409);assert.equal(JSON.parse(Buffer.from(r.body,'base64')).codigo,'SE_ACTUALIZA_SOLA');
 });
 test('SQL real: migración repetible, fencing, sin repetición ciega de acciones y denegación a usuarios',async(t)=>{
  const ubicacion=process.env.PGLITE_PACKAGE_PATH;if(!ubicacion){t.skip('Define PGLITE_PACKAGE_PATH para ejecutar PostgreSQL aislado.');return;}

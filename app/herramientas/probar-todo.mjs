@@ -159,6 +159,7 @@ const FILAS_TABLA = [
   ['probar-oficina-v3.cjs', { requiere: 'navegador+app' }],
   // --- pesadas: producen medios con ffmpeg o Remotion ---
   ['probar-agregar.mjs', { limite: 600 }],
+  ['probar-plan-gratis.mjs', { limite: 900 }],
   ['probar-video-imagenes.mjs', { limite: 300 }],
   ['probar-exportar-tramos.mjs', { limite: 300 }],
   ['probar-imagen-ads.mjs', { limite: 600 }],

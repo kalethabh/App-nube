@@ -362,13 +362,13 @@ test('crearVida mira también a la app: 1 minuto seguido sin respuesta = 503, un
   avanza(2_000);
   assert.equal(v.vive(), false, 'más de un minuto seguido sin respuesta');
   v.appRespondio();
-  v.exentarApp(600_000); // reinicio pedido por Actualizar
+  v.exentarApp(600_000); // un tope más largo (10 minutos)
   avanza(599_000);
-  assert.equal(v.vive(), true, 'reiniciándose por Actualizar: no cuenta');
+  assert.equal(v.vive(), true, 'dentro de su tope: no cuenta');
   avanza(2_000);
   assert.equal(v.vive(), false, 'pasado su tope de 10 minutos, cuenta');
   assert.equal(motorMod.TOPE_ARRANQUE_APP_MS, 200_000);
-  assert.equal(motorMod.TOPE_ACTUALIZAR_MS, 600_000);
+  assert.equal(motorMod.TOPE_ACTUALIZAR_MS, undefined, 'ya no hay reinicio por «Actualizar» en la nube (D-075)');
   assert.equal(motorMod.TOMAR_MS, 20_000);
 });
 

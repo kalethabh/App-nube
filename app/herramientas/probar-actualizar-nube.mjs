@@ -1,13 +1,13 @@
 // grupos: nube
-// T21 / NUBE-009: la nube se actualiza solo cuando se pide, y nunca corta una generación pagada.
-// Sin gastar nada ni tocar la nube: Supabase es un servidor local, la app del motor es de mentira (dice cuántos trabajos hay), y el enlace de
-// despliegue de Vercel NO se llama: un módulo de prueba intercepta cualquier pedido a api.vercel.com y solo lo anota. Lo que NO se prueba es a
-// Vercel mismo (que `git.deploymentEnabled:false` apague los despliegues automáticos y que el enlace funcione así: etapa 1).
+// T21 y T55 / NUBE-009: la nube se actualiza SOLA cuando se fusiona en main (sin botón), y nunca corta ni repite una generación pagada.
+// Sin gastar nada ni tocar la nube: Supabase es un servidor local, la app del motor es de mentira (dice cuántos trabajos hay y, para los pagados, usa la
+// marca de verdad de produccion/marca-pedido.js y un proveedor falso que cuenta cada pedido que recibe), y el SIGTERM con que Vercel apaga el motor
+// se manda a mano. Lo que NO se prueba es a Vercel mismo (que `git.deploymentEnabled` deje compilar solo main y que mande el SIGTERM): sin verificar hasta la etapa 1.
 //
 //   node app/herramientas/probar-actualizar-nube.mjs
-//   PRUEBA_SIN_ARREGLO=1 node app/herramientas/probar-actualizar-nube.mjs   el mismo guion contra puerta, motor y vercel.json de antes de T21: tiene que FALLAR.
+//   PRUEBA_SIN_ARREGLO=1 node app/herramientas/probar-actualizar-nube.mjs   el mismo guion contra puerta, motor y vercel.json de antes de T55: tiene que FALLAR.
 //
-// No lee ni crea ningún .env; las claves y el enlace son falsos. Los puertos se piden al sistema.
+// No lee ni crea ningún .env; las claves son falsas. Los puertos se piden al sistema.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SIN_ARREGLO = process.env.PRUEBA_SIN_ARREGLO === '1';
-const ANTES = '8861b478890d826810dfd1902f5624008a458f37'; // la rama justo antes de T21
+const ANTES = '04694062163a8c8424e795c43151fba0fcba797c'; // la rama justo antes de T55 (donde la nube todavía se actualizaba con un botón)
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 async function hasta(fn, ms, que) {
   const t0 = Date.now();
@@ -43,7 +43,8 @@ const puertoLibre = () =>
     });
   });
 
-// ---------------------------------------------------------------- el código que se prueba (nuevo, o el de antes de T21)
+
+// ---------------------------------------------------------------- el código que se prueba (nuevo, o el de antes de T55)
 const tmp = fs.realpathSync(await fsp.mkdtemp(path.join(os.tmpdir(), 'kads-actualizar-')));
 let DIR = RAIZ;
 if (SIN_ARREGLO) {
@@ -53,7 +54,7 @@ if (SIN_ARREGLO) {
     fs.writeFileSync(path.join(DIR, rel), execFileSync('git', ['-C', RAIZ, 'show', `${ANTES}:${rel}`], { maxBuffer: 1 << 26 }));
   }
   fs.symlinkSync(path.join(RAIZ, 'app'), path.join(DIR, 'app'));
-  console.log('*** PRUEBA_SIN_ARREGLO=1: se prueba la puerta, el motor y vercel.json de antes de T21. Lo esperado es que falle. ***');
+  console.log('*** PRUEBA_SIN_ARREGLO=1: se prueba la puerta, el motor y vercel.json de antes de T55. Lo esperado es que falle. ***');
 }
 if (process.env.PRUEBA_DIR) DIR = process.env.PRUEBA_DIR;
 const MOTOR = path.join(DIR, 'deploy', 'nube', 'motor.mjs');
@@ -64,23 +65,39 @@ const { supabase, llave, sellar, abrir, pedirLocal } = await import(pathToFileUR
 const CLAVE_HEX = crypto.createHash('sha256').update('clave-de-prueba-actualizar').digest('hex');
 const KEY = llave(CLAVE_HEX);
 const ORIGEN = 'https://kads-prueba.vercel.app';
-const SECRETO = 'SECRETO-DEL-ENLACE-DE-PRUEBA';
-const ENLACE = `https://api.vercel.com/v1/integrations/deploy/prj_PRUEBA/${SECRETO}`;
 process.env.KADS_SUPABASE_URL = 'https://supabase.invalid';
 process.env.KADS_SUPABASE_ANON = 'anon-falsa';
 const json = (b) => JSON.parse(Buffer.from(b, 'base64').toString());
-// El texto de un archivo tal como lo prueba esta corrida: el de ahora, o el de antes de T21 con PRUEBA_SIN_ARREGLO=1.
+// El texto de un archivo tal como lo prueba esta corrida: el de ahora, o el de antes de T55 con PRUEBA_SIN_ARREGLO=1.
 const fuente = (rel) => (SIN_ARREGLO ? execFileSync('git', ['-C', RAIZ, 'show', `${ANTES}:${rel}`], { maxBuffer: 1 << 26 }).toString() : fs.readFileSync(path.join(RAIZ, rel), 'utf8'));
 
-// ================================================================ 1) vercel.json y la documentación
+// ================================================================ 1) vercel.json: solo main compila
 
-test('vercel.json apaga los despliegues automáticos (git.deploymentEnabled:false) y no usa github.enabled', () => {
+test('vercel.json: solo main compila (git.deploymentEnabled por rama), y ni «false» general ni github.enabled', () => {
   const v = JSON.parse(fs.readFileSync(path.join(DIR, 'vercel.json'), 'utf8'));
-  // https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled : `false` apaga los de todas las ramas.
-  // `github.enabled:false` (obsoleta) NO sirve: https://vercel.com/docs/deploy-hooks dice que con ella los Deploy Hooks tampoco se disparan.
-  assert.deepEqual(v.git, { deploymentEnabled: false }, 'falta git.deploymentEnabled:false');
-  assert.equal(v.github?.enabled, undefined, 'github.enabled:false cerraría también el enlace de despliegue');
+  const d = v.git?.deploymentEnabled;
+  // https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled (consultada el 15-12-2026):
+  //  · un objeto de rama -> true/false; una rama que no coincide con ninguna regla compila (true por omisión);
+  //  · los nombres se leen con minimatch, donde «*» NO cruza una «/» (ag/plataforma/x) y «**» sí;
+  //  · «si una rama coincide con varias reglas y al menos una es true, se despliega»: main coincide con «**» y con «main» y compila.
+  assert.notEqual(d, false, 'false general frenaría también a main: la nube no se actualizaría sola');
+  assert.equal(typeof d, 'object', 'git.deploymentEnabled tiene que ser un mapa por rama');
+  assert.equal(d.main, true, 'main compila');
+  assert.equal(d['**'], false, 'las ramas con «/» (ag/…) no compilan');
+  assert.equal(d['*'], false, 'ni las demás');
+  assert.deepEqual(Object.entries(d).filter(([k, x]) => k !== 'main' && x !== false), [], 'ninguna otra regla enciende nada');
+  assert.equal(v.github?.enabled, undefined, 'github.enabled (obsoleta) cerraría también a main');
   assert.ok(v.daemons.motor.livenessProbe && v.functions['api/puerta.mjs'], 'lo demás de vercel.json sigue');
+  assert.equal(v.daemons.motor.terminationGracePeriodSeconds, 3600, 'Vercel espera hasta 60 minutos al motor que apaga');
+  // La regla, aplicada a nombres reales (path.matchesGlob lee los mismos comodines que minimatch; no es el de Vercel: eso se ve en la etapa 1)
+  if (typeof path.matchesGlob === 'function') {
+    const compila = (rama) => {
+      const reglas = Object.entries(d).filter(([k]) => path.matchesGlob(rama, k));
+      return reglas.length ? reglas.some(([, x]) => x) : true;
+    };
+    assert.equal(compila('main'), true);
+    for (const rama of ['ag/plataforma/nube-ola-1', 'ag/contexto/relevo', 'dev', 'feature/x', 'mainline', 'Main']) assert.equal(compila(rama), false, `${rama} no compila`);
+  }
 });
 
 // ================================================================ 2) qué es una generación nueva
@@ -113,66 +130,7 @@ test('esGeneracionNueva: lo que arranca trabajo se frena; leer, guardar, detener
   ]) assert.equal(g(m, r), false, `${m} ${r} NO es una generación`);
 });
 
-// ================================================================ 3) el estado de «Actualizar» (sin procesos)
-
-function crear({ trabajos = 2, publicar, ...resto } = {}) {
-  const X = { trabajos, publicadas: 0, cuentas: 0, contarFalla: false };
-  X.publicar = publicar || (async () => ({ ok: true, mensaje: 'publicada', reinicia: true }));
-  const a = motorMod.crearActualizacion({
-    contar: async () => {
-      X.cuentas++;
-      if (X.contarFalla) throw new Error('sin respuesta');
-      return X.trabajos;
-    },
-    publicar: async () => {
-      X.publicadas++;
-      return X.publicar();
-    },
-    cadaMs: 15,
-    ...resto,
-  });
-  X.a = a;
-  return X;
-}
-
-test('pedir con trabajos en marcha: 202, dice cuántos faltan, rechaza generaciones nuevas y publica UNA vez al terminar', async () => {
-  assert.equal(typeof motorMod.crearActualizacion, 'function', 'motor.mjs exporta crearActualizacion');
-  const X = crear({ trabajos: 2 });
-  const r = await X.a.pedir();
-  assert.equal(r.status, 202);
-  assert.equal(r.cuerpo.ok, true);
-  assert.equal(r.cuerpo.esperando, 2);
-  assert.match(r.cuerpo.mensaje, /^Faltan 2 trabajos\. Kads se actualiza sola al terminar\.$/, 'el texto de EXPERIENCE.md');
-  assert.equal(X.publicadas, 0, 'no publica con trabajos en marcha');
-  assert.equal(X.a.estado().estado, 'esperando');
-  assert.equal(X.a.estado().faltan, 2);
-  // una generación nueva se rechaza y dice por qué
-  const no = X.a.rechaza('POST', '/api/anuncios/otro/producir');
-  assert.equal(no.codigo, 'ACTUALIZACION_EN_ESPERA');
-  assert.match(no.error, /esperando a que terminen 2 trabajos/);
-  assert.match(no.error, /no acepta generaciones nuevas/);
-  assert.equal(no.faltan, 2);
-  // lecturas y guardados siguen
-  for (const [m, ruta] of [['GET', '/api/anuncios'], ['POST', '/api/productos'], ['PUT', '/api/ajustes'], ['POST', '/api/anuncios/x/rehacer/cancelar']]) assert.equal(X.a.rechaza(m, ruta), null, `${m} ${ruta} pasa`);
-  // baja el número
-  X.trabajos = 1;
-  await hasta(() => X.a.estado()?.faltan === 1, 2000, 'que baje a 1');
-  assert.match(X.a.estado().mensaje, /^Falta 1 trabajo\. Kads se actualiza sola al terminar\.$/, 'singular: «Falta 1 trabajo»');
-  assert.match(X.a.rechaza('POST', '/api/anuncios/otro/producir').error, /esperando a que termine 1 trabajo\b/, 'singular también en el rechazo');
-  assert.equal(X.publicadas, 0);
-  // termina el último: publica sola, una vez
-  X.trabajos = 0;
-  await hasta(() => X.publicadas >= 1, 2000, 'que publique al terminar');
-  await esperar(80);
-  assert.equal(X.publicadas, 1, 'publica una sola vez');
-  assert.equal(X.a.estado().estado, 'enviada', 'ya no espera: espera al motor nuevo');
-  // ya publicada (el enlace aceptó): sigue sin aceptar generaciones, con su texto propio, hasta el relevo o el tope
-  const ya = X.a.rechaza('POST', '/api/anuncios/otro/producir');
-  assert.equal(ya.codigo, 'ACTUALIZANDO');
-  assert.match(ya.error, /^Kads se está actualizando/);
-  assert.equal(X.a.rechaza('GET', '/api/anuncios'), null, 'leer sigue pasando');
-  assert.equal(X.a.rechaza('POST', '/api/productos'), null, 'guardar sigue pasando');
-});
+// ================================================================ 3) los textos y lo que ve la pantalla (sin procesos)
 
 test('texto en singular y plural: «Falta 1 trabajo», «Faltan 2 trabajos»', () => {
   assert.equal(typeof motorMod.trabajosQueFaltan, 'function');
@@ -180,206 +138,54 @@ test('texto en singular y plural: «Falta 1 trabajo», «Faltan 2 trabajos»', (
   assert.equal(motorMod.trabajosQueFaltan(2), 'Faltan 2 trabajos');
   assert.equal(motorMod.textoEspera(1), 'Falta 1 trabajo. Kads se actualiza sola al terminar.');
   assert.equal(motorMod.textoEspera(3), 'Faltan 3 trabajos. Kads se actualiza sola al terminar.');
-  assert.match(motorMod.rechazoPorEspera(1).error, /esperando a que termine 1 trabajo para/);
-  assert.match(motorMod.rechazoPorEspera(4).error, /esperando a que terminen 4 trabajos para/);
+  assert.match(motorMod.rechazoPorEspera(1).error, /espera a que termine 1 trabajo para/);
+  assert.match(motorMod.rechazoPorEspera(4).error, /espera a que terminen 4 trabajos para/);
+  assert.equal(motorMod.rechazoPorEspera(4).faltan, 4);
+  assert.doesNotMatch(motorMod.rechazoPorEspera(2).error, /cancel/i, 'ya no hay nada que cancelar: la nube se actualiza sola');
   // y la ventana arma el mismo texto
   const ventana = fs.readFileSync(path.join(RAIZ, 'app', 'src', 'marco', 'Actualizaciones.jsx'), 'utf8');
   assert.ok(ventana.includes("n===1?'Falta 1 trabajo':`Faltan ${n} trabajos`"), 'la ventana usa el singular correcto');
 });
 
-test('sin trabajos en marcha publica de una vez (200)', async () => {
-  const X = crear({ trabajos: 0 });
-  const r = await X.a.pedir();
-  assert.equal(r.status, 200);
-  assert.equal(r.cuerpo.ok, true);
-  assert.equal(X.publicadas, 1);
-  assert.equal(X.a.estado().estado, 'enviada');
+test('el motor ya no sabe publicar por su cuenta: sin enlace de despliegue, sin botón, sin cancelar', () => {
+  const m = fuente('deploy/nube/motor.mjs');
+  for (const que of [/crearActualizacion/, /publicarVersion/, /api\.vercel\.com/, /integrations\/deploy/, /ESPERA_ACTUALIZAR/, /TOPE_ACTUALIZAR_MS/, /KADS_TOPE_ENVIADA_MS/, /KADS_ACTUALIZAR_MS/, /reinicioPedido/, /process\.env\.KADS_DEPLOY_HOOK/])
+    assert.doesNotMatch(m, que, `motor.mjs ya no tiene ${que}`);
+  for (const nombre of ['crearActualizacion', 'publicarVersion', 'ESPERA_ACTUALIZAR', 'TOPE_ACTUALIZAR_MS', 'rechazoPorActualizando']) assert.equal(motorMod[nombre], undefined, `${nombre} ya no existe`);
+  assert.equal(typeof motorMod.esGeneracionNueva, 'function');
+  assert.equal(typeof motorMod.respuestaDeRechazo, 'function');
 });
 
-test('cancelar: vuelve a aceptar generaciones y no publica aunque los trabajos terminen después', async () => {
-  const X = crear({ trabajos: 3 });
-  assert.equal((await X.a.pedir()).status, 202);
-  assert.ok(X.a.rechaza('POST', '/api/anuncios/x/producir'));
-  const c = await X.a.cancelar();
-  assert.equal(c.status, 200);
-  assert.equal(c.cuerpo.cancelada, true);
-  assert.match(c.cuerpo.mensaje, /Cancelaste la actualización/);
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null, 'acepta generaciones otra vez');
-  assert.equal(X.a.estado(), null);
-  X.trabajos = 0;
-  await esperar(120);
-  assert.equal(X.publicadas, 0, 'nunca publicó');
-  // cancelar sin nada esperando es inofensivo (el segundo clic, otra pestaña)
-  const otra = await X.a.cancelar();
-  assert.equal(otra.status, 200);
-  assert.equal(otra.cuerpo.cancelada, false);
-});
-
-test('el enlace de despliegue falla: lo dice, deja de esperar, acepta generaciones y se puede pedir otra vez', async () => {
-  for (const codigo of ['ENLACE_SIN_RESPUESTA', 'ENLACE_RECHAZADO', 'SIN_ENLACE', 'SIN_GUARDAR']) {
-    const X = crear({ trabajos: 1, publicar: async () => ({ ok: false, codigo, mensaje: `falló ${codigo}` }) });
-    assert.equal((await X.a.pedir()).status, 202);
-    X.trabajos = 0;
-    await hasta(() => X.a.estado()?.estado === 'fallo', 2000, `el aviso de ${codigo}`);
-    const e = X.a.estado();
-    assert.equal(e.codigo, codigo);
-    assert.equal(e.mensaje, `falló ${codigo}`);
-    assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null, 'sigue funcionando: acepta generaciones');
-    const publicadas = X.publicadas;
-    await esperar(100);
-    assert.equal(X.publicadas, publicadas, 'no insiste solo (no repite el enlace en bucle)');
-    // volver a pedir limpia el aviso
-    X.publicar = async () => ({ ok: true });
-    assert.equal((await X.a.pedir()).status, 200);
-    assert.equal(X.a.estado().estado, 'enviada');
-  }
-});
-
-test('el enlace falla al pedir sin trabajos: 409 con el motivo, y también si publicar lanza una excepción', async () => {
-  const X = crear({ trabajos: 0, publicar: async () => ({ ok: false, codigo: 'ENLACE_RECHAZADO', mensaje: 'Vercel no aceptó la actualización.' }) });
-  const r = await X.a.pedir();
-  assert.equal(r.status, 409);
-  assert.equal(r.cuerpo.ok, false);
-  assert.equal(r.cuerpo.mensaje, 'Vercel no aceptó la actualización.');
-  assert.equal(X.a.estado(), null, 'no queda esperando');
-  const Y = crear({ trabajos: 0, publicar: async () => { throw new Error(`explotó con ${SECRETO}`); } });
-  const q = await Y.a.pedir();
-  assert.equal(q.status, 409);
-  assert.ok(!JSON.stringify(q).includes(SECRETO), 'ninguna excepción se copia a la respuesta');
-  assert.equal(Y.a.rechaza('POST', '/api/anuncios/x/producir'), null);
-});
-
-test('doble clic y dos pestañas: un solo pedido, una sola espera, una sola publicación', async () => {
-  // con trabajos: las dos reciben 202 y solo hay UNA espera
-  const X = crear({ trabajos: 1 });
-  const [a, b] = await Promise.all([X.a.pedir(), X.a.pedir()]);
-  assert.equal(a.status, 202);
-  assert.equal(b.status, 202);
-  const c = await X.a.pedir();
-  assert.equal(c.status, 202);
-  assert.equal(c.cuerpo.yaEsperaba, true);
-  X.trabajos = 0;
-  await hasta(() => X.publicadas >= 1, 2000, 'que publique');
-  await esperar(100);
-  assert.equal(X.publicadas, 1, 'tres pedidos, una publicación');
-  // sin trabajos: dos pedidos a la vez publican una sola vez y los dos ven lo mismo
-  let n = 0;
-  const Y = crear({ trabajos: 0, publicar: async () => { n++; await esperar(150); return { ok: true, reinicia: true }; } });
-  const [p, q] = await Promise.all([Y.a.pedir(), Y.a.pedir()]);
-  assert.equal(n, 1, 'una publicación');
-  assert.equal(p.status, 200);
-  assert.equal(q.status, 200);
-  // y la cancelación a medias de la publicación no la corta
-  const Z = crear({ trabajos: 0, publicar: async () => { await esperar(60); return { ok: true }; } });
-  const larga = Z.a.pedir();
-  await esperar(15);
-  const cancel = await Z.a.cancelar();
-  assert.equal(cancel.status, 409, 'ya salió hacia Vercel: no se puede cancelar');
-  assert.equal((await larga).status, 200);
-});
-
-test('ya publicada (el enlace aceptó): pedir otra vez dice «en curso» y no espera ni vuelve a publicar', async () => {
-  const X = crear({ trabajos: 0 });
-  assert.equal((await X.a.pedir()).status, 200);
-  const otra = await X.a.pedir();
-  assert.equal(otra.status, 409);
-  assert.equal(otra.cuerpo.codigo, 'EN_CURSO');
-  assert.equal(X.publicadas, 1);
-  assert.equal((await X.a.cancelar()).status, 409, 'tampoco se cancela lo que ya salió');
-  assert.equal(X.a.enviada(), true);
-  assert.equal(X.a.estado().estado, 'enviada');
-});
-
-test('(1) tope de 20 minutos desde que el enlace aceptó: vuelve a aceptar generaciones, dice que la versión no llegó y se puede pedir otra vez', async () => {
-  let t = 5_000_000;
-  const X = crear({ trabajos: 0, ahora: () => t });
-  assert.equal((await X.a.pedir()).status, 200);
-  t += 19 * 60000 + 59000;
-  assert.equal(X.a.enviada(), true, 'a los 19 min 59 s todavía espera al motor nuevo');
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir').codigo, 'ACTUALIZANDO');
-  t += 2000;
-  assert.equal(X.a.enviada(), false, 'a los 20 minutos se da por perdida');
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null, 'acepta generaciones otra vez');
-  const e = X.a.estado();
-  assert.equal(e.estado, 'fallo');
-  assert.equal(e.codigo, 'VERSION_NO_LLEGO');
-  assert.match(e.mensaje, /Vercel recibió el pedido de actualizar, pero la versión nueva no llegó/);
-  assert.match(e.mensaje, /Revisa el despliegue/);
-  // la ventana se puede cerrar y volver a pedir: ya no dice «en curso»
-  const otra = await X.a.pedir();
-  assert.equal(otra.status, 200);
-  assert.equal(X.publicadas, 2);
-  assert.equal(X.a.enviada(), true, 'la segunda publicación vuelve a esperar al motor nuevo');
-});
-
-test('(6) cancelar durante la primera cuenta cancela de verdad: nunca publica después de haber dicho que no había nada', async () => {
-  let suelta;
-  const X = crear({ trabajos: 0 });
-  X.a = motorMod.crearActualizacion({
-    contar: () => new Promise((r) => { suelta = () => r(0); }),
-    publicar: async () => { X.publicadas++; return { ok: true }; },
-    cadaMs: 15,
-  });
-  const pedido = X.a.pedir();
-  await esperar(20);
-  const c = await X.a.cancelar();
-  assert.equal(c.status, 200);
-  assert.equal(c.cuerpo.cancelada, true, 'había un pedido en marcha: se cancela');
-  suelta();
-  const r = await pedido;
-  assert.equal(r.status, 409);
-  assert.equal(r.cuerpo.codigo, 'CANCELADA');
-  await esperar(120);
-  assert.equal(X.publicadas, 0, 'cancelado: no publicó');
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null);
-  assert.equal(X.a.estado(), null);
-  // sin pedido en marcha, cancelar sigue diciendo que no había nada
-  assert.equal((await X.a.cancelar()).cuerpo.cancelada, false);
-});
-
-test('(5) se vuelve a contar después de guardar y antes de llamar al enlace', async () => {
-  assert.equal(typeof motorMod.publicarVersion, 'function', 'motor.mjs exporta publicarVersion');
-  const enlace = `https://api.vercel.com/v1/integrations/deploy/prj_PRUEBA/${SECRETO}`;
-  let llamadas = 0, cuentas = 0, vaciadas = 0;
-  const fetcher = async () => { llamadas++; return new Response('{}', { status: 201 }); };
-  // empieza algo mientras se guarda: la segunda cuenta ya dice 1
-  const r = await motorMod.publicarVersion({ contar: async () => (++cuentas === 1 ? 0 : 1), vaciar: async () => { vaciadas++; }, enlace, fetcher });
-  assert.equal(r.ok, false);
-  assert.equal(r.codigo, 'OCUPADO');
-  assert.equal(cuentas, 2, 'contó antes y después de guardar');
-  assert.equal(vaciadas, 1);
-  assert.equal(llamadas, 0, 'no llamó al enlace');
-  // con todo libre: dos cuentas, un guardado, una llamada
-  cuentas = 0; vaciadas = 0;
-  const ok = await motorMod.publicarVersion({ contar: async () => (cuentas++, 0), vaciar: async () => { vaciadas++; }, enlace, fetcher });
-  assert.equal(ok.ok, true);
-  assert.equal(llamadas, 1);
-  assert.equal(cuentas, 2);
-  assert.ok(!JSON.stringify(ok).includes(SECRETO));
-  // si la cuenta no contesta (null) no publica
-  const nulo = await motorMod.publicarVersion({ contar: async () => null, vaciar: async () => {}, enlace, fetcher });
-  assert.equal(nulo.codigo, 'OCUPADO');
-  assert.equal(llamadas, 1);
-});
-
-test('(8) /api/estado solo lleva servidor.actualizacion si la respuesta de la app es 200', async () => {
-  const X = crear({ trabajos: 3 });
-  assert.equal((await X.a.pedir()).status, 202);
-  const correr = async (status) => {
+test('(8) /api/estado solo lleva servidor.actualizacion si la respuesta de la app es 200 y el motor está esperando sus trabajos', async () => {
+  const correr = async (status, espera) => {
     const contestadas = [];
     const sb = { rpc: async (fn, a) => { if (fn === 'kads_motor_contestar') contestadas.push(abrir(a.p_sobre, KEY)); return true; } };
     const pedido = { id: crypto.randomUUID(), sobre: sellar({ ruta: '/api/estado', metodo: 'GET', headers: [] }, KEY) };
     const fetcher = async () => new Response(JSON.stringify(status === 200 ? { servidor: { ocupado: null } } : { error: 'La app falló' }), { status, headers: { 'content-type': 'application/json' } });
-    await motorMod.ejecutarPedido({ pedido, sb, key: KEY, dueno: 'd', cerca: 1, estado: { guardar: async () => {} }, urlLocal: 'http://127.0.0.1:1', origen: ORIGEN, fetcher, actualizacion: X.a, estaActualizando: () => false, desplegar: async () => ({ ok: true }) });
+    await motorMod.ejecutarPedido({ pedido, sb, key: KEY, dueno: 'd', cerca: 1, estado: { guardar: async () => {} }, urlLocal: 'http://127.0.0.1:1', origen: ORIGEN, fetcher, espera });
     return { status: contestadas[0].status, cuerpo: JSON.parse(Buffer.from(contestadas[0].body, 'base64').toString()) };
   };
-  const bien = await correr(200);
+  const esperando = () => ({ estado: 'esperando', faltan: 3, mensaje: 'Faltan 3 trabajos. Kads se actualiza sola al terminar.', desde: new Date().toISOString() });
+  const bien = await correr(200, esperando);
   assert.equal(bien.cuerpo.servidor.actualizacion.estado, 'esperando');
-  const mal = await correr(500);
+  assert.equal(bien.cuerpo.servidor.actualizacion.faltan, 3);
+  assert.equal(bien.cuerpo.servidor.reinicioPedido, undefined, 'ya no hay «reinicio pedido»: nadie pidió nada');
+  assert.equal((await correr(200, () => null)).cuerpo.servidor.actualizacion, undefined, 'sin espera no agrega nada');
+  const mal = await correr(500, esperando);
   assert.equal(mal.status, 500);
   assert.deepEqual(mal.cuerpo, { error: 'La app falló' }, 'una respuesta de error pasa tal cual, sin tocarla');
-  const mal404 = await correr(404);
-  assert.equal(mal404.cuerpo.servidor, undefined);
+  assert.equal((await correr(404, esperando)).cuerpo.servidor, undefined);
+});
+
+test('un pedido de «Actualizar» que una puerta anterior dejó en la cola ya no se ejecuta: se contesta 409 sin tocar la app', async () => {
+  const contestadas = [];
+  const sb = { rpc: async (fn, a) => { if (fn === 'kads_motor_contestar') contestadas.push(abrir(a.p_sobre, KEY)); return true; } };
+  const pedido = { id: crypto.randomUUID(), sobre: sellar({ ruta: '/api/actualizar/publica', metodo: 'POST', headers: [], actualizar: true }, KEY) };
+  let llegoALaApp = false;
+  await motorMod.ejecutarPedido({ pedido, sb, key: KEY, dueno: 'd', cerca: 1, estado: { guardar: async () => {} }, urlLocal: 'http://127.0.0.1:1', origen: ORIGEN, fetcher: async () => { llegoALaApp = true; return new Response('{}'); } });
+  assert.equal(llegoALaApp, false, 'el actualizador de la app nunca corre en la nube');
+  assert.equal(contestadas[0].status, 409);
+  assert.equal(json(contestadas[0].body).codigo, 'SE_ACTUALIZA_SOLA');
 });
 
 test('(3) los cinco trabajos que siguen después de responder cuentan para «Actualizar», solo en la nube', () => {
@@ -413,50 +219,6 @@ test('(4) contarFaltan: nombres únicos de activos, fila y procesos, más 1 si h
   assert.equal(contarFaltan({ activos: ['a1'], fila: [], esperandoAClaude: [], procesos: { corriendo: [] } }, 'Hay una ficha en curso').faltan, 2, 'otro motivo suma 1');
   assert.deepEqual(contarFaltan({ activos: [], fila: [], procesos: {} }, 'solo una ficha'), { unicos: 0, faltan: 1 });
   assert.deepEqual(contarFaltan({ activos: [], fila: [], esperandoAClaude: [], procesos: { corriendo: [] } }), { unicos: 0, faltan: 0 });
-});
-
-test('la app no contesta: no inventa un número; al pedir dice que no pudo contar y no espera', async () => {
-  const X = crear({ trabajos: 2 });
-  X.contarFalla = true;
-  const r = await X.a.pedir();
-  assert.equal(r.status, 409);
-  assert.equal(r.cuerpo.codigo, 'SIN_CUENTA');
-  assert.equal(X.a.estado(), null);
-  // y si deja de contestar a mitad de la espera, sigue esperando (no publica a ciegas)
-  X.contarFalla = false;
-  assert.equal((await X.a.pedir()).status, 202);
-  X.contarFalla = true;
-  X.trabajos = 0;
-  await esperar(120);
-  assert.equal(X.publicadas, 0, 'sin respuesta no publica');
-  assert.equal(X.a.estado().estado, 'esperando');
-  X.contarFalla = false;
-  await hasta(() => X.publicadas === 1, 2000, 'que publique cuando la app vuelve');
-});
-
-test('una espera que no termina (tope) se suelta sola y lo dice: nunca deja la puerta cerrada para siempre', async () => {
-  let t = 1_000_000;
-  const X = crear({ trabajos: 1, ahora: () => t, topeMs: 3600000 });
-  assert.equal((await X.a.pedir()).status, 202);
-  t += 3600001;
-  await hasta(() => X.a.estado()?.estado === 'fallo', 2000, 'el aviso de tope');
-  assert.equal(X.a.estado().codigo, 'ESPERA_AGOTADA');
-  assert.match(X.a.estado().mensaje, /no actualicé/);
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null);
-  assert.equal(X.publicadas, 0);
-  t += 1_800_001;
-  assert.equal(X.a.estado(), null, 'el aviso se borra solo a los 30 minutos');
-});
-
-test('parar() (el motor se apaga): suelta la espera SIN publicar', async () => {
-  const X = crear({ trabajos: 1 });
-  assert.equal((await X.a.pedir()).status, 202);
-  X.a.parar();
-  assert.equal(X.a.enEspera(), false);
-  assert.equal(X.a.rechaza('POST', '/api/anuncios/x/producir'), null);
-  X.trabajos = 0;
-  await esperar(120);
-  assert.equal(X.publicadas, 0, 'un motor que se apaga no lanza un despliegue');
 });
 
 // ================================================================ 4) quién puede pedirla (la puerta)
@@ -500,9 +262,10 @@ async function conPuerta(fn) {
   }
 }
 
-test('puerta: solo el dueño pide o cancela la actualización; los demás reciben 403 y nada llega al motor', async () => {
+test('puerta: «Actualizar» en la nube dice 409 claro y no encola nada; los que no son el dueño siguen recibiendo 403 (y sin sesión 401)', async () => {
   await conPuerta(async (pedir, encolados) => {
-    for (const ruta of ['/api/actualizar/publica', '/api/github/actualizar', '/api/actualizar/cancelar']) {
+    const rutas = ['/api/actualizar/publica', '/api/github/actualizar', '/api/actualizar/cancelar'];
+    for (const ruta of rutas) {
       for (const persona of ['socio', 'empleado', 'pendiente']) {
         const r = await pedir(ruta, { persona });
         assert.equal(r.status, 403, `${persona} en ${ruta}`);
@@ -511,25 +274,24 @@ test('puerta: solo el dueño pide o cancela la actualización; los demás recibe
       const sin = await pedir(ruta);
       assert.equal(sin.status, 401, `sin sesión en ${ruta}`);
     }
-    assert.equal(encolados.length, 0, 'ningún pedido de quien no es dueño llegó a la cola');
-    const a = await pedir('/api/actualizar/publica', { persona: 'dueno' });
-    assert.equal(a.status, 200);
-    const b = await pedir('/api/github/actualizar', { persona: 'dueno' });
-    const c = await pedir('/api/actualizar/cancelar', { persona: 'dueno' });
-    assert.equal(b.status, 200);
-    assert.equal(c.status, 200);
-    assert.deepEqual(encolados.map((e) => [e.ruta, e.metodo, e.actualizar]), [
-      ['/api/actualizar/publica', 'POST', true],
-      ['/api/github/actualizar', 'POST', true],
-      ['/api/actualizar/cancelar', 'POST', 'cancelar'],
-    ], 'el dueño llega al motor con la orden que decidió la puerta');
-    const otra = await pedir('/api/actualizar/zip', { persona: 'dueno' });
-    assert.equal(otra.status, 409, 'las demás rutas de actualizar siguen cerradas en la nube');
-    assert.equal(encolados.length, 3);
+    for (const ruta of rutas) {
+      const r = await pedir(ruta, { persona: 'dueno' });
+      assert.equal(r.status, 409, `el dueño en ${ruta}: la nube se actualiza sola`);
+      assert.equal(r.cuerpo.codigo, 'SE_ACTUALIZA_SOLA');
+      assert.match(r.cuerpo.error, /se actualiza sola/);
+      assert.doesNotMatch(r.cuerpo.error, /Deploy Hook|api\.vercel\.com/, 'no menciona ningún enlace de despliegue');
+    }
+    const zip = await pedir('/api/actualizar/zip', { persona: 'dueno' });
+    assert.equal(zip.status, 409, 'las demás rutas de actualizar siguen cerradas en la nube');
+    assert.match(zip.cuerpo.error, /ZIP/);
+    assert.equal(encolados.length, 0, 'ni el dueño ni nadie encola un pedido de actualizar: no llega nada al motor');
+    // lo demás de la puerta sigue igual: un pedido normal del dueño sí se encola, y sin ningún campo «actualizar»
+    const normal = await pedir('/api/productos', { persona: 'dueno' });
+    assert.equal(normal.status, 200);
+    assert.equal(encolados.length, 1);
+    assert.equal(encolados[0].actualizar, undefined);
   });
 });
-
-// ================================================================ 5) el motor de verdad (procesos)
 
 const procesos = new Set();
 const bases = new Set();
@@ -543,7 +305,7 @@ process.on('exit', () => {
   }
 });
 async function baseFalsa({ leaseMs = 18000 } = {}) {
-  const S = { dueno: null, cerca: 0, vence: 0, fase: 'apagado', faseDesde: Date.now(), fallas: 0, objeto: null, actualizado: null, objetos: new Map(), pedidos: new Map(), soltados: 0 };
+  const S = { dueno: null, cerca: 0, vence: 0, fase: 'apagado', faseDesde: Date.now(), fallas: 0, objeto: null, actualizado: null, objetos: new Map(), pedidos: new Map(), soltados: 0, guardados: [] };
   const iso = (t) => (t ? new Date(t).toISOString() : null);
   const servidor = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://local');
@@ -584,6 +346,7 @@ async function baseFalsa({ leaseMs = 18000 } = {}) {
         }
         if (fn === 'kads_motor_soltar') {
           S.soltados++;
+          S.soltadoEn = Date.now();
           if (!suyo) return jsn(false);
           S.fase = 'apagado';
           S.vence = Date.now();
@@ -609,6 +372,7 @@ async function baseFalsa({ leaseMs = 18000 } = {}) {
           if (!(suyo && vigente)) return jsn(false);
           S.objeto = b.p_objeto;
           S.actualizado = Date.now();
+          S.guardados.push(Date.now());
           return jsn(true);
         }
         return jsn(true);
@@ -630,9 +394,9 @@ async function baseFalsa({ leaseMs = 18000 } = {}) {
     servidor.close();
   };
   // Un pedido de la gente en la cola; devuelve la respuesta que el motor le dé (la que leería la puerta).
-  S.pedir = async ({ ruta, metodo = 'GET', actualizar, headers = [] }) => {
+  S.pedir = async ({ ruta, metodo = 'GET', headers = [] }) => {
     const id = crypto.randomUUID();
-    S.pedidos.set(id, { id, estado: 'pendiente', cerca: null, sobre: sellar({ ruta, metodo, headers, ...(actualizar ? { actualizar } : {}) }, KEY) });
+    S.pedidos.set(id, { id, estado: 'pendiente', cerca: null, sobre: sellar({ ruta, metodo, headers }, KEY) });
     const p = await hasta(() => (S.pedidos.get(id).estado === 'listo' ? S.pedidos.get(id) : null), 30000, `la respuesta de ${metodo} ${ruta}`);
     const r = abrir(p.respuesta, KEY);
     const texto = Buffer.from(r.body || '', 'base64').toString();
@@ -641,20 +405,27 @@ async function baseFalsa({ leaseMs = 18000 } = {}) {
   bases.add(S);
   return S;
 }
-// La app del motor, de mentira. Dice cuántos trabajos hay (PRUEBA_FALTAN: un número, o «solo-ocupado» = como responde hoy la app real, sin número),
-// contesta /api/estado y anota cada pedido que recibe.
+// La app del motor, de mentira. Dice cuántos trabajos hay (PRUEBA_FALTAN: un número, o «solo-ocupado» = como responde hoy la app real, sin número) más los
+// pagados que tiene en marcha, contesta /api/estado y anota cada pedido que recibe. Un pedido pagado (POST /api/anuncios/pago…/producir) hace lo mismo que el motor
+// de producción: escribe la MARCA de verdad (produccion/marca-pedido.js, que en la nube espera a que el respaldo la cubra), y solo entonces le pide UNA vez al proveedor
+// falso; si ya hay una marca de ese pedido, queda «Por revisar» y no pide nada. El trabajo termina cuando la prueba crea el archivo PRUEBA_TERMINA.<pieza>.
 const APP_FALSA = `
 import http from 'node:http';
 import fs from 'node:fs';
+import path from 'node:path';
 fs.writeFileSync(process.env.PRUEBA_PID, String(process.pid));
-const faltan = () => { try { return fs.readFileSync(process.env.PRUEBA_FALTAN, 'utf8').trim(); } catch { return '0'; } };
-http.createServer((req, res) => {
+const marca = await import(process.env.PRUEBA_MARCA);
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+const enMarcha = new Set();
+const archivo = () => { try { return fs.readFileSync(process.env.PRUEBA_FALTAN, 'utf8').trim(); } catch { return '0'; } };
+const json = (res, status, cuerpo) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(cuerpo)); };
+http.createServer(async (req, res) => {
   if (req.url.startsWith('/__kads_motor')) {
     if (req.headers['x-kads-control'] !== process.env.KADS_CONTROL_MOTOR) return res.writeHead(404).end();
-    const f = faltan();
-    return res.end(JSON.stringify(f === 'solo-ocupado' ? { ocupado: true } : { ocupado: Number(f) > 0, faltan: Number(f) }));
+    const f = archivo(), n = (f === 'solo-ocupado' ? 0 : Number(f)) + enMarcha.size;
+    return res.end(JSON.stringify(f === 'solo-ocupado' && !enMarcha.size ? { ocupado: true } : { ocupado: n > 0, faltan: n }));
   }
-  // (cierre de T21) el sondeo del motor «¿esta persona pasaría el ingreso y el permiso?»: como los porteros de la app, antes de cualquier ruta.
+  // el sondeo del motor «¿esta persona pasaría el ingreso y el permiso?»: como los porteros de la app, antes de cualquier ruta.
   // La cookie dice quién es: «sin-sesion» recibe 401, «sin-permiso» 403, cualquier otra pasa (204). No cuenta como un pedido de la gente.
   if (req.headers['x-kads-sondeo'] === '1') {
     fs.appendFileSync(process.env.PRUEBA_LOG + '.sondeos', req.method + ' ' + req.url + ' ' + (req.headers['x-kads-control'] === process.env.KADS_CONTROL_MOTOR ? 'con-control' : 'sin-control') + '\\n');
@@ -664,27 +435,55 @@ http.createServer((req, res) => {
     return res.writeHead(204).end();
   }
   fs.appendFileSync(process.env.PRUEBA_LOG, req.method + ' ' + req.url + '\\n');
+  const pago = req.method === 'POST' && req.url.match(/^\\/api\\/anuncios\\/(pago[^/?]*)\\/producir/);
+  if (pago) {
+    const pieza = pago[1], destino = path.join('temp', pieza, 'pieza.png'), laMarca = destino + '.kie-pendiente.json';
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    try { await marca.anotarIntento({ archivo: laMarca, huella: 'h-' + pieza, modelo: 'falso' }); }
+    catch (e) { return json(res, 409, { codigo: e.codigo, porRevisar: Boolean(e.porRevisar), noSeCobro: Boolean(e.noSeCobro) }); }
+    enMarcha.add(pieza);
+    await fetch(process.env.PRUEBA_PROVEEDOR + '/crear?pieza=' + pieza, { method: 'POST' }); // el pedido que se cobra
+    (async () => {
+      while (!fs.existsSync(process.env.PRUEBA_TERMINA + '.' + pieza)) await dormir(100);
+      fs.writeFileSync(destino, 'imagen');
+      marca.borrarMarca(laMarca);
+      enMarcha.delete(pieza);
+    })();
+    return json(res, 200, { ok: true, empezo: pieza });
+  }
+  // un guardado que tarda (no es una generación): termina de escribir su archivo después de PRUEBA_LENTO_MS
+  if (req.method === 'POST' && req.url === '/api/productos/lento') {
+    await dormir(Number(process.env.PRUEBA_LENTO_MS || 3000));
+    fs.mkdirSync('temp', { recursive: true });
+    fs.writeFileSync(path.join('temp', 'lento.txt'), 'guardado a tiempo');
+    return json(res, 200, { ok: true });
+  }
+  if (req.url.startsWith('/prueba/existe')) {
+    const f = new URL(req.url, 'http://x').searchParams.get('f');
+    return json(res, 200, { existe: fs.existsSync(f), marca: fs.existsSync(f + '.kie-pendiente.json') });
+  }
   res.setHeader('content-type', 'application/json');
   res.end(req.url === '/api/estado' ? JSON.stringify({ servidor: { ocupado: null } }) : '{"ok":true}');
 }).listen(Number(process.env.PUERTO), '127.0.0.1');
 `;
-// Intercepta TODO pedido a api.vercel.com (el enlace de despliegue): nunca sale a internet; solo anota «POST» y contesta lo que pida el modo.
-const STUB_ENLACE = path.join(tmp, 'enlace-falso.mjs');
-fs.writeFileSync(
-  STUB_ENLACE,
-  `import fs from 'node:fs';
-const real = globalThis.fetch;
-globalThis.fetch = async (entrada, opciones = {}) => {
-  const url = new URL(typeof entrada === 'string' ? entrada : entrada.url || String(entrada));
-  if (url.hostname !== 'api.vercel.com') return real(entrada, opciones);
-  fs.appendFileSync(process.env.PRUEBA_ENLACE_LOG, (opciones.method || 'GET') + '\\n');
-  const modo = (() => { try { return fs.readFileSync(process.env.PRUEBA_ENLACE_MODO, 'utf8').trim(); } catch { return 'ok'; } })();
-  if (modo === 'caido') throw new TypeError('fetch failed: ' + url.href);
-  if (modo === 'rechazado') return new Response('{"error":"' + url.href + '"}', { status: 500 });
-  return new Response('{"job":{"state":"PENDING"}}', { status: 201 });
-};
-`,
-);
+// El proveedor falso (kie.ai de mentira): cuenta cada pedido que se cobra. Si salen dos de la misma pieza, se pagó dos veces.
+async function proveedorFalso() {
+  const P = { pedidos: [] };
+  const servidor = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x');
+    if (req.method === 'POST' && u.pathname === '/crear') P.pedidos.push(u.searchParams.get('pieza'));
+    res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+  });
+  await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
+  P.url = `http://127.0.0.1:${servidor.address().port}`;
+  P.cuantos = (pieza) => P.pedidos.filter((x) => x === pieza).length;
+  P.cerrar = () => {
+    servidor.closeAllConnections?.();
+    servidor.close();
+  };
+  bases.add(P);
+  return P;
+}
 after(() => {
   for (const S of bases) S.cerrar();
   for (const pid of procesos) {
@@ -697,7 +496,8 @@ after(() => {
   fs.rmSync(tmp, { recursive: true, force: true }); // la carpeta temporal del sistema de esta corrida
 });
 let contador = 0;
-async function arrancarMotor(S, { faltan = '0', enlace = 'ok', mismoDirectorio = null, hook = ENLACE, entorno = {} } = {}) {
+const MARCA = pathToFileURL(path.join(RAIZ, 'produccion', 'marca-pedido.js')).href;
+async function arrancarMotor(S, { faltan = '0', mismoDirectorio = null, proveedor = null, entorno = {} } = {}) {
   const nombre = mismoDirectorio || `m${++contador}`;
   const base = path.join(tmp, nombre);
   const raiz = path.join(base, 'kads');
@@ -707,20 +507,18 @@ async function arrancarMotor(S, { faltan = '0', enlace = 'ok', mismoDirectorio =
   await fsp.mkdir(hogar, { recursive: true });
   await fsp.writeFile(path.join(raiz, 'app', 'server', 'index.js'), APP_FALSA);
   await fsp.writeFile(path.join(raiz, 'temp', 'dato.txt'), 'datos del usuario '.repeat(100));
-  const archivos = { faltan: path.join(base, 'faltan.txt'), log: path.join(base, 'app.log'), enlaceLog: path.join(base, 'enlace.log'), enlaceModo: path.join(base, 'enlace-modo.txt'), pid: path.join(base, 'app.pid') };
+  const archivos = { faltan: path.join(base, 'faltan.txt'), log: path.join(base, 'app.log'), termina: path.join(base, 'termina'), pid: path.join(base, 'app.pid') };
   fs.writeFileSync(archivos.faltan, String(faltan));
-  fs.writeFileSync(archivos.enlaceModo, enlace);
   const puerto = await puertoLibre();
   const puertoVida = await puertoLibre();
   const proc = spawn(process.execPath, [MOTOR], {
     env: {
       PATH: process.env.PATH, HOME: hogar, TMPDIR: process.env.TMPDIR,
       KADS_SUPABASE_URL: S.url, KADS_SUPABASE_SERVICE_ROLE: 'servicio-falso', KADS_SUPABASE_ANON: 'anon-falso',
-      KADS_CIFRADO: CLAVE_HEX, KADS_URL_PUBLICA: ORIGEN, KADS_RAIZ: raiz, KADS_HOME: hogar, KADS_DEPLOY_HOOK: hook,
-      PUERTO: String(puerto), KADS_PUERTO_VIDA: String(puertoVida), KADS_VIDA_MS: '5000', KADS_ACTUALIZAR_MS: '100',
-      NODE_OPTIONS: `--import=${pathToFileURL(STUB_ENLACE).href}`,
+      KADS_CIFRADO: CLAVE_HEX, KADS_URL_PUBLICA: ORIGEN, KADS_RAIZ: raiz, KADS_HOME: hogar,
+      PUERTO: String(puerto), KADS_PUERTO_VIDA: String(puertoVida), KADS_VIDA_MS: '5000',
       ...entorno,
-      PRUEBA_PID: archivos.pid, PRUEBA_FALTAN: archivos.faltan, PRUEBA_LOG: archivos.log, PRUEBA_ENLACE_LOG: archivos.enlaceLog, PRUEBA_ENLACE_MODO: archivos.enlaceModo,
+      PRUEBA_PID: archivos.pid, PRUEBA_FALTAN: archivos.faltan, PRUEBA_LOG: archivos.log, PRUEBA_TERMINA: archivos.termina, PRUEBA_MARCA: MARCA, PRUEBA_PROVEEDOR: proveedor?.url || 'http://127.0.0.1:9',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -731,14 +529,20 @@ async function arrancarMotor(S, { faltan = '0', enlace = 'ok', mismoDirectorio =
   const sale = new Promise((r) => proc.once('exit', (codigo, senal) => r({ codigo, senal })));
   const leer = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean) : []);
   const M = {
-    proc, sale, texto: () => texto, puertoVida,
+    proc, sale, texto: () => texto, puertoVida, raiz,
     faltan: (n) => fs.writeFileSync(archivos.faltan, String(n)),
-    enlaceModo: (m) => fs.writeFileSync(archivos.enlaceModo, m),
-    golpesEnlace: () => leer(archivos.enlaceLog).length,
+    termina: (pieza) => fs.writeFileSync(`${archivos.termina}.${pieza}`, 'listo'),
     golpesApp: (patron) => leer(archivos.log).filter((l) => patron.test(l)).length,
     sondeos: () => leer(`${archivos.log}.sondeos`),
     vida: () => fetch(`http://127.0.0.1:${puertoVida}/vida`, { signal: AbortSignal.timeout(1500) }).then((r) => r.status, () => 'sin-respuesta'),
     pidApp: () => Number(fs.existsSync(archivos.pid) ? fs.readFileSync(archivos.pid, 'utf8') : 0) || 0,
+    // SIGTERM, como lo manda Vercel al motor viejo cuando entra una versión nueva
+    apagar: () => proc.kill('SIGTERM'),
+    saleEn: async (ms, que = 'que el motor salga') => {
+      const fin = await Promise.race([sale, new Promise((r) => setTimeout(r, ms, 'colgado').unref())]);
+      assert.notEqual(fin, 'colgado', `${que}: ${texto}`);
+      return fin;
+    },
   };
   await hasta(() => (proc.exitCode !== null ? Promise.reject(new Error(`el motor salió: ${texto}`)) : S.fase === 'listo' && S.dueno), 60000, 'que el motor quede listo');
   return M;
@@ -753,236 +557,268 @@ async function matar(M) {
   }
   await M.sale;
 }
-const sinSecreto = (...cosas) => cosas.forEach((c) => assert.ok(!String(c).includes(SECRETO) && !/prj_PRUEBA/.test(String(c)), 'el enlace de despliegue no puede salir en una respuesta ni en un registro'));
+const POST = (ruta, extra = {}) => ({ ruta, metodo: 'POST', ...extra });
+const existe = (S, rel) => S.pedir({ ruta: `/prueba/existe?f=${encodeURIComponent(rel)}` }).then((r) => r.cuerpo);
 
-test('MOTOR: pedir con un video en marcha = 202; rechaza generaciones nuevas (409 con el motivo) pero deja leer y guardar; publica al terminar', async () => {
+// ================================================================ 5) el motor de verdad (procesos): Vercel lo apaga con SIGTERM cuando entra una versión nueva
+
+test('MOTOR: con trabajos en marcha sigue esperando; rechaza SOLO generaciones nuevas (409, con cuántos faltan) y deja leer, guardar y cancelar; al terminar sale en orden', async () => {
   const S = await baseFalsa();
   const M = await arrancarMotor(S, { faltan: 2 });
   try {
-    const r = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(r.status, 202, r.texto);
-    assert.equal(r.cuerpo.esperando, 2);
-    assert.equal(M.golpesEnlace(), 0, 'no se llamó al enlace con trabajos en marcha');
-    // La pantalla lo ve en /api/estado
-    const est = await S.pedir({ ruta: '/api/estado' });
-    assert.equal(est.cuerpo.servidor.actualizacion.estado, 'esperando');
-    assert.equal(est.cuerpo.servidor.actualizacion.faltan, 2);
-    assert.equal(est.cuerpo.servidor.reinicioPedido, undefined, 'todavía no se publicó: no hay reinicio pedido');
-    // Una generación nueva: 409 con el porqué, y la app NO la recibe
+    assert.equal((await S.pedir({ ruta: '/api/estado' })).cuerpo.servidor.actualizacion, undefined, 'antes del SIGTERM no hay aviso');
+    M.apagar();
+    // la pantalla lo ve en /api/estado
+    const est = await hasta(async () => {
+      const e = await S.pedir({ ruta: '/api/estado' });
+      return e.cuerpo?.servidor?.actualizacion?.faltan === 2 ? e : null;
+    }, 15000, 'el aviso de espera en /api/estado');
+    const a = est.cuerpo.servidor.actualizacion;
+    assert.equal(a.estado, 'esperando');
+    assert.match(a.mensaje, /^Faltan 2 trabajos\. Kads se actualiza sola al terminar\.$/);
+    assert.equal(est.cuerpo.servidor.reinicioPedido, undefined, 'ya no hay «reinicio pedido»: nadie lo pidió');
+    // una generación nueva: 409 con el número, y la app NO la recibe
     const antes = M.golpesApp(/producir/);
-    const no = await S.pedir({ ruta: '/api/anuncios/otro/producir', metodo: 'POST' });
+    const no = await S.pedir(POST('/api/anuncios/otro/producir'));
     assert.equal(no.status, 409);
     assert.equal(no.cuerpo.codigo, 'ACTUALIZACION_EN_ESPERA');
-    assert.match(no.cuerpo.error, /esperando a que terminen 2 trabajos/);
+    assert.equal(no.cuerpo.faltan, 2);
+    assert.match(no.cuerpo.error, /espera a que terminen 2 trabajos/);
+    assert.doesNotMatch(no.cuerpo.error, /cancel/i);
     assert.equal(M.golpesApp(/producir/), antes, 'la generación rechazada nunca llegó a la app');
-    // Lecturas y guardados: pasan
+    // leer, guardar y cancelar pasan (los tres llegan a la app)
     assert.equal((await S.pedir({ ruta: '/api/anuncios' })).status, 200, 'leer pasa');
-    assert.equal((await S.pedir({ ruta: '/api/productos', metodo: 'POST' })).status, 200, 'guardar pasa');
+    assert.equal((await S.pedir(POST('/api/productos'))).status, 200, 'guardar pasa');
+    assert.equal((await S.pedir({ ruta: '/api/ajustes', metodo: 'PUT' })).status, 200, 'guardar (PUT) pasa');
+    assert.equal((await S.pedir(POST('/api/anuncios/x/rehacer/cancelar'))).status, 200, 'cancelar pasa');
     assert.equal(M.golpesApp(/^POST \/api\/productos/), 1);
-    assert.equal(M.golpesEnlace(), 0);
-    // Doble clic / otra pestaña mientras espera: 202, sin segunda espera
-    const otra = await S.pedir({ ruta: '/api/github/actualizar', metodo: 'POST', actualizar: true });
-    assert.equal(otra.status, 202);
-    assert.equal(otra.cuerpo.yaEsperaba, true);
-    // Termina el último trabajo: publica sola, UNA vez
+    assert.equal(M.golpesApp(/rehacer\/cancelar/), 1);
+    assert.equal(M.proc.exitCode, null, 'sigue esperando: no se apagó con trabajos en marcha');
+    assert.equal(await M.vida(), 200, 'y sigue vivo para Vercel');
+    // el número baja solo (singular)
+    M.faltan(1);
+    const uno = await hasta(async () => {
+      const e = await S.pedir({ ruta: '/api/estado' });
+      return e.cuerpo?.servidor?.actualizacion?.faltan === 1 ? e : null;
+    }, 15000, 'que baje a 1');
+    assert.match(uno.cuerpo.servidor.actualizacion.mensaje, /^Falta 1 trabajo\. Kads se actualiza sola al terminar\.$/);
+    assert.match((await S.pedir(POST('/api/anuncios/otro/producir'))).cuerpo.error, /espera a que termine 1 trabajo para/);
+    // terminan los trabajos: guarda, suelta el turno y sale con 0
     M.faltan(0);
-    await hasta(() => M.golpesEnlace() >= 1, 15000, 'que publique al terminar el trabajo');
-    await esperar(400);
-    assert.equal(M.golpesEnlace(), 1, 'una sola publicación');
-    const despues = await S.pedir({ ruta: '/api/estado' });
-    assert.equal(despues.cuerpo.servidor.reinicioPedido, true, 'ahora sí: reinicio pedido (el motor nuevo viene en camino)');
-    assert.equal(despues.cuerpo.servidor.actualizacion.estado, 'enviada', 'ya no espera: espera al motor nuevo');
-    const ya = await S.pedir({ ruta: '/api/anuncios/otro/producir', metodo: 'POST' });
-    assert.equal(ya.status, 409, 'ya publicada, sigue sin aceptar generaciones');
-    assert.equal(ya.cuerpo.codigo, 'ACTUALIZANDO');
-    assert.match(ya.cuerpo.error, /^Kads se está actualizando/);
-    assert.equal(M.golpesApp(/producir/), antes, 'tampoco llegó a la app');
-    assert.equal((await S.pedir({ ruta: '/api/anuncios' })).status, 200, 'leer pasa');
-    assert.equal((await S.pedir({ ruta: '/api/productos', metodo: 'POST' })).status, 200, 'guardar pasa');
-    sinSecreto(r.texto, no.texto, est.texto, despues.texto, M.texto());
-    assert.equal(await M.vida(), 200, 'el motor sigue vivo');
+    const fin = await M.saleEn(40000, 'que salga al terminar los trabajos');
+    assert.equal(fin.codigo, 0, 'salió en orden');
+    assert.ok(S.soltados >= 1, 'soltó el turno');
   } finally {
     await matar(M);
   }
 });
 
-test('MOTOR: la app que solo dice «ocupado» (sin número) cuenta como 1 trabajo; sin trabajos publica de una vez (200)', async () => {
+test('MOTOR: la app que solo dice «ocupado» (sin número) cuenta como 1 trabajo; y sin trabajos se apaga de una vez', async () => {
   const S = await baseFalsa();
   const M = await arrancarMotor(S, { faltan: 'solo-ocupado' });
   try {
-    const r = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(r.status, 202);
-    assert.equal(r.cuerpo.esperando, 1, 'sin número, al menos 1');
+    M.apagar();
+    const e = await hasta(async () => {
+      const r = await S.pedir({ ruta: '/api/estado' });
+      return r.cuerpo?.servidor?.actualizacion ? r : null;
+    }, 15000, 'el aviso');
+    assert.equal(e.cuerpo.servidor.actualizacion.faltan, 1, 'sin número, al menos 1');
+    assert.equal(M.proc.exitCode, null);
     M.faltan(0);
-    await hasta(() => M.golpesEnlace() === 1, 15000, 'que publique');
+    assert.equal((await M.saleEn(40000)).codigo, 0);
   } finally {
     await matar(M);
   }
   const S2 = await baseFalsa();
   const M2 = await arrancarMotor(S2, { faltan: 0 });
   try {
-    const r = await S2.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(r.status, 200, r.texto);
-    assert.equal(r.cuerpo.ok, true);
-    assert.equal(M2.golpesEnlace(), 1);
+    M2.apagar();
+    const fin = await M2.saleEn(20000, 'que sin trabajos se apague sin esperar');
+    assert.equal(fin.codigo, 0);
+    assert.ok(S2.soltados >= 1);
   } finally {
     await matar(M2);
   }
 });
 
-test('MOTOR: cancelar vuelve a aceptar generaciones y no publica aunque los trabajos terminen después', async () => {
+test('MOTOR: el rechazo no se adelanta al permiso: sin sesión o permiso recibe su 401 o 403 (sin el número); quien sí, el 409', async () => {
   const S = await baseFalsa();
-  const M = await arrancarMotor(S, { faltan: 1 });
+  const M = await arrancarMotor(S, { faltan: 3 });
   try {
-    assert.equal((await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true })).status, 202);
-    assert.equal((await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' })).status, 409);
-    const c = await S.pedir({ ruta: '/api/actualizar/cancelar', metodo: 'POST', actualizar: 'cancelar' });
-    assert.equal(c.status, 200, c.texto);
-    assert.equal(c.cuerpo.cancelada, true);
-    const ok = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' });
-    assert.equal(ok.status, 200, 'ya acepta generaciones');
-    assert.equal(M.golpesApp(/producir/), 1);
-    const est = await S.pedir({ ruta: '/api/estado' });
-    assert.equal(est.cuerpo.servidor.actualizacion, undefined);
-    M.faltan(0);
-    await esperar(600);
-    assert.equal(M.golpesEnlace(), 0, 'cancelada: nunca llamó al enlace');
+    M.apagar();
+    await hasta(async () => (await S.pedir({ ruta: '/api/estado' })).cuerpo?.servidor?.actualizacion?.faltan === 3, 15000, 'que empiece a esperar');
+    const sin = await S.pedir(POST('/api/anuncios/a/producir', { headers: [['cookie', 'kads=sin-sesion']] }));
+    assert.equal(sin.status, 401, sin.texto);
+    assert.ok(!/trabajo|faltan|3/.test(sin.texto.replace('Entra con tu cuenta.', '')), `no dice cuántos faltan: ${sin.texto}`);
+    const perm = await S.pedir(POST('/api/anuncios/a/producir', { headers: [['cookie', 'kads=sin-permiso']] }));
+    assert.equal(perm.status, 403, perm.texto);
+    assert.ok(!/trabajo|faltan|3/.test(perm.texto.replace('Tu cuenta no tiene acceso a esto.', '')));
+    const ok = await S.pedir(POST('/api/anuncios/a/producir', { headers: [['cookie', 'kads=buena']] }));
+    assert.equal(ok.status, 409, ok.texto);
+    assert.equal(ok.cuerpo.codigo, 'ACTUALIZACION_EN_ESPERA');
+    assert.equal(ok.cuerpo.faltan, 3);
+    assert.equal(M.golpesApp(/producir/), 0, 'ninguna llegó como pedido de verdad a la app: solo sondeos');
+    const sondeos = M.sondeos();
+    assert.ok(sondeos.length >= 3 && sondeos.every((l) => /con-control$/.test(l)), `los tres se sondearon con el código de control: ${JSON.stringify(sondeos)}`);
   } finally {
     await matar(M);
   }
 });
 
-test('MOTOR: el enlace falla (no contesta o lo rechaza): lo dice, Kads sigue funcionando y el enlace no sale en ninguna parte', async () => {
-  for (const modo of ['caido', 'rechazado']) {
-    const S = await baseFalsa();
-    const M = await arrancarMotor(S, { faltan: 1, enlace: modo });
-    try {
-      assert.equal((await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true })).status, 202);
-      M.faltan(0);
-      await hasta(() => M.golpesEnlace() >= 1, 15000, `el intento con el enlace «${modo}»`);
-      const est = await hasta(async () => {
-        const e = await S.pedir({ ruta: '/api/estado' });
-        return e.cuerpo?.servidor?.actualizacion?.estado === 'fallo' ? e : null;
-      }, 15000, 'el aviso de falla en /api/estado');
-      const a = est.cuerpo.servidor.actualizacion;
-      assert.match(a.mensaje, /Kads sigue funcionando/);
-      assert.match(a.mensaje, modo === 'caido' ? /no contestó/ : /no aceptó/);
-      assert.equal(est.cuerpo.servidor.reinicioPedido, undefined, 'no se pidió ningún reinicio');
-      const ok = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' });
-      assert.equal(ok.status, 200, 'acepta generaciones otra vez');
-      await esperar(400);
-      assert.equal(M.golpesEnlace(), 1, 'no insiste solo');
-      assert.equal(await M.vida(), 200, 'el motor sigue vivo');
-      // Pedirla otra vez, ahora con el enlace sano: sin trabajos, publica
-      M.enlaceModo('ok');
-      const de_nuevo = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-      assert.equal(de_nuevo.status, 200, de_nuevo.texto);
-      assert.equal(M.golpesEnlace(), 2);
-      sinSecreto(est.texto, de_nuevo.texto, M.texto());
-    } finally {
-      await matar(M);
-    }
-  }
-});
+// ---------------------------------------------------------------- un trabajo pagado en marcha cuando llega la versión nueva: UN solo pedido al proveedor
 
-test('MOTOR: pedir sin trabajos con el enlace caído: 409 que lo dice (no un 503 mudo), sin esperar y sin dar el enlace', async () => {
+/** Arranca un motor, le pide un trabajo pagado y comprueba que ya se pidió una vez (con su marca respaldada en la nube). */
+async function conPagoEnMarcha(pieza, opciones = {}) {
   const S = await baseFalsa();
-  const M = await arrancarMotor(S, { faltan: 0, enlace: 'caido' });
-  try {
-    const r = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(r.status, 409);
-    assert.equal(r.cuerpo.ok, false);
-    assert.match(r.cuerpo.mensaje, /no contestó al enlace de despliegue/);
-    sinSecreto(r.texto, M.texto());
-    assert.equal((await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' })).status, 200);
-  } finally {
-    await matar(M);
-  }
-});
+  const P = await proveedorFalso();
+  const A = await arrancarMotor(S, { proveedor: P, ...opciones });
+  const r = await S.pedir(POST(`/api/anuncios/${pieza}/producir`));
+  assert.equal(r.status, 200, r.texto);
+  assert.equal(P.cuantos(pieza), 1, 'el proveedor recibió el pedido una vez');
+  assert.equal((await existe(S, `temp/${pieza}/pieza.png`)).marca, true, 'la marca del pedido está en el disco del motor');
+  return { S, P, A };
+}
 
-test('MOTOR: se reinicia mientras hay una actualización en espera: no publica al apagarse y el motor nuevo arranca sin espera', async () => {
-  const S = await baseFalsa();
-  const nombre = `reinicio${++contador}`;
-  const A = await arrancarMotor(S, { faltan: 1, mismoDirectorio: nombre });
+test('(criterio 3) versión nueva con un trabajo pagado en marcha, y TERMINA: el motor viejo lo espera, lo guarda, y el nuevo no lo pide otra vez', async () => {
+  const { S, P, A } = await conPagoEnMarcha('pago-uno');
   let B = null;
   try {
-    assert.equal((await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true })).status, 202);
-    assert.equal((await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' })).status, 409);
-    // Vercel apaga el motor (SIGTERM): espera a que la app quede libre y sale en orden. La espera NO publica.
-    A.proc.kill('SIGTERM');
-    await esperar(700);
-    A.faltan(0);
-    const fin = await Promise.race([A.sale, new Promise((r) => setTimeout(r, 40000, 'colgado').unref())]);
-    assert.notEqual(fin, 'colgado', A.texto());
+    A.apagar();
+    const est = await hasta(async () => {
+      const e = await S.pedir({ ruta: '/api/estado' });
+      return e.cuerpo?.servidor?.actualizacion?.faltan === 1 ? e : null;
+    }, 15000, 'que diga que falta 1 trabajo');
+    assert.match(est.cuerpo.servidor.actualizacion.mensaje, /^Falta 1 trabajo\./);
+    const no = await S.pedir(POST('/api/anuncios/otro/producir'));
+    assert.equal(no.status, 409);
+    assert.equal(no.cuerpo.faltan, 1);
+    await esperar(2500);
+    assert.equal(A.proc.exitCode, null, 'el motor viejo sigue esperando el trabajo pagado');
+    assert.equal(P.pedidos.length, 1);
+    A.termina('pago-uno'); // el proveedor entrega: el trabajo termina
+    const fin = await A.saleEn(40000, 'que salga al terminar el trabajo pagado');
     assert.equal(fin.codigo, 0, 'salió en orden');
-    assert.equal(A.golpesEnlace(), 0, 'un motor que se apaga no lanza un despliegue');
-    // El motor nuevo (otro proceso, mismos datos): arranca sin espera y acepta generaciones
-    B = await arrancarMotor(S, { faltan: 0, mismoDirectorio: nombre });
-    const est = await S.pedir({ ruta: '/api/estado' });
-    assert.equal(est.cuerpo.servidor.actualizacion, undefined, 'el motor nuevo no hereda la espera');
-    assert.equal((await S.pedir({ ruta: '/api/anuncios/b/producir', metodo: 'POST' })).status, 200, 'acepta generaciones');
-    assert.equal(B.golpesEnlace(), 0);
+    // el motor nuevo (otro disco: lo restaura del respaldo): la pieza terminada está y ya no queda marca
+    B = await arrancarMotor(S, { proveedor: P });
+    const e = await existe(S, 'temp/pago-uno/pieza.png');
+    assert.deepEqual({ existe: e.existe, marca: e.marca }, { existe: true, marca: false }, 'el resultado quedó guardado y la marca ya no está');
+    assert.equal((await S.pedir(POST('/api/anuncios/otro/producir'))).status, 200, 'el motor nuevo no hereda la espera: acepta generaciones');
+    await esperar(600);
+    assert.deepEqual(P.pedidos, ['pago-uno'], 'exactamente UN pedido al proveedor en todo el cambio de versión');
   } finally {
     await matar(A);
     if (B) await matar(B);
   }
 });
 
-test('MOTOR: sin el enlace de despliegue bien configurado, lo dice (409), no espera y sigue funcionando', async () => {
-  for (const hook of ['', 'https://example.com/v1/integrations/deploy/prj_x/y', 'no es una dirección']) {
-    const S = await baseFalsa();
-    const M = await arrancarMotor(S, { faltan: 0, hook });
-    try {
-      const r = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-      assert.equal(r.status, 409, `«${hook}»: ${r.texto}`);
-      assert.match(r.cuerpo.mensaje, /Configura el Deploy Hook/);
-      assert.equal(M.golpesEnlace(), 0);
-      assert.equal((await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' })).status, 200, 'sigue aceptando generaciones');
-      assert.ok(!r.texto.includes('example.com'), 'no repite la dirección mal puesta');
-    } finally {
-      await matar(M);
-    }
+test('(criterio 3) versión nueva con un trabajo pagado que NO termina en el plazo (aquí 1,5 s, en la nube 59 minutos): queda «Por revisar» y nunca se pide dos veces', async () => {
+  const { S, P, A } = await conPagoEnMarcha('pago-dos', { entorno: { KADS_TOPE_ESPERA_MS: '1500' } });
+  let B = null;
+  try {
+    A.apagar();
+    const fin = await A.saleEn(40000, 'que salga al acabarse el plazo');
+    assert.equal(fin.codigo, 0, 'guardó todo y soltó el turno aunque el trabajo no terminó');
+    assert.ok(S.soltados >= 1);
+    B = await arrancarMotor(S, { proveedor: P });
+    const e = await existe(S, 'temp/pago-dos/pieza.png');
+    assert.deepEqual({ existe: e.existe, marca: e.marca }, { existe: false, marca: true }, 'la marca del pedido viajó en el respaldo; la imagen no existe');
+    // el motor nuevo (o quien lo intente de nuevo) no puede pedirla otra vez
+    const otra = await S.pedir(POST('/api/anuncios/pago-dos/producir'));
+    assert.equal(otra.status, 409, otra.texto);
+    assert.equal(otra.cuerpo.codigo, 'POR_REVISAR');
+    assert.equal(otra.cuerpo.porRevisar, true);
+    await esperar(600);
+    assert.deepEqual(P.pedidos, ['pago-dos'], 'exactamente UN pedido al proveedor: nada se cobró dos veces');
+  } finally {
+    await matar(A);
+    if (B) await matar(B);
   }
 });
 
-test('MOTOR (1 y 2): el enlace acepta pero la versión nueva no llega: a los 20 minutos (aquí 2 s) vuelve a aceptar todo, lo dice, se puede pedir otra vez y el apagado normal sigue valiendo', async () => {
-  const S = await baseFalsa();
-  const M = await arrancarMotor(S, { faltan: 0, entorno: { KADS_TOPE_ENVIADA_MS: '2000' } });
+test('(criterio 3) el motor muere de golpe (sin SIGTERM) con un trabajo pagado en marcha: el motor nuevo lo deja «Por revisar» y no lo pide otra vez', async () => {
+  const { S, P, A } = await conPagoEnMarcha('pago-tres');
+  let B = null;
   try {
-    const r = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(r.status, 200, r.texto);
-    assert.equal(M.golpesEnlace(), 1);
-    const durante = await S.pedir({ ruta: '/api/estado' });
-    assert.equal(durante.cuerpo.servidor.reinicioPedido, true);
-    // (2) mientras espera al motor nuevo no acepta generaciones nuevas
-    const no = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' });
-    assert.equal(no.status, 409);
-    assert.equal(no.cuerpo.codigo, 'ACTUALIZANDO');
-    assert.equal(M.golpesApp(/producir/), 0);
-    // pedir otra vez: «en curso», sin segundo enlace
-    assert.equal((await S.pedir({ ruta: '/api/github/actualizar', metodo: 'POST', actualizar: true })).status, 409);
-    assert.equal(M.golpesEnlace(), 1);
-    // (1) pasa el tope: ya no hay reinicio pedido, dice que la versión no llegó y acepta generaciones
-    const fallo = await hasta(async () => {
-      const e = await S.pedir({ ruta: '/api/estado' });
-      return e.cuerpo?.servidor?.actualizacion?.estado === 'fallo' ? e : null;
-    }, 20000, 'el aviso de que la versión nueva no llegó');
-    assert.equal(fallo.cuerpo.servidor.reinicioPedido, undefined, 'la ventana ya se puede cerrar: no hay reinicio pedido');
-    assert.equal(fallo.cuerpo.servidor.actualizacion.codigo, 'VERSION_NO_LLEGO');
-    assert.match(fallo.cuerpo.servidor.actualizacion.mensaje, /Vercel recibió el pedido de actualizar, pero la versión nueva no llegó/);
-    assert.equal((await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST' })).status, 200, 'acepta generaciones otra vez');
-    sinSecreto(durante.texto, no.texto, fallo.texto, M.texto());
-    // y se puede volver a pedir
-    const otra = await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true });
-    assert.equal(otra.status, 200, otra.texto);
-    assert.equal(M.golpesEnlace(), 2);
-    // el apagado normal (Vercel reemplaza el motor, aunque llegue después del tope) sigue siendo en orden
-    M.proc.kill('SIGTERM');
-    const fin = await Promise.race([M.sale, new Promise((x) => setTimeout(x, 40000, 'colgado').unref())]);
-    assert.notEqual(fin, 'colgado', M.texto());
-    assert.equal(fin.codigo, 0, 'salió en orden');
+    await matar(A); // SIGKILL al motor y a su app: no guarda nada más
+    B = await arrancarMotor(S, { proveedor: P }); // espera el turno (18 s del arriendo) y restaura lo último respaldado
+    const otra = await S.pedir(POST('/api/anuncios/pago-tres/producir'));
+    assert.equal(otra.status, 409, otra.texto);
+    assert.equal(otra.cuerpo.codigo, 'POR_REVISAR');
+    await esperar(600);
+    assert.deepEqual(P.pedidos, ['pago-tres'], 'exactamente UN pedido al proveedor');
+  } finally {
+    await matar(A);
+    if (B) await matar(B);
+  }
+});
+
+// ---------------------------------------------------------------- al acabarse la espera, ningún guardado aceptado se pierde
+
+test('(criterio 5) al acabarse la espera cierra TODA escritura (503), espera la que iba en camino, la guarda y solo entonces suelta el turno', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { faltan: 1, entorno: { KADS_TOPE_ESPERA_MS: '1500', PRUEBA_LENTO_MS: '6000' } });
+  let B = null;
+  try {
+    const lenta = S.pedir(POST('/api/productos/lento')); // un guardado ya aceptado que todavía no termina
+    await hasta(() => M.golpesApp(/productos\/lento/) >= 1, 15000, 'que la app reciba el guardado lento');
+    M.apagar();
+    // mientras espera sus trabajos todavía acepta guardar; pasado el plazo, ninguna escritura entra
+    const cerrada = await hasta(async () => {
+      const r = await S.pedir(POST('/api/productos/otra'));
+      return r.status === 503 ? r : null;
+    }, 20000, 'que se cierren las escrituras');
+    assert.equal(cerrada.cuerpo.codigo, 'ACTUALIZANDO');
+    assert.match(cerrada.cuerpo.error, /cambiando a la versión nueva/);
+    assert.equal(M.proc.exitCode, null, 'sigue esperando al guardado que iba en camino');
+    const aceptadas = M.golpesApp(/^POST \/api\/productos\/otra/);
+    for (let i = 0; i < 3; i++) assert.equal((await S.pedir(POST('/api/productos/otra'))).status, 503, 'ya cerrado: ninguna entra');
+    assert.equal((await S.pedir(POST('/api/anuncios/x/rehacer/cancelar'))).status, 503, 'ni siquiera cancelar: toda escritura');
+    assert.equal(M.golpesApp(/^POST \/api\/productos\/otra/), aceptadas, 'lo rechazado nunca llegó a la app');
+    assert.equal((await S.pedir({ ruta: '/api/anuncios' })).status, 200, 'leer sigue pasando mientras tanto');
+    assert.equal((await lenta).status, 200, 'el guardado que ya estaba aceptado termina bien');
+    const fin = await M.saleEn(40000);
+    assert.equal(fin.codigo, 0);
+    // lo aceptado quedó en el guardado final, y el turno se soltó DESPUÉS de ese guardado
+    const escrito = fs.statSync(path.join(M.raiz, 'temp', 'lento.txt')).mtimeMs;
+    assert.ok(S.guardados.at(-1) >= escrito, 'el último guardado es posterior al archivo que se escribió en vuelo');
+    assert.ok(S.soltadoEn >= S.guardados.at(-1), 'el turno se soltó después del último guardado');
+    B = await arrancarMotor(S);
+    assert.equal((await existe(S, 'temp/lento.txt')).existe, true, 'el motor nuevo (otro disco) restauró el guardado');
   } finally {
     await matar(M);
+    if (B) await matar(B);
+  }
+});
+
+test('(revisión T55) guardados sin parar no retienen el motor: sin trabajos cierra las escrituras, y las reabre si un guardado en vuelo arrancó un trabajo', async () => {
+  const S = await baseFalsa();
+  const M = await arrancarMotor(S, { faltan: 1, entorno: { PRUEBA_LENTO_MS: '4000' } });
+  let seguir = true;
+  const estados = [];
+  // tres personas guardando sin pausa, y siempre un guardado largo encima del otro
+  const guardando = [0, 1, 2].map(async (i) => {
+    while (seguir) {
+      const r = await S.pedir(POST(i ? '/api/productos/otra' : '/api/productos/lento')).catch(() => null);
+      if (r) estados.push(r.status);
+      if (!r || r.status === 503) await new Promise((l) => setTimeout(l, 100));
+    }
+  });
+  try {
+    await hasta(() => M.golpesApp(/productos\/lento/) >= 1, 15000, 'que la app reciba un guardado');
+    M.apagar();
+    await hasta(() => estados.filter((s) => s === 200).length >= 3, 20000, 'que siga aceptando guardados mientras hay un trabajo');
+    M.faltan(0);
+    await hasta(() => estados.includes(503), 20000, 'que sin trabajos cierre las escrituras');
+    M.faltan(1); // el guardado que iba en camino arrancó un trabajo
+    estados.length = 0;
+    await hasta(() => estados.includes(200), 20000, 'que vuelva a aceptar guardados');
+    assert.equal(M.proc.exitCode, null, 'y que espere ese trabajo');
+    M.faltan(0);
+    assert.equal((await M.saleEn(30000, 'que se apague aunque sigan guardando')).codigo, 0);
+  } finally {
+    seguir = false;
+    await matar(M);
+    await Promise.race([Promise.all(guardando), new Promise((l) => setTimeout(l, 5000))]);
   }
 });
 
@@ -1037,30 +873,6 @@ test('(cierre 4) un pedido normal nunca lleva «x-kads-sondeo» ni un código de
   assert.equal(cabeceras.get('x-kads-sondeo'), null, 'el sondeo no se cuela en un pedido de verdad');
   assert.equal(cabeceras.get('x-kads-control'), null);
   assert.equal(cabeceras.get('cookie'), 'a=b');
-});
-
-test('(cierre 4) MOTOR real: mientras «Actualizar» espera, quien no tiene sesión o permiso recibe su 401 o 403 (sin el número); quien sí, el 409', async () => {
-  const S = await baseFalsa();
-  const M = await arrancarMotor(S, { faltan: 3 });
-  try {
-    assert.equal((await S.pedir({ ruta: '/api/actualizar/publica', metodo: 'POST', actualizar: true })).status, 202);
-    const sin = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST', headers: [['cookie', 'kads=sin-sesion']] });
-    assert.equal(sin.status, 401, sin.texto);
-    assert.ok(!/trabajo|faltan|3/.test(sin.texto.replace('Entra con tu cuenta.', '')), `no dice cuántos faltan: ${sin.texto}`);
-    const perm = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST', headers: [['cookie', 'kads=sin-permiso']] });
-    assert.equal(perm.status, 403, perm.texto);
-    assert.ok(!/trabajo|faltan|3/.test(perm.texto.replace('Tu cuenta no tiene acceso a esto.', '')));
-    const ok = await S.pedir({ ruta: '/api/anuncios/a/producir', metodo: 'POST', headers: [['cookie', 'kads=buena']] });
-    assert.equal(ok.status, 409, ok.texto);
-    assert.equal(ok.cuerpo.codigo, 'ACTUALIZACION_EN_ESPERA');
-    assert.equal(ok.cuerpo.faltan ?? 3, 3);
-    assert.equal(M.golpesApp(/producir/), 0, 'ninguna llegó como pedido de verdad a la app: solo sondeos');
-    const sondeos = M.sondeos();
-    assert.ok(sondeos.length >= 3 && sondeos.every((l) => /con-control$/.test(l)), `los tres se sondearon con el código de control: ${JSON.stringify(sondeos)}`);
-    sinSecreto(sin.texto, perm.texto, ok.texto, M.texto());
-  } finally {
-    await matar(M);
-  }
 });
 
 test('(cierre 4) la app: el sondeo va después de los porteros y antes de las rutas, y solo con el código de control', () => {

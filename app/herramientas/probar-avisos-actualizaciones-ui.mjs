@@ -35,7 +35,7 @@ try {
   if(u.pathname==='/api/imagen-ads'){await route.fulfill({json:{lotes:[]}});return;}
   try{const r=await route.fetch(),d=await r.json();if(u.pathname==='/api/estado')d.servidor={...d.servidor,desactualizado:reinicio,reinicioPedido:false,ocupado:false,interfaz:{armada:'estable',armando:false}};if(u.pathname==='/api/ajustes')d.bienvenidaVista=true;await route.fulfill({response:r,json:d});}catch{await route.fulfill({json:{}});}
  });
- await p.route('**/landing/**',async route=>{const u=new URL(route.request().url());if(u.pathname.endsWith('.webp')){const imagen=path.join(process.env.CAPTURAS_TEST_DIR,path.basename(u.pathname));await route.fulfill({contentType:'image/webp',body:fs.readFileSync(imagen)});}else await route.fulfill({contentType:'text/html',body:'<!doctype html><html><body>Landing de prueba</body></html>'});});
+ await p.route('**/landing/**',async route=>{const u=new URL(route.request().url());if(u.pathname.endsWith('.webp')){const dir=process.env.CAPTURAS_TEST_DIR;await route.fulfill(dir?{contentType:'image/webp',body:fs.readFileSync(path.join(dir,path.basename(u.pathname)))}:{contentType:'image/png',body:fs.readFileSync(new URL('../public/kads-icono-180.png',import.meta.url))});}else await route.fulfill({contentType:'text/html',body:'<!doctype html><html><body>Landing de prueba</body></html>'});});
  const abrir=async()=>{await p.goto(base+'/#/imagenes');await p.reload();await p.getByRole('dialog').waitFor();};
  await abrir();assert.equal(await p.getByRole('dialog').count(),1);assert.ok(await p.getByText(resumen.cambios[0],{exact:true}).isVisible());
  const rect=await p.getByRole('dialog').boundingBox();assert.ok(rect.width>=500 && rect.width<=600);assert.ok(Math.abs(rect.x+rect.width/2-720)<3);if(process.env.AVISOS_CAPTURAS){fs.mkdirSync(process.env.AVISOS_CAPTURAS,{recursive:true});await p.screenshot({path:path.join(process.env.AVISOS_CAPTURAS,'actualizacion-oscuro.png'),animations:'disabled'});}
@@ -55,5 +55,35 @@ try {
  await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth);if(out)await p.screenshot({path:path.join(out,'analisis-movil.png'),fullPage:true,animations:'disabled'});
  mostrar=true;modo='github';revision='tres';await abrir();if(out)await p.screenshot({path:path.join(out,'actualizacion-movil.png'),animations:'disabled'});const movil=await p.getByRole('dialog').boundingBox();assert.ok(movil.width<=390);assert.deepEqual(errores,[]);
  console.log('OK análisis con captura/título/objetivo/análisis/mejora; móvil sin desborde y actualización accesible');
+ // (T55, D-075) En la nube no hay botón «Actualizar»: Kads se actualiza sola cuando se fusiona un cambio en main. La cuenta de la nube trae `etapa` (como la de la puerta).
+ // Aquí no se consulta GitHub ni la versión publicada, no se ofrece reiniciar, y la pestaña con la pantalla anterior ofrece «Recargar». Mientras el motor espera sus
+ // trabajos, un aviso chico (no un diálogo) dice cuántos faltan. La Mac ya se probó arriba: ahí el botón sale y abre su diálogo.
+ {
+  const nubeP=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),pedidos=[];let actualizacion=null,armada='uno';
+  await nubeP.route('**/api/**',async route=>{
+   const u=new URL(route.request().url());pedidos.push(u.pathname);
+   if(u.pathname==='/api/acceso/yo'){const r=await route.fetch(),d=await r.json();await route.fulfill({response:r,json:{...d,etapa:5}});return;}
+   if(u.pathname==='/api/estado'||u.pathname==='/api/ajustes'){const r=await route.fetch(),d=await r.json();if(u.pathname==='/api/estado')d.servidor={...d.servidor,desactualizado:true,reinicioPedido:true,ocupado:false,interfaz:{armada,armando:false},...(actualizacion?{actualizacion}:{})};else d.bienvenidaVista=true;await route.fulfill({response:r,json:d});return;}
+   await route.continue();
+  });
+  const refrescar=()=>nubeP.evaluate(()=>window.dispatchEvent(new CustomEvent('kads:refrescar',{detail:'estado'})));
+  await nubeP.goto(base+'/#/imagenes');await nubeP.waitForResponse(r=>r.url().endsWith('/api/acceso/yo'));await nubeP.locator('.barra__silencio').waitFor();await dormir(1500);
+  assert.equal(await nubeP.getByRole('button',{name:'Actualizar',exact:true}).count(),0,'en la nube no sale el botón Actualizar');
+  assert.equal(await nubeP.getByRole('dialog').count(),0,'ni siquiera con «reinicio pedido» y «desactualizado»: en la nube no se ofrece reiniciar');
+  assert.deepEqual(pedidos.filter(x=>/^\/api\/(github\/actualizar|actualizar\/)/.test(x)),[],'en la nube no se consulta GitHub ni la versión publicada');
+  actualizacion={estado:'esperando',faltan:2,mensaje:'Faltan 2 trabajos. Kads se actualiza sola al terminar.',desde:new Date().toISOString()};await refrescar();
+  const aviso=nubeP.getByText('Faltan 2 trabajos. Kads se actualiza sola al terminar.',{exact:true});await aviso.waitFor();
+  const caja=await aviso.evaluate(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {w:r.width,h:r.height,posicion:c.position,clics:c.pointerEvents};});
+  assert.ok(caja.posicion==='fixed' && caja.clics==='none' && caja.w<=400 && caja.h<=90,`el aviso es chico y no tapa la pantalla: ${JSON.stringify(caja)}`);
+  assert.equal(await nubeP.getByRole('dialog').count(),0,'esperar trabajos no abre un diálogo');
+  actualizacion={...actualizacion,faltan:1};await refrescar();await nubeP.getByText('Falta 1 trabajo. Kads se actualiza sola al terminar.',{exact:true}).waitFor();
+  actualizacion=null;await refrescar();await nubeP.getByText('Falta 1 trabajo. Kads se actualiza sola al terminar.',{exact:true}).waitFor({state:'detached'});
+  armada='dos';await refrescar();await nubeP.getByRole('dialog').waitFor();
+  assert.ok(await nubeP.getByRole('button',{name:'Recargar',exact:true}).isVisible(),'la pestaña con la pantalla anterior ofrece Recargar');
+  assert.equal(await nubeP.getByRole('button',{name:/Reiniciar/}).count(),0,'en la nube no se ofrece reiniciar');
+  assert.deepEqual(pedidos.filter(x=>/^\/api\/(github\/actualizar|actualizar\/|reiniciar)/.test(x)),[],'y nada de eso se pidió en toda la visita');
+  await nubeP.close();
+  console.log('OK nube: sin botón Actualizar, sin consultar GitHub ni reiniciar, aviso chico con los trabajos que faltan y Recargar si la pantalla quedó vieja');
+ }
 } catch(e){console.error(e);process.exitCode=1;console.error('Registro: '+dir);}
 finally {if(browser)await browser.close();try{process.kill(-server.pid,'SIGTERM');}catch{}await dormir(250);log.end();if(!process.exitCode)fs.rmSync(dir,{recursive:true,force:true});fs.rmSync(path.join(RAIZ,`temp/_modo-prueba-${puerto}`),{recursive:true,force:true});}

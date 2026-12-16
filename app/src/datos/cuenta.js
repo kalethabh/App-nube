@@ -15,6 +15,9 @@ export function entornoDe(cuenta) {
   return { nube, etapa: nube ? etapaValida(cuenta.etapa) : null };
 }
 
+/** ¿Se está usando Kads en la nube? Con la página de la puerta se sabe al instante; con la cuenta, en cuanto llega (la Mac y las copias instaladas: siempre false). */
+export const enLaNube = (cuenta) => entornoDe(cuenta).nube || paginaDeLaNube();
+
 /** ¿Esta cuenta puede usar ya esta sección o función en la nube? En la Mac, siempre sí (sus permisos se miran aparte). */
 export const abiertaEnNube = (cuenta, id) => estadoSeccion(cuenta, id, entornoDe(cuenta)) === 'abierta';
 

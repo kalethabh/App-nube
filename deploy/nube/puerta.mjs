@@ -194,12 +194,11 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     if(gate.startsWith('/api/') || gate.startsWith('/archivos/'))return json(res,401,{error:'Entra en Kads.'});
     res.statusCode=303;res.setHeader('Location','/entrar');res.end();return;
    }
-   let actualizar=false;
+   // (D-075) La nube se actualiza sola cuando se fusiona en `main`: no hay botón. Quien pide «Actualizar» (solo el administrador; los demás, su 403) recibe
+   // un 409 claro y no se encola nada. Las demás rutas de actualizar (ZIP local) siguen cerradas en la nube.
    if(escritura && (/^\/api\/actualizar(?:\/|\?|$)/.test(gate) || gate==='/api/github/actualizar')) {
     const u=await usuario(req);if(u?.acceso?.rol!=='owner')return negado(res,req,'Solo el administrador actualiza Kads.');
-    if(!['/api/actualizar/publica','/api/github/actualizar','/api/actualizar/cancelar'].includes(gate))return json(res,409,{error:'En Vercel usa «Actualizar» para desplegar desde GitHub. Los ZIP locales se conservan para Mac y Contabo.'});
-    // (NUBE-009) Solo el administrador pide o cancela la actualización; «cancelar» la suelta sin publicar. Quien lo pide lo decide la puerta, no el pedido.
-    actualizar=gate==='/api/actualizar/cancelar'?'cancelar':true;
+    return json(res,409,{error:['/api/actualizar/publica','/api/github/actualizar','/api/actualizar/cancelar'].includes(gate)?'La nube se actualiza sola cuando se fusiona un cambio en main; no hace falta pulsar nada.':'En la nube no se actualiza con un ZIP: se actualiza sola desde main. Los ZIP locales se conservan para Mac y Contabo.',codigo:'SE_ACTUALIZA_SOLA'});
    }
    // (NUBE-007) Si el motor no está «listo» (apagado, restaurando o con una falla) no se encola nada: el pedido esperaría sin respuesta.
    // Una página con lo que pasa y qué hacer, o un JSON con el mismo texto y un `codigo`.
@@ -232,7 +231,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    }
    const id=crypto.randomUUID(),cliente=crypto.createHmac('sha256',key).update(aprobada?persona.id:String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'sin-ip')).digest('hex');
    // 600 por minuto solo para cuentas aprobadas. A las demás, 30 contados por dirección: registrar varias cuentas no suma.
-   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar,ip:direccionReal(req)},key),p_limite:aprobada?600:conPase?300:30});
+   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,ip:direccionReal(req)},key),p_limite:aprobada?600:conPase?300:30});
    const inicio=ahora();let n=-1,iniciado=false;
    while(ahora()-inicio<770000 && !res.destroyed){
     const [p]=await sb.tabla('kads_motor_pedidos',`id=eq.${id}&select=estado,respuesta`);

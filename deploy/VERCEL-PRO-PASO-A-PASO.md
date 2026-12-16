@@ -127,16 +127,19 @@ En este plan no existe el tope de gasto ni la máquina «Micro»: no los busques
 ### 1.5 Vercel: crear el proyecto vacío
 
 Antes de este paso, quien te ayuda tiene que haber publicado en la rama **main** la versión nueva de Kads, con tu «sí». Vercel construye lo que haya en esa rama.
+Fusionar algo en **main** también publica esa versión a las copias de Kads ya instaladas en otras computadoras (Mac y Windows), así que cada fusión en **main** necesita tu «sí».
 **DETENTE Y AVISA** si no te lo han confirmado.
+
+Pregunta también si los **guardados automáticos** de tu Mac van a **main**. Si van, cada uno publicaría la nube: **DETENTE Y AVISA** hasta que quien te ayuda los separe.
 
 **Si el proyecto ya existe** (`kads-studio`), no crees otro. Anota su dirección, haz primero los pasos 1.6 y 1.7, y después publica así:
 
-1. **Settings** → **Build and Deployment** → **Ignored Build Step**: cámbialo de **Don't build anything** a **Only build production**. Guarda.
+1. **Settings** → **Build and Deployment** → **Ignored Build Step**: cámbialo de **Don't build anything** a **Only build production**. Guarda. Desde ese momento, cada cambio que se fusione en **main** se publica solo (punto 7).
 2. **Deployments** → **Create Deployment** → escribe `main` → **Create Deployment**.
 3. Si sale **Canceled**, mira que el punto 1 haya quedado guardado. Si se repite, **DETENTE Y AVISA**.
 
-Con **Don't build anything** Vercel cancela todo, también el botón **Actualizar** de Kads. Con **Only build production** las ramas de trabajo siguen sin compilar,
-y los cambios que llegan a `main` los frena `vercel.json`. Déjalo en **Don't build anything** hasta este momento, no antes.
+Con **Don't build anything** Vercel cancela todo, también lo que llegue a **main**. Déjalo así **hasta este momento (la etapa 1), no antes**: hasta entonces la primera versión se publica a mano, como arriba.
+Con **Only build production** solo compila lo que llega a **main**; las ramas de trabajo no compilan ni gastan, y `vercel.json` también las deja fuera (solo **main** tiene encendidos los despliegues automáticos).
 
 **Si el proyecto no existe:**
 
@@ -161,7 +164,7 @@ El primer despliegue solo construye (10 a 20 minutos). No enciende el motor: `ve
 **Debes ver:** en la lista de Spend Management, un presupuesto de proyecto de Kads con tu monto y la pausa activa.
 
 Qué pasa si se llega al tope: Vercel pausa Kads (la web muestra un error 503) y detiene el motor; lo respaldado se conserva y lo de los últimos segundos
-antes de la pausa podría perderse. Mientras está pausado tampoco acepta despliegues nuevos, ni siquiera «Actualizar». No se reanuda solo: ver el punto 13.
+antes de la pausa podría perderse. Mientras está pausado tampoco publica versiones nuevas: lo que se fusione en **main** espera. No se reanuda solo: ver el punto 13.
 
 ### 1.7 Vercel: máquina de construcción Basic
 
@@ -236,7 +239,6 @@ Cópialas de una en una, directo a Vercel, en el paso 6:
 | `KADS_CIFRADO` | La creas tú, ver abajo |
 | `KADS_URL_PUBLICA` | La dirección del paso 1.5 |
 | `KADS_ETAPA` | El número de la etapa abierta: **1** al empezar |
-| `KADS_DEPLOY_HOOK` | Se crea en el paso 7 |
 
 **Crear `KADS_CIFRADO`.** Es la llave que cifra todos tus datos. En tu Mac abre **Terminal** y escribe:
 
@@ -256,24 +258,24 @@ Nunca la cambies: si se pierde o se cambia, los respaldos ya no se pueden abrir.
 3. Marca **Sensitive** en `KADS_SUPABASE_SERVICE_ROLE` y `KADS_CIFRADO`. Ninguna lleva prefijo `VITE_` ni `NEXT_PUBLIC_`.
 4. Las claves de los proveedores van aquí también, como **Sensitive**, pero solo cuando abra la etapa que las usa (punto 12). En la nube lo que se guarda en Ajustes → Conexiones no se conserva: las claves viven en Vercel.
 5. Los cambios en variables solo valen para despliegues nuevos. Para aplicarlos: **Deployments** → el último → **⋯** → **Redeploy**. Si aparece la casilla **Use project's Ignore Build Step**, quítala.
+6. Kads ya no usa un enlace de despliegue: si en una versión anterior de esta guía creaste `KADS_DEPLOY_HOOK`, bórrala (y el Deploy Hook en **Settings** → **Git**). No hace falta ninguna variable nueva para actualizar.
 
 **Debes ver:** el despliegue nuevo en **Ready**. En **Daemons** aparece **motor** con **0 instancias**. Eso es lo correcto: está apagado y no gasta.
 
-## 7. Crear el Deploy Hook (el botón Actualizar)
+## 7. Cómo se actualiza Kads en la nube (no hay botón)
 
-1. Proyecto de Kads → **Settings** → **Git** → **Deploy Hooks**.
-2. Nombre: **Actualizar Kads**. Rama: **main** → **Create Hook** → copia la dirección (empieza por `https://api.vercel.com/v1/integrations/deploy/`).
-3. **Settings → Environment Variables** → agrega `KADS_DEPLOY_HOOK` (Production, **Sensitive**) con esa dirección.
-4. **Deployments** → el último → **⋯** → **Redeploy**, sin la casilla **Use project's Ignore Build Step**.
-5. Comprueba que **Ignored Build Step** siga en **Only build production** (paso 1.5). Con **Don't build anything**, «Actualizar» no publica y Kads pasa hasta 20 minutos sin aceptar generaciones.
+En este paso no hay nada que crear ni que pegar: Kads en la nube **se actualiza sola**. No existe el botón **Actualizar** (en tu Mac y en las copias instaladas sí) y no hace falta ningún enlace de despliegue.
 
-**Debes ver:** el despliegue nuevo en **Ready**, con el motor todavía en 0.
+1. Cuando un cambio se **fusiona en la rama main** (con tu «sí», ver 1.5), Vercel lo compila y lo publica solo. Las ramas de trabajo no compilan.
+2. Si el motor está encendido, Vercel lo reemplaza: al motor viejo le avisa que se apague, y él **sigue atendiendo**, espera a que terminen las generaciones en curso (hasta 59 minutos), guarda todo y se va. El motor nuevo arranca con tus datos. Si el motor está apagado (0 instancias), no pasa nada más: la próxima vez que lo enciendas ya será la versión nueva.
+3. Mientras el motor viejo espera, Kads deja mirar, guardar y cancelar, pero **no acepta generaciones nuevas**. Dice cuántos trabajos faltan, por ejemplo «Falta 1 trabajo. Kads se actualiza sola al terminar», en un avisito en la esquina que no tapa la pantalla. Cuando llega la versión nueva, la página que tenías abierta te ofrece **Recargar**.
+4. Si una generación pagada no alcanza a terminar en esos 59 minutos, o el motor se cae, **no se vuelve a pedir**: queda «Por revisar», mira en el historial de kie.ai si aparece, y solo tú decides repetirla. Nunca se cobra dos veces.
+5. Cambiar `KADS_ETAPA` o cualquier otra variable **no** actualiza por sí solo: se aplica con **Redeploy** (punto 6, paso 5). El motor viejo espera sus trabajos igual que en una fusión en **main**.
+6. Hasta la etapa 1, **Ignored Build Step** sigue en **Don't build anything** (punto 1.5): fusionar en **main** todavía no publica nada.
 
-**Cómo se actualiza Kads en la nube.** Subir una rama o fusionarla en `main` **no** publica nada en la nube. Solo el botón **Actualizar** de Kads publica.
-Si hay una generación en marcha, Kads no acepta generaciones nuevas, te dice cuántos trabajos faltan, publica sola al terminar y puedes cancelarlo.
-Mientras espera, la pantalla muestra algo como «Falta 1 trabajo. Kads se actualiza sola al terminar».
-Si Vercel crea un despliegue por su cuenta al fusionar algo, o el botón dice que no pudo actualizar, **DETENTE Y AVISA**.
-No verificado todavía: que el Deploy Hook funcione con los despliegues automáticos apagados. Se comprueba en la etapa 1.
+**Debes ver:** después de abrir la etapa 1, un despliegue nuevo en **Ready** en **Deployments** cada vez que se fusiona algo en **main**, sin que pulses nada, y ninguno cuando se sube una rama de trabajo.
+Si una rama de trabajo crea un despliegue, o una fusión en **main** no crea ninguno, **DETENTE Y AVISA**.
+No verificado todavía: que Vercel respete la lista de ramas de `vercel.json` (los nombres con «/» como `ag/...`) y que reemplace el motor encendido avisándole con su orden de apagado. Se comprueba en la etapa 1, con la primera fusión en **main**.
 
 ## 8. Preparar Google
 
@@ -375,12 +377,12 @@ casi siempre es una variable mal copiada o un SQL sin correr.
 ## 11. Etapas: qué se abre y en qué orden
 
 Cada etapa abre secciones nuevas. Lo que no llegó a su etapa queda oculto y cerrado para todos, también para ti. Para abrir la siguiente:
-cambia `KADS_ETAPA` en Vercel (Settings → Environment Variables), pulsa **Actualizar** en Kads cuando no haya generaciones en curso (o **Redeploy** en Vercel) y marca en **Usuarios** a quién se la abres.
+cambia `KADS_ETAPA` en Vercel (Settings → Environment Variables), aplícalo con **Redeploy** en Vercel (el motor viejo termina las generaciones en curso antes de irse, ver el punto 7) y marca en **Usuarios** a quién se la abres.
 Sin valor, o con uno que no sea del 1 al 5, solo se abre la etapa 1.
 
 | `KADS_ETAPA` | Etapa | Qué se abre | Prueba antes de pasar a la siguiente |
 |---|---|---|---|
-| 1 | Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para ti | Los productos de la Mac iguales en la nube, un producto nuevo que sobrevive a «Actualizar», copia a disco restaurada. Gasto: 0 |
+| 1 | Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para ti | Los productos de la Mac iguales en la nube, un producto nuevo que sobrevive a una actualización (una fusión en **main** o un **Redeploy**), copia a disco restaurada. Gasto: 0 |
 | 2 | Anuncio de imagen | Anuncios de imagen | **Una imagen** de un producto real con tu ChatGPT, tras tu sí, y descargada |
 | 3 | Landing | Landings (sin publicar en Shopify) | **Una landing** desde un producto, descargada |
 | 4 | Video | Nuevo anuncio, Producción, Entrega, Editor, Progreso | **Un video corto**: ver el costo del plan, aprobar, producir, descargar el MP4 y abrirlo en el celular |
@@ -457,6 +459,9 @@ Sin tu `KADS_CIFRADO` la copia no se abre. El plan gratis de Supabase **no hace 
   una hora de motor encendido sin uso baje menos de 5 MB de Supabase.
 - `vercel.json` es la única configuración de Vercel: función `api/puerta.mjs`, un daemon `motor`, región `iad1`, memoria de 8 GiB como máximo y 0 instancias de arranque.
   `app/herramientas/probar-presupuesto.mjs` falla si pide más de 8 GB, otra región, un daemon, función o servicio nuevo, o el motor encendido de arranque.
+- Las actualizaciones: `vercel.json` deja encendidos los despliegues automáticos solo en `main` (`git.deploymentEnabled`: `main` en `true`, `**` y `*` en `false`; con la sintaxis de minimatch un `*` no cruza la `/` de `ag/...`, por eso va también `**`; si una rama coincide con varias reglas y una es `true`, compila). **Only build production** en el panel es el segundo freno.
+  Al llegar una versión nueva Vercel apaga el motor viejo con SIGTERM y espera hasta 3600 s (`terminationGracePeriodSeconds`): `salir()` en `deploy/nube/motor.mjs` espera hasta 59 minutos las generaciones en curso, rechaza solo las nuevas, y al final cierra las escrituras, guarda y suelta el turno.
+  `app/herramientas/probar-actualizar-nube.mjs` lo prueba con un proveedor falso que cuenta los pedidos.
 - Daemons admite 1, 2, 4 u 8 GiB y `terminationGracePeriodSeconds` hasta 3600. **Scale** desde el panel crea un ajuste que se conserva entre despliegues y se quita con **Clear scaling overrides**.
 - Un proyecto pausado por Spend Management detiene sus daemons, bloquea todo despliegue nuevo y no borra lo guardado (el almacenamiento de imágenes sigue cobrando).
 - El presupuesto de proyecto de Vercel cuenta todo el uso del proyecto, incluido el que cubre el crédito; por eso el tope es el uso de Kads y no el del equipo.
@@ -465,7 +470,7 @@ Sin tu `KADS_CIFRADO` la copia no se abre. El plan gratis de Supabase **no hace 
 - El respaldo (`deploy/nube/estado.mjs`) nunca sube `.env*`, `.git`, credenciales de GitHub ni llaves; solo las sesiones de IA del motor, cifradas.
 - Fuentes consultadas el 15-12-2026: [Spend Management](https://vercel.com/docs/spend-management), [Usage](https://vercel.com/docs/pricing/manage-and-optimize-usage),
   [máquinas de construcción](https://vercel.com/docs/builds/managing-builds), [administrar Daemons](https://vercel.com/docs/daemons/managing-daemons),
-  [límites de Daemons](https://vercel.com/docs/daemons/limits), [Deploy Hooks](https://vercel.com/docs/deploy-hooks),
+  [límites de Daemons](https://vercel.com/docs/daemons/limits), [Ignored Build Step](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step),
   [variables de entorno](https://vercel.com/docs/environment-variables), [Git y despliegues](https://vercel.com/docs/project-configuration/git-configuration),
   [precios y límites del plan gratis de Supabase](https://supabase.com/pricing), [copias de Supabase](https://supabase.com/docs/guides/platform/backups),
   [tamaño de archivos](https://supabase.com/docs/guides/storage/uploads/file-limits).

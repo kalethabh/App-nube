@@ -33,7 +33,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | anónimo | Ver la entrada y pedir acceso |
 | `pendiente`, `rechazado` | Nada más que ver su estado |
 | `empleado`, `socio` | Solo las secciones que el dueño les marque; en la nube, nunca las de IA de textos (NUBE-014) |
-| `owner` | Todo lo que su etapa tenga abierto: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
+| `owner` | Todo lo que su etapa tenga abierto: usuarios y Ajustes (y, en la Mac y las copias instaladas, Actualizar; en la nube no hay botón). Es uno solo y exige Google verificado |
 | sistema | Puerta y motor, con la llave de servicio |
 
 Los roles se cambian solo por la función `kads_cambiar_acceso`, que comprueba en la base que pide el dueño.
@@ -49,7 +49,7 @@ L leer · C crear · A cambiar · B borrar. Vacío = negado.
 | Respaldos `kads-motor` | | | | | CLB |
 | Tránsito `kads-transferencias` | | | enlace firmado propio | enlace firmado propio | CLB |
 | Secciones de la app | | | CLAB si está marcada | CLAB | |
-| Ajustes, Usuarios, Actualizar | | | | LA | |
+| Ajustes, Usuarios (y Actualizar fuera de la nube) | | | | LA | |
 | `GET /api/nube/estado` | L estado | L estado | L estado | L estado y copia | |
 
 **Política por fila (RLS):** encendida en todas las tablas `kads_`, sin ninguna política de lectura ni escritura y con permisos retirados a `anon` y `authenticated`. Las personas solo usan funciones que comprueban `auth.uid()`; las del motor solo las llama `service_role`. Vale igual para lo nuevo de `datos.md`.
@@ -61,12 +61,13 @@ En Vercel, entorno Production, marcados como Sensitive, salvo la firma. Ninguno 
 
 | Variable | Quién la lee |
 |---|---|
-| `KADS_SUPABASE_SERVICE_ROLE`, `KADS_CIFRADO`, `KADS_DEPLOY_HOOK` | Puerta y supervisor del motor; la app no las recibe |
+| `KADS_SUPABASE_SERVICE_ROLE`, `KADS_CIFRADO` | Puerta y supervisor del motor; la app no las recibe |
 | `KIE_API_KEY`, `ELEVENLABS_API_KEY`, `APIFY_TOKEN` y las demás de proveedores | App en el motor; la IA de textos no |
 | `KADS_FIRMA_PRIVADA` (en GitHub Actions de App-nube, no en Vercel) | Solo el flujo que arma y firma el paquete |
 | `GMAIL_CORREO`, `GMAIL_CLAVE_APP` (opcionales) | App en el motor, para NUBE-013 |
 | Sesión de Claude y Codex | App en el motor; se respaldan cifradas, por decisión del usuario |
 
+`KADS_DEPLOY_HOOK` ya no se usa (la nube se actualiza sola desde `main`): si quedó puesta en Vercel de antes, hay que borrarla, y el motor no se la pasa a la app.
 No son secretas: `KADS_ETAPA`, `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
 Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no se cambia sin volver a cifrar el respaldo. En las pruebas automáticas todas son falsas.
 

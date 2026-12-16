@@ -477,7 +477,7 @@ async function pruebaPuerta() {
     r = await enPuerta(v, { metodo: 'POST', galleta: pTodas });
     check(`puerta ${v}: quien no es dueño -> 403, no se encola`, r.st === 403 && vistos.length === n, [r.st, vistos.length - n]);
     r = await enPuerta(v, { metodo: 'POST', galleta: pDueno });
-    check(`puerta ${v}: el dueño -> se encola como actualización`, r.st === 200 && vistos.at(-1).actualizar === true, [r.st, vistos.at(-1)]);
+    check(`puerta ${v}: el dueño -> 409 «se actualiza sola» (D-075), no se encola`, r.st === 409 && vistos.length === n, [r.st, vistos.length - n]);
   }
   r = await enPuerta('/ENTRAR');
   check('puerta: /ENTRAR (libre) se atiende igual que /entrar', r.st === 200 && vistos.at(-1).ruta === '/entrar', [r.st, vistos.at(-1)]);

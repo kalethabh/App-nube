@@ -8,7 +8,7 @@
 //    Los pedidos llegan por loopback con el código de control del motor y la dirección de cada persona, como los entrega el motor.
 // 4) La puerta de la nube y el motor (bases falsas): la puerta pone la dirección real en el pedido cifrado y descarta lo que traiga
 //    «x-kads-» desde internet; el motor la pasa a la app con su código de control. Y sin la función de permisos en la base, la puerta
-//    reconoce al dueño por su rol (puede actualizar) y un empleado no.
+//    reconoce al dueño por su rol (llega a «Actualizar» y se le dice que la nube se actualiza sola) y un empleado no.
 // La app de prueba NO sale a internet y usa su propio .env (el del repositorio no se toca). Los temporales se borran al terminar.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -487,7 +487,7 @@ function baseFalsa() {
       if (p.estado !== 'pendiente' || hechos.has(p.id)) continue;
       hechos.add(p.id);
       p.estado = 'trabajando';
-      ejecutarPedido({ pedido: p, sb, key, dueno: crypto.randomUUID(), cerca: 1, control, estado: { guardar: async () => {} }, urlLocal: motor.url, origen: ORIGEN, desplegar: async () => ({ ok: true, reinicia: true }) }).catch(() => {});
+      ejecutarPedido({ pedido: p, sb, key, dueno: crypto.randomUUID(), cerca: 1, control, estado: { guardar: async () => {} }, urlLocal: motor.url, origen: ORIGEN }).catch(() => {});
     }
   }, 2);
   const fetcher = (rol) => async (url) => {
@@ -579,7 +579,7 @@ function baseFalsa() {
     cfg.llamadasRol = 0;
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
     let d = await r.json().catch(() => ({}));
-    check('Sin la función de permisos, el dueño (por su rol) puede actualizar', r.status === 200 && d.ok === true && cfg.llamadasRol === 1, { st: r.status, d, llamadasRol: cfg.llamadasRol });
+    check('Sin la función de permisos, el dueño (por su rol) llega a «Actualizar» y se le dice que la nube se actualiza sola (409, sin encolar)', r.status === 409 && d.codigo === 'SE_ACTUALIZA_SOLA' && cfg.llamadasRol === 1, { st: r.status, d, llamadasRol: cfg.llamadasRol });
     cfg.rol = 'empleado';
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
     d = await r.json().catch(() => ({}));
@@ -594,11 +594,11 @@ function baseFalsa() {
     check('Un fallo pasajero de la base (500) no se toma por «falta el SQL»: nadie actualiza', r.status === 403 && cfg.llamadasRol === 0, { st: r.status, llamadasRol: cfg.llamadasRol });
     cfg.acceso = () => Response.json({ code: '42883', message: 'function does not exist' }, { status: 400 });
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
-    check('Con el código 42883 (función inexistente) el dueño también se reconoce', r.status === 200 && cfg.llamadasRol === 1, { st: r.status, llamadasRol: cfg.llamadasRol });
+    check('Con el código 42883 (función inexistente) el dueño también se reconoce', r.status === 409 && cfg.llamadasRol === 1, { st: r.status, llamadasRol: cfg.llamadasRol });
     cfg.acceso = 'owner';
     cfg.llamadasRol = 0;
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
-    check('Con la función presente todo sigue igual y no se pregunta por el rol viejo', r.status === 200 && cfg.llamadasRol === 0, { st: r.status, llamadasRol: cfg.llamadasRol });
+    check('Con la función presente todo sigue igual y no se pregunta por el rol viejo', r.status === 409 && cfg.llamadasRol === 0, { st: r.status, llamadasRol: cfg.llamadasRol });
     cfg.acceso = 'empleado';
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
     d = await r.json().catch(() => ({}));

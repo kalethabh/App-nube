@@ -3,3 +3,6 @@
 .actualizaciones-cambios li::marker {color:var(--acento);}
 .actualizaciones-estado {display:flex;align-items:center;gap:10px;margin-top:20px;padding:14px;border:1px solid var(--borde-2);border-radius:var(--r-2);font-size:13px;line-height:1.6;}
 .actualizaciones-estado svg {flex:none;color:var(--acento);}
+/* La nube espera a que terminen los trabajos antes de cambiar de versión: un aviso chico en una esquina, sin tapar la pantalla ni quitar los clics. */
+.actualizaciones-espera {position:fixed;left:16px;bottom:16px;z-index:var(--z-aviso);display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100vw - 32px));margin:0;padding:10px 14px;border:1px solid var(--borde-2);border-radius:var(--r-2);background:var(--superficie-2);color:var(--texto-2);font-size:13px;line-height:1.5;box-shadow:var(--sombra-flotante);pointer-events:none;}
+.actualizaciones-espera svg {flex:none;color:var(--acento);}

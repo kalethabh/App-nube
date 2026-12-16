@@ -40,7 +40,6 @@ Configurar SOLO como variables privadas de producción, sin prefijo VITE ni NEXT
 | KADS_SUPABASE_ANON | Clave pública del mismo proyecto |
 | KADS_SUPABASE_SERVICE_ROLE | Clave de backend para cola y buckets; nunca navegador |
 | KADS_CIFRADO | 32 bytes aleatorios en hexadecimal, guardados también fuera de Vercel |
-| KADS_DEPLOY_HOOK | Deploy Hook de producción de Vercel para el botón Actualizar |
 
 Generar la llave fuera del chat con `openssl rand -hex 32` y guardarla en un gestor seguro. No regenerarla al
 reiniciar: se perdería acceso a los respaldos cifrados anteriores. Nunca poner claves en GitHub.
@@ -65,10 +64,12 @@ corresponde a la copia de desarrollo del chat: no sustituye un respaldo de otra 
   Un cierre forzoso puede perder cambios todavía no confirmados. No sustituye una copia independiente.
 - Un arrendamiento con número de fencing evita que dos motores procesen o publiquen estado simultáneamente.
   Un pedido reclamado que pierde el motor queda «incierto»: se revisa antes de repetir acciones que puedan cobrar.
-- Al redeploy se frenan nuevas escrituras y se consultan los trabajos activos; hay hasta una hora de gracia
-  para terminar y respaldar. Evitar redeploy durante tareas que puedan superar esa ventana.
-- En Vercel, Actualizar solicita un redeploy por Deploy Hook después de comprobar que no hay generaciones.
-  La actualización por ZIP local permanece en Mac/Contabo; en Vercel se actualiza desde GitHub.
+- Cuando llega una versión nueva (cualquier despliegue de producción, incluido un Redeploy) Vercel apaga el motor viejo con SIGTERM y le da hasta una hora.
+  El motor viejo sigue leyendo, guardando y cancelando, rechaza solo las generaciones nuevas diciendo cuántos trabajos faltan, y espera hasta 59 minutos a que terminen.
+  Al terminar cierra toda escritura, espera las que iban en camino, guarda y suelta el turno. Lo que no alcanzó a terminar no se repite: su marca queda «Por revisar»
+  y el motor nuevo no vuelve a pedirlo al proveedor. Evitar un Redeploy durante tareas que puedan superar esa ventana.
+- En Vercel no hay botón Actualizar ni Deploy Hook: la nube se actualiza sola cuando se fusiona un cambio en `main` (`git.deploymentEnabled` deja compilar solo `main`).
+  Fusionar en `main` también publica a las copias instaladas, así que pide el «sí» del dueño. La actualización por ZIP local permanece en Mac/Contabo.
 - Eventos en vivo conservados mediante tramos cifrados; archivos grandes se entregan en streaming, con Range.
   Los archivos temporales y solicitudes vencidos se limpian; el estado y su historial se conservan.
 - Las carpetas de Drive de un Mac requieren configurar una ruta/mecanismo de respaldo válido en Linux.

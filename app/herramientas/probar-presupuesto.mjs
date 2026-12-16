@@ -50,6 +50,18 @@ export function revisarVercel(cfg, {archivosApi = [], paquetes = {}} = {}) {
     p.push(SERVICIOS_QUE_COBRAN[k] ? `servicio nuevo: «${k}» (${SERVICIOS_QUE_COBRAN[k]}) cobra aparte`
       : `clave nueva en vercel.json: «${k}»; no está aprobada y podría ser un servicio que cobra aparte`);
   }
+  // Despliegues automáticos (D-075): solo main compila. Un `false` general frenaría también a main (la nube dejaría de actualizarse sola); un mapa sin «**» dejaría compilar
+  // las ramas con «/» (ag/…), porque con minimatch «*» no cruza la barra. Una rama que no coincide con ninguna regla compila.
+  const de = cfg.git?.deploymentEnabled;
+  if (de === false) p.push('git.deploymentEnabled en false apaga también a main: la nube no se actualizaría sola');
+  else if (!de || typeof de !== 'object' || Array.isArray(de)) p.push('falta git.deploymentEnabled por rama: sin él, cada rama que se suba compila y gasta');
+  else {
+    if (de.main !== true) p.push('git.deploymentEnabled no deja compilar a main');
+    if (de['**'] !== false) p.push('git.deploymentEnabled no apaga «**»: las ramas con «/» (ag/…) compilarían');
+    if (de['*'] !== false) p.push('git.deploymentEnabled no apaga «*»: las ramas sin «/» compilarían');
+    for (const [rama, v] of Object.entries(de)) if (rama !== 'main' && v !== false) p.push(`git.deploymentEnabled enciende la rama «${rama}»; solo main compila`);
+  }
+  if (cfg.github?.enabled !== undefined) p.push('github.enabled (obsoleta) puede cerrar también a main; se usa git.deploymentEnabled');
   // Memoria: cualquier campo «memory» en cualquier parte.
   const mirar = (v, ruta) => {
     if (!v || typeof v !== 'object') return;
@@ -93,7 +105,7 @@ export function revisarVercel(cfg, {archivosApi = [], paquetes = {}} = {}) {
 }
 
 // ---------- Parte 2: la guía ----------
-const ACCIONES = [/New project/, /\bScale\b/, /importar-nube/, /SQL Editor/, /Environment Variables/, /Create Hook/, /Redeploy/];
+const ACCIONES = [/New project/, /\bScale\b/, /importar-nube/, /SQL Editor/, /Environment Variables/, /Redeploy/];
 const ORDEN = 'DETENTE Y AVISA';
 export function revisarGuia(t, {existeArchivo = () => true, codigo = '', acciones = [], pagina = ''} = {}) {
   const p = [];
@@ -129,7 +141,13 @@ export function revisarGuia(t, {existeArchivo = () => true, codigo = '', accione
   if (!/KADS_ETAPA/.test(t) || !/\| 1 \| .*\n\| 2 \| .*\n\| 3 \| .*\n\| 4 \| .*\n\| 5 \|/.test(t)) p.push('falta la tabla de etapas 1 a 5 con KADS_ETAPA');
   const etapas = ['Encender y entrar', 'Anuncio de imagen', 'Landing', 'Video', 'Las demás'].map(x => t.indexOf('| ' + x + ' |'));
   if (etapas.some(i => i < 0) || etapas.some((x, i) => i && x < etapas[i - 1])) p.push('las etapas no están en el orden: encender y entrar, anuncio de imagen, landing, video, las demás');
+  // 3b. La nube se actualiza sola desde main (D-075): sin botón y sin enlace de despliegue.
+  for (const [x, d] of [['se actualiza sola', 'que la nube se actualiza sola'], ['Only build production', 'el paso a «Only build production» al abrir la etapa 1'], ["Don't build anything", 'que hasta la etapa 1 sigue en «Don\'t build anything»'],
+    ['copias de Kads ya instaladas', 'que fusionar en main también publica a las copias instaladas y pide tu «sí»'], ['Redeploy', 'que cambiar KADS_ETAPA se aplica con Redeploy'], ['Recargar', 'que la página abierta ofrece Recargar'], ['No verificado todavía', 'lo que no se ha verificado de Vercel']])
+    if (!t.includes(x)) p.push(`falta ${d} («${x}»)`);
   // 4. Lo que ya no debe estar.
+  if (/Create Hook|Crear el Deploy Hook|pega `?KADS_DEPLOY_HOOK/i.test(t)) p.push('manda crear un Deploy Hook o pegar KADS_DEPLOY_HOOK; la nube se actualiza sola desde main y ya no hay enlace de despliegue');
+  if (/pulsa[^\n]{0,20}\*\*Actualizar\*\*[^\n]{0,40}en Kads|botón \*\*Actualizar\*\* de Kads/i.test(t.replace(/\(botón Actualizar\)/g, ''))) p.push('manda pulsar el botón Actualizar de Kads en la nube; ahí no existe (la Mac y las copias instaladas sí lo tienen)');
   if(/poda[^\n]{0,80}a los 10 minutos|a los 10 minutos de encender/.test(t)) p.push('promete que la poda libera lo anterior a los 10 minutos; en realidad conserva 30 versiones y una por día durante 7 días');
   if (/Supabase Pro|25 USD al mes/.test(t)) p.push('habla de Supabase Pro o de 25 USD al mes; Kads usa el plan gratis (D-071)');
   if (/\*\*Micro\*\*|Compute Size|Deja el \*\*Spend Cap\*\* encendido|Cost Control/.test(t)) p.push('manda elegir la máquina Micro o encender el Spend Cap; en el plan gratis no existen (D-071)');
@@ -235,6 +253,12 @@ else {
       ['una clave desconocida', c => { c.algoNuevo = {}; }, /clave nueva en vercel.json: «algoNuevo»/],
       ['el motor encendido de arranque', c => { c.daemons.motor.instances = {[REGION]: 1}; }, /arranca encendido/],
       ['dos instancias', c => { c.daemons.motor.instances = {[REGION]: 2}; }, /2 instancias/],
+      ['los despliegues automáticos apagados para todos', c => { c.git = {deploymentEnabled: false}; }, /apaga también a main/],
+      ['los despliegues automáticos sin tocar', c => { delete c.git; }, /falta git\.deploymentEnabled por rama/],
+      ['main apagada', c => { c.git.deploymentEnabled.main = false; }, /no deja compilar a main/],
+      ['las ramas con barra encendidas', c => { c.git.deploymentEnabled['**'] = true; }, /ramas con «\/»/],
+      ['una rama de trabajo encendida', c => { c.git.deploymentEnabled['ag/*'] = true; }, /enciende la rama «ag\/\*»/],
+      ['github.enabled', c => { c.github = {enabled: false}; }, /github\.enabled/],
     ];
     for (const [nombre, alterar, esperado] of casos) {
       const c = copia();
@@ -268,6 +292,11 @@ else {
   afirmar(guiaCon(g => g + '\nPega `KADS_INVENTADA` en Vercel.\n').some(x => /KADS_INVENTADA/.test(x)), 'una guía con una variable que no existe falla y lo dice');
   afirmar(guiaCon(g => g + '\nCorre `deploy/nube/respaldo.mjs inventar`.\n').some(x => /respaldo\.mjs inventar/.test(x)), 'una guía con un comando que no existe falla y lo dice');
   afirmar(guiaCon(g => g + '\nEscríbele a alguien@ejemplo.com.\n').some(x => /correo real/.test(x)), 'una guía con un correo falla y lo dice');
+  afirmar(guiaCon(g => g + '\n## 7. Crear el Deploy Hook (el botón Actualizar)\n').some(x => /Deploy Hook/.test(x)), 'una guía que manda crear un Deploy Hook falla y lo dice');
+  afirmar(guiaCon(g => g + '\nPulsa **Actualizar** en Kads para publicar.\n').some(x => /botón Actualizar/.test(x)), 'una guía que manda pulsar Actualizar en la nube falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('copias de Kads ya instaladas', 'otras computadoras')).some(x => /copias instaladas/.test(x)), 'una guía que no avisa que main también publica a las copias instaladas falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll("Don't build anything", 'Automatic')).some(x => /Don't build anything/.test(x)), 'una guía que no deja «Don\'t build anything» hasta la etapa 1 falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('Redeploy', 'Reiniciar')).some(x => /Redeploy/.test(x)), 'una guía que no dice cómo aplicar KADS_ETAPA falla y lo dice');
 }
 
 console.log(fallas ? `\n${fallas} problema(s). Nada se cambió: corrige lo de arriba o pide el sí del dueño si cambia el presupuesto.` : '\nTodo bien: nada pide más de lo ya pagado.');

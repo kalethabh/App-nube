@@ -1072,25 +1072,46 @@
     "archivos": [
       "vercel.json",
       "deploy/nube/motor.mjs",
+      "deploy/nube/puerta.mjs",
       "app/src/marco/Actualizaciones.jsx",
+      "app/src/marco/BarraArriba.jsx",
       "deploy/VERCEL-PRO-PASO-A-PASO.md",
-      "app/herramientas/probar-actualizar-nube.mjs"
+      "deploy/VERCEL-SUPABASE.md",
+      "masterplan/specs/nube.md",
+      "masterplan/api.md",
+      "masterplan/seguridad.md",
+      "app/herramientas/probar-actualizar-nube.mjs",
+      "app/herramientas/probar-presupuesto.mjs",
+      "app/herramientas/probar-nube.mjs",
+      "app/herramientas/probar-limites.mjs",
+      "app/src/datos/cuenta.js",
+      "app/src/marco/actualizaciones.css",
+      "app/herramientas/probar-estado-motor.mjs",
+      "app/herramientas/probar-rutas-variantes.mjs",
+      "app/herramientas/probar-avisos-actualizaciones-ui.mjs",
+      "app/herramientas/probar-todo.mjs",
+      "masterplan/EXPERIENCE.md",
+      "masterplan/arquitectura.md"
     ],
     "hacer": "Aplicar D-075 en la nube: quitar git.deploymentEnabled:false de vercel.json (hoy frenaría main), esconder el botón «Actualizar» y dejar de pedir KADS_DEPLOY_HOOK. Conservar de T21 la cuenta de trabajos y el apagado que espera hasta 59 minutos, porque ahora Vercel cambia el motor sin avisar a Kads: decidir y probar qué pasa con un trabajo en marcha cuando llega una versión nueva. Corregir la guía (1.5, 6 y 7) y la spec NUBE-009. La Mac y las copias instaladas siguen con su botón.",
     "criterios": [
       "CUANDO se fusiona en main EL SISTEMA DEBE publicar la nube sin que nadie pulse nada",
       "CUANDO se sube una rama AG EL SISTEMA DEBE no compilar",
       "CUANDO llega una versión nueva con un trabajo pagado en marcha EL SISTEMA DEBE terminarlo o dejarlo «Por revisar», nunca pedirlo dos veces",
-      "CUANDO se abre Kads en la nube EL SISTEMA DEBE no mostrar el botón «Actualizar»"
+      "CUANDO se abre Kads en la nube EL SISTEMA DEBE no mostrar el botón «Actualizar»",
+      "CUANDO el motor espera un trabajo para apagarse EL SISTEMA DEBE dejar leer, guardar y cancelar, y rechazar solo generaciones nuevas diciendo cuántos trabajos faltan"
     ],
     "verificar": [
       "node app/herramientas/probar-actualizar-nube.mjs",
-      "node app/herramientas/probar-presupuesto.mjs"
+      "node app/herramientas/probar-presupuesto.mjs",
+      "node app/herramientas/probar-nube.mjs",
+      "node app/herramientas/probar-limites.mjs"
     ],
-    "checkpoint": "git add vercel.json deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-actualizar-nube.mjs && git commit -m \"[AG-plataforma] T55: La nube se actualiza sola desde main, sin botón\" && git tag mp-T55",
-    "estado": "pendiente",
+    "checkpoint": "git add vercel.json deploy/nube/motor.mjs deploy/nube/puerta.mjs app/src/marco/Actualizaciones.jsx app/src/marco/BarraArriba.jsx deploy/VERCEL-PRO-PASO-A-PASO.md deploy/VERCEL-SUPABASE.md masterplan/specs/nube.md masterplan/api.md masterplan/seguridad.md app/herramientas/probar-actualizar-nube.mjs app/herramientas/probar-presupuesto.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-limites.mjs app/src/datos/cuenta.js app/src/marco/actualizaciones.css app/herramientas/probar-estado-motor.mjs app/herramientas/probar-rutas-variantes.mjs app/herramientas/probar-avisos-actualizaciones-ui.mjs app/herramientas/probar-todo.mjs masterplan/EXPERIENCE.md masterplan/arquitectura.md && git commit -m \"[AG-plataforma] T55: La nube se actualiza sola desde main, sin botón\" && git tag mp-T55",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "actualizado": "2026-12-16T03:14:46.459Z"
   },
   {
     "id": "T24",

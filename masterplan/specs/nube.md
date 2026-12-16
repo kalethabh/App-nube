@@ -43,9 +43,11 @@ Verifica: apagado en orden, arranque y cierre a la fuerza muestran tres mensajes
 SI el motor deja de atender durante 4 minutos ENTONCES EL SISTEMA DEBE reiniciarlo; esperar turno o restaurar datos no cuenta como trabado.
 Verifica: motor congelado a propósito se reinicia; una restauración simulada de 20 minutos no.
 
-### NUBE-009 · La nube se actualiza solo cuando se pide
-CUANDO se sube una rama o se fusiona en `main`, EL SISTEMA DEBE dejar la nube como está; solo «Actualizar» publica. Si hay generaciones en curso, deja de aceptar nuevas, dice cuántas faltan y publica sola al terminar; se puede cancelar.
-Verifica: una fusión de prueba no crea despliegue; «Actualizar» crea uno y conserva un producto recién creado. Pedido con un video en marcha, publica al terminar ese video. No verificado: si el enlace de despliegue funciona con los automáticos apagados; si no, se usa la opción de Vercel que omite la construcción.
+### NUBE-009 · La nube se actualiza sola desde main
+CUANDO se fusiona un cambio en `main`, EL SISTEMA DEBE publicar la nube sin que nadie pulse nada, y CUANDO se sube cualquier otra rama, EL SISTEMA DEBE no compilar nada. En la nube no hay botón «Actualizar» ni Deploy Hook (D-075; reemplaza a D-041).
+CUANDO la versión nueva llega con generaciones en curso, EL MOTOR VIEJO DEBE seguir atendiendo hasta 59 minutos: deja leer, guardar y cancelar, rechaza solo las generaciones nuevas diciendo cuántos trabajos faltan, y la pantalla lo muestra sin tapar nada. Al terminar el último trabajo (o a los 59 minutos) cierra toda escritura, espera las que iban en camino, guarda todo y suelta el turno: nada aceptado se pierde.
+Un trabajo pagado que no alcanzó a terminar (los 59 minutos, o el motor muere) NUNCA se pide dos veces: el motor nuevo lo retoma por su número o lo deja «Por revisar».
+Verifica: una fusión de prueba en `main` crea un despliegue y una rama AG no; con un video en marcha, el motor viejo lo espera y el nuevo no lo vuelve a pedir; con un proveedor falso que cuenta pedidos, un corte a los 59 minutos y una muerte brusca dejan exactamente uno; Kads en la nube no muestra «Actualizar» y la Mac y las copias instaladas sí. No verificado hasta la etapa 1: que Vercel respete `git.deploymentEnabled` con nombres de rama que llevan `/` y que apague el motor con SIGTERM esperando su hora; hasta entonces el panel sigue en «Don't build anything» (D-073) y la etapa 1 se publica a mano.
 
 ### NUBE-010 · Una copia fuera de Supabase
 CUANDO el dueño corre el comando de copia, EL SISTEMA DEBE bajar a un disco el último respaldo, comprobar que abre y anotar la fecha; con más de 7 días sin copia, avisar en Inicio.
