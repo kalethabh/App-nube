@@ -5,12 +5,12 @@ import {createReadStream,createWriteStream} from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
-import {Readable} from 'node:stream';
+import {Readable,Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal,idSeguro} from './comun.mjs';
+import {supabase,llave,abrir,sellar,esperar,origenPublico,rutaSegura,pedirLocal,idSeguro,LIMITE_ARCHIVO,MB,pesoEnTexto} from './comun.mjs';
 import {crearEstado} from './estado.mjs';
 import {clavePase} from '../../app/server/lib/landings/pase.js';
 const ESCRITURA=m=>!['GET','HEAD','OPTIONS'].includes(m);
@@ -223,6 +223,59 @@ export async function respuestaDeRechazo({entrada,rechazo,origen,urlLocal,contro
  } catch { return json(503,{error:'Kads no pudo comprobar tu acceso en este momento. Vuelve a intentarlo en unos segundos.'}); }
 }
 
+// (T54, D-072) Lo que el motor hace con Supabase cuando nadie lo usa, pensado para el plan gratis (5 GB de descarga al mes; una hora quieto debe
+// bajar menos de 5 MB, ver app/herramientas/probar-plan-gratis.mjs). Cada cifra de aquí la usa iniciarMotor y la prueba de la hora quieta.
+//   · Pedir trabajo (kads_motor_tomar) con espera progresiva: cuanto más tiempo sin pedidos, más espaciadas las preguntas. Llega un pedido y vuelve a
+//     preguntar cada 0,3 s; la primera pantalla tras un rato quieto espera como mucho 2 s más (el peor caso, nunca el normal).
+//   · La limpieza de lo temporal cada 5 minutos (antes cada minuto) y la poda solo si hubo algo nuevo que podar (ver crearPlanPoda).
+// El turno se renueva cada 15 s (vence a los 90): no se toca, de eso dependen NUBE-008 y T18.
+export const REPOSO={
+ renovarMs:15000,medirMs:60000,respaldoMs:5000,
+ limpiezaMs:300000,graciaMs:600000, // lo vencido hace más de 10 minutos; con los 12 del pedido, nada pasa de unos 27 minutos
+ podaPrimeraMs:600000,podaCadaMs:21600000,podaSinCambiosMs:86400000,
+ // [hasta cuántos ms sin ningún pedido, espera entre pregunta y pregunta]
+ sondeo:[[30000,300],[120000,1000],[Infinity,2000]],
+};
+export const ESPERA_MAXIMA_SONDEO_MS=REPOSO.sondeo.at(-1)[1];
+export function crearSondeo({ahora=Date.now,tramos=REPOSO.sondeo}={}) {
+ let desde=ahora();
+ return {
+  // Llegó un pedido: a preguntar rápido otra vez.
+  hubo(){desde=ahora();},
+  // Cuánto esperar antes de volver a preguntar, según cuánto lleva todo quieto.
+  espera(){const quieto=ahora()-desde;for(const [hasta,ms] of tramos)if(quieto<hasta)return ms;return tramos.at(-1)[1];},
+ };
+}
+// ¿Toca podar el respaldo? Podar revisa lo que cada versión conserva (puede ser mucho). La PRIMERA poda tras encender corre siempre (como antes de T54: quita lo
+// que quedó de apagados anteriores); después, solo si desde la última poda se publicó algo, o pasó un día encendido.
+export function crearPlanPoda({ahora=Date.now,sinCambiosMs=REPOSO.podaSinCambiosMs}={}) {
+ let publicadas=0,ultima=ahora(),primeraHecha=false;
+ return {publicada(){publicadas++;},toca(){return !primeraHecha || publicadas>0 || ahora()-ultima>=sinCambiosMs;},hecha(antes){primeraHecha=true;publicadas=Math.max(0,publicadas-antes);ultima=ahora();},cuenta:()=>publicadas};
+}
+// (T54) Lo temporal se borra pronto. La puerta borra cada entrega apenas la lee; esto recoge lo que se quedó (pedido que nadie leyó, subida que
+// nunca se usó) cuando lleva vencido más de `graciaMs`. Las filas de pedidos ya entregados (vaciadas por la puerta) y de subidas ya usadas se quedan hasta
+// aquí a propósito: son el contador de los límites por minuto. El archivo se borra ANTES que la fila: si no se pudo borrar, la fila queda y se reintenta
+// en la vuelta siguiente. Devuelve cuántos pedidos y subidas quitó.
+export function crearLimpiezaTemporal({sb,ahora=Date.now,graciaMs=REPOSO.graciaMs,lote=100}) {
+ return async function limpiarTemporales() {
+  let pedidos=0,subidas=0;
+  for(let vuelta=0;vuelta<50;vuelta++) {
+   const antes=encodeURIComponent(new Date(ahora()-graciaMs).toISOString());
+   const viejos=await sb.tabla('kads_motor_pedidos',`vence=lt.${antes}&select=id&limit=${lote}`);
+   const sueltas=await sb.tabla('kads_motor_subidas',`vence=lt.${antes}&select=id,objeto&limit=${lote}`);
+   await sb.borrar('kads-transferencias',[...viejos.map(x=>`salidas/${x.id}`),...sueltas.map(x=>x.objeto)]);
+   // Un solo borrado por lote (id=in.(…)): con muchas filas, una petición por fila gastaba tiempo y descarga. Los archivos ya se borraron arriba; si eso falló, esto no llega a correr.
+   if(viejos.length)await sb.tabla('kads_motor_pedidos',`id=in.(${viejos.map(x=>x.id).join(',')})`,{method:'DELETE'});
+   if(sueltas.length)await sb.tabla('kads_motor_subidas',`id=in.(${sueltas.map(x=>x.id).join(',')})`,{method:'DELETE'});
+   pedidos+=viejos.length;subidas+=sueltas.length;
+   if(viejos.length<lote && sueltas.length<lote)break;
+  }
+  return {pedidos,subidas};
+ };
+}
+// (T54, D-072) Una salida (lo que la app contesta) de más de 50 MB no puede viajar por Supabase gratis: el pedido termina con un mensaje claro, no con un «revisa su estado».
+class SalidaGrande extends Error {constructor(bytes){super('salida demasiado grande');this.bytes=bytes;}}
+export const textoSalidaGrande=bytes=>`Esta respuesta pesa ${bytes?pesoEnTexto(bytes):`más de ${LIMITE_ARCHIVO/MB} MB`} y el plan gratis de Supabase solo entrega archivos de hasta ${LIMITE_ARCHIVO/MB} MB, así que no se puede descargar desde la nube. Lo que pediste ya se hizo; el archivo sigue guardado en Kads. Hazlo más liviano o úsalo desde Kads en tu Mac.`;
 export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,origen,fetcher=pedirLocal,desplegar,estaActualizando=()=>false,control,actualizacion=null}) {
  const contestar=(dato,final=true)=>sb.rpc('kads_motor_contestar',{p_dueno:dueno,p_cerca:cerca,p_id:pedido.id,p_sobre:sellar(dato,key),p_final:final});
  let entrada;
@@ -252,8 +305,12 @@ export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,
   let respuesta={status:r.status,headers:hs};
   const largo=Number(r.headers.get('content-length'));
   if(!/text\/html/.test(tipo) && (!largo || largo>512*1024) && r.body) {
+   if(largo>LIMITE_ARCHIVO){await r.body.cancel?.().catch(()=>{});throw new SalidaGrande(largo);}
    const temporal=await fs.mkdtemp(path.join(os.tmpdir(),'kads-entrega-')),f=path.join(temporal,'archivo');
-   try{await pipeline(Readable.fromWeb(r.body),createWriteStream(f));const st=await fs.stat(f),obj=`salidas/${pedido.id}`;
+   try{
+    // Sin tamaño anunciado, se corta apenas pasa del límite: no se llena el disco con algo que no puede viajar.
+    let n=0;const tope=new Transform({transform(c,_e,cb){n+=c.length;cb(n>LIMITE_ARCHIVO?new SalidaGrande(null):null,c);}});
+    await pipeline(Readable.fromWeb(r.body),tope,createWriteStream(f));const st=await fs.stat(f),obj=`salidas/${pedido.id}`;
     if(st.size>512*1024){await sb.putStream('kads-transferencias',obj,createReadStream(f),st.size,tipo);respuesta={...respuesta,objeto:obj,tipo};}
     else respuesta.body=(await fs.readFile(f)).toString('base64');
    }finally{await fs.rm(temporal,{recursive:true,force:true});}
@@ -265,8 +322,15 @@ export async function ejecutarPedido({pedido,sb,key,dueno,cerca,estado,urlLocal,
   }
   if(ESCRITURA(entrada.metodo))await estado.guardar();
   if(!await contestar(respuesta))throw new Error('Se perdió el turno del motor.');
- }catch(e){await contestar({status:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify({error:'El pedido no pudo completarse. Revisa su estado antes de repetirlo.',revisar:true})).toString('base64')}).catch(()=>{});}
- finally{if(entrada?.objeto)await sb.borrar('kads-transferencias',[entrada.objeto]).catch(()=>{});}
+ }catch(e){
+  const grande=e instanceof SalidaGrande,cuerpo=grande?{error:textoSalidaGrande(e.bytes),codigo:'ARCHIVO_MUY_GRANDE',limite:LIMITE_ARCHIVO}:{error:'El pedido no pudo completarse. Revisa su estado antes de repetirlo.',revisar:true};
+  await contestar({status:grande?413:503,headers:[['content-type','application/json']],body:Buffer.from(JSON.stringify(cuerpo)).toString('base64')}).catch(()=>{});
+ }
+ finally{
+  // La subida ya se usó: su archivo se borra apenas se procesa. La FILA de kads_motor_subidas NO se borra: ya queda «usada» (no sirve otra vez) y es el
+  // contador del límite de 30 subidas por minuto (SEG-002); la limpieza borra archivo y fila cuando vence, que es cuando el enlace firmado tampoco sirve.
+  if(entrada?.objeto)await sb.borrar('kads-transferencias',[entrada.objeto]).catch(()=>{});
+ }
 }
 export async function iniciarMotor() {
  if(!process.env.KADS_SUPABASE_ANON)throw new Error('El motor en nube requiere el acceso con cuentas de Kads.');
@@ -291,11 +355,12 @@ export async function iniciarMotor() {
  // `renovando`: las renovaciones en vuelo; salir() las espera todas antes de soltar el turno (una que llega después lo volvería a tomar).
  // Puede haber más de una: si una se cuelga, la siguiente salva el turno.
  const renovando=new Set();
- const latido=setInterval(()=>{const r=renovar().then(()=>anotarFase(),()=>{if(Date.now()>vence){matar();process.exit(1);}}).finally(()=>renovando.delete(r));renovando.add(r);},15000);
+ const latido=setInterval(()=>{const r=renovar().then(()=>anotarFase(),()=>{if(Date.now()>vence){matar();process.exit(1);}}).finally(()=>renovando.delete(r));renovando.add(r);},REPOSO.renovarMs);
  anotarFase();
  // (NUBE-005) El respaldo sube lo liviano y publica primero; los archivos grandes van en una fila aparte. Antes de apagar o actualizar se llama a vaciar().
+ const planPoda=crearPlanPoda();
  const base=crearEstado({raiz,hogar,key,segundoPlano:true,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n),listar:c=>sb.listar('kads-motor',c),borrar:ns=>sb.borrar('kads-motor',ns)},
-  publicar:async objeto=>{if(!await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:objeto}))throw new Error('No se pudo confirmar el respaldo.');},
+  publicar:async objeto=>{if(!await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:objeto}))throw new Error('No se pudo confirmar el respaldo.');planPoda.publicada();},
   leerActual:async()=> (await sb.tabla('kads_motor_estado','id=eq.1&select=objeto'))?.[0]?.objeto});
  // (NUBE-005) La hora hasta la que el respaldo ya cubre lo escrito (informe().cubreDesde) va en un archivo FUERA de lo respaldado
  // (carpeta del supervisor, que la app solo lee): produccion/marca-pedido.js espera a que sea posterior a la marca de cada pedido de pago.
@@ -309,7 +374,7 @@ export async function iniciarMotor() {
  // (NUBE-007) Cuánto pesan los datos activos, para avisar al dueño. Solo se anota si cambió; sin respaldo publicado aún, la base dice que no y se repite.
  let medido=null;
  const medir=async()=>{try{const b=Math.round(base.informe().bytesActivos);if(!Number.isFinite(b) || b===medido)return;if(await sb.rpc('kads_motor_medir',{p_dueno:dueno,p_cerca:cerca,p_bytes:b}))medido=b;}catch{console.error('[nube] No se pudo anotar el peso de los datos; se reintentará.');}};
- medir();const pesar=setInterval(medir,60000);
+ medir();const pesar=setInterval(medir,REPOSO.medirMs);
  const urlLocal=`http://127.0.0.1:${process.env.PUERTO || '4455'}`;
  if(process.getuid?.()===0){const {execFileSync}=await import('node:child_process');execFileSync('chown',['-R','10001:10001',raiz,...(hogar?[hogar]:[])]);}
  const control=crypto.randomBytes(32).toString('hex');
@@ -330,18 +395,18 @@ export async function iniciarMotor() {
   try{const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(Math.min(5000,Math.max(300,Math.floor(maximoMs/3))))});await r.arrayBuffer();if(r.status<500)vida.appRespondio();}catch{/* sin respuesta: la cuenta sigue */}finally{preguntando=false;}
  },Math.min(15000,Math.floor(maximoMs/4)));
  let guardando=false;
- const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch{console.error('[nube] Respaldo pendiente; se reintentará.');}finally{guardando=false;}},5000);
- // Versiones viejas y bloques sin uso: a los 10 minutos de arrancar y luego cada 6 horas, para no llenar Storage.
- const podar=async()=>{try{const r=await estado.limpiar();if(r)console.log(`[nube] Respaldo podado: ${r.versionesBorradas} versiones y ${r.bloquesBorrados} bloques sin uso.`);}catch{console.error('[nube] Poda del respaldo pendiente; se reintentará.');}};
- const poda1=setTimeout(podar,600000),poda=setInterval(podar,21600000);
- const limpieza=setInterval(async()=>{try{
-  const antes=encodeURIComponent(new Date(Date.now()-86400000).toISOString());
-  const viejos=await sb.tabla('kads_motor_pedidos',`vence=lt.${antes}&select=id&limit=100`);
-  const subidas=await sb.tabla('kads_motor_subidas',`vence=lt.${antes}&select=id,objeto&limit=100`);
-  await sb.borrar('kads-transferencias',[...viejos.map(x=>`salidas/${x.id}`),...subidas.map(x=>x.objeto)]);
-  for(const x of viejos)await sb.tabla('kads_motor_pedidos',`id=eq.${x.id}`,{method:'DELETE'});
-  for(const x of subidas)await sb.tabla('kads_motor_subidas',`id=eq.${x.id}`,{method:'DELETE'});
- }catch{console.error('[nube] Limpieza temporal pendiente.');}},60000);
+ const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch{console.error('[nube] Respaldo pendiente; se reintentará.');}finally{guardando=false;}},REPOSO.respaldoMs);
+ // Versiones viejas y bloques sin uso: a los 10 minutos de arrancar y luego cada 6 horas, pero solo si desde la última poda se publicó algo
+ // (o ya pasó un día encendido): podar revisa lo que conserva cada versión y, con el motor quieto, no hay nada nuevo que podar (T54).
+ const podar=async()=>{
+  if(!planPoda.toca())return;
+  const antes=planPoda.cuenta();
+  try{const r=await estado.limpiar();planPoda.hecha(antes);if(r)console.log(`[nube] Respaldo podado: ${r.versionesBorradas} versiones y ${r.bloquesBorrados} bloques sin uso.`);}catch{console.error('[nube] Poda del respaldo pendiente; se reintentará.');}
+ };
+ const poda1=setTimeout(podar,REPOSO.podaPrimeraMs),poda=setInterval(podar,REPOSO.podaCadaMs);
+ // Lo temporal (pedidos que nadie leyó, subidas sin usar) se borra cada 5 minutos, a los 10 de vencer (T54); la puerta ya borra cada entrega al leerla.
+ const limpiarTemporales=crearLimpiezaTemporal({sb});
+ const limpieza=setInterval(async()=>{try{await limpiarTemporales();}catch{console.error('[nube] Limpieza temporal pendiente.');}},REPOSO.limpiezaMs);
  const activos=new Set(),escrituras=new Set();
  // (NUBE-009) Cuántos trabajos faltan según la app: `faltan` si lo informa, 1 si solo dice «ocupado», 0 si está libre; null si no contestó.
  async function contarTrabajos(){
@@ -390,6 +455,8 @@ export async function iniciarMotor() {
 
  // Pedir trabajo (y revisar pedidos sin dueño) con su propio límite: la petición se corta de verdad a los 20 s (KADS_TOMAR_MS solo puede acortarlos; pruebas).
  const sbTomar=supabase({fetcher:(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(entero(process.env.KADS_TOMAR_MS,500,TOMAR_MS,TOMAR_MS))})});
+ // (T54) Espera progresiva entre pregunta y pregunta mientras no llega ningún pedido (ver REPOSO). KADS_SONDEO_MS fija una espera única (solo pruebas).
+ const fija=entero(process.env.KADS_SONDEO_MS,50,60000,0),sondeo=crearSondeo(fija?{tramos:[[Infinity,fija]]}:{});
  const tomarPedido=()=>sbTomar.rpc('kads_motor_tomar',{p_dueno:dueno,p_cerca:cerca});
  // Un pedido que Supabase entregó (lo dejó «trabajando» con nuestro turno) pero cuya respuesta se perdió en el corte no está en `enMarcha`: nadie lo
  // ejecuta, y repetirlo podría cobrar dos veces. Se marca «incierto» (la puerta le contesta «revisa su estado antes de repetirlo»); nunca se ejecuta.
@@ -425,7 +492,9 @@ export async function iniciarMotor() {
    fallosTomar++;reconciliar=true;reconciliarHasta=Date.now()+30000; // si el corte llegó después de que Supabase entregó un pedido, ese pedido quedó «trabajando» sin dueño real
    await esperar(1000);continue;
   }
-  if(!p){await esperar(300);continue;}
+  // Sin pedido: espera 0,3 s si hubo trabajo hace poco y hasta 2 s si lleva rato quieto. Con una revisión de pedidos sin dueño pendiente, siempre 0,3 s.
+  if(!p){await esperar(reconciliar?300:sondeo.espera());continue;}
+  sondeo.hubo();
   try{
    const entrante=abrir(p.sobre,key),metodo=entrante.metodo,escritura=ESCRITURA(metodo);
    // (NUBE-009) Mientras «Actualizar» espera, una generación nueva se rechaza diciendo por qué; lo demás (lecturas, guardados, cancelar) sigue.

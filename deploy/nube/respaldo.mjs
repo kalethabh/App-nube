@@ -4,8 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {crearEstado,almacenLocal,nombreSeguro,esSecreto,PERSISTENTES,HOGAR,ANTES,dentro} from './estado.mjs';
-import {llave,supabase,descifrar,esperar} from './comun.mjs';
+import {crearEstado,almacenLocal,nombreSeguro,esSecreto,medirDatos,PERSISTENTES,HOGAR,ANTES,dentro} from './estado.mjs';
+import {llave,supabase,descifrar,esperar,MB,LIMITE_IMPORTAR,enMB} from './comun.mjs';
 export async function respaldoLocal({raiz,hogar,destino,archivoLlave}) {
  const dest=path.resolve(destino),root=path.resolve(raiz);
  if(dest===root || dest.startsWith(root+path.sep))throw new Error('Guarda el respaldo fuera de la app.');
@@ -28,16 +28,61 @@ export async function restaurarLocal({destino,origen,archivoLlave,hogar}) {
  try{if((await fs.readdir(destino)).length)throw new Error('Restaura primero en una carpeta vacía para no pisar tu app.');}catch(e){if(e.code!=='ENOENT')throw e;await fs.mkdir(destino,{recursive:true,mode:0o700});}
  return crearEstado({raiz:destino,hogar,key,almacen:almacenLocal(origen)}).restaurar(m.objeto);
 }
+// ---- Qué se sube al importar (T54, D-072 y D-074) ----
+// El plan gratis de Supabase guarda 1 GB de archivos y cada vez que el motor enciende vuelve a bajar todo lo activo, así que la nube empieza solo con
+// los productos (unos 96 MB en la Mac del dueño) y lo demás se elige después, con --incluir. Nunca se sube la copia de las referencias de GitHub
+// (mis_archivos/.anuncios-github) ni su caché ni las sesiones y claves (SIEMPRE_FUERA), se elija lo que se elija. Las rutas son las del respaldo: «raiz/…».
+export const GRUPOS_IMPORTAR={
+ productos:{texto:'tus productos',prefijos:['raiz/temp/_productos']},
+ biblioteca:{texto:'tu biblioteca y tus notas (mis_archivos)',prefijos:['raiz/mis_archivos']},
+ anuncios:{texto:'tus anuncios y lotes de imágenes (el resto de temp)',prefijos:['raiz/temp'],menos:['raiz/temp/_productos']},
+ terminados:{texto:'tus videos e imágenes terminados (output)',prefijos:['raiz/output']},
+ ajustes:{texto:'tus ajustes de guardado y la memoria de los agentes',prefijos:['raiz/app/.guardado.json','raiz/app/.guardado-config.json','raiz/.claude/agent-memory']},
+};
+export const POR_DEFECTO_IMPORTAR=['productos'];
+// Y tampoco lo que guarda sesiones, claves o correos (SEG-003): es la lista PRIVADO de app/server/lib/claude.js (la que ninguna tarea de la IA puede leer);
+// probar-plan-gratis.mjs compara las dos para que no se separen. Con --incluir anuncios, ajustes o --todo, nada de esto sale de la Mac.
+export const SIEMPRE_FUERA=['raiz/mis_archivos/.anuncios-github','raiz/mis_archivos/.anuncios-github-cache',
+ 'raiz/temp/_flow','raiz/temp/_conector','raiz/temp/_cuentas','raiz/temp/_telegram','raiz/app/.extension-chrome.json','raiz/app/config.json','raiz/app/.cache','raiz/.git'];
+const bajo=(rel,base)=>rel===base || rel.startsWith(base+'/');
+// `grupos`: lista de nombres de GRUPOS_IMPORTAR; null = todo lo que se respalda (menos SIEMPRE_FUERA). Devuelve la función `rel => boolean` que usa el respaldo.
+export function armarSeleccion(grupos=null) {
+ if(grupos!==null && (!Array.isArray(grupos) || !grupos.length))throw new Error(`Elige qué subir: ${Object.keys(GRUPOS_IMPORTAR).join(', ')}.`);
+ for(const g of grupos || [])if(!GRUPOS_IMPORTAR[g])throw new Error(`No conozco «${g}». Puedes elegir: ${Object.keys(GRUPOS_IMPORTAR).join(', ')}.`);
+ return rel=>{
+  if(SIEMPRE_FUERA.some(f=>bajo(rel,f)))return false;
+  if(grupos===null)return true;
+  // Pasa lo que está dentro de una carpeta elegida y también las carpetas de arriba (para poder llegar a ella).
+  return grupos.some(g=>{const x=GRUPOS_IMPORTAR[g];return x.prefijos.some(p=>bajo(rel,p) || p.startsWith(rel+'/')) && !(x.menos || []).some(m=>bajo(rel,m));});
+ };
+}
+const textoDeGrupos=g=>g===null?'todo lo que se respalda':g.map(x=>GRUPOS_IMPORTAR[x].texto).join(', ');
+// Cuánto pesaría cada cosa que se puede subir, sin subir nada ni usar Supabase (para decidir qué elegir y para mostrar el peso antes de subir).
+export async function pesarImportacion({raiz,incluir=null,limiteBytes=LIMITE_IMPORTAR}) {
+ const root=path.resolve(raiz);if(!(await fs.stat(root)).isDirectory())throw new Error('Indica la carpeta de Kads (la que tiene temp, output y mis_archivos).');
+ const elegido=await medirDatos({raiz:root,permitir:armarSeleccion(incluir)}),porGrupo={};
+ for(const g of Object.keys(GRUPOS_IMPORTAR)){const m=await medirDatos({raiz:root,permitir:armarSeleccion([g])});porGrupo[g]={archivos:m.archivos,bytes:m.bytes};}
+ return {archivos:elegido.archivos,bytes:elegido.bytes,limiteBytes,sobra:Math.max(0,elegido.bytes-limiteBytes),cabe:elegido.bytes<=limiteBytes,incluir,porGrupo};
+}
+export const textoDemasiado=(bytes,limiteBytes=LIMITE_IMPORTAR)=>`Lo que elegiste pesa ${enMB(bytes)} MB y el límite para subir es ${enMB(limiteBytes)} MB, así que no subí nada: sobran ${Math.ceil((bytes-limiteBytes)/MB)} MB. El plan gratis de Supabase guarda 1 GB en total y el resto queda para versiones anteriores (hasta la poda), entregas temporales y lo que crees después. Elige menos cosas con --incluir (por ejemplo, solo productos) y repite.`;
 // Sube los datos de una instalación (la de la Mac) al Supabase de Kads, cifrados con la misma llave de Vercel.
 // No sube .env, .git ni credenciales (estado.mjs las omite) y no cambia nada en la carpeta de origen.
 // Necesita el motor apagado: toma el mismo turno que él, así nunca escriben los dos a la vez.
 // T52: sube SIEMPRE una lista nueva de lo que viene de la Mac (temp/_nube/importado.json, calculada de lo que se sube con la misma
 // función que usa el motor) en lugar de la que traiga la carpeta; la carpeta de la Mac no se modifica. Con esa lista, lo que llegó a
 // medias queda en pausa hasta que el dueño lo continúe (app/server/lib/tareas-automaticas.js). `archivos` y `bytes` no cuentan ese archivo.
-export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=false,avisar=()=>{}}) {
+// T54: `incluir` = qué subir (nombres de GRUPOS_IMPORTAR; el comando `importar-nube` usa POR_DEFECTO_IMPORTAR, solo los productos); sin `incluir`, todo lo
+// que se respalda, como antes. Siempre se mide ANTES de tocar nada: si lo elegido pesa más de `limiteBytes` (700 MB) no se sube nada y se dice cuánto sobra.
+export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=false,avisar=()=>{},incluir=null,limiteBytes=LIMITE_IMPORTAR}) {
  const root=path.resolve(raiz);if(!(await fs.stat(root)).isDirectory())throw new Error('Indica la carpeta de Kads (la que tiene temp, output y mis_archivos).');
+ const permitir=armarSeleccion(incluir),medida=await medirDatos({raiz:root,permitir});
+ avisar(`Se van a subir ${medida.archivos} archivos (${enMB(medida.bytes)} MB, de un máximo de ${enMB(limiteBytes)} MB): ${textoDeGrupos(incluir)}.`);
+ if(medida.bytes>limiteBytes)throw Object.assign(new Error(textoDemasiado(medida.bytes,limiteBytes)),{codigo:'DEMASIADO_PESO',bytes:medida.bytes,limiteBytes});
  const [actual]=await sb.tabla('kads_motor_estado','id=eq.1&select=objeto');
  if(actual?.objeto && !reemplazar)throw new Error('La nube ya tiene datos de Kads. Si de verdad quieres reemplazarlos por los de esta carpeta, repite con --reemplazar (los anteriores quedan en el historial hasta la próxima poda).');
+ // Lo anterior y lo nuevo ocupan lugar a la vez (los bloques iguales se guardan una sola vez) hasta que la poda del motor borre la versión vieja:
+ // se conservan las 30 más recientes y la última de cada uno de los últimos 7 días (versionesAConservar), no se libera pronto.
+ if(actual?.objeto && reemplazar)avisar('Aviso: la versión anterior sigue guardada junto a la nueva y ocupa lugar en Supabase: la poda del motor solo borra las versiones que no están entre las 30 más recientes ni son la última de cada uno de los últimos 7 días, así que puede tardar una semana o más.');
  const dueno=crypto.randomUUID(),cerca=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});
  if(cerca===null)throw new Error('El motor de Vercel está encendido. Apágalo (Daemons → motor → Scale → 0), espera un minuto y vuelve a intentar.');
  let perdido=false;const latido=setInterval(async()=>{try{const f=await sb.rpc('kads_motor_arrendar',{p_dueno:dueno});if(Number(f)!==Number(cerca))perdido=true;}catch{}},30000);
@@ -56,7 +101,7 @@ export async function importarNube({raiz,sb=supabase(),key=llave(),reemplazar=fa
    return {[relLista]:archivoLista};
   };
   // soloCompleta: la nube sigue con su versión anterior hasta que TODO esté arriba; si algo falla a mitad no queda una parcial.
-  const e=crearEstado({raiz:root,key,soloCompleta:true,sustituir:listaDeEstaPasada,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
+  const e=crearEstado({raiz:root,key,soloCompleta:true,sustituir:listaDeEstaPasada,permitir,almacen:{put:(n,b)=>sb.put('kads-motor',n,b),get:n=>sb.get('kads-motor',n)},publicar:async o=>{
    if(perdido || !await sb.rpc('kads_motor_guardar',{p_dueno:dueno,p_cerca:cerca,p_objeto:o}))throw new Error('Se perdió el turno: no se confirmó la importación. Revisa que el motor siga apagado y repite.');objeto=o;}});
   for(let intento=0;intento<3;intento++){
    avisar(intento?'Repitiendo los archivos que estaban cambiando…':'Subiendo (cifrado). Puede tardar según el tamaño de tus anuncios…');
@@ -274,6 +319,16 @@ async function preguntarOculto(texto) {
  return new Promise(r=>rl.question(texto,v=>{rl.close();process.stdout.write('\n');r(v.trim());}));
 }
 const PREGUNTAS=[['KADS_SUPABASE_URL','Project URL de Supabase (Kads): '],['KADS_SUPABASE_SERVICE_ROLE','Clave secreta (service_role) de Supabase (Kads): '],['KADS_CIFRADO','KADS_CIFRADO (la misma de Vercel): ']];
+// Qué subir según los argumentos: --incluir productos,biblioteca (o --incluir=…), --todo; sin ninguno, solo los productos (D-074).
+function elegirGrupos(argv){
+ if(argv.includes('--todo'))return Object.keys(GRUPOS_IMPORTAR);
+ const i=argv.findIndex(a=>a==='--incluir' || a.startsWith('--incluir='));
+ if(i<0)return POR_DEFECTO_IMPORTAR;
+ const v=argv[i].startsWith('--incluir=')?argv[i].slice(10):argv[i+1] || '';
+ return v.split(',').map(x=>x.trim()).filter(Boolean);
+}
+const eligioQueSubir=argv=>argv.includes('--todo') || argv.some(a=>a==='--incluir' || a.startsWith('--incluir='));
+export const textoReemplazarSinElegir=`Con --reemplazar tienes que decir qué quedará en la nube: lo que hay ahora se cambia por lo que elijas de esta carpeta, y lo que se creó en la nube y no esté entre lo elegido deja de estar en la versión vigente. No pedí ninguna clave ni subí nada. Elige con --incluir ${Object.keys(GRUPOS_IMPORTAR).join(',')} (por ejemplo --incluir productos) o con --todo, y mide antes con --solo-pesar.`;
 async function cli(){
  const [accion,raiz,destino,archivoLlave]=process.argv.slice(2);
  if(accion==='crear' && raiz && destino && archivoLlave){await respaldoLocal({raiz,destino,archivoLlave});console.log('Respaldo cifrado creado. Guarda la llave por separado.');}
@@ -283,11 +338,25 @@ async function cli(){
   const tmp=path.resolve(raiz);try{if((await fs.readdir(tmp)).length)throw new Error('El destino debe estar vacío.');}catch(e){if(e.code!=='ENOENT')throw e;}await fs.mkdir(tmp,{recursive:true,mode:0o700});
   await crearEstado({raiz:tmp,hogar:process.env.KADS_HOME,key,almacen:{get:n=>sb.get('kads-motor',n)}}).restaurar(m.objeto);
   console.log('Estado de Supabase restaurado en la carpeta indicada. Detén el motor anterior antes de usarlo en Contabo.');
+ }else if(accion==='importar-nube' && raiz && process.argv.includes('--solo-pesar')){
+  // Sin Supabase, sin claves y sin subir nada: solo cuánto pesaría cada cosa y si lo elegido cabe.
+  const incluir=elegirGrupos(process.argv),r=await pesarImportacion({raiz,incluir});
+  console.log(`Se subirían ${r.archivos} archivos (${enMB(r.bytes)} MB, de un máximo de ${enMB(r.limiteBytes)} MB): ${textoDeGrupos(incluir)}.`);
+  console.log('Lo que pesa cada cosa que puedes elegir con --incluir:');
+  for(const [g,x] of Object.entries(r.porGrupo))console.log(`  ${g}: ${x.archivos} archivos, ${enMB(x.bytes)} MB (${GRUPOS_IMPORTAR[g].texto})`);
+  console.log(r.cabe?'Cabe: se puede subir.':`NO cabe: sobran ${Math.ceil(r.sobra/MB)} MB. No se subiría nada.`);
+  if(!r.cabe)process.exitCode=1;
  }else if(accion==='importar-nube' && raiz){
+  // El peso se mira y se dice ANTES de pedir ninguna clave: si no cabe, no hace falta escribirlas.
+  // --reemplazar cambia lo vigente en la nube por lo que se elija aquí: sin --incluir ni --todo dejaría solo los productos y sacaría de la versión activa lo creado en la nube.
+  if(process.argv.includes('--reemplazar') && !eligioQueSubir(process.argv))throw new Error(textoReemplazarSinElegir);
+  const incluir=elegirGrupos(process.argv),medida=await medirDatos({raiz:path.resolve(raiz),permitir:armarSeleccion(incluir)});
+  console.log(`Se van a subir ${medida.archivos} archivos (${enMB(medida.bytes)} MB, de un máximo de ${enMB(LIMITE_IMPORTAR)} MB): ${textoDeGrupos(incluir)}.`);
+  if(medida.bytes>LIMITE_IMPORTAR)throw new Error(textoDemasiado(medida.bytes));
   for(const [v,t] of PREGUNTAS)
    if(!process.env[v])process.env[v]=await preguntarOculto(t);
-  const r=await importarNube({raiz,reemplazar:process.argv.includes('--reemplazar'),avisar:t=>console.log(t)});
-  console.log(`Listo: ${r.archivos} archivos (${(r.bytes/1024**3).toFixed(2)} GB) quedaron en la nube. Enciende el motor (Scale → 1).`);
+  const r=await importarNube({raiz,reemplazar:process.argv.includes('--reemplazar'),incluir,avisar:t=>console.log(t)});
+  console.log(`Listo: ${r.archivos} archivos (${enMB(r.bytes)} MB) quedaron en la nube. Enciende el motor (Scale → 1).`);
  }else if(accion==='copiar-nube' && raiz){
   for(const [v,t] of PREGUNTAS)if(!process.env[v])process.env[v]=await preguntarOculto(t);
   const r=await copiarNube({destino:raiz,avisar:t=>console.log(t)});
@@ -296,6 +365,6 @@ async function cli(){
   if(!process.env.KADS_CIFRADO)process.env.KADS_CIFRADO=await preguntarOculto(PREGUNTAS[2][1]);
   const r=await restaurarCopia({origen:raiz,destino});
   console.log(`Listo: ${r.archivos} archivos restaurados y comprobados en «${destino}» (sin usar internet).${r.hogar?` Las sesiones de la cuenta quedaron en «${r.hogar}».`:''}`);
- }else throw new Error('Uso: crear <app> <respaldo> <llave nueva> | restaurar <respaldo> <destino vacío> <llave> | exportar-nube <destino vacío> | importar-nube <carpeta de Kads> [--reemplazar] | copiar-nube <carpeta del disco> | restaurar-copia <carpeta de la copia> <destino vacío>');
+ }else throw new Error('Uso: crear <app> <respaldo> <llave nueva> | restaurar <respaldo> <destino vacío> <llave> | exportar-nube <destino vacío> | importar-nube <carpeta de Kads> [--reemplazar] [--incluir productos,biblioteca,anuncios,terminados,ajustes | --todo] [--solo-pesar] | copiar-nube <carpeta del disco> | restaurar-copia <carpeta de la copia> <destino vacío>');
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url))cli().catch(e=>{console.error(e.message);process.exit(1);});

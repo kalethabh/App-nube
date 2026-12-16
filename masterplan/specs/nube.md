@@ -82,12 +82,12 @@ MIENTRAS la IA de textos use la sesión personal del dueño, EL SISTEMA DEBE neg
 Verifica: un empleado con Nuevo anuncio marcado recibe 403 en la nube y entra en la Mac; Usuarios muestra esas secciones como «Solo tú».
 
 ### NUBE-015 · Saber cuánto pesa lo que se descarga al encender
-CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo.
-Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
+CUANDO los datos activos pasan de 700 MB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo (Supabase gratis guarda 1 GB; D-072).
+Verifica: con 710 MB simulados aparece y con 690 MB no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
 
 ### NUBE-016 · Nunca gastar más de lo ya pagado
-CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, el tope de gasto queda encendido y Kads usa un solo proyecto Micro.
-Verifica: captura de los dos topes antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
+CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, Kads usa un solo proyecto en una organización gratis aparte, que al pasarse limita y no cobra (D-071, D-072).
+Verifica: captura del tope de Vercel y del plan Free de Supabase antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
 
 ## Preguntas abiertas
 Ninguna.

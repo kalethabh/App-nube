@@ -13,7 +13,7 @@ import {llave,cifrar,descifrar,sellar,abrir,rutaSegura,supabase,pedirLocal} from
 import {crearEstado,almacenLocal,versionesAConservar,esSecreto,SESIONES_IA} from '../../deploy/nube/estado.mjs';
 import {respaldoLocal,restaurarLocal,importarNube} from '../../deploy/nube/respaldo.mjs';
 import {clavePase} from '../server/lib/landings/pase.js';
-import {crearPuerta,servirEstatico} from '../../deploy/nube/puerta.mjs';
+import {crearPuerta,servirEstatico,ENTREGA_VACIA} from '../../deploy/nube/puerta.mjs';
 import {ejecutarPedido} from '../../deploy/nube/motor.mjs';
 const key=crypto.randomBytes(32),temporal=()=>fs.mkdtemp(path.join(os.tmpdir(),'kads-nube-test-'));
 const levantar=async(fn)=>{const s=http.createServer(fn);await new Promise(r=>s.listen(0,'127.0.0.1',r));return {s,url:`http://127.0.0.1:${s.address().port}`,cerrar:()=>new Promise(r=>s.close(r))};};
@@ -243,6 +243,54 @@ test('respaldo Contabo local: llave separada, permisos y restauración sin pisar
  await assert.rejects(restaurarLocal({origen:destino,destino:salida,archivoLlave}));
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });
+test('SQL real: lo ya entregado sigue contando para el límite por minuto; una fila vaciada no se toma ni se marca incierta (SEG-001, SEG-002)',async(t)=>{
+ const ubicacion=process.env.PGLITE_PACKAGE_PATH;if(!ubicacion){t.skip('Define PGLITE_PACKAGE_PATH para ejecutar PostgreSQL aislado.');return;}
+ const {PGlite}=await import(pathToFileURL(path.join(ubicacion,'dist/index.js')).href),db=new PGlite();
+ try{
+ await db.exec("create role anon; create role authenticated; create role service_role; create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);");
+ const sql=await fs.readFile(new URL('../../deploy/supabase-motor.sql',import.meta.url),'utf8');await db.exec(sql);
+ // Lo que hace soltarEntrega de la puerta: poner ENTREGA_VACIA en la fila de un pedido que ya no está pendiente.
+ const vaciar=id=>db.query('update kads_motor_pedidos set sobre=$2,respuesta=$3 where id=$1 and estado<>\'pendiente\' returning id',[id,ENTREGA_VACIA.sobre,ENTREGA_VACIA.respuesta]);
+ const a=crypto.randomUUID(),f=(await db.query('select kads_motor_arrendar($1) f',[a])).rows[0].f;
+ const entregar=async(cliente,limite)=>{
+  const id=crypto.randomUUID();await db.query('select kads_motor_encolar($1,$2,$3,$4)',[id,cliente,'sobre-sellado',limite]);
+  assert.equal((await db.query('select * from kads_motor_tomar($1,$2)',[a,f])).rows.length,1);                    // el motor lo toma
+  assert.equal((await db.query('select kads_motor_contestar($1,$2,$3,$4,true) ok',[a,f,id,'respuesta-sellada'])).rows[0].ok,true);
+  assert.equal((await vaciar(id)).rows.length,1);                                                                  // la puerta lo entrega y lo vacía
+  return id;
+ };
+ // 30 pedidos seguidos, ya entregados: el 31 se rechaza aunque todos los anteriores ya se entregaron.
+ const ids=[];for(let i=0;i<30;i++)ids.push(await entregar('anonimo',30));
+ await assert.rejects(db.query('select kads_motor_encolar($1,$2,$3,30)',[crypto.randomUUID(),'anonimo','otro']),/demasiados pedidos/);
+ assert.equal((await db.query("select count(*)::int n from kads_motor_pedidos where cliente='anonimo'")).rows[0].n,30);
+ // Con cuenta, el tope es 600 y se aplica igual (se mira con un tope bajo para no encolar 600).
+ for(let i=0;i<5;i++)await entregar('con-cuenta',5);
+ await assert.rejects(db.query('select kads_motor_encolar($1,$2,$3,5)',[crypto.randomUUID(),'con-cuenta','otro']),/demasiados pedidos/);
+ // Lo entregado quedó vacío: sin sobre ni respuesta, y las restricciones NOT NULL lo aceptan.
+ assert.deepEqual((await db.query("select sobre,respuesta,estado from kads_motor_pedidos where id=$1",[ids[0]])).rows[0],{sobre:'',respuesta:null,estado:'listo'});
+ // Una fila vaciada no vuelve a tomarse, no pasa a «incierto» al cambiar el turno y cancelar tampoco la toca.
+ assert.equal((await db.query('select * from kads_motor_tomar($1,$2)',[a,f])).rows.length,0);
+ await db.exec("update kads_motor_lider set vence=now()-interval '1 minute'");
+ const b=crypto.randomUUID(),f2=(await db.query('select kads_motor_arrendar($1) f',[b])).rows[0].f;assert(Number(f2)>Number(f));
+ assert.equal((await db.query("select count(*)::int n from kads_motor_pedidos where estado='incierto'")).rows[0].n,0);
+ assert.equal((await db.query('select * from kads_motor_tomar($1,$2)',[b,f2])).rows.length,0);
+ assert.equal((await db.query('select kads_motor_cancelar($1) ok',[ids[0]])).rows[0].ok,false);
+ // Un pedido pendiente no se vacía (el filtro estado<>'pendiente' de la puerta): si se vaciara, el motor lo tomaría sin sobre.
+ const pendiente=crypto.randomUUID();await db.query('select kads_motor_encolar($1,$2,$3,30)',[pendiente,'otro-cliente','sobre-sellado']);
+ assert.equal((await vaciar(pendiente)).rows.length,0);assert.equal((await db.query('select sobre from kads_motor_pedidos where id=$1',[pendiente])).rows[0].sobre,'sobre-sellado');
+ // Contraste: así se perdía el freno antes. Si cada pedido ya entregado se BORRARA, pasarían todos (aquí 200 seguidos, y no 30).
+ await db.query("delete from kads_motor_pedidos where cliente='anonimo'");
+ for(let i=0;i<200;i++){const id=crypto.randomUUID();await db.query('select kads_motor_encolar($1,$2,$3,30)',[id,'anonimo','x']);await db.query('delete from kads_motor_pedidos where id=$1',[id]);}
+ // Subidas (SEG-002): una subida ya usada sigue contando; el pedido 31 de subidas se rechaza; si se borrara la fila, el freno se perdería.
+ const usuario=crypto.randomUUID(),subidas=[];
+ for(let i=0;i<30;i++){const id=crypto.randomUUID();await db.query("select kads_motor_nueva_subida($1,$2,'/api/material','POST',$3)",[id,usuario,`entrada-${i}`]);
+  assert.equal((await db.query("select kads_motor_usar_subida($1,$2,'/api/material','POST') o",[id,usuario])).rows[0].o,`entrada-${i}`);subidas.push(id);}
+ await assert.rejects(db.query("select kads_motor_nueva_subida($1,$2,'/api/material','POST','otra')",[crypto.randomUUID(),usuario]),/demasiadas subidas/);
+ assert.equal((await db.query("select count(*)::int n from kads_motor_subidas where usuario=$1 and usado",[usuario])).rows[0].n,30);
+ await db.query('delete from kads_motor_subidas where usuario=$1',[usuario]);
+ await db.query("select kads_motor_nueva_subida($1,$2,'/api/material','POST','otra')",[crypto.randomUUID(),usuario]); // sin las filas, el freno ya no frena
+ }finally{await db.close();}
+});
 function baseFalsa(){
  const jobs=new Map(),files=new Map(),tickets=new Map(),tramos=new Map();
  const sb={jobs,files,tickets,tramos,async rpc(fn,d){
@@ -253,12 +301,15 @@ function baseFalsa(){
   if(fn==='kads_motor_usar_subida'){const t=tickets.get(d.p_id);if(!t || t.usado || t.usuario!==d.p_usuario || t.ruta!==d.p_ruta || t.metodo!==d.p_metodo)return null;t.usado=true;return t.objeto;}
   throw new Error(fn);
  },async tabla(t,q,opt){
+  // (T54) La puerta vacía cada entrega ya leída (la fila se queda: cuenta para el límite por minuto) y borra sus tramos. Un pedido pendiente no se toca.
+  if(opt?.method==='PATCH' && t==='kads_motor_pedidos'){const j=jobs.get(q.match(/id=eq\.([^&]+)/)[1]);if(j && !(/estado=neq\.pendiente/.test(q) && j.estado==='pendiente'))Object.assign(j,opt.body);return null;}
+  if(opt?.method==='DELETE' && t==='kads_motor_tramos'){tramos.delete(q.match(/pedido=eq\.([^&]+)/)[1]);return null;}
   if(t==='kads_motor_lider')return [{vence:new Date(Date.now()+90000).toISOString()}];
   if(t==='kads_motor_pedidos')return [jobs.get(q.match(/id=eq\.([^&]+)/)[1])];
   if(t==='kads_motor_tramos')return (tramos.get(q.match(/pedido=eq\.([^&]+)/)[1]) || []).filter(x=>x.n>Number(q.match(/n=gt\.([^&]+)/)[1]));
   if(t==='kads_motor_subidas'){tickets.set(opt.body.id,opt.body);return null;}
  },async put(bucket,n,b){files.set(n,Buffer.from(b));},async putStream(bucket,n,body){const b=[];for await(const p of body)b.push(p);files.set(n,Buffer.concat(b));},
- async get(bucket,n){return files.get(n);},async stream(bucket,n){return Readable.toWeb(Readable.from([files.get(n)]));},async firmar(bucket,n){return 'https://almacen.invalid/'+n;},async subirFirmado(bucket,n){return 'https://almacen.invalid/subir/'+n;},async borrar(){}};
+ async get(bucket,n){return files.get(n);},async stream(bucket,n){return Readable.toWeb(Readable.from([files.get(n)]));},async firmar(bucket,n){return 'https://almacen.invalid/'+n;},async subirFirmado(bucket,n){return 'https://almacen.invalid/subir/'+n;},async borrar(bucket,keys){for(const k of keys || [])files.delete(k);}};
  return sb;
 }
 test('puerta → cola cifrada → motor: cookies, copia de cabeceras, HTML, archivos grandes y Range',async()=>{
@@ -285,6 +336,11 @@ test('puerta → cola cifrada → motor: cookies, copia de cabeceras, HTML, arch
   for(const x of [`/landing/p/${vence}.${'a'.repeat(43)}/mi-landing/assets/a.css`,`/landing/p/${vence}.${firma}/otra/index.html`]){r=await pedirLocal(web.url+x,{headers:{host:'kads-prueba.vercel.app'}});assert.equal(r.status,303);}
   assert.equal(sb.jobs.size,encolados);
   r=await pedirLocal(web.url+'/entrar',{headers:{host:'ajeno.invalid'}});assert.equal(r.status,421);
+  // (T54) Cada entrega ya leída (también la grande, que viajó por un archivo) quedó vacía: ni sobre ni respuesta ni salida ni tramos en Supabase; la fila se queda (SEG-001).
+  const vacios=()=>[...sb.jobs.values()].every(x=>x.sobre==='' && !x.respuesta && x.estado!=='pendiente');
+  for(let i=0;i<100 && (!vacios() || sb.tramos.size || [...sb.files.keys()].some(k=>k.startsWith('salidas/')));i++)await new Promise(r=>setTimeout(r,10));
+  assert(sb.jobs.size>0);assert(vacios());assert.equal(sb.tramos.size,0);assert.deepEqual([...sb.files.keys()].filter(k=>k.startsWith('salidas/')),[]);
+  assert.deepEqual(ENTREGA_VACIA,{sobre:'',respuesta:null});
  }finally{clearInterval(timer);await web.cerrar();await motor.cerrar();}
 });
 test('subida privada exige cuenta aprobada y sección; ticket queda vinculado a ruta y método',async()=>{
@@ -292,11 +348,15 @@ test('subida privada exige cuenta aprobada y sección; ticket queda vinculado a 
  const fetcher=async url=>Response.json(url.endsWith('/auth/v1/user')?{id:'usuario'}:acceso);
  const p=await levantar(crearPuerta({sb,key,origen:'https://kads.vercel.app',fetcher}));
  try{
-  const pedir=(ruta,galleta='kads_sesion=falsa')=>pedirLocal(p.url+'/api/nube/subida',{method:'POST',headers:{host:'kads.vercel.app',cookie:galleta,'content-type':'application/json'},body:JSON.stringify({ruta,metodo:'POST',bytes:2000000})});
+  const pedir=(ruta,galleta='kads_sesion=falsa',bytes=2000000)=>pedirLocal(p.url+'/api/nube/subida',{method:'POST',headers:{host:'kads.vercel.app',cookie:galleta,'content-type':'application/json'},body:JSON.stringify({ruta,metodo:'POST',bytes})});
   assert.equal((await pedir('/api/landings/fotos','')).status,403);
   assert.equal((await pedir('/api/biblioteca')).status,403);
   let r=await pedir('/api/landings/fotos');assert.equal(r.status,200);const d=await r.json();assert.match(d.url,/https:\/\/almacen.invalid/);assert.equal(sb.tickets.get(d.id).ruta,'/api/landings/fotos');
   assert.equal(await sb.rpc('kads_motor_usar_subida',{p_id:d.id,p_usuario:'otro',p_ruta:'/api/landings/fotos',p_metodo:'POST'}),null);
+  // (T54, D-072) Supabase gratis guarda archivos de hasta 50 MB: 50 MB justos pasan; un byte más, o los 2 GB de antes, se rechazan con el límite en el mensaje.
+  r=await pedir('/api/landings/fotos','kads_sesion=falsa',50*1024**2);assert.equal(r.status,200);
+  r=await pedir('/api/landings/fotos','kads_sesion=falsa',50*1024**2+1);assert.equal(r.status,413);assert.match((await r.json()).error,/50 MB/);
+  r=await pedir('/api/landings/fotos','kads_sesion=falsa',2*1024**3);assert.equal(r.status,413);
   acceso={rol:'pendiente',secciones:[]};assert.equal((await pedir('/api/landings/fotos')).status,403);
  }finally{await p.cerrar();}
 });
@@ -320,6 +380,8 @@ test('SQL real: migración repetible, fencing, sin repetición ciega de acciones
  try{
  await db.exec("create role anon; create role authenticated; create role service_role; create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);");
  const sql=await fs.readFile(new URL('../../deploy/supabase-motor.sql',import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);
+ // (T54, D-072) Las dos carpetas privadas quedan con el límite del plan gratis: 50 MB (52428800 bytes), también tras repetir el SQL.
+ assert.deepEqual((await db.query("select id,file_size_limit::text l from storage.buckets where id in ('kads-motor','kads-transferencias') order by id")).rows.map(x=>[x.id,x.l]),[['kads-motor','52428800'],['kads-transferencias','52428800']]);
  const a=crypto.randomUUID(),b=crypto.randomUUID(),j=crypto.randomUUID();
  let r=await db.query('select kads_motor_arrendar($1) f',[a]);const f=r.rows[0].f;
  assert.equal((await db.query('select kads_motor_arrendar($1) f',[b])).rows[0].f,null);

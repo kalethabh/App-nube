@@ -1014,6 +1014,7 @@
     ],
     "agente": "plataforma",
     "specs": [
+      "NUBE-015",
       "NUBE-016"
     ],
     "archivos": [
@@ -1023,8 +1024,17 @@
       "deploy/nube/motor.mjs",
       "deploy/nube/puerta.mjs",
       "deploy/supabase-motor.sql",
-      "app/src/inicio/AvisosNube.jsx",
-      "app/herramientas/probar-plan-gratis.mjs"
+      "app/herramientas/probar-plan-gratis.mjs",
+      "app/src/pantallas/inicio/AvisosNube.jsx",
+      "app/src/datos/nube.js",
+      "app/public/kads-nube.js",
+      "deploy/nube/estado.mjs",
+      "deploy/nube/comun.mjs",
+      "app/herramientas/probar-avisos-nube.mjs",
+      "app/herramientas/probar-nube.mjs",
+      "app/herramientas/probar-nube-cliente.mjs",
+      "app/herramientas/probar-nube-respaldo.mjs",
+      "app/herramientas/probar-limites.mjs"
     ],
     "hacer": "Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo los productos (D-074), dejando la puerta para elegir más después, mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.",
     "criterios": [
@@ -1035,12 +1045,17 @@
     ],
     "verificar": [
       "node app/herramientas/probar-plan-gratis.mjs",
-      "node app/herramientas/probar-presupuesto.mjs"
+      "node app/herramientas/probar-presupuesto.mjs",
+      "node app/herramientas/probar-avisos-nube.mjs",
+      "node app/herramientas/probar-nube.mjs",
+      "node app/herramientas/probar-nube-cliente.mjs",
+      "node app/herramientas/probar-nube-respaldo.mjs"
     ],
-    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs deploy/nube/respaldo.mjs deploy/nube/motor.mjs deploy/nube/puerta.mjs deploy/supabase-motor.sql app/src/inicio/AvisosNube.jsx app/herramientas/probar-plan-gratis.mjs && git commit -m \"[AG-plataforma] T54: Kads cabe en el plan gratis de Supabase\" && git tag mp-T54",
-    "estado": "pendiente",
+    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs deploy/nube/respaldo.mjs deploy/nube/motor.mjs deploy/nube/puerta.mjs deploy/supabase-motor.sql app/herramientas/probar-plan-gratis.mjs app/src/pantallas/inicio/AvisosNube.jsx app/src/datos/nube.js app/public/kads-nube.js deploy/nube/estado.mjs deploy/nube/comun.mjs app/herramientas/probar-avisos-nube.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-nube-cliente.mjs app/herramientas/probar-nube-respaldo.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T54: Kads cabe en el plan gratis de Supabase\" && git tag mp-T54",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "actualizado": "2026-12-16T01:38:25.395Z"
   },
   {
     "id": "T55",

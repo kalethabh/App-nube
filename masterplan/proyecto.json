@@ -11,7 +11,7 @@
   "restricciones": [
     "Conservar lo que ya funciona, incluidas la app de la Mac y las copias instaladas",
     "Vercel Pro y un Supabase nuevo solo para Kads; el Supabase de Effi no se toca",
-    "Presupuesto: solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro. Sin cómputo mayor, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren; lo que pida más va a fase futura y se avisa",
+    "Presupuesto: solo Vercel Pro con su uso incluido y Supabase gratis en una organización aparte (D-071). Sin cómputo mayor, complementos, AI Gateway, Marketplace ni proveedores nuevos que cobren; lo que pida más va a fase futura y se avisa",
     "Orden: seguridad pendiente (SEG-003, 005, 010, 011, 012, 020), Kads en la nube, ola 2 de bases y ola 3 de experiencia",
     "Cobros y pagos fuera del plano: fase futura, sin diseñar ni investigar",
     "Preguntar antes de cambiar CLAUDE.md o AGENTS.md",

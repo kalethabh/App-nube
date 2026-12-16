@@ -43,10 +43,10 @@ Lectura del código el 2026-12-15. Los dos primeros impedirían usarla o gastar�
 5. La puerta no pasa la dirección real de quien entra; el límite de intentos sería común a todos. → PRE-003
 
 ### ADR-003 · El motor se enciende a mano y solo con lo incluido
-- **Límite del usuario (D-045):** solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro. Nada que cobre aparte.
+- **Límite del usuario (D-045, D-071):** solo Vercel Pro con su uso incluido y Supabase en una organización gratis aparte. Nada que cobre aparte.
 - **Consecuencia:** la memoria cuesta 0,17 USD por hora, así que los 20 USD incluidos alcanzan para unas **90 a 100 horas al mes, cerca de 3 al día**. Kads no puede quedar encendida todo el día. Se enciende para trabajar y se apaga al terminar.
 - **Cómo se cumple:** un tope en el proyecto de Vercel con pausa automática: 18 USD menos lo que gasten al mes los otros proyectos de la misma cuenta, porque los 20 son de todos. No se pone pausa a toda la cuenta, para no apagar los otros proyectos. [Cuenta desde el primer dólar](https://vercel.com/docs/spend-management) y, al pausar, [también se detiene el motor](https://vercel.com/docs/daemons/managing-daemons). No es instantáneo; por eso 18 y no 20. Cada dólar que gasten otros proyectos quita unas 6 horas de motor. Al empezar el mes siguiente se reanuda a mano.
-- **Mientras tanto:** conviene tener hasta 5 GB de anuncios activos, porque cada encendido los vuelve a bajar. Es una recomendación con aviso (NUBE-015). Si la Mac tiene más, los anuncios viejos se quedan en la copia del disco.
+- **Mientras tanto:** la nube empieza solo con los productos (D-074) y avisa al pasar de 700 MB (NUBE-015), porque Supabase gratis guarda 1 GB y cada encendido vuelve a bajar los datos activos de los 5 GB del mes. Si la Mac tiene más, los anuncios viejos se quedan en la copia del disco.
 - **Construcción:** máquina Basic fija (0,007 USD por minuto), no la automática, que puede elegir una más cara. Se guardan las 2 últimas imágenes del motor, porque el espacio también descuenta del uso incluido (0,10 USD por GB al mes).
 
 ### ADR-004 · Proveedores e IA de textos, como hoy
@@ -86,14 +86,13 @@ Costo adicional: **0 USD**. Las generaciones salen del saldo que ya tienes en ki
 | Concepto | 1× (uso previsto) | 10× más videos |
 |---|---|---|
 | Vercel Pro, con 20 USD de uso | 20 | 20, se pausa al llegar al tope |
-| Supabase Pro, con un proyecto Micro | 25 | 25 |
+| Supabase, organización gratis aparte | 0 | no alcanza; se decide antes de la etapa 4 |
 | Complementos y otros servicios | 0 | 0 |
-| **Total USD** | **45** | **45** |
+| **Total USD** | **20** | **por decidir** |
 | Horas de motor al mes | unas 90 a 100 | las mismas: no alcanzan |
 
 Reparto previsto de los 20 USD: motor 15 a 17, construcción e imágenes 1 a 2, web 1. Es cálculo, no medición; la etapa 1 lo mide.
-**Condición en Supabase:** el plan incluye crédito para [un solo proyecto Micro por organización](https://supabase.com/docs/guides/platform/manage-your-usage/compute). Si en esa organización ya hay otro proyecto activo, el de Kads sumaría unos 10 USD al mes. Se revisa antes de crearlo; si pasa, se avisa y no se crea.
-**Al pasar los límites de Supabase** (100 GB guardados, 250 GB de descarga) con el [tope encendido](https://supabase.com/docs/guides/platform/cost-control), no cobra: limita el servicio hasta el ciclo siguiente.
+**Límites de Supabase gratis (D-072):** 1 GB de archivos, 5 GB de descarga al mes, 500 MB de base, 50 MB por archivo, pausa tras una semana sin uso y sin copias automáticas. Al pasarlos no cobra: limita. El plan se vuelve a decidir antes de abrir el video (etapa 4).
 Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por proyecto](https://vercel.com/docs/spend-management), [construcción](https://vercel.com/docs/builds/managing-builds), [imágenes](https://vercel.com/docs/container-registry/limits-and-pricing), [límites del motor](https://vercel.com/docs/daemons/limits).
 
 ## Riesgos
@@ -132,7 +131,7 @@ Cada paso se fusiona con el «sí» del usuario, porque fusionar publica a las c
 
 **Imágenes de las landings:** salen de la cuenta de ChatGPT del dueño, que se conecta en la etapa 1. Gastan su plan, no kie.ai.
 
-**Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización de Supabase sin otro proyecto activo y con tope de gasto · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 2 GB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
+**Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización gratis de Supabase, aparte de Control EFFI · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 50 MB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
 
 ## Asumí esto
 Corrígelo en una línea si no es así.

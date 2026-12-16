@@ -4,12 +4,13 @@ import net from 'node:net';
 import path from 'node:path';
 import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico} from './comun.mjs';
+import {supabase,llave,sellar,abrir,esperar,rutaSegura,idSeguro,origenPublico,LIMITE_ARCHIVO,textoArchivoGrande} from './comun.mjs';
 import {puedeSolicitud,negacionNube,negacionDeEntradaLibre,MENSAJE_PERMISOS_SIN_PREPARAR,CODIGO_PERMISOS_SIN_PREPARAR} from '../../app/server/lib/permisos.js';
 import {clavePase,leerPase} from '../../app/server/lib/landings/pase.js';
 import {normalizarUrl} from '../../app/compartido/ruta-normal.js';
 import {aplicarCabeceras,politicaDeHtml,esHttps,origenDeSubidas} from '../../app/compartido/cabeceras.js';
 import {estadoDelMotor,paginaEstado,TEXTOS,mensajeDe} from './pagina-estado.mjs';
+export const ENTREGA_VACIA={sobre:'',respuesta:null}; // lo que queda de un pedido ya entregado (ver soltarEntrega)
 const LIBRE=/^\/(entrar(?:\?|$)|favicon\.|api\/acceso\/(?:entrar|registro|google(?:\/callback)?|salir)(?:\?|$)|mcp\/[a-zA-Z0-9_-]+(?:\?|$)|api\/inspiracion\/importar(?:\?|$))/;
 const HOP=new Set(['host','connection','transfer-encoding','content-length','forwarded','x-forwarded-host','x-forwarded-proto','x-forwarded-for','x-vercel-id','x-kads-cuerpo']);
 function cabeceras(req){return Object.entries(req.headers).filter(([k])=>!HOP.has(k) && !k.startsWith('x-vercel-') && !k.startsWith('x-kads-')).map(([k,v])=>[k,Array.isArray(v)?v.join(','):String(v)]);}
@@ -20,6 +21,9 @@ const direccionReal=req=>{const v=req.headers['x-real-ip'];return typeof v==='st
 const faltaEnBase=(estado,dato)=>estado===404 || ['PGRST202','PGRST205','42883','42P01','42703'].includes(String(dato?.code || ''));
 export function sesion(req){const m=String(req.headers.cookie || '').match(/(?:^|;\s*)kads_sesion=([^;]*)/);try{return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function json(res,st,d){res.statusCode=st;res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');res.end(JSON.stringify(d));}
+// (T54, SEG-004) Sin una persona verificada (una sesión que Supabase reconoce; la sola presencia de una cookie no cuenta) el cuerpo de un pedido tiene como máximo
+// 16 KB: lo que entra a la cola lo descarga el motor, y con 30 pedidos por minuto de 1 MB cualquiera podía gastar los 5 GB de descarga del mes en hora y media.
+export const LIMITE_SIN_CUENTA=16*1024;
 async function cuerpo(req,max=1024*1024){const a=[];let n=0;for await(const b of req){n+=b.length;if(n>max)throw Object.assign(new Error('Usa la subida directa para archivos grandes.'),{status:413});a.push(b);}return Buffer.concat(a);}
 // La interfaz ya construida (app/dist), por si Vercel no la publica como estática: los archivos bajo el «root»
 // de un Daemon no se publican, y el del motor es la raíz del repositorio. Sin pasar por la cola ni por el motor.
@@ -60,10 +64,25 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
    sinFuncion.add(req);
    const viejo=await llamar('kads_mi_rol');if(!viejo.ok)return null;
    const fila=await viejo.json().catch(()=>null),rol=Array.isArray(fila)?fila[0]?.rol:fila?.rol;
+   recordarAprobada(token,rol==='owner');
    return rol==='owner'?{...u,acceso:{rol:'owner',secciones:[],permisosPreparados:false}}:null;
   }
   const dato=await permiso.json(),rol=Array.isArray(dato)?dato[0]?.rol:dato?.rol;
+  recordarAprobada(token,['owner','socio','empleado'].includes(rol));
   return ['owner','socio','empleado'].includes(rol)?{...u,acceso:Array.isArray(dato)?dato[0]:dato}:null;
+ }
+ // (SEG-004) ¿Es una cuenta APROBADA? Se recuerda 15 s, como la identidad, para no sumar una consulta por pedido. Solo decide cuánto puede mandar cada quien
+ // (el tope del cuerpo y los pedidos por minuto); los permisos de cada sección los sigue mirando la app en cada pedido.
+ // Solo se recuerda lo que Supabase contestó bien (lo anota usuario()). Si la consulta falla, no se recuerda nada y vale el último «sí» de esa sesión hasta 60 s:
+ // un tropiezo de Supabase no le baja el cupo a quien está trabajando ni tumba su pedido. Sin un «sí» reciente, rige el cupo bajo.
+ const aprobadas=new Map(),huellaDe=token=>crypto.createHash('sha256').update(token).digest('hex');
+ function recordarAprobada(token,si){if(aprobadas.size>1000)aprobadas.clear();aprobadas.set(huellaDe(token),{si,desde:ahora()});}
+ async function esAprobada(req){
+  const token=sesion(req);if(!token)return false;
+  const leer=ms=>{const c=aprobadas.get(huellaDe(token));return c && ahora()-c.desde<ms?c:null;};
+  if(leer(15000))return leer(15000).si;
+  try{await usuario(req);}catch{/* falla momentánea: decide lo último que se supo */}
+  return leer(15000)?.si ?? leer(60000)?.si===true;
  }
  // El motivo de un 403 por falta de cuenta o de dueño: si es porque falta el SQL de permisos, lo dice.
  const negado=(res,req,error)=>sinFuncion.has(req)?json(res,403,{error:`${error} ${MENSAJE_PERMISOS_SIN_PREPARAR}`,codigo:CODIGO_PERMISOS_SIN_PREPARAR}):json(res,403,{error});
@@ -72,6 +91,29 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
  async function leerLider(){
   try{return (await sb.tabla('kads_motor_lider','id=eq.1&select=vence,fase,fase_desde,fallas,ultima_falla'))?.[0];}
   catch(e){if(e?.status!==400)throw e;return (await sb.tabla('kads_motor_lider','id=eq.1&select=vence'))?.[0];}
+ }
+ // (T54, D-072) Una entrega ya leída no se queda en Supabase: se borran el archivo de la salida (si lo hubo) y los tramos, y la fila del pedido se VACÍA
+ // (sin sobre ni respuesta). La fila NO se borra: kads_motor_encolar cuenta esas filas del último minuto para el límite de pedidos por minuto, y borrarlas
+ // dejaba pasar pedidos sin tope (SEG-001). La limpieza del motor la quita cuando vence. Una fila vaciada no vuelve a tomarse (solo se toman las
+ // «pendiente») ni se marca «incierto» por un reinicio (eso solo pasa con las «trabajando» de otro turno, y una vaciada ya no tiene nada que repetir).
+ // El archivo se borra primero: si no se pudo, la fila queda entera y la limpieza sabe qué archivo falta borrar.
+ async function soltarEntrega(id,objeto){
+  try{
+   if(objeto)await sb.borrar('kads-transferencias',[objeto]);
+   await sb.tabla('kads_motor_tramos',`pedido=eq.${id}`,{method:'DELETE'});
+   await sb.tabla('kads_motor_pedidos',`id=eq.${id}&estado=neq.pendiente`,{method:'PATCH',body:ENTREGA_VACIA});
+  }catch{/* la limpieza del motor lo recoge */}
+ }
+ // (SEG-004) El rechazo de un cuerpo de más de 16 KB sin persona verificada. Se responde sin llamar a kads_motor_encolar. Si hay una cookie de renovación (no prueba nada, pero dice
+ // que la sesión pudo vencer), el mensaje y el código piden renovarla y reenviar: kads-nube.js lo hace solo, con el mismo texto que ya tenía la pantalla. Nada se ejecutó, así que reenviar es seguro.
+ // Con una sesión buena pero sin cuenta aprobada (alguien recién registrado) no hay nada que renovar: se le dice que falta la aprobación.
+ function cuerpoSinCuenta(res,req,verificada=false) {
+  if(verificada)return json(res,413,{error:'Para enviar algo de más de 16 KB tu cuenta tiene que estar aprobada, y no pude confirmarlo. Pídele al administrador que la apruebe; si ya lo está, intenta de nuevo en un momento.',codigo:'CUENTA_SIN_APROBAR',limite:LIMITE_SIN_CUENTA});
+  const renovable=/(?:^|;\s*)kads_refresco=[^;]+/.test(String(req.headers.cookie || ''));
+  // (no se cierra la conexión: Node descarta el resto del cuerpo sin leerlo a la cola, y cerrarla con datos sin leer haría que el navegador perdiera este mensaje)
+  return json(res,413,renovable
+   ?{error:'Tu sesión venció y hay que renovarla antes de enviar esto (pesa más de 16 KB). Se renueva sola: vuelve a enviarlo y no pierdes lo que escribiste.',codigo:'SESION_POR_RENOVAR',limite:LIMITE_SIN_CUENTA}
+   :{error:'Para enviar algo de más de 16 KB tienes que entrar a Kads con tu cuenta. Entra de nuevo y vuelve a intentarlo.',codigo:'CUERPO_SIN_CUENTA',limite:LIMITE_SIN_CUENTA});
  }
  // GET /api/nube/estado: 120 por minuto y dirección, contados aquí (cada instancia de la puerta cuenta lo suyo).
  const consultas=new Map();
@@ -98,7 +140,7 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
   if(e.legado)return json(res,503,{error:'Falta preparar la base de datos: corre supabase-motor-2.sql en Supabase.',codigo:'SQL_SIN_PREPARAR'});
   if(!dueno)return json(res,200,{estado:e.estado});
   const iso=v=>{const t=Date.parse(v);return Number.isFinite(t)?new Date(t).toISOString():null;},bytes=pesos?.bytes_activos;
-  return json(res,200,{estado:e.estado,desde:e.desde,respaldo:iso(pesos?.actualizado),copiaExterna:iso(pesos?.copia_externa),gb:bytes===null || bytes===undefined || !Number.isFinite(Number(bytes))?null:Math.round(Number(bytes)/1024**3*100)/100});
+  return json(res,200,{estado:e.estado,desde:e.desde,respaldo:iso(pesos?.actualizado),copiaExterna:iso(pesos?.copia_externa),gb:bytes===null || bytes===undefined || !Number.isFinite(Number(bytes))?null:Math.floor(Number(bytes)/1024**3*1000)/1000});
  }
  return async function puerta(req,res){
   let ruta;
@@ -138,7 +180,9 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     const cuentaSubida={...u.acceso,activo:true},rutaSubida=destino.split('?')[0],deNube=negacionNube(cuentaSubida,rutaSubida,d.metodo,envPuerta);
     if(deNube)return json(res,deNube.status,{error:deNube.error,codigo:deNube.codigo}); // NUBE-012 / NUBE-014: etapa cerrada o IA de textos solo del dueño
     if(!puedeSolicitud(cuentaSubida,rutaSubida,d.metodo,envPuerta))return json(res,403,{error:'No tienes permiso para subir archivos en esa sección.'});
-    if(!Number.isSafeInteger(d.bytes) || d.bytes<1 || d.bytes>2*1024**3)return json(res,413,{error:'El archivo supera 2 GB.'});
+    // (T54, D-072) El plan gratis de Supabase guarda archivos de hasta 50 MB: se rechaza aquí, antes de pedir ninguna subida (el navegador ya lo revisó antes de enviar).
+    if(!Number.isSafeInteger(d.bytes) || d.bytes<1)return json(res,400,{error:'Subida inválida.'});
+    if(d.bytes>LIMITE_ARCHIVO)return json(res,413,{error:textoArchivoGrande(d.bytes),codigo:'ARCHIVO_MUY_GRANDE',limite:LIMITE_ARCHIVO});
     const id=crypto.randomUUID(),obj=`entradas/${id}`;
     await sb.rpc('kads_motor_nueva_subida',{p_id:id,p_usuario:u.id,p_ruta:destino,p_metodo:d.metodo,p_objeto:obj});
     return json(res,200,{id,url:await sb.subirFirmado('kads-transferencias',obj)});
@@ -172,14 +216,23 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
     return json(res,503,{error:mensajeDe(turno.estado),codigo:texto.codigo});
    }
    let body,objeto;
+   const persona=await identidad(req); // la misma consulta (guardada 15 s) que ya se hacía después; ahora antes de leer el cuerpo
+   const aprobada=Boolean(persona?.id) && await esAprobada(req);
    if(req.headers['x-kads-cuerpo']) {
     const id=String(req.headers['x-kads-cuerpo']);if(!idSeguro(id))return json(res,400,{error:'Subida inválida.'});
     const u=await usuario(req);if(!u)return negado(res,req,'Entra con una cuenta aprobada.');
     objeto=await sb.rpc('kads_motor_usar_subida',{p_id:id,p_usuario:u.id,p_ruta:ruta,p_metodo:metodo});
     if(!objeto)return json(res,400,{error:'La subida venció, ya fue usada o pertenece a otro pedido.'});
-   }else if(escritura)body=(await cuerpo(req)).toString('base64');
-   const id=crypto.randomUUID(),u=await identidad(req),cliente=crypto.createHmac('sha256',key).update(u?.id || String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'sin-ip')).digest('hex');
-   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar,ip:direccionReal(req)},key),p_limite:u?.id?600:conPase?300:30});
+   }else if(escritura) {
+    // Más de 16 KB exige una cuenta APROBADA, no solo una sesión: registrarse no abre la descarga del mes.
+    const verificada=Boolean(persona?.id),largo=req.headers['content-length'],tope=aprobada?1024*1024:LIMITE_SIN_CUENTA;
+    // Sin Content-Length (chunked) no se sabe de antemano: cuerpo() corta al pasar del tope. Con él, ni se empieza a leer.
+    if(!aprobada && Number(largo)>tope)return cuerpoSinCuenta(res,req,verificada);
+    try{body=(await cuerpo(req,tope)).toString('base64');}catch(e){if(!aprobada && e?.status===413)return cuerpoSinCuenta(res,req,verificada);throw e;}
+   }
+   const id=crypto.randomUUID(),cliente=crypto.createHmac('sha256',key).update(aprobada?persona.id:String(req.headers['x-real-ip'] || req.socket?.remoteAddress || 'sin-ip')).digest('hex');
+   // 600 por minuto solo para cuentas aprobadas. A las demás, 30 contados por dirección: registrar varias cuentas no suma.
+   await sb.rpc('kads_motor_encolar',{p_id:id,p_cliente:cliente,p_sobre:sellar({ruta,metodo,headers:cabeceras(req),body,objeto,actualizar,ip:direccionReal(req)},key),p_limite:aprobada?600:conPase?300:30});
    const inicio=ahora();let n=-1,iniciado=false;
    while(ahora()-inicio<770000 && !res.destroyed){
     const [p]=await sb.tabla('kads_motor_pedidos',`id=eq.${id}&select=estado,respuesta`);
@@ -195,25 +248,32 @@ export function crearPuerta({sb=supabase(),key=llave(),origen=origenPublico(),fe
      if(r.stream) {
       const partes=await sb.tabla('kads_motor_tramos',`pedido=eq.${id}&n=gt.${n}&order=n.asc&limit=100`);
       for(const x of partes){const b=abrir(x.sobre,key);res.write(Buffer.from(b.body,'base64'));n=x.n;}
-      if(r.fin && partes.length<100){res.end();return;}
+      if(r.fin && partes.length<100){await soltarEntrega(id,null);res.end();return;}
      }else {
-      if(metodo==='HEAD'){res.end();return;}
+      if(metodo==='HEAD'){await soltarEntrega(id,r.objeto);res.end();return;}
       if(r.objeto) {
-       const origenArchivo=await fetcher(await sb.firmar('kads-transferencias',r.objeto,60),{signal:AbortSignal.timeout(120000)});
-       if(!origenArchivo.ok)throw new Error('No se pudo entregar el archivo.');
-       await pipeline(Readable.fromWeb(origenArchivo.body),res);return;
+       // Ya leída (o fallida a medias: quien pide vuelve a pedir), la salida no se queda en Supabase.
+       try{
+        const origenArchivo=await fetcher(await sb.firmar('kads-transferencias',r.objeto,60),{signal:AbortSignal.timeout(120000)});
+        if(!origenArchivo.ok)throw new Error('No se pudo entregar el archivo.');
+        await pipeline(Readable.fromWeb(origenArchivo.body),res);
+       }finally{await soltarEntrega(id,r.objeto);}
+       return;
       }
       let bytes=Buffer.from(r.body || '','base64');
       if((r.headers || []).some(([k,v])=>k==='content-type' && v.includes('text/html'))) {
        bytes=Buffer.from(bytes.toString().replace(/<head([^>]*)>/i,'<head$1><meta name="kads-nube" content="1"><script src="/kads-nube.js"></script>'));
        res.removeHeader('content-length');res.removeHeader('etag');
       }
+      await soltarEntrega(id,null);
       res.end(bytes);return;
      }
     }
     await dormir(p?.respuesta?250:150);
    }
-   await sb.rpc('kads_motor_cancelar',{p_id:id}).catch(()=>{});
+   // (SEG-004) Si el cliente cortó (o pasó el tiempo) y el pedido seguía pendiente, queda cancelado («incierto», el motor ya no lo toma) y se le quita el cuerpo: así no llena la base
+   // hasta que la limpieza lo recoja. kads_motor_cancelar solo toca los pendientes: si devuelve true, nadie lo había tomado ni lo tomará. Si el motor ya lo tomó, no se toca.
+   if(await sb.rpc('kads_motor_cancelar',{p_id:id}).catch(()=>false)===true)await sb.tabla('kads_motor_pedidos',`id=eq.${id}&estado=eq.incierto`,{method:'PATCH',body:ENTREGA_VACIA}).catch(()=>{});
    if(res.destroyed)return;
    if(!res.headersSent)json(res,504,{error:'El pedido sigue sin respuesta. Revisa su estado antes de repetirlo.'});else res.end();
   }catch(e){if(!res.headersSent)json(res,e.status===413?413:503,{error:e.status===413?e.message:'No se pudo conectar con el motor. Revisa el estado antes de repetir el pedido.'});else res.end();}

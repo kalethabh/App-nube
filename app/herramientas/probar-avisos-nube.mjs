@@ -1,6 +1,6 @@
 // grupos: nube
 // Prueba de T22 (NUBE-002, NUBE-010 y NUBE-015): en la nube, Inicio avisa al dueño cuando pasan más de 7 días sin copia en su disco o los
-// datos activos pasan de 4 GB, y Guardado muestra el último respaldo y la última copia. En la Mac, en un servidor propio y para el equipo
+// datos activos pasan de 700 MB (T54, D-072: Supabase gratis guarda 1 GB), y Guardado muestra el último respaldo y la última copia. En la Mac, en un servidor propio y para el equipo
 // no se pide nada ni se ve nada. Si el estado no carga, se dice sin esconder Inicio.
 //   node app/herramientas/probar-avisos-nube.mjs
 //   CAPTURAS=<carpeta>  además guarda las capturas (Inicio y Guardado, celular y escritorio, claro y oscuro)
@@ -18,14 +18,18 @@ import { check, dormir, dueno, empleado, MAC, preparar, terminar, titulo } from 
 const RAIZ_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REACT = pathToFileURL(path.join(RAIZ_REPO, 'remotion', 'node_modules', 'react', 'index.js')).href;
 register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { return s === 'react' ? { url: ${JSON.stringify(REACT)}, shortCircuit: true } : n(s, c); }`)}`);
-const { avisosDeLaNube, CADA_MS, crearLector, exigirCompleto, descripcionDelError, GB_AVISO, normalizarEstado, REUSO_MS, textoDeFecha } = await import('../src/datos/nube.js');
+const { avisosDeLaNube, CADA_MS, crearLector, exigirCompleto, descripcionDelError, GB_AVISO, MB_AVISO, megasDe, normalizarEstado, REUSO_MS, textoDeFecha } = await import('../src/datos/nube.js');
 const { ErrorApi } = await import('../src/datos/api.js');
 
 const DIA = 864e5;
 const ahoraFijo = Date.parse('2026-12-15T12:00:00.000Z');
 const hace = (dias, base = Date.now()) => new Date(base - dias * DIA).toISOString();
-const completo = (extra = {}) => ({ estado: 'listo', desde: hace(2), respaldo: hace(0.1), copiaExterna: hace(1), gb: 1.2, ...extra });
+// Por omisión, 300 MB: bajo el aviso de peso (el aviso de 700 MB lo piden los casos que lo necesitan).
+const completo = (extra = {}) => ({ estado: 'listo', desde: hace(2), respaldo: hace(0.1), copiaExterna: hace(1), gb: 0.293, ...extra });
 const ids = (x) => x.map((a) => a.id);
+const TEXTO_PESO_710 = 'Tus datos activos pesan 710 MB y el plan gratis de Supabase guarda 1 GB. Kads tarda más en encender y puede quedarse sin lugar: quita lo que ya no uses.';
+// Lo que manda la puerta (deploy/nube/puerta.mjs): los GB con tres decimales hacia abajo. Aquí se piensa en MB.
+const gbDeMb = (mb) => Math.floor(((mb * 1048576) / 1024 ** 3) * 1000) / 1000;
 
 // ---------------------------------------------------------------- 1) la lógica, con un reloj fijo
 titulo('1) Los avisos: copia atrasada y peso');
@@ -37,10 +41,12 @@ check('copia de hace 7 días y 1 minuto: avisa', ids(av(completo({ copiaExterna:
 const a8 = av(completo({ copiaExterna: hace(8, ahoraFijo) })).find((a) => a.id === 'copia');
 check('copia de hace 8 días: avisa y dice cuántos', a8?.texto === 'Hace 8 días que no guardas una copia en tu disco.', a8);
 check('el aviso de copia dice qué hacer', /La copia semanal a un disco/.test(a8?.ayuda || ''), a8);
-check('3,9 GB: no avisa', !ids(av(completo({ gb: 3.9 }))).includes('peso'));
-check('4,0 GB: no avisa («pasan de 4»)', !ids(av(completo({ gb: 4 }))).includes('peso'));
-const a41 = av(completo({ gb: 4.1 })).find((a) => a.id === 'peso');
-check('4,1 GB: avisa con el tamaño', a41?.texto === 'Tus anuncios activos pesan 4,1 GB y Kads tarda más en encender.', a41);
+check('690 MB: no avisa', !ids(av(completo({ gb: gbDeMb(690) }))).includes('peso'));
+check('700 MB justos: no avisa («pasan de 700»)', !ids(av(completo({ gb: gbDeMb(700) }))).includes('peso'));
+check('701 MB: avisa (el borde se nota)', ids(av(completo({ gb: gbDeMb(701) }))).includes('peso'));
+const a710 = av(completo({ gb: gbDeMb(710) })).find((a) => a.id === 'peso');
+check('710 MB: avisa con el tamaño', a710?.texto === TEXTO_PESO_710, a710);
+check('4 GB avisa; 300 MB (el valor de ejemplo del banco) no', ids(av(completo({ gb: 4 }))).includes('peso') && !ids(av(completo())).includes('peso'));
 check('GB en null: no inventa un aviso de peso', !ids(av(completo({ gb: null }))).includes('peso'));
 check('fechas en null y gb en null: solo avisa de la copia que nunca se hizo', JSON.stringify(ids(av(completo({ respaldo: null, copiaExterna: null, gb: null })))) === '["copia"]', av(completo({ respaldo: null, copiaExterna: null, gb: null })));
 check('fecha con basura ("ayer", 12, {}): se trata como null, no rompe', ['ayer', 12, {}].every((v) => ids(av(completo({ copiaExterna: v, respaldo: v }))).join() === 'copia'));
@@ -49,7 +55,7 @@ check('el equipo solo recibe {estado}: ningún aviso', avisosDeLaNube(normalizar
 check('sin respuesta (null, texto, lista): ningún aviso ni error', [null, undefined, 'x', []].every((v) => avisosDeLaNube(normalizarEstado(v), ahoraFijo).length === 0));
 check('gb negativo, texto o NaN: se trata como null', [-1, '5', NaN, Infinity].every((v) => normalizarEstado(completo({ gb: v })).gb === null));
 check('los dos avisos a la vez salen en orden: copia y peso', JSON.stringify(ids(av(completo({ copiaExterna: hace(9, ahoraFijo), gb: 4.5 })))) === '["copia","peso"]');
-check('el límite de GB es 4', GB_AVISO === 4);
+check('el límite es 700 MB (no 4 GB)', MB_AVISO === 700 && megasDe(GB_AVISO) === 700 && GB_AVISO < 1);
 check('«hace 3 h» para una fecha reciente y solo la fecha para una vieja', /hace 3 h/.test(textoDeFecha(Date.now() - 3 * 3600e3)) && !/hace/.test(textoDeFecha(Date.now() - 20 * DIA)), [textoDeFecha(Date.now() - 3 * 3600e3), textoDeFecha(Date.now() - 20 * DIA)]);
 
 titulo('2) Qué se dice cuando el estado no carga');
@@ -152,19 +158,19 @@ try {
     ['copia de hace 6 días', completo({ copiaExterna: hace(6) }), []],
     ['copia de hace 7 días', completo({ copiaExterna: new Date(Date.now() - 7 * DIA + 120000).toISOString() }), []],
     ['copia de hace 8 días', completo({ copiaExterna: hace(8) }), ['copia']],
-    ['3,9 GB', completo({ gb: 3.9 }), []],
-    ['4,0 GB', completo({ gb: 4 }), []],
-    ['4,1 GB', completo({ gb: 4.1 }), ['peso']],
-    ['copia de hace 8 días y 4,1 GB', completo({ copiaExterna: hace(8), gb: 4.1 }), ['copia', 'peso']],
+    ['690 MB', completo({ gb: gbDeMb(690) }), []],
+    ['700 MB', completo({ gb: gbDeMb(700) }), []],
+    ['710 MB', completo({ gb: gbDeMb(710) }), ['peso']],
+    ['copia de hace 8 días y 710 MB', completo({ copiaExterna: hace(8), gb: gbDeMb(710) }), ['copia', 'peso']],
     ['gb y fechas en null', completo({ respaldo: null, copiaExterna: null, gb: null }), ['copia']],
     ['todo al día', completo(), []],
   ]) {
     const pag = await abrir(dueno(1), { estado: ok(json) });
     const i = await pag.inicio();
     check(`${que}: avisos ${JSON.stringify(debe)}`, JSON.stringify(ids(i.avisos)) === JSON.stringify(debe) && i.titulo === 'Inicio' && !i.errorDeCarga, i);
-    if (que === 'copia de hace 8 días y 4,1 GB') {
+    if (que === 'copia de hace 8 días y 710 MB') {
       check('  el texto de la copia: «Hace 8 días que no guardas una copia en tu disco.» y qué hacer', /Hace 8 días que no guardas una copia en tu disco\. Sigue «La copia semanal a un disco»/.test(i.avisos[0].texto), i.avisos[0]);
-      check('  el texto del peso: «Tus anuncios activos pesan 4,1 GB y Kads tarda más en encender.»', i.avisos[1].texto === 'Tus anuncios activos pesan 4,1 GB y Kads tarda más en encender.', i.avisos[1]);
+      check('  el texto del peso: «Tus datos activos pesan 710 MB…»', i.avisos[1].texto === TEXTO_PESO_710, i.avisos[1]);
       check('  Inicio sigue completo debajo de los avisos (tarjetas y cifras)', i.tarjetas.length >= 4 && i.cifras >= 1, i);
     }
     await pag.cerrar();
@@ -294,7 +300,7 @@ try {
 
   if (CAPTURAS) {
     titulo('10) Capturas');
-    const AVISOS = completo({ copiaExterna: hace(8), gb: 4.1, respaldo: new Date(Date.now() - 3 * 3600e3).toISOString() });
+    const AVISOS = completo({ copiaExterna: hace(8), gb: gbDeMb(710), respaldo: new Date(Date.now() - 3 * 3600e3).toISOString() });
     const tomar = async (nombre, cuenta, opciones, ruta, extra) => {
       const pag = await abrir(cuenta, opciones);
       if (extra) await extra(pag);

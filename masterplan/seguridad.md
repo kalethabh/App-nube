@@ -7,7 +7,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | Entrada | Quién llega | Qué la protege |
 |---|---|---|
 | Puerta de Vercel | Internet | Dominio fijo, mismo origen, sesión, sección permitida y límites |
-| Subidas | Persona con sección | Enlace de un solo uso, 2 GB, 2 horas, ruta y persona fijas |
+| Subidas | Persona con sección | Enlace de un solo uso, 50 MB, 2 horas, ruta y persona fijas |
 | Conector de Claude e importación de Chrome | Internet, con su clave | Apagados por defecto, clave propia y costo aceptado |
 | Motor | Nadie desde fuera | No tiene puerto público; solo toma pedidos cifrados de la fila |
 
@@ -76,8 +76,8 @@ Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no
 |---|---|
 | Entrar | En 15 minutos: 10 por cada pareja de correo y dirección, y 30 por dirección. Nunca por correo solo, para que nadie bloquee a otro |
 | Estado del motor | 120 por minuto y dirección |
-| Pedidos sin sesión | 30 por minuto y dirección |
-| Pedidos con sesión | 600 por minuto y persona |
+| Pedidos sin cuenta aprobada | 30 por minuto y dirección, aunque sean varias cuentas, con un cuerpo de hasta 16 KB; lo demás se rechaza antes de guardarlo |
+| Pedidos con cuenta aprobada | 600 por minuto y persona |
 | Subidas | 30 a la vez por persona |
 | Generaciones de pago | Las filas actuales, siempre con costo aceptado |
 

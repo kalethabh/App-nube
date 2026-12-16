@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {cifrar,descifrar} from './comun.mjs';
+import {cifrar,descifrar,LIMITE_ARCHIVO,enMB} from './comun.mjs';
 const BLOQUE=8*1024*1024;
 // Datos del usuario que sobreviven a cada redeploy. Nunca .env, .git ni credenciales (2026-12-14): las claves viven
 // en las variables privadas de Vercel. Única excepción, pedida por el usuario: las sesiones de Claude Code y Codex
@@ -36,6 +36,24 @@ export function versionesAConservar(nombres,{actual=null,recientes=30,dias=7,aho
  for(const n of nombres)if(!fecha(n))quedan.add(n);
  return quedan;
 }
+// Recorre `dir` (que se llama `rel` en la copia) y suma cada archivo normal a `out` ({dir,rel,st}). Salta secretos y carpetas pesadas de siempre
+// (node_modules, .venv…). `permitir(rel)` (opcional) decide si una carpeta o un archivo entra: lo que dice «no» ni se recorre (T54: importar solo una parte).
+// Un enlace simbólico dentro de lo que se sube es un error, igual que antes.
+async function recorrer(dir,rel,out,permitir=null) {
+ if(esSecreto(rel) || permitir && !permitir(rel))return;
+ let st;try{st=await fs.lstat(dir);}catch(e){if(['ENOENT','ENOTDIR'].includes(e.code))return;throw e;}
+ if(st.isSymbolicLink())throw new Error(`El respaldo requiere una ruta local, sin enlaces simbólicos: ${rel}`);
+ if(st.isDirectory()){for(const n of (await fs.readdir(dir)).sort())if(!OMITIR.has(n))await recorrer(path.join(dir,n),`${rel}/${n}`,out,permitir);}
+ else if(st.isFile())out.push({dir,rel,st});
+}
+// Cuántos archivos y cuántos bytes se subirían de `raiz` (y `hogar`, si se da) con ese filtro, SIN subir ni leer su contenido: lo que usa la importación
+// para mostrar el peso y negarse a subir de más antes de tocar nada. Las mismas reglas que el respaldo (secretos, carpetas omitidas, enlaces).
+export async function medirDatos({raiz,hogar=null,permitir=null}) {
+ const lista=[];
+ for(const n of PERSISTENTES)await recorrer(path.join(path.resolve(raiz),n),`raiz/${n}`,lista,permitir);
+ if(hogar)for(const n of HOGAR)await recorrer(path.join(path.resolve(hogar),n),`hogar/${n}`,lista,permitir);
+ return {archivos:lista.length,bytes:lista.reduce((a,x)=>a+x.st.size,0),rutas:lista.map(x=>x.rel)};
+}
 // Archivos de menos de 1 MB: van en la primera versión de cada copia. Los demás se suben aparte y entran en la siguiente.
 export const UMBRAL_LIVIANO=1024*1024;
 const RESTOS='.kads-restaurando-';
@@ -51,25 +69,22 @@ async function escribirEn(fd,buf,pos) {
 //   guardar() devuelve el nombre de la versión publicada o null; con soloCompleta, null con informe().pendientes>0 = no se publicó.
 //   sustituir: { 'raiz/temp/_nube/importado.json': '/ruta/de/un/archivo/real' } = en lugar de lo que haya en esa ruta de la carpeta, sube ese
 //   archivo (T52: la importación sube su propia lista de lo que vino de la Mac y nunca la que traiga la carpeta). La carpeta no se toca.
+//   permitir: función `rel => boolean` (T54): lo que dice «no» no se recorre ni se sube (importar solo los productos). Sin ella, todo lo persistente.
 //   También puede ser una función `lista => ({ruta: archivo})` (puede ser async): se llama en CADA pasada con los archivos que esa pasada
 //   recorrió ([{rel,...}]), así lo que sube siempre coincide con lo que de verdad subió esa pasada (T52-1: algo creado mientras subían
 //   los archivos grandes entra en la lista). Solo se aceptan rutas dentro de PERSISTENTES (o del hogar) y que no sean secretas.
-export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerActual=async()=>null,conservar={},segundoPlano=false,soloCompleta=false,umbral=UMBRAL_LIVIANO,registrar=t=>console.log(t),sustituir={}}) {
+export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerActual=async()=>null,conservar={},segundoPlano=false,soloCompleta=false,umbral=UMBRAL_LIVIANO,registrar=t=>console.log(t),sustituir={},permitir=null}) {
  let cola=Promise.resolve(),firmaAnterior=null;
  const conocidos=new Map();
  const destinos={raiz:path.resolve(raiz),hogar:hogar?path.resolve(hogar):null};
  const firmaDe=st=>`${st.size}:${st.mtimeMs}:${st.ctimeMs}`;
+ // Lo que cita cada versión (por nombre; un nombre nunca cambia de contenido): limpiar() solo baja de Supabase las que no conoce (T54).
+ const citadosPorVersion=new Map();
  // Subidas grandes en curso (por ruta), bloques que una subida tiene reservados y bloques que limpiar() está borrando.
  const grandes=new Map(),enVuelo=new Map(),borrando=new Set();
  let carril=Promise.resolve(),borrandoListo=Promise.resolve(),falloGrande=null,livianosPendientes=0,fallosSubida=0,restauracionRota=false;
  let ultima={publicadaEn:null,desde:null,bytesVersion:0,archivos:0,pendientes:0,bytesActivos:0};
- async function archivos(dir,rel,out) {
-  if(esSecreto(rel))return;
-  let st;try{st=await fs.lstat(dir);}catch(e){if(['ENOENT','ENOTDIR'].includes(e.code))return;throw e;}
-  if(st.isSymbolicLink())throw new Error(`El respaldo requiere una ruta local, sin enlaces simbólicos: ${rel}`);
-  if(st.isDirectory()){for(const n of (await fs.readdir(dir)).sort())if(!OMITIR.has(n))await archivos(path.join(dir,n),`${rel}/${n}`,out);}
-  else if(st.isFile())out.push({dir,rel,st});
- }
+ const archivos=(dir,rel,out)=>recorrer(dir,rel,out,permitir);
  const reservar=obj=>enVuelo.set(obj,(enVuelo.get(obj)||0)+1);
  const soltar=obj=>{const n=(enVuelo.get(obj)||0)-1;if(n>0)enVuelo.set(obj,n);else enVuelo.delete(obj);};
  // Sube un bloque salvo que ya esté arriba. Reserva el bloque antes de mirar: limpiar() no puede borrarlo a mitad de subida.
@@ -159,11 +174,14 @@ export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerAct
   }
   livianosPendientes=livianos;
   const datos=Buffer.from(JSON.stringify({formato:1,entradas,pendientes})),firma=crypto.createHash('sha256').update(datos).digest('hex');
+  // (T54) Supabase gratis no guarda archivos de más de 50 MB: una lista de archivos tan grande no se podría publicar. Se dice antes de subir nada más.
+  if(datos.length+28>LIMITE_ARCHIVO)throw new Error(`La lista de tus archivos pesa ${enMB(datos.length)} MB y el plan gratis de Supabase solo guarda archivos de hasta ${LIMITE_ARCHIVO/1048576} MB. Hay demasiados archivos: guarda menos en la nube.`);
   let obj=null,cubierta=firma===firmaAnterior;
   try {
    if(firma!==firmaAnterior && !(soloCompleta && pendientes.length)) {
     obj=`versiones/${Date.now()}-${crypto.randomUUID()}.kads`;
     await almacen.put(obj,cifrar(datos,key,'manifiesto'));await publicar(obj);firmaAnterior=firma;
+    citadosPorVersion.set(obj,entradas.flatMap(e=>(e.partes || []).map(b=>b.obj)));
     ultima={...ultima,publicadaEn:Date.now()};cubierta=true;
    }
   }catch(e){for(const t of nuevas)grandes.delete(t.rel);throw e;}
@@ -208,6 +226,7 @@ export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerAct
  async function restaurarAhora(objeto) {
   const obj=objeto || await leerActual();if(!obj)return false;
   const inicio=Date.now(),m=await leerManifiesto(obj);
+  citadosPorVersion.set(obj,m.entradas.flatMap(e=>(e.partes || []).map(b=>b.obj)));
   const vistas=new Set(),entradas=[];
   for(const base of Object.values(destinos))if(base){await fs.mkdir(base,{recursive:true,mode:0o700});if((await fs.lstat(base)).isSymbolicLink())throw new Error('Destino inseguro.');}
   for(const e of m.entradas) {
@@ -320,7 +339,12 @@ export function crearEstado({raiz,hogar,key,almacen,publicar=async()=>{},leerAct
    const actual=await leerActual(),versiones=await almacen.listar('versiones');
    const quedan=versionesAConservar(versiones,{actual,...conservar});
    const usados=new Set();
-   for(const v of quedan)for(const e of (await leerManifiesto(v)).entradas)for(const b of e.partes || [])usados.add(b.obj);
+   for(const v of quedan) {
+    let citados=citadosPorVersion.get(v);
+    if(!citados){citados=(await leerManifiesto(v)).entradas.flatMap(e=>(e.partes || []).map(b=>b.obj));citadosPorVersion.set(v,citados);}
+    for(const b of citados)usados.add(b);
+   }
+   for(const v of [...citadosPorVersion.keys()])if(!quedan.has(v))citadosPorVersion.delete(v);
    const viejas=versiones.filter(v=>!quedan.has(v));
    const listados=(await almacen.listar('bloques')).filter(b=>/^bloques\/[a-f0-9]{64}$/.test(b));
    // Desde aquí hasta marcar lo que se borra no hay ningún await: ninguna subida puede reservar un bloque en medio.

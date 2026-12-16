@@ -57,3 +57,10 @@ No se diseña ni se investiga hasta que el usuario lo pida (D-045).
 | Rechazo al actualizar | `motor.mjs`, `respuestaDeRechazo`: pasar las cookies renovadas al 409 para no cerrar la sesión, y no frenar a los demás pedidos mientras consulta | media |
 | Ventana de actualización | `Actualizaciones.jsx`: no se puede cerrar mientras Vercel construye, hasta 20 minutos | baja |
 | Cambiar producto y Sketch al apagar | Corren como procesos aparte y `matar()` no los cierra; antes de las etapas 4 y 5 | media |
+| Espera al entregar | `deploy/nube/puerta.mjs`, `soltarEntrega`: hace dos o tres llamadas a Supabase antes de cerrar la respuesta; si Supabase se cuelga, la respuesta espera | baja |
+| Entregas de más de 50 MB | El motor responde 413 y no las parte: resolver antes de la etapa 4 (videos), junto con el plan de Supabase | media |
+| Conector y Chrome con cuerpos grandes | Al no llevar cuenta, les aplicaría el tope de 16 KB: decidirlo antes de la etapa 5 | media |
+| El 413 a veces se pierde | `deploy/nube/puerta.mjs`, `cuerpoSinCuenta`: con cuerpos de 1 MB el cliente puede ver un corte en vez del mensaje. No encola nada; comprobar en el navegador en la etapa 1 | baja |
+| Afinar el límite de la puerta: tamaño total del sobre | `deploy/nube/puerta.mjs`: contar también las cabeceras. Mirar el uso de Supabase cada semana desde la etapa 1 | baja |
+| Afinar el límite de la puerta: agrupar direcciones | `deploy/nube/puerta.mjs`: usar `bloqueDeDireccion`, como ya hace la app | baja |
+| Administrar usuarios en el celular se sale 16 px | `probar-acceso.mjs`, «sin desborde de la página» (406 de 390 px). Ya pasaba antes de T54. Lo toma `diseno` | baja |

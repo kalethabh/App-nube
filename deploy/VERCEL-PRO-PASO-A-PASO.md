@@ -1,4 +1,4 @@
-# Kads en la nube con Vercel Pro y Supabase, paso a paso
+# Kads en la nube con Vercel Pro y Supabase gratis, paso a paso
 
 Esta guía es para hacerla tú, sin programar. Al final Kads corre en internet y nada queda corriendo en tu Mac.
 Se hace por etapas: primero encender y entrar, después el anuncio de imagen, la landing, el video y las demás secciones.
@@ -20,7 +20,27 @@ Kads usa solo lo que ya pagas. El costo adicional es **0 USD**.
 | Servicio | Lo que pagas | Lo que trae incluido |
 |---|---|---|
 | Vercel Pro | 20 USD al mes | 20 USD de uso, **compartidos por todos los proyectos de tu cuenta** |
-| Supabase Pro | 25 USD al mes | 10 USD de crédito, que cubren **un** proyecto con máquina Micro por organización |
+| Supabase, plan **Free** (gratis), en una **organización nueva y aparte** de la de Control EFFI | 0 USD | **1 GB** de archivos, **5 GB** de descarga al mes, **500 MB** de base de datos y **50 MB** por archivo |
+
+**Supabase es gratis y se queda gratis.** No se agrega tarjeta, no se sube de plan, no hay máquina que elegir (nada de «Micro») y no hay un tope de gasto que encender:
+el plan gratis no tiene cómo cobrar. Si algún paso o pantalla te pide pagar, **DETENTE Y AVISA**.
+
+Lo que el plan gratis **no** hace, y cómo lo cubre Kads:
+
+| Límite del plan gratis | Qué significa para ti |
+|---|---|
+| Archivos: 1 GB en total | Por eso la nube empieza **solo con tus productos** y avisa en Inicio al llegar a **700 MB** (el resto de 1 GB queda de margen) |
+| Descarga: 5 GB al mes | Cada vez que Kads enciende **baja todo lo que tiene guardado**: con solo los productos, unos 100 MB. Con eso caben unos 50 encendidos al mes; no enciendas de más |
+| Un archivo: 50 MB como máximo | Kads rechaza antes de enviar cualquier archivo más grande y te dice el límite |
+| Base de datos: 500 MB | Kads casi no la usa (la cola de pedidos y las cuentas) y borra pronto lo temporal |
+| Pausa tras 1 semana sin uso | Si nadie usa Kads en una semana, Supabase pausa el proyecto. Se reanuda a mano: ver el punto 13 |
+| Sin copias automáticas | Las copias de Supabase no existen en el plan gratis: **la copia semanal a un disco es la única copia** (punto 13) |
+
+**Qué pasa al llegar a un límite:** Supabase **no cobra**; limita. Con los archivos llenos deja de guardar; con la descarga del mes agotada restringe el proyecto hasta el siguiente ciclo;
+con la base llena deja de escribir. Kads lo notaría como pantallas que no cargan o que no guardan. Si pasa, **DETENTE Y AVISA**: no borres nada para «hacer lugar» sin preguntar.
+
+**Protección de la descarga:** quien no ha entrado a Kads con su cuenta no puede mandar nada de más de 16 KB (un inicio de sesión o un formulario caben de sobra). Es para que nadie
+gaste a propósito los 5 GB de descarga del mes. Si tu sesión venció, Kads la renueva sola y reenvía lo que estabas escribiendo; si no se puede, te pide entrar de nuevo.
 
 Lo que **no** se usa, aunque algo te lo ofrezca o te lo pida: una máquina del motor de más de 8 GB, otra región (solo `iad1`),
 complementos, AI Gateway, Marketplace de Vercel ni ningún proveedor nuevo que cobre. Si un paso te lo pide, **DETENTE Y AVISA**.
@@ -40,11 +60,11 @@ Son horas de memoria: (tope − 2) ÷ 0,17. El procesador cuesta aparte (0,128 U
 esperando y más mientras arma un video, así que las horas reales pueden ser algo menos. Para saber cuántas llevas, ver el punto 13.
 
 Fuentes consultadas el 15-12-2026: [precios de Vercel](https://vercel.com/pricing), [crédito mensual de Pro](https://vercel.com/docs/plans/pro-plan),
-[precios de Supabase](https://supabase.com/pricing), [crédito de máquina de Supabase](https://supabase.com/docs/guides/platform/manage-your-usage/compute).
+[precios de Supabase](https://supabase.com/pricing), [límites de archivos de Supabase](https://supabase.com/docs/guides/storage/uploads/file-limits).
 
 ---
 
-## 1. Los dos topes (antes de crear o encender cualquier cosa)
+## 1. El tope de Vercel y el plan gratis de Supabase (antes de crear o encender cualquier cosa)
 
 No crees ni enciendas nada hasta terminar esta sección. Hay una sola excepción: el proyecto vacío de Vercel del paso 1.5,
 porque Vercel solo deja ponerle tope a un proyecto que ya existe. Queda con el motor apagado y se le pone el tope de inmediato.
@@ -82,27 +102,27 @@ Los 15 USD son el tope inicial acordado; en la etapa 1, mirando Usage con Kads y
 
 Anota tu cifra: la usas en el paso 1.6.
 
-### 1.3 Supabase: una organización sin otro proyecto activo
+### 1.3 Supabase: una organización gratis, aparte de Control EFFI
+
+Kads va en su **propia** organización de Supabase, con el plan **Free**. Control EFFI y todo lo que ya tienes en Supabase no se tocan.
 
 1. Entra a supabase.com → **Dashboard**.
-2. Abre la organización que tiene el plan **Pro**. Si ninguna lo tiene, **DETENTE Y AVISA**.
-3. Mira su lista de proyectos y cuenta los que están activos (los pausados no cuentan).
-4. **DETENTE Y AVISA** si la organización ya tiene otro proyecto activo: no crees nada. Un segundo proyecto activo sumaría unos 10 USD al mes. Quien te ayuda te mostrará las salidas que no cuestan.
-5. No pauses, muevas ni borres ese otro proyecto: no es de Kads.
+2. Abre el selector de organizaciones (arriba a la izquierda) y pulsa **New organization**.
+3. Nombre: **Kads**. Tipo: personal o el que ofrezca. **Plan: Free** (0 USD).
+4. **DETENTE Y AVISA** si te pide una tarjeta, te muestra un precio mayor que 0 USD o solo te deja elegir un plan de pago. No sigas.
+5. No pauses, muevas ni borres nada de las otras organizaciones: no son de Kads.
 
-**Debes ver:** una organización Pro sin ningún proyecto activo.
+**Debes ver:** la organización **Kads**, vacía, con el plan **Free**.
 
-### 1.4 Supabase: el tope de gasto encendido
+### 1.4 Supabase: confirmar que es el plan gratis
 
-1. En esa organización abre **Billing**.
-2. Busca la sección **Cost Control**.
-3. Deja el **Spend Cap** encendido. Si está apagado, enciéndelo.
-4. Haz una captura de pantalla y guárdala.
+1. En la organización **Kads** abre **Billing**.
+2. Mira que el plan diga **Free** y que no haya ninguna línea de cobro ni tarjeta guardada.
+3. Haz una captura de pantalla y guárdala.
 
-**Debes ver:** el Spend Cap activo.
+**Debes ver:** el plan Free, a 0 USD.
 
-El Spend Cap frena el exceso de espacio, descargas y archivos, pero **no cubre el tamaño de la máquina**. Por eso existe el paso 1.3 y por eso en el paso 2
-se elige Micro.
+En este plan no existe el tope de gasto ni la máquina «Micro»: no los busques. El tope que hace de freno es el propio plan gratis, que al pasarse limita y no cobra.
 
 ### 1.5 Vercel: crear el proyecto vacío
 
@@ -152,21 +172,21 @@ antes de la pausa podría perderse. Mientras está pausado tampoco acepta despli
 **Debes ver:** **Basic** guardado. Cuando termine el despliegue del paso 1.5, queda en **Ready**.
 Ese primer despliegue ya pudo usar la máquina automática: en **Usage** mira lo que costó y **DETENTE Y AVISA** si pasa de 2 USD.
 
-**Hasta aquí no ha corrido ni una hora de motor y los dos topes están puestos.**
+**Hasta aquí no ha corrido ni una hora de motor, el tope de Vercel está puesto y Supabase está en el plan gratis.**
 
 ---
 
 ## 2. Crear el proyecto «Kads» en Supabase
 
-1. Entra a supabase.com → la organización Pro del paso 1.3 → **New project**.
+1. Entra a supabase.com → la organización **Kads** del paso 1.3 → **New project**.
 2. Nombre: **Kads**. Región: **East US (North Virginia)**, la misma zona de `iad1` en Vercel.
-3. Si ves un campo de tamaño de máquina (**Compute Size**), elige **Micro**. Nada más grande.
-4. **DETENTE Y AVISA** si antes de crear la pantalla muestra un costo mensual adicional (por ejemplo 10 USD) o solo te deja elegir una máquina mayor.
+3. En el plan gratis no hay tamaño de máquina que elegir. Si ves algún campo de tamaño o un costo mensual, **DETENTE Y AVISA**.
+4. **DETENTE Y AVISA** si antes de crear la pantalla muestra un cobro mayor que 0 USD.
 5. Escribe una contraseña de base de datos larga y guárdala en tu gestor de contraseñas. No la vas a pegar en Kads.
 6. Espera a que termine (1 o 2 minutos).
 7. Confirma arriba a la izquierda que estás en **Kads** y no en otro proyecto.
 
-**Debes ver:** el panel de Kads sin avisos rojos y, en la organización, un solo proyecto activo.
+**Debes ver:** el panel de Kads sin avisos rojos y, en la organización **Kads**, un solo proyecto.
 
 ## 3. Pegar los cuatro SQL
 
@@ -191,12 +211,18 @@ update public.kads_admin_reserva set correo = lower('TU-CORREO@gmail.com') where
 y en **Storage** las carpetas `kads-motor` y `kads-transferencias`, las dos **privadas**.
 Si algo da error en rojo, no sigas: copia solo el mensaje de error (no tus claves) y pregunta.
 
-## 4. Subir el límite de archivos de Storage a 2 GB
+## 4. El límite de archivos: 50 MB (no se cambia)
+
+El plan gratis de Supabase guarda archivos de **hasta 50 MB**, y eso es todo lo que Kads usa: el tercer SQL ya deja las dos carpetas privadas en 50 MB.
 
 1. En el proyecto Kads → **Storage** → **Settings** (en algunas versiones: **Project Settings → Storage**).
-2. En **Global file size limit** escribe **2 GB** y guarda.
+2. Mira **Global file size limit**: debe decir **50 MB**. No lo subas; el plan gratis no lo permite.
 
-**Debes ver:** el límite en 2 GB. Sin esto, los videos de más de 50 MB no se pueden subir ni entregar.
+**Debes ver:** el límite en 50 MB.
+
+Qué pasa con un archivo de más de 50 MB: Kads **lo rechaza antes de enviarlo** y te dice cuánto pesa y cuál es el límite. Por ejemplo, un video propio de 80 MB no se puede subir:
+hazlo más corto o más liviano. Lo mismo vale al revés: si algo que Kads produce pesa más de 50 MB, no se puede descargar desde la nube y te lo dice (sigue guardado en Kads).
+Los videos pesados llegan en la etapa 4 y se vuelven a decidir antes de abrirla.
 
 ## 5. Preparar las claves (sin pegarlas en ningún chat)
 
@@ -257,10 +283,12 @@ en Authentication → URL Configuration pon como Site URL tu dirección y autori
 
 Entrar con Google se hace en el punto 10, cuando enciendas el motor por primera vez.
 
-## 9. Pasar tus datos de la Mac a la nube
+## 9. Pasar tus productos de la Mac a la nube
 
-Tus productos, la biblioteca, los anuncios (`temp/`), lo terminado (`output/`) y `mis_archivos/` están en tu Mac, en la carpeta **Anuncios con IA**.
-Se suben una sola vez, cifrados con tu `KADS_CIFRADO`. No se sube el `.env`, la carpeta `.git` ni ninguna credencial.
+La nube empieza **solo con tus productos**. La biblioteca, los lotes de imágenes, los anuncios y lo terminado se quedan en la Mac y se suben después, de a poco y si hacen falta
+(el plan gratis guarda 1 GB). Se suben una sola vez, cifrados con tu `KADS_CIFRADO`. No se sube el `.env`, la carpeta `.git`, ninguna credencial ni las copias de GitHub
+(`.anuncios-github` y su caché) ni lo que guarda sesiones o claves (las carpetas `_flow`, `_conector`, `_cuentas` y `_telegram` de `temp`, la clave de la extensión y el archivo de ajustes de la app),
+aunque elijas más.
 
 ### A. Copia de respaldo antes (obligatoria)
 
@@ -270,11 +298,20 @@ Se suben una sola vez, cifrados con tu `KADS_CIFRADO`. No se sube el `.env`, la 
 
 **Debes ver:** la copia pesa lo mismo que la original (clic derecho → Obtener información en las dos).
 
-### B. Decide qué subir
+### B. Mira cuánto pesa, sin subir nada
 
-Cada vez que el motor se enciende, vuelve a bajar todos los datos activos. Por eso conviene tener **hasta 5 GB** de anuncios activos.
-Con más de 4 GB Kads te avisa en Inicio con el tamaño: es un aviso, no un bloqueo. Si pesan más, deja en el disco los anuncios viejos que ya no vas a tocar.
-Para ver el tamaño: clic derecho → Obtener información sobre `temp` y sobre `output`.
+El límite para subir es **700 MB**. Cada vez que el motor enciende vuelve a bajar todo lo activo, y Supabase da 5 GB de descarga al mes: cuanto menos subas, más encendidos caben.
+
+1. En Terminal:
+   ```sh
+   cd "$HOME/Anuncios con IA"
+   node deploy/nube/respaldo.mjs importar-nube "$HOME/Anuncios con IA" --solo-pesar
+   ```
+   Si dice `node: command not found`, usa el Node que instaló Kads (el comando largo del punto C).
+2. No pide ninguna clave ni toca Supabase. Dice cuánto pesan **tus productos** (lo que se sube por omisión) y cuánto pesaría cada cosa que podrías agregar después.
+   Cuando se midió, los productos pesaban unos 96 MB; la biblioteca, 462 MB; los anuncios, más de 5 GB y lo terminado, 736 MB.
+
+**Debes ver:** `Cabe: se puede subir.` Si dice `NO cabe`, **DETENTE Y AVISA**: no se sube nada y te dice cuántos MB sobran.
 
 ### C. Subir
 
@@ -289,17 +326,31 @@ Para ver el tamaño: clic derecho → Obtener información sobre `temp` y sobre 
    ```sh
    "$(ls -d "$HOME/Library/Application Support/AnunciosConIA/programas/"node-*/bin | tail -1)/node" deploy/nube/respaldo.mjs importar-nube "$HOME/Anuncios con IA"
    ```
-4. Te pide tres datos, que no se ven al escribirlos ni quedan guardados: la **Project URL** de Supabase Kads, la clave **secret / service_role** y tu **KADS_CIFRADO** (desde tu gestor).
-5. Espera **sin abrir Kads en la Mac** hasta que termine. Al final dice `Listo: N archivos (X GB) quedaron en la nube`.
+4. Primero muestra cuántos archivos y cuántos MB va a subir. Si pasa de 700 MB **se niega, no sube nada y dice cuánto sobra**, antes de pedirte ninguna clave.
+5. Te pide tres datos, que no se ven al escribirlos ni quedan guardados: la **Project URL** de Supabase Kads, la clave **secret / service_role** y tu **KADS_CIFRADO** (desde tu gestor).
+6. Espera **sin abrir Kads en la Mac** hasta que termine. Al final dice `Listo: N archivos (X MB) quedaron en la nube`.
 
-**Debes ver:** el mismo recuento de archivos y tamaño en la Mac y en la nube. Si ya había datos en la nube, la herramienta se niega a pisarlos; solo con `--reemplazar` al final
-del comando los cambia por los de la Mac (los anteriores quedan unos días en el historial).
+**Debes ver:** el mismo recuento de archivos y tamaño en la Mac y en la nube. Si ya había datos en la nube, la herramienta se niega a pisarlos. Para cambiarlos por los de la Mac existe
+`--reemplazar`, pero **no se usa solo**: hay que decir también qué quedará, con `--incluir …` o con `--todo` (ver el punto D). Sin eso la herramienta se niega, antes de pedirte ninguna clave,
+porque dejaría vigentes solo los productos y sacaría de la versión activa lo que hayas creado en la nube.
+Ojo con el lugar: al reemplazar, la versión anterior **no se libera pronto**. Sigue guardada en Supabase junto a la nueva hasta que la poda del motor la borre, y la poda conserva las 30 versiones
+más recientes y la última de cada uno de los últimos 7 días, así que puede pasar una semana o más. Por eso conviene no reemplazar cuando ya tienes cerca de 500 MB.
 Lo que quedó a medias en la Mac llega **en pausa** a la nube: no sigue solo. Continúalo en un solo lado, en la Mac o en la nube, para no pagarlo dos veces.
 Si dice «El motor de Vercel está encendido», apágalo como dice el punto 10, espera un minuto y repite.
 
+### D. Agregar más después (solo si hace falta, y con ayuda)
+
+Con el motor apagado y el mismo comando, `--incluir` elige qué subir: `productos`, `biblioteca`, `anuncios`, `terminados` o `ajustes`, separados por comas (por ejemplo `--incluir productos,biblioteca`).
+`--todo` elige todo, pero casi nunca cabe en 700 MB: úsalo solo si `--solo-pesar` dice que cabe. Mide siempre antes con `--solo-pesar` y el mismo `--incluir`.
+
+**Cuidado:** como la nube ya tiene datos, hay que agregar `--reemplazar` **y** elegir qué queda (`--incluir …` o `--todo`; sin elegir, la herramienta se niega y no pide claves).
+Por ejemplo `... importar-nube "$HOME/Anuncios con IA" --reemplazar --incluir productos,biblioteca`. Reemplazar **cambia todo lo que hay en la nube por lo que elijas de la Mac**: lo que hayas creado
+en la nube después de la primera subida (un producto nuevo, por ejemplo) y no esté en lo elegido deja de estar en la versión vigente (queda en el historial hasta que la poda lo borre, que puede tardar
+una semana o más). Si ya trabajaste en la nube, **DETENTE Y AVISA** antes de usar `--reemplazar`.
+
 ## 10. Encender, entrar y apagar el motor
 
-**Antes del primer encendido** comprueba que tienes guardadas las dos capturas: el Spend Cap de Supabase (1.4) y el presupuesto de Kads en Vercel (1.6).
+**Antes del primer encendido** comprueba que tienes guardadas las dos capturas: el plan Free de Supabase (1.4) y el presupuesto de Kads en Vercel (1.6).
 Si falta una, **DETENTE Y AVISA** y no enciendas nada.
 
 - **Encender:** proyecto en Vercel → **Daemons** → **motor** → **Scale** → **1** en `iad1` → **Scale Daemon**. Desde ahí gasta unos 0,17 USD por hora.
@@ -329,7 +380,7 @@ Sin valor, o con uno que no sea del 1 al 5, solo se abre la etapa 1.
 
 | `KADS_ETAPA` | Etapa | Qué se abre | Prueba antes de pasar a la siguiente |
 |---|---|---|---|
-| 1 | Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para ti | Datos de la Mac iguales en la nube, un producto nuevo que sobrevive a «Actualizar», copia a disco restaurada. Gasto: 0 |
+| 1 | Encender y entrar | Inicio, Productos, Biblioteca, Carpetas, Saldo, Aprendizajes; Ajustes y Usuarios para ti | Los productos de la Mac iguales en la nube, un producto nuevo que sobrevive a «Actualizar», copia a disco restaurada. Gasto: 0 |
 | 2 | Anuncio de imagen | Anuncios de imagen | **Una imagen** de un producto real con tu ChatGPT, tras tu sí, y descargada |
 | 3 | Landing | Landings (sin publicar en Shopify) | **Una landing** desde un producto, descargada |
 | 4 | Video | Nuevo anuncio, Producción, Entrega, Editor, Progreso | **Un video corto**: ver el costo del plan, aprobar, producir, descargar el MP4 y abrirlo en el celular |
@@ -363,6 +414,7 @@ Si una etapa pide una clave que no está en esta tabla, **DETENTE Y AVISA**.
 1. Vercel → **Usage** → **Group By → Project**. Compara lo de Kads con su tope.
 2. En esa tabla busca **Daemons Provisioned Memory**: son GB-horas. Divide entre 8 y tienes las horas de motor. Con tope de 15 USD, unas 75 a 80 horas son el máximo del mes.
 3. Revisa también **Container Registry Image Storage**: si crece mes a mes, avisa; no borres nada tú.
+   En Supabase → **Storage** y **Reports** mira cuánto pesan tus archivos (límite 1 GB) y la descarga del mes (límite 5 GB). Kads te avisa en Inicio al llegar a 700 MB.
 4. **DETENTE Y AVISA** si Kads ya gastó más de la mitad de su tope y todavía no va la mitad del mes.
 5. Haz la copia a un disco (abajo). Si pasan más de 7 días sin copia, Kads te avisa en Inicio.
 
@@ -378,7 +430,7 @@ Si una etapa pide una clave que no está en esta tabla, **DETENTE Y AVISA**.
 4. Al final dice `Listo: copia comprobada en el disco`. Ya puedes expulsar el disco.
 5. La primera vez, comprueba que sirve: `node deploy/nube/respaldo.mjs restaurar-copia "/Volumes/TU-DISCO/Copia Kads" "$HOME/prueba-copia-kads"` (carpeta de destino vacía; no usa internet).
 
-Sin tu `KADS_CIFRADO` la copia no se abre. Las copias diarias de Supabase no incluyen los archivos, por eso esta copia es la que cuenta.
+Sin tu `KADS_CIFRADO` la copia no se abre. El plan gratis de Supabase **no hace ninguna copia automática**, así que esta copia es la única que hay: hazla cada semana.
 
 **Cada mes, el primer día del ciclo de Vercel:**
 
@@ -386,12 +438,23 @@ Sin tu `KADS_CIFRADO` la copia no se abre. Las copias diarias de Supabase no inc
 2. Si está pausado, pulsa **Resume Project** en el menú de su presupuesto. No se reanuda solo, ni aunque subas el monto. Si se pausó antes de acabar el mes, **DETENTE Y AVISA** antes de reanudarlo.
 3. Vercel → **Daemons** → **motor**: déjalo apagado si no vas a trabajar ahora.
 4. Repite el paso 1.1: si los otros proyectos subieron de 8 USD, **DETENTE Y AVISA** y no enciendas el motor.
-5. Supabase → la organización → **Billing**: la factura debe ser de 25 USD, sin otra línea de máquinas. Si ves un costo extra, **DETENTE Y AVISA**.
+5. Supabase → la organización **Kads** → **Billing**: debe seguir en **Free**, a 0 USD, sin tarjeta. Si ves un cobro o te piden pasar a un plan de pago, **DETENTE Y AVISA**.
+
+**Si Supabase pausa el proyecto** (pasó una semana sin uso, o lo ves como «Paused» en el panel):
+
+1. Kads no carga: la página dice que se detuvo o no responde. No es un error tuyo ni se perdió nada: el proyecto está dormido.
+2. Entra a supabase.com → la organización **Kads** → el proyecto **Kads** → **Restore project** y espera unos minutos hasta que diga que está activo.
+3. Recién entonces enciende el motor (punto 10). Mientras el proyecto está pausado no se puede encender.
+4. Supabase deja reanudar un proyecto pausado durante un tiempo limitado (unos 90 días, según su documentación). Pasado ese tiempo ya no se puede, y por eso la copia semanal a un disco importa.
+5. Si el botón no aparece o el proyecto no vuelve en 15 minutos, **DETENTE Y AVISA**.
 
 ---
 
 ## Lo técnico (para los agentes)
 
+- Supabase va en el plan gratis (D-071, D-072): sin Micro, sin tope de gasto, sin tarjeta. Los límites que Kads respeta están en `deploy/nube/comun.mjs` (50 MB por archivo y 700 MB al importar),
+  en `app/public/kads-nube.js` (el rechazo antes de enviar), en `deploy/nube/puerta.mjs` y `deploy/nube/motor.mjs`, y en el tercer SQL. `app/herramientas/probar-plan-gratis.mjs` los comprueba, y también que
+  una hora de motor encendido sin uso baje menos de 5 MB de Supabase.
 - `vercel.json` es la única configuración de Vercel: función `api/puerta.mjs`, un daemon `motor`, región `iad1`, memoria de 8 GiB como máximo y 0 instancias de arranque.
   `app/herramientas/probar-presupuesto.mjs` falla si pide más de 8 GB, otra región, un daemon, función o servicio nuevo, o el motor encendido de arranque.
 - Daemons admite 1, 2, 4 u 8 GiB y `terminationGracePeriodSeconds` hasta 3600. **Scale** desde el panel crea un ajuste que se conserva entre despliegues y se quita con **Clear scaling overrides**.
@@ -404,5 +467,5 @@ Sin tu `KADS_CIFRADO` la copia no se abre. Las copias diarias de Supabase no inc
   [máquinas de construcción](https://vercel.com/docs/builds/managing-builds), [administrar Daemons](https://vercel.com/docs/daemons/managing-daemons),
   [límites de Daemons](https://vercel.com/docs/daemons/limits), [Deploy Hooks](https://vercel.com/docs/deploy-hooks),
   [variables de entorno](https://vercel.com/docs/environment-variables), [Git y despliegues](https://vercel.com/docs/project-configuration/git-configuration),
-  [Spend Cap de Supabase](https://supabase.com/docs/guides/platform/cost-control), [copias de Supabase](https://supabase.com/docs/guides/platform/backups),
+  [precios y límites del plan gratis de Supabase](https://supabase.com/pricing), [copias de Supabase](https://supabase.com/docs/guides/platform/backups),
   [tamaño de archivos](https://supabase.com/docs/guides/storage/uploads/file-limits).

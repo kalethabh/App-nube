@@ -575,7 +575,8 @@ function baseFalsa() {
       check('La puerta responde 404 a cualquier ruta /__kads_ y no la encola', codigos.every((c) => c === 404) && sb.jobs.size === antes, { codigos, nuevos: sb.jobs.size - antes });
     }
 
-    // sin la función de permisos en la base
+    // sin la función de permisos en la base (el contador empieza aquí: los pedidos de arriba ya miraron si la cuenta está aprobada)
+    cfg.llamadasRol = 0;
     r = await pedirPuerta('/api/actualizar/publica', { metodo: 'POST' });
     let d = await r.json().catch(() => ({}));
     check('Sin la función de permisos, el dueño (por su rol) puede actualizar', r.status === 200 && d.ok === true && cfg.llamadasRol === 1, { st: r.status, d, llamadasRol: cfg.llamadasRol });

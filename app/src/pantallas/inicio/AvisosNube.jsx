@@ -1,5 +1,5 @@
-// (NUBE-010 y NUBE-015, T22) Avisos de la nube en Inicio, solo para el dueño: más de 7 días sin copia en tu disco y más de 4 GB de datos
-// activos. Son avisos, no bloqueos. En la Mac, en un servidor propio y para el equipo no se pide nada y no se ve nada.
+// (NUBE-010 y NUBE-015, T22 y T54) Avisos de la nube en Inicio, solo para el dueño: más de 7 días sin copia en tu disco y más de 700 MB de datos
+// activos (Supabase gratis guarda 1 GB). Son avisos, no bloqueos. En la Mac, en un servidor propio y para el equipo no se pide nada y no se ve nada.
 // Si el estado no carga, lo dice aquí mismo y el resto de Inicio sigue a la vista. Usa el aviso de siempre de Inicio (.ini-cuentas).
 import { useState } from 'react';
 import { Database, HardDriveDownload, TriangleAlert } from 'lucide-react';

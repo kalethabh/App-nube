@@ -8,8 +8,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {cifrar,descifrar} from '../../deploy/nube/comun.mjs';
-import {crearEstado} from '../../deploy/nube/estado.mjs';
-import {respaldoLocal,restaurarLocal,importarNube} from '../../deploy/nube/respaldo.mjs';
+import {crearEstado,medirDatos} from '../../deploy/nube/estado.mjs';
+import {respaldoLocal,restaurarLocal,importarNube,armarSeleccion,pesarImportacion} from '../../deploy/nube/respaldo.mjs';
 const MB=1024*1024,key=crypto.randomBytes(32);
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const temporal=()=>fs.mkdtemp(path.join(os.tmpdir(),'kads-respaldo-test-'));
@@ -363,5 +363,66 @@ test('segundo plano: el fallo real de una subida grande no lo traga el guardado 
  await assert.rejects(e.guardar(),/fallo de red simulado/);
  assert(e.informe().fallosSubida>=1);
  await e.vaciar();assert.equal(e.informe().pendientes,0);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+
+// ---- T54 (D-072, D-074): importar solo una parte, pesar sin subir, y una poda que no baja dos veces lo mismo ----
+test('permitir: solo se recorre y se sube lo elegido; medirDatos cuenta lo mismo sin subir nada; los secretos y las copias de GitHub nunca entran',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a');
+ await escribir(raiz,'temp/_productos/p1/producto.json','12345');await escribir(raiz,'temp/_productos/p1/fotos/1.jpg',crypto.randomBytes(300));
+ await escribir(raiz,'temp/otro/guion.json','1234567');await escribir(raiz,'mis_archivos/preferencias.md','12');await escribir(raiz,'mis_archivos/.anuncios-github/x.bin','copia');
+ await escribir(raiz,'temp/_productos/p1/.env','CLAVE=inventada');await escribir(raiz,'output/v.mp4','vvvv');
+ // (SEG-003) Sesiones y claves que ningún grupo ni --todo sube (son las de PRIVADO en app/server/lib/claude.js).
+ for(const f of ['temp/_flow/s.json','temp/_conector/c.json','temp/_cuentas/u.json','temp/_telegram/t.json','app/.extension-chrome.json','app/config.json','app/.cache/x','.git/HEAD'])await escribir(raiz,f,'SESION-SECRETA');
+ const casos=[[['productos'],['raiz/temp/_productos/p1/fotos/1.jpg','raiz/temp/_productos/p1/producto.json'],305],[['biblioteca'],['raiz/mis_archivos/preferencias.md'],2],
+  [['productos','terminados'],['raiz/output/v.mp4','raiz/temp/_productos/p1/fotos/1.jpg','raiz/temp/_productos/p1/producto.json'],309],
+  [['anuncios'],['raiz/temp/otro/guion.json'],7],[null,['raiz/mis_archivos/preferencias.md','raiz/output/v.mp4','raiz/temp/_productos/p1/fotos/1.jpg','raiz/temp/_productos/p1/producto.json','raiz/temp/otro/guion.json'],318]];
+ for(const [grupos,rutas,bytes] of casos) {
+  const permitir=armarSeleccion(grupos),medida=await medirDatos({raiz,permitir});
+  assert.deepEqual(medida.rutas.sort(),rutas,JSON.stringify(grupos));assert.equal(medida.bytes,bytes,JSON.stringify(grupos));assert.equal(medida.archivos,rutas.length);
+  const almacen=nuevoAlmacen(),e=crearEstado({raiz,key,almacen,permitir,registrar(){}});let version;
+  const e2=crearEstado({raiz,key,almacen,permitir,publicar:async o=>{version=o;},registrar(){}});await e2.guardar();
+  assert.deepEqual(manifiesto(almacen,version).entradas.map(x=>x.ruta).sort(),rutas,JSON.stringify(grupos));
+  assert(![...almacen.objetos.values()].some(b=>/inventada|copia|SESION-SECRETA/.test(b.toString('latin1'))));
+  assert(!medida.rutas.some(r=>/_flow|_conector|_cuentas|_telegram|extension-chrome|app\/config|app\/\.cache|\.git\//.test(r)),JSON.stringify(grupos));
+ }
+ const p=await pesarImportacion({raiz,incluir:['productos']});
+ assert.deepEqual([p.archivos,p.bytes,p.cabe,p.sobra],[2,305,true,0]);assert.deepEqual(Object.keys(p.porGrupo).sort(),['ajustes','anuncios','biblioteca','productos','terminados']);
+ await assert.rejects(importarNube({raiz,sb:{},key,incluir:['inexistente']}),/No conozco «inexistente»/);
+ await assert.rejects(importarNube({raiz,sb:{},key,incluir:[]}),/Elige qué subir/);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+
+test('importarNube con tope: lo elegido no sube nada si pesa más que el tope, y sube si cabe justo',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a');await escribir(raiz,'temp/_productos/p/producto.json','1234567890');await escribir(raiz,'temp/otro/g.json','x'.repeat(100));
+ const llamadas=[],objetos=new Map();let estado=null;
+ const sb={tabla:async()=>estado?[{objeto:estado}]:[],get:async(b,n)=>objetos.get(n),put:async(b,n,x)=>{llamadas.push('put');objetos.set(n,Buffer.from(x));},
+  rpc:async(fn,a)=>{llamadas.push(fn);if(fn==='kads_motor_arrendar')return 1;if(fn==='kads_motor_guardar'){estado=a.p_objeto;return true;}return true;}};
+ await assert.rejects(importarNube({raiz,sb,key,incluir:['productos'],limiteBytes:9}),e=>e.codigo==='DEMASIADO_PESO' && /sobran 1 MB/.test(e.message));
+ assert.deepEqual(llamadas,[]);
+ const r=await importarNube({raiz,sb,key,incluir:['productos'],limiteBytes:10});assert.equal(r.archivos,1);assert.equal(r.bytes,10);
+ llamadas.length=0;await assert.rejects(importarNube({raiz,sb,key,limiteBytes:109,reemplazar:true}),/no subí nada/);assert.deepEqual(llamadas,[]);
+ }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+
+test('limpiar() no vuelve a bajar las versiones que ya conoce: baja solo las que no vio nunca',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'a'),almacen=nuevoAlmacen();let actual;
+ const opciones={key,almacen,publicar:async o=>{actual=o;},leerActual:async()=>actual,registrar(){}};
+ const e=crearEstado({raiz,...opciones});
+ for(let i=0;i<6;i++){await escribir(raiz,'temp/a.json',JSON.stringify({i,r:crypto.randomBytes(8).toString('hex')}));await e.guardar();await esperarUnPoco(3);}
+ const versiones=[...almacen.objetos.keys()].filter(n=>n.startsWith('versiones/'));assert.equal(versiones.length,6);
+ almacen.gets.clear();await e.limpiar();
+ // Las seis las publicó este mismo estado: ninguna se baja para saber qué bloques usa.
+ assert.deepEqual([...almacen.gets.keys()].filter(n=>n.startsWith('versiones/')),[]);
+ // Un estado nuevo (un motor recién encendido) no conoce ninguna: baja las que quedan, una vez cada una; la segunda poda ya no baja nada.
+ const nuevo=crearEstado({raiz:path.join(tmp,'b'),...opciones});await nuevo.restaurar(actual);almacen.gets.clear();
+ await nuevo.limpiar();const bajadas=[...almacen.gets.entries()].filter(([n])=>n.startsWith('versiones/'));
+ assert.equal(bajadas.length,versiones.length-1);assert(bajadas.every(([,n])=>n===1));
+ almacen.gets.clear();await nuevo.limpiar();assert.deepEqual([...almacen.gets.keys()].filter(n=>n.startsWith('versiones/')),[]);
+ // La poda sigue protegiendo lo que las versiones conservadas necesitan: se restauran todas.
+ for(const v of versiones){const d=await restaurarEn(almacen,v);await fs.rm(d,{recursive:true,force:true});}
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });

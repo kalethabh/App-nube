@@ -14,7 +14,10 @@ import { fechaCompleta, fechaRelativa } from './formato.js';
 export const CADA_MS = 10 * 60 * 1000; // sondeo con la pestaña visible
 export const REUSO_MS = 5 * 60 * 1000; // lo leído hace menos que esto no se vuelve a pedir
 export const DIAS_SIN_COPIA = 7; // más de 7 días sin copia en el disco: aviso (NUBE-010)
-export const GB_AVISO = 4; // más de 4 GB activos: aviso (NUBE-015)
+// Más de 700 MB activos: aviso (NUBE-015, D-072). Supabase gratis guarda 1 GB y Kads baja todo lo activo cada vez que enciende.
+// Un MB son 1.048.576 bytes. La puerta manda `gb` con tres decimales hacia abajo (700 MB = 0,683 GB), así que 700 MB justos no avisan y 701 sí.
+export const MB_AVISO = 700;
+export const GB_AVISO = MB_AVISO / 1024;
 const DIA = 864e5;
 const URL_ESTADO = '/api/nube/estado';
 
@@ -40,11 +43,13 @@ export function normalizarEstado(raw) {
   };
 }
 
-const numeroGb = (gb) => new Intl.NumberFormat('es', { maximumFractionDigits: 2 }).format(gb);
+/** Los GB que manda la puerta, en MB para decirlos (0,693 GB -> 710 MB). */
+export const megasDe = (gb) => Math.round(gb * 1024);
+const numeroMb = (gb) => new Intl.NumberFormat('es', { maximumFractionDigits: 0 }).format(megasDe(gb));
 
 /**
  * Los avisos de Inicio: [{ id: 'copia' | 'peso', texto, ayuda? }]. Sin lo del dueño no hay ninguno.
- * Más de 7 días sin copia (o ninguna copia hecha) y más de 4 GB (4,0 no avisa; 4,1 sí). Una fecha o un peso que no se conoce
+ * Más de 7 días sin copia (o ninguna copia hecha) y más de 700 MB (690 MB no avisa; 710 MB sí). Una fecha o un peso que no se conoce
  * (null) no inventa un aviso de peso; una copia que nunca se hizo sí avisa.
  */
 export function avisosDeLaNube(info, ahora = Date.now()) {
@@ -64,7 +69,10 @@ export function avisosDeLaNube(info, ahora = Date.now()) {
     }
   }
   if (info.gb !== null && info.gb > GB_AVISO) {
-    avisos.push({ id: 'peso', texto: `Tus anuncios activos pesan ${numeroGb(info.gb)} GB y Kads tarda más en encender.` });
+    avisos.push({
+      id: 'peso',
+      texto: `Tus datos activos pesan ${numeroMb(info.gb)} MB y el plan gratis de Supabase guarda 1 GB. Kads tarda más en encender y puede quedarse sin lugar: quita lo que ya no uses.`,
+    });
   }
   return avisos;
 }

@@ -107,6 +107,7 @@ revoke all on function public.kads_motor_cancelar(uuid) from public,anon,authent
 grant execute on function public.kads_motor_cancelar(uuid) to service_role;
 -- Privados: nadie obtiene una política de lectura pública; solo enlaces firmados de corta duración.
 insert into storage.buckets(id,name,public) values('kads-motor','kads-motor',false),('kads-transferencias','kads-transferencias',false) on conflict(id) do update set public=false;
--- El límite global del proyecto también debe permitir este tamaño (Free admite hasta 50 MB por archivo).
-update storage.buckets set file_size_limit=2147483648 where id='kads-transferencias';
+-- El plan gratis de Supabase guarda archivos de hasta 50 MB (D-072): 52428800 bytes en las dos carpetas. Nada más grande entra ni sale;
+-- Kads lo rechaza antes (el navegador y la puerta) y dice el límite. Los bloques del respaldo son de 8 MB y las versiones pesan mucho menos.
+update storage.buckets set file_size_limit=52428800 where id in ('kads-motor','kads-transferencias');
 commit;

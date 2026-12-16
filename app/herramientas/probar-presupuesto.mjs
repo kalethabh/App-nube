@@ -1,6 +1,7 @@
 // grupos: rapido nube
-// T23 / NUBE-016 «Nunca gastar más de lo ya pagado» (D-045): vigila que nada del repositorio pida más de lo incluido
-// en Vercel Pro y Supabase Pro, y que la guía del dueño ponga los dos topes antes de crear o encender algo.
+// T23 / NUBE-016 «Nunca gastar más de lo ya pagado» (D-045; T54: D-071 y D-072): vigila que nada del repositorio pida más de lo incluido
+// en Vercel Pro y en Supabase Free (organización gratis aparte, sin Micro ni tope de gasto), y que la guía del dueño ponga el tope de Vercel y
+// el plan gratis de Supabase antes de crear o encender algo, con los límites del plan gratis (50 MB por archivo, 700 MB al importar) y qué hacer si el proyecto se pausa.
 // No entra a ninguna cuenta, no gasta, no lee .env y no toca la red: solo lee archivos del repositorio.
 //
 //   node app/herramientas/probar-presupuesto.mjs                      revisa este repositorio
@@ -8,8 +9,8 @@
 //
 // Parte 1, vercel.json: falla y dice cuál si pide más de 8 GB de memoria, otra región que iad1, un servicio nuevo
 // (daemon, función, cron, imágenes, microfrontends…), un complemento de pago en package.json, o el motor encendido de arranque.
-// Parte 2, la guía: los dos topes van antes de crear o encender, las órdenes de detenerse están, y cada comando,
-// variable y archivo que menciona existe en el código. Parte 3: la prueba se prueba a sí misma con copias alteradas en memoria.
+// Parte 2, la guía: el tope de Vercel y el plan gratis de Supabase van antes de crear o encender, las órdenes de detenerse están, la guía no manda
+// elegir Micro ni encender un Spend Cap ni subir el límite a 2 GB, y cada comando, variable, opción y archivo que menciona existe en el código. Parte 3: la prueba se prueba a sí misma con copias alteradas en memoria.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -99,22 +100,27 @@ export function revisarGuia(t, {existeArchivo = () => true, codigo = '', accione
   const lineas = t.split('\n');
   // 1. Los dos topes, antes de crear o encender.
   const primeraAccion = Math.min(...ACCIONES.map(r => { const i = t.search(r); return i < 0 ? Infinity : i; }));
-  const vercel = t.search(/Add Budget/), supa = t.search(/Spend Cap/);
+  const vercel = t.search(/Add Budget/), supa = t.search(/organización gratis, aparte de Control EFFI/);
   if (vercel < 0) p.push('la guía no explica el tope de Vercel (Add Budget)');
   else if (vercel > primeraAccion) p.push('el tope de Vercel aparece después de crear o encender algo');
-  if (supa < 0) p.push('la guía no explica el tope de Supabase (Spend Cap)');
-  else if (supa > primeraAccion) p.push('el tope de Supabase aparece después de crear o encender algo');
+  if (supa < 0) p.push('la guía no explica la organización gratis de Supabase, aparte de Control EFFI');
+  else if (supa > primeraAccion) p.push('la organización gratis de Supabase aparece después de crear o encender algo');
   if (!/Pause production/.test(t)) p.push('el tope de Vercel no pide activar Pause production');
   if (!/\*\*Project\*\*/.test(t) || !/no \*\*Team\*\*/.test(t)) p.push('el tope de Vercel no distingue el presupuesto de proyecto del de equipo');
   // 2. Las cuentas del tope y las órdenes de detenerse.
   if (!/18 USD menos X/.test(t) || !/15 USD/.test(t)) p.push('falta la cuenta del tope: el menor entre 15 USD y 18 USD menos lo que gastan los otros proyectos');
   if (!/por debajo de 10 USD/.test(t)) p.push('falta decir que con menos de 10 USD disponibles Kads no se enciende');
   if (!lineas.some(l => l.includes(ORDEN) && /más de 8 USD/.test(l))) p.push(`falta la orden «${ORDEN}» cuando los otros proyectos de Vercel gastan más de 8 USD`);
-  if (!lineas.some(l => l.includes(ORDEN) && /otro proyecto activo/.test(l))) p.push(`falta la orden «${ORDEN}» cuando la organización de Supabase ya tiene otro proyecto activo`);
+  if (!lineas.some(l => l.includes(ORDEN) && /tarjeta/.test(l))) p.push(`falta la orden «${ORDEN}» cuando Supabase pide una tarjeta o un plan de pago`);
   // 3. Lo que la guía debe traer.
-  const debe = [['Basic', 'la máquina de construcción Basic'], ['Micro', 'la máquina Micro de Supabase'], ['Cost Control', 'dónde está el Spend Cap'],
+  const debe = [['Basic', 'la máquina de construcción Basic'], ['plan **Free**', 'el plan Free de Supabase'], ['1 GB', 'el límite de 1 GB de archivos'], ['5 GB', 'el límite de 5 GB de descarga al mes'],
+    ['500 MB', 'el límite de 500 MB de base de datos'], ['50 MB', 'el límite de 50 MB por archivo'], ['700 MB', 'el límite de 700 MB al importar y para el aviso'],
+    ['--solo-pesar', 'cómo pesar antes de subir'], ['--incluir', 'cómo elegir más después'], ['solo con tus productos', 'que la nube empieza solo con los productos'],
+    ['.anuncios-github', 'que las copias de GitHub nunca se suben'], ['_cuentas', 'que las sesiones y claves nunca se suben'], ['--reemplazar', 'cómo reemplazar y que hay que elegir qué queda'],
+    ['30 versiones', 'qué conserva la poda (30 versiones recientes y una por día)'], ['Restore project', 'reanudar el proyecto de Supabase pausado'], ['Pausa tras 1 semana sin uso', 'la pausa tras 1 semana sin uso'],
+    ['ninguna copia automática', 'que el plan gratis no hace copias automáticas'], ['Qué pasa al llegar a un límite', 'qué pasa al llegar a un límite'],
     ['cuatro SQL', 'los cuatro SQL'], ['90 a 100', 'las horas de motor con tope de 18 USD'], ['75 a 80', 'las horas de motor con tope de 15 USD'],
-    ['0,17 USD', 'el costo por hora del motor'], ['copiar-nube', 'la copia semanal'], ['Resume Project', 'reanudar el proyecto pausado cada mes'],
+    ['0,17 USD', 'el costo por hora del motor'], ['copiar-nube', 'la copia semanal'], ['Resume Project', 'reanudar el proyecto de Vercel pausado cada mes'],
     ['Clear scaling overrides', 'cómo apagar el motor']];
   for (const [x, d] of debe) if (!t.includes(x)) p.push(`falta ${d} («${x}»)`);
   const sql = ['supabase-kads.sql', 'supabase-permisos-google.sql', 'supabase-motor.sql', 'supabase-motor-2.sql'];
@@ -124,6 +130,10 @@ export function revisarGuia(t, {existeArchivo = () => true, codigo = '', accione
   const etapas = ['Encender y entrar', 'Anuncio de imagen', 'Landing', 'Video', 'Las demás'].map(x => t.indexOf('| ' + x + ' |'));
   if (etapas.some(i => i < 0) || etapas.some((x, i) => i && x < etapas[i - 1])) p.push('las etapas no están en el orden: encender y entrar, anuncio de imagen, landing, video, las demás');
   // 4. Lo que ya no debe estar.
+  if(/poda[^\n]{0,80}a los 10 minutos|a los 10 minutos de encender/.test(t)) p.push('promete que la poda libera lo anterior a los 10 minutos; en realidad conserva 30 versiones y una por día durante 7 días');
+  if (/Supabase Pro|25 USD al mes/.test(t)) p.push('habla de Supabase Pro o de 25 USD al mes; Kads usa el plan gratis (D-071)');
+  if (/\*\*Micro\*\*|Compute Size|Deja el \*\*Spend Cap\*\* encendido|Cost Control/.test(t)) p.push('manda elegir la máquina Micro o encender el Spend Cap; en el plan gratis no existen (D-071)');
+  if (/(?:límite|Global file size limit)[^\n]*\b2 GB/i.test(t) || /\b4 GB\b/.test(t)) p.push('menciona el límite de archivos de 2 GB o el aviso de 4 GB; hoy son 50 MB por archivo y 700 MB (D-072)');
   if (/siempre encendid/i.test(t)) p.push('dice que el motor queda «siempre encendido»; el motor se enciende para trabajar y se apaga');
   if (/"?iad1"?\s*:\s*1\b/.test(t)) p.push('manda poner el motor en 1 instancia por defecto (iad1:1)');
   if (/\b(4|16)\s*Gi\b|motor de 4 GB|motor de 16 GB/.test(t)) p.push('propone otro tamaño de motor; el único aprobado es 8 GB');
@@ -137,7 +147,7 @@ export function revisarGuia(t, {existeArchivo = () => true, codigo = '', accione
   for (const v of t.match(/\bKADS_[A-Z0-9_]+\b/g) || []) variables.add(v);
   for (const v of variables) if (!codigo.includes(v)) p.push(`la guía menciona la variable ${v} y no existe en el código`);
   for (const m of t.matchAll(/deploy\/nube\/respaldo\.mjs\s+([a-z-]+)/g)) if (!acciones.includes(m[1])) p.push(`la guía manda correr «respaldo.mjs ${m[1]}» y esa orden no existe`);
-  if (/--reemplazar/.test(t) && !/--reemplazar/.test(codigo)) p.push('la guía menciona --reemplazar y no existe');
+  for (const f of new Set(t.match(/--[a-z][a-z-]+/g) || [])) if (!codigo.includes(f)) p.push(`la guía menciona ${f} y no existe`);
   for (const m of t.matchAll(/`((?:deploy|app|api)\/[\w./-]*)`/g)) if (!/[*<]/.test(m[1]) && !existeArchivo(m[1])) p.push(`la guía menciona ${m[1]} y no existe`);
   for (const s of sql) if (!existeArchivo('deploy/' + s)) p.push(`falta el archivo deploy/${s}`);
   if (/kads-icono\.svg/.test(t) && !existeArchivo('app/public/kads-icono.svg')) p.push('la guía menciona kads-icono.svg y no existe en app/public');
@@ -196,17 +206,18 @@ else {
   if (!problemas.length) ok(`memoria de 8 GB o menos, solo ${REGION}, solo el daemon «motor» y la función de la puerta, motor apagado de arranque, sin complementos`);
 }
 
-console.log('\n== 2. La guía pone los dos topes primero');
+console.log('\n== 2. La guía pone el tope de Vercel y el plan gratis de Supabase primero');
 if (!existe(GUIA)) mal(`no existe ${GUIA}`);
 else {
   const guia = leer(GUIA);
   const problemas = revisarGuia(guia, {existeArchivo: existe, codigo: R.codigo, acciones: R.acciones, pagina: R.pagina});
   for (const x of problemas) mal(x);
   if (!problemas.length) {
-    ok('el tope de Vercel (Add Budget) y el de Supabase (Spend Cap) van antes de crear o encender algo');
-    ok(`las órdenes «${ORDEN}» están: otros proyectos de Vercel con más de 8 USD y otro proyecto activo en Supabase`);
+    ok('el tope de Vercel (Add Budget) y la organización gratis de Supabase (aparte de Control EFFI, sin Micro ni Spend Cap) van antes de crear o encender algo');
+    ok(`las órdenes «${ORDEN}» están: otros proyectos de Vercel con más de 8 USD y Supabase que pida tarjeta o un plan de pago`);
+    ok('los límites del plan gratis (1 GB, 5 GB al mes, 500 MB, 50 MB por archivo, 700 MB al importar), importar solo los productos y qué hacer si el proyecto se pausa');
     ok('cuatro SQL en orden, máquina Basic, 90 a 100 horas, copia semanal y reanudar cada mes');
-    ok('cada variable, comando y archivo que menciona existe en el código');
+    ok('cada variable, comando, opción y archivo que menciona existe en el código');
   }
 
   console.log('\n== 3. La prueba detecta copias alteradas (en memoria; no se escribe nada)');
@@ -238,10 +249,21 @@ else {
   const gd = {existeArchivo: existe, codigo: R.codigo, acciones: R.acciones, pagina: R.pagina};
   const guiaCon = (f) => revisarGuia(f(guia), gd);
   afirmar(guiaCon(g => g.replaceAll('Add Budget', 'Agregar')).some(x => /tope de Vercel/.test(x)), 'una guía sin el tope de Vercel falla y lo dice');
-  afirmar(guiaCon(g => g.replaceAll('Spend Cap', 'tope')).some(x => /tope de Supabase/.test(x)), 'una guía sin el tope de Supabase falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('organización gratis, aparte de Control EFFI', 'organización')).some(x => /organización gratis de Supabase/.test(x)), 'una guía sin la organización gratis de Supabase falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('50 MB', '2 GB')).some(x => /50 MB por archivo/.test(x)), 'una guía sin el límite de 50 MB falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('700 MB', '4 GB')).some(x => /700 MB/.test(x) || /4 GB/.test(x)), 'una guía con el aviso de 4 GB y sin el de 700 MB falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('--solo-pesar', '--pesar')).some(x => /--solo-pesar|--pesar/.test(x)), 'una guía que no explica cómo pesar antes de subir falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('Restore project', 'Reanudar')).some(x => /Restore project/.test(x)), 'una guía sin qué hacer si el proyecto se pausa falla y lo dice');
+  afirmar(guiaCon(g => g + '\nLa poda del motor lo libera a los 10 minutos de encenderlo.\n').some(x => /10 minutos/.test(x)), 'una guía que promete liberar lo anterior a los 10 minutos falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('_cuentas', '_x')).some(x => /sesiones y claves/.test(x)), 'una guía que no dice que las sesiones y claves no se suben falla y lo dice');
+  afirmar(guiaCon(g => g.replaceAll('30 versiones', '5 versiones')).some(x => /30 versiones/.test(x)), 'una guía que no dice qué conserva la poda falla y lo dice');
+  afirmar(guiaCon(g => g + '\nElige la máquina **Micro**.\n').some(x => /Micro/.test(x)), 'una guía que manda elegir Micro falla y lo dice');
+  afirmar(guiaCon(g => g + '\nDeja el **Spend Cap** encendido.\n').some(x => /Spend Cap/.test(x)), 'una guía que manda encender el Spend Cap falla y lo dice');
+  afirmar(guiaCon(g => g + '\nEn **Global file size limit** escribe **2 GB**.\n').some(x => /2 GB/.test(x)), 'una guía que sube el límite de archivos a 2 GB falla y lo dice');
   afirmar(guiaCon(g => '## 0. Primero\n\nPulsa **New project** y enciende con **Scale**.\n\n' + g).some(x => /después de crear o encender/.test(x)), 'una guía que crea o enciende antes de los topes falla y lo dice');
   afirmar(guiaCon(g => g.replace(/^.*más de 8 USD.*$/gm, l => l.replace(ORDEN, 'Sigue'))).some(x => /más de 8 USD/.test(x)), 'una guía sin la orden de detenerse por el gasto de los otros falla y lo dice');
-  afirmar(guiaCon(g => g.replace(/^.*otro proyecto activo.*$/gm, l => l.replace(ORDEN, 'Sigue'))).some(x => /otro proyecto activo/.test(x)), 'una guía sin la orden de detenerse por otro proyecto de Supabase falla y lo dice');
+  afirmar(guiaCon(g => g.replace(/^.*tarjeta.*$/gm, l => l.replace(ORDEN, 'Sigue'))).some(x => /tarjeta/.test(x)), 'una guía sin la orden de detenerse si Supabase pide tarjeta falla y lo dice');
+  afirmar(guiaCon(g => g + '\nCorre `node deploy/nube/respaldo.mjs importar-nube --inventada`.\n').some(x => /--inventada/.test(x)), 'una guía con una opción que no existe falla y lo dice');
   afirmar(guiaCon(g => g + '\nDéjalo siempre encendido con `"iad1":1`.\n').some(x => /siempre encendido/.test(x)), 'una guía que manda dejar el motor siempre encendido falla y lo dice');
   afirmar(guiaCon(g => g + '\nPega `KADS_INVENTADA` en Vercel.\n').some(x => /KADS_INVENTADA/.test(x)), 'una guía con una variable que no existe falla y lo dice');
   afirmar(guiaCon(g => g + '\nCorre `deploy/nube/respaldo.mjs inventar`.\n').some(x => /respaldo\.mjs inventar/.test(x)), 'una guía con un comando que no existe falla y lo dice');
