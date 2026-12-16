@@ -1158,10 +1158,11 @@
       "grep -qE \"^\\| 1 \\| pasa \\|\" masterplan/etapas.md"
     ],
     "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T24: Etapa 1: encender y entrar a Kads en la nube\" && git tag mp-T24",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube",
-    "hito": "visible"
+    "hito": "visible",
+    "actualizado": "2026-12-16T22:13:36.941Z"
   },
   {
     "id": "T25",
@@ -1181,7 +1182,7 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Poner KADS_ETAPA=2, con el ChatGPT del dueño conectado en Ajustes. El dueño crea un anuncio de imagen de un producto real tras decir «sí». Regenerar una variación y descargar. Apagar y encender el motor y comprobar que ChatGPT sigue conectado. Anotar tiempo, uso del plan de ChatGPT y uso de Vercel. No hace falta clave de kie.",
+    "hacer": "Antes de empezar (D-079), con su propia tarea y pruebas: que Kads use en la nube el Codex que ya trae la imagen, que el ingreso de Claude muestre su enlace y reciba el código, y que la portada no dé error mientras arma las pantallas al arrancar. Luego: poner KADS_ETAPA=2, con el ChatGPT del dueño conectado en Ajustes. El dueño crea un anuncio de imagen de un producto real tras decir «sí». Regenerar una variación y descargar. Apagar y encender el motor y comprobar que ChatGPT sigue conectado. Anotar tiempo, uso del plan de ChatGPT y uso de Vercel. No hace falta clave de kie.",
     "criterios": [
       "CUANDO el dueño acepta EL SISTEMA DEBE entregar la imagen hecha con su ChatGPT, sin pedirla dos veces ni gastar saldo de kie",
       "CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta",

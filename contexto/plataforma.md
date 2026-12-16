@@ -31,6 +31,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Actualizar: `lib/actualizar-github.js`, `marco/Actualizaciones.jsx`, `lib/interfaz.js`. VERSION siempre fecha + una letra.
 - Nube: `vercel.json` (motor en `iad1:0`, apagado por defecto), `api/puerta.mjs`, `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/arrancar.mjs`. SQL: `deploy/supabase-motor.sql`, `supabase-motor-2.sql` (T12, se puede correr dos veces), `supabase-kads.sql`, `supabase-permisos-google.sql`.
 - Respaldo: `deploy/nube/estado.mjs` (T11: baja cada bloque una vez y sube primero lo de menos de 1 MB; nunca `.env`, `.git` ni credenciales). Sesiones de Claude Code y ChatGPT (Codex) del motor, cifradas. Copia en disco comprobada (T15, `deploy/nube/respaldo.mjs`).
+- **Etapa 1 cerrada (2026-12-16, D-079):** https://kads-studio.vercel.app, motor apagado por defecto, 4 productos. En la nube aún no se puede conectar Claude ni ChatGPT: es lo primero de la etapa 2.
 - Importar desde la Mac: `node deploy/nube/respaldo.mjs importar-nube <carpeta>`, con el motor apagado.
 - Guía para el usuario: `deploy/VERCEL-PRO-PASO-A-PASO.md`. Tope de gasto de Vercel: 15 USD al empezar, se ajusta al ver Usage en la etapa 1 (D-062).
 
