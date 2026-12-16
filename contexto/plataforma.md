@@ -6,10 +6,11 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Estado actual
 
-**Plano de la nube en curso (2026-12-15).** Rama `ag/plataforma/nube-ola-1` (worktree `App-nube-ola-1`, en la Mac del dueño): 76 commits sobre `main`, que queda incluido entero. Sin PR abierto y sin fusionar. Nada está desplegado.
+**Plano de la nube en curso (2026-12-15).** Rama `ag/plataforma/nube-ola-1` (worktree `App-nube-ola-1`, en la Mac del dueño): más de 80 commits sobre `main`, que queda incluido entero. Sin PR abierto y sin fusionar. Nada está desplegado.
 
-- **26 de 31 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T23 y T51 a T53. Faltan T54, T55 y las etapas T24 a T26. Evidencia en `masterplan/evidencia/`. Relevo: `masterplan/relevos/06-ola-7.md`.
-- **T21 hecha (`mp-T21`):** la nube cuenta los trabajos en marcha y los espera antes de actualizarse o apagarse. Se hizo con botón «Actualizar»; D-075 lo cambia y lo aplica T55.
+- **28 de 31 tareas hasta la etapa 3 (landing) están hechas** (tags `mp-T*`): T01 a T23 y T51 a T55. Faltan las etapas T24 a T26. Evidencia en `masterplan/evidencia/`. Relevo: `masterplan/relevos/06-ola-7.md`.
+- **T54 hecha (`mp-T54`):** Kads cabe en el Supabase gratis: importa solo productos, 50 MB por archivo, aviso a los 700 MB, menos descarga en reposo y cupo bajo en la puerta para quien no tiene cuenta aprobada.
+- **T55 hecha (`mp-T55`):** en la nube no hay botón «Actualizar». Al llegar una versión nueva, el motor viejo espera sus trabajos hasta 59 minutos, deja leer, guardar y cancelar, y rechaza generaciones nuevas. Sin trabajos, cierra los guardados, espera los que van en camino y cambia. Lo que no termine queda «Por revisar».
 - **Faltan T24 (etapa 1: encender y entrar), T25 (etapa 2: anuncio de imagen real) y T26 (etapa 3: landing real).** Las hace el usuario con `plataforma`, siguiendo la guía.
 - **Después (T27 a T50):** video, etapas 4 y 5, revisión, firmas y diseño. Ver `masterplan/plan/tareas.json`.
 - **Probado en simulación** (modo prueba, proveedores falsos): las pruebas de cada tarea según su evidencia. Con las fallas de abajo.
@@ -43,7 +44,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - **Marca de pago antes de cada pedido de pago, solo en la nube (D-043, D-068).** «Por revisar» no se repite solo.
 - **IA de textos en la nube: solo el dueño (D-042, D-065).** El equipo ve y edita. Abrirla al equipo pediría una clave de pago por uso, que hoy no existe (fase futura).
 - **Sesiones de IA del motor en el respaldo cifrado (decisión del usuario, 2026-12-14).** `.env`, `.git` y credenciales no entran.
-- **La nube se actualizará sola desde `main`, sin botón «Actualizar» (D-075; reemplaza a D-041).** Hasta la etapa 1, Vercel (`kads-studio`) está en «No construyas nada»; después pasa a «Solo producción». Antes de publicar hay que quitar `git.deploymentEnabled:false` de `vercel.json` (T55). Los paquetes firmados se arman en el repositorio privado (D-051).
+- **La nube se actualiza sola desde `main`, sin botón (D-075; reemplaza a D-041).** `vercel.json` solo deja compilar `main`. Hasta la etapa 1, Vercel (`kads-studio`) sigue en «No construyas nada»; después, «Solo producción». No poner `ignoreCommand` en `vercel.json` antes: anula ese freno del panel. Los paquetes firmados se arman en el repositorio privado (D-051).
 - **Repositorio App-nube público por decisión del usuario (D-059).** Los documentos versionados no describen fallas abiertas; ninguna clave ni dato personal va a git.
 - **Fuera de alcance del plano (D-045, D-047):** cobros, planes y clientes; abrir Kads a clientes; reescribir la app; cambiar de base de datos.
 - Contabo: preparado y no comprado; es respaldo de fase futura.
@@ -53,7 +54,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 
 ## Pendientes
 
-1. **T54 y T55:** adaptar Kads al Supabase gratis y a la actualización sola desde `main`, en ese orden. Quien: `plataforma`.
+1. **Antes de T24:** que los guardados automáticos no vayan a `main` (`lib/guardado.js` sube a la rama en la que esté la carpeta; cada subida publicaría la nube). Además `npm audit`, búsqueda de secretos y el CI `probar-nube.yml`. Quien: `plataforma`.
 2. **T24 (etapa 1):** el usuario despliega con `deploy/VERCEL-PRO-PASO-A-PASO.md`: proyecto de Vercel «Kads», tope de 15 USD, SQL, variables y Google. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
 4. Correr `probar-imagen-ads` en una copia completa, con `app/muestras/`.

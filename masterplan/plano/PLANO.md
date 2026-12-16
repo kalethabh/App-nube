@@ -1,6 +1,6 @@
 # Plano · Kads Studio
 
-> Generado por Masterplan el 2026-12-15. Este archivo basta para construir el proyecto: no hace falta el plugin ni la conversación en que se diseñó. Lo puede seguir cualquier IA que lea archivos y corra comandos (Claude Code, Codex, Antigravity, Gemini CLI, Grok, Hermes, Cursor). Empieza por la sección 1.
+> Generado por Masterplan el 2026-12-16. Este archivo basta para construir el proyecto: no hace falta el plugin ni la conversación en que se diseñó. Lo puede seguir cualquier IA que lea archivos y corra comandos (Claude Code, Codex, Antigravity, Gemini CLI, Grok, Hermes, Cursor). Empieza por la sección 1.
 
 ## 1. Cómo construir con este plano
 
@@ -9,7 +9,7 @@ Construye en una sesión nueva, en la carpeta del proyecto. Quien diseñó no co
 1. Lee este archivo completo, de la sección 1 a la última.
 2. Copia la configuración del proyecto sin pisar nada: `node masterplan/plano/copiar.mjs`.
 3. Corre la preparación de la sección "Preparar todo" en orden.
-4. Construye las 50 tareas del "Orden de construcción", una a la vez.
+4. Construye las 55 tareas del "Orden de construcción", una a la vez.
 
 Los comandos de Verificar y Checkpoint corren en bash, zsh, Git Bash o PowerShell. Para probar que un comando falla con un código exacto se usa `node masterplan/bin/masterplan.mjs salida <código> -- <comando>`, que queda instalado al copiar la configuración.
 
@@ -116,10 +116,10 @@ Lectura del código el 2026-12-15. Los dos primeros impedirían usarla o gastar�
 5. La puerta no pasa la dirección real de quien entra; el límite de intentos sería común a todos. → PRE-003
 
 ##### ADR-003 · El motor se enciende a mano y solo con lo incluido
-- **Límite del usuario (D-045):** solo Vercel Pro con su uso incluido y Supabase Pro con un proyecto Micro. Nada que cobre aparte.
+- **Límite del usuario (D-045, D-071):** solo Vercel Pro con su uso incluido y Supabase en una organización gratis aparte. Nada que cobre aparte.
 - **Consecuencia:** la memoria cuesta 0,17 USD por hora, así que los 20 USD incluidos alcanzan para unas **90 a 100 horas al mes, cerca de 3 al día**. Kads no puede quedar encendida todo el día. Se enciende para trabajar y se apaga al terminar.
 - **Cómo se cumple:** un tope en el proyecto de Vercel con pausa automática: 18 USD menos lo que gasten al mes los otros proyectos de la misma cuenta, porque los 20 son de todos. No se pone pausa a toda la cuenta, para no apagar los otros proyectos. [Cuenta desde el primer dólar](https://vercel.com/docs/spend-management) y, al pausar, [también se detiene el motor](https://vercel.com/docs/daemons/managing-daemons). No es instantáneo; por eso 18 y no 20. Cada dólar que gasten otros proyectos quita unas 6 horas de motor. Al empezar el mes siguiente se reanuda a mano.
-- **Mientras tanto:** conviene tener hasta 5 GB de anuncios activos, porque cada encendido los vuelve a bajar. Es una recomendación con aviso (NUBE-015). Si la Mac tiene más, los anuncios viejos se quedan en la copia del disco.
+- **Mientras tanto:** la nube empieza solo con los productos (D-074) y avisa al pasar de 700 MB (NUBE-015), porque Supabase gratis guarda 1 GB y cada encendido vuelve a bajar los datos activos de los 5 GB del mes. Si la Mac tiene más, los anuncios viejos se quedan en la copia del disco.
 - **Construcción:** máquina Basic fija (0,007 USD por minuto), no la automática, que puede elegir una más cara. Se guardan las 2 últimas imágenes del motor, porque el espacio también descuenta del uso incluido (0,10 USD por GB al mes).
 
 ##### ADR-004 · Proveedores e IA de textos, como hoy
@@ -159,14 +159,13 @@ Costo adicional: **0 USD**. Las generaciones salen del saldo que ya tienes en ki
 | Concepto | 1× (uso previsto) | 10× más videos |
 |---|---|---|
 | Vercel Pro, con 20 USD de uso | 20 | 20, se pausa al llegar al tope |
-| Supabase Pro, con un proyecto Micro | 25 | 25 |
+| Supabase, organización gratis aparte | 0 | no alcanza; se decide antes de la etapa 4 |
 | Complementos y otros servicios | 0 | 0 |
-| **Total USD** | **45** | **45** |
+| **Total USD** | **20** | **por decidir** |
 | Horas de motor al mes | unas 90 a 100 | las mismas: no alcanzan |
 
 Reparto previsto de los 20 USD: motor 15 a 17, construcción e imágenes 1 a 2, web 1. Es cálculo, no medición; la etapa 1 lo mide.
-**Condición en Supabase:** el plan incluye crédito para [un solo proyecto Micro por organización](https://supabase.com/docs/guides/platform/manage-your-usage/compute). Si en esa organización ya hay otro proyecto activo, el de Kads sumaría unos 10 USD al mes. Se revisa antes de crearlo; si pasa, se avisa y no se crea.
-**Al pasar los límites de Supabase** (100 GB guardados, 250 GB de descarga) con el [tope encendido](https://supabase.com/docs/guides/platform/cost-control), no cobra: limita el servicio hasta el ciclo siguiente.
+**Límites de Supabase gratis (D-072):** 1 GB de archivos, 5 GB de descarga al mes, 500 MB de base, 50 MB por archivo, pausa tras una semana sin uso y sin copias automáticas. Al pasarlos no cobra: limita. El plan se vuelve a decidir antes de abrir el video (etapa 4).
 Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por proyecto](https://vercel.com/docs/spend-management), [construcción](https://vercel.com/docs/builds/managing-builds), [imágenes](https://vercel.com/docs/container-registry/limits-and-pricing), [límites del motor](https://vercel.com/docs/daemons/limits).
 
 #### Riesgos
@@ -180,7 +179,7 @@ Fuentes, 2026-12-15: [precios de Vercel](https://vercel.com/pricing), [tope por 
 | Kads sumaría un segundo proyecto pagado en Supabase | Revisar la organización antes de crearlo | 2 |
 | El video no cabe en 8 GB | Pico medido de 5,0 GB, NUBE-006, prueba real en la etapa 4 | 2 |
 | Encender tarda demasiado | NUBE-004, NUBE-015 y tiempo medido en las etapas 1 y 4 | 2 |
-| Un video largo demora la actualización | NUBE-009 publica sola al terminar | 2 |
+| Un video largo demora la actualización | NUBE-009: el motor viejo lo espera hasta 59 minutos; si no termina, queda «Por revisar» | 2 |
 | Licencia de Remotion: es gratis [hasta 3 personas](https://www.remotion.dev/docs/license); con 4 cobra (2026-12-15) | Máximo 3 personas hacen videos | 2 |
 | Cambia o falla el motor en beta de Vercel | Volver a la Mac con la copia de NUBE-010 | 2 |
 | Una página ajena ataca la máquina que tiene claves | PRE-002, PRE-006, PRE-009; si no hay protección, Landings sigue cerrada en la nube | 1 y 2 |
@@ -205,7 +204,7 @@ Cada paso se fusiona con el «sí» del usuario, porque fusionar publica a las c
 
 **Imágenes de las landings:** salen de la cuenta de ChatGPT del dueño, que se conecta en la etapa 1. Gastan su plan, no kie.ai.
 
-**Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización de Supabase sin otro proyecto activo y con tope de gasto · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 2 GB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
+**Lista para encender (la hace el usuario):** gasto de los otros proyectos de Vercel revisado · tope con pausa en el proyecto de Kads (18 USD menos ese gasto) · máquina de construcción Basic · organización gratis de Supabase, aparte de Control EFFI · proyecto «Kads» · los cuatro SQL, incluido `supabase-motor-2.sql` · archivos de hasta 50 MB · variables en Vercel · `KADS_CIFRADO` en el gestor · Google · correo de administrador reservado · copia de la Mac en un disco.
 
 #### Asumí esto
 Corrígelo en una línea si no es así.
@@ -247,7 +246,9 @@ Es un solo negocio: no hay `org_id`. Los permisos separan secciones, no proyecto
 alter table public.kads_motor_lider
   add column if not exists fase text not null default 'apagado'
     check (fase in ('apagado','preparando','listo')),
-  add column if not exists fase_desde timestamptz not null default now();
+  add column if not exists fase_desde timestamptz not null default now(),
+  add column if not exists fallas integer not null default 0,
+  add column if not exists ultima_falla timestamptz;
 alter table public.kads_motor_estado
   add column if not exists copia_externa timestamptz,
   add column if not exists bytes_activos bigint;
@@ -260,7 +261,8 @@ alter table public.kads_motor_estado
 | `kads_motor_medir(dueno, cerca, bytes)` | motor | Anota cuánto pesan los datos activos, si tiene el turno |
 | `kads_motor_copia_externa(fecha)` | comando de copia | Anota la fecha de la última copia comprobada |
 
-**Qué se muestra:** turno vencido y `apagado` → apagado · `preparando` con turno vigente → preparándose · turno vencido y `preparando` o `listo` → falla · turno vigente y `apagado` → preparándose, porque acaba de tomar el turno.
+**Qué se muestra:** turno vencido y `apagado` → apagado · `preparando` con turno vigente → preparándose · turno vencido y `preparando` o `listo` → falla · turno vigente y `apagado` → preparándose, porque acaba de tomar el turno. · turno vigente y `listo` → listo.
+**Motor nuevo:** cuando el turno cambia de motor, un disparador devuelve la fase a `apagado`; así nunca se ve «listo» mientras el nuevo restaura. Si el anterior no salió en orden suma 1 a `fallas`; llegar a `listo` la pone en 0. Con 2 o más se muestra «falla», aunque otro motor lo esté intentando.
 
 #### Marca de un pedido de pago
 Vive junto al archivo de salida, en el `.kie-pendiente.json` que el motor ya usa, y en uno igual para voz. Hoy se escribe al recibir el número; ahora también antes:
@@ -319,7 +321,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | Entrada | Quién llega | Qué la protege |
 |---|---|---|
 | Puerta de Vercel | Internet | Dominio fijo, mismo origen, sesión, sección permitida y límites |
-| Subidas | Persona con sección | Enlace de un solo uso, 2 GB, 2 horas, ruta y persona fijas |
+| Subidas | Persona con sección | Enlace de un solo uso, 50 MB, 2 horas, ruta y persona fijas |
 | Conector de Claude e importación de Chrome | Internet, con su clave | Apagados por defecto, clave propia y costo aceptado |
 | Motor | Nadie desde fuera | No tiene puerto público; solo toma pedidos cifrados de la fila |
 
@@ -345,7 +347,7 @@ Fases 3 y 4 · 2026-12-15 · Las fallas concretas no se describen aquí porque e
 | anónimo | Ver la entrada y pedir acceso |
 | `pendiente`, `rechazado` | Nada más que ver su estado |
 | `empleado`, `socio` | Solo las secciones que el dueño les marque; en la nube, nunca las de IA de textos (NUBE-014) |
-| `owner` | Todo lo que su etapa tenga abierto: usuarios, Ajustes, Actualizar. Es uno solo y exige Google verificado |
+| `owner` | Todo lo que su etapa tenga abierto: usuarios y Ajustes (y, en la Mac y las copias instaladas, Actualizar; en la nube no hay botón). Es uno solo y exige Google verificado |
 | sistema | Puerta y motor, con la llave de servicio |
 
 Los roles se cambian solo por la función `kads_cambiar_acceso`, que comprueba en la base que pide el dueño.
@@ -361,7 +363,7 @@ L leer · C crear · A cambiar · B borrar. Vacío = negado.
 | Respaldos `kads-motor` | | | | | CLB |
 | Tránsito `kads-transferencias` | | | enlace firmado propio | enlace firmado propio | CLB |
 | Secciones de la app | | | CLAB si está marcada | CLAB | |
-| Ajustes, Usuarios, Actualizar | | | | LA | |
+| Ajustes, Usuarios (y Actualizar fuera de la nube) | | | | LA | |
 | `GET /api/nube/estado` | L estado | L estado | L estado | L estado y copia | |
 
 **Política por fila (RLS):** encendida en todas las tablas `kads_`, sin ninguna política de lectura ni escritura y con permisos retirados a `anon` y `authenticated`. Las personas solo usan funciones que comprueban `auth.uid()`; las del motor solo las llama `service_role`. Vale igual para lo nuevo de `datos.md`.
@@ -373,12 +375,13 @@ En Vercel, entorno Production, marcados como Sensitive, salvo la firma. Ninguno 
 
 | Variable | Quién la lee |
 |---|---|
-| `KADS_SUPABASE_SERVICE_ROLE`, `KADS_CIFRADO`, `KADS_DEPLOY_HOOK` | Puerta y supervisor del motor; la app no las recibe |
+| `KADS_SUPABASE_SERVICE_ROLE`, `KADS_CIFRADO` | Puerta y supervisor del motor; la app no las recibe |
 | `KIE_API_KEY`, `ELEVENLABS_API_KEY`, `APIFY_TOKEN` y las demás de proveedores | App en el motor; la IA de textos no |
 | `KADS_FIRMA_PRIVADA` (en GitHub Actions de App-nube, no en Vercel) | Solo el flujo que arma y firma el paquete |
 | `GMAIL_CORREO`, `GMAIL_CLAVE_APP` (opcionales) | App en el motor, para NUBE-013 |
 | Sesión de Claude y Codex | App en el motor; se respaldan cifradas, por decisión del usuario |
 
+`KADS_DEPLOY_HOOK` ya no se usa (la nube se actualiza sola desde `main`): si quedó puesta en Vercel de antes, hay que borrarla, y el motor no se la pasa a la app.
 No son secretas: `KADS_ETAPA`, `KADS_SUPABASE_URL`, `KADS_SUPABASE_ANON`, `KADS_URL_PUBLICA`.
 Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no se cambia sin volver a cifrar el respaldo. En las pruebas automáticas todas son falsas.
 
@@ -388,8 +391,8 @@ Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no
 |---|---|
 | Entrar | En 15 minutos: 10 por cada pareja de correo y dirección, y 30 por dirección. Nunca por correo solo, para que nadie bloquee a otro |
 | Estado del motor | 120 por minuto y dirección |
-| Pedidos sin sesión | 30 por minuto y dirección |
-| Pedidos con sesión | 600 por minuto y persona |
+| Pedidos sin cuenta aprobada | 30 por minuto y dirección, aunque sean varias cuentas, con un cuerpo de hasta 16 KB; lo demás se rechaza antes de guardarlo |
+| Pedidos con cuenta aprobada | 600 por minuto y persona |
 | Subidas | 30 a la vez por persona |
 | Generaciones de pago | Las filas actuales, siempre con costo aceptado |
 
@@ -397,7 +400,8 @@ Si se filtra una clave, se cambia en su proveedor y en Vercel. `KADS_CIFRADO` no
 `Content-Security-Policy` con `default-src 'self'` y `frame-ancestors 'self'`, más lo que las pantallas usen de verdad; `X-Content-Type-Options: nosniff`; `Referrer-Policy: same-origin`; `Strict-Transport-Security` de un año en HTTPS. Las landings clonadas siguen aisladas, con su propia política.
 
 #### Excepciones aceptadas
-- La clave de la firma vive en el repositorio privado, nunca en el público: protege si alguien toma el público o su token, no si toma la cuenta completa de GitHub. Esa cuenta debe tener verificación en dos pasos.
+- Las capturas de landings en la Mac siguen con el lanzador de Remotion, como antes; ahora con red y ventanas limitadas. En la nube no se capturan landings con programas propios. Pasarlas al navegador protegido está en `backlog.md`.
+- La clave de la firma vive como secreto de GitHub en App-nube y no en `kads-studio`: protege si alguien toma `kads-studio` o su token, no si toma la cuenta completa de GitHub. App-nube es público (D-059); sus secretos no se pueden leer y los cambios de terceros corren sin ellos. Esa cuenta debe tener verificación en dos pasos.
 - La puerta y el motor usan la llave de servicio, que se salta las políticas. Por eso la sección se revisa dos veces.
 - Todas las personas con una sección comparten lo que hay en ella.
 - La clave vieja del conector queda en el historial de git; ya no sirve.
@@ -431,12 +435,17 @@ La contesta la puerta sin pasar por el motor, así que responde aunque esté apa
 | Sección que no ha llegado a su etapa, en la nube | 403 `SECCION_SIN_ABRIR`, también al dueño; el conector responde 404 | NUBE-012 |
 | `GET /api/acceso/yo` | En la nube agrega `etapa` | NUBE-012 |
 | Sección con IA de textos, en la nube y sin ser dueño | 403 `SOLO_DUENO_EN_NUBE` | NUBE-014 |
-| `POST /api/actualizar/publica` y `/api/github/actualizar` | En la nube, con trabajos en curso: 202 `{ esperando: n }` y publica al terminar | NUBE-009 |
+| `POST /api/actualizar/publica`, `/api/github/actualizar` y `/api/actualizar/cancelar` | En la nube, solo el dueño (los demás, 403 «Solo el administrador actualiza Kads»; sin sesión, 401): 409 `SE_ACTUALIZA_SOLA`, «la nube se actualiza sola cuando se fusiona un cambio en main». No se encola nada. El resto de `/api/actualizar/…` (ZIP): 409. Un pedido de actualizar que una puerta anterior dejó en la cola recibe el mismo 409 del motor | NUBE-009 |
+| Una generación nueva (rutas que arrancan trabajo: producir, rehacer, generar, chat, `/mcp`…) mientras el motor viejo espera sus trabajos para apagarse | 409 `ACTUALIZACION_EN_ESPERA` `{ error, codigo, faltan }`: dice cuántos trabajos faltan y que Kads se actualiza sola. Antes pasa por el ingreso y el permiso (401 o 403 sin el número). Lecturas, guardados, detener y cancelar siguen | NUBE-009 |
+| Cualquier escritura, cuando el motor viejo ya no espera trabajos (terminaron o se acabaron los 59 minutos) y solo guarda y se apaga | 503 `ACTUALIZANDO`: «Kads está cambiando a la versión nueva». Las lecturas siguen hasta el final | NUBE-009 |
+| `GET /api/estado` (solo si la app contesta 200) | Mientras el motor espera sus trabajos para apagarse, agrega `servidor.actualizacion`: `{ estado: 'esperando', faltan, mensaje, desde }` («Falta 1 trabajo» / «Faltan 2 trabajos. Kads se actualiza sola al terminar»). Sin espera no trae nada. Ya no existe `servidor.reinicioPedido` en la nube ni los estados `enviada` y `fallo` | NUBE-009 |
 
 #### Entre la puerta y el motor
 El pedido cifrado suma `ip`. El supervisor la entrega a la app en `x-kads-ip` junto al código de control de ese arranque; sin el código correcto, la app ignora la cabecera. La puerta ya descarta las cabeceras `x-kads-` que lleguen de internet.
 
-Revisión de vida: `GET /vida` en el supervisor, puerto interno 8080, sin salida a internet. Responde 200 si su ciclo avanzó en el último minuto, también mientras espera turno o restaura; si no, 503. La consulta Vercel con [`livenessProbe`](https://vercel.com/docs/daemons/config-reference) en `vercel.json`: cada 30 segundos, 5 de espera y 6 fallas seguidas para reiniciar.
+Revisión de vida: `GET /vida` en el supervisor, puerto interno 8080, sin salida a internet. Responde 200 si su ciclo avanzó en el último minuto, también mientras espera turno o restaura, y además mira que la app conteste (le pregunta cada 15 s con 5 s de espera; un minuto seguido sin respuesta es 503, y mientras arranca solo cuenta tras su propio tope); si no, 503. La consulta Vercel con [`livenessProbe`](https://vercel.com/docs/daemons/config-reference) en `vercel.json`: cada 30 segundos, 5 de espera y 6 fallas seguidas para reiniciar.
+
+`GET /__kads_motor` (solo por loopback y con el código de control) contesta `{ ocupado, faltan }`: `faltan` cuenta nombres únicos de anuncios activos, en fila o con un proceso (uno que solo espera la renovación del plan de la IA no cuenta: se retoma al arrancar), más 1 si algo más impide reiniciar (en la nube: toda sesión de IA, fichas, guiones, video propio, chats de imágenes, investigaciones, edición y exportación de anuncios, landings, embudo, cambiar, sketch). «Actualizar» lo usa para contar, y vuelve a contar después de guardar y antes de llamar al enlace. El apagado del motor usa la misma cuenta: con la app sana espera hasta 59 min; si la app ya terminó, o pasan 2 minutos seguidos sin una respuesta buena (`KADS_SIN_APP_MS` solo puede acortarlos), cierra la app, guarda y suelta el turno sin esperar más. Mientras «Actualizar» espera, una generación nueva se «sondea» primero en la app (`x-kads-sondeo: 1` + el código de control; contesta 204 después de sus porteros de ingreso y permiso y antes de cualquier ruta): quien no tiene sesión o permiso recibe su 401/403, sin el número de trabajos; si la app no contesta, un 503 corto.
 
 #### Comando
 `node deploy/nube/respaldo.mjs copiar-nube <carpeta>`: baja, comprueba y anota la fecha. Pide las claves sin mostrarlas. Sale con 0 solo si la copia abre completa.
@@ -582,7 +591,7 @@ Fases 3 y 4 · 2026-12-15 · Solo lo que cambia. Las pantallas actuales y su ord
 | Landings | Función cerrada, si la nube no puede proteger el navegador | PRE-009 |
 | Mis anuncios, Usuarios y la cuenta | Error con «Reintentar» | UI-002 |
 | Usuarios | «Solo tú» en las secciones con IA de textos, «Etapa {n}» en las cerradas y aviso del SQL que falta | NUBE-014, PRE-005 |
-| Ventana de Actualizar | «Faltan {n} trabajos. Kads se actualiza sola al terminar.» y «Cancelar» | NUBE-009 |
+| Aviso de actualización en la nube (sin botón) | «Faltan {n} trabajos. Kads se actualiza sola al terminar.»; «Recargar» si la pestaña quedó vieja | NUBE-009 |
 | Menú e Inicio | En la nube, solo lo de las etapas abiertas | NUBE-012 |
 | Imágenes del lote | «Por revisar» con sus dos opciones | NUBE-005 |
 | Todas | Foco, contraste, título y pestañas | UI-001, 003, 004, 007 |
@@ -741,8 +750,8 @@ CUANDO el motor arranca, EL SISTEMA DEBE bajar cada bloque del respaldo una sola
 Verifica: almacén simulado que cuenta descargas; una por bloque. Con un bloque dañado no se cambia ningún archivo.
 
 ##### NUBE-005 · Un corte no hace pagar dos veces
-CUANDO el motor va a hacer un pedido de pago, EL SISTEMA DEBE guardar antes en la nube la marca de ese intento, y su número en 10 segundos o menos después de recibirlo, aunque a la vez se respalde un archivo grande. Si la marca no queda guardada en 30 segundos, no pide nada.
-Verifica: cerrar el motor a la fuerza con un clip en camino y un video de 500 MB subiendo; al volver retoma el pedido y el proveedor simulado cobra uno. Si al volver hay marca sin número, queda «Por revisar» y no se repite solo.
+CUANDO el motor de la nube va a hacer un pedido de pago, EL SISTEMA DEBE guardar antes en la nube la marca de ese intento, y su número en 10 segundos o menos después de recibirlo, aunque a la vez se respalde un archivo grande. Si la marca no queda guardada en 30 segundos, no pide nada.
+Verifica: cerrar el motor a la fuerza con un clip en camino y un video de 500 MB subiendo; al volver retoma el pedido y el proveedor simulado cobra uno. Si al volver hay marca sin número, queda «Por revisar» y no se repite solo. En la Mac todo sigue como hoy.
 
 ##### NUBE-006 · Un video a la vez y sin quedarse colgado
 MIENTRAS la app corre en la nube, EL SISTEMA DEBE armar un solo video a la vez; si el navegador que lo arma se cierra, reintentar una vez y después mostrar el error.
@@ -756,9 +765,11 @@ Verifica: apagado en orden, arranque y cierre a la fuerza muestran tres mensajes
 SI el motor deja de atender durante 4 minutos ENTONCES EL SISTEMA DEBE reiniciarlo; esperar turno o restaurar datos no cuenta como trabado.
 Verifica: motor congelado a propósito se reinicia; una restauración simulada de 20 minutos no.
 
-##### NUBE-009 · La nube se actualiza solo cuando se pide
-CUANDO se sube una rama o se fusiona en `main`, EL SISTEMA DEBE dejar la nube como está; solo «Actualizar» publica. Si hay generaciones en curso, deja de aceptar nuevas, dice cuántas faltan y publica sola al terminar; se puede cancelar.
-Verifica: una fusión de prueba no crea despliegue; «Actualizar» crea uno y conserva un producto recién creado. Pedido con un video en marcha, publica al terminar ese video. No verificado: si el enlace de despliegue funciona con los automáticos apagados; si no, se usa la opción de Vercel que omite la construcción.
+##### NUBE-009 · La nube se actualiza sola desde main
+CUANDO se fusiona un cambio en `main`, EL SISTEMA DEBE publicar la nube sin que nadie pulse nada, y CUANDO se sube cualquier otra rama, EL SISTEMA DEBE no compilar nada. En la nube no hay botón «Actualizar» ni Deploy Hook (D-075; reemplaza a D-041).
+CUANDO la versión nueva llega con generaciones en curso, EL MOTOR VIEJO DEBE seguir atendiendo hasta 59 minutos: deja leer, guardar y cancelar, rechaza solo las generaciones nuevas diciendo cuántos trabajos faltan, y la pantalla lo muestra sin tapar nada. Al terminar el último trabajo (o a los 59 minutos) cierra toda escritura, espera las que iban en camino, guarda todo y suelta el turno: nada aceptado se pierde.
+Un trabajo pagado que no alcanzó a terminar (los 59 minutos, o el motor muere) NUNCA se pide dos veces: el motor nuevo lo retoma por su número o lo deja «Por revisar».
+Verifica: una fusión de prueba en `main` crea un despliegue y una rama AG no; con un video en marcha, el motor viejo lo espera y el nuevo no lo vuelve a pedir; con un proveedor falso que cuenta pedidos, un corte a los 59 minutos y una muerte brusca dejan exactamente uno; Kads en la nube no muestra «Actualizar» y la Mac y las copias instaladas sí. No verificado hasta la etapa 1: que Vercel respete `git.deploymentEnabled` con nombres de rama que llevan `/` y que apague el motor con SIGTERM esperando su hora; hasta entonces el panel sigue en «Don't build anything» (D-073) y la etapa 1 se publica a mano.
 
 ##### NUBE-010 · Una copia fuera de Supabase
 CUANDO el dueño corre el comando de copia, EL SISTEMA DEBE bajar a un disco el último respaldo, comprobar que abre y anotar la fecha; con más de 7 días sin copia, avisar en Inicio.
@@ -782,6 +793,8 @@ Verifica: por cada etapa, el menú y la API muestran solo lo abierto; un enlace 
 | 4. Video | Nuevo anuncio, Anuncios, Producción, Entrega, Editor, Progreso |
 | 5. Las demás | Investigación, Embudo, Shopify, Chat de imágenes, Inspiración, S.E.P, Oficina, Sketch, Clonar video y el conector de Claude |
 
+«Cambiar producto» abre con Video y la Fábrica en la 5. En la etapa 2, crear un anuncio «De un video» espera al video, y «Desde la investigación» usa las que vinieron de la Mac.
+
 El embudo va en la 5: usa las fotos de una landing, pero es otra sección, con su propio generador de imágenes de pago.
 
 ##### NUBE-013 · Avisar si el motor quedó encendido sin uso
@@ -793,12 +806,12 @@ MIENTRAS la IA de textos use la sesión personal del dueño, EL SISTEMA DEBE neg
 Verifica: un empleado con Nuevo anuncio marcado recibe 403 en la nube y entra en la Mac; Usuarios muestra esas secciones como «Solo tú».
 
 ##### NUBE-015 · Saber cuánto pesa lo que se descarga al encender
-CUANDO los datos activos pasan de 4 GB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo.
-Verifica: con 4,1 GB simulados aparece y con 3,9 no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
+CUANDO los datos activos pasan de 700 MB, EL SISTEMA DEBE avisar al dueño en Inicio con el tamaño; es un aviso, no un bloqueo (Supabase gratis guarda 1 GB; D-072).
+Verifica: con 710 MB simulados aparece y con 690 MB no. La etapa 4 anota cuánto tarda en encender; si pasa de 10 minutos, se corrige antes de seguir.
 
 ##### NUBE-016 · Nunca gastar más de lo ya pagado
-CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, el tope de gasto queda encendido y Kads usa un solo proyecto Micro.
-Verifica: captura de los dos topes antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
+CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, Kads usa un solo proyecto en una organización gratis aparte, que al pasarse limita y no cobra (D-071, D-072).
+Verifica: captura del tope de Vercel y del plan Free de Supabase antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
 
 #### Preguntas abiertas
 Ninguna.
@@ -845,11 +858,11 @@ EL SISTEMA DEBE instalar todos los paquetes de Remotion en una misma versión ex
 Verifica: `npm audit --audit-level=high` sale 0 en `app/` y `remotion/`, o cada aviso restante queda en `seguridad.md` › Excepciones; un video de prueba se exporta en Mac y en Windows.
 
 ##### PRE-008 · Las actualizaciones se comprueban antes de instalarse (cierra SEG-007, paso 3)
-CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Arma y firma el flujo del repositorio privado; el público nunca tiene la clave; `npm run publicar` deja de subir paquetes sin firma.
+CUANDO una copia instalada descarga una versión, EL SISTEMA DEBE comprobar su firma con una clave pública incluida en la app y negarse a instalar si no coincide. Arma y firma el flujo de App-nube; `kads-studio` nunca tiene la clave; `npm run publicar` deja de subir paquetes sin firma.
 Verifica: prueba con paquete bueno, paquete alterado y firma ausente; solo el primero se instala y los otros dejan la versión anterior funcionando.
 
 ##### PRE-009 · Las páginas ajenas se abren en un navegador protegido (cierra SEG-008, paso 2, antes de la etapa 3, Landings)
-CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida en Mac y Windows, y en la nube; si la máquina de la nube no permite esa protección, dejar cerradas allí las funciones que abren páginas ajenas.
+CUANDO la app abre una página ajena, EL SISTEMA DEBE usar el navegador con su protección encendida y sin dejarlo llegar a direcciones internas en Mac y Windows, y en la nube; si la máquina de la nube no permite esa protección, dejar cerradas allí las funciones que abren páginas ajenas.
 Verifica: prueba que lee los argumentos de arranque por sistema; no aparece `--no-sandbox` al abrir páginas ajenas. En la nube sin protección, clonar responde que la función está cerrada.
 
 #### Preguntas abiertas
@@ -867,7 +880,7 @@ El `.gitignore` va antes de cualquier commit con código; si una tarea lo crea, 
 
 ## 12. Orden de construcción
 
-50 tareas en 18 olas. Las de una misma ola no dependen entre sí; aun así, si construyes solo, hazlas en este orden.
+55 tareas en 18 olas. Las de una misma ola no dependen entre sí; aun así, si construyes solo, hazlas en este orden.
 
 ### T01 · Una sola orden para las pruebas que ya existen
 Ola 1 · requisitos BASE-001
@@ -1015,7 +1028,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T05`.
 ### T07 · Límite de intentos por persona
 Ola 3 · depende de T05, T06 · módulo seguridad · requisitos PRE-003
 
-**Hacer.** Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra.
+**Hacer.** Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra. En la puerta, si falta la función de permisos, reconocer al dueño por su rol para que pueda actualizar, y decir qué SQL falta.
 Archivos: `app/server/lib/acceso.js`, `app/server/lib/cuentas-locales.js`, `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `app/herramientas/probar-limites.mjs`
 
 **Hecho cuando.**
@@ -1157,13 +1170,15 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T11`.
 ### T13 · Páginas ajenas en un navegador protegido
 Ola 5 · depende de T03, T07 · módulo nube · requisitos PRE-009
 
-**Hacer.** Quitar --no-sandbox al abrir páginas ajenas. En la nube, comprobar una vez al arrancar si Chrome abre con su protección; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. El armado de videos propios no cambia.
+**Hacer.** Páginas ajenas sin --no-sandbox y con la red de Chrome pasando por un proxy local que usa descarga-segura.js, también en redirecciones, scripts y subrecursos. Al arrancar en la nube, comprobar si Chrome abre protegido; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. En rutas/landings.js, decidir los archivos internos de una plantilla sobre la ruta ya resuelta. El armado de videos propios no cambia.
 Archivos: `app/server/lib/landings/navegador.js`, `app/server/lib/landings/medir.js`, `app/server/lib/landings/capturas.js`, `app/server/rutas/landings.js`, `app/herramientas/probar-navegador-protegido.mjs`
 
 **Hecho cuando.**
 - CUANDO se abre una página ajena en Mac o Windows EL SISTEMA DEBE arrancar Chrome sin --no-sandbox
+- CUANDO una página ajena pide o redirige a una dirección interna EL SISTEMA DEBE impedir que Chrome llegue a ella
 - CUANDO la nube no admite la protección y se pide clonar EL SISTEMA DEBE responder 409 FUNCION_CERRADA_EN_NUBE sin abrir nada
 - CUANDO se clona una página en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy
+- CUANDO se pide un archivo interno de una plantilla con %2F en la ruta EL SISTEMA DEBE responder 404
 
 **Verificar** (cada comando debe salir 0):
 ```bash
@@ -1181,14 +1196,15 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T12`.
 ### T14 · Marca antes de cada imagen de pago
 Ola 5 · depende de T08, T11 · módulo nube · requisitos NUBE-005
 
-**Hacer.** Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video.
+**Hacer.** Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella, solo en la nube: en la Mac nada cambia. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video. En motor.mjs: crearEstado con segundoPlano, vaciar() al apagar y actualizar, y cubreDesde para saber si la marca ya quedó guardada.
 Archivos: `produccion/marca-pedido.js`, `produccion/kie-client.js`, `deploy/nube/motor.mjs`, `app/herramientas/probar-marca-pedido.mjs`
 
 **Hecho cuando.**
 - CUANDO el motor se cierra con una imagen en camino EL SISTEMA DEBE retomarla al volver con un solo cobro simulado
 - CUANDO el corte ocurre entre la marca y el número EL SISTEMA DEBE dejarlo «Por revisar» y no pedirlo otra vez
 - CUANDO la marca no queda respaldada en 30 segundos EL SISTEMA DEBE no hacer el pedido y decirlo
-- CUANDO corre en la Mac EL SISTEMA DEBE pedir con la misma rapidez de hoy
+- CUANDO corre en la Mac EL SISTEMA DEBE pedir, reintentar y repetir igual que hoy, sin dejar piezas bloqueadas
+- CUANDO falla antes de mandar el pedido, como sin clave, EL SISTEMA DEBE no dejar marca
 
 **Verificar** (cada comando debe salir 0):
 ```bash
@@ -1206,7 +1222,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T13`.
 ### T15 · Copia en disco, comprobada
 Ola 5 · depende de T11, T12 · módulo nube · requisitos NUBE-010
 
-**Hacer.** Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet.
+**Hacer.** Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet. Al importar desde la Mac, anotar también el peso con kads_motor_medir antes de soltar el turno.
 Archivos: `deploy/nube/respaldo.mjs`, `app/herramientas/probar-copia-nube.mjs`
 
 **Hecho cuando.**
@@ -1253,11 +1269,11 @@ git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acc
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T15`.
 
-### T17 · Descargas seguras en imágenes, tiendas y ganadores
+### T17 · Descargas seguras en imágenes y tiendas
 Ola 5 · depende de T03 · módulo seguridad · requisitos PRE-002
 
-**Hacer.** Pasar por descarga-segura.js las descargas que encontró T03 en estos archivos: products.json de una tienda, estructuras y medios de ganadores. Conservar sus listas de sitios permitidos.
-Archivos: `app/server/lib/shopify/trabajos.js`, `app/server/lib/imagen-ads/estructuras.js`, `app/server/lib/ganadores.js`, `app/herramientas/probar-descargas-restantes.mjs`
+**Hacer.** Pasar por descarga-segura.js products.json de una tienda y las estructuras de imagen. Agregar al cliente la opción permitirSalto, que revisa cada redirección contra la lista de sitios permitidos. Los medios de ganadores van en T33, porque sirven video por partes.
+Archivos: `app/server/lib/shopify/trabajos.js`, `app/server/lib/imagen-ads/estructuras.js`, `app/server/lib/descarga-segura.js`, `app/herramientas/probar-descarga-segura.mjs`, `app/herramientas/probar-descargas-restantes.mjs`
 
 **Hecho cuando.**
 - CUANDO la dirección o su redirección es interna EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA
@@ -1273,14 +1289,14 @@ node app/herramientas/probar-imagen-ads.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m "[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores" && git tag mp-T17
+git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/descarga-segura.js app/herramientas/probar-descarga-segura.mjs app/herramientas/probar-descargas-restantes.mjs && git commit -m "[AG-ventas] T17: Descargas seguras en imágenes y tiendas" && git tag mp-T17
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T16`.
 
 ### T18 · Saber si el motor está apagado, preparándose o falló
 Ola 6 · depende de T12, T14 · módulo nube · requisitos NUBE-007, NUBE-008
 
-**Hacer.** Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md.
+**Hacer.** Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md. Anotar preparando apenas toma el turno. Con 2 o más fallas seguidas (columna fallas) mostrar falla. Un error al guardar no debe impedir que el motor suelte el turno y salga.
 Archivos: `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/pagina-estado.mjs`, `vercel.json`, `app/herramientas/probar-estado-motor.mjs`
 
 **Hecho cuando.**
@@ -1332,7 +1348,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T18`.
 Ola 6 · depende de T14 · módulo nube · requisitos NUBE-005
 
 **Hacer.** En el lote, mostrar la pieza con marca sin número y el texto de EXPERIENCE.md. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.
-Archivos: `app/server/rutas/imagen-ads.js`, `app/src/pantallas/imagenes-lote/Variacion.jsx`, `app/src/pantallas/imagenes-lote/Avance.jsx`, `app/herramientas/probar-imagen-por-revisar.mjs`
+Archivos: `app/server/rutas/imagen-ads.js`, `app/src/pantallas/imagenes-lote/Variacion.jsx`, `app/src/pantallas/imagenes-lote/Avance.jsx`, `app/herramientas/probar-imagen-por-revisar.mjs`, `produccion/generar-imagen-ads.js`
 
 **Hecho cuando.**
 - CUANDO una imagen queda con marca sin número EL SISTEMA DEBE mostrarla «Por revisar»
@@ -1349,9 +1365,59 @@ npm run build --prefix app
 
 **Checkpoint.**
 ```bash
-git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs && git commit -m "[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»" && git tag mp-T20
+git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs produccion/generar-imagen-ads.js && git commit -m "[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»" && git tag mp-T20
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T19`.
+
+### T51 · Las pantallas abiertas no piden lo que está cerrado
+Ola 6 · depende de T16 · módulo nube · requisitos NUBE-012
+
+**Hacer.** En la nube, los datos de una sección cerrada no se piden ni se consultan en bucle: un solo lugar en datos/api.js los da por vacíos y cerrados, sin error. Ocultar «De un video» y el botón de investigar en Anuncios de imagen, y lo de publicar en Shopify en Landings, hasta su etapa. En la Mac no cambia nada.
+Archivos: `app/src/datos/api.js`, `app/src/pantallas/imagenes/Formulario.jsx`, `app/src/pantallas/imagenes/FormularioAgente.jsx`, `app/src/pantallas/landings/index.jsx`, `app/herramientas/probar-pedidos-cerrados.mjs`
+
+**Hecho cuando.**
+- CUANDO se recorre Inicio, Productos, Biblioteca, imagen y landing en su etapa EL SISTEMA DEBE no recibir ningún 403 por sección cerrada
+- CUANDO una función está cerrada EL SISTEMA DEBE ocultar su botón o decir que aún no está abierta
+- CUANDO un pedido abierto falla de verdad EL SISTEMA DEBE mostrar el error, no un vacío
+- CUANDO corre en la Mac EL SISTEMA DEBE pedir todo como hoy
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-pedidos-cerrados.mjs
+npm run build --prefix app
+```
+
+**Checkpoint.**
+```bash
+git add app/src/datos/api.js app/src/pantallas/imagenes/Formulario.jsx app/src/pantallas/imagenes/FormularioAgente.jsx app/src/pantallas/landings/index.jsx app/herramientas/probar-pedidos-cerrados.mjs && git commit -m "[AG-diseno] T51: Las pantallas abiertas no piden lo que está cerrado" && git tag mp-T51
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T20`.
+
+### T52 · Nada corre solo en la nube antes de su etapa
+Ola 6 · depende de T14, T16 · módulo nube · requisitos NUBE-005, NUBE-011, NUBE-012
+
+**Hacer.** En la nube, cada tarea que arranca sola mira antes si su sección está abierta: retomar videos, guiones, fichas, editor y lotes de imágenes; vigilancia de investigación; seguimiento de la Oficina; Telegram; portadas; Fábrica. También lo que se retoma al abrir una pantalla, como GET …/rehacer. Un trabajo que vino a medias de la Mac queda en pausa y el dueño decide, porque la Mac podría seguirlo también. Una función común en tareas-automaticas.js. En la Mac no cambia nada.
+Archivos: `app/server/lib/tareas-automaticas.js`, `app/server/index.js`, `app/server/rutas/*.js`, `app/server/lib/*.js`, `app/herramientas/probar-automaticas-nube.mjs`
+
+**Hecho cuando.**
+- CUANDO el motor arranca en la nube en etapa 1 con un video a medias EL SISTEMA DEBE no pedir nada a ningún proveedor ni a la IA
+- CUANDO se abre la etapa de una sección EL SISTEMA DEBE volver a correr solo sus tareas
+- CUANDO un trabajo en marcha se importó de la Mac EL SISTEMA DEBE dejarlo en pausa hasta que el dueño lo continúe
+- CUANDO se agrega una tarea automática nueva sin declarar su sección EL SISTEMA DEBE fallar la prueba
+- CUANDO corre en la Mac EL SISTEMA DEBE retomar todo como hoy
+- CUANDO alguien abre la pantalla de un trabajo importado en pausa EL SISTEMA DEBE no retomarlo por abrirla
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-automaticas-nube.mjs
+npm run probar -- rapido
+```
+
+**Checkpoint.**
+```bash
+git add app/server app/herramientas/probar-automaticas-nube.mjs && git commit -m "[AG-motor-produccion] T52: Nada corre solo en la nube antes de su etapa" && git tag mp-T52
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T51`.
 
 ### T21 · La nube se actualiza solo cuando se pide
 Ola 7 · depende de T18 · módulo nube · requisitos NUBE-009
@@ -1378,7 +1444,7 @@ node app/herramientas/probar-limites.mjs
 ```bash
 git add vercel.json deploy/nube/puerta.mjs deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx app/herramientas/probar-actualizar-nube.mjs && git commit -m "[AG-plataforma] T21: La nube se actualiza solo cuando se pide" && git tag mp-T21
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T20`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T52`.
 
 ### T22 · Avisos de la nube en Inicio y Guardado
 Ola 7 · depende de T09, T15, T18 · módulo nube · requisitos NUBE-002, NUBE-010, NUBE-015
@@ -1426,17 +1492,97 @@ git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T22`.
 
-### T24 · Etapa 1: encender y entrar a Kads en la nube
-Ola 8 · depende de T10, T13, T15, T16, T17, T19, T20, T21, T22, T23 · módulo nube · requisitos NUBE-009, NUBE-010, NUBE-011, NUBE-012, NUBE-016
+### T53 · El editor de imágenes tampoco paga dos veces
+Ola 7 · depende de T14, T20 · módulo nube · requisitos NUBE-005
 
-**Hacer.** Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.
+**Hacer.** El editor pide la zona editada sin huella, así que no deja marca. Calcular la huella con el recorte, las referencias, el pedido y el modelo, y pasarla a generarImagen. Un pedido sin número queda «Por revisar», con el mismo aviso del lote.
+Archivos: `app/server/lib/imagen-ads/editor.js`, `app/herramientas/probar-marca-editor.mjs`
+
+**Hecho cuando.**
+- CUANDO el motor muere editando una imagen EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez
+- CUANDO se repite la misma edición con el pedido ya hecho EL SISTEMA DEBE retomarlo por su número
+- CUANDO la persona cambia el pedido EL SISTEMA DEBE tratarlo como una edición nueva
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-marca-editor.mjs
+node app/herramientas/probar-imagen-ads.mjs
+```
+
+**Checkpoint.**
+```bash
+git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m "[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces" && git tag mp-T53
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T23`.
+
+### T54 · Kads cabe en el plan gratis de Supabase
+Ola 7 · depende de T21, T22, T23 · módulo nube · requisitos NUBE-015, NUBE-016
+
+**Hacer.** Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo los productos (D-074), dejando la puerta para elegir más después, mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.
+Archivos: `deploy/VERCEL-PRO-PASO-A-PASO.md`, `app/herramientas/probar-presupuesto.mjs`, `deploy/nube/respaldo.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/puerta.mjs`, `deploy/supabase-motor.sql`, `app/herramientas/probar-plan-gratis.mjs`, `app/src/pantallas/inicio/AvisosNube.jsx`, `app/src/datos/nube.js`, `app/public/kads-nube.js`, `deploy/nube/estado.mjs`, `deploy/nube/comun.mjs`, `app/herramientas/probar-avisos-nube.mjs`, `app/herramientas/probar-nube.mjs`, `app/herramientas/probar-nube-cliente.mjs`, `app/herramientas/probar-nube-respaldo.mjs`, `app/herramientas/probar-limites.mjs`
+
+**Hecho cuando.**
+- CUANDO la selección pesa más de 700 MB EL SISTEMA DEBE no subir nada y decir cuánto sobra
+- CUANDO alguien sube un archivo de más de 50 MB EL SISTEMA DEBE rechazarlo antes de enviarlo y decir el límite
+- CUANDO una entrega temporal ya se leyó EL SISTEMA DEBE borrarla en menos de 1 hora
+- CUANDO el motor lleva una hora encendido sin uso EL SISTEMA DEBE descargar de Supabase menos de 5 MB
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-plan-gratis.mjs
+node app/herramientas/probar-presupuesto.mjs
+node app/herramientas/probar-avisos-nube.mjs
+node app/herramientas/probar-nube.mjs
+node app/herramientas/probar-nube-cliente.mjs
+node app/herramientas/probar-nube-respaldo.mjs
+```
+
+**Checkpoint.**
+```bash
+git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs deploy/nube/respaldo.mjs deploy/nube/motor.mjs deploy/nube/puerta.mjs deploy/supabase-motor.sql app/herramientas/probar-plan-gratis.mjs app/src/pantallas/inicio/AvisosNube.jsx app/src/datos/nube.js app/public/kads-nube.js deploy/nube/estado.mjs deploy/nube/comun.mjs app/herramientas/probar-avisos-nube.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-nube-cliente.mjs app/herramientas/probar-nube-respaldo.mjs app/herramientas/probar-limites.mjs && git commit -m "[AG-plataforma] T54: Kads cabe en el plan gratis de Supabase" && git tag mp-T54
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T53`.
+
+### T55 · La nube se actualiza sola desde main, sin botón
+Ola 7 · depende de T21, T54 · módulo nube · requisitos NUBE-009
+
+**Hacer.** Aplicar D-075 en la nube: quitar git.deploymentEnabled:false de vercel.json (hoy frenaría main), esconder el botón «Actualizar» y dejar de pedir KADS_DEPLOY_HOOK. Conservar de T21 la cuenta de trabajos y el apagado que espera hasta 59 minutos, porque ahora Vercel cambia el motor sin avisar a Kads: decidir y probar qué pasa con un trabajo en marcha cuando llega una versión nueva. Corregir la guía (1.5, 6 y 7) y la spec NUBE-009. La Mac y las copias instaladas siguen con su botón.
+Archivos: `vercel.json`, `deploy/nube/motor.mjs`, `deploy/nube/puerta.mjs`, `app/src/marco/Actualizaciones.jsx`, `app/src/marco/BarraArriba.jsx`, `deploy/VERCEL-PRO-PASO-A-PASO.md`, `deploy/VERCEL-SUPABASE.md`, `masterplan/specs/nube.md`, `masterplan/api.md`, `masterplan/seguridad.md`, `app/herramientas/probar-actualizar-nube.mjs`, `app/herramientas/probar-presupuesto.mjs`, `app/herramientas/probar-nube.mjs`, `app/herramientas/probar-limites.mjs`, `app/src/datos/cuenta.js`, `app/src/marco/actualizaciones.css`, `app/herramientas/probar-estado-motor.mjs`, `app/herramientas/probar-rutas-variantes.mjs`, `app/herramientas/probar-avisos-actualizaciones-ui.mjs`, `app/herramientas/probar-todo.mjs`, `masterplan/EXPERIENCE.md`, `masterplan/arquitectura.md`
+
+**Hecho cuando.**
+- CUANDO se fusiona en main EL SISTEMA DEBE publicar la nube sin que nadie pulse nada
+- CUANDO se sube una rama AG EL SISTEMA DEBE no compilar
+- CUANDO llega una versión nueva con un trabajo pagado en marcha EL SISTEMA DEBE terminarlo o dejarlo «Por revisar», nunca pedirlo dos veces
+- CUANDO se abre Kads en la nube EL SISTEMA DEBE no mostrar el botón «Actualizar»
+- CUANDO el motor espera un trabajo para apagarse EL SISTEMA DEBE dejar leer, guardar y cancelar, y rechazar solo generaciones nuevas diciendo cuántos trabajos faltan
+
+**Verificar** (cada comando debe salir 0):
+```bash
+node app/herramientas/probar-actualizar-nube.mjs
+node app/herramientas/probar-presupuesto.mjs
+node app/herramientas/probar-nube.mjs
+node app/herramientas/probar-limites.mjs
+```
+
+**Checkpoint.**
+```bash
+git add vercel.json deploy/nube/motor.mjs deploy/nube/puerta.mjs app/src/marco/Actualizaciones.jsx app/src/marco/BarraArriba.jsx deploy/VERCEL-PRO-PASO-A-PASO.md deploy/VERCEL-SUPABASE.md masterplan/specs/nube.md masterplan/api.md masterplan/seguridad.md app/herramientas/probar-actualizar-nube.mjs app/herramientas/probar-presupuesto.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-limites.mjs app/src/datos/cuenta.js app/src/marco/actualizaciones.css app/herramientas/probar-estado-motor.mjs app/herramientas/probar-rutas-variantes.mjs app/herramientas/probar-avisos-actualizaciones-ui.mjs app/herramientas/probar-todo.mjs masterplan/EXPERIENCE.md masterplan/arquitectura.md && git commit -m "[AG-plataforma] T55: La nube se actualiza sola desde main, sin botón" && git tag mp-T55
+```
+Punto de retorno si la siguiente tarea sale mal: `mp-T54`.
+
+### T24 · Etapa 1: encender y entrar a Kads en la nube
+Ola 8 · depende de T10, T13, T15, T16, T17, T19, T20, T21, T22, T23, T51, T52, T54, T55 · módulo nube · requisitos NUBE-009, NUBE-010, NUBE-011, NUBE-012, NUBE-016
+
+**Hacer.** Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD. Vercel (D-073): tras fusionar, pasar Ignored Build Step de «No construyas nada» a «Solo producción», publicar a mano la primera vez y después comprobar que main publica sola (D-075).
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
-- CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas
+- CUANDO se importa la selección EL SISTEMA DEBE mostrar los mismos productos y lotes elegidos
 - CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado
+- CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera
 - CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos
 - CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada
+- CUANDO se sube una rama EL SISTEMA DEBE no compilar en Vercel, y CUANDO se fusiona en main EL SISTEMA DEBE publicar la versión nueva
 
 **Verificar** (cada comando debe salir 0):
 ```bash
@@ -1447,18 +1593,19 @@ grep -qE "^\| 1 \| pasa \|" masterplan/etapas.md
 ```bash
 git add masterplan/etapas.md && git commit -m "[AG-plataforma] T24: Etapa 1: encender y entrar a Kads en la nube" && git tag mp-T24
 ```
-Punto de retorno si la siguiente tarea sale mal: `mp-T23`.
+Punto de retorno si la siguiente tarea sale mal: `mp-T55`.
 
 ### T25 · Etapa 2: un anuncio de imagen real en la nube
-Ola 9 · depende de T24 · módulo nube · requisitos NUBE-001, NUBE-005, NUBE-012
+Ola 9 · depende de T24, T53 · módulo nube · requisitos NUBE-001, NUBE-005, NUBE-012
 
-**Hacer.** Poner KADS_ETAPA=2. El dueño crea un anuncio de imagen de un producto real con saldo existente, tras ver el costo y decir «sí». Regenerar una variación y descargar. Anotar costo, tiempo y uso de Vercel.
+**Hacer.** Poner KADS_ETAPA=2, con el ChatGPT del dueño conectado en Ajustes. El dueño crea un anuncio de imagen de un producto real tras decir «sí». Regenerar una variación y descargar. Apagar y encender el motor y comprobar que ChatGPT sigue conectado. Anotar tiempo, uso del plan de ChatGPT y uso de Vercel. No hace falta clave de kie.
 Archivos: `masterplan/etapas.md`
 
 **Hecho cuando.**
-- CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez
+- CUANDO el dueño acepta EL SISTEMA DEBE entregar la imagen hecha con su ChatGPT, sin pedirla dos veces ni gastar saldo de kie
 - CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta
 - CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor
+- CUANDO el motor se apaga y se enciende EL SISTEMA DEBE conservar la sesión de ChatGPT
 
 **Verificar** (cada comando debe salir 0):
 ```bash
@@ -1631,11 +1778,11 @@ git add masterplan/etapas.md && git commit -m "[AG-plataforma] T32: Etapa 4: un 
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T31`.
 
-### T33 · Descargas seguras en el conector y S.E.P
+### T33 · Descargas seguras en ganadores, conector y S.E.P
 Ola 12 · depende de T26 · módulo seguridad · requisitos PRE-002
 
-**Hacer.** Pasar por descarga-segura.js la imagen de referencia del conector y las miniaturas de S.E.P. La página siguiente de Meta solo se pide si el sitio es el de Meta, para no mandar la clave a otro lado.
-Archivos: `app/server/lib/conector.js`, `app/server/lib/sep.js`, `app/herramientas/probar-descargas-conector.mjs`
+**Hacer.** Pasar por descarga-segura.js la imagen de referencia del conector, las miniaturas de S.E.P y los medios de ganadores y de la biblioteca de Meta. Estos últimos sirven video por partes: el cliente necesita entregar la respuesta en vivo y respetar Range. La página siguiente de Meta solo se pide si el sitio es el de Meta.
+Archivos: `app/server/lib/conector.js`, `app/server/lib/sep.js`, `app/server/lib/ganadores.js`, `app/server/lib/meta-biblioteca.js`, `app/herramientas/probar-descargas-conector.mjs`
 
 **Hecho cuando.**
 - CUANDO el conector recibe una dirección interna EL SISTEMA DEBE rechazarla
@@ -1651,7 +1798,7 @@ node app/herramientas/probar-sep.mjs
 
 **Checkpoint.**
 ```bash
-git add app/server/lib/conector.js app/server/lib/sep.js app/herramientas/probar-descargas-conector.mjs && git commit -m "[AG-plataforma] T33: Descargas seguras en el conector y S.E.P" && git tag mp-T33
+git add app/server/lib/conector.js app/server/lib/sep.js app/server/lib/ganadores.js app/server/lib/meta-biblioteca.js app/herramientas/probar-descargas-conector.mjs && git commit -m "[AG-plataforma] T33: Descargas seguras en ganadores, conector y S.E.P" && git tag mp-T33
 ```
 Punto de retorno si la siguiente tarea sale mal: `mp-T32`.
 
@@ -1863,7 +2010,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T41`.
 ### T43 · Publicar solo paquetes firmados y sin lo interno
 Ola 16 · depende de T42 · módulo bases · requisitos PRE-008, BASE-008
 
-**Hacer.** Armar y firmar en App-nube, que es privado, con KADS_FIRMA_PRIVADA, y subir paquete y firma. El flujo del repositorio público deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».
+**Hacer.** Armar y firmar en App-nube con el secreto KADS_FIRMA_PRIVADA, solo desde main y nunca en cambios de terceros, y subir paquete y firma. El flujo de kads-studio deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».
 Archivos: `.github/workflows/avisar-publicacion.yml`, `instalar/.github/workflows/publicar-solo.yml`, `app/herramientas/paquete-compartir.mjs`, `app/herramientas/publicar-version.mjs`, `app/herramientas/probar-publicar-firmado.mjs`
 
 **Hecho cuando.**
@@ -1954,7 +2101,7 @@ Punto de retorno si la siguiente tarea sale mal: `mp-T45`.
 ### T47 · La entrada con la marca vigente
 Ola 17 · depende de T44, T43 · módulo experiencia · requisitos UI-005
 
-**Hacer.** Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md.
+**Hacer.** Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md. Mover el script de la página a un archivo propio, para no depender de huellas.
 Archivos: `app/server/lib/acceso.js`, `app/herramientas/probar-fuentes-entrar.mjs`
 
 **Hecho cuando.**
@@ -2090,6 +2237,6 @@ En GitHub, `probar-nube.yml` en verde: arma el motor en Docker y llega al MP4 si
 ## 14. Cierre
 
 El proyecto está terminado cuando:
-- las 50 tareas tienen su tag `mp-<id>`;
+- las 55 tareas tienen su tag `mp-<id>`;
 - el gate de la última ola sale 0 sobre una copia limpia del repositorio: `node masterplan/bin/masterplan.mjs cierre` (clona a una carpeta temporal y corre ahí el gate rápido, sin cambiar de carpeta);
 - el reporte final dice cuántas desviaciones y adivinanzas hubo. Con 0 y 0, el plano se sostuvo solo; si no, cada una es un arreglo del plano, no del código.

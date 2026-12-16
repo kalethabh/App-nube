@@ -25,9 +25,15 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add package.json app/herramientas/probar-todo.mjs masterplan/bin/masterplan.mjs && git commit -m \"[AG-plataforma] T01: Una sola orden para las pruebas que ya existen\" && git tag mp-T01",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "hito": "esqueleto"
+    "hito": "esqueleto",
+    "actualizado": "2026-12-15T14:24:52.279Z",
+    "evidencia": [
+      "masterplan/evidencia/cierre-nube-2.txt",
+      "masterplan/evidencia/cierre-seguridad.txt",
+      "masterplan/evidencia/cierre-rapido.txt"
+    ]
   },
   {
     "id": "T02",
@@ -58,9 +64,13 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/compartido/ruta-normal.js app/server/lib/permisos.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-rutas-variantes.mjs && git commit -m \"[AG-plataforma] T02: Permisos iguales con cualquier forma de la ruta\" && git tag mp-T02",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:24:52.305Z",
+    "evidencia": [
+      "masterplan/evidencia/T02.txt"
+    ]
   },
   {
     "id": "T03",
@@ -90,9 +100,13 @@
       "node app/herramientas/probar-landings.mjs"
     ],
     "checkpoint": "git add app/server/lib/descarga-segura.js app/server/lib/landings/clonar.js app/server/lib/landings/mis-plantillas.js app/server/lib/productos.js app/herramientas/probar-descarga-segura.mjs && git commit -m \"[AG-ventas] T03: Descargas de páginas ajenas sin llegar a la red interna\" && git tag mp-T03",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:28:41.887Z",
+    "evidencia": [
+      "masterplan/evidencia/T03.txt"
+    ]
   },
   {
     "id": "T04",
@@ -120,9 +134,13 @@
       "node app/herramientas/probar-modos-investigacion.mjs"
     ],
     "checkpoint": "git add app/server/lib/investigacion.js app/server/lib/competencia.js app/server/lib/modos-investigacion/index.js app/herramientas/probar-ia-con-internet.mjs && git commit -m \"[AG-investigacion] T04: La investigación solo lee su propio producto\" && git tag mp-T04",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:31:17.055Z",
+    "evidencia": [
+      "masterplan/evidencia/T04.txt"
+    ]
   },
   {
     "id": "T05",
@@ -156,9 +174,13 @@
       "node app/herramientas/probar-rutas-variantes.mjs"
     ],
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/permisos.js app/compartido/permisos.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-permisos.mjs && git commit -m \"[AG-plataforma] T05: Sin la migración de permisos, se cierra\" && git tag mp-T05",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "actualizado": "2026-12-15T14:32:25.065Z",
+    "evidencia": [
+      "masterplan/evidencia/T05.txt"
+    ]
   },
   {
     "id": "T06",
@@ -191,9 +213,12 @@
       "node app/herramientas/probar-rutas-variantes.mjs"
     ],
     "checkpoint": "git add app/compartido/cabeceras.js app/server/index.js deploy/nube/puerta.mjs app/herramientas/probar-cabeceras.mjs && git commit -m \"[AG-plataforma] T06: Cabeceras de protección en la app y en la puerta\" && git tag mp-T06",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T06.txt"
+    ]
   },
   {
     "id": "T07",
@@ -215,7 +240,7 @@
       "deploy/nube/motor.mjs",
       "app/herramientas/probar-limites.mjs"
     ],
-    "hacer": "Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra.",
+    "hacer": "Dos contadores: correo con dirección, y dirección sola (seguridad.md). La puerta pone la dirección real dentro del pedido cifrado; el motor la pasa con su código de control y la app ignora cualquier otra. En la puerta, si falta la función de permisos, reconocer al dueño por su rol para que pueda actualizar, y decir qué SQL falta.",
     "criterios": [
       "CUANDO un desconocido agota el límite con un correo EL SISTEMA DEBE dejar entrar a otra persona y a ese correo desde otra dirección",
       "CUANDO llega una dirección falsa en una cabecera EL SISTEMA DEBE ignorarla",
@@ -230,9 +255,12 @@
       "node app/herramientas/probar-cabeceras.mjs"
     ],
     "checkpoint": "git add app/server/lib/acceso.js app/server/lib/cuentas-locales.js deploy/nube/puerta.mjs deploy/nube/motor.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T07: Límite de intentos por persona\" && git tag mp-T07",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T07.txt"
+    ]
   },
   {
     "id": "T08",
@@ -264,9 +292,12 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add produccion/config.js app/herramientas/probar-nube-sin-env.mjs .github/workflows/probar-nube.yml app/herramientas/prueba-humo.mjs && git commit -m \"[AG-motor-produccion] T08: Generar en la nube sin archivo .env\" && git tag mp-T08",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T08.txt"
+    ]
   },
   {
     "id": "T09",
@@ -298,9 +329,13 @@
       "node app/herramientas/probar-voz-cliente.mjs"
     ],
     "checkpoint": "git add app/server/rutas/claves.js app/src/componentes/ErrorDeCarga.jsx app/src/pantallas/ajustes/Conexiones.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-ajustes-nube.mjs && git commit -m \"[AG-plataforma] T09: Ajustes dice la verdad en la nube\" && git tag mp-T09",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T09-ui.txt",
+      "masterplan/evidencia/T09.txt"
+    ]
   },
   {
     "id": "T10",
@@ -331,9 +366,12 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add app/server/lib/claude.js app/server/lib/codex-rutas.js app/herramientas/probar-entorno-ia.mjs && git commit -m \"[AG-plataforma] T10: La IA de textos recibe solo lo que necesita\" && git tag mp-T10",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T10.txt"
+    ]
   },
   {
     "id": "T11",
@@ -363,9 +401,12 @@
       "node --test app/herramientas/probar-nube.mjs"
     ],
     "checkpoint": "git add deploy/nube/estado.mjs app/herramientas/probar-nube-respaldo.mjs && git commit -m \"[AG-plataforma] T11: Respaldo que baja una vez y sube primero lo liviano\" && git tag mp-T11",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T11.txt"
+    ]
   },
   {
     "id": "T12",
@@ -395,9 +436,12 @@
       "npm install --prefix /tmp/kads-sql @electric-sql/pglite@0.6.1 --no-audit --no-fund && PGLITE_PACKAGE_PATH=/tmp/kads-sql/node_modules/@electric-sql/pglite node app/herramientas/probar-permisos-sql.mjs"
     ],
     "checkpoint": "git add deploy/supabase-motor-2.sql app/herramientas/probar-permisos-sql.mjs && git commit -m \"[AG-plataforma] T12: SQL nuevo para el estado del motor\" && git tag mp-T12",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T12.txt"
+    ]
   },
   {
     "id": "T13",
@@ -418,11 +462,13 @@
       "app/server/rutas/landings.js",
       "app/herramientas/probar-navegador-protegido.mjs"
     ],
-    "hacer": "Quitar --no-sandbox al abrir páginas ajenas. En la nube, comprobar una vez al arrancar si Chrome abre con su protección; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. El armado de videos propios no cambia.",
+    "hacer": "Páginas ajenas sin --no-sandbox y con la red de Chrome pasando por un proxy local que usa descarga-segura.js, también en redirecciones, scripts y subrecursos. Al arrancar en la nube, comprobar si Chrome abre protegido; si no, cerrar esas funciones con FUNCION_CERRADA_EN_NUBE. En rutas/landings.js, decidir los archivos internos de una plantilla sobre la ruta ya resuelta. El armado de videos propios no cambia.",
     "criterios": [
       "CUANDO se abre una página ajena en Mac o Windows EL SISTEMA DEBE arrancar Chrome sin --no-sandbox",
+      "CUANDO una página ajena pide o redirige a una dirección interna EL SISTEMA DEBE impedir que Chrome llegue a ella",
       "CUANDO la nube no admite la protección y se pide clonar EL SISTEMA DEBE responder 409 FUNCION_CERRADA_EN_NUBE sin abrir nada",
-      "CUANDO se clona una página en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy"
+      "CUANDO se clona una página en la Mac EL SISTEMA DEBE dar el mismo resultado que hoy",
+      "CUANDO se pide un archivo interno de una plantilla con %2F en la ruta EL SISTEMA DEBE responder 404"
     ],
     "verificar": [
       "node app/herramientas/probar-navegador-protegido.mjs",
@@ -430,9 +476,12 @@
       "node app/herramientas/probar-clonar-aislado.mjs"
     ],
     "checkpoint": "git add app/server/lib/landings/navegador.js app/server/lib/landings/medir.js app/server/lib/landings/capturas.js app/server/rutas/landings.js app/herramientas/probar-navegador-protegido.mjs && git commit -m \"[AG-ventas] T13: Páginas ajenas en un navegador protegido\" && git tag mp-T13",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T13.txt"
+    ]
   },
   {
     "id": "T14",
@@ -453,12 +502,13 @@
       "deploy/nube/motor.mjs",
       "app/herramientas/probar-marca-pedido.mjs"
     ],
-    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella; en la Mac basta el disco. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video.",
+    "hacer": "Escribir la marca de datos.md antes de crear la tarea y esperar a que el respaldo sea posterior a ella, solo en la nube: en la Mac nada cambia. Marca sin número al volver: «Por revisar», sin repetir. Vale para todo lo que pasa por kie-client. La voz y la música van en la etapa de video. En motor.mjs: crearEstado con segundoPlano, vaciar() al apagar y actualizar, y cubreDesde para saber si la marca ya quedó guardada.",
     "criterios": [
       "CUANDO el motor se cierra con una imagen en camino EL SISTEMA DEBE retomarla al volver con un solo cobro simulado",
       "CUANDO el corte ocurre entre la marca y el número EL SISTEMA DEBE dejarlo «Por revisar» y no pedirlo otra vez",
       "CUANDO la marca no queda respaldada en 30 segundos EL SISTEMA DEBE no hacer el pedido y decirlo",
-      "CUANDO corre en la Mac EL SISTEMA DEBE pedir con la misma rapidez de hoy"
+      "CUANDO corre en la Mac EL SISTEMA DEBE pedir, reintentar y repetir igual que hoy, sin dejar piezas bloqueadas",
+      "CUANDO falla antes de mandar el pedido, como sin clave, EL SISTEMA DEBE no dejar marca"
     ],
     "verificar": [
       "node app/herramientas/probar-marca-pedido.mjs",
@@ -466,9 +516,13 @@
       "npm run probar -- rapido"
     ],
     "checkpoint": "git add produccion/marca-pedido.js produccion/kie-client.js deploy/nube/motor.mjs app/herramientas/probar-marca-pedido.mjs && git commit -m \"[AG-motor-produccion] T14: Marca antes de cada imagen de pago\" && git tag mp-T14",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T14-base-fija.txt",
+      "masterplan/evidencia/T14.txt"
+    ]
   },
   {
     "id": "T15",
@@ -487,7 +541,7 @@
       "deploy/nube/respaldo.mjs",
       "app/herramientas/probar-copia-nube.mjs"
     ],
-    "hacer": "Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet.",
+    "hacer": "Comando copiar-nube: pide las claves sin mostrarlas, baja el respaldo vigente, comprueba que abre y anota la fecha. Y restaurar desde esa copia sin internet. Al importar desde la Mac, anotar también el peso con kads_motor_medir antes de soltar el turno.",
     "criterios": [
       "CUANDO la copia termina EL SISTEMA DEBE anotar la fecha y salir con 0",
       "CUANDO se restaura sin internet en una carpeta vacía EL SISTEMA DEBE dejar los archivos iguales uno a uno",
@@ -498,9 +552,12 @@
       "node --test app/herramientas/probar-nube.mjs"
     ],
     "checkpoint": "git add deploy/nube/respaldo.mjs app/herramientas/probar-copia-nube.mjs && git commit -m \"[AG-datos-guardado] T15: Copia en disco, comprobada\" && git tag mp-T15",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T15.txt"
+    ]
   },
   {
     "id": "T16",
@@ -538,13 +595,16 @@
       "node app/herramientas/probar-acceso.mjs"
     ],
     "checkpoint": "git add app/server/lib/permisos.js app/compartido/permisos.js app/server/lib/acceso.js deploy/nube/puerta.mjs app/herramientas/probar-etapas.mjs && git commit -m \"[AG-plataforma] T16: Secciones apagadas hasta que llegue su etapa\" && git tag mp-T16",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T16.txt"
+    ]
   },
   {
     "id": "T17",
-    "titulo": "Descargas seguras en imágenes, tiendas y ganadores",
+    "titulo": "Descargas seguras en imágenes y tiendas",
     "ola": 5,
     "depende": [
       "T03"
@@ -556,10 +616,11 @@
     "archivos": [
       "app/server/lib/shopify/trabajos.js",
       "app/server/lib/imagen-ads/estructuras.js",
-      "app/server/lib/ganadores.js",
+      "app/server/lib/descarga-segura.js",
+      "app/herramientas/probar-descarga-segura.mjs",
       "app/herramientas/probar-descargas-restantes.mjs"
     ],
-    "hacer": "Pasar por descarga-segura.js las descargas que encontró T03 en estos archivos: products.json de una tienda, estructuras y medios de ganadores. Conservar sus listas de sitios permitidos.",
+    "hacer": "Pasar por descarga-segura.js products.json de una tienda y las estructuras de imagen. Agregar al cliente la opción permitirSalto, que revisa cada redirección contra la lista de sitios permitidos. Los medios de ganadores van en T33, porque sirven video por partes.",
     "criterios": [
       "CUANDO la dirección o su redirección es interna EL SISTEMA DEBE rechazarla con DIRECCION_NO_PERMITIDA",
       "CUANDO la dirección es pública EL SISTEMA DEBE traer lo mismo que hoy",
@@ -570,10 +631,13 @@
       "node app/herramientas/probar-shopify.mjs",
       "node app/herramientas/probar-imagen-ads.mjs"
     ],
-    "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/ganadores.js app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes, tiendas y ganadores\" && git tag mp-T17",
-    "estado": "pendiente",
+    "checkpoint": "git add app/server/lib/shopify/trabajos.js app/server/lib/imagen-ads/estructuras.js app/server/lib/descarga-segura.js app/herramientas/probar-descarga-segura.mjs app/herramientas/probar-descargas-restantes.mjs && git commit -m \"[AG-ventas] T17: Descargas seguras en imágenes y tiendas\" && git tag mp-T17",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "seguridad"
+    "modulo": "seguridad",
+    "evidencia": [
+      "masterplan/evidencia/T17.txt"
+    ]
   },
   {
     "id": "T18",
@@ -596,7 +660,7 @@
       "vercel.json",
       "app/herramientas/probar-estado-motor.mjs"
     ],
-    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md.",
+    "hacer": "Ruta /api/nube/estado y página con tres mensajes (api.md, DESIGN.md). El motor anota su fase y su peso, y responde /vida desde que arranca. Configurar la revisión de Vercel con los valores de api.md. Anotar preparando apenas toma el turno. Con 2 o más fallas seguidas (columna fallas) mostrar falla. Un error al guardar no debe impedir que el motor suelte el turno y salga.",
     "criterios": [
       "CUANDO el motor se apaga en orden EL SISTEMA DEBE mostrar apagado y no volver a consultar",
       "CUANDO está restaurando EL SISTEMA DEBE mostrar que se prepara y responder bien la revisión de vida",
@@ -611,9 +675,13 @@
       "node app/herramientas/probar-cabeceras.mjs"
     ],
     "checkpoint": "git add deploy/nube/puerta.mjs deploy/nube/motor.mjs deploy/nube/pagina-estado.mjs vercel.json app/herramientas/probar-estado-motor.mjs && git commit -m \"[AG-plataforma] T18: Saber si el motor está apagado, preparándose o falló\" && git tag mp-T18",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T18-final.txt",
+      "masterplan/evidencia/T18.txt"
+    ]
   },
   {
     "id": "T19",
@@ -647,9 +715,15 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/marco/MenuLateral.jsx app/src/App.jsx app/src/datos/cuenta.js app/src/pantallas/usuarios/index.jsx app/herramientas/probar-menu-etapas.mjs && git commit -m \"[AG-diseno] T19: El menú muestra solo lo abierto\" && git tag mp-T19",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T19-build.txt",
+      "masterplan/evidencia/T19-mac-igual.txt",
+      "masterplan/evidencia/T19-sin-el-cambio.txt",
+      "masterplan/evidencia/T19.txt"
+    ]
   },
   {
     "id": "T20",
@@ -666,7 +740,8 @@
       "app/server/rutas/imagen-ads.js",
       "app/src/pantallas/imagenes-lote/Variacion.jsx",
       "app/src/pantallas/imagenes-lote/Avance.jsx",
-      "app/herramientas/probar-imagen-por-revisar.mjs"
+      "app/herramientas/probar-imagen-por-revisar.mjs",
+      "produccion/generar-imagen-ads.js"
     ],
     "hacer": "En el lote, mostrar la pieza con marca sin número y el texto de EXPERIENCE.md. La persona elige «Ya está, buscarla» o «Pedirla otra vez», que muestra el costo y pide el sí. Si el estado vive en otro archivo, detenerse y reportar.",
     "criterios": [
@@ -680,10 +755,97 @@
       "node app/herramientas/probar-imagen-ads.mjs",
       "npm run build --prefix app"
     ],
-    "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
-    "estado": "pendiente",
+    "checkpoint": "git add app/server/rutas/imagen-ads.js app/src/pantallas/imagenes-lote/Variacion.jsx app/src/pantallas/imagenes-lote/Avance.jsx app/herramientas/probar-imagen-por-revisar.mjs produccion/generar-imagen-ads.js && git commit -m \"[AG-imagenes] T20: Ver y resolver imágenes «Por revisar»\" && git tag mp-T20",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T20-final.txt",
+      "masterplan/evidencia/T20.txt"
+    ]
+  },
+  {
+    "id": "T51",
+    "titulo": "Las pantallas abiertas no piden lo que está cerrado",
+    "ola": 6,
+    "depende": [
+      "T16"
+    ],
+    "agente": "diseno",
+    "kit": "masterplan:kit-frontend",
+    "specs": [
+      "NUBE-012"
+    ],
+    "archivos": [
+      "app/src/datos/api.js",
+      "app/src/pantallas/imagenes/Formulario.jsx",
+      "app/src/pantallas/imagenes/FormularioAgente.jsx",
+      "app/src/pantallas/landings/index.jsx",
+      "app/herramientas/probar-pedidos-cerrados.mjs"
+    ],
+    "hacer": "En la nube, los datos de una sección cerrada no se piden ni se consultan en bucle: un solo lugar en datos/api.js los da por vacíos y cerrados, sin error. Ocultar «De un video» y el botón de investigar en Anuncios de imagen, y lo de publicar en Shopify en Landings, hasta su etapa. En la Mac no cambia nada.",
+    "criterios": [
+      "CUANDO se recorre Inicio, Productos, Biblioteca, imagen y landing en su etapa EL SISTEMA DEBE no recibir ningún 403 por sección cerrada",
+      "CUANDO una función está cerrada EL SISTEMA DEBE ocultar su botón o decir que aún no está abierta",
+      "CUANDO un pedido abierto falla de verdad EL SISTEMA DEBE mostrar el error, no un vacío",
+      "CUANDO corre en la Mac EL SISTEMA DEBE pedir todo como hoy"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-pedidos-cerrados.mjs",
+      "npm run build --prefix app"
+    ],
+    "checkpoint": "git add app/src/datos/api.js app/src/pantallas/imagenes/Formulario.jsx app/src/pantallas/imagenes/FormularioAgente.jsx app/src/pantallas/landings/index.jsx app/herramientas/probar-pedidos-cerrados.mjs && git commit -m \"[AG-diseno] T51: Las pantallas abiertas no piden lo que está cerrado\" && git tag mp-T51",
+    "estado": "hecha",
+    "fase_producto": "nucleo",
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T51-sin-el-cambio.txt",
+      "masterplan/evidencia/T51.txt"
+    ]
+  },
+  {
+    "id": "T52",
+    "titulo": "Nada corre solo en la nube antes de su etapa",
+    "ola": 6,
+    "depende": [
+      "T14",
+      "T16"
+    ],
+    "agente": "motor-produccion",
+    "kit": "masterplan:kit-trabajos",
+    "specs": [
+      "NUBE-005",
+      "NUBE-011",
+      "NUBE-012"
+    ],
+    "archivos": [
+      "app/server/lib/tareas-automaticas.js",
+      "app/server/index.js",
+      "app/server/rutas/*.js",
+      "app/server/lib/*.js",
+      "app/herramientas/probar-automaticas-nube.mjs"
+    ],
+    "hacer": "En la nube, cada tarea que arranca sola mira antes si su sección está abierta: retomar videos, guiones, fichas, editor y lotes de imágenes; vigilancia de investigación; seguimiento de la Oficina; Telegram; portadas; Fábrica. También lo que se retoma al abrir una pantalla, como GET …/rehacer. Un trabajo que vino a medias de la Mac queda en pausa y el dueño decide, porque la Mac podría seguirlo también. Una función común en tareas-automaticas.js. En la Mac no cambia nada.",
+    "criterios": [
+      "CUANDO el motor arranca en la nube en etapa 1 con un video a medias EL SISTEMA DEBE no pedir nada a ningún proveedor ni a la IA",
+      "CUANDO se abre la etapa de una sección EL SISTEMA DEBE volver a correr solo sus tareas",
+      "CUANDO un trabajo en marcha se importó de la Mac EL SISTEMA DEBE dejarlo en pausa hasta que el dueño lo continúe",
+      "CUANDO se agrega una tarea automática nueva sin declarar su sección EL SISTEMA DEBE fallar la prueba",
+      "CUANDO corre en la Mac EL SISTEMA DEBE retomar todo como hoy",
+      "CUANDO alguien abre la pantalla de un trabajo importado en pausa EL SISTEMA DEBE no retomarlo por abrirla"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-automaticas-nube.mjs",
+      "npm run probar -- rapido"
+    ],
+    "checkpoint": "git add app/server app/herramientas/probar-automaticas-nube.mjs && git commit -m \"[AG-motor-produccion] T52: Nada corre solo en la nube antes de su etapa\" && git tag mp-T52",
+    "estado": "hecha",
+    "fase_producto": "nucleo",
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T52-final.txt",
+      "masterplan/evidencia/T52.txt"
+    ]
   },
   {
     "id": "T21",
@@ -719,9 +881,14 @@
       "node app/herramientas/probar-limites.mjs"
     ],
     "checkpoint": "git add vercel.json deploy/nube/puerta.mjs deploy/nube/motor.mjs app/src/marco/Actualizaciones.jsx app/herramientas/probar-actualizar-nube.mjs && git commit -m \"[AG-plataforma] T21: La nube se actualiza solo cuando se pide\" && git tag mp-T21",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T21-final.txt",
+      "masterplan/evidencia/T21.txt",
+      "masterplan/evidencia/cierre-nube-2.txt"
+    ]
   },
   {
     "id": "T22",
@@ -758,9 +925,13 @@
       "npm run build --prefix app"
     ],
     "checkpoint": "git add app/src/datos/nube.js app/src/pantallas/inicio/AvisosNube.jsx app/src/pantallas/inicio/index.jsx app/src/pantallas/ajustes/Guardado.jsx app/herramientas/probar-avisos-nube.mjs && git commit -m \"[AG-datos-guardado] T22: Avisos de la nube en Inicio y Guardado\" && git tag mp-T22",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T22-final.txt",
+      "masterplan/evidencia/T22.txt"
+    ]
   },
   {
     "id": "T23",
@@ -789,9 +960,158 @@
       "node app/herramientas/probar-presupuesto.mjs"
     ],
     "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs && git commit -m \"[AG-plataforma] T23: Guía al día con el límite de gasto\" && git tag mp-T23",
-    "estado": "pendiente",
+    "estado": "hecha",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T23-final.txt",
+      "masterplan/evidencia/T23.txt"
+    ]
+  },
+  {
+    "id": "T53",
+    "titulo": "El editor de imágenes tampoco paga dos veces",
+    "ola": 7,
+    "depende": [
+      "T14",
+      "T20"
+    ],
+    "agente": "imagenes",
+    "specs": [
+      "NUBE-005"
+    ],
+    "archivos": [
+      "app/server/lib/imagen-ads/editor.js",
+      "app/herramientas/probar-marca-editor.mjs"
+    ],
+    "hacer": "El editor pide la zona editada sin huella, así que no deja marca. Calcular la huella con el recorte, las referencias, el pedido y el modelo, y pasarla a generarImagen. Un pedido sin número queda «Por revisar», con el mismo aviso del lote.",
+    "criterios": [
+      "CUANDO el motor muere editando una imagen EL SISTEMA DEBE dejarla «Por revisar» y no pedirla otra vez",
+      "CUANDO se repite la misma edición con el pedido ya hecho EL SISTEMA DEBE retomarlo por su número",
+      "CUANDO la persona cambia el pedido EL SISTEMA DEBE tratarlo como una edición nueva"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-marca-editor.mjs",
+      "node app/herramientas/probar-imagen-ads.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/imagen-ads/editor.js app/herramientas/probar-marca-editor.mjs && git commit -m \"[AG-imagenes] T53: El editor de imágenes tampoco paga dos veces\" && git tag mp-T53",
+    "estado": "hecha",
+    "fase_producto": "nucleo",
+    "modulo": "nube",
+    "evidencia": [
+      "masterplan/evidencia/T53-final.txt",
+      "masterplan/evidencia/T53.txt"
+    ]
+  },
+  {
+    "id": "T54",
+    "titulo": "Kads cabe en el plan gratis de Supabase",
+    "ola": 7,
+    "depende": [
+      "T21",
+      "T22",
+      "T23"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "NUBE-015",
+      "NUBE-016"
+    ],
+    "archivos": [
+      "deploy/VERCEL-PRO-PASO-A-PASO.md",
+      "app/herramientas/probar-presupuesto.mjs",
+      "deploy/nube/respaldo.mjs",
+      "deploy/nube/motor.mjs",
+      "deploy/nube/puerta.mjs",
+      "deploy/supabase-motor.sql",
+      "app/herramientas/probar-plan-gratis.mjs",
+      "app/src/pantallas/inicio/AvisosNube.jsx",
+      "app/src/datos/nube.js",
+      "app/public/kads-nube.js",
+      "deploy/nube/estado.mjs",
+      "deploy/nube/comun.mjs",
+      "app/herramientas/probar-avisos-nube.mjs",
+      "app/herramientas/probar-nube.mjs",
+      "app/herramientas/probar-nube-cliente.mjs",
+      "app/herramientas/probar-nube-respaldo.mjs",
+      "app/herramientas/probar-limites.mjs"
+    ],
+    "hacer": "Adaptar a D-071 y D-072. Guía: organización gratis aparte, sin Micro ni tope de gasto, archivos de 50 MB, qué hacer si el proyecto se pausa. Importar solo los productos (D-074), dejando la puerta para elegir más después, mostrando el peso antes de subir y sin las copias de GitHub (.anuncios-github y su caché). Límite de subida de 50 MB con mensaje claro. Avisos de peso en 700 MB, no en 4 GB. Borrar pronto las entregas temporales y las respuestas ya leídas. Medir cuánto descarga el motor encendido sin uso y al arrancar, y bajar ese gasto.",
+    "criterios": [
+      "CUANDO la selección pesa más de 700 MB EL SISTEMA DEBE no subir nada y decir cuánto sobra",
+      "CUANDO alguien sube un archivo de más de 50 MB EL SISTEMA DEBE rechazarlo antes de enviarlo y decir el límite",
+      "CUANDO una entrega temporal ya se leyó EL SISTEMA DEBE borrarla en menos de 1 hora",
+      "CUANDO el motor lleva una hora encendido sin uso EL SISTEMA DEBE descargar de Supabase menos de 5 MB"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-plan-gratis.mjs",
+      "node app/herramientas/probar-presupuesto.mjs",
+      "node app/herramientas/probar-avisos-nube.mjs",
+      "node app/herramientas/probar-nube.mjs",
+      "node app/herramientas/probar-nube-cliente.mjs",
+      "node app/herramientas/probar-nube-respaldo.mjs"
+    ],
+    "checkpoint": "git add deploy/VERCEL-PRO-PASO-A-PASO.md app/herramientas/probar-presupuesto.mjs deploy/nube/respaldo.mjs deploy/nube/motor.mjs deploy/nube/puerta.mjs deploy/supabase-motor.sql app/herramientas/probar-plan-gratis.mjs app/src/pantallas/inicio/AvisosNube.jsx app/src/datos/nube.js app/public/kads-nube.js deploy/nube/estado.mjs deploy/nube/comun.mjs app/herramientas/probar-avisos-nube.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-nube-cliente.mjs app/herramientas/probar-nube-respaldo.mjs app/herramientas/probar-limites.mjs && git commit -m \"[AG-plataforma] T54: Kads cabe en el plan gratis de Supabase\" && git tag mp-T54",
+    "estado": "hecha",
+    "fase_producto": "nucleo",
+    "modulo": "nube",
+    "actualizado": "2026-12-16T01:38:25.395Z"
+  },
+  {
+    "id": "T55",
+    "titulo": "La nube se actualiza sola desde main, sin botón",
+    "ola": 7,
+    "depende": [
+      "T21",
+      "T54"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "NUBE-009"
+    ],
+    "archivos": [
+      "vercel.json",
+      "deploy/nube/motor.mjs",
+      "deploy/nube/puerta.mjs",
+      "app/src/marco/Actualizaciones.jsx",
+      "app/src/marco/BarraArriba.jsx",
+      "deploy/VERCEL-PRO-PASO-A-PASO.md",
+      "deploy/VERCEL-SUPABASE.md",
+      "masterplan/specs/nube.md",
+      "masterplan/api.md",
+      "masterplan/seguridad.md",
+      "app/herramientas/probar-actualizar-nube.mjs",
+      "app/herramientas/probar-presupuesto.mjs",
+      "app/herramientas/probar-nube.mjs",
+      "app/herramientas/probar-limites.mjs",
+      "app/src/datos/cuenta.js",
+      "app/src/marco/actualizaciones.css",
+      "app/herramientas/probar-estado-motor.mjs",
+      "app/herramientas/probar-rutas-variantes.mjs",
+      "app/herramientas/probar-avisos-actualizaciones-ui.mjs",
+      "app/herramientas/probar-todo.mjs",
+      "masterplan/EXPERIENCE.md",
+      "masterplan/arquitectura.md"
+    ],
+    "hacer": "Aplicar D-075 en la nube: quitar git.deploymentEnabled:false de vercel.json (hoy frenaría main), esconder el botón «Actualizar» y dejar de pedir KADS_DEPLOY_HOOK. Conservar de T21 la cuenta de trabajos y el apagado que espera hasta 59 minutos, porque ahora Vercel cambia el motor sin avisar a Kads: decidir y probar qué pasa con un trabajo en marcha cuando llega una versión nueva. Corregir la guía (1.5, 6 y 7) y la spec NUBE-009. La Mac y las copias instaladas siguen con su botón.",
+    "criterios": [
+      "CUANDO se fusiona en main EL SISTEMA DEBE publicar la nube sin que nadie pulse nada",
+      "CUANDO se sube una rama AG EL SISTEMA DEBE no compilar",
+      "CUANDO llega una versión nueva con un trabajo pagado en marcha EL SISTEMA DEBE terminarlo o dejarlo «Por revisar», nunca pedirlo dos veces",
+      "CUANDO se abre Kads en la nube EL SISTEMA DEBE no mostrar el botón «Actualizar»",
+      "CUANDO el motor espera un trabajo para apagarse EL SISTEMA DEBE dejar leer, guardar y cancelar, y rechazar solo generaciones nuevas diciendo cuántos trabajos faltan"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-actualizar-nube.mjs",
+      "node app/herramientas/probar-presupuesto.mjs",
+      "node app/herramientas/probar-nube.mjs",
+      "node app/herramientas/probar-limites.mjs"
+    ],
+    "checkpoint": "git add vercel.json deploy/nube/motor.mjs deploy/nube/puerta.mjs app/src/marco/Actualizaciones.jsx app/src/marco/BarraArriba.jsx deploy/VERCEL-PRO-PASO-A-PASO.md deploy/VERCEL-SUPABASE.md masterplan/specs/nube.md masterplan/api.md masterplan/seguridad.md app/herramientas/probar-actualizar-nube.mjs app/herramientas/probar-presupuesto.mjs app/herramientas/probar-nube.mjs app/herramientas/probar-limites.mjs app/src/datos/cuenta.js app/src/marco/actualizaciones.css app/herramientas/probar-estado-motor.mjs app/herramientas/probar-rutas-variantes.mjs app/herramientas/probar-avisos-actualizaciones-ui.mjs app/herramientas/probar-todo.mjs masterplan/EXPERIENCE.md masterplan/arquitectura.md && git commit -m \"[AG-plataforma] T55: La nube se actualiza sola desde main, sin botón\" && git tag mp-T55",
+    "estado": "hecha",
+    "fase_producto": "nucleo",
+    "modulo": "nube",
+    "actualizado": "2026-12-16T03:14:46.459Z"
   },
   {
     "id": "T24",
@@ -807,7 +1127,11 @@
       "T20",
       "T21",
       "T22",
-      "T23"
+      "T23",
+      "T51",
+      "T52",
+      "T54",
+      "T55"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -821,12 +1145,14 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Importar la Mac, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD.",
+    "hacer": "Con el usuario: él crea cuentas, pone topes y pega claves. Fusionar y publicar solo con su «sí». Crear el proyecto de Supabase en una organización gratis (D-071) con los SQL de deploy/. Importar solo la selección de T54, recorrer Inicio, Productos y Biblioteca, conectar su Claude y su ChatGPT, actualizar, volver atrás, copiar a disco y restaurar. Anotar tiempos, GB y USD. Vercel (D-073): tras fusionar, pasar Ignored Build Step de «No construyas nada» a «Solo producción», publicar a mano la primera vez y después comprobar que main publica sola (D-075).",
     "criterios": [
-      "CUANDO se importa la Mac EL SISTEMA DEBE mostrar la misma cantidad de productos y carpetas",
+      "CUANDO se importa la selección EL SISTEMA DEBE mostrar los mismos productos y lotes elegidos",
       "CUANDO se actualiza EL SISTEMA DEBE conservar un producto recién creado",
+      "CUANDO alguien manda una dirección falsa en x-real-ip a la puerta publicada EL SISTEMA DEBE usar la dirección verdadera",
       "CUANDO se vuelve a la versión anterior EL SISTEMA DEBE tardar menos de 30 minutos",
-      "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada"
+      "CUANDO falta uno de los dos topes EL SISTEMA DEBE no encender nada",
+      "CUANDO se sube una rama EL SISTEMA DEBE no compilar en Vercel, y CUANDO se fusiona en main EL SISTEMA DEBE publicar la versión nueva"
     ],
     "verificar": [
       "grep -qE \"^\\| 1 \\| pasa \\|\" masterplan/etapas.md"
@@ -842,7 +1168,8 @@
     "titulo": "Etapa 2: un anuncio de imagen real en la nube",
     "ola": 9,
     "depende": [
-      "T24"
+      "T24",
+      "T53"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",
@@ -854,11 +1181,12 @@
     "archivos": [
       "masterplan/etapas.md"
     ],
-    "hacer": "Poner KADS_ETAPA=2. El dueño crea un anuncio de imagen de un producto real con saldo existente, tras ver el costo y decir «sí». Regenerar una variación y descargar. Anotar costo, tiempo y uso de Vercel.",
+    "hacer": "Poner KADS_ETAPA=2, con el ChatGPT del dueño conectado en Ajustes. El dueño crea un anuncio de imagen de un producto real tras decir «sí». Regenerar una variación y descargar. Apagar y encender el motor y comprobar que ChatGPT sigue conectado. Anotar tiempo, uso del plan de ChatGPT y uso de Vercel. No hace falta clave de kie.",
     "criterios": [
-      "CUANDO el dueño acepta el costo EL SISTEMA DEBE entregar la imagen y cobrar una sola vez",
+      "CUANDO el dueño acepta EL SISTEMA DEBE entregar la imagen hecha con su ChatGPT, sin pedirla dos veces ni gastar saldo de kie",
       "CUANDO se pide Landings o Nuevo anuncio EL SISTEMA DEBE responder que no está abierta",
-      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor"
+      "CUANDO el dueño no acepta EL SISTEMA DEBE no pedir nada al proveedor",
+      "CUANDO el motor se apaga y se enciende EL SISTEMA DEBE conservar la sesión de ChatGPT"
     ],
     "verificar": [
       "grep -qE \"^\\| 2 \\| pasa \\|\" masterplan/etapas.md"
@@ -1103,7 +1431,7 @@
   },
   {
     "id": "T33",
-    "titulo": "Descargas seguras en el conector y S.E.P",
+    "titulo": "Descargas seguras en ganadores, conector y S.E.P",
     "ola": 12,
     "depende": [
       "T26"
@@ -1115,9 +1443,11 @@
     "archivos": [
       "app/server/lib/conector.js",
       "app/server/lib/sep.js",
+      "app/server/lib/ganadores.js",
+      "app/server/lib/meta-biblioteca.js",
       "app/herramientas/probar-descargas-conector.mjs"
     ],
-    "hacer": "Pasar por descarga-segura.js la imagen de referencia del conector y las miniaturas de S.E.P. La página siguiente de Meta solo se pide si el sitio es el de Meta, para no mandar la clave a otro lado.",
+    "hacer": "Pasar por descarga-segura.js la imagen de referencia del conector, las miniaturas de S.E.P y los medios de ganadores y de la biblioteca de Meta. Estos últimos sirven video por partes: el cliente necesita entregar la respuesta en vivo y respetar Range. La página siguiente de Meta solo se pide si el sitio es el de Meta.",
     "criterios": [
       "CUANDO el conector recibe una dirección interna EL SISTEMA DEBE rechazarla",
       "CUANDO la página siguiente apunta a otro sitio EL SISTEMA DEBE no pedirla ni enviar la clave",
@@ -1128,7 +1458,7 @@
       "node app/herramientas/probar-conector.mjs",
       "node app/herramientas/probar-sep.mjs"
     ],
-    "checkpoint": "git add app/server/lib/conector.js app/server/lib/sep.js app/herramientas/probar-descargas-conector.mjs && git commit -m \"[AG-plataforma] T33: Descargas seguras en el conector y S.E.P\" && git tag mp-T33",
+    "checkpoint": "git add app/server/lib/conector.js app/server/lib/sep.js app/server/lib/ganadores.js app/server/lib/meta-biblioteca.js app/herramientas/probar-descargas-conector.mjs && git commit -m \"[AG-plataforma] T33: Descargas seguras en ganadores, conector y S.E.P\" && git tag mp-T33",
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "seguridad"
@@ -1448,7 +1778,7 @@
       "app/herramientas/publicar-version.mjs",
       "app/herramientas/probar-publicar-firmado.mjs"
     ],
-    "hacer": "Armar y firmar en App-nube, que es privado, con KADS_FIRMA_PRIVADA, y subir paquete y firma. El flujo del repositorio público deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».",
+    "hacer": "Armar y firmar en App-nube con el secreto KADS_FIRMA_PRIVADA, solo desde main y nunca en cambios de terceros, y subir paquete y firma. El flujo de kads-studio deja de armar y nunca tiene la clave. Excluir masterplan/ y supabase/. Publicar solo con el «sí».",
     "criterios": [
       "CUANDO falta la clave o la firma EL SISTEMA DEBE detenerse sin publicar nada",
       "CUANDO se arma el paquete EL SISTEMA DEBE dejar fuera masterplan y supabase",
@@ -1582,7 +1912,7 @@
       "app/server/lib/acceso.js",
       "app/herramientas/probar-fuentes-entrar.mjs"
     ],
-    "hacer": "Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md.",
+    "hacer": "Colores y letras de Gala en claro y oscuro, sin tocar la lógica de acceso. El mensaje de muchos intentos usa el texto de EXPERIENCE.md. Mover el script de la página a un archivo propio, para no depender de huellas.",
     "criterios": [
       "CUANDO se abre la entrada en los dos temas EL SISTEMA DEBE usar solo colores de Gala",
       "CUANDO se pasan los intentos EL SISTEMA DEBE decir cuántos minutos faltan",
