@@ -32,7 +32,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 - Nube: `vercel.json` (motor en `iad1:0`, apagado por defecto), `api/puerta.mjs`, `deploy/nube/puerta.mjs`, `deploy/nube/motor.mjs`, `deploy/nube/arrancar.mjs`. SQL: `deploy/supabase-motor.sql`, `supabase-motor-2.sql` (T12, se puede correr dos veces), `supabase-kads.sql`, `supabase-permisos-google.sql`.
 - Respaldo: `deploy/nube/estado.mjs` (T11: baja cada bloque una vez y sube primero lo de menos de 1 MB; nunca `.env`, `.git` ni credenciales). Sesiones de Claude Code y ChatGPT (Codex) del motor, cifradas. Copia en disco comprobada (T15, `deploy/nube/respaldo.mjs`).
 - **Etapa 1 cerrada (2026-12-16, D-079):** https://kads-studio.vercel.app, motor apagado por defecto, 4 productos.
-- **Claude y ChatGPT en la nube (T56, NUBE-017):** enlace y código en Ajustes › Conexiones (`claude-login.js`, `codex.js`); solo los ve quien administra. Codex es el de la imagen (`via: 'imagen'`). La nube no vuelve a armar la interfaz. Prueba: `probar-cuentas-nube.mjs`. Sin probar con cuentas reales hasta T25.
+- **Claude y ChatGPT en la nube (T56, NUBE-017):** enlace y código en Ajustes › Conexiones (`claude-login.js`, `codex.js`); solo los ve quien administra. Codex es el de la imagen (`via: 'imagen'`). La nube no vuelve a armar la interfaz. Prueba: `probar-cuentas-nube.mjs`. Programas reales sin cuenta: `probar-ia-contenedor.mjs` (CI). El respaldo salta los temporales, enlaces e índices de Codex (T57).
 - Importar desde la Mac: `node deploy/nube/respaldo.mjs importar-nube <carpeta>`, con el motor apagado.
 - Guía para el usuario: `deploy/VERCEL-PRO-PASO-A-PASO.md`. Tope de gasto de Vercel: 15 USD al empezar, se ajusta al ver Usage en la etapa 1 (D-062).
 
@@ -58,7 +58,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 ## Pendientes
 
 1. **Antes de T24:** CI `probar-nube.yml` sobre lo último, y que ninguna carpeta clonada en `main` siga con una versión anterior a `guardado/main` (esas sí subirían a `main`). Quien: `plataforma`.
-2. **Publicar T56:** PR y fusión en `main` con el sí del usuario; después `KADS_ETAPA=2` y encender. Quien: usuario, con `plataforma`.
+2. **Publicar T57** con el sí del usuario y encender. T56 ya está en `main` y `KADS_ETAPA=2` puesta. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
 4. `produccion/pruebas/probar-imagen-ads.js` está desactualizada (falla igual en `main`). Quien: `imagenes`.
 5. Fusionar la rama en `main` solo con el sí del usuario (publica a las copias instaladas).

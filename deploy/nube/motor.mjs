@@ -303,7 +303,9 @@ export async function iniciarMotor() {
   try{const r=await pedirLocal(urlLocal+'/__kads_motor',{headers:{'x-kads-control':control},signal:AbortSignal.timeout(Math.min(5000,Math.max(300,Math.floor(maximoMs/3))))});await r.arrayBuffer();if(r.status<500)vida.appRespondio();}catch{/* sin respuesta: la cuenta sigue */}finally{preguntando=false;}
  },Math.min(15000,Math.floor(maximoMs/4)));
  let guardando=false;
- const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch{console.error('[nube] Respaldo pendiente; se reintentará.');}finally{guardando=false;}},REPOSO.respaldoMs);
+ // La causa va sin nombres de archivos ni direcciones: solo el código del fallo (p. ej. KADS_ENLACE, ENOSPC) o su tipo.
+ const causaCorta=e=>/^[A-Z][A-Z0-9_]{2,39}$/.test(String(e?.code || ''))?e.code:Number.isInteger(e?.status)?`HTTP ${e.status}`:e?.name || 'desconocida';
+ const respaldo=setInterval(async()=>{if(guardando)return;guardando=true;try{await estado.guardar();}catch(e){console.error(`[nube] Respaldo pendiente; se reintentará. Causa: ${causaCorta(e)}.`);}finally{guardando=false;}},REPOSO.respaldoMs);
  // Versiones viejas y bloques sin uso: a los 10 minutos de arrancar y luego cada 6 horas, pero solo si desde la última poda se publicó algo
  // (o ya pasó un día encendido): podar revisa lo que conserva cada versión y, con el motor quieto, no hay nada nuevo que podar (T54).
  const podar=async()=>{

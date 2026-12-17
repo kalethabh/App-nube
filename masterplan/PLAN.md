@@ -33,7 +33,7 @@ Versión elegida: recomendada.
 | Módulo | Para qué | Tareas | Olas |
 |---|---|---|---|
 | seguridad | Cerrar los pendientes de la auditoría antes de la nube | 7/8 | 1, 2, 3, 5, 12 |
-| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 22/31 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
+| nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 23/32 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
 | experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
 | general | — | 1/1 | 1 |
@@ -43,7 +43,7 @@ Versión elegida: recomendada.
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~8.3 h (lleva 34 h 54) |
+| construir | 6 | en curso | ~8.3 h (lleva 36 h 26) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
@@ -92,9 +92,10 @@ Tiempo restante estimado: ~9.1 h de trabajo con Claude (sin contar esperas de la
 - [x] T54 · Kads cabe en el plan gratis de Supabase · nube
 - [x] T55 · La nube se actualiza sola desde main, sin botón · nube
 
-### Ola 8 · hito visible · 2/2
+### Ola 8 · hito visible · 3/3
 - [x] T24 · Etapa 1: encender y entrar a Kads en la nube · nube
 - [x] T56 · Conectar Claude y ChatGPT en la nube · nube
+- [x] T57 · El respaldo no se detiene por los temporales de Codex y Claude · nube
 
 ### Ola 9 · 0/1
 - [ ] T25 · Etapa 2: un anuncio de imagen real en la nube · nube

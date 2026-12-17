@@ -138,6 +138,7 @@ const FILAS_TABLA = [
   ['probar-extension-chrome.mjs', { grupos: ['seguridad'], requiere: 'navegador', args: [String(PUERTO)] }],
   ['probar-nube-ver.mjs', { grupos: ['nube'], puertoFijo: 4482 }],
   ['probar-nube-motor.mjs', { grupos: ['nube'], requiere: 'docker' }],
+  ['probar-ia-contenedor.mjs', { grupos: ['nube'], requiere: 'docker' }],
   ['probar-nube-cliente.mjs', { grupos: ['nube'], requiere: 'navegador' }],
   ['probar-papelera-app.mjs', { grupos: ['nube'] }],
   ['probar-inspiracion.mjs', { puertoFijo: 4493 }],
@@ -189,6 +190,7 @@ const FILAS_NO_SE_CORRE = [
 // de TABLA: una prueba que no corre por otra razón (por ejemplo, falta app/dist) sigue haciendo salir 1.
 const FILAS_IMPOSIBLES = [
   ['probar-nube-motor.mjs', 'docker'],
+  ['probar-ia-contenedor.mjs', 'docker'],
   ['probar-nube-cliente.mjs', 'navegador'],
   ['probar-extension-chrome.mjs', 'navegador'],
   ['probar-clonar-aislado.mjs', 'navegador-de-la-app'],
