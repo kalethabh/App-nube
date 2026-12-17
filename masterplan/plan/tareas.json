@@ -1241,7 +1241,7 @@
       "node --test app/herramientas/probar-nube-respaldo.mjs"
     ],
     "checkpoint": "git add deploy/nube/estado.mjs deploy/nube/motor.mjs app/herramientas/probar-nube-respaldo.mjs app/herramientas/probar-ia-contenedor.mjs app/herramientas/probar-todo.mjs .github/workflows/probar-nube.yml && git commit -m \"[AG-plataforma] T57: El respaldo no se detiene por los temporales de Codex y Claude\" && git tag mp-T57",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },

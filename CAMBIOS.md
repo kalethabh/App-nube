@@ -7,6 +7,7 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
 
 - **Ajustes:** en la nube ya puedes conectar Claude y ChatGPT con un enlace y un código. En tu computador todo sigue igual.
+- **Nube:** el respaldo ya no se detiene por los archivos temporales de ChatGPT y Claude.
 
 ## 2026-12-04a · Voz del cliente con Apify, la Fábrica y la Oficina en 3D
 

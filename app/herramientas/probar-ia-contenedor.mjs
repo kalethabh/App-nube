@@ -6,7 +6,6 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
-
 import path from 'node:path';
 await fs.access('/.dockerenv').catch(()=>{throw new Error('Esta prueba se ejecuta solo en un contenedor desechable.');});
 // Fuera de la carpeta temporal del sistema, como en la nube (/srv/home): dentro de ella Codex se niega a crear sus enlaces y la prueba no vería nada.
