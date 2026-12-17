@@ -1208,7 +1208,7 @@
       "node app/herramientas/probar-cambiar-cuenta.mjs"
     ],
     "checkpoint": "git add app/server/lib/claude-login.js app/server/lib/codex-rutas.js app/server/lib/codex.js app/server/lib/instalar-motor.js app/server/lib/interfaz.js app/server/lib/motor-ia.js app/server/rutas/ia.js app/server/rutas/claude.js app/server/rutas/imagenes-motor.js app/src/datos/api.js app/src/pantallas/ajustes/Conexiones.jsx app/src/pantallas/ajustes/datos.js app/src/pantallas/nuevo/piezas.jsx app/herramientas/probar-cuentas-nube.mjs masterplan/specs/nube.md app/server/lib/tareas-automaticas.js .gitignore .dockerignore && git commit -m \"[AG-plataforma] T56: Conectar Claude y ChatGPT en la nube\" && git tag mp-T56",
-    "estado": "en-curso",
+    "estado": "hecha",
     "fase_producto": "nucleo",
     "modulo": "nube"
   },

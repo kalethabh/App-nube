@@ -9,3 +9,4 @@
 - [Boton usa disabled, no deshabilitado](fallas-props-boton.md) — un «Sí, gastar» con la prop equivocada queda activo; probar tope bajo con PUT .../apify/tope
 - [Citas de Reddit en Voz del cliente](fallas-citas-reddit.md) — probar m./redd.it, citas sin fecha y votos de la IA sin Apify
 - [Contrato S.E.P ↔ Fábrica](fallas-contrato-sep-fabrica.md) — traer la rama de AG-sep; avatar de siempre como "público nuevo"; pedido sobre otro producto
+- [Comparar pantallas con main](comparar-pantallas-main.md) — probar también tras el clic y con puerto ocupado; quitar en-la-nube.json de las copias (Drive congela)

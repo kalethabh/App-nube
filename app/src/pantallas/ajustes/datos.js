@@ -340,7 +340,7 @@ export function useMotor() {
         return;
       }
       pidio.current = id;
-      if (r?.login?.modo === 'pegar' || (id === 'codex' && r?.login?.modo === 'codigo')) {
+      if (ia.datos?.nube && r?.login) {
         // nada se abrió solo: el enlace y el código se ven en la misma fila
         ia.porPuerto = false;
       } else if (id === 'claude') {
