@@ -1213,13 +1213,47 @@
     "modulo": "nube"
   },
   {
+    "id": "T57",
+    "titulo": "El respaldo no se detiene por los temporales de Codex y Claude",
+    "ola": 8,
+    "depende": [
+      "T56"
+    ],
+    "agente": "plataforma",
+    "specs": [
+      "NUBE-004"
+    ],
+    "archivos": [
+      "deploy/nube/estado.mjs",
+      "deploy/nube/motor.mjs",
+      "app/herramientas/probar-nube-respaldo.mjs",
+      "app/herramientas/probar-ia-contenedor.mjs",
+      "app/herramientas/probar-todo.mjs",
+      ".github/workflows/probar-nube.yml"
+    ],
+    "hacer": "Al encender la etapa 2, el respaldo falló sin parar: Codex deja enlaces simbólicos a su programa en codex-home/tmp y un solo enlace detenía el respaldo, y con él toda acción que guarda. Saltar temporales, registros y enlaces de esos programas, decir la causa en el registro y probar con los programas reales en el contenedor.",
+    "criterios": [
+      "CUANDO Codex o Claude dejan temporales o enlaces en su carpeta EL SISTEMA DEBE completar el respaldo y guardar sus sesiones",
+      "CUANDO la sesión o la carpeta que lleva a ella es un enlace EL SISTEMA DEBE fallar con KADS_ENLACE en vez de perderla",
+      "CUANDO el respaldo falla EL SISTEMA DEBE anotar la causa sin nombres de archivos"
+    ],
+    "verificar": [
+      "node --test app/herramientas/probar-nube-respaldo.mjs"
+    ],
+    "checkpoint": "git add deploy/nube/estado.mjs deploy/nube/motor.mjs app/herramientas/probar-nube-respaldo.mjs app/herramientas/probar-ia-contenedor.mjs app/herramientas/probar-todo.mjs .github/workflows/probar-nube.yml && git commit -m \"[AG-plataforma] T57: El respaldo no se detiene por los temporales de Codex y Claude\" && git tag mp-T57",
+    "estado": "en-curso",
+    "fase_producto": "nucleo",
+    "modulo": "nube"
+  },
+  {
     "id": "T25",
     "titulo": "Etapa 2: un anuncio de imagen real en la nube",
     "ola": 9,
     "depende": [
       "T24",
       "T53",
-      "T56"
+      "T56",
+      "T57"
     ],
     "agente": "plataforma",
     "kit": "masterplan:kit-deploy",

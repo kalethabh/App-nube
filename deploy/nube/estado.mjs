@@ -20,6 +20,10 @@ export const SESIONES_IA=['hogar/.claude/.credentials.json','hogar/.local/share/
 export const esSecreto=rel=>!SESIONES_IA.includes(rel) && rel.split('/').some(n=>SECRETO.some(r=>r.test(n)));
 // Rutas que versiones anteriores sí respaldaban: al restaurar se ignoran en vez de bloquear el arranque.
 export const ANTES={raiz:['.claude','.git','.env'],hogar:['.config/gh','.git-credentials']};
+// Lo que los programas de IA dejan en su carpeta y no son datos de nadie: temporales y su registro propio (que podría guardar un código de ingreso).
+const DESCARTABLE=[/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/(tmp|\.tmp|log)(\/|$)/,/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/logs_[^/]*$/];
+// Lo que tiene que ser una ruta de verdad: las carpetas de HOGAR y lo que lleva hasta una sesión. Si alguna fuera un enlace, saltarla sería perderla en silencio.
+const esencial=rel=>[...HOGAR.map(n=>`hogar/${n}`),...SESIONES_IA].some(x=>x===rel || x.startsWith(rel+'/'));
 export const dentro=(rel,lista)=>lista.some(n=>rel===n || rel.startsWith(n+'/'));
 export function nombreSeguro(s) {
  if(typeof s!=='string' || !s || s.includes('\\') || s.startsWith('/') || s.split('/').some(x=>!x || x==='.' || x==='..') || /[\u0000-\u001f]/.test(s))throw new Error('Nombre de respaldo inválido.');
@@ -38,11 +42,15 @@ export function versionesAConservar(nombres,{actual=null,recientes=30,dias=7,aho
 }
 // Recorre `dir` (que se llama `rel` en la copia) y suma cada archivo normal a `out` ({dir,rel,st}). Salta secretos y carpetas pesadas de siempre
 // (node_modules, .venv…). `permitir(rel)` (opcional) decide si una carpeta o un archivo entra: lo que dice «no» ni se recorre (T54: importar solo una parte).
-// Un enlace simbólico dentro de lo que se sube es un error, igual que antes.
+// Un enlace simbólico entre los datos de Kads es un error. Dentro de las carpetas de Claude Code y Codex se salta sin seguirlo: son accesos a su propio
+// programa (codex-home/tmp/arg0/…/apply_patch, .claude/debug/latest) y un solo enlace detenía el respaldo entero (T57).
 async function recorrer(dir,rel,out,permitir=null) {
- if(esSecreto(rel) || permitir && !permitir(rel))return;
+ if(esSecreto(rel) || DESCARTABLE.some(r=>r.test(rel)) || permitir && !permitir(rel))return;
  let st;try{st=await fs.lstat(dir);}catch(e){if(['ENOENT','ENOTDIR'].includes(e.code))return;throw e;}
- if(st.isSymbolicLink())throw new Error(`El respaldo requiere una ruta local, sin enlaces simbólicos: ${rel}`);
+ if(st.isSymbolicLink()){
+  if(rel.startsWith('hogar/') && !esencial(rel))return;
+  throw Object.assign(new Error(`El respaldo requiere una ruta local, sin enlaces simbólicos: ${rel}`),{code:'KADS_ENLACE'});
+ }
  if(st.isDirectory()){for(const n of (await fs.readdir(dir)).sort())if(!OMITIR.has(n))await recorrer(path.join(dir,n),`${rel}/${n}`,out,permitir);}
  else if(st.isFile())out.push({dir,rel,st});
 }

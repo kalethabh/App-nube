@@ -267,6 +267,25 @@ test('compatibilidad: versiones sin "pendientes", respaldo de Contabo con archiv
  // Un enlace simbólico sigue siendo rechazado.
  const lazo=path.join(tmp,'l');await fs.mkdir(path.join(lazo,'temp'),{recursive:true});await fs.symlink(raiz,path.join(lazo,'temp/enlace'));
  await assert.rejects(crearEstado({raiz:lazo,key,almacen:nuevoAlmacen(),segundoPlano:true,registrar(){}}).guardar(),/enlaces simbólicos/);
+  }finally{await fs.rm(tmp,{recursive:true,force:true});}
+});
+
+test('T57: los temporales y enlaces de Codex y Claude Code no detienen el respaldo, y sus sesiones sí se guardan',async()=>{
+ const tmp=await temporal();try{
+ const raiz=path.join(tmp,'r'),hogar=path.join(tmp,'h'),cx='.local/share/AnunciosConIA/codex-home',almacen=nuevoAlmacen();let version=null;
+ await escribir(raiz,'temp/a.txt','dato');
+ for(const [f,d] of [[`${cx}/auth.json`,'sesion'],[`${cx}/config.toml`,'c'],[`${cx}/anuncios-hilos.json`,'{}'],[`${cx}/tmp/arg0/codex-arg0X/.lock`,''],[`${cx}/.tmp/plugins.sync.lock`,''],[`${cx}/logs_2.sqlite-wal`,'registro'],[`${cx}/log/codex-login.log`,'registro'],['.claude/.credentials.json','sesion'],['.claude/debug/uno.txt','x']])await escribir(hogar,f,d);
+ await fs.symlink('/usr/bin/true',path.join(hogar,cx,'tmp/arg0/codex-arg0X/apply_patch'));
+ await fs.symlink('uno.txt',path.join(hogar,'.claude/debug/latest'));
+ await crearEstado({raiz,hogar,key,almacen,segundoPlano:true,publicar:async o=>{version=o;},registrar(){}}).guardar();
+ const rutas=manifiesto(almacen,version).entradas.map(x=>x.ruta).sort();
+ assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/debug/uno.txt',`hogar/${cx}/anuncios-hilos.json`,`hogar/${cx}/auth.json`,`hogar/${cx}/config.toml`,'raiz/temp/a.txt']);
+ // Si la propia sesión, o la carpeta que lleva a ella, fuera un enlace, se dice: saltarla sería perderla sin avisar.
+ for(const f of [`${cx}/auth.json`,cx]){
+  await fs.rename(path.join(hogar,f),path.join(tmp,'otro'));await fs.symlink(path.join(tmp,'otro'),path.join(hogar,f));
+  await assert.rejects(crearEstado({raiz,hogar,key,almacen:nuevoAlmacen(),registrar(){}}).guardar(),e=>e.code==='KADS_ENLACE');
+  await fs.rm(path.join(hogar,f));await fs.rename(path.join(tmp,'otro'),path.join(hogar,f));
+ }
  }finally{await fs.rm(tmp,{recursive:true,force:true});}
 });
 
