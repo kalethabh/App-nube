@@ -203,7 +203,7 @@ function hayQueMirar() {
   const d = ia.datos;
   if (!d) return false;
   if (d.sinRespuesta) return true; // nunca respondió: se vuelve a preguntar mientras haya una pantalla abierta
-  if (instalacionEnMarcha(d.instalando) || d.login?.enCurso) return true;
+  if (instalacionEnMarcha(d.instalando) || d.login?.enCurso || d.loginClaude?.enCurso) return true;
   if (ia.esperaClaude && Date.now() - ia.esperaClaude < ESPERA_CLAUDE_MS) {
     const c = d.motores?.claude;
     return !(c?.instalado && c?.sesion === 'ok') || (ia.cambiandoDe && c?.cuenta?.email === ia.cambiandoDe);
@@ -294,6 +294,8 @@ const nombrePlan = (p) => (p ? String(p).replace(/^./, (c) => c.toUpperCase()) :
  *   conectado        con la sesión comprobada · revisando (todavía no se sabe) · falta (se sabe que no está lista)
  *   instalando       { motor, fase, desde, porcentaje?, error? } de esta IA · instalandoAhora · falloInstalar · enUso
  *   login            el inicio de sesión de ChatGPT { enCurso, modo, url?, enlace?, codigo?, error? } · esperando
+ *                    en la nube también el de Claude: { enCurso, modo: 'pegar', enlace?, enviado?, error? } (enviarCodigo)
+ *   nube             la app corre en la nube: no hay «esta PC» ni ventanas que se abran
  *   elegir(m), volverA(m), instalar(), iniciarSesion({ conCodigo }), cancelarLogin(), salir(), recargar()
  */
 export function useMotor() {
@@ -313,12 +315,13 @@ export function useMotor() {
   const otraVersion = elegido === 'codex' && Boolean(m?.instalado && m?.actualizar);
   const sesion = !instalado ? null : ['ok', 'sin-sesion'].includes(m?.sesion) ? m.sesion : 'desconocido';
   // mientras se inicia sesión en ChatGPT el servidor dice 'desconocido': no está lista (así se ven el código, «Cancelar»…)
-  const enLogin = elegido === 'codex' && Boolean(d?.login?.enCurso);
+  const loginDelMotor = elegido === 'codex' ? d?.login : elegido === 'claude' ? d?.loginClaude : null;
+  const login = loginDelMotor && typeof loginDelMotor === 'object' ? loginDelMotor : null;
+  const enLogin = Boolean(login?.enCurso);
   const listo = Boolean(elegido && instalado && !otraVersion && sesion !== 'sin-sesion' && !enLogin);
-  const conectado = Boolean(elegido && instalado && !otraVersion && sesion === 'ok');
+  const conectado = Boolean(elegido && instalado && !otraVersion && sesion === 'ok' && !enLogin);
   const revisando = !d || Boolean(elegido && instalado === null);
   const ins = d?.instalando && (!d.instalando.motor || d.instalando.motor === elegido) ? d.instalando : null;
-  const login = elegido === 'codex' && d?.login && typeof d.login === 'object' ? d.login : null;
   const datosCuenta = m?.cuenta && typeof m.cuenta === 'object' ? m.cuenta : null;
   // (cambiando de cuenta: sigue esperando mientras Claude Code tenga la de antes)
   const todaviaLaDeAntes = Boolean(ia.cambiandoDe && datosCuenta?.email === ia.cambiandoDe);
@@ -337,7 +340,10 @@ export function useMotor() {
         return;
       }
       pidio.current = id;
-      if (id === 'claude') {
+      if (ia.datos?.nube && r?.login) {
+        // nada se abrió solo: el enlace y el código se ven en la misma fila
+        ia.porPuerto = false;
+      } else if (id === 'claude') {
         ia.esperaClaude = Date.now();
         aviso({ tipo: 'info', titulo: 'Se abrió la ventana de Claude', texto: 'Entra con tu cuenta Pro o Max y vuelve aquí.', duracion: 9000 });
       } else if (!conCodigo) {
@@ -380,14 +386,20 @@ export function useMotor() {
   const cambiarCuenta = useCallback(
     async ({ igual = false } = {}) => {
       if (ia.datos?.elegido !== 'claude') return;
+      let r;
       try {
-        await apiNuevo.ia.cambiarCuenta('claude', { igual });
+        r = await apiNuevo.ia.cambiarCuenta('claude', { igual });
       } catch (e) {
         if (e.estado === 409 && !igual && window.confirm(`${e.message}\n\n¿Cambiar de cuenta igual?`)) return cambiarCuenta({ igual: true });
         if (e.estado !== 409) aviso({ tipo: 'error', titulo: 'No pude abrir el cambio de cuenta', texto: e.message });
         return;
       }
       pidio.current = 'claude';
+      if (r?.login) {
+        // en la nube: la cuenta anterior ya se cerró y la fila muestra el enlace para entrar con la otra
+        await refrescarIA();
+        return;
+      }
       ia.cambiandoDe = ia.datos?.motores?.claude?.cuenta?.email || null;
       ia.esperaClaude = Date.now();
       aviso({ tipo: 'info', titulo: 'Se abrió la ventana de Claude', texto: 'Primero se cierra la cuenta anterior; después entra con la otra (Pro o Max) y vuelve aquí.', duracion: 10000 });
@@ -449,15 +461,32 @@ export function useMotor() {
     ia.esperaClaude = 0;
     ia.cambiandoDe = null;
     ia.porPuerto = false;
-    if (id === 'codex') {
+    if (id === 'codex' || ia.datos?.loginClaude?.enCurso) {
       try {
-        await apiNuevo.ia.cancelarLogin();
+        await apiNuevo.ia.cancelarLogin(id);
       } catch (e) {
         aviso({ tipo: 'error', titulo: 'No pude cancelar', texto: e.message });
       }
     }
     await refrescarIA();
   }, [aviso]);
+
+  /** En la nube: manda el código de la página de Claude. true si Claude lo está revisando. */
+  const enviarCodigo = useCallback(
+    async (codigo) => {
+      try {
+        await apiNuevo.ia.enviarCodigo(codigo);
+      } catch (e) {
+        aviso({ tipo: 'error', titulo: 'No pude usar ese código', texto: e.message });
+        await refrescarIA();
+        return false;
+      }
+      pidio.current = 'claude';
+      await refrescarIA();
+      return true;
+    },
+    [aviso]
+  );
 
   const salir = useCallback(async () => {
     const id = ia.datos?.elegido;
@@ -509,6 +538,7 @@ export function useMotor() {
     anterior,
     // un servidor de antes, sin /api/ia (solo Claude, sin "Instalar")
     respaldo: Boolean(d?.respaldo),
+    nube: d?.nube === true,
     elegir,
     volverA: (id) => elegir(id),
     conectarCon,
@@ -516,6 +546,7 @@ export function useMotor() {
     iniciarSesion,
     cambiarCuenta,
     cancelarLogin,
+    enviarCodigo,
     salir,
     recargar: () => refrescarIA(),
   };

@@ -20,6 +20,7 @@ import { pipeline } from 'node:stream/promises';
 import { APP } from './rutas.js';
 import { leerJSON } from './archivos.js';
 import { matar, resolverClaude, olvidarClaude } from './claude.js';
+import { entornoNube } from '../../compartido/permisos.js';
 import { VERSION_CODEX, carpetaProgramas, carpetaCodex, resolverCodex, olvidarCodex, leerVersionCodex } from './codex-rutas.js';
 
 const WIN = process.platform === 'win32';
@@ -144,12 +145,15 @@ function escribirHuella(dir, via) {
 
 /**
  * true si Codex esta listo: el binario, la huella de esta version y plataforma, y `--version` = codex-cli 0.167.0.
+ * El que trae la imagen de la nube no tiene huella: basta la version exacta.
  * Con via ('npm' | 'release'), ademas tiene que haberse instalado por esa via.
  */
 export async function codexInstalado({ via } = {}) {
   const bin = resolverCodex();
   if (!bin) return false;
-  if (bin.via !== 'prueba') {
+  if (bin.via === 'imagen') {
+    if (via) return false;
+  } else if (bin.via !== 'prueba') {
     const h = leerHuellaCodex();
     if (!huellaBuena(h) || (via && h.via !== via)) return false;
   }
@@ -325,6 +329,7 @@ function borrarOtrasVersiones() {
   }
 }
 
+const SIN_CODEX_NUBE = 'En la nube, Codex viene con Kads y no lo encuentro. Apaga y enciende el motor; si sigue igual, avisa a quien da soporte.';
 let instalandoCodex = false;
 
 /**
@@ -346,6 +351,8 @@ export async function instalarCodex({ alProgreso } = {}) {
       decir(FRASES_CODEX.listo);
       return { ok: true, via: leerHuellaCodex()?.via || null, ya: true };
     }
+    // (NUBE-017) lo que se instalara en la nube se perderia al apagar: viene en la imagen o no hay
+    if (entornoNube().nube) return { ok: false, error: SIN_CODEX_NUBE, detalle: 'la imagen no trae Codex, o trae otra version' };
     const dir = carpetaCodex();
     fs.mkdirSync(dir, { recursive: true });
     fs.rmSync(path.join(dir, HUELLA), { force: true }); // una instalacion a medias nunca cuenta como lista

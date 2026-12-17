@@ -126,3 +126,6 @@ temp/_landings/_plantillas/*/analisis-capturas/
 # (2026-12-14) los informes de auditoría se quedan en este computador
 masterplan/auditoria/
 masterplan/evidencia/
+
+# enlace local de la CLI de Supabase (identificadores del proyecto)
+supabase/.temp/

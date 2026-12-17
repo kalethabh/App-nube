@@ -4,7 +4,9 @@ Cada versión nueva va arriba. La versión que tienes está en el archivo VERSIO
 
 ### Sin publicar todavía · en `main` después de 2026-12-04a
 
-Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique. Nada todavía.
+Lo fusionado desde la última versión. Pasa a una versión nueva cuando se publique.
+
+- **Ajustes:** en la nube ya puedes conectar Claude y ChatGPT con un enlace y un código. En tu computador todo sigue igual.
 
 ## 2026-12-04a · Voz del cliente con Apify, la Fábrica y la Oficina en 3D
 

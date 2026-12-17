@@ -14,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { APP } from './rutas.js';
+import { entornoNube } from '../../compartido/permisos.js';
 
 let DIST_INDEX = path.join(APP, 'dist', 'index.html');
 let REGISTRO = path.join(APP, 'dist', '.firma-fuentes.json');
@@ -139,8 +140,13 @@ export function estadoInterfaz() {
   return { armada: Math.round(armadaEn()), armando: !!armando, error: !!fallo };
 }
 
-/** Mira cada 30 s si hay pantallas nuevas sin armar y las arma. Solo con la interfaz armada (no en --dev). */
+/**
+ * Mira cada 30 s si hay pantallas nuevas sin armar y las arma. Solo con la interfaz armada (no en --dev). En la nube no
+ * (NUBE-017): la imagen ya la trae armada, pero al copiarla cambian las fechas, parecia vieja y volver a armarla dejaba la
+ * portada sin archivos un rato en cada encendido. -> true si quedo mirando
+ */
 export function vigilarInterfaz() {
+  if (entornoNube().nube) return false;
   const mirar = () => {
     if (armando || !interfazVieja()) return;
     if (fallo && fallo.huella === leerFuentes().firma) return; // ya falló con estos mismos archivos
@@ -149,4 +155,5 @@ export function vigilarInterfaz() {
   };
   setTimeout(mirar, 5000).unref?.();
   setInterval(mirar, 30000).unref?.();
+  return true;
 }

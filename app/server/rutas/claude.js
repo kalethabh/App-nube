@@ -8,6 +8,8 @@
 import { estadoClaude, abrirLogin } from '../lib/claude.js';
 import { sesionesEnCurso } from '../lib/ia/fila.js';
 import { soloDesdeLaApp } from '../lib/productos.js';
+import { entornoNube } from '../../compartido/permisos.js';
+import { loginClaudeNube } from './ia.js';
 
 export default function rutasClaude(app) {
   app.get('/api/claude/estado', async (req, res) => {
@@ -15,6 +17,7 @@ export default function rutasClaude(app) {
   });
 
   app.post('/api/claude/login', soloDesdeLaApp, (req, res) => {
+    if (entornoNube().nube) return loginClaudeNube(res);
     const ok = abrirLogin();
     if (!ok) return res.status(503).json({ error: 'No pude abrir la ventana para iniciar sesión. Abre una terminal y escribe: claude auth login' });
     res.json({ ok: true, mensaje: 'Se abrió una ventana: inicia sesión con tu cuenta de Claude y vuelve aquí.' });

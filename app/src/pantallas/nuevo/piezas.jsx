@@ -11,7 +11,7 @@ import { BarraDeProgreso, Boton, EstadoVacio } from '../../componentes/index.js'
 import { duracion as formatoDuracion } from '../../datos/formato.js';
 import { enlace } from '../../datos/rutas.js';
 import { MOTORES, mayuscula, useMotor } from '../ajustes/datos.js';
-import { AccionesLoginCodex, BarraInstalando, DetalleLoginCodex, NO_PUDE_INSTALAR, textoErrorLogin, textoInstalando } from '../ajustes/Conexiones.jsx';
+import { AccionesLogin, BarraInstalando, DetalleLogin, NO_PUDE_INSTALAR, textoErrorLogin, textoInstalando } from '../ajustes/Conexiones.jsx';
 import { mensajeDe, tipoDeFalla } from './datos.js';
 
 // ---------------------------------------------------------------- lo que falta para que tu IA trabaje
@@ -20,6 +20,8 @@ import { mensajeDe, tipoDeFalla } from './datos.js';
 const usaTuCuenta = (motor) => `${motor.programa} usa ${motor.cuenta}${motor.planes ? ` (${motor.planes})` : ''}`;
 /** Dónde se inicia sesión: Claude abre una ventana; ChatGPT, tu navegador. */
 const dondeSeAbre = (motor) => (motor.id === 'codex' ? 'tu navegador' : 'una ventana');
+/** Cómo se entra. En la nube no se abre nada solo: la app da el enlace. */
+const comoSeEntra = (motor) => (motor.nube ? 'Te doy un enlace para entrar' : `Se abre ${dondeSeAbre(motor)}`);
 
 /** Los dos botones «Conectar con Claude» / «Conectar con ChatGPT» (eligen y, si falta el programa, lo instalan). */
 function BotonesConectar({ motor }) {
@@ -128,16 +130,16 @@ export function AvisoMotor({ motor, para = 'escribir tus guiones', variante = 'c
   if (!motor.instalado || motor.otraVersion || motor.instalandoAhora) return <FaltaPrograma motor={motor} variante={variante} />;
   const esCodex = motor.id === 'codex';
   const titulo = `Inicia sesión con tu cuenta de ${motor.nombre}`;
-  if (esCodex && motor.login?.enCurso) {
+  if (motor.login?.enCurso) {
     return (
-      <EstadoVacio variante={variante} tono="aviso" icono={KeyRound} titulo={titulo} descripcion={<DetalleLoginCodex motor={motor} />} acciones={<AccionesLoginCodex motor={motor} tamano="normal" />} />
+      <EstadoVacio variante={variante} tono="aviso" icono={KeyRound} titulo={titulo} descripcion={<DetalleLogin motor={motor} />} acciones={<AccionesLogin motor={motor} tamano="normal" />} />
     );
   }
   const descripcion = motor.otraCuenta
     ? esCodex
       ? 'Codex entró con una clave de API, no con tu cuenta de ChatGPT. Inicia sesión con tu cuenta.'
-      : motor.motivo || `${usaTuCuenta(motor)}. Se abre una ventana: entras una sola vez.`
-    : textoErrorLogin(motor) || `${usaTuCuenta(motor)}. Se abre ${dondeSeAbre(motor)}: entras una sola vez.`;
+      : motor.motivo || `${usaTuCuenta(motor)}. ${comoSeEntra(motor)}: entras una sola vez.`
+    : textoErrorLogin(motor) || `${usaTuCuenta(motor)}. ${comoSeEntra(motor)}: entras una sola vez.`;
   return (
     <EstadoVacio
       variante={variante}
@@ -267,7 +269,7 @@ export function TarjetaFalla({ error, limite = false, reinicio = null, que = 'el
   }
   if (tipo === 'sin-sesion' && motor.elegido) {
     const esCodex = motor.id === 'codex';
-    const enCurso = esCodex && motor.login?.enCurso;
+    const enCurso = motor.login?.enCurso;
     return (
       <EstadoVacio
         variante="compacto"
@@ -276,15 +278,15 @@ export function TarjetaFalla({ error, limite = false, reinicio = null, que = 'el
         titulo={`${motor.programa} no tiene tu sesión iniciada`}
         descripcion={
           enCurso ? (
-            <DetalleLoginCodex motor={motor} />
+            <DetalleLogin motor={motor} />
           ) : (
-            `${textoErrorLogin(motor) ? `${textoErrorLogin(motor)} ` : ''}Para escribir ${que}, ${usaTuCuenta(motor)}. Inicia sesión en ${esCodex ? 'tu navegador' : 'la ventana que se abre'} y después toca «Reintentar».`
+            `${textoErrorLogin(motor) ? `${textoErrorLogin(motor)} ` : ''}Para escribir ${que}, ${usaTuCuenta(motor)}. Inicia sesión${motor.nube ? '' : ` en ${esCodex ? 'tu navegador' : 'la ventana que se abre'}`} y después toca «Reintentar».`
           )
         }
         acciones={
           <>
             {enCurso ? (
-              <AccionesLoginCodex motor={motor} tamano="normal" />
+              <AccionesLogin motor={motor} tamano="normal" />
             ) : (
               <Boton variante="primario" icono={motor.esperando ? undefined : KeyRound} cargando={motor.esperando} onClick={() => motor.iniciarSesion()}>
                 {motor.esperando ? 'Esperando tu sesión…' : `Iniciar sesión en ${motor.nombre}`}

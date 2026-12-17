@@ -91,5 +91,9 @@ Verifica: con 710 MB simulados aparece y con 690 MB no. La etapa 4 anota cuánto
 CUANDO el uso de Kads en Vercel llega a su tope del mes, EL SISTEMA DEBE quedar pausado por Vercel antes de agotar los 20 USD incluidos, que son de toda la cuenta. El tope es 18 USD menos lo que gastan al mes los otros proyectos; si queda por debajo de 10, no se enciende y se avisa; en Supabase, Kads usa un solo proyecto en una organización gratis aparte, que al pasarse limita y no cobra (D-071, D-072).
 Verifica: captura del tope de Vercel y del plan Free de Supabase antes del primer encendido; consulta semanal del uso en la etapa abierta. Ningún archivo del repositorio pide más de 8 GB, otra región, complementos ni servicios nuevos.
 
+### NUBE-017 · Conectar Claude y ChatGPT en la nube
+CUANDO el dueño inicia sesión en Claude o en ChatGPT desde la nube, EL SISTEMA DEBE mostrarle el enlace oficial y usar un código (el de ChatGPT se escribe en su página; el de Claude se pega en Kads), sin guardarlo ni escribirlo en la consola y sin darlo a quien no administra. Codex es el que trae la imagen: no se instala otro. Al encender no se vuelve a armar la interfaz.
+Verifica: `probar-cuentas-nube.mjs` con programas de mentira; en la etapa 2, con las cuentas reales y tras apagar y encender.
+
 ## Preguntas abiertas
 Ninguna.
