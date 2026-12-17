@@ -75,6 +75,18 @@
       "depende": [
         "bases"
       ]
+    },
+    {
+      "nombre": "landings",
+      "objetivo": "Landings hechas en local con los agentes que el usuario entrena en Hermes",
+      "depende": []
+    },
+    {
+      "nombre": "investigacion",
+      "objetivo": "Pantalla de Investigación de mercado rehecha en local",
+      "depende": [
+        "landings"
+      ]
     }
   ],
   "capacidades": [

@@ -1276,9 +1276,10 @@
       "grep -qE \"^\\| 2 \\| pasa \\|\" masterplan/etapas.md"
     ],
     "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T25: Etapa 2: un anuncio de imagen real en la nube\" && git tag mp-T25",
-    "estado": "pendiente",
+    "estado": "bloqueada",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "motivo": "En pausa por decisión del usuario (D-080): primero lo local. Se retoma después de T68."
   },
   {
     "id": "T26",
@@ -1306,9 +1307,10 @@
       "grep -qE \"^\\| 3 \\| pasa \\|\" masterplan/etapas.md"
     ],
     "checkpoint": "git add masterplan/etapas.md && git commit -m \"[AG-plataforma] T26: Etapa 3: una landing real en la nube\" && git tag mp-T26",
-    "estado": "pendiente",
+    "estado": "bloqueada",
     "fase_producto": "nucleo",
-    "modulo": "nube"
+    "modulo": "nube",
+    "motivo": "En pausa por decisión del usuario (D-080): primero lo local. Se retoma después de T68."
   },
   {
     "id": "T27",
@@ -2122,5 +2124,341 @@
     "estado": "pendiente",
     "fase_producto": "nucleo",
     "modulo": "experiencia"
+  },
+  {
+    "id": "T58",
+    "titulo": "Los videos archivados en Drive no congelan Kads",
+    "ola": 19,
+    "depende": [],
+    "agente": "motor-produccion",
+    "specs": [
+      "LOCAL-001"
+    ],
+    "archivos": [
+      "app/server/lib/mp4.js",
+      "app/server/lib/anuncios.js",
+      "app/herramientas/probar-archivados.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Hoy anuncios.js abre de forma síncrona cada MP4, aunque solo esté en Drive. Detectar el archivo sin bloques en disco y no abrirlo; mostrar la duración guardada o ninguna.",
+    "criterios": [
+      "CUANDO un MP4 no está en el disco EL SISTEMA DEBE listar los anuncios sin abrirlo",
+      "CUANDO Drive no responde EL SISTEMA DEBE contestar /api/anuncios en menos de 2 segundos"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-archivados.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/mp4.js app/server/lib/anuncios.js app/herramientas/probar-archivados.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-motor-produccion] T58: Los videos archivados en Drive no congelan Kads\" && git tag mp-T58",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "landings"
+  },
+  {
+    "id": "T59",
+    "titulo": "Comando para traer las mejoras de Hermes",
+    "ola": 20,
+    "depende": [
+      "T58"
+    ],
+    "agente": "ventas",
+    "specs": [
+      "LOCAL-002",
+      "LOCAL-003"
+    ],
+    "archivos": [
+      "app/herramientas/traer-agentes.mjs",
+      "app/server/lib/landings/agentes-hermes.js",
+      "app/herramientas/probar-agentes-hermes.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Lista fija: landing/SOUL.md, estratega/SOUL.md y roles copywriter, voces e imagenes. Comparar el contenido, no los commits. Mostrar cambios en lenguaje sencillo, pedir sí, copiar a mis_archivos/agentes-hermes con fecha y huella, y guardar la versión anterior.",
+    "criterios": [
+      "CUANDO un agente cambió EL SISTEMA DEBE mostrar el cambio y copiarlo solo con un sí",
+      "CUANDO el usuario pide volver EL SISTEMA DEBE restaurar la versión anterior"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-agentes-hermes.mjs"
+    ],
+    "checkpoint": "git add app/herramientas/traer-agentes.mjs app/server/lib/landings/agentes-hermes.js app/herramientas/probar-agentes-hermes.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-ventas] T59: Comando para traer las mejoras de Hermes\" && git tag mp-T59",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "landings"
+  },
+  {
+    "id": "T60",
+    "titulo": "Plantilla SCION neutra y descarga completa",
+    "ola": 21,
+    "depende": [
+      "T59"
+    ],
+    "agente": "ventas",
+    "specs": [
+      "LOCAL-004"
+    ],
+    "archivos": [
+      "app/server/lib/landings/plantillas/scion",
+      "app/server/lib/landings/scion.js",
+      "app/server/rutas/landings.js",
+      "app/herramientas/probar-landing-scion.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Versión propia de la plantilla: sin marca, Nu Skin, dermatóloga, reseñas, cifras ni script ajeno; textos del storefront pasados a datos; secciones opcionales y paleta en variables. El ZIP lleva CSS y JS.",
+    "criterios": [
+      "CUANDO se descarga el ZIP EL SISTEMA DEBE abrir la misma página de la vista previa",
+      "CUANDO no hay reseñas EL SISTEMA DEBE ocultar la sección"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-landing-scion.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/landings/plantillas/scion app/server/lib/landings/scion.js app/server/rutas/landings.js app/herramientas/probar-landing-scion.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-ventas] T60: Plantilla SCION neutra y descarga completa\" && git tag mp-T60",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "landings"
+  },
+  {
+    "id": "T61",
+    "titulo": "Landings escritas por tus agentes",
+    "ola": 22,
+    "depende": [
+      "T60"
+    ],
+    "agente": "ventas",
+    "specs": [
+      "LOCAL-005",
+      "LOCAL-006"
+    ],
+    "archivos": [
+      "app/server/lib/landings/equipo-hermes.js",
+      "app/server/lib/landings/index.js",
+      "app/server/claude/pruebas/claude-falso.js",
+      "app/herramientas/probar-landings-hermes.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Estratega, copy y voces, imágenes, armado por código y revisor, con el contrato JSON de Kads y las reglas de salud. Voces: frases de la investigación guardada, sin búsqueda web en esta versión.",
+    "criterios": [
+      "CUANDO falta un dato EL SISTEMA DEBE marcarlo e impedir la entrega final",
+      "CUANDO termina EL SISTEMA DEBE anotar la versión de agentes usada"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-landings-hermes.mjs"
+    ],
+    "checkpoint": "git add app/server/lib/landings/equipo-hermes.js app/server/lib/landings/index.js app/server/claude/pruebas/claude-falso.js app/herramientas/probar-landings-hermes.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-ventas] T61: Landings escritas por tus agentes\" && git tag mp-T61",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "landings"
+  },
+  {
+    "id": "T62",
+    "titulo": "Crear una landing real con tus agentes",
+    "ola": 23,
+    "depende": [
+      "T61"
+    ],
+    "agente": "ventas",
+    "specs": [
+      "LOCAL-005",
+      "LOCAL-006"
+    ],
+    "archivos": [
+      "app/src/pantallas/landings/Rapida.jsx",
+      "app/src/pantallas/landings/index.jsx",
+      "masterplan/pruebas-local.md"
+    ],
+    "hacer": "Tercera opción en Crear landing. Con el sí del usuario, una landing real de un producto suyo en local, comparada con la que ya hizo Hermes. Anotar tiempo, imágenes y opinión.",
+    "criterios": [
+      "CUANDO el usuario acepta EL SISTEMA DEBE entregar una landing sin desplazamiento horizontal a 390 px de ancho",
+      "CUANDO no acepta EL SISTEMA DEBE no pedir nada a Claude ni a ChatGPT"
+    ],
+    "verificar": [
+      "grep -q '| landing | pasa |' masterplan/pruebas-local.md"
+    ],
+    "checkpoint": "git add app/src/pantallas/landings/Rapida.jsx app/src/pantallas/landings/index.jsx masterplan/pruebas-local.md && git commit -m \"[AG-ventas] T62: Crear una landing real con tus agentes\" && git tag mp-T62",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "landings"
+  },
+  {
+    "id": "T63",
+    "titulo": "Estilos nuevos aislados del resto de Kads",
+    "ola": 24,
+    "depende": [
+      "T62"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-007"
+    ],
+    "archivos": [
+      "app/package.json",
+      "app/package-lock.json",
+      "app/vite.config.js",
+      "app/src/pantallas/investigacion/nueva",
+      "app/herramientas/probar-investigacion-aislada.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Instalar solo con el sí del usuario. Tailwind sin preflight y con prefijo, variables conectadas a los tokens de Gala y diálogos dentro de su contenedor. Muestra con un botón, una tarjeta y un diálogo, y comparador de las demás pantallas sin recargar.",
+    "criterios": [
+      "CUANDO se pasa de Investigación a otra pantalla EL SISTEMA DEBE mostrarla sin cambios en los dos temas",
+      "CUANDO se abre un diálogo nuevo EL SISTEMA DEBE mostrarlo con los colores del tema activo"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-investigacion-aislada.mjs"
+    ],
+    "checkpoint": "git add app/package.json app/package-lock.json app/vite.config.js app/src/pantallas/investigacion/nueva app/herramientas/probar-investigacion-aislada.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-diseno] T63: Estilos nuevos aislados del resto de Kads\" && git tag mp-T63",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
+  },
+  {
+    "id": "T64",
+    "titulo": "Portada nueva de Investigación",
+    "ola": 25,
+    "depende": [
+      "T63"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-007",
+      "LOCAL-008"
+    ],
+    "archivos": [
+      "app/src/pantallas/investigacion/nueva",
+      "app/src/pantallas/investigacion/index.jsx",
+      "app/herramientas/probar-investigacion-pantalla.mjs",
+      "app/herramientas/probar-todo.mjs"
+    ],
+    "hacer": "Subir foto, tus productos y pestañas, con sus estados. El usuario ve dos propuestas y elige una antes de seguir.",
+    "criterios": [
+      "CUANDO no carga EL SISTEMA DEBE decirlo y ofrecer reintentar",
+      "CUANDO el sistema pide menos movimiento EL SISTEMA DEBE no animar"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-investigacion-pantalla.mjs portada"
+    ],
+    "checkpoint": "git add app/src/pantallas/investigacion/nueva app/src/pantallas/investigacion/index.jsx app/herramientas/probar-investigacion-pantalla.mjs app/herramientas/probar-todo.mjs && git commit -m \"[AG-diseno] T64: Portada nueva de Investigación\" && git tag mp-T64",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
+  },
+  {
+    "id": "T65",
+    "titulo": "Informe nuevo de Investigación",
+    "ola": 26,
+    "depende": [
+      "T64"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-008"
+    ],
+    "archivos": [
+      "app/src/pantallas/investigacion/nueva",
+      "app/src/pantallas/investigacion/Informe.jsx",
+      "app/src/pantallas/investigacion/MercadoApp.jsx",
+      "app/herramientas/probar-investigacion-pantalla.mjs"
+    ],
+    "hacer": "Rehacer el informe en la app. Documento.jsx y el PDF no se tocan; los resaltados siguen funcionando.",
+    "criterios": [
+      "CUANDO se descarga el PDF EL SISTEMA DEBE entregar el mismo documento de antes",
+      "CUANDO se resalta un texto EL SISTEMA DEBE conservarlo al volver"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-investigacion-pantalla.mjs informe"
+    ],
+    "checkpoint": "git add app/src/pantallas/investigacion/nueva app/src/pantallas/investigacion/Informe.jsx app/src/pantallas/investigacion/MercadoApp.jsx app/herramientas/probar-investigacion-pantalla.mjs && git commit -m \"[AG-diseno] T65: Informe nuevo de Investigación\" && git tag mp-T65",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
+  },
+  {
+    "id": "T66",
+    "titulo": "Competencia y voz del cliente nuevas",
+    "ola": 27,
+    "depende": [
+      "T65"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-008"
+    ],
+    "archivos": [
+      "app/src/pantallas/investigacion/nueva",
+      "app/src/pantallas/investigacion/Competencia.jsx",
+      "app/src/pantallas/investigacion/VozCliente.jsx",
+      "app/herramientas/probar-investigacion-pantalla.mjs"
+    ],
+    "hacer": "Mismas funciones y mismos avisos antes de gastar créditos.",
+    "criterios": [
+      "CUANDO una acción gasta créditos EL SISTEMA DEBE mostrar cuánto y esperar un sí",
+      "CUANDO no hay datos EL SISTEMA DEBE mostrar el estado vacío con su acción"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-investigacion-pantalla.mjs competencia"
+    ],
+    "checkpoint": "git add app/src/pantallas/investigacion/nueva app/src/pantallas/investigacion/Competencia.jsx app/src/pantallas/investigacion/VozCliente.jsx app/herramientas/probar-investigacion-pantalla.mjs && git commit -m \"[AG-diseno] T66: Competencia y voz del cliente nuevas\" && git tag mp-T66",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
+  },
+  {
+    "id": "T67",
+    "titulo": "Radares y chat nuevos",
+    "ola": 28,
+    "depende": [
+      "T66"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-008"
+    ],
+    "archivos": [
+      "app/src/pantallas/investigacion/nueva",
+      "app/src/pantallas/investigacion/Modos.jsx",
+      "app/src/pantallas/investigacion/Entregable.jsx",
+      "app/src/pantallas/investigacion/ChatInvestigacion.jsx",
+      "app/herramientas/probar-investigacion-pantalla.mjs"
+    ],
+    "hacer": "Mismas funciones y mismos avisos antes de gastar créditos.",
+    "criterios": [
+      "CUANDO una acción gasta créditos EL SISTEMA DEBE mostrar cuánto y esperar un sí",
+      "CUANDO el chat no puede responder EL SISTEMA DEBE conservar el mensaje escrito"
+    ],
+    "verificar": [
+      "node app/herramientas/probar-investigacion-pantalla.mjs radares",
+      "node app/herramientas/probar-modos-investigacion.mjs"
+    ],
+    "checkpoint": "git add app/src/pantallas/investigacion/nueva app/src/pantallas/investigacion/Modos.jsx app/src/pantallas/investigacion/Entregable.jsx app/src/pantallas/investigacion/ChatInvestigacion.jsx app/herramientas/probar-investigacion-pantalla.mjs && git commit -m \"[AG-diseno] T67: Radares y chat nuevos\" && git tag mp-T67",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
+  },
+  {
+    "id": "T68",
+    "titulo": "Revisión final de lo local",
+    "ola": 29,
+    "depende": [
+      "T67"
+    ],
+    "agente": "diseno",
+    "specs": [
+      "LOCAL-007",
+      "LOCAL-008"
+    ],
+    "archivos": [
+      "masterplan/pruebas-local.md"
+    ],
+    "hacer": "Todas las pantallas antes y después, claro y oscuro, escritorio y celular, y una investigación abierta con el usuario. Después se decide volver a T25.",
+    "criterios": [
+      "CUANDO el usuario la revisa EL SISTEMA DEBE conservar cada función de la pantalla anterior",
+      "CUANDO se comparan las demás pantallas EL SISTEMA DEBE mostrar 0 diferencias en claro y oscuro"
+    ],
+    "verificar": [
+      "grep -q '| investigacion | pasa |' masterplan/pruebas-local.md",
+      "node app/herramientas/probar-investigacion-aislada.mjs"
+    ],
+    "checkpoint": "git add masterplan/pruebas-local.md && git commit -m \"[AG-diseno] T68: Revisión final de lo local\" && git tag mp-T68",
+    "estado": "pendiente",
+    "fase_producto": "nucleo",
+    "modulo": "investigacion"
   }
 ]

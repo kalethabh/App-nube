@@ -36,6 +36,8 @@ Versión elegida: recomendada.
 | nube | Encender la misma Kads en Vercel y Supabase, por etapas y sin perder datos | 23/32 | 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 |
 | bases | Pruebas, errores, respaldos y versiones (ola 2) | 0/10 | 14, 15, 16 |
 | experiencia | Accesibilidad, errores claros y carga (ola 3) | 0/6 | 17, 18 |
+| landings | Landings hechas en local con los agentes que el usuario entrena en Hermes | 0/5 | 19, 20, 21, 22, 23 |
+| investigacion | Pantalla de Investigación de mercado rehecha en local | 0/6 | 24, 25, 26, 27, 28, 29 |
 | general | — | 1/1 | 1 |
 
 ## Hoja de ruta
@@ -43,11 +45,11 @@ Versión elegida: recomendada.
 |---|---|---|---|
 | definir | 0, 1, 2 | hecho | — |
 | disenar-y-aprobar | 3, 4, 5 | hecho | 1 h 47 |
-| construir | 6 | en curso | ~8.3 h (lleva 36 h 26) |
+| construir | 6 | en curso | ~17.5 h (lleva 45 h 45) |
 | publicar | 7 | pendiente | ~45 min |
 | operar | 8 | pendiente | ~0 min |
 
-Tiempo restante estimado: ~9.1 h de trabajo con Claude (sin contar esperas de la persona).
+Tiempo restante estimado: ~18.3 h de trabajo con Claude (sin contar esperas de la persona).
 
 ## Olas
 ### Ola 1 · hito esqueleto · 4/4
@@ -98,10 +100,10 @@ Tiempo restante estimado: ~9.1 h de trabajo con Claude (sin contar esperas de la
 - [x] T57 · El respaldo no se detiene por los temporales de Codex y Claude · nube
 
 ### Ola 9 · 0/1
-- [ ] T25 · Etapa 2: un anuncio de imagen real en la nube · nube
+- [ ] T25 · Etapa 2: un anuncio de imagen real en la nube · nube · bloqueada
 
 ### Ola 10 · 0/1
-- [ ] T26 · Etapa 3: una landing real en la nube · nube
+- [ ] T26 · Etapa 3: una landing real en la nube · nube · bloqueada
 
 ### Ola 11 · 0/5
 - [ ] T27 · Un video a la vez, sin quedarse colgado · nube
@@ -143,8 +145,41 @@ Tiempo restante estimado: ~9.1 h de trabajo con Claude (sin contar esperas de la
 - [ ] T49 · Carga inicial más ligera · experiencia
 - [ ] T50 · Saltar al contenido y prueba de accesibilidad · experiencia
 
+### Ola 19 · 0/1
+- [ ] T58 · Los videos archivados en Drive no congelan Kads · landings
+
+### Ola 20 · 0/1
+- [ ] T59 · Comando para traer las mejoras de Hermes · landings
+
+### Ola 21 · 0/1
+- [ ] T60 · Plantilla SCION neutra y descarga completa · landings
+
+### Ola 22 · 0/1
+- [ ] T61 · Landings escritas por tus agentes · landings
+
+### Ola 23 · 0/1
+- [ ] T62 · Crear una landing real con tus agentes · landings
+
+### Ola 24 · 0/1
+- [ ] T63 · Estilos nuevos aislados del resto de Kads · investigacion
+
+### Ola 25 · 0/1
+- [ ] T64 · Portada nueva de Investigación · investigacion
+
+### Ola 26 · 0/1
+- [ ] T65 · Informe nuevo de Investigación · investigacion
+
+### Ola 27 · 0/1
+- [ ] T66 · Competencia y voz del cliente nuevas · investigacion
+
+### Ola 28 · 0/1
+- [ ] T67 · Radares y chat nuevos · investigacion
+
+### Ola 29 · 0/1
+- [ ] T68 · Revisión final de lo local · investigacion
+
 ## Siguiente paso
-T25 (Etapa 2: un anuncio de imagen real en la nube). Meta lista para pegar: `masterplan.mjs goal`.
+T58 (Los videos archivados en Drive no congelan Kads). Meta lista para pegar: `masterplan.mjs goal`.
 
 ## Cómo se verifica
 Gate rápido: `npm run probar`. Cada tarea deja su evidencia en `masterplan/evidencia/<id>.txt`.
