@@ -58,7 +58,7 @@ Dueño: `plataforma` (cuenta A) · Alcance: arranque, Ajustes, cuentas y acceso,
 ## Pendientes
 
 1. **Antes de T24:** CI `probar-nube.yml` sobre lo último, y que ninguna carpeta clonada en `main` siga con una versión anterior a `guardado/main` (esas sí subirían a `main`). Quien: `plataforma`.
-2. **Publicar T57** con el sí del usuario y encender. T56 ya está en `main` y `KADS_ETAPA=2` puesta. Quien: usuario, con `plataforma`.
+2. **T25 en pausa:** T57 publicada (PR 358), motor apagado. Falta conectar Claude y ChatGPT en la nube: ver el historial del 17-dic. Quien: usuario, con `plataforma`.
 3. **T25 (etapa 2) y T26 (etapa 3):** imagen y landing reales en la nube, con presupuesto aprobado y el ChatGPT del dueño. Quien: usuario, con `plataforma`, `imagenes` o `ventas`.
 4. `produccion/pruebas/probar-imagen-ads.js` está desactualizada (falla igual en `main`). Quien: `imagenes`.
 5. Fusionar la rama en `main` solo con el sí del usuario (publica a las copias instaladas).
