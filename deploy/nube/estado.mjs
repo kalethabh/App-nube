@@ -20,8 +20,9 @@ export const SESIONES_IA=['hogar/.claude/.credentials.json','hogar/.local/share/
 export const esSecreto=rel=>!SESIONES_IA.includes(rel) && rel.split('/').some(n=>SECRETO.some(r=>r.test(n)));
 // Rutas que versiones anteriores sí respaldaban: al restaurar se ignoran en vez de bloquear el arranque.
 export const ANTES={raiz:['.claude','.git','.env'],hogar:['.config/gh','.git-credentials']};
-// Lo que los programas de IA dejan en su carpeta y no son datos de nadie: temporales y su registro propio (que podría guardar un código de ingreso).
-const DESCARTABLE=[/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/(tmp|\.tmp|log)(\/|$)/,/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/logs_[^/]*$/];
+// Lo que Codex deja en su carpeta y no son datos de nadie: temporales, su registro propio (que podría guardar un código de ingreso) y sus índices SQLite,
+// que cambian mientras corre (copiados a medias se restaurarían dañados) y que rehace solo; las conversaciones van en sessions/, que sí se guarda.
+const DESCARTABLE=[/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/(tmp|\.tmp|log)(\/|$)/,/^hogar\/\.local\/share\/AnunciosConIA\/codex-home\/[^/]*\.sqlite(-wal|-shm|-journal)?$/];
 // Lo que tiene que ser una ruta de verdad: las carpetas de HOGAR y lo que lleva hasta una sesión. Si alguna fuera un enlace, saltarla sería perderla en silencio.
 const esencial=rel=>[...HOGAR.map(n=>`hogar/${n}`),...SESIONES_IA].some(x=>x===rel || x.startsWith(rel+'/'));
 export const dentro=(rel,lista)=>lista.some(n=>rel===n || rel.startsWith(n+'/'));
@@ -51,7 +52,9 @@ async function recorrer(dir,rel,out,permitir=null) {
   if(rel.startsWith('hogar/') && !esencial(rel))return;
   throw Object.assign(new Error(`El respaldo requiere una ruta local, sin enlaces simbólicos: ${rel}`),{code:'KADS_ENLACE'});
  }
- if(st.isDirectory()){for(const n of (await fs.readdir(dir)).sort())if(!OMITIR.has(n))await recorrer(path.join(dir,n),`${rel}/${n}`,out,permitir);}
+ if(st.isDirectory()){
+  let hay;try{hay=await fs.readdir(dir);}catch(e){if(['ENOENT','ENOTDIR'].includes(e.code))return;throw e;} // la borraron recién
+  for(const n of hay.sort())if(!OMITIR.has(n))await recorrer(path.join(dir,n),`${rel}/${n}`,out,permitir);}
  else if(st.isFile())out.push({dir,rel,st});
 }
 // Cuántos archivos y cuántos bytes se subirían de `raiz` (y `hogar`, si se da) con ese filtro, SIN subir ni leer su contenido: lo que usa la importación

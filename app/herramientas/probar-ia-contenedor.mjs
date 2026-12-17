@@ -33,7 +33,10 @@ try{
  await codex.abrirLoginCodex();
  const l=await hasta(async()=>{const x=(await ver()).login;return (x?.codigo || x?.error) && x;});
  assert.ok(l?.codigo && /^https:\/\/auth\.openai\.com\//.test(l.enlace || ''),`ChatGPT no dio enlace y código (error: ${l?.error || 'ninguno'})`);
- await buscar(hogar);console.log(`ok  ChatGPT da su enlace y su código · enlaces simbólicos en la carpeta: ${enlaces.length}`);
+ await buscar(hogar);
+ // La causa de T57: si Codex dejara de crear estos enlaces, esta línea avisa que la prueba ya no demuestra nada.
+ assert.ok(enlaces.some(r=>/codex-home\/tmp\//.test(r)),`Codex no dejó enlaces en codex-home/tmp (hay ${enlaces.length})`);
+ console.log(`ok  ChatGPT da su enlace y su código · enlaces simbólicos en la carpeta: ${enlaces.length}`);
  await estado.guardar();console.log('ok  el respaldo termina con el ingreso de ChatGPT abierto');
  await claude.abrirLoginClaude({});
  const c=await hasta(async()=>{const x=claude.estadoLoginClaude();return (x?.enlace || x?.error) && x;});

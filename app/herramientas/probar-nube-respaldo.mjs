@@ -274,12 +274,12 @@ test('T57: los temporales y enlaces de Codex y Claude Code no detienen el respal
  const tmp=await temporal();try{
  const raiz=path.join(tmp,'r'),hogar=path.join(tmp,'h'),cx='.local/share/AnunciosConIA/codex-home',almacen=nuevoAlmacen();let version=null;
  await escribir(raiz,'temp/a.txt','dato');
- for(const [f,d] of [[`${cx}/auth.json`,'sesion'],[`${cx}/config.toml`,'c'],[`${cx}/anuncios-hilos.json`,'{}'],[`${cx}/tmp/arg0/codex-arg0X/.lock`,''],[`${cx}/.tmp/plugins.sync.lock`,''],[`${cx}/logs_2.sqlite-wal`,'registro'],[`${cx}/log/codex-login.log`,'registro'],['.claude/.credentials.json','sesion'],['.claude/debug/uno.txt','x']])await escribir(hogar,f,d);
+ for(const [f,d] of [[`${cx}/auth.json`,'sesion'],[`${cx}/config.toml`,'c'],[`${cx}/anuncios-hilos.json`,'{}'],[`${cx}/tmp/arg0/codex-arg0X/.lock`,''],[`${cx}/.tmp/plugins.sync.lock`,''],[`${cx}/logs_2.sqlite-wal`,'registro'],[`${cx}/state_5.sqlite`,'indice'],[`${cx}/sessions/2026/12/16/r.jsonl`,'{}'],[`${cx}/log/codex-login.log`,'registro'],['.claude/.credentials.json','sesion'],['.claude/debug/uno.txt','x']])await escribir(hogar,f,d);
  await fs.symlink('/usr/bin/true',path.join(hogar,cx,'tmp/arg0/codex-arg0X/apply_patch'));
  await fs.symlink('uno.txt',path.join(hogar,'.claude/debug/latest'));
  await crearEstado({raiz,hogar,key,almacen,segundoPlano:true,publicar:async o=>{version=o;},registrar(){}}).guardar();
  const rutas=manifiesto(almacen,version).entradas.map(x=>x.ruta).sort();
- assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/debug/uno.txt',`hogar/${cx}/anuncios-hilos.json`,`hogar/${cx}/auth.json`,`hogar/${cx}/config.toml`,'raiz/temp/a.txt']);
+ assert.deepEqual(rutas,['hogar/.claude/.credentials.json','hogar/.claude/debug/uno.txt',`hogar/${cx}/anuncios-hilos.json`,`hogar/${cx}/auth.json`,`hogar/${cx}/config.toml`,`hogar/${cx}/sessions/2026/12/16/r.jsonl`,'raiz/temp/a.txt']);
  // Si la propia sesión, o la carpeta que lleva a ella, fuera un enlace, se dice: saltarla sería perderla sin avisar.
  for(const f of [`${cx}/auth.json`,cx]){
   await fs.rename(path.join(hogar,f),path.join(tmp,'otro'));await fs.symlink(path.join(tmp,'otro'),path.join(hogar,f));
